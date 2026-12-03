@@ -289,6 +289,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       target: Map.get(effect, :dataBits03, 0),
       cooldown_ms: Map.get(effect, :dataBits04, 0),
       charges: Map.get(effect, :dataBits05, 0),
+      prerequisite: Map.get(effect, :dataBits06, 0),
       ready_at: nil
     }
 
@@ -335,12 +336,23 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   @force_remove_selectors %{1 => :spell_group, 2 => :spell4, 3 => :spell4_base}
 
+  # dataBits04 is how many stacks go (dataBits03 the same number in 2,255 of the 2,294 rows):
+  # 1 for "Remove Stack" rows (Augmented Blade's 82839 takes one Kinetic Rage 79757, cap 100,
+  # every 0.5 s; "Bail Out! - Remove one stack of tag"), the stack cap or more for the rows
+  # that clear a counter (Atomic Spear 5 of 5, Power Link 50 of 50). An aura that does not
+  # stack holds one, so any count removes it. docs/design/designed-values.md.
   defp run(@effect_spell_force_remove, effect, effect_id, t, index, _spell4, _caster, acc) do
     case Map.fetch(@force_remove_selectors, Map.get(effect, :dataBits00, 0)) do
       {:ok, kind} ->
+        opts =
+          case Map.get(effect, :dataBits04, 0) do
+            n when is_integer(n) and n > 0 -> [stacks: n]
+            _ -> []
+          end
+
         acc
         |> listed(t, index, effect, effect_id)
-        |> add_action({:remove_auras, t.unit.guid, {kind, Map.get(effect, :dataBits01, 0)}, :removed, []})
+        |> add_action({:remove_auras, t.unit.guid, {kind, Map.get(effect, :dataBits01, 0)}, :removed, opts})
 
       :error ->
         acc
@@ -421,12 +433,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   # A lasting effect whose caster-persistence prerequisite the caster doesn't
   # meet doesn't land (Power Charge's 903: a Medic's builder builds only "if
-  # used while in combat").
+  # used while in combat"). The caster is its own other unit, as in
+  # `Zone.PlayerAuras.check_persistence/3`.
   defp caster_persistence_holds?(effect, caster_unit) do
     if lasting?(effect),
       do:
         Prerequisite.met?(
           Map.get(effect, :prerequisiteIdCasterPersistence, 0),
+          caster_unit,
           caster_unit
         ),
       else: true

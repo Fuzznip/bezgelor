@@ -28,6 +28,7 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateFloat
+  alias BezgelorWorld.Ability.Loadout
   alias BezgelorWorld.Spell.{Charges, Vital}
 
   @type outbound :: [{:to_all | :to_player, atom(), binary()}]
@@ -38,18 +39,35 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     vitals = Vital.initial(info.properties, player_class(info))
     stats = for {vital, value} <- vitals, do: stat_update(guid, Vital.stat(vital), value)
 
-    charges =
-      for base when is_integer(base) <- get_in(info, [:spells, :abilities]) || [],
-          {:ok, spell4} <- [Store.get_spell4_for_tier(base, 1)],
-          Charges.max(spell4) > 0 do
-        {:to_caster, opcode, bin} = Charges.packet(spell4, Charges.max(spell4))
-        {:to_player, opcode, bin}
-      end
+    charges = charge_packets(info)
 
     info = Map.merge(info, %{vitals: vitals, absorb: nil, shield: nil, shield_hit_at: nil})
     shield = if shield_max(info) > 0, do: [shield_stat(guid, shield_max(info))], else: []
     {info, stats ++ shield ++ charges}
   end
+
+  @doc """
+  ServerSpellAbilityCharges for each of the player's abilities that has charges
+  at the tier the player holds it at (the active set's), with the charges it
+  has left. An ability can gain its charges at a later tier (Tremor, Spell4Base
+  21806: a 7.5 s cooldown at tiers 1-4, two charges recharging in 7.5 s from
+  tier 5, Spell4 49922), and the client shows none until it is told a count:
+  sent on entry and whenever the tiers or the active set change.
+  """
+  @spec charge_packets(map()) :: outbound()
+  def charge_packets(info) do
+    held = Map.get(Map.get(info, :caster) || %{}, :charges, %{})
+
+    for base when is_integer(base) <- get_in(info, [:spells, :abilities]) || [],
+        {:ok, spell4} <- [Store.get_spell4_for_tier(base, tier(info, base))],
+        Charges.max(spell4) > 0 do
+      {:to_caster, opcode, bin} = Charges.packet(spell4, Charges.count(held, spell4))
+      {:to_player, opcode, bin}
+    end
+  end
+
+  defp tier(%{spec: %{sets: _} = spec}, base), do: Loadout.tier(spec, base)
+  defp tier(_info, _base), do: 1
 
   @doc "Change a vital (class-specific vitals resolve through the player's class)."
   @spec modify_vital(map(), non_neg_integer(), non_neg_integer(), number(), non_neg_integer() | nil) ::

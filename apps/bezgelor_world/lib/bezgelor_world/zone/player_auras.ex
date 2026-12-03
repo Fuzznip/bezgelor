@@ -75,12 +75,20 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   """
   @spec check_persistence(map(), non_neg_integer(), map()) :: {map(), outbound(), map()}
   def check_persistence(info, guid, unit) do
-    failing = fn a -> Enum.any?(Map.get(a, :persistence, []), &(not Prerequisite.met?(&1, unit))) end
+    # The other unit of a check is the aura's caster: a count of the stacks "the other unit put on
+    # it" (type 60) reads the caster's own (Kinetic Rage 79757 on the Warrior, prerequisite 38758).
+    failing = fn a ->
+      unit = with_caster(unit, Map.get(a, :caster_guid))
+      Enum.any?(Map.get(a, :persistence, []), &(not Prerequisite.met?(&1, unit)))
+    end
 
     if Enum.any?(Map.values(auras(info)), &(Map.get(&1, :persistence, []) != [])),
       do: remove(info, guid, failing, :persistence),
       else: {info, [], %{}}
   end
+
+  defp with_caster(unit, nil), do: unit
+  defp with_caster(unit, caster_guid), do: Map.put(unit, :prerequisite_other, caster_guid)
 
   @doc "Periodic auras due a tick: `{info, due}`."
   @spec advance_ticks(map(), integer()) :: {map(), [map()]}
@@ -127,12 +135,12 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   Fire the player's procs for `trigger` (`Spell.Procs`): `{info, outbound,
   changes, casts}`.
   """
-  @spec fire_procs(map(), non_neg_integer(), atom(), non_neg_integer() | nil, integer()) ::
+  @spec fire_procs(map(), non_neg_integer(), atom(), non_neg_integer() | nil, integer(), keyword()) ::
           {map(), outbound(), map(), [{non_neg_integer(), map()}]}
-  def fire_procs(info, guid, trigger, other, now) do
+  def fire_procs(info, guid, trigger, other, now, opts \\ []) do
     before = auras(info)
 
-    case BezgelorWorld.Spell.Procs.fire(before, trigger, guid, other, now) do
+    case BezgelorWorld.Spell.Procs.fire(before, trigger, guid, other, now, opts) do
       {_auras, [], []} ->
         {info, [], %{}, []}
 

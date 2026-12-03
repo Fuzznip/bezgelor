@@ -20,6 +20,14 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
       budget amount is set, else a percentage when dataBits02 is; level
       scaling applies alongside either.
 
+  A modifier of an aura that holds stacks counts once per stack: the flat and
+  per-level amounts times the stacks, a percentage as 1 + (percentage - 1) x
+  stacks. Kinetic Rage (79757, up to 100 stacks) says "Each stack increases
+  Melee Damage by 0.5% and reduces Lifesteal by 1.5%" (effects 217981 and
+  217975; the tooltip reads the percentage with the `pctAdd` format). Adding
+  the percentages rather than compounding them is our choice
+  (docs/design/designed-values.md).
+
   Unlike NexusForever (whose removal is a TODO), modifiers end with their aura.
   """
 
@@ -76,22 +84,29 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   def apply(properties, auras, level, default \\ fn _ -> 0.0 end) do
     auras
     |> Enum.filter(&match?(%{modifier: %{}}, &1))
-    |> Enum.map(& &1.modifier)
-    |> Enum.sort_by(& &1.priority, :desc)
-    |> Enum.reduce(properties, fn m, props ->
+    |> Enum.map(&{&1.modifier, stacks(&1)})
+    |> Enum.sort_by(fn {m, _stacks} -> m.priority end, :desc)
+    |> Enum.reduce(properties, fn {m, stacks}, props ->
       value = Map.get_lazy(props, m.property, fn -> default.(m.property) end) / 1
       flat = m.flat + budget_amount(Map.get(m, :budget, 0.0), level)
 
       value =
         cond do
-          flat != 0.0 -> value + flat
-          m.percentage != 0.0 -> value * m.percentage
+          flat != 0.0 -> value + flat * stacks
+          m.percentage != 0.0 -> value * (1.0 + (m.percentage - 1.0) * stacks)
           true -> value
         end
 
-      value = if m.per_level != 0.0, do: value + m.per_level * level, else: value
+      value = if m.per_level != 0.0, do: value + m.per_level * level * stacks, else: value
       Map.put(props, m.property, value)
     end)
+  end
+
+  defp stacks(aura) do
+    case Map.get(aura, :stacks, 1) do
+      n when is_integer(n) and n > 1 -> n
+      _ -> 1
+    end
   end
 
   defp budget_amount(scale, _level) when scale == 0, do: 0.0

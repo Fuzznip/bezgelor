@@ -4357,14 +4357,16 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # Fire a player's procs for `trigger` (Spell.Procs) and run their casts.
-  defp fire_player_procs(state, guid, trigger, other) do
+  defp fire_player_procs(state, guid, trigger, other, opts \\ []) do
     case Map.get(state.player_info, guid) do
       nil ->
         state
 
       info ->
         now = now()
-        {info, outbound, changes, casts} = PlayerAuras.fire_procs(info, guid, trigger, other, now)
+
+        {info, outbound, changes, casts} =
+          PlayerAuras.fire_procs(info, guid, trigger, other, now, opts)
         state = put_in(state.player_info[guid], info)
         deliver(state, guid, outbound)
         state = if changes == %{}, do: state, else: player_aura_changes(state, guid, changes)
@@ -5231,10 +5233,24 @@ defmodule BezgelorWorld.Zone.Instance do
         deliver(state, guid, outbound)
         # A gain restarts the out-of-combat decay clock (Vital.decay/5).
         info = if delta > 0, do: Map.put(info, :resource_gained_at, now()), else: info
-        put_in(state.player_info[guid], info)
+        state = put_in(state.player_info[guid], info)
+        if outbound == [], do: state, else: vital_changed(state, guid, info)
 
       nil ->
         state
+    end
+  end
+
+  # A player's resource changed: its procs of trigger 87 whose prerequisite it now meets
+  # (Spell.Procs: Augmented Blade's "ON" spell ends the toggle below 250 Kinetic Energy).
+  defp vital_changed(state, guid, info) do
+    with true <- BezgelorWorld.Spell.Auras.procs(Map.get(info, :auras) || %{}, 87) != [],
+         %Entity{} = entity <- state.entities[guid] do
+      unit = spell_unit(state, entity, info)
+      met? = &BezgelorWorld.Spell.Prerequisite.met?(&1, unit)
+      fire_player_procs(state, guid, :vital_changed, nil, met?: met?)
+    else
+      _ -> state
     end
   end
 

@@ -1399,6 +1399,12 @@ defmodule BezgelorWorld.Spell.Caster do
               {:apply_aura, target,
                aura |> Map.put(:cast_id, cast_id) |> Tether.anchored(Map.get(cast, :origin_unit))}
 
+            # The tick of a periodic proxy on an aura that holds stacks changes a vital once
+            # per stack: Kinetic Rage (79757) "Drains 5 Kinetic Energy per stack every 0.25s",
+            # and its tick spell 79758 is one VitalModifier of -5.
+            {:modify_vital, target, vital, delta} ->
+              {:modify_vital, target, vital, delta * max(Map.get(cast, :stacks, 1) || 1, 1)}
+
             action ->
               action
           end)
@@ -2240,6 +2246,8 @@ defmodule BezgelorWorld.Spell.Caster do
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
+      # A periodic proxy's tick from an aura that holds stacks (`periodic_tick/3`).
+      stacks: Map.get(request, :stacks, 1),
       started_at: now,
       # How much earlier than the effect delay a player's Go went out (`start/6`): what the
       # effects, the proxies and the Finish add back.
@@ -3880,10 +3888,17 @@ defmodule BezgelorWorld.Spell.Caster do
   def periodic_tick(%{periodic: %{kind: :proxy} = p} = aura, victim, _opts) do
     target = if victim.guid == aura.caster_guid, do: %{}, else: %{target_id: victim.guid}
 
+    # An aura that holds stacks says so: the proxied spell's vital changes count per stack.
+    stacks =
+      case Map.get(aura, :stacks, 1) do
+        n when is_integer(n) and n > 1 -> %{stacks: n}
+        _ -> %{}
+      end
+
     if Map.get(victim, :alive?, true),
       do: [
         {:proxy_tick, aura.caster_guid,
-         Map.merge(%{spell4_id: p.spell4_id, user_initiated: false}, target)}
+         %{spell4_id: p.spell4_id, user_initiated: false} |> Map.merge(target) |> Map.merge(stacks)}
       ],
       else: []
   end

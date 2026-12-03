@@ -75,8 +75,10 @@ defmodule BezgelorWorld.Spell.Auras do
       |> first_tick(now)
 
     if part_of_application?(auras, aura) do
-      stacks = auras |> application(aura) |> Enum.map(& &1.stacks) |> Enum.max(fn -> 1 end)
-      aura = %{aura | stacks: stacks}
+      members = application(auras, aura)
+      stacks = members |> Enum.map(& &1.stacks) |> Enum.max(fn -> 1 end)
+      carried = Enum.find_value(members, %{}, &Map.get(&1, :carried_ticks))
+      aura = %{aura | stacks: stacks} |> Map.put(:carried_ticks, carried) |> keep_tick(carried)
       {Map.put(auras, aura.effect_unique_id, aura), [{:added, aura}]}
     else
       add_application(auras, aura, now)
@@ -94,8 +96,16 @@ defmodule BezgelorWorld.Spell.Auras do
             do: min((same |> Enum.map(& &1.stacks) |> Enum.max()) + 1, rule.cap),
             else: 1
 
+        # One more stack does not restart the spell's periodic effects: each keeps the
+        # tick it was waiting for (Kinetic Rage 79757 gains a stack every second and
+        # drains every 0.25 s; restarted each second, it would tick less often).
+        carried =
+          if rule.cap > 1,
+            do: for(%{next_tick_at: at} = a <- same, is_integer(at), into: %{}, do: {Map.get(a, :effect_id), at}),
+            else: %{}
+
         {auras, removed} = drop(auras, same, :replaced)
-        aura = %{aura | stacks: stacks}
+        aura = %{aura | stacks: stacks} |> Map.put(:carried_ticks, carried) |> keep_tick(carried)
         stack_events = if stacks > 1, do: [{:stacks, aura, stacks}], else: []
         {Map.put(auras, aura.effect_unique_id, aura), removed ++ [{:added, aura}] ++ stack_events}
 
@@ -116,6 +126,15 @@ defmodule BezgelorWorld.Spell.Auras do
         {Map.put(auras, aura.effect_unique_id, aura), [{:added, aura}]}
     end
   end
+
+  defp keep_tick(%{next_tick_at: _} = aura, carried) do
+    case Map.get(carried, Map.get(aura, :effect_id)) do
+      at when is_integer(at) -> %{aura | next_tick_at: at}
+      _ -> aura
+    end
+  end
+
+  defp keep_tick(aura, _carried), do: aura
 
   # The applications the new one competes with: grouped spells by stack group
   # (per caster for types 0 and 2), ungrouped ones by spell and caster.
@@ -175,6 +194,9 @@ defmodule BezgelorWorld.Spell.Auras do
   With `whole_application: true` (default) every aura of an application one
   selected aura belongs to goes too, so the client's buff (one per cast)
   goes away cleanly.
+
+  `stacks: n` (SpellForceRemove's count) takes `n` stacks off each selected
+  application instead: it goes only when it holds no more than `n`.
   """
   @spec remove(t(), (aura() -> boolean()) | term(), atom(), keyword()) :: {t(), [event()]}
   def remove(auras, fun, reason, opts \\ []) do
@@ -197,22 +219,45 @@ defmodule BezgelorWorld.Spell.Auras do
           selected
       end
 
-    drop(auras, selected, reason)
+    case Keyword.get(opts, :stacks) do
+      n when is_integer(n) and n > 0 -> remove_stacks(auras, selected, n, reason)
+      _ -> drop(auras, selected, reason)
+    end
+  end
+
+  # Take `n` stacks off each selected application: one with more than `n` keeps the rest
+  # (`{:stacks, aura, count}`), one with `n` or fewer goes.
+  defp remove_stacks(auras, selected, n, reason) do
+    selected
+    |> applications()
+    |> Enum.reduce({auras, []}, fn app, {auras, events} ->
+      left = (app |> Enum.map(&Map.get(&1, :stacks, 1)) |> Enum.max()) - n
+
+      if left > 0 do
+        app = Enum.map(app, &%{&1 | stacks: left})
+        auras = Enum.reduce(app, auras, &Map.put(&2, &1.effect_unique_id, &1))
+        {auras, events ++ [{:stacks, hd(app), left}]}
+      else
+        {auras, removed} = drop(auras, app, reason)
+        {auras, events ++ removed}
+      end
+    end)
   end
 
   @doc """
   The stack count of each Spell4 in the container, applications summed:
   `%{spell4_id => stacks}` (SpellStack prerequisites, `Spell.Prerequisite`
-  type 59, read Power Charge's stacks off the holder).
+  types 59 and 60, read Power Charge's stacks off the holder). An application
+  counts once however many of its spell's effects are auras (Kinetic Rage
+  79757 is three: a periodic proxy and two property modifiers).
   """
   @spec stack_counts(t()) :: %{non_neg_integer() => non_neg_integer()}
   def stack_counts(auras) do
     auras
     |> Map.values()
-    |> Enum.group_by(& &1.spell4_id)
-    |> Map.new(fn {spell4_id, applications} ->
-      {spell4_id, applications |> Enum.map(&Map.get(&1, :stacks, 1)) |> Enum.sum()}
-    end)
+    |> applications()
+    |> Enum.group_by(&hd(&1).spell4_id, fn app -> app |> Enum.map(&Map.get(&1, :stacks, 1)) |> Enum.max() end)
+    |> Map.new(fn {spell4_id, stacks} -> {spell4_id, Enum.sum(stacks)} end)
   end
 
   @doc """

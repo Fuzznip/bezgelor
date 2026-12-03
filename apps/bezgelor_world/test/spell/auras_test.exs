@@ -91,6 +91,59 @@ defmodule BezgelorWorld.Spell.AurasTest do
     end
   end
 
+  # Kinetic Rage (79757, group 1916: cap 100, type 1) is three auras per application: a
+  # periodic proxy (its drain) and two property modifiers.
+  describe "stacks of a spell with several lasting effects" do
+    @kinetic_rage 79757
+
+    defp rage(auras, cast, now) do
+      Enum.reduce(1..3, auras, fn effect, auras ->
+        extra = if effect == 1, do: %{periodic: %{kind: :proxy, tick_ms: 250}}, else: %{}
+
+        a =
+          @kinetic_rage
+          |> aura(id: cast * 10 + effect, cast: cast, duration: 0, extra: extra)
+          |> Map.put(:effect_id, effect)
+
+        auras |> add(a, now) |> elem(0)
+      end)
+    end
+
+    test "an application counts once, whatever number of its effects are auras" do
+      auras = Enum.reduce(1..4, %{}, &rage(&2, &1, &1 * 1_000))
+      assert map_size(auras) == 3
+      assert Auras.stack_counts(auras) == %{@kinetic_rage => 4}
+    end
+
+    test "one more stack keeps the tick its periodic effect was waiting for" do
+      auras = rage(%{}, 1, 0)
+      {auras, [_due]} = Auras.advance_ticks(auras, 900)
+      assert [%{next_tick_at: 500}] = for(a <- Map.values(auras), a[:periodic], do: a)
+
+      auras = rage(auras, 2, 1_000)
+      assert [%{next_tick_at: 500, stacks: 2}] = for(a <- Map.values(auras), a[:periodic], do: a)
+    end
+
+    test "SpellForceRemove's count takes that many stacks; the application goes with its last" do
+      auras = Enum.reduce(1..3, %{}, &rage(&2, &1, &1 * 1_000))
+
+      {auras, [{:stacks, %{spell4_id: @kinetic_rage}, 2}]} =
+        Auras.remove(auras, {:spell4, @kinetic_rage}, :removed, stacks: 1)
+
+      assert Auras.stack_counts(auras) == %{@kinetic_rage => 2}
+      assert Enum.all?(Map.values(auras), &(&1.stacks == 2))
+
+      {auras, removed} = Auras.remove(auras, {:spell4, @kinetic_rage}, :removed, stacks: 2)
+      assert auras == %{}
+      assert [{:removed, _, :removed}, {:removed, _, :removed}, {:removed, _, :removed}] = removed
+    end
+
+    test "an aura that does not stack goes whatever the count" do
+      {auras, _} = add(%{}, aura(@test_dot, id: 1, cast: 1))
+      assert {%{}, [{:removed, _, :removed}]} = Auras.remove(auras, {:spell4, @test_dot}, :removed, stacks: 1)
+    end
+  end
+
   describe "expiry, ticks, removal" do
     test "a duration of 0 lasts until removed; timed auras expire" do
       {auras, _} = add(%{}, aura(@surge_buff, id: 1, duration: 0))
@@ -198,6 +251,22 @@ defmodule BezgelorWorld.Spell.AurasTest do
       assert {_, [], []} = Procs.fire(auras, :took_damage, @me, @mob, 500)
       assert {_, [], [_]} = Procs.fire(auras, :took_damage, @me, @mob, 1_000)
       assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 5_000)
+    end
+
+    # Trigger 87 (a class resource changed): Augmented Blade's "ON" spell 79753 casts its
+    # "Spell Remove" 57357 when the holder meets prerequisite 37374 (Kinetic Energy < 250).
+    test "a resource-changed proc fires when the holder meets its prerequisite, and keeps its charges" do
+      proc = proc_aura(87, spell: 57357, cooldown: 250, charges: 5)
+      {auras, _} = add(%{}, put_in(proc.proc[:prerequisite], 37374))
+
+      assert {_, [], []} = Procs.fire(auras, :vital_changed, @me, nil, 0, met?: &(&1 != 37374))
+
+      assert {auras, [], [{@me, %{spell4_id: 57357, user_initiated: false}}]} =
+               Procs.fire(auras, :vital_changed, @me, nil, 0, met?: &(&1 == 37374))
+
+      assert [%{proc: %{charges: 5}}] = Map.values(auras)
+      assert {_, [], []} = Procs.fire(auras, :vital_changed, @me, nil, 100, met?: fn _ -> true end)
+      assert {_, [], [_]} = Procs.fire(auras, :vital_changed, @me, nil, 250, met?: fn _ -> true end)
     end
 
     test "target 4 is the event's other unit; charges run out; chance rolls" do

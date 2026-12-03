@@ -911,6 +911,85 @@ Within each area the most gameplay-relevant entries come first.
   0 otherwise. Where: `spell/aura_packets.ex` `cc_result/1`, `cc_log/5`;
   `zone/instance.ex` `:interrupt_armor_hit`. Status: designed (10 and 8),
   client (the rest).
+- **Stacks count: modifiers, periodic vital changes and SpellForceRemove**
+  (2026-12-03). An aura that holds stacks (Spell4StackGroup cap above 1) is
+  worth its stacks:
+  - its UnitPropertyModifier counts once per stack: a flat or per-level amount
+    times the stacks, a percentage as 1 + (percentage - 1) x stacks. Basis:
+    Kinetic Rage's tooltip (Spell4 79757, text 679906: "Each stack increases
+    Melee Damage by 0.5% and reduces Lifesteal by 1.5%", effects 217981 and
+    217975). Adding the percentages rather than compounding them is ours (the
+    tooltip reads the field with its `pctAdd` format; 100 stacks give +50%,
+    compounded they would give +65%). Where: `spell/property_modifiers.ex`.
+  - the spell its periodic Proxy casts changes a vital once per stack. Basis:
+    the same tooltip, "Drains 5 Kinetic Energy per stack every 0.25s", where
+    the tick spell 79758 is one VitalModifier of -5. Other effects of a
+    proxied spell (damage, heals) are not multiplied. Where: `spell/caster.ex`
+    `periodic_tick/3` (the `stacks` of the request).
+  - one more stack does not restart the spell's periodic effects (each keeps
+    the tick it was waiting for), so a 0.25 s tick stays a 0.25 s tick while a
+    stack is added every second. Where: `spell/auras.ex` `keep_tick/2`.
+  - SpellForceRemove takes dataBits04 stacks off each application it selects
+    and removes the application with its last one (dataBits03 holds the same
+    number in 2,255 of the 2,294 rows; 0 removes everything). Basis: the rows
+    themselves: 1 on "Remove Stack" rows (Augmented Blade's 82839, "Removes a
+    stack every 0.5s"; "Bail Out! - Remove one stack of tag"), the stack cap or
+    more on rows that clear a counter (Atomic Spear 5 of 5, Power Link 50 of
+    50), 3 of 10 for the War Mech's EMP on Overcharge. An aura that does not
+    stack holds one stack, so it goes as before. Where: `spell/aura_effects.ex`,
+    `spell/auras.ex` `remove/4` (`stacks:`).
+  - a stack count is per application, however many of the spell's effects are
+    auras (Kinetic Rage is three); SpellStack prerequisites read that count.
+  Status: derived (the counts), designed (adding percentages); client test:
+  a Warrior with Augmented Blade on gains a stack each second, the Kinetic
+  Energy bar falls faster with each, and the stacks leave one by one once it
+  is off.
+- **Persistence checks name the aura's caster as the other unit** (2026-12-04).
+  Prerequisite type 60 counts the stacks of an aura that the other unit put on
+  the unit. A persistence prerequisite is checked with the aura's caster as
+  that other unit, so a caster's own stacks count: Augmented Blade's stack
+  removal (82838) lasts while Kinetic Rage 79757 is "> 0" (prerequisite 38758),
+  stacks the Warrior put on itself. Before, the check named no other unit and
+  every type 60 comparison but NotEqual failed there. Which unit the client
+  passes for a persistence check is not read from it. Where:
+  `zone/player_auras.ex` `check_persistence/3`, `spell/aura_effects.ex`
+  `caster_persistence_holds?/2`. Status: guess; the Warrior toggle tests
+  (`test/combat/warrior_toggles_test.exs`) hold with it.
+- **Proc trigger 87: one of the holder's class resources changed**
+  (2026-12-03). Read from its 31 rows: Augmented Blade's and Power Link's "ON"
+  spells cast their "Spell Remove" under prerequisite 37374 (Kinetic Energy
+  below 250), Kinetic Fury casts buffs that last while Kinetic Energy is at
+  least 500 and 750, the Engineer rows cast Volatility-gated buffs. The
+  proc's own prerequisite (dataBits06) is tested against the holder for this
+  trigger; the other triggers do not read it yet. A trigger 87 proc keeps its
+  charges (dataBits05 is 1 or 5 on these lasting passives, so it cannot be a
+  number of uses there). It fires for changes a spell or a cost makes, not for
+  the once-a-second regeneration and out-of-combat decay. Where:
+  `spell/procs.ex`, `zone/instance.ex` `vital_changed/3`. Status: derived
+  (the trigger), designed (charges kept, regeneration left out).
+- **Damage dealt is scaled by the multiplier of the spell's school**
+  (2026-12-03): UnitProperty2 138 DamageDealtMultiplierMelee, 139 Ranged and
+  140 Spell for Spell4Base.school 1, 2 and 3 (137 + school); no multiplier for
+  school 0 or 4. Basis: the tables pair them (the Warrior's and Stalker's
+  damage spells are school 1, the Medic's and Spellslinger's 2, the Esper's 3;
+  Augmented Blade and Kinetic Rage raise 138 as "Melee Damage"). The client's
+  effect value reads only the damage-type multiplier (140 + damageType), so
+  the school multiplier is applied to the damage dealt and not to the tooltip
+  value. 986 spells raise 138 alone, most of them creature buffs ("Melee
+  Flurry", "Proactive Buff", "Enrage"): those now change what a creature's
+  school 1 spells deal. Where: `spell/damage_calculator.ex`
+  `school_multiplier/2`. Status: derived (the pairing), guess (where in the
+  formula it applies); client test: with Augmented Blade on, the same swing
+  deals more with each stack of Kinetic Rage.
+- **An ability's charges are announced at the tier held** (2026-12-03).
+  ServerSpellAbilityCharges is sent on entry and after a change of tiers or
+  of the active action set for every ability that has charges at the tier the
+  player holds it at, with the charges left. Before, only abilities with
+  charges at tier 1 were announced, so one that gains them later (Tremor,
+  Spell4Base 21806: two charges from tier 5, Spell4 49922) showed none and
+  could not be pressed. Basis: the client shows the count it is told
+  (`ServerSpellAbilityCharges`). Where: `zone/player_resources.ex`
+  `charge_packets/1`, `zone/spec_hooks.ex`. Status: derived.
 
 ## Combat: creatures
 
