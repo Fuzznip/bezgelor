@@ -222,6 +222,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # Property enum values (from NexusForever)
   @property_base_health 7
+  @property_interrupt_armor_threshold 44
 
   # EntityCommand values
   @cmd_set_platform 1
@@ -1261,7 +1262,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       cond do
         mailbox? -> []
         door? -> [{@property_base_health, @door_health / 1.0, @door_health / 1.0}]
-        true -> [{@property_base_health, max_health / 1.0, max_health / 1.0}]
+        true -> [{@property_base_health, max_health / 1.0, max_health / 1.0}] ++ armor_threshold(spawn_def)
       end
 
     # Get outfit_info from entity (populated from creature data), spawn_def, or default
@@ -1359,6 +1360,19 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # Per-spawn stats captured by NexusForever (entity_stats), e.g. the level a
   # creature was seen at, sheathed weapons, StandState (sitting, lying down).
   # They replace our computed values; Health and Shield are ours.
+  # The maximum of a creature's interrupt armor is a property the client works
+  # out from its own tables (CreatureLevel x Creature2Difficulty, or the
+  # creature's Creature2OverrideProperties: -1, impervious, for 499 creatures,
+  # most scripted bosses). The target frame draws the armor from that maximum,
+  # so a creature whose script set its armor (`:interrupt_armor_max`) is
+  # created with the maximum the server holds.
+  defp armor_threshold(spawn_def) do
+    case spawn_def[:interrupt_armor_max] do
+      max when is_number(max) -> [{@property_interrupt_armor_threshold, max / 1.0, max / 1.0}]
+      _ -> []
+    end
+  end
+
   defp merge_spawn_stats(stats, overrides) when is_list(overrides) do
     spawn_stats =
       for %{stat_id: id, value: value} <- overrides,

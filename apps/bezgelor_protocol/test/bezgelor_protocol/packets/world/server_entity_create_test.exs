@@ -127,6 +127,18 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
       assert length(command_ids(packet)) == 8
     end
 
+    test "a creature whose script set its interrupt armor is created with the maximum (property 44)" do
+      plain = ServerEntityCreate.from_creature(creature_state(%{stat_overrides: [%{stat_id: 21, value: 2.0}]}))
+      assert plain.properties == [{7, 100.0, 100.0}]
+
+      for max <- [3, 0, -1] do
+        set = ServerEntityCreate.from_creature(creature_state(%{interrupt_armor_max: max}))
+        assert set.properties == [{7, 100.0, 100.0}, {44, max / 1.0, max / 1.0}]
+        # still decodes
+        assert length(command_ids(set)) == 8
+      end
+    end
+
     test "a spawn with an ActivePropId writes WorldPlacement type 1 (the unit replaces a prop of the client's world)" do
       plain = ServerEntityCreate.from_creature(creature_state(%{entity_type: 10}))
       bound = ServerEntityCreate.from_creature(creature_state(%{entity_type: 10, active_prop_id: 4_435_923}))

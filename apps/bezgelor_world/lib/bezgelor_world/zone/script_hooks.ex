@@ -49,6 +49,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @stat_interrupt_armor 21
   # Property BaseHealth; the damage-dealt multipliers DamageCalculator reads (140 + damageType: Physical 1, Tech 2, Magic 3)
   @property_base_health 7
+  @property_interrupt_armor_threshold 44
   @damage_dealt_properties [141, 142, 143]
   @door_closed 3
   @door_open 4
@@ -1137,17 +1138,27 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, key, {:set_interrupt_armor, who, value}, _e) do
     guids = units(state, key, who)
 
-    for guid <- guids,
-        do:
-          to_viewers(guid, %World.ServerEntityStatUpdateInteger{
-            unit_id: guid,
-            stat: @stat_interrupt_armor,
-            value: value
-          })
+    # The client draws the armor from its maximum, property
+    # InterruptArmor_Threshold (44), which it otherwise takes from its own
+    # tables: -1 (impervious, a grey shield) for most scripted bosses, whatever
+    # the stat says. Send the maximum first, then the count.
+    for guid <- guids do
+      to_viewers(guid, %World.ServerEntityPropertiesUpdate{
+        unit_id: guid,
+        properties: [{@property_interrupt_armor_threshold, value / 1, value / 1}]
+      })
+
+      to_viewers(guid, %World.ServerEntityStatUpdateInteger{
+        unit_id: guid,
+        stat: @stat_interrupt_armor,
+        value: value
+      })
+    end
 
     # The spell pipeline's interrupt armor (Zone.Creatures.interrupt_armor/2,
     # F2) takes its maximum from the spawn's stat 21 and the current value
-    # from :interrupt_armor; set both.
+    # from :interrupt_armor; set both. :interrupt_armor_max puts the maximum
+    # in the ServerEntityCreate of a player who sees the creature later.
     update_creatures(state, guids, fn c ->
       spawn_def = Map.get(c, :spawn_def) || %{}
 
@@ -1158,7 +1169,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
       c
       |> Map.put(:interrupt_armor, value)
-      |> Map.put(:spawn_def, Map.put(spawn_def, :stat_overrides, overrides))
+      |> Map.put(:spawn_def, spawn_def |> Map.put(:stat_overrides, overrides) |> Map.put(:interrupt_armor_max, value))
     end)
   end
 

@@ -188,8 +188,11 @@ defmodule BezgelorWorld.Script.RuntimeTest do
     assert Instance.get_creature(zone, a.entity.guid).entity.faction == 312
 
     signal(zone, :armor, 2)
+    # the maximum (property 44), then the count (stat 21)
+    await_packet(:server_entity_properties_update)
     await_packet(:server_entity_stat_update_integer)
     assert Instance.get_creature(zone, b.entity.guid).interrupt_armor == 2
+    assert Instance.get_creature(zone, b.entity.guid).spawn_def.interrupt_armor_max == 2
 
     signal(zone, :door, :open)
     await_packet(:server_entity_stand_state)
