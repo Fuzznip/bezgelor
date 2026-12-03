@@ -463,7 +463,9 @@ defmodule BezgelorWorld.Instances do
   @doc """
   The portal a Creature2 is: `%{creature_id, instance_portal_id, type, levels,
   direction, world_id}` (`world_id` the destination of an entrance, from the
-  instance data), or `{:error, reason}`.
+  instance data), or `{:error, reason}`. A transport ship
+  (`BezgelorWorld.TransportShips`) is `direction: :travel` with its open-world
+  destination `to`.
   """
   @spec portal(non_neg_integer()) :: {:ok, map()} | {:error, atom()}
   def portal(creature_id) do
@@ -500,6 +502,9 @@ defmodule BezgelorWorld.Instances do
            levels: Rules.portal_levels(portal_id || known.instance_portal_id)
          }}
 
+      ship = BezgelorWorld.TransportShips.get(creature_id) ->
+        {:ok, %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :travel, to: ship.to}}
+
       true ->
         {:error, :unknown_destination}
     end
@@ -528,6 +533,16 @@ defmodule BezgelorWorld.Instances do
   defp use_portal(state, _unit_id, %{direction: :exit}) do
     {_result, packets, state} = exit_instance(state, :exit_portal)
     {packets, state}
+  end
+
+  # A transport ship: to its place in the open world.
+  defp use_portal(state, _unit_id, %{direction: :travel, to: to} = portal) do
+    Logger.info("[Portal] #{state.session_data[:character_name]} takes transport ship #{portal.creature_id}")
+
+    case BezgelorProtocol.Teleport.teleport_to(state, Map.put(to, :source, :portal)) do
+      {:ok, packets, state} -> {packets, state}
+      {:error, _why, packets, state} -> {packets, state}
+    end
   end
 
   defp use_portal(state, unit_id, portal) do

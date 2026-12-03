@@ -4214,6 +4214,32 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (hand-written entry), `ObjectiveTeleports`. Status: derived (the destination), designed (that the step moves the
   player). The gate before the ship (the object "Q5866 - Gate - Levian Bay - ACT III", 26859; reports 304 and 532)
   is not changed by this entry.
+- **Transport ships: the capitals' "Ship to ..." terminals** (2026-12-03, a player report). Illium's Ship to
+  Whitevale (Creature2 67494) is an InstancePortal object whose InstancePortal row (165) is of type 1, so the client
+  offers the click, but the row names no map and the unit's activate spells (Spell4 76133 and 76134) have an
+  Activate effect only: nothing in the client data moves the player, and the click was refused with GenericError
+  InstanceNotFound ("Unable to transfer character to instance"). One table, `transport_ships.json`, gives such a
+  unit its place in the open world, a WorldLocation2 or an explicit world, zone, position and yaw, and says how it
+  was found. The first entry: 67494 lands on WorldLocation2 32543 (world 51, zone 1151, Palerock Post, 1779.948
+  -998.343 -734.381), the arrival of the client's own "Transportation - Illium to Whitevale" spell (Spell4 42153),
+  4.5 m from Captain Visia (Creature2 40715), whose "Whitevale to Illium" spell (42154) arrives where the ship
+  stands in Illium. Provenance derived: the destination is the older spell's; that the later ship kept it is an
+  assumption, checked in the client on 2026-12-03. No level gate: the two activate spells differ by a level
+  prerequisite (22) and both are offered. The other ships of Illium's Spaceport Alpha and Thayd's Spaceport Horizon followed the same day, each on a
+  marker chosen among candidates in a client test: the arrival of an older "Transportation" spell where the client
+  has one (Whitevale from Thayd 37803, Farside 36743 and 36742, Grimvault's first hubs 44957 and 44999), the
+  marker beside the return ship where one stands at the landing (Malgrave 40705 and 40707, Blighthaven 49902 and
+  49901, the Defile 49899 and 49900), a marker in the place the quest text names (Wilderrun 49716 and 21659,
+  Arcterra 49948 for both factions), and a guess from the camps' names for Northern Wastes (49748, 49747) and
+  Crimson Badlands (53011, 53009); each entry's `basis` says which. Farside, Northern Wastes, Crimson Badlands and
+  Arcterra have no captured units and no ship back, so their eight entries are held back (`held_back` in the file,
+  which the server does not read) and those panels stay refused until the zones have a way back. The return ships are entries too: those of Malgrave, Grimvault, Blighthaven and the Defile arrive on a raised
+  platform of Spaceport Alpha (WorldLocation2 49914) or, for Thayd, in Spaceport Horizon (49939, with Wilderrun's),
+  the markers that follow the Blighthaven and Defile panels' own in their block. Wilderrun's ship to Illium arrives
+  on the north platform, which has no marker: -3575.2 -862.3 -538.0, facing as computed from the two platforms
+  that have one (the marker is 13.2 m from the platform's ship marker, 7.8 m below it, at the same angle to the
+  ship's heading). The Transport to Star-Comm Basin (70678, 70681) has no entry and stays refused. Where:
+  `BezgelorWorld.TransportShips`, `Instances.portal/1` (`direction: :travel`).
 - **Objective teleports: the way back from Celestion to Everstar Grove** (2026-12-01, a player report after 1.1.0,
   world 51 zone 2447). The portal beside the Celestion arrival (Creature2 37049, the same model as the Portal to
   Celestion 32269) casts Spell4 44214, a yes/no whose effects are Activate and a RavelSignal for retail's script, so

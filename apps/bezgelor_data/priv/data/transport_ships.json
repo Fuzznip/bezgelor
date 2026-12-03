@@ -1,0 +1,285 @@
+{
+ "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, 'Transport ships'; BezgelorWorld.TransportShips). The unit's InstancePortal row names no map and its activate spells have an Activate effect only, so nothing in the client data moves the player. `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. `held_back` lists ships whose destination is known but which are not offered yet: the server does not read it, so their click stays refused.",
+ "ships": [
+  {
+   "creature": 67494,
+   "label": "Illium: Ship to Whitevale",
+   "to": {
+    "world_location": 32543
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Illium to Whitevale - Yes/No - CSI' spell (Spell4 42153, its Teleport effect's WorldLocation2 32543: world 51, zone 1151, Palerock Post, 1779.948 -998.343 -734.381), 4.5 m from Captain Visia (Creature2 40715), whose 'Transportation - Whitevale to Illium' spell (Spell4 42154) arrives on WorldLocation2 32536, the spot where this ship stands in Illium. The ship's own spells (Spell4 76133 and 76134) have an Activate effect only. That the later ship kept the older spell's arrival is an assumption; it was checked in the client on 2026-12-03."
+  },
+  {
+   "creature": 67490,
+   "label": "Thayd: Ship to Whitevale",
+   "to": {
+    "world_location": 37803
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Thayd to Whitevale' spell (Spell4 45066, its Teleport effect's WorldLocation2 37803, world 51, zone 1099, Thermock Hold, beside its taxi kiosk). That the later ship kept the older spell's arrival is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47505,
+   "label": "Illium: Ship to Wilderrun",
+   "to": {
+    "world_location": 49716
+   },
+   "provenance": "guess",
+   "basis": "the quest text 'Access a Ship in Spaceport Alpha to secure transport to Fort Vigilance in Wilderrun' names the place; WorldLocation2 49716 (world 22, zone 1404, Fort Vigilance) is a marker of the block made with the ships, 39 m from the return ship (Creature2 47606). No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47459,
+   "label": "Thayd: Ship to Wilderrun",
+   "to": {
+    "world_location": 21659
+   },
+   "provenance": "guess",
+   "basis": "the quest text 'Access a Ship in Spaceport Horizon to secure transport to Fool's Hope in Wilderrun' names the place; WorldLocation2 21659 (world 22, zone 1403, Fool's Hope) is the arrival of the Exile Scientist portal to Wilderrun (Spell4 59263), 26 m from the return ship (Creature2 47605). No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51202,
+   "label": "Illium: Ship to Malgrave",
+   "to": {
+    "world_location": 40705
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 40705 (world 1061, zone 430, Shinysand Oasis) is 6.2 m from the return ship there ('Ship to Illium', Creature2 51204); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51207,
+   "label": "Thayd: Ship to Malgrave",
+   "to": {
+    "world_location": 40707
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 40707 (world 1061, zone 430, Shinysand Oasis) is 8.1 m from the return ship there ('Ship to Thayd', Creature2 51208); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67493,
+   "label": "Illium: Ship to Grimvault",
+   "to": {
+    "world_location": 44957
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Illium to Grimvault (First Hub) - Dominion' spell (Spell4 74835, its Teleport effect's WorldLocation2 44957, world 1061, zone 2083, Vigilant Incursion, 14 m from the return ship 70404). That the later ship kept the older spell's arrival is an assumption. The client also has a 'Start' arrival (Spell4 42159, WorldLocation2 27995); retail may have chosen by quest progress. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67488,
+   "label": "Thayd: Ship to Grimvault",
+   "to": {
+    "world_location": 44999
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Illium to Grimvault (First Hub) - Exile' spell (Spell4 74836, its Teleport effect's WorldLocation2 44999, world 1061, zone 2526, The Final Stand). That the later ship kept the older spell's arrival is an assumption. The client also has a 'Start' arrival (Spell4 74834, WorldLocation2 27994); retail may have chosen by quest progress. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70382,
+   "label": "Illium: Ship to Blighthaven",
+   "to": {
+    "world_location": 49902
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49902 (world 1061, zone 4306, Nursery Trading Post) is 4.2 m from the return ship there ('Ship to Illium', Creature2 70386); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70383,
+   "label": "Thayd: Ship to Blighthaven",
+   "to": {
+    "world_location": 49901
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49901 (world 1061, zone 4306, Nursery Trading Post) is 4.4 m from the return ship there ('Ship to Thayd', Creature2 70387); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70384,
+   "label": "Illium: Ship to the Defile",
+   "to": {
+    "world_location": 49899
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49899 (world 1061, zone 4159, Final Light) is 3.3 m from the return ship there ('Ship to Illium', Creature2 70388); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70385,
+   "label": "Thayd: Ship to the Defile",
+   "to": {
+    "world_location": 49900
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49900 (world 1061, zone 4158, Hope's Dare) is 5.4 m from the return ship there ('Ship to Thayd', Creature2 70389); no table names the arrival, the return ship marks the landing. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51204,
+   "label": "Malgrave: Ship to Illium",
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 (world 22, zone 2193, Spaceport Alpha, a raised platform 40 m from the Blighthaven and Defile panels) follows the two panels' markers 49912 and 49913 in the block made with the Blighthaven, Defile and Grimvault ships; no table links it to the ship. The ship is older than the marker; the project gave it the same arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70404,
+   "label": "Grimvault: Ship to Illium",
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 (world 22, zone 2193, Spaceport Alpha, a raised platform 40 m from the Blighthaven and Defile panels) follows the two panels' markers 49912 and 49913 in the block made with the Blighthaven, Defile and Grimvault ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70386,
+   "label": "Blighthaven: Ship to Illium",
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 (world 22, zone 2193, Spaceport Alpha, a raised platform 40 m from the Blighthaven and Defile panels) follows the two panels' markers 49912 and 49913 in the block made with the Blighthaven, Defile and Grimvault ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70388,
+   "label": "The Defile: Ship to Illium",
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 (world 22, zone 2193, Spaceport Alpha, a raised platform 40 m from the Blighthaven and Defile panels) follows the two panels' markers 49912 and 49913 in the block made with the Blighthaven, Defile and Grimvault ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47605,
+   "label": "Wilderrun: Ship to Thayd",
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 (world 51, zone 2548, Spaceport Horizon, 8.5 m from the Grimvault panel) follows the Blighthaven and Defile panels' markers 49937 and 49938 in the block made with those ships; no table links it to the ship. The ship is older than the marker; the project gave it the same arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51208,
+   "label": "Malgrave: Ship to Thayd",
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 (world 51, zone 2548, Spaceport Horizon, 8.5 m from the Grimvault panel) follows the Blighthaven and Defile panels' markers 49937 and 49938 in the block made with those ships; no table links it to the ship. The ship is older than the marker; the project gave it the same arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70405,
+   "label": "Grimvault: Ship to Thayd",
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 (world 51, zone 2548, Spaceport Horizon, 8.5 m from the Grimvault panel) follows the Blighthaven and Defile panels' markers 49937 and 49938 in the block made with those ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70387,
+   "label": "Blighthaven: Ship to Thayd",
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 (world 51, zone 2548, Spaceport Horizon, 8.5 m from the Grimvault panel) follows the Blighthaven and Defile panels' markers 49937 and 49938 in the block made with those ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70389,
+   "label": "The Defile: Ship to Thayd",
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 (world 51, zone 2548, Spaceport Horizon, 8.5 m from the Grimvault panel) follows the Blighthaven and Defile panels' markers 49937 and 49938 in the block made with those ships; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47606,
+   "label": "Wilderrun: Ship to Illium",
+   "to": {
+    "world_id": 22,
+    "zone_id": 2193,
+    "position": [
+     -3575.2,
+     -862.3,
+     -538.0
+    ],
+    "yaw": -41.5
+   },
+   "provenance": "guess",
+   "basis": "no marker stands on the north platform of Spaceport Alpha, so the spot is computed: on the two platforms that have an arrival marker, the marker is 13.2 m from the platform's ship marker and 7.8 m below it, at the same angle to the ship's heading, and faces 83 to 85 degrees off it (WorldLocation2 49914 against 49620, 36729 against 49618). The same offset and facing from the north platform's ship marker 49619 give this position. A designed value with no retail source; the position was checked in a client test on 2026-12-03."
+  }
+ ],
+ "held_back_reason": "Farside, Northern Wastes, Crimson Badlands and Arcterra have no captured units and no ship back, so a player who went there could only leave by recall. Move an entry to `ships` when its zone has a way back.",
+ "held_back": [
+  {
+   "creature": 67492,
+   "label": "Illium: Ship to Farside",
+   "to": {
+    "world_location": 36743
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Illium to Farside' spell (Spell4 42161, its Teleport effect's WorldLocation2 36743, world 1421, zone 2087, Virtue's Landing). That the later ship kept the older spell's arrival is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67487,
+   "label": "Thayd: Ship to Farside",
+   "to": {
+    "world_location": 36742
+   },
+   "provenance": "derived",
+   "basis": "the arrival of the client's own 'Transportation - Thayd to Farside EXILE' spell (Spell4 44076, its Teleport effect's WorldLocation2 36742, world 1421, zone 2086, Walker's Landing). That the later ship kept the older spell's arrival is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67501,
+   "label": "Illium: Ship to Northern Wastes",
+   "to": {
+    "world_location": 49748
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49748 (world 1658, zone 1798, Camp Icefury) is the ground marker of a pair made with the ships (49635 is 11 m above it). That the Dominion lands at Camp Icefury and the Exiles at Darkstone's Landing is a guess from the camps' names. The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67489,
+   "label": "Thayd: Ship to Northern Wastes",
+   "to": {
+    "world_location": 49747
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49747 (world 1658, zone 1787, Darkstone's Landing) is the lower marker of a pair made with the ships (49636 is 22 m above it). That the Exiles land at Darkstone's Landing and the Dominion at Camp Icefury is a guess from the camps' names. The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67491,
+   "label": "Illium: Ship to Crimson Badlands",
+   "to": {
+    "world_location": 53011
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53011 (world 2997, zone 1969, Crimson Command) is a facing marker in the Dominion camp; no table links it to the ship, and that the Dominion lands at Crimson Command is a guess from the camp's name. The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67480,
+   "label": "Thayd: Ship to Crimson Badlands",
+   "to": {
+    "world_location": 53009
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53009 (world 2997, zone 1968, Bloodstone Landing) is a facing marker in the Exile camp, the counterpart of 53011; no table links it to the ship, and that the Exiles land at Bloodstone Landing is a guess from the camp's name. The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70783,
+   "label": "Illium: Ship to Arcterra",
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "the quest text 'Access a Ship in Spaceport Alpha in Illium to secure transport to Shiverskull Tower' links WorldLocation2 49948 (world 3335, zone 4767, Shiverskull Tower). The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70782,
+   "label": "Thayd: Ship to Arcterra",
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "the quest text 'Access a Ship in Spaceport Horizon in Thayd to secure transport to Shiverskull Tower' links WorldLocation2 49948 (world 3335, zone 4767, Shiverskull Tower). The world has no captured units. Chosen among the candidate markers in a client test on 2026-12-03."
+  }
+ ]
+}
