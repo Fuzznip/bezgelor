@@ -205,6 +205,16 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     for id <- [70_967, 70_975, 71_386], do: refute(id in placed)
   end
 
+  test "an instance's boss is not a guessed kill target in the open world (9798: Wrathbone stood beside the giver in Algoroc)" do
+    # Academic Excellence's kill objective 18782 has no map marker, and the rule for that put the
+    # Protogames Academy's last boss (67944, veteran 71226) beside the quest giver, with the dungeon's loot.
+    for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
+      refute s.creature_id in [67_944, 71_226], "Wrathbone is placed in world #{world}: #{s.label}"
+    end
+
+    assert 68_467 in DesignedSpawns.creature_ids(51), "the quest's giver still stands in Algoroc"
+  end
+
   test "level 1-20 givers, receivers and targets the captures lack get the client's own location (#308)" do
     # Receiver locations (Quest2 WorldLocation2IdReceiver). Creature 71089 is captured a
     # metre off WorldLocation2 50325, so the receiver 71088 offsets onto the ring around it.

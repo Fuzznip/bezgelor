@@ -3801,12 +3801,19 @@ and why.
   them; now seven. Seizing Control (5859, 8787: count 5, the remains of Eldan
   Constructs in Security Hub Sigma) had none in Sigma at all and gets five.
   Status: designed.
+- **An instance's boss is never placed in the open world** (2026-12-03): a kill objective with no marker in the
+  giver's world puts its target beside the quest giver, a guess. "[Dungeon] Academic Excellence" (9798, objective
+  18782, given in Algoroc) names Wrathbone (67944), so the Protogames Academy's last boss stood beside the giver
+  in Algoroc and dropped the dungeon's loot there. A creature an instance definition places with `role` "boss"
+  (`instances/*.json` `spawns`) is now left out of that guess, and out of `unplaced`: it stands in its instance,
+  where the objective is done. Where: `tools/designed_spawns/generate.py` (`instance_bosses`),
+  `test/quest/designed_spawns_test.exs`. Status: designed.
 - **Creatures with no location of their own are listed unplaced, not guessed**
   (`unplaced` in `designed_spawns.json`, each entry one creature in one role
   with its reason; 25202, 56166 and 75865 appear in two roles, and 24982,
-  30903, 50949 and 67944 have a designed spawn in another role or quest). It
+  30903 and 50949 have a designed spawn in another role or quest). It
   breaks down as: objectives that name no map marker in a spawned world (9799,
-  30903, 54707, 57065, 67944); activation objectives needing a top-up with no
+  30903, 54707, 57065); activation objectives needing a top-up with no
   marker either (18876, 25248, 25337); givers of quests with no followed-quest receiver location,
   not their own receiver and no objective marker (11285, 25088, 25202, 25811,
   41336, 53655, 53656, 53715, 53716, 53725, 53726, 53849, 53851, 56166, 75865);

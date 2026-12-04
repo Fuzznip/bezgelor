@@ -736,6 +736,13 @@ def main():
                     elif not ids or any(i in spawned_ids[world] for i in ids):
                         continue
                     mk = target_markers(o, role, ids, {world})
+                    # A boss an instance definition places (Wrathbone of the Protogames Academy, quest
+                    # 9798 from Algoroc) is not invented beside the quest giver: the objective is done
+                    # in the instance, and a boss in the open world drops the dungeon's loot there.
+                    if not mk and role == 'kill':
+                        ids = [i for i in ids if i not in instance_bosses]
+                        if not ids:
+                            continue
                     # Without a marker here the creatures are only invented when they
                     # exist nowhere (a guess beside the quest giver); with one, when
                     # they are missing from this world.
@@ -854,9 +861,17 @@ def main():
     # An instance with a spawn file of its own (instances/*.json: the Exile arkship, the New
     # Player Experience) is placed there, by hand; a designed spawn would stand beside it.
     instance_worlds = set()
+    # The bosses those files place (`role` "boss"; `creature_id` is a number or one per difficulty):
+    # a kill objective without a marker never puts one in the open world (`one_pass`).
+    instance_bosses = set()
     for f in sorted(os.listdir(DATA + 'instances')):
         if f.endswith('.json'):
-            instance_worlds.add(json.load(open(DATA + 'instances/' + f)).get('world_id'))
+            inst = json.load(open(DATA + 'instances/' + f))
+            instance_worlds.add(inst.get('world_id'))
+            for sp in inst.get('spawns', []):
+                if isinstance(sp, dict) and sp.get('role') == 'boss':
+                    cid = sp.get('creature_id')
+                    instance_bosses.update(cid.values() if isinstance(cid, dict) else [cid])
     spawn_worlds -= instance_worlds
     unplaced = []
 
@@ -1031,6 +1046,8 @@ def main():
                     mk = freed_from_markers(q, o)
                 if not mk:
                     for cid in ids:
+                        if role == 'kill' and cid in instance_bosses:
+                            continue  # stands in its instance
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
                     continue
                 count = max(o.get('count', 1), 1) if role != 'talk' else 1

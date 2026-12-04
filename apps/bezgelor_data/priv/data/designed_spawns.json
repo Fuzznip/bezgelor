@@ -33089,31 +33089,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 67944,
-   "entity_type": 0,
-   "position": [
-    4173.674,
-    -1051.706,
-    -4062.469
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 26004,
-   "faction1": 1322,
-   "faction2": 1322,
-   "level": 10,
-   "respawn_time_ms": 60000,
-   "quest_id": 9798,
-   "role": "kill",
-   "basis": "objective 18782 has no marker: around the quest giver 68467: guess",
-   "provenance": "guess"
-  },
-  {
-   "world_id": 51,
    "creature_id": 68467,
    "entity_type": 0,
    "position": [
@@ -54095,12 +54070,6 @@
    "role": "giver",
    "quest_id": 9171,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 67944,
-   "role": "kill",
-   "quest_id": 9798,
-   "reason": "objective 18782 has no map marker in a world the server spawns"
   },
   {
    "creature_id": 68171,
