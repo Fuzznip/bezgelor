@@ -204,6 +204,151 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
       refute log =~ "[MoveCheck]"
     end
 
+    test "a carry by the zone (a script's push) moves the player's own client: control taken, the position, control back",
+         %{state: state} do
+      trust(movement: [mode: :reject])
+      guid = state.session_data.entity_guid
+      to = {900.0, 20.0, 900.0}
+
+      log =
+        capture_log(fn ->
+          {packets, carried} = Teleport.carried(state, to)
+
+          # The client drops an entity command for a unit it controls: the server holds the control for it.
+          assert Enum.map(packets, &elem(&1, 0)) ==
+                   [
+                     :server_movement_control_remove,
+                     :server_entity_command,
+                     :server_movement_control
+                   ]
+
+          {:server_entity_command, command} = Enum.at(packets, 1)
+          assert <<^guid::little-32, _::binary>> = command
+          assert position(carried) == to
+
+          # What the client still sends from where it stood is ignored until it acknowledges the control.
+          assert {:ok, held} = move(carried, {11.0, 20.0, 30.0})
+          assert position(held) == to
+          {:ok, acked} = MovementControlAckHandler.handle(<<1::little-32>>, held)
+          assert {:ok, moved} = move(acked, {901.0, 20.0, 900.0})
+          assert position(moved) == {901.0, 20.0, 900.0}
+
+          # A far carry shows the client's loading screen before the control comes back.
+          {far, _} = Teleport.carried(state, to, loading_screen: true)
+
+          assert Enum.map(far, &elem(&1, 0)) ==
+                   [
+                     :server_movement_control_remove,
+                     :server_entity_command,
+                     :server_loading_screen,
+                     :server_movement_control
+                   ]
+        end)
+
+      refute log =~ "[MoveCheck]"
+    end
+
+    test "a carry that flies: control taken and a path along an arc; the landing gives the control back",
+         %{state: state} do
+      trust(movement: [mode: :reject])
+      guid = state.session_data.entity_guid
+      to = {190.0, 20.0, 30.0}
+
+      log =
+        capture_log(fn ->
+          {packets, flying} = Teleport.carried(state, to, flight: %{ms: 3_000, height: 40.0})
+
+          # No control back yet: the server flies the unit.
+          assert [
+                   {:server_movement_control_remove, _},
+                   {:server_entity_command, <<^guid::little-32, _::binary>>}
+                 ] =
+                   packets
+
+          assert position(flying) == to
+          assert %{ms: 3_000, position: ^to} = flying.session_data.carry_flight
+
+          # What the client sends on the way is ignored.
+          assert {:ok, held} = move(flying, {11.0, 20.0, 30.0})
+          assert position(held) == to
+
+          {landing, landed} = Teleport.landed(held)
+
+          assert [
+                   {:server_entity_command, <<^guid::little-32, _::binary>>},
+                   {:server_movement_control, _}
+                 ] =
+                   landing
+
+          refute Map.has_key?(landed.session_data, :carry_flight)
+          {:ok, acked} = MovementControlAckHandler.handle(<<1::little-32>>, landed)
+          assert {:ok, moved} = move(acked, {191.0, 20.0, 30.0})
+          assert position(moved) == {191.0, 20.0, 30.0}
+
+          # Nothing to land when no flight is under way.
+          assert {[], ^moved} = Teleport.landed(moved)
+        end)
+
+      refute log =~ "[MoveCheck]"
+
+      # The throw (NexusForever's forced movement): a key every 100 ms from the start to the end, 40 m above the
+      # straight line at its middle, in 3 s, with the velocity of that parabola; falling, then nothing.
+      commands = Teleport.flight_commands(@start, to, %{ms: 3_000, height: 40.0})
+      assert Enum.map(commands, & &1.type) == [:set_position_keys, :set_velocity_keys, :set_state_keys]
+      assert %{keys: keys} = Enum.find(commands, &(&1.type == :set_position_keys))
+      assert length(keys) == 31
+      assert List.first(keys) == {0, @start}
+      assert {3_000, {ex, ey, ez}} = List.last(keys)
+      assert_in_delta ex, 190.0, 0.001
+      assert_in_delta ey, 20.0, 0.001
+      assert_in_delta ez, 30.0, 0.001
+      assert {1_500, {_, top, _}} = Enum.at(keys, 15)
+      assert_in_delta top, 60.0, 0.001
+      assert %{keys: [{0, {vx, up, vz}} | _] = velocities} = Enum.find(commands, &(&1.type == :set_velocity_keys))
+      assert length(velocities) == 31
+      assert_in_delta vx, 60.0, 0.001
+      assert_in_delta up, 160 / 3, 0.001
+      assert_in_delta vz, 0.0, 0.001
+      assert {1_500, {_, level, _}} = Enum.at(velocities, 15)
+      assert_in_delta level, 0.0, 0.001
+      # (it stops where it lands)
+      assert List.last(velocities) == {3_000, {0.0, 0.0, 0.0}}
+      # (Velocity | Fall for the flight; it does not spin, so no rotation keys: it keeps its facing)
+      assert %{keys: [{0, 0x09}, {3_000, 0}]} = Enum.find(commands, &(&1.type == :set_state_keys))
+
+      # The keys' times count from the clock the caller gives (the entity clock of the command).
+      clocked = Teleport.flight_commands(@start, to, %{ms: 3_000, height: 40.0, clock: 50_000})
+      assert %{keys: [{50_000, @start} | _] = on_clock} = Enum.find(clocked, &(&1.type == :set_position_keys))
+      assert {53_000, _} = List.last(on_clock)
+      assert %{keys: [{50_000, _}, {53_000, 0}]} = Enum.find(clocked, &(&1.type == :set_state_keys))
+
+      # Two turns about the vertical at one speed, ending the way the unit faced. A sidestep: one more key just
+      # after the first key 37.5 m along, the same point 2 m to the right of the way (here +X, so +Z).
+      thrown = Teleport.flight_commands(@start, to, %{ms: 3_000, height: 40.0, spins: 2, facing: 1.0, hitch: %{after_m: 37.5, right_m: 2.0}})
+      assert Enum.map(thrown, & &1.type) == [:set_position_keys, :set_velocity_keys, :set_rotation_keys, :set_state_keys]
+      assert %{keys: turns} = Enum.find(thrown, &(&1.type == :set_rotation_keys))
+      assert length(turns) == 31
+      assert {0, {first, +0.0, +0.0}} = List.first(turns)
+      assert_in_delta first, 1.0, 0.001
+      assert {3_000, {last, _, _}} = List.last(turns)
+      assert_in_delta last, 1.0, 0.001
+      assert Enum.all?(turns, fn {_, {y, p, r}} -> y > -:math.pi() - 0.001 and y <= :math.pi() + 0.001 and p == 0.0 and r == 0.0 end)
+      # (24 degrees every 100 ms, always the same way)
+      {_, {second, _, _}} = Enum.at(turns, 1)
+      assert_in_delta second - first, 2 * :math.pi() / 15, 0.001
+      assert %{keys: [{0, 0x04_0009}, {3_000, 0}]} = Enum.find(thrown, &(&1.type == :set_state_keys))
+
+      assert %{keys: stepped} = Enum.find(thrown, &(&1.type == :set_position_keys))
+      assert length(stepped) == length(keys) + 1
+      i = Enum.find_index(stepped, fn {_, {x, _, _}} -> x - 10.0 >= 37.5 end)
+      {at, {x, y, z}} = Enum.at(stepped, i)
+      {side_at, {sx, sy, sz}} = Enum.at(stepped, i + 1)
+      assert side_at > at and side_at < elem(Enum.at(stepped, i + 2), 0)
+      assert_in_delta sx, x, 0.001
+      assert_in_delta sy, y, 0.001
+      assert_in_delta sz - z, 2.0, 0.001
+    end
+
     test "the speed the zone reports and a dash widen the budget", %{state: state} do
       session = state.session_data
       assert MovementCheck.allowed_speed(session) == 10.0

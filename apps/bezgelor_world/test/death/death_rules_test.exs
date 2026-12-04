@@ -99,6 +99,18 @@ defmodule BezgelorWorld.DeathRulesTest do
       refute HoloCrypt.checkpoint?(Enum.at(doc["objectives"], 2))
     end
 
+    test "instance: where the data places Holo-Crypts the dead wake in front of the nearest (Protogames Academy)" do
+      # dead beside Invulnotron's anchor: 3 m in front of the first platform's Holo-Crypt (it faces +Z), with its facing,
+      # whatever objectives succeeded
+      ctx = %{world_id: 3173, position: {-24_330.6, -974.09, -28_917.8}}
+      first = {-24_398.37, -974.83, -29_012.54}
+      assert {:ok, %{position: ^first, rotation: {3.1416, _, _}}, _} = HoloCrypt.instance(ctx, fn _ -> false end)
+      assert {:ok, %{position: ^first}, _} = HoloCrypt.instance(ctx, fn _ -> true end)
+      # dead beside Gromka's anchor: in front of her platform's (it faces +X)
+      gromka = %{ctx | position: {-24_424.6, -974.09, -28_788.1}}
+      assert {:ok, %{position: {-24_538.98, -974.71, -28_849.04}}, _} = HoloCrypt.instance(gromka, fn _ -> false end)
+    end
+
     test "the Holo-Crypt units of the world's spawns (Auroria has two in the retail capture)" do
       assert {:ok, _, "the Holo-Crypt"} = HoloCrypt.open_world(%{world_id: 22, position: {2290.0, -774.0, -2500.0}, faction_id: 167, terminals: []})
     end

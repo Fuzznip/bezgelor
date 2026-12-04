@@ -169,7 +169,13 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:pvp, :start, team, %{position, yaw}}` - move a team's start (respawn waves
       use it); `{:pvp, :regroup}` - everybody goes to their start, the dead come back
     * `{:push, who, {x, y, z}}` - put players at a position in the zone without a
-      world change (an ejector panel's blast); everybody sees it as a SetPosition
+      world change (an ejector panel's blast, a launcher's flight): the player's own
+      client is moved with its control taken and given back, the others see a
+      SetPosition; `{:push, who, position, loading_screen: true}` shows the client's
+      loading screen on the way (a far push, where the surroundings have to load);
+      `flight: %{ms: ms, height: metres}` flies the player there along an arc first
+      (a launcher's throw), for everybody to see; its landing does no fall damage
+      unless the flight says `fall_damage: true`
 
   ## Flavour
 

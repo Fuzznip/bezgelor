@@ -29,7 +29,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   alias BezgelorWorld.Script.{Encounter, Registry}
   alias BezgelorWorld.Script.ProtogamesAcademyTest.Spawner
   alias BezgelorWorld.Scripts.ProtogamesAcademy, as: Dungeon
-  alias BezgelorWorld.Scripts.ProtogamesAcademy.{FlameWave, Flameling, Generator, Gromka, Invulnotron, Iruki, SeekNSlaughter, Shrapnel, SuperInvulnotron, Wrathbone}
+  alias BezgelorWorld.Scripts.ProtogamesAcademy.{FlameWave, Flameling, Generator, Gromka, Invulnotron, Iruki, Launcher, SeekNSlaughter, Shrapnel, SuperInvulnotron, Wrathbone}
 
   @invulnotron 67_475
   @invulnotron_vet 71_082
@@ -131,6 +131,21 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       transfers = doc()["routes"]["transfers"]["positions"]
       assert Map.keys(transfers) |> Enum.sort() == ["gromka", "iruki", "review", "seminar"]
       assert [_, _, _] = doc()["routes"]["gromka_room"]["center"]
+
+      # the Launcher of the first room: the client's creature and spells, bound to its script; it stands in the
+      # middle of the room it throws from
+      launcher = doc()["routes"]["transfers"]["launcher"]
+      assert launcher["creature_id"] == Launcher.creature_id()
+      assert launcher["to"] == ["gromka", "iruki"]
+      assert launcher["from"]["gromka"] == [-24_360.83, -973.99, -28_943.64]
+      assert launcher["land"]["gromka"] == [-24_512.6, -974.72, -28_866.48]
+      assert launcher["from"]["iruki"] == doc()["routes"]["gromka_room"]["center"]
+      assert Launcher.stands("gromka") == {-24_360.83, -973.99, -28_943.64}
+      assert Launcher.stands("seminar") == nil
+      assert Launcher.flight() == %{ms: 3_000, height: 40.0, spins: 2.3, hitch: %{after_m: 37.5, right_m: 2.0}, fall_damage: false}
+      assert labelled?(launcher["provenance"]) and is_binary(launcher["basis"])
+      assert {:ok, _} = BezgelorData.Store.get_creature_full(launcher["creature_id"])
+      assert {Launcher, _} = Registry.lookup(:creature, launcher["creature_id"]) |> Enum.find(&(elem(&1, 0) == Launcher))
     end
 
     test "difficulty maps resolve per creature: interrupt armor, spells, cast times, thresholds" do
@@ -805,6 +820,8 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> status_of(zone, 4341) == :succeeded end, 3_000)
       assert status_of(zone, 4342) == :active
       for id <- [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4960, 5156], do: assert(status_of(zone, id) == :active, "objective #{id}")
+      # The Holo-Crypts of the two platforms of the first room are there from the start.
+      for at <- [{-24_398.37, -974.83, -29_015.54}, {-24_541.98, -974.71, -28_849.04}], do: assert([_] = creatures_of(zone, 36_495, at, 1.0))
     end
 
     test "normal: the seven veteran-only challenges are failed at the start; veteran: the four whose mechanics are not built" do
@@ -816,37 +833,101 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       for id <- 4934..4936, do: refute(lost?(zone, id), "#{id} stays on veteran")
     end
 
-    test "a boss down completes its objective; the group is put at the next gather point after the loot time and the next boss appears 6 s later" do
-      zone = dungeon_zone()
-      _player = join(zone, position: {0.0, 0.0, 0.0})
+    test "a boss down completes its objective; the Launcher appears in the middle of the room at once, stays put, and throws who steps in" do
+      zone = dungeon_zone(0, [{:creature, [Launcher.creature_id()], Launcher, nil}])
+      middle = {-24_360.83, -973.99, -28_943.64}
+      aside = {-24_330.83, -973.99, -28_943.64}
+      gather = {-24_512.6, -974.72, -28_866.48}
+      player = join(zone, position: aside)
+      other = join(zone, id: 7_703, position: aside)
       boss_down(zone, "invulnotron")
       assert eventually(fn -> status_of(zone, 4342) == :succeeded and status_of(zone, 4496) == :active end, 3_000)
 
-      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 1}, nil])
-      gather = {-24_504.9, -974.7, -28_857.5}
-      {ex, ey, ez} = gather
+      # The Launcher (Creature2 67539) is there the moment the boss falls, with its circle (76175) on itself.
+      assert eventually(fn -> creatures_of(zone, Launcher.creature_id(), middle, 1.0) != [] end, 2_000), "no Launcher: #{inspect(script_errors(zone), limit: 3)}"
+      refute Enum.any?(actions(zone), &match?({_, {:timer, {:next, 1}, _}}, &1)), "no loot timer before a Launcher"
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, 76_175, :self}}, &1)) end, 2_000), "no telegraph"
 
-      assert eventually(
-               fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, {x, y, z}}} when abs(x - ex) < 0.2 and abs(y - ey) < 0.2 and abs(z - ez) < 0.2, &1)) end,
-               3_000
-             ),
-             "the group is put at Gromka's gather volume"
+      # It follows nobody: players outside its 10 m circle stay where they are.
+      Process.sleep(1_500)
+      assert [launcher] = creatures_of(zone, Launcher.creature_id(), middle, 1.0)
+      assert launcher.entity.position == middle
+      assert {:ok, %{position: ^aside}} = Instance.get_entity(zone, player)
+      refute Enum.any?(actions(zone), &match?({_, {:push, _, _, _}}, &1))
+
+      # A player steps in: the Launch (77524) and the flight to Gromka's gather volume, 2.3 turns on the way.
+      Instance.player_moved(zone, player, {-24_365.0, -973.99, -28_943.64}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, 77_524, ^player}}, &1)) end, 3_000), "no Launch"
+      assert eventually(fn -> match?({:ok, %{position: ^gather}}, Instance.get_entity(zone, player)) end, 3_000), "the player was not thrown"
+
+      assert_receive {:connection_message,
+                      {:server_carried, ^gather, [flight: %{ms: 3_000, height: 40.0, spins: 2.3, hitch: %{after_m: 37.5, right_m: 2.0}, fall_damage: false}]}},
+                     1_000
+
+      # It stays until everybody is over: the other player has not jumped, so no boss yet.
+      Process.sleep(1_500)
+      assert [_] = creatures_of(zone, Launcher.creature_id(), middle, 1.0)
+      refute Enum.any?(actions(zone), &match?({_, {:signal, :map, "group_over", _}}, &1))
+      refute Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 1}, _}}, &1))
+
+      Instance.player_moved(zone, other, {-24_362.0, -973.99, -28_946.0}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> match?({:ok, %{position: ^gather}}, Instance.get_entity(zone, other)) end, 3_000)
+      assert eventually(fn -> creatures_of(zone, Launcher.creature_id(), middle, 1.0) == [] end, 3_000), "the Launcher stays after the last throw"
+
+      # The boss appears 6 s after the last landing (3 s of flight).
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 1}, 9_000}}, &1)) end, 3_000)
       assert creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) == [], "she has not appeared yet"
-
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 1}, nil])
       assert eventually(fn -> creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) != [] end, 3_000), "Gromka appears at her anchor"
       assert [boss] = creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0)
       assert boss.entity.level == 10
+      assert script_errors(zone) == []
     end
 
-    test "bosses 5 and 6 appear in the Seminar arena at once, without a transfer; Wrathbone after a transfer to the Review Zone" do
+    test "Gromka down: the Launcher in the middle of her room throws back to the first gather volume; a body on its side keeps it there" do
+      zone = dungeon_zone(0, [{:creature, [Launcher.creature_id()], Launcher, nil}])
+      [mx, my, mz] = doc()["routes"]["gromka_room"]["center"]
+      middle = {mx / 1, my / 1, mz / 1}
+      start = {-24_400.12, -974.67, -28_977.07}
+      player = join(zone, position: {mx + 3.0, my / 1, mz / 1})
+      _dead = join(zone, id: 7_704, position: {mx + 4.0, my / 1, mz / 1}, health: 0)
+      boss_down(zone, "gromka")
+
+      assert eventually(fn -> creatures_of(zone, Launcher.creature_id(), middle, 1.0) != [] end, 2_000)
+
+      # Whoever stands in the circle when it appears (by the boss and the loot) is not thrown: out, and in again.
+      Process.sleep(1_200)
+      refute Enum.any?(actions(zone), &match?({_, {:push, _, _, _}}, &1))
+      Instance.player_moved(zone, player, {mx + 20.0, my / 1, mz / 1}, {0.0, 0.0, 0.0})
+      Process.sleep(700)
+      Instance.player_moved(zone, player, {mx + 3.0, my / 1, mz / 1}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> match?({:ok, %{position: ^start}}, Instance.get_entity(zone, player)) end, 3_000), "not thrown to the start"
+      Process.sleep(1_200)
+      assert [_] = creatures_of(zone, Launcher.creature_id(), middle, 1.0), "it waits for the one who is down"
+      refute Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 2}, _}}, &1))
+      assert script_errors(zone) == []
+    end
+
+    test "bosses 5 and 6 appear in the Seminar arena at once, without a transfer; the far transfers carry the group with a loading screen after the loot time" do
       zone = dungeon_zone()
       _player = join(zone, position: {0.0, 0.0, 0.0})
+      boss_down(zone, "iruki")
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:next, 3}, 20_000}}, &1)) end, 3_000)
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 4}, nil])
-      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000), "Icebox Mk. 2"
-      refute Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1))
-      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 6}, nil])
-      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1)) end, 3_000)
+      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000)
+      refute Enum.any?(actions(zone), &match?({_, {:push, :players, _, _}}, &1))
+
+      for {index, {x, _y, z}} <- [{3, {-19_804.34, 0, -29_483.94}}, {6, {-15_760.69, 0, -29_638.53}}] do
+        trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, index}, nil])
+
+        assert eventually(
+                 fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, {px, _, pz}, [loading_screen: true]}} when abs(px - x) < 0.2 and abs(pz - z) < 0.2, &1)) end,
+                 3_000
+               ),
+               "no carry before boss #{index}"
+      end
+
+      assert creatures_of(zone, Launcher.creature_id(), {-19_804.34, -945.54, -29_483.94}, 50.0) == [], "the Launcher is the first room's"
     end
 
     test "a death loses Immortal (4436) and Deathless in the Dungeon (5156), once" do

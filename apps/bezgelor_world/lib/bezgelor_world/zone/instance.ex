@@ -5759,6 +5759,56 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A script carries a player to a position of the zone (`{:push, who, position}`). Unlike a
+  # ForcedMove, which the player's own client performs itself, nothing on the client makes this
+  # move, and the client drops an entity command for a unit it controls
+  # (docs/research/2026-10-13-leap-landing.md). So the connection takes the unit's control, places
+  # it and gives the control back (`BezgelorProtocol.Teleport.carried/3`); the other players get
+  # the position as a command for a unit they do not control. A dead player's body is put there
+  # too (it is nobody's to control), and its ghost with it.
+  defp carry(state, guid, position, opts) do
+    case {Map.get(state.entities, guid), state.player_info[guid]} do
+      {%Entity{type: :player} = entity, %{} = info} ->
+        # (a living player may fly there: `flight: %{ms: ms, height: metres}`, a launcher's throw)
+        commands =
+          case {info[:ghost], Keyword.get(opts, :flight)} do
+            {nil, %{ms: _, height: _} = flight} when entity.position != position ->
+              BezgelorProtocol.Teleport.flight_commands(
+                entity.position,
+                position,
+                flight
+                |> Map.put(:clock, BezgelorCore.EntityClock.now())
+                |> Map.put_new(:facing, elem(entity.rotation || {0.0, 0.0, 0.0}, 0) / 1)
+              )
+
+            _ ->
+              BezgelorProtocol.Teleport.relocate_commands(position, entity.rotation)
+          end
+
+        data = BezgelorProtocol.CreatureMovement.encode(guid, commands)
+        send_to_players(state, :server_entity_command, data, guid)
+        if is_pid(info[:connection]), do: send(info.connection, {:server_carried, position, opts})
+
+        case info[:ghost] do
+          nil ->
+            {:noreply, state} = handle_cast({:player_relocated, guid, position, nil}, state)
+            state
+
+          ghost ->
+            %{
+              state
+              | entities: Map.put(state.entities, guid, %{entity | position: position}),
+                spatial_grid: SpatialGrid.update(state.spatial_grid, guid, position),
+                player_info:
+                  Map.put(state.player_info, guid, %{info | ghost: %{ghost | position: position}})
+            }
+        end
+
+      _ ->
+        state
+    end
+  end
+
   # A player's cast, logged (debug) with whether it started and the cooldown
   # state it met, for diagnosing casts the client thinks should have worked.
   defp traced_cast(caster, request, entity, now) do
@@ -7388,7 +7438,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # The end of a battleground: the dead are brought back where they fell, with no teleport (Zone.PvpHooks).
   defp script_effect(state, {:pvp_revive, guid}), do: resurrect_player(state, guid, :pvp_wave)
 
-  # A script's push (Halls of the Bloodsworn's ejector panels): the same SetPosition as a ForcedMove.
+  # A script's push (Halls of the Bloodsworn's ejector panels, the Protogames launchers): the player is
+  # carried there, its own client included.
+  defp script_effect(state, {:carry, guid, position, opts}),
+    do: carry(state, guid, position, opts)
+
   defp script_effect(state, {:forced_move, guid, position}),
     do: forced_move(state, guid, position)
 

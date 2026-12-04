@@ -8293,6 +8293,30 @@
    "provenance": "guess",
    "basis": "The middle of Gromka's room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived). The Flame Waves start 40 m to each side of the axis and walk to the mirror point (guess: the width of the room is in no table)"
   },
+  "holocrypts": {
+   "creature_id": 36495,
+   "wake_m": 3.0,
+   "stations": [
+    {
+     "position": [
+      -24398.37,
+      -974.83,
+      -29015.54
+     ],
+     "yaw": 3.1416
+    },
+    {
+     "position": [
+      -24541.98,
+      -974.71,
+      -28849.04
+     ],
+     "yaw": -1.5708
+    }
+   ],
+   "provenance": "guess",
+   "basis": "Creature2 36495 \"[Dungeon] Generic Holocrypt - Repairs\" (guess: the dungeon has no Holo-Crypt of its own in the tables). `stations`: one on each platform of the first room, there from the start; a player who dies wakes `wake_m` (3 m: guess) in front of the nearest, facing away from it, so a group that wipes on Gromka comes back on her side. Placed on the client by a tester from a player's recollection of the live dungeon"
+  },
   "transfers": {
    "positions": {
     "gromka": [
@@ -8316,8 +8340,48 @@
      -29638.53
     ]
    },
+   "launcher": {
+    "creature_id": 67539,
+    "telegraph_spell4_id": 76175,
+    "launch_spell4_id": 77524,
+    "to": [
+     "gromka",
+     "iruki"
+    ],
+    "from": {
+     "gromka": [
+      -24360.83,
+      -973.99,
+      -28943.64
+     ],
+     "iruki": [
+      -24467.55,
+      -974.4,
+      -28825.2
+     ]
+    },
+    "land": {
+     "gromka": [
+      -24512.6,
+      -974.72,
+      -28866.48
+     ]
+    },
+    "flight": {
+     "ms": 3000,
+     "height": 40.0,
+     "spins": 2.3,
+     "fall_damage": false,
+     "hitch": {
+      "after_m": 37.5,
+      "right_m": 2.0
+     }
+    },
+    "provenance": "guess",
+    "basis": "Creature2 67539 \"[UPJ] Room 1 - Launcher [DNT]\" and its spells are the client's (derived): Launcher (Target Selection) 76174 proxies Launcher (Telegraph) 76175, a 10 m circle (TelegraphDamage 14043) with no end (duration 0xFFFFFFFF), which proxies Launcher (Launch) 77524 after 500 ms: a ForcedMove of kind 9 (to a unit) over 3 s, with 40.0 in dataBits06, and an AbilityRestriction of 3 s; all three reach 200 m. From a player's recollection of the live dungeon (guess: no recording): the circle appears in the middle of the room the moment the boss dies, does not move, and stays until everybody has been thrown; the throw takes about 3 s, the player turns on the way (`flight.spins`: 2.3 turns, the Launch's dataBits08; the recollection is two), and just above the fence of the room it leaves the path has a second point a little to the right (`flight.hitch`). Guess: `from`, the middle of each room (his room's: placed on the client by a tester from a player's recollection; `gromka_room.center` for hers) and `land`, where a throw comes down when it is not the gather volume (Gromka's: placed the same way); `flight.height` 40 m is the Launch's dataBits06, the height of the arc (NexusForever's ForcedMove handler: reference); `flight.hitch.after_m` 37.5 m, half the 75 m of the room's Nuke Platform telegraph (TelegraphDamage 14038, a 162 m x 75 m rectangle), and `right_m` 2 m. The spell pipeline does not send a ForcedMove for a player target (it moves creatures only), so the server flies the player with the commands of NexusForever's forced movement (reference): control taken, position, velocity, rotation and state keys every 100 ms (falling, turning while it falls), the landing, the control given back. `flight.fall_damage` false: the landing of this throw does no fall damage (a player's recollection; the server has no fall damage yet)"
+   },
    "provenance": "guess",
-   "basis": "Between assessments the group takes a teleporter (objectives 4500 / 4501). The teleporter creatures are not captured: after a boss falls and the loot has been taken (20 s) the map script puts the group at the gather volume of the next assessment: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2), the transfer a guess"
+   "basis": "Between assessments the group goes on to the next one: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the boss appears 6 s after the last landing (guess). To the Seminar and the Review Zone the group took a teleporter (objectives 4500 / 4501); the target groups of those objectives name creatures of other zones (TargetGroup 7939: 52619, 7936: 20727), so the teleporter is in no table, and the map script carries the group there 20 s after the boss falls (time for the loot) with the client's loading screen (guess)"
   }
  },
  "notes": [

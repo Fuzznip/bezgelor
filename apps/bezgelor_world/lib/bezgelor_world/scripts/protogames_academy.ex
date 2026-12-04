@@ -8,10 +8,13 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     * starts public event 667 (medals by points) and completes the initiation (objective 4341);
     * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so the
       first boss stands at the start and each next one is spawned (`Scripts.Expedition.phase_actions/3`, the
-      spawns' `phase`) after the one before it is down. The group takes a "teleporter" between assessments
-      (objectives 4500 / 4501): 20 s after a boss falls (time for the loot) everybody is put at the gather
-      volume of the next assessment (`routes.transfers` of the data: Gromka's room, the first room again for
-      Iruki, the Seminar, the Review Zone) and the boss appears 6 s later;
+      spawns' `phase`) after the one before it is down. Inside the first room (to Gromka, and back for
+      Iruki) a **Launcher** (Creature2 67539, `...Launcher`) appears in the middle of the room the moment its
+      boss falls and stays until everybody has stepped into it and been thrown over to the next assessment;
+      the boss appears 6 s after the last landing. To the Seminar and the Review Zone, which are kilometres
+      away (the "teleporter" of objectives 4500 / 4501, whose creature is in no table), the group is carried
+      20 s after the boss falls (time for the loot) with the client's loading screen, and the boss appears
+      6 s later (`routes.transfers` of the data);
     * the **challenges** (the event holds them unless a script fails them): a death fails Immortal (4436) and
       Deathless in the Dungeon (5156); a Shield and Destroy that completes fails Can't Hold Us Back (4437);
       Gromka's Flamethrower or Flame Wave hitting a player fails Dodge This (4438); Meteor Fire, Stay Off
@@ -31,6 +34,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   alias BezgelorData.Instances
   alias BezgelorWorld.Script.{Context, Encounter}
   alias BezgelorWorld.Scripts.Expedition
+  alias BezgelorWorld.Scripts.ProtogamesAcademy.Launcher
 
   @world 3173
   @event 667
@@ -124,7 +128,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
     Logger.info("[Dungeon] Protogames Academy started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})", zone_id: @world)
 
-    {[{:public_event, :start, @event}, {:public_event, :advance, @event, @initiation, 1}] ++ for(id <- never, do: {:public_event, :fail, @event, id}), state}
+    {[{:public_event, :start, @event}, {:public_event, :advance, @event, @initiation, 1}] ++ for(id <- never, do: {:public_event, :fail, @event, id}) ++ holocrypts(), state}
   end
 
   # -- signals ---------------------------------------------------------------------------------
@@ -149,7 +153,18 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       index ->
         {_, objective} = Enum.at(@order, index)
         Logger.info("[Dungeon] Protogames Academy: #{id} is down", zone_id: @world)
-        {ensure(ctx, objective) ++ [{:timer, {:next, index + 1}, @loot_ms}], %{state | killed: [id | state.killed]}}
+        {ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
+    end
+  end
+
+  # The Launcher has thrown everybody over (`...Launcher`): the boss of that assessment appears after the
+  # last landing.
+  defp signal("group_over", data, state, _ctx) do
+    place = data["place"] || data[:place]
+
+    case Enum.find(@transfers, fn {_index, p} -> p == place end) do
+      {index, _} when not state.complete -> {[{:timer, {:appear, index}, Launcher.launch_ms() + @arrive_ms}], state}
+      _ -> {[], state}
     end
   end
 
@@ -157,6 +172,17 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   defp signal(_name, _data, state, _ctx), do: {[], state}
 
   # -- the gauntlet: the group goes on, the next boss appears -------------------------------------
+
+  # On to boss n (index in @order) when the one before it has fallen: the Launcher at once where the next
+  # assessment is across the first room, the transfer (or the boss, where there is none) after the loot time.
+  defp onward(index) do
+    with place when is_binary(place) <- @transfers[index],
+         {_, _, _} = from <- Launcher.stands(place) do
+      [{:spawn, Launcher.creature_id(), from, tag: :launcher, level: Launcher.level(), faction: Launcher.faction()}]
+    else
+      _ -> [{:timer, {:next, index}, @loot_ms}]
+    end
+  end
 
   @impl true
   def on_timer({:next, index}, _data, ctx) do
@@ -166,17 +192,26 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       :ok
     else
       case @transfers[index] do
-        nil ->
-          spawn_boss(index, ctx)
-
-        place ->
-          [{:push, :players, position(place)}, {:timer, {:appear, index}, @arrive_ms}]
+        nil -> spawn_boss(index, ctx)
+        place -> [{:push, :players, position(place), loading_screen: true}, {:timer, {:appear, index}, @arrive_ms}]
       end
     end
   end
 
   def on_timer({:appear, index}, _data, ctx), do: spawn_boss(index, ctx)
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # The Holo-Crypts of the first room (`routes.holocrypts` of the data): there from the start; the dead wake
+  # in front of the nearest (`BezgelorWorld.HoloCrypt`).
+  defp holocrypts do
+    case Instances.for_world(@world) do
+      %{"routes" => %{"holocrypts" => %{"creature_id" => id, "stations" => stations}}} ->
+        for %{"position" => [x, y, z]} = s <- stations, do: {:spawn, id, {x / 1, y / 1, z / 1}, tag: :holocrypt, yaw: (s["yaw"] || 0) / 1}
+
+      _ ->
+        []
+    end
+  end
 
   defp spawn_boss(index, ctx) do
     difficulty = if state(ctx).difficulty == 1, do: :veteran, else: :normal
@@ -330,6 +365,145 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       {[{:public_event, :fail, @event, objective}], %{state | lost: MapSet.put(state.lost, objective)}}
     end
   end
+end
+
+defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Launcher do
+  @moduledoc """
+  The Launcher of the first room (Creature2 67539 "[UPJ] Room 1 - Launcher [DNT]", an invisible unit): it
+  appears in the middle of the room when its boss falls, stays where it is, and throws whoever steps into
+  its circle over to the next assessment, until everybody is over.
+
+  Its spells are the client's (derived, Spell4 and Spell4Effects): Launcher (Telegraph) 76175, a 10 m
+  circle (TelegraphDamage 14043) with no end (duration 0xFFFFFFFF), proxies Launcher (Launch) 77524 on
+  what stands in it after 500 ms; the Launch is a ForcedMove of kind 9 (to a unit) that takes 3 s, with
+  40.0 in dataBits06, and an AbilityRestriction for the same 3 s. Both reach 200 m.
+
+  What a player who ran the dungeon on the live servers remembers (the flight, `routes.transfers.launcher`
+  of the data): the circle is there the moment the boss dies, in the middle of the room, and neither moves
+  nor follows anybody; the throw takes about 3 s, the player turns twice on the way, and just above the
+  fence of the room it leaves the path has a second point a little to the right of the first.
+
+  The pipeline casts the telegraph and the Launch (the client draws them and restricts the abilities) but
+  sends no ForcedMove for a player target (`Spell.SupportEffects` moves creatures only), so the server
+  flies the player (`{:push, ..., flight: ...}`: the unit's control taken, the keys of NexusForever's forced movement
+  along the arc, falling and turning 2.3 times (the Launch's dataBits08), the landing, the control given back).
+
+    * every 500 ms (the telegraph's delay) each living player who has stepped into its 10 m circle is
+      thrown. Whoever stands there when it appears (beside the boss that just fell, and its loot) is not:
+      they step out and in again (ours: guess);
+    * when nobody, dead or alive, is left nearer to it than to where it throws, it tells the map script
+      (`group_over`) and is gone. A group that wipes on the next boss wakes at the Holo-Crypt of that
+      boss's platform, the nearest (`BezgelorWorld.HoloCrypt`, `routes.holocrypts`).
+  """
+  use BezgelorWorld.Script, creature: 67_539
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.Script.Context
+
+  @world 3173
+  @creature 67_539
+  @telegraph 76_175
+  @launch 77_524
+  # (the Creature2 row's level and faction, derived)
+  @level 10
+  @faction 1322
+  # (TelegraphDamage 14043, the telegraph's 500 ms delay and the Launch's 3000 ms: derived)
+  @radius 10.0
+  @watch_ms 500
+  @launch_ms 3_000
+
+  @doc "The Launcher's creature."
+  def creature_id, do: @creature
+
+  @doc "Its level and faction (the Creature2 row's)."
+  def level, do: @level
+  def faction, do: @faction
+
+  @doc "How long a throw takes (ms)."
+  def launch_ms, do: @launch_ms
+
+  @doc "Where the Launcher that throws to `place` stands (`routes.transfers.launcher.from`), or nil."
+  def stands(place) do
+    case data() do
+      %{"from" => %{^place => [x, y, z]}} -> {x / 1, y / 1, z / 1}
+      _ -> nil
+    end
+  end
+
+  @doc "The flight of a throw (`routes.transfers.launcher.flight`), as `{:push, ...}` takes it."
+  def flight do
+    f = (data() || %{})["flight"] || %{}
+
+    hitch =
+      case f["hitch"] do
+        %{"after_m" => a, "right_m" => r} -> %{after_m: a / 1, right_m: r / 1}
+        _ -> nil
+      end
+
+    %{ms: @launch_ms, height: (f["height"] || 0) / 1, spins: f["spins"] || 0, hitch: hitch, fall_damage: f["fall_damage"] == true}
+  end
+
+  defp data, do: get_in(Instances.for_world(@world) || %{}, ["routes", "transfers", "launcher"])
+
+  # The place this Launcher throws to: the one whose Launcher stands where it is, and where the throw
+  # comes down (`land`, or the gather volume of the place).
+  defp throw_from(here) do
+    with %{"from" => from} = launcher <- data(),
+         %{"routes" => %{"transfers" => %{"positions" => positions}}} <- Instances.for_world(@world),
+         {place, _} <- Enum.find(from, fn {_, [x, y, z]} -> Context.distance(here, {x / 1, y / 1, z / 1}) <= 1.0 end),
+         [x, y, z] <- (launcher["land"] || %{})[place] || positions[place] do
+      {place, {x / 1, y / 1, z / 1}}
+    else
+      _ -> nil
+    end
+  end
+
+  @impl true
+  def on_load(ctx) do
+    with %{position: here} <- owner(ctx),
+         {place, to} <- throw_from(here) do
+      {[
+         {:set_flags, :self, %{invulnerable: true, passive: true, stationary: true}},
+         {:auto_attack, :self, false},
+         {:cast, :self, @telegraph, :self},
+         {:timer, :watch, @watch_ms}
+       ], %{place: place, to: to, thrown: false, standing: standing(ctx, here)}}
+    else
+      _ -> {[{:despawn, :self}], %{place: nil, to: nil, thrown: false, standing: []}}
+    end
+  end
+
+  # The players inside the circle.
+  defp standing(ctx, here), do: for(p <- Context.players(ctx), Context.distance(p.position, here) <= @radius, do: p.guid)
+
+  @impl true
+  def on_timer(:watch, _data, ctx) do
+    s = state(ctx)
+
+    with %{position: here} <- owner(ctx),
+         %{to: {_, _, _} = to} <- s do
+      players = Context.players(ctx)
+      inside = standing(ctx, here)
+      # (who stood in it when it appeared, until they have stepped out)
+      standing = Enum.filter(s.standing, &(&1 in inside))
+      thrown = for p <- players, p.alive?, p.guid in inside, p.guid not in standing, do: p.guid
+      # (dead or alive: a body on this side is somebody who has still to come over)
+      left = for p <- players, p.guid not in thrown, Context.distance(p.position, here) < Context.distance(p.position, to), do: p.guid
+      thrown? = s.thrown or thrown != []
+
+      throws = Enum.flat_map(thrown, &[{:cast, :self, @launch, &1}, {:push, &1, to, flight: flight()}])
+
+      if thrown? and left == [] do
+        {throws ++ [{:signal, :map, "group_over", %{"place" => s.place}}, {:despawn, :self}], %{s | thrown: true, standing: standing}}
+      else
+        {throws ++ [{:timer, :watch, @watch_ms}], %{s | thrown: thrown?, standing: standing}}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
 end
 
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.FlameWave do

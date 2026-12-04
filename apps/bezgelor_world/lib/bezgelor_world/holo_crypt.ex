@@ -36,6 +36,10 @@ defmodule BezgelorWorld.HoloCrypt do
     3. the place of each boss the group has defeated (its "Defeat ..."
        objective succeeded): designed, after the patch notes above.
 
+  An instance whose data places its Holo-Crypts (`routes.holocrypts`, Protogames
+  Academy) uses those alone: the player wakes in front of the nearest
+  (`docs/design/designed-values.md`).
+
   Returns `{:ok, location, label}` with a teleport location, or nil.
   """
 
@@ -113,8 +117,25 @@ defmodule BezgelorWorld.HoloCrypt do
           [x, y, z] <- [o["position"]],
           do: {{x / 1, y / 1, z / 1}, location(ctx.world_id, {x / 1, y / 1, z / 1}, 0.0), "a Holo-Crypt of this place"}
 
-    nearest(start ++ checkpoints ++ tutorial_arrivals(doc, ctx), ctx.position)
+    stations(doc, ctx) || nearest(start ++ checkpoints ++ tutorial_arrivals(doc, ctx), ctx.position)
   end
+
+  # The Holo-Crypts the instance's data places (`routes.holocrypts`): the nearest, `wake_m` in front
+  # of it and facing away from it (the model's forward is -Z).
+  defp stations(%{"routes" => %{"holocrypts" => %{"stations" => [_ | _] = stations} = crypts}}, ctx) do
+    ahead = (crypts["wake_m"] || 0) / 1
+
+    candidates =
+      for %{"position" => [x, y, z]} = s <- stations do
+        yaw = (s["yaw"] || 0) / 1
+        at = {Float.round(x - :math.sin(yaw) * ahead, 2), y / 1, Float.round(z - :math.cos(yaw) * ahead, 2)}
+        {{x / 1, y / 1, z / 1}, location(ctx.world_id, at, yaw), "the Holo-Crypt of this place"}
+      end
+
+    nearest(candidates, ctx.position)
+  end
+
+  defp stations(_doc, _ctx), do: nil
 
   @doc """
   The arrival places of a tutorial instance's stages (the `tutorial.locations`

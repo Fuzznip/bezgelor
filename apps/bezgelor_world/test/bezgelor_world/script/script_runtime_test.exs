@@ -37,6 +37,8 @@ defmodule BezgelorWorld.Script.RuntimeTest.MapScript do
   def on_signal(:kill_adds, _data, _ctx), do: [{:kill, {:spawned, :adds}}]
   def on_signal(:aura, spell, _ctx), do: [{:apply_aura, :players, spell}]
   def on_signal(:phase_world, _data, _ctx), do: [{:world_phase, :players, 2}]
+  def on_signal(:push, {who, to, opts}, _ctx), do: [{:push, who, to, opts}]
+  def on_signal(:push, {who, to}, _ctx), do: [{:push, who, to}]
 
   def on_signal(:event, id, _ctx),
     do: [
@@ -209,6 +211,34 @@ defmodule BezgelorWorld.Script.RuntimeTest do
 
     assert %{999 => %{status: :success, phase: 3, objectives: %{1 => 2}}} = public_events(zone)
     assert script_state(zone, "MapScript").finished == {999, :success}
+  end
+
+  test "a push carries the player: its connection takes the unit's control for it, the others see the position" do
+    zone = zone()
+    test = self()
+    watcher = spawn_link(fn -> relay(test, :watcher) end)
+    pushed = enter(zone, connection(), position: {1.0, 0.0, 1.0})
+    _other = enter(zone, connection(watcher), id: 7_901, position: {2.0, 0.0, 2.0})
+    to = {250.0, 5.0, -40.0}
+
+    signal(zone, :push, {pushed, to})
+    # the pushed player's client drops an entity command for its own unit: the connection moves it
+    assert_receive {:connection_message, {:server_carried, ^to, []}}, 3_000
+    # the other player is sent the unit's new position
+    assert_receive {:watcher, {:sent, :server_entity_command, <<^pushed::little-32, _::binary>>, :ok}}, 3_000
+    assert {:ok, %{position: ^to}} = Instance.get_entity(zone, pushed)
+
+    signal(zone, :push, {:players, {0.0, 0.0, 0.0}, [loading_screen: true]})
+    assert_receive {:connection_message, {:server_carried, {0.0, 0.0, 0.0}, [loading_screen: true]}}, 3_000
+    assert script_errors(zone) == []
+  end
+
+  defp relay(test, tag) do
+    receive do
+      msg -> send(test, {tag, msg})
+    end
+
+    relay(test, tag)
   end
 
   test "world phasing is refused (not yet supported) without an error" do

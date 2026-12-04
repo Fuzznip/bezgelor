@@ -73,15 +73,19 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   # Entity command types (5 bits) - only defining those currently in use
   @cmd_set_platform 1
   @cmd_set_position 2
+  @cmd_set_position_keys 3
   @cmd_set_position_path 4
   @cmd_set_position_spline 5
+  @cmd_set_velocity_keys 9
   @cmd_set_velocity_defaults 10
   @cmd_set_move 11
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
+  @cmd_set_rotation_keys 15
   @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24
+  @cmd_set_state_keys 25
   @cmd_set_state_default 26
   @cmd_set_mode 27
   @cmd_set_mode_default 29
@@ -134,6 +138,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
           | %{type: :set_mode_default}
           | %{required(:type) => :set_velocity_defaults, optional(:blend) => boolean()}
           | %{type: :set_rotation, rotation: position(), blend: boolean()}
+          | %{
+              required(:type) => :set_position_keys | :set_rotation_keys | :set_velocity_keys,
+              required(:keys) => [{non_neg_integer(), position()}],
+              optional(:key_type) => 0..3,
+              optional(:offset) => non_neg_integer(),
+              optional(:blend) => boolean()
+            }
+          | %{type: :set_state_keys, keys: [{non_neg_integer(), non_neg_integer()}]}
           | %{type: :set_rotation_defaults, blend: boolean()}
           | %{type: :set_rotation_face_unit, unit_id: non_neg_integer(), blend: boolean()}
           | %{type: :set_move, move: position(), blend: boolean()}
@@ -203,6 +215,40 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     |> PacketWriter.write_bits(spline_mode_to_int(Map.get(cmd, :spline_mode, :one_shot)), 4)
     |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, true)), 1)
+  end
+
+  # NexusForever SetPositionKeysCommand, SetRotationKeysCommand and SetVelocityKeysCommand (the
+  # same layout): the count (10 bits), a time per key (entity time, ms), a vector per key (a
+  # position, a rotation as SetRotation has it, or a velocity as three packed floats), the key
+  # type (2 bits), the offset and blend. The unit is at each key at its time.
+  defp write_command(%{type: type, keys: keys} = cmd, writer)
+       when type in [:set_position_keys, :set_rotation_keys, :set_velocity_keys] do
+    {id, write} =
+      case type do
+        :set_position_keys -> {@cmd_set_position_keys, &PacketWriter.write_vector3/2}
+        :set_rotation_keys -> {@cmd_set_rotation_keys, &PacketWriter.write_vector3/2}
+        :set_velocity_keys -> {@cmd_set_velocity_keys, &PacketWriter.write_packed_vector3/2}
+      end
+
+    writer
+    |> PacketWriter.write_bits(id, 5)
+    |> PacketWriter.write_bits(length(keys), 10)
+    |> then(fn w -> Enum.reduce(keys, w, fn {ms, _}, w -> PacketWriter.write_uint32_bits(w, ms) end) end)
+    |> then(fn w -> Enum.reduce(keys, w, fn {_, v}, w -> write.(w, v) end) end)
+    |> PacketWriter.write_bits(Map.get(cmd, :key_type, 0), 2)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+  end
+
+  # NexusForever SetStateKeysCommand: the count (8 bits), a time per key, the state flags of
+  # each key (32 bits), the offset. The state holds from its key to the next.
+  defp write_command(%{type: :set_state_keys, keys: keys} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_state_keys, 5)
+    |> PacketWriter.write_bits(length(keys), 8)
+    |> then(fn w -> Enum.reduce(keys, w, fn {ms, _}, w -> PacketWriter.write_uint32_bits(w, ms) end) end)
+    |> then(fn w -> Enum.reduce(keys, w, fn {_, state}, w -> PacketWriter.write_uint32_bits(w, state) end) end)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
   end
 
   # NexusForever SetPositionSplineCommand; client unpack 0x1400adec0. `position`

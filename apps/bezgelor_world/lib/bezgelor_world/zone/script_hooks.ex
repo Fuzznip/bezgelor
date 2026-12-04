@@ -1621,11 +1621,15 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     do: BezgelorWorld.Zone.PvpHooks.regroup(state, effect)
 
   # Move players to a position without a world change (an ejector panel throws
-  # enemies off their point): `{:push, who, {x, y, z}}`.
-  defp apply_action(state, key, {:push, who, position}, effect) do
+  # enemies off their point, a launcher carries a group to the next room):
+  # `{:push, who, {x, y, z}}`, with `loading_screen: true` for a far one.
+  defp apply_action(state, key, {:push, who, position}, effect),
+    do: apply_action(state, key, {:push, who, position, []}, effect)
+
+  defp apply_action(state, key, {:push, who, position, opts}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       if Map.has_key?(state.player_info, guid),
-        do: effect.(state, {:forced_move, guid, position}),
+        do: effect.(state, {:carry, guid, position, opts}),
         else: state
     end)
   end

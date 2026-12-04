@@ -9450,11 +9450,44 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   81837 "Ground and Pound IA"). Status: designed.
 - **Magma Shards: eight units at 4 m/s outward for 6 s, a 2 m circle every 1.5 s (the retail units moved along eight angles
   for 10 s).** Basis: derived (77004-77031), guess (speed, length). Where: `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
-- **The gauntlet: seven bosses one at a time; 20 s after a boss falls the group is put at the next assessment's gather volume
-  (Gromka's room, the first room again for Iruki, the Seminar, the Review Zone) and the boss appears 6 s later; bosses 5 and
-  6 follow 20 s after the one before without a transfer.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of
-  objectives 4493, 4492, 4491, 4345), guess (the teleporters of objectives 4500 / 4501 are not captured, the times are ours).
+- **The gauntlet: seven bosses one at a time; bosses 5 and 6 follow 20 s after the one before without a transfer; to the Seminar
+  and the Review Zone the group is carried 20 s after the boss falls (time for the loot) and the boss appears 6 s later.** Basis:
+  derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345), guess (the times are ours).
   Where: `Scripts.ProtogamesAcademy`, `routes.transfers`. Status: designed.
+- **Inside the first room a Launcher throws the players over (2026-12-03).** The Launcher (Creature2 67539) appears in the middle
+  of the room the moment its boss falls (Invulnotron's anchor; the middle of Gromka's room), with its circle (Spell4 76175, 10 m,
+  no end) on itself. It does not move. Every 500 ms each living player who has stepped into the circle is thrown (the Launch,
+  77524) to the gather volume of the next assessment; a player who stands in the circle when it appears is thrown once they
+  have stepped out and in again. It stays until nobody, dead or alive, is left on its side, and the boss appears 6 s after the
+  last landing. The throw: 3 s along an arc 40 m high at its middle, 2.3 turns about the vertical on the way (the Launch's dataBits06 and
+  dataBits08: derived; the player keeps the way they faced and ends on it), in the pose of a fall, and one extra point 2 m to the
+  right of the path 37.5 m from the start. Basis: derived (the creature, the spells, the circle and its endless duration, the
+  500 ms delay, the Launch's 3 s and its ForcedMove of kind 9); a player's recollection of the live dungeon, with no recording
+  (the circle at the boss's death in the middle of the room, that it neither moves nor follows, about 3 s, two turns, a second
+  point a little to the right above the fence of the room that is left); guess (the middle of each room; the 40 m, the Launch's
+  dataBits06 read as the height; the 37.5 m, half the 75 m of the room's Nuke Platform telegraph; the 2 m; the step out and in,
+  so that nobody is thrown off the loot). The server flies the player: the unit's control is taken, it follows timed position
+  and rotation keys, lands and gets its control back, and the other players see the same flight
+  (`{:push, who, position, flight: %{ms:, height:, spins:, hitch:}}`). Where: `Scripts.ProtogamesAcademy.Launcher`,
+  `routes.transfers.launcher`, `BezgelorProtocol.Teleport.flight_commands/3`. Status: designed, to check against a recording.
+- **A player who dies wakes in front of the nearest Holo-Crypt of the first room (2026-12-03).** A Holo-Crypt (Creature2
+  36495, the generic dungeon Holo-Crypt: guess, the dungeon has none of its own in the tables) stands on each of the two
+  platforms of the first room from the start. A dead player wakes 3 m in front of the nearest (guess), facing away from
+  it, so a group that wipes on Gromka comes back on her side. The checkpoints of the other instances (the start, defeated
+  bosses) are not used here. Basis: a player's recollection of the live dungeon (the two Holo-Crypts and their places,
+  set on the client by a tester). Where: `BezgelorWorld.HoloCrypt.instance/2`, `routes.holocrypts`. Status: designed.
+- **To the Seminar and the Review Zone the group is carried with the client's loading screen.** Basis: guess (retail had a
+  teleporter, objectives 4500 / 4501; their target groups name creatures of other zones, TargetGroup 7939: 52619 and 7936: 20727,
+  so the teleporter is in no table). Where: `Scripts.ProtogamesAcademy`. Status: designed gap.
+- **A script's push moves the player's own client by taking its control (2026-12-03).** `{:push, who, position}` (the Academy
+  and Ultimate Protogames transfers, the ejector panels of Halls of the Bloodsworn and the other scripts that put a player
+  somewhere) sends the player's own client ServerMovementControlRemove, the position as an entity command and
+  ServerMovementControl, and ignores its movement until it acknowledges the control, as an in-world teleport does; the other
+  players get the position. Before, everybody was sent a bare SetPosition, which the client drops for the unit it controls
+  (docs/research/2026-10-13-leap-landing.md: the ServerEntityCommand handler applies commands only to a unit its client does not
+  control), so the pushed player stayed where it was. `loading_screen: true` adds the client's loading screen for a far push.
+  Basis: derived (the client's handler; the sequence is the in-world teleport's). Where: `Zone.Instance` `carry/4`,
+  `BezgelorProtocol.Teleport.carried/3`. Status: designed.
 - **Medals by points: bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus 4960), gold 10000 (+ Immortal, no deaths).**
   Basis: derived points (bosses 500 + 500 + 750 + 500 + 500 + 750 + 500, Immortal 3500, timer bonus 2500, the veteran-only
   challenges 500 each); the thresholds are guess (the launch rule of Skullcano). Where: `public_event_dungeons.json`. Status:

@@ -63,7 +63,11 @@ Seven bosses in order (reference, [WF]; derived objective ids):
 
 Between assessments the group gathers at WL48842/48843/48846/48850 (objectives
 4491-4494, 4343, 4345, ParticipantsInTriggerVolume r15) and takes teleporters
-(4500/4501, derived). [JH] calls boss 5 "Borerbot"; the client name is Icebox Mk. 2
+(4500/4501, derived). Inside the first room a Launcher (Creature2 67539; Spell4
+76174, 76175, 77524, derived) throws players across: a 10 m telegraph, then a
+ForcedMove to a unit over 3 s (40.0 in dataBits06), all within 200 m (derived).
+It stands in the middle of the room from the boss's death and throws who steps
+into its circle (a player's recollection; the positions are guesses). [JH] calls boss 5 "Borerbot"; the client name is Icebox Mk. 2
 (derived).
 
 **Public event objectives (derived, PublicEvent / PublicEventObjective / TargetGroup):**
@@ -506,7 +510,7 @@ and `e2e/protogames_session_test.exs`.
 | Super-Invulnotron | 2 (guess) | Super ProtoShield, generator waves with three Botherbots, the shatter and the Moment of Opportunity, Smash and Pound, Blast, veteran Kinetic Lance | no source covers it (#226) |
 | Wrathbone | 2 | Ground and Pound with its armor, Magma Rock and eight Magma Shards, Elemental Swarm and Meteor Storm transitions with the leap, Flamelings, Inevitable Destruction | veteran Elemental Storm's rocks (#224) |
 | Trash | n/a | none: the Academy is a boss gauntlet | |
-| Entry, exit, gauntlet | 2 | portal 67845 in, exits at the start and the last room, one boss at a time, the group put at each gather volume | the teleporter creatures and gather objectives (#225) |
+| Entry, exit, gauntlet | 2 | portal 67845 in, exits at the start and the last room, one boss at a time, the Launcher (67539) in the middle of the room throws who steps into it to Gromka and back for Iruki (3 s, two turns), the group is carried to the Seminar and the Review Zone with the loading screen | the client's own Launch (the server flies the player along an arc instead), the teleporter of objectives 4500 / 4501 and the gather objectives (#225) |
 | Medals, challenges | 2 | bronze / silver / gold by points, timer bonus (23 min), Immortal, nine challenges tracked, 4934-4936 on veteran | 4930-4933 (#224) |
 
 **Chosen values** (labels as in the rest of this doc; all in `docs/design/designed-values.md`):
@@ -531,8 +535,8 @@ completion of 30 minutes (derived) are the only references. The timer bonus is 2
 1. Boss positions inside the shared Seminar arena. Bosses 4-6 spawn one at a time at WL50174 (guessed, built).
 2. Rotations for bosses 5-7 ([WG] is unfinished after boss 4; Jabbithole gives only ability names). The Icebox Mk. 2 and
    Super-Invulnotron fights are guesses built from spell names (#226).
-3. How the groups moved between assessments (the teleporter creatures of objectives 4500 / 4501) and the gather objectives
-   (#225).
+3. How the groups moved to the Seminar and the Review Zone (the teleporter of objectives 4500 / 4501: their target groups name
+   creatures of other zones), exactly where the first room's Launcher (67539) stood and where its throw landed, and the gather objectives (#225).
 4. The veteran mechanics behind challenges 4930-4933 (#224).
 
 ## Appendix: other derived abilities

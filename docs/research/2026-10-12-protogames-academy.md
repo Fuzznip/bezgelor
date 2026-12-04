@@ -12,7 +12,7 @@ patches `protogames-academy.json` and writes event 667 into `public_event_dungeo
 | Part | Level | What stops it there |
 |---|---|---|
 | Entry (portal 67845 in four capitals, `!instance enter 3173`), start, exit portals (start and last room), no lockout, group instances | 1 | the portal positions are the Algoroc capture; the exit positions are guesses |
-| The gauntlet (one boss at a time, the group moved between assessments) | 2 | the teleporter creatures and gather objectives are not captured; timers are ours |
+| The gauntlet (one boss at a time, the group moved between assessments: the Launcher inside the first room, a carry with the loading screen to the Seminar and the Review Zone) | 2 | where the Launcher stands and how the throw looks rest on a player's recollection and guesses; the teleporter of objectives 4500 / 4501 is in no table; the gather objectives are not run; timers are ours |
 | Invulnotron | 2 | the client's tether and weapon-pickup actions are timers |
 | Gromka the Flamewitch | 2 | the totems aim in bursts instead of rotating; the dash replaces the Teleport effect |
 | Iruki Boldbeard | 2 | the safe bubble's place and the 25% steps are guesses |
@@ -63,7 +63,7 @@ the next boss (`Scripts.Expedition.phase_actions/3`, the spawns' `phase`), fails
 `...Cycle` is the interrupt-armor cycle (shield, armor, Shield and Destroy, Moment of Opportunity, failure) shared by `...Invulnotron`,
 `...Gromka` (stages, dash, totem aim) and `...Iruki` (Annihilate); `...SeekNSlaughter` (Barrage armor), `...SuperInvulnotron` and
 `...Generator`, `...Wrathbone` (Ground and Pound, rocks and shards, the swarm, destruction) and the small creature scripts `...FlameWave`,
-`...Shrapnel`, `...Flameling`. Icebox Mk. 2 and the kits (Fire Totem, Bomb-O-Tron, Frost Machine, Melee Mech, Botherbot, Energized Generator,
+`...Shrapnel`, `...Flameling` and `...Launcher` (the first room's Launcher, Creature2 67539: it stands in the middle of the room from the boss's death, telegraph 76175, and throws who steps in with the Launch 77524 until everybody is over). Icebox Mk. 2 and the kits (Fire Totem, Bomb-O-Tron, Frost Machine, Melee Mech, Botherbot, Energized Generator,
 Flameling) are data only (`encounters[]` and `trash[]` of the instance JSON).
 
 Telemetry and game events: `encounter.phase`, `encounter.defeated`, `encounter.reset`, `encounter.mechanic` (shield up / interrupted / failed,

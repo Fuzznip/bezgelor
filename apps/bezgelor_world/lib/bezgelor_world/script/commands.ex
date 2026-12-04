@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Script.Commands do
       (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")})
     * `/c script damage <percent>` - your target loses that share of its
       maximum health, dealt by you (health phases, kill credit)
+    * `/c script where` - your position as the server has it
 
   Each returns the reply text. Logged `[Script] GM ...`.
   """
@@ -32,7 +33,7 @@ defmodule BezgelorWorld.Script.Commands do
   }
 
   @usage "Usage: /c script list | errors | reload | signal <name> [boss] | cinematic <" <>
-           Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent>"
+           Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent> | where"
 
   @doc "Cinematic names for `/c script cinematic` (and the portal)."
   def cinematics, do: @cinematics
@@ -102,6 +103,18 @@ defmodule BezgelorWorld.Script.Commands do
 
       _ ->
         @usage
+    end
+  end
+
+  # Where the server has the player (for placing script positions: a launcher, a landing point).
+  def run(["where"], zone, guid) do
+    case Instance.get_entity(zone, guid) do
+      {:ok, %{position: {x, y, z}}} ->
+        {world, instance} = zone
+        "You are at #{Float.round(x / 1, 2)}, #{Float.round(y / 1, 2)}, #{Float.round(z / 1, 2)} (world #{world}, instance #{instance})."
+
+      _ ->
+        "No position for you in this zone."
     end
   end
 

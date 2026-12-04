@@ -11,7 +11,9 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
       ability tests) ends it; each quarter of his health starts the next cast, the tether and the disarm
       going out as auras on the player (phases 2 and 3, `encounter.phase`);
     * he dies: objective 4342 succeeds, the loot (group boss tier) is on the floor for the client, the
-      next objective (Gromka's) opens, and **no lockout** is saved (dungeons have none).
+      next objective (Gromka's) opens, and **no lockout** is saved (dungeons have none);
+    * the Launcher appears in the middle of the room and throws the player who steps into it over to
+      Gromka's side (control taken, the flight, control given back), and she appears.
   """
   use BezgelorDb.DataCase
 
@@ -29,6 +31,8 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
   @invulnotron 67_475
   @gromka_at {-24_424.6, -974.09, -28_788.1}
   @gromka 67_594
+  @launcher_at {-24_360.83, -973.99, -28_943.64}
+  @gromka_gather {-24_512.6, -974.72, -28_866.48}
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
 
   setup_all do
@@ -226,6 +230,24 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     assert eventually(fn -> status(key, 4496) == :active end), "Gromka's objective opens"
     assert eventually(fn -> Instance.loot_list(pid).drops != [] end, 50, 200), "no loot on the floor"
     assert BezgelorDb.Instances.lockouts(p.character.id, DateTime.utc_now()) == []
+
+    # On to Gromka: the Launcher stands in the middle of the room, and the player, who steps into its circle,
+    # is thrown over to her side, 170 m away: the server takes the unit's control, flies it and gives the control
+    # back (a bare entity command for a unit the client controls is dropped by it).
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+    assert eventually(fn -> creatures(key, 67_539, @launcher_at, 1.0) != [] end), "no Launcher in the middle of the room"
+    {ix, iy, iz} = @launcher_at
+    Instance.player_moved(key, guid, {ix + 25.0, iy, iz}, {0.0, 0.0, 0.0})
+    Process.sleep(700)
+    Instance.player_moved(key, guid, @launcher_at, {0.0, 0.0, 0.0})
+    {client, _} = TestClient.expect(client, :server_movement_control_remove, 40_000)
+    {client, _} = TestClient.expect(client, :server_movement_control, 5_000)
+    assert Enum.any?(client.inbox, &match?({:server_entity_command, <<^guid::little-32, _::binary>>}, &1)), "no position for the player's own unit"
+    assert {:ok, %{position: @gromka_gather}} = Instance.get_entity(key, guid)
+    assert eventually(fn -> List.first(creatures(key, @gromka, @gromka_at, 20.0)) end, 150, 100), "Gromka did not appear"
+    assert creatures(key, 67_539, @launcher_at, 5.0) == [], "the Launcher goes when everybody is over"
+    assert Instance.scripts(key, :errors) == []
 
     {client, _} = TestClient.collect(client, 500)
     TestClient.close(client)
