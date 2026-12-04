@@ -4229,7 +4229,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   marker chosen among candidates in a client test: the arrival of an older "Transportation" spell where the client
   has one (Whitevale from Thayd 37803, Farside 36743 and 36742, Grimvault's first hubs 44957 and 44999), the
   marker beside the return ship where one stands at the landing (Malgrave 40705 and 40707, Blighthaven 49902 and
-  49901, the Defile 49899 and 49900), a marker in the place the quest text names (Wilderrun 49716 and 21659,
+  49901, the Defile 49899 and 49900), a marker in the place the quest text names (Wilderrun 21660 and 21659,
   Arcterra 49948 for both factions), and a guess from the camps' names for Northern Wastes (49748, 49747) and
   Crimson Badlands (53011, 53009); each entry's `basis` says which. Farside, Northern Wastes, Crimson Badlands and
   Arcterra have no captured units and no ship back, so their eight entries are held back (`held_back` in the file,

@@ -23,10 +23,10 @@
    "creature": 47505,
    "label": "Illium: Ship to Wilderrun",
    "to": {
-    "world_location": 49716
+    "world_location": 21660
    },
    "provenance": "guess",
-   "basis": "the quest text 'Access a Ship in Spaceport Alpha to secure transport to Fort Vigilance in Wilderrun' names the place; WorldLocation2 49716 (world 22, zone 1404, Fort Vigilance) is a marker of the block made with the ships, 39 m from the return ship (Creature2 47606). No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+   "basis": "the quest text 'Access a Ship in Spaceport Alpha to secure transport to Fort Vigilance in Wilderrun' names the place; WorldLocation2 21660 (world 22, zone 1404, Fort Vigilance) is the arrival of the Dominion Scientist portal to Wilderrun (Spell4 59265), 19 m from the return ship (Creature2 47606), and the twin of the Thayd ship's landing (21659, the Exile Scientist portal's arrival). No table links the marker to the ship."
   },
   {
    "creature": 47459,

@@ -70,6 +70,15 @@ defmodule BezgelorWorld.TransportShipsTest do
     assert %{to: %{world_id: 1061, zone_id: 2526}} = TransportShips.get(67_488)
   end
 
+  test "the Wilderrun ships land where each faction's Scientist portal arrives" do
+    # Illium: Fort Vigilance (WorldLocation2 21660); Thayd: Fool's Hope (21659).
+    assert %{to: %{world_id: 22, zone_id: 1404, position: {x, _, z}}} = TransportShips.get(47_505)
+    assert_in_delta x, 1153.26, 0.01
+    assert_in_delta z, -2001.445, 0.01
+
+    assert %{to: %{world_id: 22, zone_id: 1403}} = TransportShips.get(47_459)
+  end
+
   test "an entry with an explicit position, and one whose destination is unknown" do
     table =
       TransportShips.parse(%{
