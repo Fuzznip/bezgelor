@@ -2,13 +2,15 @@ defmodule BezgelorWorld.Zone.WhitevaleShipsTest do
   @moduledoc """
   A player report on 1.1.1: the 'Ship to Whitevale' terminal in Illium answered "Unable to transfer character
   to instance". The capital ships' InstancePortal rows name no world, and their activate spells are Activate
-  only. The terminals are exit units of `objective_teleports.json` now: Illium's (Creature2 67494) lands on the
-  Dominion Settler Depot of Prosperity Junction (WorldLocation2 19854), Thayd's (67490) on the Exile one
-  (19839), the landings of the client's own 'Portal to Whitevale' spells (Spell4 59277, 59275). One move, and
-  no "instance not found".
+  only. The terminals are transport ships (`transport_ships.json`): the zone hands the prompt's yes to the
+  player's connection as a portal click, and the portal travels to the ship's landing. Illium's (Creature2
+  67494) lands at Palerock Post (WorldLocation2 32543), Thayd's (67490) at Thermock Hold (37803), the arrivals
+  of the client's own 'Transportation' spells (Spell4 42153, 45066). They are not exit units, so a terminal
+  has one destination.
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorWorld.Instances
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.Instance
 
@@ -44,22 +46,24 @@ defmodule BezgelorWorld.Zone.WhitevaleShipsTest do
       2_000 -> flunk("no spell start")
     end
 
-    assert_receive {:teleport_to, location}, 8_000
-    # (Before: the zone handed the click to the instance portal, "instance not found".)
-    refute_receive {:connection_message, {:use_portal, _}}, 500
+    # The zone hands the click to the portal; it does not move the player through an exit unit.
+    assert_receive {:connection_message, {:use_portal, _unit}}, 8_000
     refute_receive {:teleport_to, _}, 500
+
+    assert {:ok, %{direction: :travel, to: location}} = Instances.portal(creature_id)
     location
   end
 
-  test "Illium's Ship to Whitevale lands on the Dominion Settler Depot in Prosperity Junction", ctx do
+  test "Illium's Ship to Whitevale lands at Palerock Post", ctx do
     location = ride(22, 67_494, {-3464.3, -885.0, -559.5}, ctx)
     assert location.world_id == 51
-    assert distance(location.position, {3077.25, -1033.50, 822.92}) < 0.5
+    assert location.zone_id == 1151
+    assert distance(location.position, {1779.948, -998.343, -734.381}) < 0.5
   end
 
-  test "Thayd's Ship to Whitevale lands on the Exile Settler Depot in Prosperity Junction", ctx do
+  test "Thayd's Ship to Whitevale lands at Thermock Hold", ctx do
     location = ride(51, 67_490, {4039.0, -803.2, -2311.0}, ctx)
     assert location.world_id == 51
-    assert distance(location.position, {3006.76, -1036.20, 752.42}) < 0.5
+    assert location.zone_id == 1099
   end
 end

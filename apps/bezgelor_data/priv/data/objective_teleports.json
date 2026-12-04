@@ -327,26 +327,6 @@
    "derived": "WorldLocation2 47590, the marker 8785's directions give for anywhere outside the caverns (QuestDirectionEntry 3606) and its receiver location, 0.7 m from the tunnel (Creature2 47912). The unit has no activate spell but an activation prompt, so the client uses it with ClientActivateUnit, which runs exit units for such a unit. No quest gate, so nobody is kept inside."
   },
   {
-   "creature": 67490,
-   "quest": null,
-   "label": "Thayd: the 'Ship to Whitevale' transport terminal, to the Exile Settler Depot in Prosperity Junction",
-   "to": {
-    "world_location": 19839
-   },
-   "provenance": "derived",
-   "derived": "WorldLocation2 19839, the landing of the client's own 'Portal to Whitevale' for Exiles (Creature2 53980, 'Scientist - Portal to Whitevale - Exile'; Spell4 59275, a Teleport effect), which stands on the captured Exile Settler Depot of Prosperity Junction (Creature2 26526, 0.0 m; WorldZone 1312, Whitevale). The terminal's own activate spells (Spell4 76131, 76132) are Activate only, and its InstancePortal row (159) names no world, so the server answered 'Unable to transfer character to instance'. Thayd is the Exile capital. No quest gate: the ships are for everyone."
-  },
-  {
-   "creature": 67494,
-   "quest": null,
-   "label": "Illium: the 'Ship to Whitevale' transport terminal, to the Dominion Settler Depot in Prosperity Junction",
-   "to": {
-    "world_location": 19854
-   },
-   "provenance": "derived",
-   "derived": "WorldLocation2 19854, the landing of the client's own 'Portal to Whitevale' for the Dominion (Creature2 53981, 'Scientist - Portal to Whitevale - Dominion'; Spell4 59277, a Teleport effect), which stands on the captured Dominion Settler Depot of Prosperity Junction (Creature2 26538, 0.0 m; WorldZone 1312, Whitevale). The terminal's own activate spells (Spell4 76133, 76134) are Activate only, and its InstancePortal row (165) names no world, so the server answered 'Unable to transfer character to instance' (a player report on 1.1.1). Illium is the Dominion capital. No quest gate: the ships are for everyone."
-  },
-  {
    "objective": 14597,
    "quest": 8003,
    "label": "Ikthian Expressway: 'Use the Teleporter to return to Nightwatch Enclave' (Halon Ring)",

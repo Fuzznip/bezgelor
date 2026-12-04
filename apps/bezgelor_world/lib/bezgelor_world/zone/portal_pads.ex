@@ -182,8 +182,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
     with true <- clickable_portal?(creature_id),
          true <- Interaction.within_reach?(player_position, unit_position),
          %{connection: connection} = info when is_pid(connection) <- state.player_info[guid],
-         # A portal row with an exit unit of objective_teleports.json (the capital ships to Whitevale,
-         # whose rows name no world) moves the player through the exit unit, not "instance not found".
+         # A portal row with an exit unit of objective_teleports.json (a row that names no world)
+         # moves the player through the exit unit, not "instance not found".
          nil <- BezgelorWorld.ObjectiveTeleports.exit_unit(creature_id, info[:quests]) do
       name = Map.get(Map.get(info, :character) || %{}, :name) || guid
 

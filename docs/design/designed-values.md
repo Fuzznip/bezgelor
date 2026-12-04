@@ -4345,19 +4345,16 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   activate spell only (a unit with one moves the player on its cast, never twice). No quest gate. Provenance
   derived. Where: `objective_teleports.json` (hand-written entries), `Zone.Instance` (`plain_exit_unit/3`),
   `Zone.ProsperityCavernsTunnelTest`. Status: designed.
-- **Objective teleports: the capital ships to Whitevale** (2026-12-03). A player report on 1.1.1: Illium's "Ship to
-  Whitevale" answered "Unable to transfer character to instance". The transport terminals (Thayd's Creature2 67490,
-  Illium's 67494) are instance portals whose InstancePortal rows (159, 165) name no world, and their activate spells
-  (Spell4 76131-76134, a yes/no prompt) are Activate only. The client's own "Portal to Whitevale" spells name the
-  landing per faction: Spell4 59275 (Creature2 53980, Exile) to WorldLocation2 19839 and 59277 (53981, Dominion) to
-  19854, each on its faction's captured Settler Depot in Prosperity Junction (26526, 26538). Thayd's terminal (the
-  Exile capital) lands on 19839, Illium's (the Dominion capital) on 19854: exit units for anyone, used on the
-  prompt's yes; a clicked portal row with an exit unit for anyone moves the player through the exit unit instead of
-  answering "instance not found" (`Zone.PortalPads.activated/6`, `Instances.portal_interact/2`). The other capital
-  ships (Crimson Badlands, Northern Wastes, Farside, Grimvault, Malgrave, Wilderrun, Star-Comm Basin, Arcterra) are
-  not written: their destinations have no captured spawns or no client spell that names a landing. Provenance
-  derived (the retail landing of the ships themselves is not recorded). Where: `objective_teleports.json`
-  (hand-written entries), `Zone.WhitevaleShipsTest`. Status: designed; not yet tried in a client.
+- **Objective teleports: the capital ships to Whitevale** (2026-12-03, superseded 2026-12-04). In 1.1.2 the two
+  "Ship to Whitevale" terminals (Thayd's Creature2 67490, Illium's 67494) were exit units that landed on the
+  faction's Settler Depot in Prosperity Junction (WorldLocation2 19839 and 19854, the landings of the client's
+  "Portal to Whitevale" spells 59275 and 59277). They are transport ships now (the entry "Transport ships") and
+  land where the client's older "Transportation" spells for the same ships arrive: Thermock Hold (37803) from
+  Thayd, Palerock Post (32543) from Illium. One table holds every capital ship, so a terminal has one destination
+  whichever way the click arrives. The rule stays: a clicked portal row with an exit unit for anyone moves the
+  player through the exit unit instead of answering "instance not found" (`Zone.PortalPads.activated/6`,
+  `Instances.portal_interact/2`); no entry uses it for a capital ship. Where: `transport_ships.json`,
+  `Zone.WhitevaleShipsTest`. Status: designed.
 - **Objective teleports: the Ikthian Expressway's teleporter home** (2026-12-02). "Use the Teleporter to return to
   Nightwatch Enclave" (8003 / 14597) and "... to Mimicry Junction" (8080 / 14599), both credited by walking into
   the teleporter's area (EnterArea 4798 at WorldLocation2 32270; the teleporter, Creature2 40279, has no activate
