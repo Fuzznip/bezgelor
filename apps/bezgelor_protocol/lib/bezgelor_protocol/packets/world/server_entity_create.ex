@@ -219,6 +219,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # EntityCreateFlag (NexusForever): the client's "Vendor" activation, and so a
   # vendor's nameplate, is driven by this flag alone (client 0x140479560).
   @create_flag_has_interaction_prereq 0x04
+  # EntityCreateFlag UseDefaultBirthSequence (NexusForever's name): asked for by a spawn with `birth: true`.
+  @create_flag_birth_sequence 0x01
 
   # Property enum values (from NexusForever)
   @property_base_health 7
@@ -1354,7 +1356,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # NexusForever NonPlayerEntity sets HasInteractionPrereq for vendors.
   defp creature_create_flags(spawn_def) do
-    if spawn_def[:vendor], do: @create_flag_has_interaction_prereq, else: 0
+    if(spawn_def[:vendor], do: @create_flag_has_interaction_prereq, else: 0) +
+      if spawn_def[:birth], do: @create_flag_birth_sequence, else: 0
   end
 
   # Per-spawn stats captured by NexusForever (entity_stats), e.g. the level a

@@ -53,13 +53,13 @@
  "entrances": [
   {
    "position": [
-    -24400.12,
-    -974.67,
-    -28977.07
+    -29439.25,
+    -775.67,
+    -29386.15
    ],
-   "yaw": 228.3,
-   "world_location_id": 48842,
-   "basis": "Objective 4490 anchors at WorldLocation2 48842 r15.; instance start (Basic Confrontation Zone gather point)",
+   "yaw": 0.0,
+   "world_location_id": 48284,
+   "basis": "WorldLocation2 48284, one of the two anchors of zone 4509 \"Protogames Academy\" (derived). A group arrives in a small saucer with the Start Button in front of it: a tester's recollection of the live dungeon, and the spot was checked on the client (guess: no recording)",
    "kind": "start",
    "world_id": 3173,
    "provenance": "guess"
@@ -1143,6 +1143,45 @@
  "doors": [],
  "spawns": [
   {
+   "id": "pa-start-button",
+   "creature_id": {
+    "normal": 68339
+   },
+   "name": "Start Button",
+   "position": [
+    -29439.25,
+    -776.48,
+    -29390.1
+   ],
+   "yaw": 0.0,
+   "basis": "Creature2 68339 \"[UPJ] w3173 - Protogames Academy Initiation Button\" (activate spell 77481, 3 s cast, range 5 m; objective 4341, derived). Placed on the client by a tester from a player's recollection of the live dungeon, a little in front of the arriving group (guess: no recording). `stand_state` 3 (State0): the model, which the Caretaker bases share (display group 27702), plays its green idle in Stand and its red one (AP_State0_Idle, ModelSequence 1118, as \"Generic Red Caretaker Torso Base\" 26632) in State0; a tester stepped through the states on the client and the red one is the live button's (guess: no recording)",
+   "role": "object",
+   "phase": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess",
+   "stand_state": 3
+  },
+  {
+   "id": "pa-exit-console",
+   "creature_id": {
+    "normal": 67330
+   },
+   "name": "Exit Panel",
+   "position": [
+    -29439.22,
+    -772.47,
+    -29375.0
+   ],
+   "yaw": 0.0,
+   "basis": "Creature2 67330 \"Exit Panel - UP and UPJ Exit Portal - Ultimate Protogames / Protogames Academy\" (activate spell 79522 \"Exit Protogames\", an Activate effect, range 5 m: derived). In the saucer behind the arriving group, facing its arrival point (WorldLocation2 49626): placed on the client by a tester from a player's recollection of the live dungeon (guess: no recording). Using it takes the player out of the instance to where they came in from (guess: the spell names no destination).",
+   "role": "object",
+   "phase": 0,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
    "id": "pa-invulnotron",
    "creature_id": {
     "normal": 67475,
@@ -1157,9 +1196,9 @@
    "yaw": 50.4,
    "encounter": "invulnotron",
    "role": "boss",
-   "basis": "Objective 4342 anchor WL50173 (derived). Phase 0: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4342 anchor WL50173 (derived). Phase 1: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 0,
+   "phase": 1,
    "faction1": 1322,
    "faction2": 1322
   },
@@ -1178,9 +1217,9 @@
    "yaw": 47.6,
    "encounter": "gromka",
    "role": "boss",
-   "basis": "Objective 4496 anchor WL48386 (derived). Phase 1: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4496 anchor WL48386 (derived). Phase 2: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 1,
+   "phase": 2,
    "faction1": 1322,
    "faction2": 1322
   },
@@ -1199,9 +1238,9 @@
    "yaw": 141.3,
    "encounter": "iruki",
    "role": "boss",
-   "basis": "Objective 4495 anchor WL48346 (derived). Phase 2: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4495 anchor WL48346 (derived). Phase 3: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 2,
+   "phase": 3,
    "faction1": 1322,
    "faction2": 1322
   },
@@ -1220,9 +1259,9 @@
    "yaw": 0.0,
    "encounter": "seek_n_slaughter",
    "role": "boss",
-   "basis": "Objective 4497 arena anchor WL50174 r49 (derived). Phase 3: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4497 arena anchor WL50174 r49 (derived). Phase 4: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 3,
+   "phase": 4,
    "faction1": 233,
    "faction2": 233
   },
@@ -1241,9 +1280,9 @@
    "yaw": 0.0,
    "encounter": "icebox",
    "role": "boss",
-   "basis": "Objective 4498, same arena (derived). Phase 4: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4498, same arena (derived). Phase 5: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 4,
+   "phase": 5,
    "faction1": 233,
    "faction2": 233
   },
@@ -1262,9 +1301,9 @@
    "yaw": 0.0,
    "encounter": "super_invulnotron",
    "role": "boss",
-   "basis": "Objective 4499, same arena (derived). Phase 5: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4499, same arena (derived). Phase 6: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 5,
+   "phase": 6,
    "faction1": 1322,
    "faction2": 1322
   },
@@ -1283,9 +1322,9 @@
    "yaw": 31.9,
    "encounter": "wrathbone",
    "role": "boss",
-   "basis": "Objective 4346 anchor WL50175 r37 (derived). Phase 6: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "basis": "Objective 4346 anchor WL50175 r37 (derived). Phase 7: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
-   "phase": 6,
+   "phase": 7,
    "faction1": 1322,
    "faction2": 1322
   },
@@ -1308,26 +1347,6 @@
    "display_info": 22237,
    "faction1": 219,
    "faction2": 219
-  },
-  {
-   "id": "pa-exit-start",
-   "creature_id": {
-    "normal": 69790
-   },
-   "name": "Exit Protogames Academy",
-   "position": [
-    -24413.3,
-    -974.35,
-    -28990.21
-   ],
-   "yaw": 228.3,
-   "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
-   "role": "portal",
-   "entity_type": 14,
-   "display_info": 22237,
-   "faction1": 219,
-   "faction2": 219,
-   "provenance": "guess"
   }
  ],
  "encounters": [
@@ -8319,6 +8338,11 @@
   },
   "transfers": {
    "positions": {
+    "start": [
+     -24411.86,
+     -974.06,
+     -28988.45
+    ],
     "gromka": [
      -24504.89,
      -974.75,
@@ -8381,7 +8405,267 @@
     "basis": "Creature2 67539 \"[UPJ] Room 1 - Launcher [DNT]\" and its spells are the client's (derived): Launcher (Target Selection) 76174 proxies Launcher (Telegraph) 76175, a 10 m circle (TelegraphDamage 14043) with no end (duration 0xFFFFFFFF), which proxies Launcher (Launch) 77524 after 500 ms: a ForcedMove of kind 9 (to a unit) over 3 s, with 40.0 in dataBits06, and an AbilityRestriction of 3 s; all three reach 200 m. From a player's recollection of the live dungeon (guess: no recording): the circle appears in the middle of the room the moment the boss dies, does not move, and stays until everybody has been thrown; the throw takes about 3 s, the player turns on the way (`flight.spins`: 2.3 turns, the Launch's dataBits08; the recollection is two), and just above the fence of the room it leaves the path has a second point a little to the right (`flight.hitch`). Guess: `from`, the middle of each room (his room's: placed on the client by a tester from a player's recollection; `gromka_room.center` for hers) and `land`, where a throw comes down when it is not the gather volume (Gromka's: placed the same way); `flight.height` 40 m is the Launch's dataBits06, the height of the arc (NexusForever's ForcedMove handler: reference); `flight.hitch.after_m` 37.5 m, half the 75 m of the room's Nuke Platform telegraph (TelegraphDamage 14038, a 162 m x 75 m rectangle), and `right_m` 2 m. The spell pipeline does not send a ForcedMove for a player target (it moves creatures only), so the server flies the player with the commands of NexusForever's forced movement (reference): control taken, position, velocity, rotation and state keys every 100 ms (falling, turning while it falls), the landing, the control given back. `flight.fall_damage` false: the landing of this throw does no fall damage (a player's recollection; the server has no fall damage yet)"
    },
    "provenance": "guess",
-   "basis": "Between assessments the group goes on to the next one: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the boss appears 6 s after the last landing (guess). To the Seminar and the Review Zone the group took a teleporter (objectives 4500 / 4501); the target groups of those objectives name creatures of other zones (TargetGroup 7939: 52619, 7936: 20727), so the teleporter is in no table, and the map script carries the group there 20 s after the boss falls (time for the loot) with the client's loading screen (guess)"
+   "basis": "Between assessments the group goes on to the next one: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the boss appears 6 s after the last landing (guess). To the Seminar and the Review Zone the group took a teleporter (objectives 4500 / 4501); the target groups of those objectives name creatures of other zones (TargetGroup 7939: 52619, 7936: 20727), so the teleporter is in no table, and the map script carries the group there 20 s after the boss falls (time for the loot) with the client's loading screen (guess) `start`: WL48285, the first room's arrival anchor beside its gather volume (derived position); after the Start Button and Phineas's welcome (`intro`) the group is carried there from the saucer of zone 4509, 5 km away, and Invulnotron appears when everybody stands in the gather volume of objective 4490 (a player's recollection of the live dungeon)."
+  },
+  "intro": {
+   "units": [
+    {
+     "creature_id": 68342,
+     "events": [
+      {
+       "at_ms": 2000,
+       "say": 635784
+      }
+     ],
+     "keys": [
+      {
+       "at_ms": 0,
+       "look": [
+        -29439.26,
+        -776.49,
+        -29387.18
+       ],
+       "position": [
+        -29439.26,
+        -776.49,
+        -29392.18
+       ]
+      }
+     ],
+     "name": "Phineas A. Rotostar"
+    },
+    {
+     "creature_id": 69884,
+     "events": [
+      {
+       "at_ms": 5000,
+       "spell4_id": 58852
+      },
+      {
+       "at_ms": 12200,
+       "spell4_id": 58852
+      }
+     ],
+     "keys": [
+      {
+       "at_ms": 0,
+       "look": [
+        -29437.75,
+        -774.47,
+        -29386.15
+       ],
+       "position": [
+        -29442.26,
+        -774.8,
+        -29391.68
+       ]
+      },
+      {
+       "at_ms": 10100,
+       "look": [
+        -29437.75,
+        -774.47,
+        -29386.15
+       ],
+       "position": [
+        -29442.26,
+        -774.8,
+        -29391.68
+       ]
+      },
+      {
+       "at_ms": 10600,
+       "look": [
+        -29439.26,
+        -775.29,
+        -29392.18
+       ],
+       "position": [
+        -29442.26,
+        -774.8,
+        -29391.68
+       ]
+      }
+     ],
+     "name": "Near Cambot (beside Phineas)"
+    },
+    {
+     "creature_id": 69884,
+     "events": [
+      {
+       "at_ms": 1700,
+       "spell4_id": 58852
+      },
+      {
+       "at_ms": 9100,
+       "spell4_id": 58852
+      }
+     ],
+     "keys": [
+      {
+       "at_ms": 0,
+       "look": [
+        -29444.75,
+        -775.88,
+        -29390.67
+       ],
+       "position": [
+        -29433.52,
+        -771.17,
+        -29382.08
+       ]
+      },
+      {
+       "at_ms": 7200,
+       "look": [
+        -29439.25,
+        -775.88,
+        -29390.67
+       ],
+       "position": [
+        -29433.52,
+        -771.17,
+        -29382.08
+       ]
+      },
+      {
+       "at_ms": 7700,
+       "look": [
+        -29439.25,
+        -774.47,
+        -29386.15
+       ],
+       "position": [
+        -29436.77,
+        -773.7,
+        -29384.82
+       ]
+      }
+     ],
+     "name": "Far Cambot (flies in)"
+    }
+   ],
+   "players": {
+    "events": [
+     {
+      "at_ms": 14600,
+      "visual_effect_id": 31382
+     },
+     {
+      "at_ms": 16510,
+      "fade": "out"
+     }
+    ]
+   },
+   "end_ms": 17960,
+   "effect_choices": [
+    [
+     "f0",
+     "Fade to black, over the UI (stays until f1, the scene's end or Clear)"
+    ],
+    [
+     "f1",
+     "Fade back in"
+    ],
+    [
+     "e2",
+     "Screen goes black: shutter (stays until the scene ends or Clear)"
+    ],
+    [
+     "e19",
+     "Screen: black vignette (stays until the scene ends or Clear)"
+    ],
+    [
+     "e7",
+     "Screen goes white: shutter"
+    ],
+    [
+     "v22169",
+     "Dissolve into data, blue, 3 s (visual)"
+    ],
+    [
+     "v31382",
+     "Dissolve into data, blue, 2 s (visual)"
+    ],
+    [
+     "v20332",
+     "Dissolve into data, blue, 4 s (visual)"
+    ],
+    [
+     "v20331",
+     "Materialise from data, blue, 2.5 s (the Cambot's own)"
+    ],
+    [
+     "v21138",
+     "Materialise, purple, 2.4 s (Phineas's own)"
+    ],
+    [
+     "v21137",
+     "Dissolve, purple, 2.4 s (visual)"
+    ],
+    [
+     45250,
+     "De-rez blue: dissolve into data (transport prompt spell)"
+    ],
+    [
+     45142,
+     "De-rez blue: dissolve into data (scan spell)"
+    ],
+    [
+     73278,
+     "De-rez reverse blue: materialise from data"
+    ],
+    [
+     70371,
+     "Teleport out (generic)"
+    ],
+    [
+     63103,
+     "Transimulator desynchronized (adventure intro)"
+    ],
+    [
+     57750,
+     "Transimulator synchronization"
+    ],
+    [
+     79602,
+     "Blue hologram"
+    ],
+    [
+     79603,
+     "Green hologram"
+    ],
+    [
+     79604,
+     "Yellow hologram"
+    ],
+    [
+     87052,
+     "Holo damage flicker"
+    ],
+    [
+     75689,
+     "Hologram mimic (derez)"
+    ],
+    [
+     47924,
+     "Camera flashes x6"
+    ],
+    [
+     45856,
+     "Exo-Lab teleport out (phase-bound)"
+    ],
+    [
+     55717,
+     "Arkship teleport out (phase-bound)"
+    ],
+    [
+     58852,
+     "Camera pictures (the Cambots' flash)"
+    ]
+   ],
+   "provenance": "guess",
+   "basis": "From a player's recollection of the live dungeon (guess: no recording): when the Start Button is pressed Phineas A. Rotostar and two camera bots appear in the saucer, he says his welcome, everyone dissolves into particles, the screen fades to black and the group is in the Basic Confrontation Zone, where a circle (objective 4490) must be stood in for the first boss to appear. Creature2 68342 (Phineas, announcer), 69884 (Protogames Cambot) and LocalizedText 635784 (the welcome, word for word as recalled) are the client's (derived); he speaks it as a unit's story text (ServerStoryTextUnit), since a tester heard the voice-over when the line was sent by its text id; the button's spell 77481 only signals the retail script (effect 81), so the scene is in no table. From the same recollection: Phineas stands on the floor at WorldLocation2 49626 (not on his platform). Cambot 0 hovers above eye level beside him on his right, looks at the arriving group, flashes, and near the end turns to Phineas and flashes again. Cambot 1 starts about 7 m above the floor, to the right of the group and behind it by about half the distance between the group and Phineas, looking at the point between the group and Phineas; it flashes first, then, after the other's flashes, flies towards the group, stops just short of it, turns to it and flashes once more. The group leaves about a second after his line ends. Ours (guess): the Cambots' tracks (`units`, a scene of `BezgelorWorld.Script.Scene`: each holds, glides and turns between its `keys`, the position and the point it looks at going from one key to the next in a straight line, so the far one flies in and turns in one motion; its `events` are its flashes, ms after the press), the flash (Spell4 58852 \"Camera Pictures\", a 0.5 s cast with a 1.2 s visual: the Cambot has no spell of its own in the tables), the welcome 2 s after the press (the voice-over's length is in no table we read); the points the Cambots look at are 1.2 m above the floor (chest height) at the arrival point, at Phineas and halfway between them; then the players dissolve into data (`players.events`: VisualEffect 31382, the model Envelop_DeRez_BLU for 2 s, played on every player with no spell, as a keyframe of a cinematic of its own: a tester's choice against their recollection; no spell of the dungeon carries the live effect) then the screen fades to black over the UI (`fade`: ServerCinematicWhiteOut, which a tester saw match their recollection of the live fade; lifted by ServerCinematicEnd behind the loading screen), and at `end_ms` (a tester's) the client's loading screen carries them off. The Cambots' keys (positions, look points and times) are as a tester set them in the client with the scene's tuning commands, against their recollection of the live scene (guess). The client's Creature2Action table gives the Cambot (action set 3893, 'Protogames Cambot - Spawn In VFX') the visual Envelop_DeRez_Reverse_BLU and Phineas (set 3751) Envelop_Magic_Reverse_PPL, 2.5 s and 2.4 s, with no spell: the scene's units are created with the UseDefaultBirthSequence create flag (a guess that it is what plays them). `effect_choices` are only what the Scene Tuner offers a tester."
   }
  },
  "notes": [

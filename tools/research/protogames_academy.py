@@ -150,7 +150,6 @@ GROMKA_BOTTOM = A(48385)     # the other end (Teleport 76206 goes here, 76207 to
 IRUKI = A(48346)
 SEMINAR = A(50174)           # arena of bosses 4-6, radius 49
 WRATHBONE = A(50175)         # arena of boss 7, radius 37
-EXIT_START = A(49006)
 EXIT_END = [-15760.69, -904.84, -29638.53]
 
 # --------------------------------------------------------------------------------------
@@ -609,8 +608,9 @@ KITS = [totem_kit, bomb_kit, machine_kit, mech_kit, botherbot_kit, generator_kit
 # Spawns and entrances
 # --------------------------------------------------------------------------------------
 
-# The phase each boss appears in: the map script spawns the next one when the previous one is down (the rooms overlap)
-PHASES = {'pa-invulnotron': 0, 'pa-gromka': 1, 'pa-iruki': 2, 'pa-seek-n-slaughter': 3, 'pa-icebox': 4, 'pa-super-invulnotron': 5, 'pa-wrathbone': 6}
+# The phase each boss appears in: the map script spawns the first one when the Start Button (phase 0, with the exits) is
+# pressed and the next one when the previous one is down (the rooms overlap)
+PHASES = {'pa-invulnotron': 1, 'pa-gromka': 2, 'pa-iruki': 3, 'pa-seek-n-slaughter': 4, 'pa-icebox': 5, 'pa-super-invulnotron': 6, 'pa-wrathbone': 7}
 BOSS_AT = {
     'pa-invulnotron': (INVULNOTRON, 'Objective 4342 anchor WL50173'),
     'pa-gromka': (GROMKA, 'Objective 4496 anchor WL48386'),
@@ -654,12 +654,13 @@ EVENT_667 = {
               'Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (' + WF + 'Protogames_Academy, ' + WG + '). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; '
               'Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, '
               'silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). '
-              'On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them.'),
+              'On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them. The first gather objective (4490: every member inside the 15 m volume at WL48842) stands between the Start Button and Invulnotron (a player\'s recollection of the live dungeon); the later gather objectives are not run. It does not activate when the button is pressed but when the group has been carried to the first room (`script_activates`: the map script activates it).'),
     'start': {'kind': 'script'},
     'scope': 'instance',
+    'script_activates': [4490],
     'medal': 'points',
     'thresholds': [4000, 6500, 10000],
-    'sequence': [[4341], [4342], [4496], [4495], [4497], [4498], [4499], [4346]],
+    'sequence': [[4341], [4490], [4342], [4496], [4495], [4497], [4498], [4499], [4346]],
     'bonus': [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4932, 4933, 4934, 4935, 4936, 4960, 5156],
     'hold_unless_failed': [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4933, 4934, 5156],
     'counts': {'4960': 1, '4341': 1, '4342': 1, '4496': 1, '4495': 1, '4497': 1, '4498': 1, '4499': 1},
@@ -689,12 +690,12 @@ def main():
             pos, why = BOSS_AT[s['id']]
             s['position'] = pos
             s['phase'] = PHASES[s['id']]
-            s['basis'] = ('%s (derived). Phase %d: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)'
+            s['basis'] = ('%s (derived). Phase %d: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)'
                           % (why, PHASES[s['id']]))
             s['provenance'] = 'guess'
             spawns.append(s)
         elif s['id'] == 'pa-exit-start':
-            continue  # written below
+            continue  # dropped: the Exit Panel in the saucer and the players' own ways out replace it
         elif s['id'] == 'pa-exit':
             s['position'] = EXIT_END
             s['entity_type'] = 14
@@ -703,10 +704,6 @@ def main():
             spawns.append(s)
         else:
             spawns.append(s)
-    start_exit = spawn_entry('pa-exit-start', {N: 69790}, 'Exit Protogames Academy', [EXIT_START[0] + 4.0, EXIT_START[1], EXIT_START[2] + 4.0], 228.3,
-                             'Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).',
-                             role='portal', entity_type=14, display_info=22237)
-    spawns.append(start_exit)
     for s in spawns:
         ids = s['creature_id']
         first = (ids.get(N) or ids.get(V)) if isinstance(ids, dict) else ids

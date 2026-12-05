@@ -1427,6 +1427,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         params = %{
           taxi_node: Map.get(cast, :taxi_node),
+          visual_only: Map.get(cast, :visual_only, false),
           phase: step.phase,
           emm: emm,
           root_spell4_id: root_spell4_id(cast, spell4),
@@ -2414,6 +2415,8 @@ defmodule BezgelorWorld.Spell.Caster do
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
+      # (a cast for its visuals alone, `visual_only: true`: a staged scene's; no effect row runs)
+      visual_only: Map.get(request, :visual_only, false),
       started_at: now,
       # How much earlier than the effect delay a player's Go went out (`start/6`): what the
       # effects, the proxies and the Finish add back.
@@ -3101,8 +3104,7 @@ defmodule BezgelorWorld.Spell.Caster do
     phase = Map.get(params, :phase, -1)
     emm = Map.get(params, :emm)
 
-    spell4.id
-    |> Store.get_spell4_effects()
+    if(params[:visual_only], do: [], else: Store.get_spell4_effects(spell4.id))
     # A multiphase execution runs its phase's effects; an EMM spend picks
     # among the effects by how much it spent.
     |> Enum.filter(&(CastMethod.in_phase?(&1, phase) and Vital.emm_applies?(&1, emm)))

@@ -174,6 +174,8 @@ defmodule BezgelorWorld.CommandPermissions do
        {["errors"], "server.view_logs"},
        {["reload"], "server.reload_data"}
      ]},
+    {"scene", "world.scripts", []},
+    {"place", "world.scripts", []},
     {"creature", "world.creatures", []},
     {"events", "stream.debug", [{["status"], "stream.view"}]}
   ]

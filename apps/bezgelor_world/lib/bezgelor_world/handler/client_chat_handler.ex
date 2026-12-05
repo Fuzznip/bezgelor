@@ -540,6 +540,22 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           )
         )
 
+      ["place" | args] ->
+        reply(
+          state,
+          BezgelorWorld.Script.Commands.place(args, zone(state), state.session_data[:entity_guid])
+        )
+
+      ["scene" | args] ->
+        case BezgelorWorld.Script.Commands.scene(
+               args,
+               zone(state),
+               state.session_data[:entity_guid]
+             ) do
+          nil -> {[], state}
+          text -> reply(state, text)
+        end
+
       ["event" | args] ->
         reply(
           state,

@@ -30,6 +30,9 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       an objective spawn is the replacement of a static unit that was killed early).
     * `sequence` - `[[objective ids], ...]`: each step activates when the
       previous one has succeeded (the first with the initial objectives).
+    * `script_activates` - objectives of the sequence that do not activate by themselves when the step before
+      them is done: a script activates them (`{:public_event, :activate, ...}`) when their moment comes (a
+      gather objective that waits for the group to be carried to its room). The sequence goes on from them.
     * `credit` - `%{objective_id => %{kill: [ids], activate: [ids],
       interact: [ids], collect: [item ids]}}`: what else counts.
     * `may_fail` - Main objectives whose failure doesn't fail the event.
@@ -170,6 +173,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       may_fail: e["may_fail"] || [],
       not_required: e["not_required"] || [],
       no_complete: e["no_complete"] || [],
+      script_activates: e["script_activates"] || [],
       scope: Map.get(%{"instance" => :instance, "zone" => :zone}, e["scope"], :area),
       medal: Map.get(%{"bonus" => :bonus, "points" => :points}, e["medal"], :contribution),
       bonus: e["bonus"] || [],

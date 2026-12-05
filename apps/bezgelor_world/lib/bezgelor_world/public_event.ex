@@ -954,8 +954,11 @@ defmodule BezgelorWorld.PublicEvent do
         index = Enum.find_index(sequence, &(&1 == step))
         previous = if index > 0, do: Enum.at(sequence, index - 1), else: []
 
+        # (an objective a script activates, `script_activates`, waits for it)
+        held = Map.get(e.definition, :script_activates, [])
+
         if Enum.all?(previous, &(e.objectives[&1] && e.objectives[&1].status == :succeeded)),
-          do: Enum.reduce(step, {e, out}, &then_activate(&2, &1, now)),
+          do: Enum.reduce(step -- held, {e, out}, &then_activate(&2, &1, now)),
           else: {e, out}
     end
   end

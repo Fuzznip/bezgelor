@@ -120,7 +120,9 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
       # Instanced content doesn't come back once cleared (designed: retail
       # dungeon trash stayed dead for the run; docs/design/designed-values.md).
       respawn_time_ms: 0,
-      stat_overrides: if(lvl = Map.get(s, :level) || level, do: [%{stat_id: 10, value: lvl}], else: [])
+      stat_overrides:
+        if(lvl = Map.get(s, :level) || level, do: [%{stat_id: 10, value: lvl}], else: []) ++
+          if(stand = Map.get(s, :stand_state), do: [%{stat_id: 12, value: stand}], else: [])
     }
     # A door bound to the map's own door prop (its ActivePropId): the client keeps that prop shut
     # until a unit of the door says open (`Zone.Creatures`), so a door the instance never closes

@@ -15,6 +15,8 @@ defmodule BezgelorWorld.Script.Commands do
     * `/c script damage <percent>` - your target loses that share of its
       maximum health, dealt by you (health phases, kill credit)
     * `/c script where` - your position as the server has it
+    * `/c scene <words>` - play, stop, wind and change a staged scene of your zone (`scene/3`)
+    * `/c place <words>` - put your target (a console, a button, a prop) somewhere and note where (`place/3`)
 
   Each returns the reply text. Logged `[Script] GM ...`.
   """
@@ -119,6 +121,127 @@ defmodule BezgelorWorld.Script.Commands do
   end
 
   def run(_args, _zone, _guid), do: @usage
+
+  @doc """
+  `/c scene <words>`: the words go to the zone's map scripts as the signal `"scene"` (`%{args: words}`, with the
+  GM and where they stand), for a script that stages a scene to be played, stopped, wound and changed while a
+  tester watches (`BezgelorWorld.Script.ScenePlayer`; Protogames Academy's welcome answers). The script answers in
+  the GM's chat.
+  """
+  @spec scene([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil) :: String.t() | nil
+  def scene(_args, nil, _guid), do: "You are not in a zone."
+
+  def scene(args, zone, guid) do
+    position =
+      case Instance.get_entity(zone, guid) do
+        {:ok, %{position: position}} -> position
+        _ -> nil
+      end
+
+    :ok = Instance.scripts(zone, {:signal_maps, "scene", %{gm: guid, position: position, args: args}})
+    # (the add-on's commands, `ui` first, are answered by the script alone)
+    if match?(["ui" | _], args), do: nil, else: "/c scene #{Enum.join(args, " ")}"
+  end
+
+  @place_usage "Usage: /c place show | here | set <x> <y> <z> [yaw] | nudge <x|y|z|yaw> <by> | list | forget (yaw in degrees)"
+
+  @doc """
+  `/c place <words>`: the GM's target (a creature of the zone: a console, a button, a prop) is put somewhere while
+  they watch, and where it was put is noted for the instance's data. `show`; `here` (where the GM stands, facing as
+  they face); `set <x> <y> <z> [yaw]`; `nudge <x|y|z|yaw> <by>` (metres, degrees); `list` (what was placed in this
+  world); `forget` (empties that list). Every placing is written to `.tmp/places/world-<id>.json` of the checkout
+  the server runs from (the system's temporary directory otherwise), one entry per unit. With `ui` first the answer
+  is one `[place:unit] <guid> <creature id> <x> <y> <z> <yaw>` line (or `[place:msg] <text>`) for the add-on.
+  The placing lasts as long as the unit: the data file is changed by hand from the list.
+  """
+  @spec place([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil) :: String.t()
+  def place(_args, nil, _guid), do: "You are not in a zone."
+  def place(["ui" | args], zone, guid), do: place_line(place_op(args, zone, guid), zone, true)
+  def place(args, zone, guid), do: place_line(place_op(args, zone, guid), zone, false)
+
+  defp place_op(args, zone, guid) do
+    number = fn text ->
+      case Float.parse(text) do
+        {n, ""} -> n
+        _ -> nil
+      end
+    end
+
+    op =
+      case args do
+        ["show"] ->
+          :show
+
+        ["here"] ->
+          case Instance.get_entity(zone, guid) do
+            {:ok, %{position: position} = me} -> {:to, position, elem(Map.get(me, :rotation) || {0.0, 0.0, 0.0}, 0)}
+            _ -> nil
+          end
+
+        ["set", x, y, z | yaw] when length(yaw) <= 1 ->
+          with [x, y, z] when is_float(x) and is_float(y) and is_float(z) <- Enum.map([x, y, z], number),
+               yaw when yaw == [] or is_float(hd(yaw)) <- Enum.map(yaw, number) do
+            {:to, {x, y, z}, with([degrees] <- yaw, do: degrees * :math.pi() / 180, else: (_ -> nil))}
+          else
+            _ -> nil
+          end
+
+        ["nudge", axis, by] when axis in ~w(x y z yaw) ->
+          case number.(by) do
+            nil -> nil
+            by when axis == "yaw" -> {:nudge, :yaw, by * :math.pi() / 180}
+            by -> {:nudge, String.to_existing_atom(axis), by}
+          end
+
+        [word] when word in ~w(list forget) ->
+          String.to_existing_atom(word)
+
+        _ ->
+          nil
+      end
+
+    case op do
+      nil -> {:text, @place_usage}
+      :list -> {:text, placed_text(zone)}
+      :forget -> File.rm(places_path(zone)) && {:text, "The list of placed units is empty."}
+      op -> {op, Instance.scripts(zone, {:place_target, guid, op})}
+    end
+  end
+
+  defp place_line({:text, text}, _zone, ui), do: if(ui, do: "[place:msg] " <> text, else: text)
+  defp place_line({_op, {:error, _}}, _zone, ui), do: if(ui, do: "[place:msg] Target a unit first.", else: "Target a creature first.")
+
+  defp place_line({op, {:ok, %{guid: guid, creature_id: id, position: {x, y, z}, yaw: yaw}}}, zone, ui) do
+    degrees = Float.round(:math.fmod(yaw * 180 / :math.pi() + 360, 360), 1)
+    entry = %{"creature_id" => id, "position" => Enum.map([x, y, z], &Float.round(&1 / 1, 2)), "yaw" => degrees}
+    if op != :show, do: note_placed(zone, guid, entry)
+    [x, y, z] = entry["position"]
+
+    if ui,
+      do: "[place:unit] #{guid} #{id} #{x} #{y} #{z} #{degrees}",
+      else: "Creature #{id} (unit #{guid}) at #{x}, #{y}, #{z}, yaw #{degrees}."
+  end
+
+  defp placed(zone) do
+    with {:ok, text} <- File.read(places_path(zone)), {:ok, %{} = placed} <- Jason.decode(text), do: placed, else: (_ -> %{})
+  end
+
+  defp note_placed(zone, guid, entry),
+    do: File.write(places_path(zone), Jason.encode!(Map.put(placed(zone), to_string(guid), entry), pretty: true))
+
+  defp placed_text(zone) do
+    case placed(zone) do
+      empty when empty == %{} -> "Nothing placed in this world yet."
+      placed -> Enum.map_join(placed, " | ", fn {_, e} -> "#{e["creature_id"]}: #{Enum.join(e["position"], ", ")} yaw #{e["yaw"]}" end)
+    end
+  end
+
+  # In the checkout's untracked `.tmp/places` when the server runs from one, else the system's temporary directory.
+  defp places_path({world_id, _instance}) do
+    local = Path.join([File.cwd!(), ".tmp", "places"])
+    dir = if File.dir?(Path.join(File.cwd!(), ".tmp")) and File.mkdir_p(local) == :ok, do: local, else: System.tmp_dir!()
+    Path.join(dir, "world-#{world_id}.json")
+  end
 
   # A world with several world bosses: `/c script signal summon metal-maw` names one; without a name the boss
   # whose anchor is nearest the GM hears it (BezgelorWorld.Scripts.WorldBoss.mine?/2).

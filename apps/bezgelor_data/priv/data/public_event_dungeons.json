@@ -6023,6 +6023,9 @@
         "kind": "script"
       },
       "scope": "instance",
+      "script_activates": [
+        4490
+      ],
       "medal": "points",
       "thresholds": [
         4000,
@@ -6032,6 +6035,9 @@
       "sequence": [
         [
           4341
+        ],
+        [
+          4490
         ],
         [
           4342
@@ -6100,7 +6106,7 @@
         "4499": 1
       },
       "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
+      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them. The first gather objective (4490: every member inside the 15 m volume at WL48842) stands between the Start Button and Invulnotron (a player's recollection of the live dungeon); the later gather objectives are not run. It does not activate when the button is pressed but when the group has been carried to the first room (`script_activates`: the map script activates it)."
     },
     {
       "id": 672,

@@ -3,8 +3,10 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
   A headless client runs the first boss of Protogames Academy over the wire, every packet it receives
   (apart from the creature flood) checked by the real client's parser:
 
-    * enters with `!instance enter 3173` (the dungeon: the instance's spawns, public event 667); only Invulnotron
-      stands there, the other bosses come one at a time;
+    * enters with `!instance enter 3173` (the dungeon: the instance's spawns, public event 667) and arrives in the
+      saucer with the Start Button; the button pressed (the map script's `start` signal), the initiation is done,
+      Phineas welcomes the player, who is carried to the first room; stepping into the gather volume (objective
+      4490) brings Invulnotron; the other bosses come one at a time;
     * walks to Invulnotron and pulls him: his script wakes (phase 1) and the Shield and Destroy cycle starts
       (ServerSpellStart with the interrupt armor, the shield);
     * an interrupt that gets through (the script hook; the real interrupt spells are covered by the class
@@ -184,9 +186,28 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     pid = GenServer.whereis(Instance.via_tuple(elem(key, 0), elem(key, 1)))
     :ok = Instance.update_entity(key, guid, &%{&1 | health: 100_000_000, max_health: 100_000_000})
 
-    # The event runs: the initiation is done, Invulnotron's objective is open; Gromka has not appeared.
+    # The event runs and waits for the Start Button, which stands in front of the arriving player; nobody is in the first room.
     assert eventually(fn -> event(key) end), "event 667 did not start: #{inspect(Instance.scripts(key, :errors), limit: 3)}"
-    assert eventually(fn -> status(key, 4341) == :succeeded and status(key, 4342) == :active end), "the sequence did not open"
+    assert status(key, 4341) == :active
+    assert [_] = creatures(key, 68_339, {-29_439.25, -776.48, -29_390.1}, 1.0)
+    assert {:ok, %{position: {-29_439.25, -775.67, -29_386.15}}} = Instance.get_entity(key, guid)
+    assert creatures(key, @invulnotron, @invulnotron_at, 20.0) == [], "Invulnotron comes with the Start Button"
+
+    # The button pressed: the initiation is done and Phineas appears with his welcome; then the player is in the first room, beside
+    # the gather volume, and Invulnotron has not appeared.
+    Instance.scripts(key, {:signal_maps, "start", %{}})
+    assert eventually(fn -> status(key, 4341) == :succeeded end), "the initiation"
+    refute status(key, 4490) == :active
+    assert creatures(key, 68_339, {-29_439.25, -776.48, -29_390.1}, 1.0) == []
+    assert eventually(fn -> creatures(key, 68_342, {-29_439.26, -776.49, -29_392.18}, 1.0) != [] end), "no Phineas"
+    assert eventually(fn -> match?({:ok, %{position: {-24_411.86, -974.06, -28_988.45}}}, Instance.get_entity(key, guid)) end, 300), "not carried to the first room"
+    assert creatures(key, 68_342, {-29_439.26, -776.49, -29_392.18}, 1.0) == []
+    assert eventually(fn -> status(key, 4490) == :active end), "the gather objective opens in the first room"
+    assert creatures(key, @invulnotron, @invulnotron_at, 20.0) == []
+
+    # Into the gather volume: Invulnotron's objective opens and he appears; Gromka has not.
+    Instance.player_moved(key, guid, {-24_400.12, -974.67, -28_977.07}, {0.0, 0.0, 0.0})
+    assert eventually(fn -> status(key, 4490) == :succeeded and status(key, 4342) == :active end), "the sequence did not open"
     assert creatures(key, @gromka, @gromka_at, 50.0) == [], "Gromka comes after Invulnotron"
 
     # Invulnotron: the group walks to him, he is pulled.

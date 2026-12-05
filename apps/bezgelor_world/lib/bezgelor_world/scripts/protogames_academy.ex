@@ -5,10 +5,16 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   themselves. Runs once per instance. Research and the label of every value:
   `docs/research/2026-10-12-protogames-academy.md`, `docs/dungeons/protogames-academy.md`.
 
-    * starts public event 667 (medals by points) and completes the initiation (objective 4341);
-    * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so the
-      first boss stands at the start and each next one is spawned (`Scripts.Expedition.phase_actions/3`, the
-      spawns' `phase`) after the one before it is down. Inside the first room (to Gromka, and back for
+    * starts public event 667 (medals by points). The group arrives in the saucer of zone 4509 with a
+      **Start Button** (Creature2 68339, objective 4341) in front of it; activating it completes the
+      initiation (the signal `"start"` does too: GM, tests). Phineas A. Rotostar and two
+      Cambots appear behind it, he welcomes the trainees and the Cambots take their pictures (`routes.intro`
+      of the data); then they are gone, the group is carried to the first room, the clock of the timer bonus
+      starts and the gather objective (4490) opens (before that the players dissolve: a teleport-out visual). Invulnotron appears when everybody stands in its volume. Nothing stands in the
+      rooms before;
+    * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so
+      each boss is spawned (`Scripts.Expedition.phase_actions/3`, the spawns' `phase`: boss n is phase n)
+      after the one before it is down. Inside the first room (to Gromka, and back for
       Iruki) a **Launcher** (Creature2 67539, `...Launcher`) appears in the middle of the room the moment its
       boss falls and stays until everybody has stepped into it and been thrown over to the next assessment;
       the boss appears 6 s after the last landing. To the Seminar and the Review Zone, which are kilometres
@@ -32,13 +38,19 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   require Logger
 
   alias BezgelorData.Instances
-  alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Script.{Context, Encounter, ScenePlayer}
   alias BezgelorWorld.Scripts.Expedition
   alias BezgelorWorld.Scripts.ProtogamesAcademy.Launcher
 
   @world 3173
   @event 667
   @initiation 4341
+  @start_button 68_339
+  @exit_console 67_330
+  # A late arrival further than this from the group's room is carried there, this long after it entered.
+  @catch_up_m 300.0
+  @catch_up_ms 2_000
+  @gather 4490
   @timer_bonus 4960
   @bonus_minutes 23
 
@@ -117,6 +129,12 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
     state = %{
       difficulty: difficulty,
+      started: false,
+      departed: false,
+      # (where the group is: a place of `routes.transfers.positions`, nil while it is in the saucer)
+      place: nil,
+      # (the welcome scene's play state: `ScenePlayer`)
+      scene: ScenePlayer.new(),
       started_at: now(ctx),
       lost: MapSet.new(never),
       deaths: 0,
@@ -128,8 +146,44 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
     Logger.info("[Dungeon] Protogames Academy started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})", zone_id: @world)
 
-    {[{:public_event, :start, @event}, {:public_event, :advance, @event, @initiation, 1}] ++ for(id <- never, do: {:public_event, :fail, @event, id}) ++ holocrypts(), state}
+    {[{:public_event, :start, @event}] ++ for(id <- never, do: {:public_event, :fail, @event, id}) ++ holocrypts(), state}
   end
+
+  # -- the Start Button -------------------------------------------------------------------------
+
+  @impl true
+  def on_activate(player, %{creature_id: @start_button}, kind, ctx) when kind in [:activate, :plain, :interact] do
+    Logger.info("[Dungeon] Protogames Academy: #{player.name} pressed the Start Button", zone_id: @world)
+    begin(state(ctx), ctx)
+  end
+
+  # The exit console in the saucer: out of the instance.
+  def on_activate(player, %{creature_id: @exit_console}, kind, ctx) when kind in [:activate, :plain, :interact],
+    do: {[{:leave_instance, player.guid}], state(ctx)}
+
+  def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  # The initiation is done: the button goes and the welcome scene plays (`routes.intro`, `ScenePlayer`: Phineas and his
+  # Cambots appear, he welcomes the group while they take their pictures); when it ends the group is carried to the
+  # first room (`on_timer({:scene, :end})`). Once.
+  defp begin(%{started: false, complete: false} = state, ctx) do
+    play = play(state)
+    {actions, play} = ScenePlayer.start(play, ScenePlayer.scene(play, intro()), now(ctx))
+    {[{:public_event, :advance, @event, @initiation, 1}, {:despawn, {:creature_id, @start_button}}] ++ actions, Map.put(%{state | started: true}, :scene, play)}
+  end
+
+  defp begin(state, _ctx), do: {[], state}
+
+  defp intro, do: get_in(Instances.for_world(@world) || %{}, ["routes", "intro"]) || %{}
+
+  # (an instance that began before the scene's play state existed, after a reload of the scripts, is given one)
+  defp play(%{scene: %{staged: _} = play}), do: play
+  defp play(_state), do: ScenePlayer.new()
+
+  # Everybody stands in the first gather volume: Invulnotron appears.
+  @impl true
+  def on_public_event_objective(@event, @gather, :succeeded, _count, ctx), do: spawn_boss(0, ctx)
+  def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
 
   # -- signals ---------------------------------------------------------------------------------
 
@@ -153,7 +207,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       index ->
         {_, objective} = Enum.at(@order, index)
         Logger.info("[Dungeon] Protogames Academy: #{id} is down", zone_id: @world)
-        {ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
+        # (a first boss that fell without the opening steps, a GM's kill: they are done with him, so the sequence goes on)
+        opening = if index == 0, do: ensure(ctx, @initiation) ++ ensure(ctx, @gather), else: []
+        {opening ++ ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
     end
   end
 
@@ -163,11 +219,20 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     place = data["place"] || data[:place]
 
     case Enum.find(@transfers, fn {_index, p} -> p == place end) do
-      {index, _} when not state.complete -> {[{:timer, {:appear, index}, Launcher.launch_ms() + @arrive_ms}], state}
+      {index, _} when not state.complete -> {[{:timer, {:appear, index}, Launcher.launch_ms() + @arrive_ms}], Map.put(state, :place, place)}
       _ -> {[], state}
     end
   end
 
+  defp signal("start", _data, state, ctx), do: begin(state, ctx)
+  # (an instance that began before the scene's fields existed, after a reload of the scripts, is given them)
+  # `/c scene`: a tester plays, stops, winds and changes the welcome scene (not once the group has left the saucer).
+  defp signal("scene", _data, %{departed: true} = state, _ctx), do: {[], state}
+
+  defp signal("scene", data, state, ctx) do
+    {actions, play} = ScenePlayer.command(data[:args] || data["args"] || [], data, play(state), intro(), now(ctx), name: "protogames-intro")
+    {actions, Map.put(state, :scene, play)}
+  end
   defp signal("shield_failed", _data, state, ctx), do: fail(state, @cant_hold, "a Shield and Destroy completed", ctx)
   defp signal(_name, _data, state, _ctx), do: {[], state}
 
@@ -193,13 +258,50 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     else
       case @transfers[index] do
         nil -> spawn_boss(index, ctx)
-        place -> [{:push, :players, position(place), loading_screen: true}, {:timer, {:appear, index}, @arrive_ms}]
+        place -> {[{:push, :players, position(place), loading_screen: true}, {:timer, {:appear, index}, @arrive_ms}], Map.put(state, :place, place)}
       end
     end
   end
 
   def on_timer({:appear, index}, _data, ctx), do: spawn_boss(index, ctx)
+  # The welcome scene's timers (`ScenePlayer`). When it ends for real, Phineas and the Cambots are gone: the group is in
+  # the first room, the gather objective opens and the clock runs.
+  def on_timer({:scene, _, _, _} = name, _data, ctx), do: scene_timer(name, ctx)
+  def on_timer({:scene, _} = name, _data, ctx), do: scene_timer(name, ctx)
+  # Somebody who came in after the group had left the saucer is carried to where the group is.
+  def on_timer({:catch_up, guid}, _data, ctx) do
+    with place when is_binary(place) <- Map.get(state(ctx), :place),
+         %{position: at} <- Context.player(ctx, guid),
+         to = position(place),
+         true <- Context.distance(at, to) > @catch_up_m do
+      Logger.info("[Dungeon] Protogames Academy: a late arrival is carried to #{place}", zone_id: @world)
+      [{:push, guid, to, loading_screen: true}]
+    else
+      _ -> :ok
+    end
+  end
+
   def on_timer(_name, _data, _ctx), do: :ok
+
+  defp scene_timer(name, ctx) do
+    state = state(ctx)
+    play = play(state)
+
+    scene = ScenePlayer.scene(play, intro())
+
+    case {state.departed, ScenePlayer.timer(name, play, scene, now(ctx))} do
+      {false, {:ended, actions, play}} ->
+        # (a full-screen effect the scene put on the players goes behind the loading screen)
+        depart = [{:push, :players, position("start"), loading_screen: true}, {:public_event, :activate, @event, @gather}]
+        {actions ++ depart ++ ScenePlayer.screens_off(scene), state |> Map.merge(%{started_at: now(ctx), departed: true, place: "start"}) |> Map.put(:scene, play)}
+
+      {false, {actions, play}} ->
+        {actions, Map.put(state, :scene, play)}
+
+      _ ->
+        :ok
+    end
+  end
 
   # The Holo-Crypts of the first room (`routes.holocrypts` of the data): there from the start; the dead wake
   # in front of the nearest (`BezgelorWorld.HoloCrypt`).
@@ -217,7 +319,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     difficulty = if state(ctx).difficulty == 1, do: :veteran, else: :normal
     {id, _} = Enum.at(@order, index)
     Logger.info("[Dungeon] Protogames Academy: #{id} appears", zone_id: @world)
-    Expedition.phase_actions(@world, index, difficulty)
+    Expedition.phase_actions(@world, index + 1, difficulty)
   end
 
   defp position(place) do
@@ -269,6 +371,13 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   def on_add_to_map(%{type: :creature, creature_id: id}, ctx) when id in @mechs do
     present = Enum.sum(for mech <- @mechs, do: length(Enum.filter(Context.creatures(ctx, mech), & &1.alive?)))
     if present > @mech_limit, do: fail(state(ctx), @cleanup, "#{present} Melee Mechs at once", ctx), else: :ok
+  end
+
+  # A player who enters (or comes back in) once the group has left the saucer: the saucer's Start Button is gone and
+  # nothing there leads on, so they are carried to the group's room (`on_timer({:catch_up, guid})`, once their client
+  # is in the world). Guess: retail's way back in is in no source we have.
+  def on_add_to_map(%{type: :player, guid: guid}, ctx) do
+    if is_binary(Map.get(state(ctx), :place)), do: [{:timer, {:catch_up, guid}, @catch_up_ms}], else: :ok
   end
 
   def on_add_to_map(_entity, _ctx), do: :ok
