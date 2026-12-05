@@ -9457,16 +9457,32 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   81837 "Ground and Pound IA"). Status: designed.
 - **Magma Shards: eight units at 4 m/s outward for 6 s, a 2 m circle every 1.5 s (the retail units moved along eight angles
   for 10 s).** Basis: derived (77004-77031), guess (speed, length). Where: `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
-- **The gauntlet: seven bosses one at a time; bosses 5 and 6 follow 20 s after the one before without a transfer; to the Seminar
-  and the Review Zone the group is carried 20 s after the boss falls (time for the loot) and the boss appears 6 s later.** Basis:
-  derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345), guess (the times are ours).
-  Where: `Scripts.ProtogamesAcademy`, `routes.transfers`. Status: designed.
+- **The gauntlet: seven bosses one at a time; the ready circle of bosses 5 and 6 opens 20 s after the one before falls, without
+  a transfer; to the Seminar and the Review Zone the group is carried 20 s after the boss falls (time for the loot) and the ready
+  circle opens 6 s later.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345),
+  guess (the times are ours). Where: `Scripts.ProtogamesAcademy`, `routes.transfers`. Status: designed.
+- **A ready circle before every boss (2026-12-04).** Before each boss a gather objective of the event opens (4490 Invulnotron, 4493
+  Gromka, 4492 Iruki, 4491 Seek-N-Slaughter, 4494 Icebox Mk. 2, 4343 Super-Invulnotron, 4345 Wrathbone) and a ring (Creature2 70003
+  "[UPJ] Gather Objective Location [DNT]", display 30327) stands at the objective's WorldLocation2, 2.8 m above it: the ring's
+  model reaches as far below its origin as above it, so at the floor only its upper half shows (a tester on the client; lifted,
+  it is as tall and as dark as in a recording). The boss appears only when every
+  player in the instance stands within 8.5 m of it, 0.5 s after the event has counted them, which it does once a second:
+  0.5 to 1.5 s after the last player stepped in. The ring goes then and the boss's own objective opens. A player who steps out
+  again in that last moment does not stop it. The location's own radius is 15 m, but the ring as the client draws it (model scale
+  0.5) is smaller and a player beside it was counted (a tester on the client); 8.5 m is the radius of the location under the same
+  model at the same scale in Evil from the Ether (Creature2 71003 at WL50278, 8.557 m: NexusForever world capture). The throw to
+  Iruki and the two far transfers put the group inside the ring, so there the circle is done as soon as the last player has landed
+  or 6 s after the carry; the throw to Gromka lands beside it. Basis: derived (the objectives, their
+  type ParticipantsInTriggerVolume and texts, the locations and their radius, the ring's creature and display); a player's
+  recollection of the live dungeon (a blue circle the whole group stands in before each fight); guess (0.5 s; 8.5 m; which of the
+  Seminar's three gather objectives is before which of its bosses; the 2.8 m lift, set by a tester on the client: the model's mesh starts 4.96 below its origin at scale 1). Where: `Scripts.ProtogamesAcademy` (`@gathers`, `@ready_ms`),
+  `public_event_dungeons.json` (event 667: `sequence`, `script_activates`, `radii`). Status: designed, to check on the client.
 - **Inside the first room a Launcher throws the players over (2026-12-03).** The Launcher (Creature2 67539) appears in the middle
   of the room the moment its boss falls (Invulnotron's anchor; the middle of Gromka's room), with its circle (Spell4 76175, 10 m,
   no end) on itself. It does not move. Every 500 ms each living player who has stepped into the circle is thrown (the Launch,
   77524) to the gather volume of the next assessment; a player who stands in the circle when it appears is thrown once they
-  have stepped out and in again. It stays until nobody, dead or alive, is left on its side, and the boss appears 6 s after the
-  last landing. The throw: 3 s along an arc 40 m high at its middle, 2.3 turns about the vertical on the way (the Launch's dataBits06 and
+  have stepped out and in again. It stays until nobody, dead or alive, is left on its side, and the ready circle of the next
+  boss opens at the last landing. The throw: 3 s along an arc 40 m high at its middle, 2.3 turns about the vertical on the way (the Launch's dataBits06 and
   dataBits08: derived; the player keeps the way they faced and ends on it), in the pose of a fall, and one extra point 2 m to the
   right of the path 37.5 m from the start. Basis: derived (the creature, the spells, the circle and its endless duration, the
   500 ms delay, the Launch's 3 s and its ForcedMove of kind 9); a player's recollection of the live dungeon, with no recording

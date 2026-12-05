@@ -10,17 +10,24 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       initiation (the signal `"start"` does too: GM, tests). Phineas A. Rotostar and two
       Cambots appear behind it, he welcomes the trainees and the Cambots take their pictures (`routes.intro`
       of the data); then they are gone, the group is carried to the first room, the clock of the timer bonus
-      starts and the gather objective (4490) opens (before that the players dissolve: a teleport-out visual). Invulnotron appears when everybody stands in its volume. Nothing stands in the
+      starts and the gather objective (4490) opens (before that the players dissolve: a teleport-out visual). Nothing stands in the
       rooms before;
+    * the **ready circles**: before every boss a gather objective opens ("Gather to begin the next assessment", the
+      event's ParticipantsInTriggerVolume objectives: `@gathers`) and a blue ring (Creature2 70003 "[UPJ] Gather
+      Objective Location") lies on the ground where its volume is. The boss appears only when every player in the
+      instance stands in it (the event counts them once a second, within the 8.5 m of the ring: `radii` of the event's
+      definition), half a second after that, so about a second after the last one stepped in; the ring goes then.
+      `/c script signal ring <Creature2 id>[:<display id>[:<metres into the floor>[:<count>:<spacing>]]]` shows another unit in its place, for a tester comparing them on the client;
     * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so
       each boss is spawned (`Scripts.Expedition.phase_actions/3`, the spawns' `phase`: boss n is phase n)
       after the one before it is down. Inside the first room (to Gromka, and back for
       Iruki) a **Launcher** (Creature2 67539, `...Launcher`) appears in the middle of the room the moment its
       boss falls and stays until everybody has stepped into it and been thrown over to the next assessment;
-      the boss appears 6 s after the last landing. To the Seminar and the Review Zone, which are kilometres
+      the ready circle opens at the last landing. To the Seminar and the Review Zone, which are kilometres
       away (the "teleporter" of objectives 4500 / 4501, whose creature is in no table), the group is carried
-      20 s after the boss falls (time for the loot) with the client's loading screen, and the boss appears
-      6 s later (`routes.transfers` of the data);
+      20 s after the boss falls (time for the loot) with the client's loading screen, and the ready circle opens
+      6 s later (`routes.transfers` of the data). Bosses 5 and 6 stay in the Seminar: their circle opens after the
+      loot time;
     * the **challenges** (the event holds them unless a script fails them): a death fails Immortal (4436) and
       Deathless in the Dungeon (5156); a Shield and Destroy that completes fails Can't Hold Us Back (4437);
       Gromka's Flamethrower or Flame Wave hitting a player fails Dodge This (4438); Meteor Fire, Stay Off
@@ -50,7 +57,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   # A late arrival further than this from the group's room is carried there, this long after it entered.
   @catch_up_m 300.0
   @catch_up_ms 2_000
-  @gather 4490
   @timer_bonus 4960
   @bonus_minutes 23
 
@@ -64,6 +70,23 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     {"super_invulnotron", 4499},
     {"wrathbone", 4346}
   ]
+
+  # The gather before boss n (index in @order): its objective and the place (`routes.transfers.positions`) of its
+  # volume, the objective's WorldLocation2 (derived; counted within the ring, 8.5 m: the definition's `radii`). The first room's two, Gromka's and the
+  # Review Zone's are the only ones at their places; which of the Seminar's three (4343, 4491, 4494) opens before
+  # which of its bosses is a guess.
+  @gathers [{4490, "iruki"}, {4493, "gromka"}, {4492, "iruki"}, {4491, "seminar"}, {4494, "seminar"}, {4343, "seminar"}, {4345, "review"}]
+  # The ring on the ground of a gather volume: Creature2 70003 "[UPJ] Gather Objective Location [DNT]", a Simple unit
+  # (entity type 10) with the display of the client's other gather rings (30327) and faction 219 (derived).
+  @ring 70_003
+  @ring_display 30_327
+  @ring_faction 219
+  # The ring stands this far above the gather point: its model reaches about as far below its origin as above it (the
+  # mesh of PRP_Quest_SymbolicItems_AOIRing_000 runs from -4.96 to 5.65 at scale 1, and the unit's scale is 0.5), so at
+  # the floor half of it is under the floor (a tester on the client: lifted, the whole ring shows, as in a recording).
+  @ring_lift 2.8
+  # The boss appears this long after the event has counted everybody inside (it counts once a second: guess).
+  @ready_ms 500
 
   # Where the group is put before boss n (index in @order), if anywhere.
   @transfers %{1 => "gromka", 2 => "iruki", 3 => "seminar", 6 => "review"}
@@ -118,6 +141,12 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @doc "The bosses in order: `{encounter id, objective}`."
   def order, do: @order
 
+  @doc "The gathers in the order of their bosses: `{objective, place}`."
+  def gathers, do: @gathers
+
+  @doc "The ring of a gather volume (Creature2)."
+  def ring, do: @ring
+
   @impl true
   def on_load(ctx) do
     instance = Context.instance(ctx)
@@ -133,6 +162,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       departed: false,
       # (where the group is: a place of `routes.transfers.positions`, nil while it is in the saucer)
       place: nil,
+      # (the boss, an index in @order, whose ready circle is open)
+      gather: nil,
       # (the welcome scene's play state: `ScenePlayer`)
       scene: ScenePlayer.new(),
       started_at: now(ctx),
@@ -180,9 +211,37 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   defp play(%{scene: %{staged: _} = play}), do: play
   defp play(_state), do: ScenePlayer.new()
 
-  # Everybody stands in the first gather volume: Invulnotron appears.
+  # -- the ready circles ---------------------------------------------------------------------------
+
+  # The ready circle of boss n opens: its gather objective, and the ring where its volume is.
+  defp open_gather(index, state) do
+    {objective, place} = Enum.at(@gathers, index)
+    Logger.info("[Dungeon] Protogames Academy: the ready circle of #{elem(Enum.at(@order, index), 0)} opens", zone_id: @world)
+    {[{:public_event, :activate, @event, objective}] ++ ring(state, place), Map.put(state, :gather, index)}
+  end
+
+  # The ring's units (a tester's other unit, `/c script signal ring`, keeps its own display unless the tester names one,
+  # stands `drop` metres into the floor, and is there `count` times, each `spacing` metres above the last).
+  defp ring(state, place) do
+    {id, display, drop, count, spacing} = Map.get(state, :ring) || {@ring, @ring_display, -@ring_lift, 1, 0}
+    {x, y, z} = position(place)
+    display = if display, do: [display_info: display], else: []
+    for n <- 0..(count - 1), do: {:spawn, id, {x, y - drop + n * spacing, z}, [tag: :ready_circle, entity_type: 10, faction: @ring_faction] ++ display}
+  end
+
+  # Everybody in the instance stands in the open circle (the event's count, once a second): the ring goes and the boss
+  # appears a moment later. A gather objective that succeeds any other way (a GM's kill completes the steps before it)
+  # brings nobody.
   @impl true
-  def on_public_event_objective(@event, @gather, :succeeded, _count, ctx), do: spawn_boss(0, ctx)
+  def on_public_event_objective(@event, objective, :succeeded, _count, ctx) do
+    state = state(ctx)
+    index = Enum.find_index(@gathers, fn {id, _} -> id == objective end)
+
+    if index != nil and Map.get(state, :gather) == index and not state.complete,
+      do: {[{:despawn, {:spawned, :ready_circle}}, {:timer, {:appear, index}, @ready_ms}], Map.put(state, :gather, nil)},
+      else: :ok
+  end
+
   def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
 
   # -- signals ---------------------------------------------------------------------------------
@@ -207,19 +266,24 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       index ->
         {_, objective} = Enum.at(@order, index)
         Logger.info("[Dungeon] Protogames Academy: #{id} is down", zone_id: @world)
-        # (a first boss that fell without the opening steps, a GM's kill: they are done with him, so the sequence goes on)
-        opening = if index == 0, do: ensure(ctx, @initiation) ++ ensure(ctx, @gather), else: []
-        {opening ++ ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
+        # (a boss that fell without the steps before him, a GM's kill: they are done with him, so the sequence goes on,
+        # and a ready circle that was open for him is closed)
+        {gather, _} = Enum.at(@gathers, index)
+        opening = if(index == 0, do: ensure(ctx, @initiation), else: []) ++ ensure(ctx, gather)
+        open? = Map.get(state, :gather) == index
+        close = if open?, do: [{:despawn, {:spawned, :ready_circle}}], else: []
+        state = if open?, do: Map.put(state, :gather, nil), else: state
+        {opening ++ close ++ [{:cancel_timer, {:appear, index}}] ++ ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
     end
   end
 
-  # The Launcher has thrown everybody over (`...Launcher`): the boss of that assessment appears after the
+  # The Launcher has thrown everybody over (`...Launcher`): the ready circle of that assessment opens at the
   # last landing.
   defp signal("group_over", data, state, _ctx) do
     place = data["place"] || data[:place]
 
     case Enum.find(@transfers, fn {_index, p} -> p == place end) do
-      {index, _} when not state.complete -> {[{:timer, {:appear, index}, Launcher.launch_ms() + @arrive_ms}], Map.put(state, :place, place)}
+      {index, _} when not state.complete -> {[{:timer, {:gather, index}, Launcher.launch_ms()}], Map.put(state, :place, place)}
       _ -> {[], state}
     end
   end
@@ -233,13 +297,35 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     {actions, play} = ScenePlayer.command(data[:args] || data["args"] || [], data, play(state), intro(), now(ctx), name: "protogames-intro")
     {actions, Map.put(state, :scene, play)}
   end
+  # `/c script signal ring <Creature2 id>[:<Creature2DisplayInfo id>[:<metres>]]`: a tester looks at another unit in
+  # place of the dungeon's ring; it replaces the open one and stays for this instance. With a display (0: the unit's
+  # own), the unit is drawn with that model at the unit's own scale (the client scales a model by its Creature2 row);
+  # with metres, it stands that far into the floor. `:<count>:<spacing>` after those puts `count` of them there, each
+  # `spacing` metres above the last (rings on one another). Without an id, the dungeon's.
+  defp signal("ring", data, state, _ctx) do
+    numbers = (boss(data) || "") |> to_string() |> String.split(":") |> Enum.map(&Float.parse/1)
+
+    ring =
+      if numbers != [] and length(numbers) <= 5 and Enum.all?(numbers, &match?({_, ""}, &1)) do
+        [id, display, drop, count, spacing] = Enum.map(numbers, &elem(&1, 0)) |> Kernel.++([0, 0, 1, 0]) |> Enum.take(5)
+        if id > 0, do: {trunc(id), if(display > 0, do: trunc(display)), drop, count |> trunc() |> max(1) |> min(8), spacing}
+      end
+
+    state = Map.put(state, :ring, ring)
+
+    case Map.get(state, :gather) do
+      nil -> {[], state}
+      index -> {[{:despawn, {:spawned, :ready_circle}}] ++ ring(state, elem(Enum.at(@gathers, index), 1)), state}
+    end
+  end
+
   defp signal("shield_failed", _data, state, ctx), do: fail(state, @cant_hold, "a Shield and Destroy completed", ctx)
   defp signal(_name, _data, state, _ctx), do: {[], state}
 
   # -- the gauntlet: the group goes on, the next boss appears -------------------------------------
 
   # On to boss n (index in @order) when the one before it has fallen: the Launcher at once where the next
-  # assessment is across the first room, the transfer (or the boss, where there is none) after the loot time.
+  # assessment is across the first room, the transfer (or the ready circle, where there is none) after the loot time.
   defp onward(index) do
     with place when is_binary(place) <- @transfers[index],
          {_, _, _} = from <- Launcher.stands(place) do
@@ -257,15 +343,22 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       :ok
     else
       case @transfers[index] do
-        nil -> spawn_boss(index, ctx)
-        place -> {[{:push, :players, position(place), loading_screen: true}, {:timer, {:appear, index}, @arrive_ms}], Map.put(state, :place, place)}
+        nil -> open_gather(index, state)
+        place -> {[{:push, :players, position(place), loading_screen: true}, {:timer, {:gather, index}, @arrive_ms}], Map.put(state, :place, place)}
       end
     end
   end
 
+  # The group is where the next assessment is: its ready circle opens.
+  def on_timer({:gather, index}, _data, ctx) do
+    state = state(ctx)
+    if state.complete, do: :ok, else: open_gather(index, state)
+  end
+
+  # Everybody stood in the ready circle: the boss.
   def on_timer({:appear, index}, _data, ctx), do: spawn_boss(index, ctx)
   # The welcome scene's timers (`ScenePlayer`). When it ends for real, Phineas and the Cambots are gone: the group is in
-  # the first room, the gather objective opens and the clock runs.
+  # the first room, beside the first ready circle, which opens, and the clock runs.
   def on_timer({:scene, _, _, _} = name, _data, ctx), do: scene_timer(name, ctx)
   def on_timer({:scene, _} = name, _data, ctx), do: scene_timer(name, ctx)
   # Somebody who came in after the group had left the saucer is carried to where the group is.
@@ -292,7 +385,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     case {state.departed, ScenePlayer.timer(name, play, scene, now(ctx))} do
       {false, {:ended, actions, play}} ->
         # (a full-screen effect the scene put on the players goes behind the loading screen)
-        depart = [{:push, :players, position("start"), loading_screen: true}, {:public_event, :activate, @event, @gather}]
+        {gather, state} = open_gather(0, state)
+        depart = [{:push, :players, position("start"), loading_screen: true}] ++ gather
         {actions ++ depart ++ ScenePlayer.screens_off(scene), state |> Map.merge(%{started_at: now(ctx), departed: true, place: "start"}) |> Map.put(:scene, play)}
 
       {false, {actions, play}} ->
@@ -405,7 +499,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     actions =
       ensure(ctx, 4346) ++
         if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
-        [{:public_event, :complete, @event, :success}, {:cancel_timers}]
+        [{:public_event, :complete, @event, :success}, {:cancel_timers}, {:despawn, {:spawned, :ready_circle}}]
 
     {actions, %{state | complete: true}}
   end

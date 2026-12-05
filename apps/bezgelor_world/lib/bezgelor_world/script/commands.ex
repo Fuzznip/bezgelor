@@ -143,13 +143,16 @@ defmodule BezgelorWorld.Script.Commands do
     if match?(["ui" | _], args), do: nil, else: "/c scene #{Enum.join(args, " ")}"
   end
 
-  @place_usage "Usage: /c place show | here | set <x> <y> <z> [yaw] | nudge <x|y|z|yaw> <by> | list | forget (yaw in degrees)"
+  @place_usage "Usage: /c place show | here | set <x> <y> <z> [yaw] | nudge <x|y|z|yaw> <by> | near [metres] | pick [unit] | list | forget (yaw in degrees)"
 
   @doc """
   `/c place <words>`: the GM's target (a creature of the zone: a console, a button, a prop) is put somewhere while
   they watch, and where it was put is noted for the instance's data. `show`; `here` (where the GM stands, facing as
   they face); `set <x> <y> <z> [yaw]`; `nudge <x|y|z|yaw> <by>` (metres, degrees); `list` (what was placed in this
-  world); `forget` (empties that list). Every placing is written to `.tmp/places/world-<id>.json` of the checkout
+  world); `forget` (empties that list). A unit the client cannot select (a ring on the ground, an invisible unit) is
+  picked from a list: `near [metres]` (the zone's creatures around the GM, nearest first, 30 m unless told; with `ui`
+  one line, `[place:near] ` and then `<guid> <creature id> <x> <y> <z> <metres> <name>` for each of the nearest twelve, separated by ` | `), and
+  `pick <guid>` makes that unit the one the other words move, in place of the target, until `pick` without a unit. Every placing is written to `.tmp/places/world-<id>.json` of the checkout
   the server runs from (the system's temporary directory otherwise), one entry per unit. With `ui` first the answer
   is one `[place:unit] <guid> <creature id> <x> <y> <z> <yaw>` line (or `[place:msg] <text>`) for the add-on.
   The placing lasts as long as the unit: the data file is changed by hand from the list.
@@ -196,6 +199,22 @@ defmodule BezgelorWorld.Script.Commands do
         [word] when word in ~w(list forget) ->
           String.to_existing_atom(word)
 
+        ["near" | radius] when length(radius) <= 1 ->
+          case Enum.map(radius, number) do
+            [] -> {:near, 30.0}
+            [r] when is_float(r) and r > 0 -> {:near, r}
+            _ -> nil
+          end
+
+        ["pick"] ->
+          {:pick, nil}
+
+        ["pick", unit] ->
+          case Integer.parse(unit) do
+            {unit, ""} -> {:pick, unit}
+            _ -> nil
+          end
+
         _ ->
           nil
       end
@@ -204,9 +223,36 @@ defmodule BezgelorWorld.Script.Commands do
       nil -> {:text, @place_usage}
       :list -> {:text, placed_text(zone)}
       :forget -> File.rm(places_path(zone)) && {:text, "The list of placed units is empty."}
-      op -> {op, Instance.scripts(zone, {:place_target, guid, op})}
+      {:near, radius} -> {:near, Instance.scripts(zone, {:place_near, guid, radius})}
+      # (the pick is the GM's own, kept by their connection, for the zone they are in)
+      {:pick, nil} ->
+        Process.delete({:place_pick, zone})
+        {:text, "Placing your target again."}
+
+      {:pick, unit} ->
+        Process.put({:place_pick, zone}, unit)
+        {:show, Instance.scripts(zone, {:place_target, guid, :show, unit})}
+
+      op -> {op, Instance.scripts(zone, {:place_target, guid, op, Process.get({:place_pick, zone})})}
     end
   end
+
+  defp place_line({:near, {:ok, units}}, _zone, ui) do
+    line = fn %{guid: guid, creature_id: id, position: {x, y, z}, distance: d} ->
+      name = BezgelorWorld.BugReport.Context.creature_name(id) || "?"
+      [x, y, z, d] = Enum.map([x, y, z, d], &Float.round(&1 / 1, 1))
+      if ui, do: "#{guid} #{id} #{x} #{y} #{z} #{d} #{name}", else: "#{guid}: #{name} (#{id}), #{d} m"
+    end
+
+    cond do
+      # (the add-on's list has twelve rows, and a chat line is short)
+      ui -> "[place:near] " <> (units |> Enum.take(12) |> Enum.map_join(" | ", line))
+      units == [] -> "No creatures that near."
+      true -> Enum.map_join(units, " | ", line)
+    end
+  end
+
+  defp place_line({:near, _}, _zone, ui), do: if(ui, do: "[place:msg] You are not in the zone.", else: "You are not in the zone.")
 
   defp place_line({:text, text}, _zone, ui), do: if(ui, do: "[place:msg] " <> text, else: text)
   defp place_line({_op, {:error, _}}, _zone, ui), do: if(ui, do: "[place:msg] Target a unit first.", else: "Target a creature first.")

@@ -654,13 +654,14 @@ EVENT_667 = {
               'Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (' + WF + 'Protogames_Academy, ' + WG + '). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; '
               'Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, '
               'silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). '
-              'On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them. The first gather objective (4490: every member inside the 15 m volume at WL48842) stands between the Start Button and Invulnotron (a player\'s recollection of the live dungeon); the later gather objectives are not run. It does not activate when the button is pressed but when the group has been carried to the first room (`script_activates`: the map script activates it).'),
+              'On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them. A gather objective stands before every boss (every member inside its 15 m volume: 4490 before Invulnotron, 4493 Gromka, 4492 Iruki, 4491, 4494 and 4343 the three bosses of the Seminar, 4345 Wrathbone), and the boss\'s own objective opens when it is done (a player\'s recollection of the live dungeon: the group readies in a blue circle before each fight; guess: which of the Seminar\'s three gather objectives is whose). None of them activates by itself: the map script activates each when the group is where it is (`script_activates`), the first when the group has been carried to the first room. The gather volumes are counted within 8.5 m, not the 15 m of their WorldLocation2 (`radii`): the ring that marks them (Creature2 70003, model scale 0.5) is smaller than 15 m as the client draws it, and a player beside the ring was counted as inside (a tester on the client). 8.5 m is the radius of the location under the same model at the same scale in Evil from the Ether (Creature2 71003 "Gather Ring (.5 scale)" at WL50278, radius 8.557: NexusForever world capture); guess, to check against the ring on the client.'),
     'start': {'kind': 'script'},
     'scope': 'instance',
-    'script_activates': [4490],
+    'script_activates': [4490, 4493, 4492, 4491, 4494, 4343, 4345],
+    'radii': {str(o): 8.5 for o in (4490, 4493, 4492, 4491, 4494, 4343, 4345)},
     'medal': 'points',
     'thresholds': [4000, 6500, 10000],
-    'sequence': [[4341], [4490], [4342], [4496], [4495], [4497], [4498], [4499], [4346]],
+    'sequence': [[4341], [4490], [4342], [4493], [4496], [4492], [4495], [4491], [4497], [4494], [4498], [4343], [4499], [4345], [4346]],
     'bonus': [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4932, 4933, 4934, 4935, 4936, 4960, 5156],
     'hold_unless_failed': [4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4933, 4934, 5156],
     'counts': {'4960': 1, '4341': 1, '4342': 1, '4496': 1, '4495': 1, '4497': 1, '4498': 1, '4499': 1},
@@ -756,7 +757,7 @@ def main():
             },
             'provenance': 'guess',
             'basis': ('Between assessments the group goes on to the next one: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and '
-                      'Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the boss appears 6 s after the last landing '
+                      'Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the ready circle of the next boss opens at the last landing '
                       '(guess). To the Seminar and the Review Zone the group took a teleporter (objectives 4500 / 4501); the target groups of those objectives name creatures of other zones '
                       '(TargetGroup 7939: 52619, 7936: 20727), so the teleporter is in no table, and the map script carries the group there 20 s after the boss falls (time for the loot) with the '
                       "client's loading screen (guess)"),

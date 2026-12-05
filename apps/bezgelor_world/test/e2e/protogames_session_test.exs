@@ -12,10 +12,11 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     * an interrupt that gets through (the script hook; the real interrupt spells are covered by the class
       ability tests) ends it; each quarter of his health starts the next cast, the tether and the disarm
       going out as auras on the player (phases 2 and 3, `encounter.phase`);
-    * he dies: objective 4342 succeeds, the loot (group boss tier) is on the floor for the client, the
-      next objective (Gromka's) opens, and **no lockout** is saved (dungeons have none);
+    * he dies: objective 4342 succeeds, the loot (group boss tier) is on the floor for the client, and
+      **no lockout** is saved (dungeons have none);
     * the Launcher appears in the middle of the room and throws the player who steps into it over to
-      Gromka's side (control taken, the flight, control given back), and she appears.
+      Gromka's side (control taken, the flight, control given back), into her ready circle (objective 4493),
+      and she appears with her objective.
   """
   use BezgelorDb.DataCase
 
@@ -203,7 +204,13 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     assert eventually(fn -> match?({:ok, %{position: {-24_411.86, -974.06, -28_988.45}}}, Instance.get_entity(key, guid)) end, 300), "not carried to the first room"
     assert creatures(key, 68_342, {-29_439.26, -776.49, -29_392.18}, 1.0) == []
     assert eventually(fn -> status(key, 4490) == :active end), "the gather objective opens in the first room"
+    assert eventually(fn -> creatures(key, 70_003, {-24_400.12, -974.67, -28_977.07}, 3.0) != [] end), "no ring at the gather volume"
     assert creatures(key, @invulnotron, @invulnotron_at, 20.0) == []
+
+    # Beside the ring, 12 m from its middle (inside the 15 m of the objective's location), is not in it.
+    Instance.player_moved(key, guid, {-24_400.12 + 12.0, -974.67, -28_977.07}, {0.0, 0.0, 0.0})
+    Process.sleep(2_500)
+    assert status(key, 4490) == :active, "counted from outside the ring"
 
     # Into the gather volume: Invulnotron's objective opens and he appears; Gromka has not.
     Instance.player_moved(key, guid, {-24_400.12, -974.67, -28_977.07}, {0.0, 0.0, 0.0})
@@ -248,7 +255,7 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     assert eventually(fn -> status(key, 4342) == :succeeded end), "objective 4342 (Defeat Invulnotron)"
     assert_receive {:encounter_event, :defeated, %{name: "Invulnotron", creature_id: @invulnotron, fight_ms: ms}}, 5_000
     assert is_integer(ms)
-    assert eventually(fn -> status(key, 4496) == :active end), "Gromka's objective opens"
+    refute status(key, 4496) == :active, "Gromka's objective waits for her ready circle"
     assert eventually(fn -> Instance.loot_list(pid).drops != [] end, 50, 200), "no loot on the floor"
     assert BezgelorDb.Instances.lockouts(p.character.id, DateTime.utc_now()) == []
 
@@ -266,6 +273,12 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     {client, _} = TestClient.expect(client, :server_movement_control, 5_000)
     assert Enum.any?(client.inbox, &match?({:server_entity_command, <<^guid::little-32, _::binary>>}, &1)), "no position for the player's own unit"
     assert {:ok, %{position: @gromka_gather}} = Instance.get_entity(key, guid)
+    # The landing is beside her ready circle: she waits until the player has stepped into it.
+    assert eventually(fn -> status(key, 4493) == :active end, 150, 100), "her ready circle did not open"
+    Process.sleep(2_500)
+    assert creatures(key, @gromka, @gromka_at, 20.0) == [], "Gromka did not wait for the ready circle"
+    Instance.player_moved(key, guid, {-24_504.89, -974.75, -28_857.48}, {0.0, 0.0, 0.0})
+    assert eventually(fn -> status(key, 4493) == :succeeded and status(key, 4496) == :active end, 150, 100), "her ready circle did not close"
     assert eventually(fn -> List.first(creatures(key, @gromka, @gromka_at, 20.0)) end, 150, 100), "Gromka did not appear"
     assert creatures(key, 67_539, @launcher_at, 5.0) == [], "the Launcher goes when everybody is over"
     assert Instance.scripts(key, :errors) == []

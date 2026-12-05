@@ -291,7 +291,11 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       d = Definitions.get(667)
       assert d.medal == :points
       assert Enum.sort(d.hold_unless_failed) == Enum.sort([4436, 4437, 4438, 4439, 4487, 4517, 4518, 4519, 4930, 4931, 4933, 4934, 5156])
-      assert d.sequence == [[4341], [4490], [4342], [4496], [4495], [4497], [4498], [4499], [4346]]
+      # (a gather objective before every boss: the map script opens each, `script_activates`)
+      assert d.sequence == [[4341], [4490], [4342], [4493], [4496], [4492], [4495], [4491], [4497], [4494], [4498], [4343], [4499], [4345], [4346]]
+      assert d.script_activates == Enum.map(BezgelorWorld.Scripts.ProtogamesAcademy.gathers(), &elem(&1, 0))
+      # (counted within the ring on the ground, not the 15 m of the objectives' locations)
+      assert d.radii == Map.new(d.script_activates, &{&1, 8.5})
       assert Definitions.get(148).medal == :points and Definitions.get(161).medal == :points
     end
   end
@@ -1008,13 +1012,39 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> did?.(&match?({:timer, {:catch_up, 7}, 2_000}, &1)) end, 2_000)
       assert eventually(fn -> status_of(zone, 4490) == :active end, 2_000)
       assert creatures_of(zone, @invulnotron, at, 5.0) == [], "he has not appeared yet"
+      # The ready circle: the ring (Creature2 70003) stands where the gather volume is, lifted so that all of it is above the floor.
+      circle = {-24_400.12, -974.67, -28_977.07}
+      assert eventually(fn -> creatures_of(zone, 70_003, circle, 3.0) != [] end, 2_000), "no ring: #{inspect(script_errors(zone), limit: 3)}"
 
-      # Everybody in the gather volume (objective 4490): Invulnotron appears at his anchor.
+      # Not everybody is in it yet, and another gather objective is not this one: nothing.
       trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4490, :active, 0])
-      Process.sleep(200)
+      trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4493, :succeeded, 1])
+      Process.sleep(700)
       assert creatures_of(zone, @invulnotron, at, 5.0) == []
+      assert [_] = creatures_of(zone, 70_003, circle, 3.0)
+      # (a tester's other ring takes its place, and the dungeon's comes back)
+      Instance.scripts(zone, {:signal_maps, "ring", %{boss: "69452"}})
+      assert eventually(fn -> creatures_of(zone, 69_452, circle, 1.0) != [] and creatures_of(zone, 70_003, circle, 3.0) == [] end, 2_000)
+      # (and a unit drawn with another display: the unit's scale, the display's model)
+      Instance.scripts(zone, {:signal_maps, "ring", %{boss: "18939:24016"}})
+      assert eventually(fn -> did?.(&match?({:spawn, 18_939, ^circle, [tag: :ready_circle, entity_type: 10, faction: 219, display_info: 24_016]}, &1)) end, 2_000)
+      # (the dungeon's ring three times, 1.4 m apart)
+      Instance.scripts(zone, {:signal_maps, "ring", %{boss: "70003:0:0:3:1.4"}})
+      assert eventually(fn -> length(creatures_of(zone, 70_003, circle, 4.0)) == 3 end, 2_000)
+      # (and one that stands 8 m into the floor)
+      Instance.scripts(zone, {:signal_maps, "ring", %{boss: "56251:0:8"}})
+      assert eventually(fn -> did?.(&match?({:spawn, 56_251, {-24_400.12, y, -28_977.07}, [tag: :ready_circle, entity_type: 10, faction: 219]} when abs(y + 982.67) < 0.01, &1)) end, 2_000)
+      Instance.scripts(zone, {:signal_maps, "ring", %{}})
+      assert eventually(fn -> creatures_of(zone, 69_452, circle, 1.0) == [] and creatures_of(zone, 70_003, circle, 3.0) != [] end, 2_000)
+      # Everybody in the gather volume (objective 4490): the ring goes and Invulnotron appears at his anchor half a second later.
       trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4490, :succeeded, 1])
+      assert eventually(fn -> did?.(&match?({:timer, {:appear, 0}, 500}, &1)) end, 2_000)
+      assert eventually(fn -> creatures_of(zone, 70_003, circle, 3.0) == [] end, 2_000), "the ring stays"
       assert eventually(fn -> creatures_of(zone, @invulnotron, at, 5.0) != [] end, 3_000), "Invulnotron appears at his anchor"
+      # (once: the objective reported again brings no second one)
+      trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4490, :succeeded, 1])
+      Process.sleep(900)
+      assert [_] = creatures_of(zone, @invulnotron, at, 5.0)
 
       # (a second press starts nothing new, and a late timer or command of the scene does nothing)
       press.(68_339)
@@ -1042,7 +1072,8 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       player = join(zone, position: aside)
       other = join(zone, id: 7_703, position: aside)
       boss_down(zone, "invulnotron")
-      assert eventually(fn -> status_of(zone, 4342) == :succeeded and status_of(zone, 4496) == :active end, 3_000)
+      assert eventually(fn -> status_of(zone, 4342) == :succeeded end, 3_000)
+      refute status_of(zone, 4496) == :active, "her objective waits for the ready circle"
 
       # The Launcher (Creature2 67539) is there the moment the boss falls, with its circle (76175) on itself.
       assert eventually(fn -> creatures_of(zone, Launcher.creature_id(), middle, 1.0) != [] end, 2_000), "no Launcher: #{inspect(script_errors(zone), limit: 3)}"
@@ -1075,11 +1106,18 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> match?({:ok, %{position: ^gather}}, Instance.get_entity(zone, other)) end, 3_000)
       assert eventually(fn -> creatures_of(zone, Launcher.creature_id(), middle, 1.0) == [] end, 3_000), "the Launcher stays after the last throw"
 
-      # The boss appears 6 s after the last landing (3 s of flight).
-      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 1}, 9_000}}, &1)) end, 3_000)
+      # Her ready circle opens at the last landing (3 s of flight): the gather objective 4493 and the ring at its volume.
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:gather, 1}, 3_000}}, &1)) end, 3_000)
+      refute Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 1}, _}}, &1))
       assert creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) == [], "she has not appeared yet"
-      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 1}, nil])
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:gather, 1}, nil])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:spawn, 70_003, {-24_504.89, y, -28_857.48}, _}} when abs(y + 971.95) < 0.01, &1)) end, 2_000), "no ring"
+      assert eventually(fn -> status_of(zone, 4493) in [:active, :succeeded] end, 2_000)
+      # Everybody is in it (both landed inside): she appears, and her objective is open.
+      trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4493, :succeeded, 2])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 1}, 500}}, &1)) end, 3_000)
       assert eventually(fn -> creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) != [] end, 3_000), "Gromka appears at her anchor"
+      assert creatures_of(zone, 70_003, {-24_504.89, -974.75, -28_857.48}, 3.0) == [], "the ring goes"
       assert [boss] = creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0)
       assert boss.entity.level == 10
       assert script_errors(zone) == []
@@ -1105,18 +1143,40 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> match?({:ok, %{position: ^start}}, Instance.get_entity(zone, player)) end, 3_000), "not thrown to the start"
       Process.sleep(1_200)
       assert [_] = creatures_of(zone, Launcher.creature_id(), middle, 1.0), "it waits for the one who is down"
-      refute Enum.any?(actions(zone), &match?({_, {:timer, {:appear, 2}, _}}, &1))
+      refute Enum.any?(actions(zone), &match?({_, {:timer, {:gather, 2}, _}}, &1))
       assert script_errors(zone) == []
     end
 
-    test "bosses 5 and 6 appear in the Seminar arena at once, without a transfer; the far transfers carry the group with a loading screen after the loot time" do
+    test "bosses 5 and 6 get their ready circle in the Seminar arena, without a transfer; the far transfers carry the group with a loading screen after the loot time" do
       zone = dungeon_zone()
-      _player = join(zone, position: {0.0, 0.0, 0.0})
+      player = join(zone, position: {0.0, 0.0, 0.0})
       boss_down(zone, "iruki")
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:next, 3}, 20_000}}, &1)) end, 3_000)
+      # Icebox Mk. 2: no carry; the ring at the Seminar's gather volume, and he appears when everybody stands in it.
+      seminar = {-19_804.34, -945.54, -29_483.94}
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 4}, nil])
-      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000)
+      assert eventually(fn -> creatures_of(zone, 70_003, seminar, 3.0) != [] end, 3_000), "no ring: #{inspect(script_errors(zone), limit: 3)}"
+      assert eventually(fn -> status_of(zone, 4494) == :active end, 2_000)
+      # Beside the ring (12 m from its middle, inside the 15 m of the location) is not in it.
+      Instance.player_moved(zone, player, {-19_804.34 + 12.0, -945.54, -29_483.94}, {0.0, 0.0, 0.0})
+      Process.sleep(2_500)
+      assert status_of(zone, 4494) == :active, "counted from outside the ring"
+      assert creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) == [], "he waits for the group"
       refute Enum.any?(actions(zone), &match?({_, {:push, :players, _, _}}, &1))
+      # The ring cannot be selected on the client: `/c place near` lists it, and `pick` makes it the unit `/c place` moves.
+      place = &BezgelorWorld.Script.Commands.place(&1, zone, player)
+      assert place.(["near", "20"]) =~ "(70003)"
+      assert [ring] = creatures_of(zone, 70_003, seminar, 3.0)
+      assert place.(["nudge", "y", "1"]) == "Target a creature first."
+      assert place.(["pick", "#{ring.entity.guid}"]) =~ "Creature 70003 (unit #{ring.entity.guid})"
+      assert place.(["nudge", "y", "1"]) =~ "-941.74"
+      assert place.(["pick"]) == "Placing your target again."
+      place.(["forget"])
+      # In it: the event counts the player and he appears.
+      Instance.player_moved(zone, player, {-19_804.34 + 7.0, -945.54, -29_483.94}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> status_of(zone, 4494) == :succeeded end, 3_000), "not counted inside the ring"
+      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000)
+      assert creatures_of(zone, 70_003, seminar, 3.0) == []
 
       for {index, {x, _y, z}} <- [{3, {-19_804.34, 0, -29_483.94}}, {6, {-15_760.69, 0, -29_638.53}}] do
         trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, index}, nil])
@@ -1126,6 +1186,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
                  3_000
                ),
                "no carry before boss #{index}"
+
+        # (the ready circle opens 6 s after the carry)
+        assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, {:gather, ^index}, 6_000}}, &1)) end, 2_000)
       end
 
       assert creatures_of(zone, Launcher.creature_id(), {-19_804.34, -945.54, -29_483.94}, 50.0) == [], "the Launcher is the first room's"
