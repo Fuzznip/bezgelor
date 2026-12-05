@@ -38,6 +38,7 @@ defmodule BezgelorWorld.Instances do
     ServerGenericError,
     ServerHideInstanceGameModeDialog,
     ServerInstanceResetResult,
+    ServerPendingWorldRemovalCancel,
     ServerRaidInfoResponse,
     ServerShowInstanceGameModeDialog
   }
@@ -427,7 +428,11 @@ defmodule BezgelorWorld.Instances do
       Logger.info("[Instance] #{session[:character_name]} leaves #{inspect(session[:zone_key])} (#{reason})")
 
       case BezgelorProtocol.Teleport.teleport_to(state, location) do
-        {:ok, packets, state} -> {:ok, packets, state}
+        # A removal warning the client may be showing ends with the instance: the cancel goes ahead of the
+        # world change, while the client is still in the instance. The server's side of it is dropped when the
+        # player leaves (`Directory.left/4`); without this the countdown and its Leave button stayed on screen
+        # outside, where the button does nothing.
+        {:ok, packets, state} -> {:ok, [encode(%ServerPendingWorldRemovalCancel{}) | packets], state}
         {:error, why, packets, state} -> {{:error, why}, packets, state}
       end
     end

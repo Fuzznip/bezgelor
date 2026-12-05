@@ -399,6 +399,15 @@ defmodule BezgelorWorld.Instances.Manager do
       })
     end
 
+    # A removal that was pending there is dropped with the player (`Directory.left/4`): its client is told, or the
+    # warning would count down outside the instance (a teleport out that is not `Instances.exit_instance/2`, or a
+    # warning that was sent while the player was already on the way out).
+    with %{key: ^key} <- state.dir.removals[character_id],
+         pid when is_pid(pid) <- get_in(state.dir.instances, [key, :occupants, character_id]),
+         true <- reason != :disconnect do
+      send_packet(pid, %BezgelorProtocol.Packets.World.ServerPendingWorldRemovalCancel{})
+    end
+
     %{state | dir: Directory.left(state.dir, key, character_id, now())}
   end
 

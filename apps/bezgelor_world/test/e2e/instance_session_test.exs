@@ -188,6 +188,8 @@ defmodule BezgelorWorld.E2E.InstanceSessionTest do
     {b, _} = TestClient.expect(b, :server_group_leave)
     {b, <<0>>} = TestClient.expect(b, :server_pending_world_removal, 5_000)
     b = TestClient.send_packet(b, :client_leave_pending_removal_instance, <<>>)
+    # (the warning is taken off before the world changes: outside, its Leave button would do nothing)
+    {b, _} = TestClient.expect(b, :server_pending_world_removal_cancel, 5_000)
     {b, 426} = change_world(b)
     b = loaded(b)
     assert {:ok, _} = BezgelorWorld.Zone.Instance.get_entity({426, 1}, BezgelorCore.EntityId.player(beta))
@@ -195,6 +197,7 @@ defmodule BezgelorWorld.E2E.InstanceSessionTest do
     # The group disbanded too (two members): Alpha is warned as well; it leaves by command.
     {a, _} = TestClient.expect(a, :server_pending_world_removal, 5_000)
     a = chat(a, "!instance leave")
+    {a, _} = TestClient.expect(a, :server_pending_world_removal_cancel, 5_000)
     {a, 426} = change_world(a)
     a = loaded(a)
 
