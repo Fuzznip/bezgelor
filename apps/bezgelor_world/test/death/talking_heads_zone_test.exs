@@ -69,6 +69,26 @@ defmodule BezgelorWorld.TalkingHeadsZoneTest do
     assert {7438, 0} in lines
   end
 
+  # "Our contestants have overcome every challenge, but will they finally meet their match with this one foe?" is said
+  # after Icebox Mk. 2, so it introduces Super-Invulnotron and not Wrathbone (a tester's review of reference videos;
+  # not built: the data plays it when Wrathbone's objective opens).
+  @tag :to_build
+  test "Protogames Academy: Phineas's line 7446 follows Icebox Mk. 2's fall" do
+    zone = start(@protogames_academy)
+    player = enter(zone, connection(), position: {-24_330.0, -974.0, -28_917.0}, character: [level: 10])
+    collect_packets(500)
+
+    {:ok, guid} = Instance.spawn_creature(zone, 1, {-24_335.0, -974.0, -28_917.0})
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        %{c | entity: %{c.entity | creature_id: 67_757, level: 10}, ai: AI.new(c.entity.position, wander_enabled: false)}
+      end)
+
+    damage(zone, guid, player, 10_000_000)
+    assert {7446, 0} in messages(collect_packets(1_500))
+  end
+
   test "Ultimate Protogames: a contestant's death gets the announcer's commentary (ServerStoryTextCommunicator)" do
     zone = start(@ultimate_protogames)
     player = enter(zone, connection(), position: {0.0, 0.0, 0.0}, character: [level: 50])
