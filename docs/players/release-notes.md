@@ -5,6 +5,24 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-06: Protogames Academy: the way on after each boss
+
+### 🔧 Fixes
+
+- Protogames Academy: after a boss falls you now reach the next one. A launcher appears in the middle of the first room; step into it and it throws you across to Gromka the Flamewitch, and back for Iruki Boldbeard. (Reported by players)
+- Protogames Academy: each platform of the first room now has a Holo-Crypt, and if you die you wake at the nearest one, so a group that wipes on Gromka the Flamewitch comes back on her side of the room.
+- Scripted moves inside an instance, such as the room changes of Ultimate Protogames, now move you on your own screen as well as for the players around you.
+- Algoroc: Wrathbone, the last boss of Protogames Academy, no longer stands in the open world, where he dropped the dungeon's loot. He is fought inside the dungeon only.
+- Protogames Academy: after Iruki Boldbeard and after Super-Invulnotron a teleporter appears where you gathered for the fight. Walk into it to go on to the next area. The group is no longer moved there after a wait.
+- Protogames Academy: you arrive in the Mandatory Review Zone further back, at its entrance, and the exit portal there appears only when Wrathbone falls, above the spot where you gathered for the fight.
+- Protogames Academy: a player who steps into a teleporter dissolves at once and the screen then fades to black, before the next area loads.
+- Protogames Academy: you arrive in the Intermediate Survival Seminar at its entrance, and its ready circle stands on the floor.
+- Protogames Academy: the gate of the last arena stands open when the group arrives, shuts when the fight begins and stays shut.
+- Protogames Academy: in the Intermediate Survival Seminar the ready circle for the next assessment opens the moment the boss before it falls.
+- Protogames Academy: a Holo-Crypt stands in the Intermediate Survival Seminar and one in the Mandatory Review Zone, so a defeated group wakes in the area it was fighting in.
+- Protogames Academy: abilities cannot be used while the Launcher throws you across the first room, until you have landed.
+- Protogames Academy: the TANK, HEALER and DPS Specialist holograms stand on their bases in the Intermediate Survival Seminar and explain their role when used.
+
 ## 2026-12-05: 1.1.3: Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes
 
 ### ✨ New Features
