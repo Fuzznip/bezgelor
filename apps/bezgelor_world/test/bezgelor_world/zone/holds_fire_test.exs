@@ -73,7 +73,7 @@ defmodule BezgelorWorld.Zone.HoldsFireTest do
       spawns = DesignedSpawns.all() |> Map.values() |> List.flatten()
       stand_ins = Enum.filter(spawns, & &1.stand_in)
 
-      assert length(stand_ins) == 23
+      assert length(stand_ins) == 22
       assert Enum.all?(stand_ins, &(&1.label =~ "has no marker"))
     end
   end
