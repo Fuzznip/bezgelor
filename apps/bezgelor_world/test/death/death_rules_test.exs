@@ -100,15 +100,30 @@ defmodule BezgelorWorld.DeathRulesTest do
     end
 
     test "instance: where the data places Holo-Crypts the dead wake in front of the nearest (Protogames Academy)" do
-      # dead beside Invulnotron's anchor: 3 m in front of the first platform's Holo-Crypt (it faces +Z), with its facing,
-      # whatever objectives succeeded
+      # The stations are placed and turned by hand on the client (`routes.holocrypts`), so they are read from the data:
+      # the first platform's, Gromka's platform's, the Seminar's and the Review Zone's.
+      %{"wake_m" => ahead, "stations" => stations} = BezgelorData.Instances.for_world(3173)["routes"]["holocrypts"]
+      assert length(stations) == 4
+      [first, second | _] = for %{"position" => [x, y, z], "yaw" => yaw} <- stations, do: {{x, y, z}, yaw}
+
+      # `wake_m` in front of the station, on its level, with its facing
+      woken_at = fn {{x, y, z}, yaw}, {wx, wy, wz}, {facing, _, _} ->
+        assert facing == yaw
+        assert wy == y
+        assert_in_delta :math.sqrt((wx - x) ** 2 + (wz - z) ** 2), ahead, 0.02
+        assert_in_delta wx, x - :math.sin(yaw) * ahead, 0.02
+        assert_in_delta wz, z - :math.cos(yaw) * ahead, 0.02
+      end
+
+      # dead beside Invulnotron's anchor: in front of the first platform's Holo-Crypt, whatever objectives succeeded
       ctx = %{world_id: 3173, position: {-24_330.6, -974.09, -28_917.8}}
-      first = {-24_398.37, -974.83, -29_012.54}
-      assert {:ok, %{position: ^first, rotation: {3.1416, _, _}}, _} = HoloCrypt.instance(ctx, fn _ -> false end)
-      assert {:ok, %{position: ^first}, _} = HoloCrypt.instance(ctx, fn _ -> true end)
-      # dead beside Gromka's anchor: in front of her platform's (it faces +X)
+      assert {:ok, %{position: at, rotation: rotation}, _} = HoloCrypt.instance(ctx, fn _ -> false end)
+      woken_at.(first, at, rotation)
+      assert {:ok, %{position: ^at}, _} = HoloCrypt.instance(ctx, fn _ -> true end)
+      # dead beside Gromka's anchor: in front of her platform's
       gromka = %{ctx | position: {-24_424.6, -974.09, -28_788.1}}
-      assert {:ok, %{position: {-24_538.98, -974.71, -28_849.04}}, _} = HoloCrypt.instance(gromka, fn _ -> false end)
+      assert {:ok, %{position: at, rotation: rotation}, _} = HoloCrypt.instance(gromka, fn _ -> false end)
+      woken_at.(second, at, rotation)
     end
 
     test "the Holo-Crypt units of the world's spawns (Auroria has two in the retail capture)" do

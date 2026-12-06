@@ -217,8 +217,10 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     assert eventually(fn -> status(key, 4490) == :succeeded and status(key, 4342) == :active end), "the sequence did not open"
     assert creatures(key, @gromka, @gromka_at, 50.0) == [], "Gromka comes after Invulnotron"
 
-    # Invulnotron: the group walks to him, he is pulled.
-    boss = eventually(fn -> List.first(creatures(key, @invulnotron, @invulnotron_at, 20.0)) end)
+    # Phineas does his intro at the first ready circle (the scene `phineas1`, about 26 s), and Invulnotron appears
+    # when it is over.
+    assert eventually(fn -> creatures(key, 68_342, {-24_400.12, -974.67, -28_977.07}, 60.0) != [] end), "no Phineas at the first ready circle"
+    boss = eventually(fn -> List.first(creatures(key, @invulnotron, @invulnotron_at, 20.0)) end, 450, 100)
     assert boss, "Invulnotron did not spawn"
     assert Instance.get_creature(key, boss.entity.guid).entity.level == 10
     boss_guid = boss.entity.guid
@@ -237,17 +239,7 @@ defmodule BezgelorWorld.E2E.ProtogamesSessionTest do
     assert eventually(fn -> encounter_state(key, boss_guid, "Invulnotron").cycle == nil end)
     assert_receive {:encounter_event, :mechanic, %{name: "Invulnotron", mechanic: "shield", outcome: "interrupted"}}, 5_000
 
-    # Phase 2 (below 75%): the next cast tethers the player (an aura on a real player); phase 3: the disarm; phase 4 the basic cast.
-    for {pct, phase, cast} <- [{26, 2, 76_109}, {26, 3, 76_111}, {26, 4, 76_164}] do
-      client = chat(client, "!script damage #{pct}")
-      assert eventually(fn -> encounter_state(key, boss_guid, "Invulnotron").phase == phase end), "no phase #{phase}"
-      assert_receive {:encounter_event, :phase, %{name: "Invulnotron", phase: ^phase, world_id: @academy}}, 5_000
-      assert eventually(fn -> (encounter_state(key, boss_guid, "Invulnotron").cycle || %{})[:spell] == cast end, 100, 200), "no cast #{cast}"
-      trigger(key, boss_guid, :on_interrupted, [[cast]])
-      assert eventually(fn -> encounter_state(key, boss_guid, "Invulnotron").cycle == nil end)
-      _ = client
-    end
-
+    # (the later casts, with the tether and the disarm, are the script test's: `protogames_academy_test.exs`)
     {client, _} = TestClient.collect(client, 500)
 
     # Dead: objective 4342, the next objective opens, the loot, no lockout.
