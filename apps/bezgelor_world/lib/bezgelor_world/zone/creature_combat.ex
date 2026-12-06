@@ -33,7 +33,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       through the terrain (it closes in; a stationary one gives up).
     * **Chase**: out of reach, the creature runs (Creature2ModelInfo runLand)
       to within reach of its target, re-pathing as the target moves. In reach
-      it stops and faces the target (SetRotationFaceUnit).
+      it stops and faces the target (SetRotationFaceUnit). It stands while its
+      target is in reach and never backs away from it: a player walking at a
+      creature does not move it (`chase/7`).
     * **Attack**: its model's auto-attack spell (`Store.get_creature_auto_attack/1`)
       through the same spell pipeline as players, at the spell's global
       cooldown (1.5 s for the standard creature attacks).
@@ -46,7 +48,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       it drops all threat, runs back there and heals to full, then resumes its
       patrol.
 
-  Reach is the attack spell's range plus both hit radii (edge to edge). A swing (an
+  Reach is the attack spell's range plus half of both hit radii (the share of them the
+  telegraph hit test counts, `bodies/2`), the spell being the
+  one it attacks with now (a script's own attacks in place of its model's, `attack_range/2`):
+  a creature with a ranged attack stands off and one with a swing closes in. A swing (an
   attack of #{8.0} m or less) also needs the attacker level with its target, within
   #{3.0} m up or down (`level?/3`), and a flying creature closing in for one comes down to
   the target's height beside it instead of stopping on the 3-D line to it
@@ -569,8 +574,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
         c = c |> retarget(target_guid, target) |> release_facing(target_guid, now)
+        # (its reach is that of the attacks it swings with now: `attack_range/2`)
         profile = profile(c)
-        reach = profile.range + profile.hit_radius + target.hit_radius
+        profile = %{profile | range: attack_range(c, profile)}
+        reach = profile.range + bodies(profile, target)
 
         cc = cc_states(c, now)
 
@@ -604,15 +611,22 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # reach, the target steps out, and it starts again (move, stop, move,
           # stop; 2026-10-11 client test).
           # (Only while it moves away: one closing in would drag the creature
-          # backwards along its own path; seen with the encounter simulator.)
+          # backwards along its own path; seen with the encounter simulator.
+          # And only from the edge of reach: a player well inside it who runs through
+          # or past the creature is "moving away" from the moment they pass its centre,
+          # and it ran along on top of them, at no distance at all, for as long as they
+          # ran; playtest, Protogames Academy. One that stands does so until they near the
+          # edge; one already running after them goes on, or a chase that ended a little
+          # inside the edge would stop there and start again.)
           not attack_ready?(c, now) and moving_away?(velocity, position, target.position) and
+            (Map.get(c, :move) != nil or distance(position, target.position) >= reach - @reach_margin) and
             not under?(cc, @cc_root) and
               not Map.get(flags, :stationary, false) ->
             {keep_pace(c, position, velocity, profile, now), []}
 
           true ->
             c = stop(c, position, target_guid)
-            edge = distance(position, target.position) - profile.hit_radius - target.hit_radius
+            edge = distance(position, target.position) - bodies(profile, target)
 
             case use_ability(c, target_guid, target, edge, profile, now) do
               {c, []} -> attack(c, target_guid, profile, now)
@@ -732,7 +746,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         {c, []}
 
       is_map(target) ->
-        reach = profile.range + profile.hit_radius + Map.get(target, :hit_radius, 1.0)
+        reach = profile.range + bodies(profile, target)
         {c, velocity} = track_target(c, target.guid, target.position, now)
 
         cond do
@@ -821,24 +835,33 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # correction (a leg that ends is a creature standing still: move, stop,
   # move, stop). A still target gets the plain path and the coarser
   # @repath_distance.
+  #
+  # Only a target moving away is led. One coming closer, or crossing, is chased to where it is:
+  # led, its aim came toward the creature, and the point `stop_distance` short of that aim lay
+  # behind the creature, which ran backwards for as long as the player walked at it (a player
+  # walking at a creature pushed it across the room, never in its reach; playtest, Protogames
+  # Academy). And it never takes a leg away from its target: with the aim already within
+  # `stop_distance` it stands where it is.
   defp chase(c, position, target, velocity, stop_distance, profile, now) do
-    {aim, threshold} =
-      if moving?(velocity),
-        do: {lead(target.position, velocity, @lead_ms / 1000), @repath_moving},
-        else: {target.position, @repath_distance}
+    aim =
+      if moving_away?(velocity, position, target.position),
+        do: lead(target.position, velocity, @lead_ms / 1000),
+        else: target.position
 
+    threshold = if moving?(velocity), do: @repath_moving, else: @repath_distance
     stop_distance = max(stop_distance, 0.5)
+    leveller? = profile.flyer? and profile.range <= @melee_range
 
-    # Already within stop distance of where the target is heading: run
-    # alongside it (its velocity) rather than to a point that is at or behind
-    # the creature, which would end the leg at once.
-    destination =
-      if profile.flyer? and profile.range <= @melee_range,
-        do: level_toward(aim, position, stop_distance),
-        else: toward(aim, position, stop_distance)
+    cond do
+      # A flyer comes down beside its target, wherever that is from it.
+      leveller? -> run(c, position, level_toward(aim, position, stop_distance), threshold, profile.run_speed, now)
+      distance(position, aim) <= stop_distance -> hold(c, position)
+      true -> run(c, position, toward(aim, position, stop_distance), threshold, profile.run_speed, now)
+    end
+  end
 
-    speed = profile.run_speed
-
+  # Keep the leg it is on when that still ends near enough to `destination`, else a new one.
+  defp run(c, position, destination, threshold, speed, now) do
     case Map.get(c, :move) do
       %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
         if distance(to, destination) < threshold and arrives_at > now,
@@ -854,9 +877,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # velocity, renewing the leg each tick. At the creature's own run speed
   # (often faster than a player) each short leg would end long before the
   # next tick and it would stand still in between.
+  #
+  # On a tick that saw no new position of the target (an update that came late, or a target
+  # that has stopped: the two look alike for @still_ms) it goes on at half the pace. A target
+  # that stopped is then closed in on by three quarters of what it was, and one that had not
+  # is caught up with by the chase.
   defp keep_pace(c, position, velocity, profile, now) do
-    destination = lead(position, velocity, @lead_ms / 1000)
-    speed = min(max(speed(velocity), 1.0), profile.run_speed)
+    share = if fresh?(c, now), do: 1.0, else: 0.5
+    destination = lead(position, velocity, @lead_ms / 1000 * share)
+    speed = min(max(speed(velocity) * share, 1.0), profile.run_speed)
 
     case Map.get(c, :move) do
       %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
@@ -868,6 +897,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         move(c, position, destination, speed, now)
     end
   end
+
+  # How much of the two hit radii lies between an attacker's centre and its target's when they
+  # are in contact: half of each, as the telegraph hit test counts them (NexusForever
+  # `Telegraph`: `Caster.HitRadius * 0.5f`, `hitRadius *= 0.5f`; `BezgelorCore.Telegraph`).
+  # Counted whole, a creature stopped where a player's 5 m swing, drawn and tested with the
+  # halves, fell short of it by half its radius, and its own telegraphed abilities short of the
+  # player (playtest: "too far away for a warrior to attack", "too far away to attack back").
+  @radius_share 0.5
+
+  defp bodies(profile, target),
+    do: (profile.hit_radius + (Map.get(target, :hit_radius) || 1.0)) * @radius_share
 
   defp attack_ready?(c, now), do: now >= (Map.get(c, :next_attack_at) || now)
 
@@ -917,6 +957,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     {Map.put(c, :target_seen, {target_guid, last, changed_at, velocity}), velocity}
   end
+
+  # Did this tick see the target somewhere new (`track_target/4`)?
+  defp fresh?(c, now), do: match?({_guid, _position, ^now, _velocity}, Map.get(c, :target_seen))
 
   defp speed({vx, _vy, vz}), do: :math.sqrt(vx * vx + vz * vz)
 
@@ -1063,6 +1106,37 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
        [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
+    end
+  end
+
+  # The range (m) of the attacks a creature swings with now: a GM's override or a script's own
+  # attacks (the least of their Spell4 ranges, so that each one reaches) in place of its model's.
+  # Without this a boss given a ranged attack by its script was run into its model's melee reach
+  # before it attacked: Iruki Boldbeard (auto-attack 76263, 200 m) ran at the player he was meant
+  # to shoot from where he stood, and Gromka, who never moves, attacked no one beyond 5 m.
+  # A creature whose script turned its swings off fights with the abilities it casts at its
+  # target, and comes as close as the shortest of them needs (the script's `engage_range` flag,
+  # `Script.EncounterSpec.engage_range/1`): the Melee Mech, Botherbot and Flameling stood at their
+  # models' unused 15 m attack, out of their own reach and a melee player's.
+  defp attack_range(c, profile) do
+    attacks =
+      cond do
+        id = Map.get(c, :attack_override) -> [id]
+        is_list(Map.get(c, :auto_attack)) -> Map.get(c, :auto_attack)
+        true -> []
+      end
+
+    ranges =
+      for id <- attacks,
+          {:ok, %{max_range: range}} when is_number(range) and range > 0 <- [Store.get(:spells, id)],
+          do: range / 1
+
+    engage = get_in(c, [Access.key(:script_flags, %{}), :engage_range])
+
+    cond do
+      ranges != [] -> Enum.min(ranges)
+      Map.get(c, :auto_attack, true) == false and is_number(engage) -> engage / 1
+      true -> profile.range
     end
   end
 

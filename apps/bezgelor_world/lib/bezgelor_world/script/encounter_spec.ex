@@ -147,6 +147,27 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     |> Enum.max(fn -> 0.0 end)
   end
 
+  @doc """
+  How close (units) a creature whose swings are turned off (`auto_attack: false`) comes to
+  fight: the least Spell4 `max_range` of the abilities it casts at its current target
+  (`target: :target`), the ones that stand in for its swings. nil when it swings, or casts
+  none at its target with a range. Without this it closed only to its model's unused attack:
+  the Melee Mech (Zap 77292, 4 m) stood at its Probebot attack's 15 m, where neither it nor a
+  player in melee reached the other (`Zone.CreatureCombat`; designed,
+  docs/design/designed-values.md).
+  """
+  @spec engage_range(map()) :: float() | nil
+  def engage_range(%{auto_attack: false, abilities: abilities}) do
+    ranges =
+      for %{target: :target, hazard: nil, spell4_id: id} when is_integer(id) <- abilities,
+          {:ok, %{max_range: range}} when is_number(range) and range > 0 <- [BezgelorData.Store.get(:spells, id)],
+          do: range / 1
+
+    if ranges != [], do: Enum.min(ranges)
+  end
+
+  def engage_range(_spec), do: nil
+
   defp spell_reach(spell4_id) do
     max_range =
       case BezgelorData.Store.get(:spells, spell4_id) do

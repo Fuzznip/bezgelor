@@ -1210,8 +1210,46 @@ Within each area the most gameplay-relevant entries come first.
   `zone/creature_combat.ex` `@lead_ms`, `@still_ms`, `@repath_moving`.
   Status: designed.
 - **In reach with no swing due, a creature keeps pace with a moving target**
-  at the target's own speed, instead of stopping at the edge of reach.
-  Where: `keep_pace/5`. Status: designed.
+  at the target's own speed, instead of stopping at the edge of reach. Only
+  from the edge of reach (within 0.75 of it) for a creature that stands: a
+  target well inside reach that runs through or past it is left to reach the
+  edge first; a creature already running after its target goes on, at half
+  the pace on a tick that saw no new position of the target (a target that
+  has stopped looks like a late update for 400 ms). Basis:
+  the target is "moving away" from the moment it passes the creature's centre,
+  and the creature ran along on top of it (Protogames Academy playtest).
+  Where: `keep_pace/5`, `fight/3`. Status: designed.
+- **Only a target moving away is led, and a creature never steps away from
+  its target.** A target coming closer or crossing is chased to where it is,
+  and with the target already within the stop distance the creature stands.
+  Basis: the led aim of an approaching player came toward the creature, and
+  the stop point short of it lay behind the creature, so a player walking at
+  a creature pushed it backwards for as long as they walked (Protogames
+  Academy playtest; `test/combat/chase_standoff_test.exs`). Where: `chase/7`.
+  Status: designed.
+- **Reach is that of the attacks in use:** a script's own auto-attacks, or a
+  GM's override, give the range (the least of their Spell4 maximum ranges) in
+  place of the model's attack. Basis: Iruki Boldbeard's auto-attack (Spell4
+  76263, range 200) was fired only from the model's 5 m, so he ran at the
+  player; Gromka, who is stationary, attacked no one beyond it. Where:
+  `attack_range/2`. Status: designed (the ranges are the client's).
+- **A creature whose swings are off engages at its abilities' range:** with
+  `auto_attack: false` a scripted creature comes as close as the shortest
+  Spell4 maximum range of the abilities it casts at its target. Basis: the
+  Protogames Academy's Melee Mech (Zap, Spell4 77292, range 4) and Flameling
+  (Burn, 76774, range 7) closed only to their models' unused 15 m attack, out
+  of their own reach and a melee player's. Where:
+  `Script.EncounterSpec.engage_range/1`, script flag `engage_range`. Status:
+  designed.
+- **Reach counts half of each hit radius:** a creature's reach is its
+  attack's range plus half its own hit radius and half its target's. Basis:
+  the telegraph hit test counts the halves (NexusForever `Telegraph`:
+  `Caster.HitRadius * 0.5f`, `hitRadius *= 0.5f`), and NexusForever has no
+  rule of its own for where a creature stands (its `CombatAI.Update` is
+  empty, Spell4 target ranges are never read). With the radii counted whole a
+  creature stopped beyond a melee player's 5 m swing by half its radius less
+  0.25 m, and beyond its own telegraphed abilities. Where: `bodies/2`,
+  `@radius_share`. Status: designed.
 - **Patrols walk through consecutive waypoints in one path**, up to the next
   pause, and start the next leg on the 250 ms tick, not the 1 s idle tick.
   Basis: one leg per waypoint, each started a tick later, made every
