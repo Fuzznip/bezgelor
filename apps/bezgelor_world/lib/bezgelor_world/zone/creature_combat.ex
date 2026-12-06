@@ -1229,19 +1229,23 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   (hovering units: nothing holds it upright).
   """
   @spec script_pose(map(), [{non_neg_integer(), {float(), float(), float()}, {float(), float(), float()}}], integer()) :: map()
-  def script_pose(c, [{_, position, look}], _now) do
+  def script_pose(c, samples, now), do: script_pose(c, samples, now, [])
+
+  @doc "`script_pose/3`; with `still: true` the unit is carried through the motion: its state is set to none, so it makes no movement of its own."
+  def script_pose(c, [{_, position, look}], _now, opts) do
     rotation = look_rotation(position, look, c.entity.rotation)
 
-    send_commands(c, free(c, [rotation]) ++ [
+    # (a carried unit has no state from the first: the same before a motion as after it)
+    send_commands(c, free(c, [rotation]) ++ if(opts[:still], do: [%{type: :set_state, state: 0}], else: []) ++ [
       %{type: :set_move_defaults, blend: false},
       %{type: :set_position, position: position, blend: false},
       %{type: :set_rotation, rotation: rotation, blend: false}
     ])
 
-    c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position, rotation: rotation}})
+    c |> Map.put(:move, nil) |> carried_mark(opts) |> then(&%{&1 | entity: %{&1.entity | position: position, rotation: rotation}})
   end
 
-  def script_pose(c, [{_, from, _} | _] = samples, now) do
+  def script_pose(c, [{_, from, _} | _] = samples, now, opts) do
     {ms, to, _} = List.last(samples)
     path = samples |> Enum.map(&elem(&1, 1)) |> Enum.dedup()
     length = path |> Enum.chunk_every(2, 1, :discard) |> Enum.map(fn [a, b] -> distance(a, b) end) |> Enum.sum()
@@ -1257,10 +1261,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     travel =
       if length > 0.01 and ms > 0 do
-        [
-          %{type: :set_move_defaults, blend: false},
-          %{type: :set_position_path, positions: path, speed: length / (ms / 1000), spline_type: :linear, spline_mode: :one_shot, offset: 0, blend: true}
-        ]
+        # (no state flag: not Move, so no run; the client draws it where its path is)
+        if(opts[:still], do: [%{type: :set_state, state: 0}], else: []) ++
+          [
+            %{type: :set_move_defaults, blend: false},
+            %{type: :set_position_path, positions: path, speed: length / (ms / 1000), spline_type: :linear, spline_mode: :one_shot, offset: 0, blend: true}
+          ]
       else
         []
       end
@@ -1273,9 +1279,13 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     send_commands(c, free(c, Enum.map(rotations, &elem(&1, 1))) ++ travel ++ turn)
 
     c
+    |> carried_mark(opts)
     |> Map.put(:move, if(travel == [], do: nil, else: %{from: from, to: to, started_at: now, arrives_at: now + ms}))
     |> then(&%{&1 | entity: %{&1.entity | position: to, rotation: final}})
   end
+
+  # (a carried unit is marked: who sees it later is told that it is held where it is, `CreatureView.packets_for/1`)
+  defp carried_mark(c, opts), do: if(opts[:still], do: Map.put(c, :still, true), else: c)
 
   # A unit that tilts (or has, in this scene) is in the Free mode; one that stays upright keeps its own (a walker
   # standing on the floor).
@@ -1290,6 +1300,24 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     flat = :math.sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z))
     yaw = if flat < 0.001, do: elem(last || {0.0, 0.0, 0.0}, 0), else: :math.atan2(-(tx - x), -(tz - z))
     {yaw, :math.atan2(ty - y, max(flat, 0.001)), 0.0}
+  end
+
+  @doc """
+  A creature a script moved about is an ordinary one again where it is (a script's `{:settle, who}`): its state the
+  client's default (on the ground), nothing holding it, and that place its home.
+  """
+  @spec script_settle(map(), integer()) :: map()
+  def script_settle(c, _now) do
+    # (where its last motion ends: a motion that has a moment left to run is not cut short of its end)
+    position = c.entity.position
+    send_commands(c, CreatureMovement.stop_commands(position))
+
+    c
+    |> Map.put(:move, nil)
+    |> Map.delete(:still)
+    |> Map.delete(:leash_position)
+    |> Map.put(:spawn_position, position)
+    |> then(&%{&1 | entity: %{&1.entity | position: position}})
   end
 
   @doc "Stop a moving creature where it is now (a script's `{:stop, who}`)."

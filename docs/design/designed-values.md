@@ -9457,9 +9457,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   81837 "Ground and Pound IA"). Status: designed.
 - **Magma Shards: eight units at 4 m/s outward for 6 s, a 2 m circle every 1.5 s (the retail units moved along eight angles
   for 10 s).** Basis: derived (77004-77031), guess (speed, length). Where: `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
-- **The gauntlet: seven bosses one at a time; the ready circle of bosses 5 and 6 opens 20 s after the one before falls, without
-  a transfer; to the Seminar and the Review Zone the group is carried 20 s after the boss falls (time for the loot) and the ready
-  circle opens 6 s later.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345),
+- **The gauntlet: seven bosses one at a time; the ready circle of bosses 5 and 6 opens the moment the one before falls
+  (a tester on the client, 2026-12-05; it was 20 s), without a transfer; to the Seminar and the Review Zone the group takes a teleporter (below) and the ready circle opens 6 s after the
+  last player has gone.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345),
   guess (the times are ours). Where: `Scripts.ProtogamesAcademy`, `routes.transfers`. Status: designed.
 - **A ready circle before every boss (2026-12-04).** Before each boss a gather objective of the event opens (4490 Invulnotron, 4493
   Gromka, 4492 Iruki, 4491 Seek-N-Slaughter, 4494 Icebox Mk. 2, 4343 Super-Invulnotron, 4345 Wrathbone) and a ring (Creature2 70003
@@ -9480,7 +9480,7 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **Inside the first room a Launcher throws the players over (2026-12-03).** The Launcher (Creature2 67539) appears in the middle
   of the room the moment its boss falls (Invulnotron's anchor; the middle of Gromka's room), with its circle (Spell4 76175, 10 m,
   no end) on itself. It does not move. Every 500 ms each living player who has stepped into the circle is thrown (the Launch,
-  77524) to the gather volume of the next assessment; a player who stands in the circle when it appears is thrown once they
+  77524) to the next assessment (the spot a tester placed on each platform, `routes.transfers.launcher.land`); a player who stands in the circle when it appears is thrown once they
   have stepped out and in again. It stays until nobody, dead or alive, is left on its side, and the ready circle of the next
   boss opens at the last landing. The throw: 3 s along an arc 40 m high at its middle, 2.3 turns about the vertical on the way (the Launch's dataBits06 and
   dataBits08: derived; the player keeps the way they faced and ends on it), in the pose of a fall, and one extra point 2 m to the
@@ -9497,11 +9497,141 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   36495, the generic dungeon Holo-Crypt: guess, the dungeon has none of its own in the tables) stands on each of the two
   platforms of the first room from the start. A dead player wakes 3 m in front of the nearest (guess), facing away from
   it, so a group that wipes on Gromka comes back on her side. The checkpoints of the other instances (the start, defeated
-  bosses) are not used here. Basis: a player's recollection of the live dungeon (the two Holo-Crypts and their places,
+  bosses) are not used here. One more stands in the Seminar (-19834.91, -945.61, -29498.26) and one in the Review Zone
+  (-15751.26, -905.08, -29625.81), each facing its area's ready circle (2026-12-05: the places from a tester on the client; the
+  facing is a guess). Basis: a player's recollection of the live dungeon (the Holo-Crypts and their places,
   set on the client by a tester). Where: `BezgelorWorld.HoloCrypt.instance/2`, `routes.holocrypts`. Status: designed.
-- **To the Seminar and the Review Zone the group is carried with the client's loading screen.** Basis: guess (retail had a
-  teleporter, objectives 4500 / 4501; their target groups name creatures of other zones, TargetGroup 7939: 52619 and 7936: 20727,
-  so the teleporter is in no table). Where: `Scripts.ProtogamesAcademy`. Status: designed gap.
+- **A thrown player uses no ability until they land (2026-12-05).** While the server flies a player (the Launcher's throw,
+  3 s) a cast they start is refused (CastResult CasterMovement) and a cast in progress stops. Basis: derived (Spell4 77524's
+  AbilityRestriction effect lasts the 3 s of its ForcedMove; the spell pipeline does not apply that effect); a tester on the
+  client (abilities are off until the movement is complete); guess (the cast result the client is shown). Where:
+  `Zone.Instance` (`carry/4`, `{:cast_spell, ...}`). Status: designed.
+- **To the Seminar and the Review Zone the group walks into a teleporter (2026-12-05).** The moment Iruki Boldbeard or
+  Super-Invulnotron falls a teleporter appears where his ready circle was and its turnstile objective opens ("Go to the next
+  event!": 4501, 4500). Every 500 ms each living player who has walked onto its pad (3 m), or who uses it, is carried to the next
+  area with the client's loading screen; a player who stands there when it appears is carried once they have stepped out and in
+  again. It stays until nobody, dead or alive, is left on its side; then it goes, the objective is done and the ready circle opens
+  6 s later. From the first player who goes, a player who enters the instance is carried to that area. Basis: a tester's review
+  of recordings of the live dungeon (the group walked into a teleporter; no recording is cited: guess); derived (the objectives
+  and where they stand, WL48842 and WL48846); guess (the unit: the objectives' target groups name creatures of other zones,
+  TargetGroup 7936: 20727 and 7939: 52619, and the Academy has no teleporter in Creature2, so Creature2 62475 "[UP] Protogames
+  Teleporter" of Ultimate Protogames stands in; the 3 m, the 500 ms, that it waits for everybody). Without a teleporter in the
+  data the group is carried 20 s after the boss falls. Where: `Scripts.ProtogamesAcademy`, `routes.transfers.teleporter`.
+  Status: guess.
+- **The group arrives in the Review Zone at the zone's own anchor, and the exit portal appears when Wrathbone falls
+  (2026-12-05).** A player who takes the Seminar's teleporter is put down at WL48294 (-15647.39, -885.17, -29715.36), 137 m
+  behind the gather volume of objective 4345, where the ready circle stays. No exit portal stands in the zone before the end;
+  when Wrathbone falls the exit portal (Creature2 69790, InstancePortal 188) appears at WL50167, 2.86 m above the gather point,
+  with its own display. Basis: derived (both positions are anchors of the zone; the creature and its portal row); a tester on
+  the client and their review of recordings (the arrival is further back; the portal is a rift in the air near the ready circle
+  and comes with the kill; no recording is cited); guess (that these two anchors are the arrival point and the portal's place).
+  Where:
+  `Scripts.ProtogamesAcademy`, `routes.transfers.arrive`, `routes.transfers.exit`. Status: guess.
+- **The gate of Wrathbone's arena is a door on the map's own gate prop (2026-12-05).** Creature2 68396 ("Room 3 - Gate", a Door
+  with an invisible display) is created with the map prop 6589041 (PRP_Trap_DrakkenPitBone_Brown_Door_001, at -15746.06,
+  -904.84, -29646.59) as its ActivePropId, so the client plays the prop's open and closed states for the door's. It is open
+  from the start, shuts when the last ready circle is first filled and never opens again in that instance (a tester on the
+  client; the Review Zone's Holo-Crypt stands inside it). Basis: derived (the creature row; the prop's id, position and rotation from the map's PROp records);
+  guess (that this is the gate's prop: of nine props of this model in the zone it is the one across the way from the arrival
+  anchor to the gather volume, 17 m before it and at its height; this world has no capture); a tester on the client (the gate
+  stands open on arrival); designed (when it shuts and opens). Where: `doors` of the instance data, `Scripts.ProtogamesAcademy`.
+  Status: guess.
+- **The Seminar's role holograms (2026-12-05).** The TANK, HEALER and DPS "Role Holo NPC" of the first player's faction
+  (Creature2 69840 / 69841, 69838 / 69839, 69842 / 69844) stand each 1.8 m above the foot of a Holobase (69845, a SimpleCollidable) at the places a
+  tester set on the client with the placer, facing as the base does. A player who uses one hears its role text (texts 654923 / 655323, 654896 / 654902,
+  655333 / 655336). Basis: derived (the creatures, the texts, the 1.8 m: 1.5 m above such a base at scale 1 in the captured world data, times this
+  base's 1.2); a tester on the client (the places and facings); guess (that the text is said on use, the faction rule). Where: `routes.tutors`.
+  Status: guess.
+- **Phineas at the first ready circle of each area (2026-12-05).** Three scenes of `routes.scenes` (`phineas1`, `phineas2`,
+  `phineas3`): in the Basic Confrontation Zone Phineas A. Rotostar appears when the first circle fills; in the Seminar and
+  the Review Zone he stands in front of the first circle from the moment the first of the group arrives. When the circle
+  fills he says his lines (texts 635960 to 635962; 640598 and 640601; 644440) and flies up to watch; the boss appears 0.5 s
+  after the scene ends, and he stays where it left him. He stands on his Phineas Platform (Creature2 68372), a unit of the
+  scene that rides him (`rides`, `below_m` 0: guess). Once for each area (a second attempt has no scene). Basis: a
+  tester's recollection of the live dungeon (that he is there, when, and that he speaks and flies); derived (the lines are
+  the client's texts with his voice-over visual 45378); guess (which room each line belongs to, every time, position and
+  flight, that the boss waits for the scene's end). Where: `routes.scenes`, `Scripts.ProtogamesAcademy`. Status: guess.
+- **Wrathbone gets up in the fire (2026-12-05).** The boss is created at the first key of the scene `wrathbone`
+  (`routes.scenes`), not at his spawn of the `spawns` list: the middle of the three Fire_Ground_5m_RED props of the map
+  (-15840.01, -903.90, -29574.71), facing 90 degrees clockwise of his former 31.9 degrees. Basis: a tester on the client
+  (he got up a quarter turn off and outside the fire); guess (which fire, the exact point). Where: `rise/1`. Status: guess.
+- **A wipe in the Academy opens the ready circle again (2026-12-05).** When the boss of the fight under way loses its
+  targets and resets (the map hook `on_unit_evade/2`), it and the units its assessment brought are removed, the gate of
+  the last arena opens, and the boss's ready circle is there again. The fight starts anew when every player in the
+  instance is alive and within 8.5 m of the circle (looked at once a second; the event's gather objective is done and
+  counts no more), 0.5 s after. Only the boss appears: Phineas's scene of that circle plays once per run. From a
+  tester's account of the live dungeon; what a boss's own script left in the room (adds, hazards) is not yet removed.
+  Where: `Scripts.ProtogamesAcademy.on_unit_evade/2`. Status: designed.
+- **Wrathbone gets up, then fights (2026-12-05).** The boss follows the first unit's track of the Academy's
+  `wrathbone` scene from the moment he appears: until its last key he attacks nobody, takes no damage and stands where
+  the track has him; at the last key he is an ordinary creature there (`{:settle, who}`: the client's default state,
+  so on the ground; that place his home for a reset) and attacks the nearest living player, since nobody has threat
+  on him yet. Our choices: that he cannot be hurt while he gets up, and the nearest player as the first target. Where:
+  `Scripts.ProtogamesAcademy.rising/2`, `CreatureCombat.script_settle/2`. Status: designed.
+- **A scene unit can follow a curve (2026-12-05).** A unit with `smooth` goes through its keys on a natural cubic
+  spline (per coordinate, second derivative 0 at both ends) of the distance along each run of keys at different places
+  (the straight distances between them); two keys at one place are a hold and end the run. The curve passes through
+  every key and is C2 as a curve; where it is at a time is a monotone cubic through the keys' times (at each key at
+  its time, no jump in speed, at rest at both ends of a run). A spline of time instead overshot by 13.6 m where a
+  fast stretch met a slow one. `walls` (planes of three points) are not crossed: a place nearer one than
+  `wall_margin_m` is moved out to it. A key that faces its travel looks along the curve. The Academy's `phineas2`
+  uses it, with the back wall of the Seminar (points read off on the client) and 1 m, our choice. Where:
+  `Script.Scene`. Status: designed.
+- **The Academy's holograms are held above their bases (2026-12-05).** Each is put at its place with no movement
+  state, so that the client draws it there and does not stand it on the floor under the base. A player who comes to see such a unit later is
+  told the same with its create (`CreatureView.packets_for/1`): the holograms appear while the group is in the saucer.
+  Guess that this is why they stood inside the bases. Where: `Scripts.ProtogamesAcademy.tutors/1`. Status: designed.
+- **Academy arrivals face the room (2026-12-05).** A player set down in the first room after the welcome, or carried
+  to the Seminar or the Review Zone, faces the room's first ready circle from the arrival point (`{:push, who, to,
+  yaw: ...}`), not the way they faced before. Guess that this is the right way to face. A scene that follows another
+  with the same creatures takes its units over as they stand (no despawn between Phineas's scenes). Where:
+  `Scripts.ProtogamesAcademy.facing/1`, `follow/3`. Status: designed.
+- **A scene has a mark for what the script does in it (2026-12-05).** `mark_ms` is a time in a scene at which a real
+  run tells the script (`{:mark, play}`); the Academy's scenes at a ready circle bring the boss in at it, while Phineas
+  goes on, and at the scene's end when the mark is at or after it. In the tuner it is the B marker of the Scene row.
+  Each is set to its scene's end until tuned (the boss then appears 0.5 s after the scene ends, as before). Where:
+  `Script.Scene`, `Script.ScenePlayer.timer/4`, `Scripts.ProtogamesAcademy`. Status: designed.
+- **Phineas crosses the first room when its first boss falls (2026-12-05).** The Academy's scene `crossing`
+  (`after_boss`: 0) starts the moment the boss is down: he flies from where his intro left him to above the far side of
+  Gromka's platform in 6 s and turns to it, with no line. From a tester's account of the live dungeon (he flies across
+  as the first boss dies); the end point, the time and the silence are guesses to tune. Where:
+  When the second boss falls he flies back the same way (`crossing_back`, `after_boss`: 1) to the other side of the
+  first platform: the group's right, where his intro left him on its left (a tester's account); the point is that
+  place mirrored across the line between the two ready circles, a guess. Where:
+  `Scripts.ProtogamesAcademy.follow/3`, `routes.scenes.crossing`, `routes.scenes.crossing_back`. Status: designed.
+- **A scene unit can be carried, and can be given animations (2026-12-05).** A unit with `still` is moved with its
+  movement state set to none (no Move flag), so that it makes no run or walk of its own while something carries it:
+  Phineas A. Rotostar on his platform in the Academy's three room scenes. Guess: that the client then plays no
+  locomotion; not yet seen on the client. An event with `emote_id` plays an Emotes row on the unit (ServerEmote), in
+  the tuner as `m<id>`; one with `stand_emote_id` (`a<id>`) sends StandState 7 with the Emotes row (the rows that change
+  the stand state name 7), `a0` State0. Which of the two a creature answers to is a guess to settle on the client. A
+  model's animations are in its model file, not in the tables we extract. Where:
+  `Script.Scene`, `Script.ScenePlayer`, `CreatureCombat.script_pose/4`. Status: designed, untested on the client.
+- **A scene key can face its travel (2026-12-05).** A key with `ahead` looks 10 m along the level line to the next key
+  at another place (the last key: along the line it came by) instead of at its look point; between two such keys the
+  heading turns evenly from one line to the next. The 10 m is our choice: far enough that the heading is steady over a
+  100 ms sample. `/c scene ahead <u<N>.key<I>> [on|off]`. Where: `Script.Scene`. Status: designed.
+- **A placement scene replays on every change (2026-12-05).** A scene with `replay_on_change` (the Academy's
+  `wrathbone`) makes its units anew and plays from its start at each tuning change, so a unit's birth sequence is seen
+  at the new place at once. Where: `Script.ScenePlayer`. Status: designed.
+- **A script's scenes are tuned by name (2026-12-05).** `/c scene use <name>` takes one of the script's scenes
+  (`/c scene list`); the other words act on it. A scene with `restage` makes its units anew when played from its start, so
+  a birth sequence plays again; a unit's `faction` makes a hostile creature stand peacefully in a preview. Where:
+  `Script.ScenePlayer`, `Scripts.ProtogamesAcademy`. Status: designed.
+- **Bosses appear with their birth sequence (2026-12-05).** Each unit a ready circle brings in (the boss and what comes with
+  it) is created with the flag UseDefaultBirthSequence, so the client plays the model's own appearing animation. Basis: a tester
+  on the client (Wrathbone appeared at once, with no animation); which animation a model has is the client's. Not seen on a
+  client. Where: `Scripts.ProtogamesAcademy.spawn_boss/2`. Status: guess.
+- **Taking a teleporter plays the welcome scene's exit (2026-12-05).** A player who steps into a teleporter dissolves (visual
+  effect 47506: the scene's 31382 without its 1.5 s start delay, otherwise the same row) at once; the screen starts to fade to black 0.41 s later and the player is carried 1.45 s after that. The effect and both
+  times are the welcome scene's (`routes.intro`: its 1.91 s before the fade less the 1.5 s start delay of its effect; a tester on the
+  client: with the fade at once the dissolve could not be seen). Basis: a tester on the client (the teleporter looks as
+  the saucer's exit does); the scene's timings are themselves a guess. Where: `Scripts.ProtogamesAcademy`. Status: guess.
+- **The Seminar: arrival, ready circle and teleporter (2026-12-05).** The group arrives at WL48292 (-19820.11, -945.40,
+  -29495.10), 0.3 m from the point a tester placed on the client. The ready circle's point is 1.4 m below WL48846 (the
+  anchor hangs 1.4 m above the floor there: a tester on the client), so the ring keeps its 2.8 m over the floor. Both
+  teleporters are turned to 230 degrees (placed on the client by a tester). Where: `routes.transfers.arrive`,
+  `routes.transfers.positions`, `routes.transfers.teleporter.yaw_degrees`. Status: guess.
 - **A script's push moves the player's own client by taking its control (2026-12-03).** `{:push, who, position}` (the Academy
   and Ultimate Protogames transfers, the ejector panels of Halls of the Bloodsworn and the other scripts that put a player
   somewhere) sends the player's own client ServerMovementControlRemove, the position as an entity command and

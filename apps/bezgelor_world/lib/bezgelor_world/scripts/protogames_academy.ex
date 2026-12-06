@@ -24,10 +24,13 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       Iruki) a **Launcher** (Creature2 67539, `...Launcher`) appears in the middle of the room the moment its
       boss falls and stays until everybody has stepped into it and been thrown over to the next assessment;
       the ready circle opens at the last landing. To the Seminar and the Review Zone, which are kilometres
-      away (the "teleporter" of objectives 4500 / 4501, whose creature is in no table), the group is carried
-      20 s after the boss falls (time for the loot) with the client's loading screen, and the ready circle opens
-      6 s later (`routes.transfers` of the data). Bosses 5 and 6 stay in the Seminar: their circle opens after the
-      loot time;
+      away, a **teleporter** appears where the boss's ready circle was the moment he falls (after Iruki and after
+      Super-Invulnotron: `routes.transfers.teleporter`), and its turnstile objective opens ("Go to the next event!":
+      4501, 4500). Whoever walks into it, or uses it, is carried to the next area with the client's loading screen;
+      it stays until nobody, dead or alive, is left on its side, then it goes, the objective is done and the ready
+      circle opens 6 s later. The group's place (where a late arrival is carried) is the next area from the first
+      player who goes. Without a teleporter in the data the group is carried 20 s after the boss falls. Bosses 5
+      and 6 stay in the Seminar: their circle opens after 20 s;
     * the **challenges** (the event holds them unless a script fails them): a death fails Immortal (4436) and
       Deathless in the Dungeon (5156); a Shield and Destroy that completes fails Can't Hold Us Back (4437);
       Gromka's Flamethrower or Flame Wave hitting a player fails Dodge This (4438); Meteor Fire, Stay Off
@@ -38,14 +41,15 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       failed at the start, and on normal all seven veteran-only challenges are, so that no medal points are
       given for them;
     * **Wrathbone's death** completes his objective, earns the timer bonus 4960 within 23 minutes and completes
-      the event; `instance.completed` is emitted per player when the event ends (medal by points: event 667).
+      the event; the exit portal (Creature2 69790) appears near where the last ready circle was (nothing stands
+      there before); `instance.completed` is emitted per player when the event ends (medal by points: event 667).
   """
   use BezgelorWorld.Script, map: 3173
 
   require Logger
 
   alias BezgelorData.Instances
-  alias BezgelorWorld.Script.{Context, Encounter, ScenePlayer}
+  alias BezgelorWorld.Script.{Context, Encounter, Scene, ScenePlayer}
   alias BezgelorWorld.Scripts.Expedition
   alias BezgelorWorld.Scripts.ProtogamesAcademy.Launcher
 
@@ -54,6 +58,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @initiation 4341
   @start_button 68_339
   @exit_console 67_330
+  @tutor_ids [69_838, 69_839, 69_840, 69_841, 69_842, 69_844]
+  @wrathbone_ids [67_944, 71_226]
+  # (a circle opened again after a wipe counts the players itself, within the ring's 8.5 m)
+  @regather_m 8.5
+  @scene_names ~w(intro phineas1 crossing crossing_back phineas2 phineas3 wrathbone)
   # A late arrival further than this from the group's room is carried there, this long after it entered.
   @catch_up_m 300.0
   @catch_up_ms 2_000
@@ -135,6 +144,23 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @loot_ms 20_000
   @arrive_ms 6_000
 
+  # The turnstile objective ("Go to the next event!") of the teleporter to a place (derived: each stands at the
+  # WorldLocation2 of the gather volume the group leaves, 4501 at WL48842 and 4500 at WL48846).
+  @turnstiles %{"seminar" => 4501, "review" => 4500}
+  # How often the teleporter looks who stands in it (guess: often, so the dissolve starts as the player steps on).
+  @teleporter_ms 100
+  # (Faction2 166, the Dominion)
+  @dominion 166
+  # A player who takes a teleporter leaves as the group leaves the saucer (the welcome scene's last events, `routes.intro`
+  # of the data: the dissolve, the fade to black, the carry); these when the scene's data has none.
+  @leave_visual 31_382
+  # The teleporter's dissolve: VisualEffect 47506, the row that is the scene's 31382 (the same model, attachment, scale,
+  # flags and 2 s) without its 1.5 s startDelay, so it begins as the player steps on (derived: the VisualEffect table).
+  @teleport_visual 47_506
+  @leave_fade_ms 1_910
+  @leave_go_ms 1_450
+  @leave_start_delay_ms 1_500
+
   @doc "The public event."
   def public_event, do: @event
 
@@ -177,7 +203,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
     Logger.info("[Dungeon] Protogames Academy started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})", zone_id: @world)
 
-    {[{:public_event, :start, @event}] ++ for(id <- never, do: {:public_event, :fail, @event, id}) ++ holocrypts(), state}
+    {[{:public_event, :start, @event}] ++ for(id <- never, do: {:public_event, :fail, @event, id}) ++ holocrypts() ++ gate(), state}
   end
 
   # -- the Start Button -------------------------------------------------------------------------
@@ -192,15 +218,39 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   def on_activate(player, %{creature_id: @exit_console}, kind, ctx) when kind in [:activate, :plain, :interact],
     do: {[{:leave_instance, player.guid}], state(ctx)}
 
+  # A role hologram of the Seminar says its text (`routes.tutors`, `text_ids`: the first is the Exiles' copy).
+  def on_activate(_player, %{creature_id: id, guid: guid}, kind, ctx) when id in @tutor_ids and kind in [:activate, :plain, :interact] do
+    case Enum.find(tutor_stations(), &(id in [&1["exile"], &1["dominion"]])) do
+      %{"text_ids" => [exile, dominion]} = s -> {[{:say, guid, {:text_id, if(id == s["dominion"], do: dominion, else: exile)}}], state(ctx)}
+      _ -> :ok
+    end
+  end
+
+  # A teleporter that is used (the client may offer it as a unit to interact with): as walking into it.
+  def on_activate(player, %{creature_id: id}, kind, ctx) when kind in [:activate, :plain, :interact] do
+    state = state(ctx)
+
+    with %{place: place} = t <- Map.get(state, :teleport),
+         {^id, _, _, _} <- teleporter_to(place),
+         %{alive?: true} <- Context.player(ctx, player.guid),
+         false <- Map.has_key?(leaving(state), player.guid) do
+      {actions, state} = leave([player.guid], place, state)
+      {actions, Map.put(state, :teleport, %{t | gone: true})}
+    else
+      _ -> :ok
+    end
+  end
+
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
   # The initiation is done: the button goes and the welcome scene plays (`routes.intro`, `ScenePlayer`: Phineas and his
   # Cambots appear, he welcomes the group while they take their pictures); when it ends the group is carried to the
   # first room (`on_timer({:scene, :end})`). Once.
   defp begin(%{started: false, complete: false} = state, ctx) do
+    {stop, state} = select(state, "intro")
     play = play(state)
     {actions, play} = ScenePlayer.start(play, ScenePlayer.scene(play, intro()), now(ctx))
-    {[{:public_event, :advance, @event, @initiation, 1}, {:despawn, {:creature_id, @start_button}}] ++ actions, Map.put(%{state | started: true}, :scene, play)}
+    {[{:public_event, :advance, @event, @initiation, 1}, {:despawn, {:creature_id, @start_button}}] ++ stop ++ actions, Map.put(%{state | started: true}, :scene, play)}
   end
 
   defp begin(state, _ctx), do: {[], state}
@@ -210,6 +260,97 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   # (an instance that began before the scene's play state existed, after a reload of the scripts, is given one)
   defp play(%{scene: %{staged: _} = play}), do: play
   defp play(_state), do: ScenePlayer.new()
+
+  # -- the scenes ------------------------------------------------------------------------------------
+  #
+  # The script has several scenes (`@scene_names`): the welcome (`routes.intro` of the data) and those of
+  # `routes.scenes`: Phineas at the first ready circle of each of the three areas, his crossing of the first room
+  # when its first boss falls and back when its second does (`crossing`, `crossing_back`), and where Wrathbone gets up. One is
+  # the scene at hand (`state.scene_name`, with its play state `state.scene`): the one that plays, and the one `/c scene`
+  # is for (`/c scene use <name>`). A tester's changes to the others are kept in `state.tuned`.
+
+  defp scene_data("intro"), do: intro()
+  # (each offers the tuner the welcome's effects)
+  defp scene_data(name) do
+    case get_in(Instances.for_world(@world) || %{}, ["routes", "scenes", name]) do
+      %{} = scene -> Map.put_new(scene, "effect_choices", intro()["effect_choices"] || [])
+      _ -> %{}
+    end
+  end
+
+  defp scene_name(state), do: Map.get(state, :scene_name) || "intro"
+
+  # A scene as a tester has changed it, else as the data has it.
+  defp scene_of(state, name) do
+    if name == scene_name(state),
+      do: ScenePlayer.scene(play(state), scene_data(name)),
+      else: Map.get(Map.get(state, :tuned) || %{}, name) || scene_data(name)
+  end
+
+  # Another scene is the one at hand: the one before stops (its units go).
+  defp select(state, name) do
+    current = scene_name(state)
+
+    if current == name do
+      {[], state}
+    else
+      {actions, play} = ScenePlayer.stop(play(state), scene_of(state, current))
+      tuned = Map.put(Map.get(state, :tuned) || %{}, current, play.tuned)
+      {actions, state |> Map.put(:tuned, tuned) |> Map.put(:scene_name, name) |> Map.put(:scene, %{ScenePlayer.new() | tuned: tuned[name]})}
+    end
+  end
+
+  # The scene Phineas plays when the ready circle of boss `index` fills (`circle` of a scene of `routes.scenes`), once.
+  defp greeting(index, state) do
+    Enum.find(@scene_names -- ["intro"], fn name -> scene_data(name)["circle"] == index and name not in Map.get(state, :greeted, []) end)
+  end
+
+  # The group is in `place` for the first time: Phineas is there already when his scene of its first circle says so
+  # (`hold`), at the scene's start.
+  defp await(place, state, ctx) do
+    index = Enum.find_index(@gathers, fn {_, p} -> p == place end)
+    name = greeting(index, state)
+
+    if name != nil and scene_data(name)["hold"] == true and Map.get(state, :place) != place and not ScenePlayer.real?(play(state)) do
+      {stop, state} = select(state, name)
+      {actions, play} = ScenePlayer.hold(play(state), scene_of(state, name), now(ctx))
+      {stop ++ actions, Map.put(state, :scene, play)}
+    else
+      {[], state}
+    end
+  end
+
+  # Boss `index` has fallen: Phineas goes on ahead of the group, by the scene whose `after_boss` is that boss (once; he
+  # leaves from where the scene before left him, so its units are made without their appearing).
+  defp follow(index, state, ctx) do
+    name = Enum.find(@scene_names -- ["intro"], &(scene_data(&1)["after_boss"] == index and &1 not in Map.get(state, :greeted, [])))
+
+    if name != nil and not ScenePlayer.real?(play(state)) do
+      # (the units the scene before left standing are the same creatures: this scene takes them over as they are, so
+      # nobody goes and comes back; any other units go, and this scene makes its own)
+      before = scene_of(state, scene_name(state))
+      same? = play(state).staged and cast(before) == cast(scene_of(state, name))
+      {stop, state} = select(state, name)
+      stop = if same?, do: Enum.reject(stop, &match?({:despawn, {:spawned, {:scene_unit, _}}}, &1)), else: stop
+      {actions, play} = ScenePlayer.start(%{play(state) | staged: same?}, scene_of(state, name), now(ctx), keep: same?)
+      {stop ++ actions, state |> Map.put(:scene, play) |> Map.put(:greeted, [name | Map.get(state, :greeted, [])])}
+    else
+      {[], state}
+    end
+  end
+
+  # The creatures of a scene's units, in order.
+  defp cast(scene), do: for(unit <- Scene.units(scene), do: unit["creature_id"])
+
+  # Where Wrathbone appears and which way he faces (the first key of the scene `wrathbone`): `{position, yaw}` or nil.
+  defp rise(state) do
+    with %{"units" => [%{} = unit | _]} <- scene_of(state, "wrathbone"),
+         {{x, _, z} = at, {lx, _, lz}} <- Scene.pose(unit, 0) do
+      {at, :math.atan2(-(lx - x), -(lz - z))}
+    else
+      _ -> nil
+    end
+  end
 
   # -- the ready circles ---------------------------------------------------------------------------
 
@@ -237,9 +378,29 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     state = state(ctx)
     index = Enum.find_index(@gathers, fn {id, _} -> id == objective end)
 
-    if index != nil and Map.get(state, :gather) == index and not state.complete,
-      do: {[{:despawn, {:spawned, :ready_circle}}, {:timer, {:appear, index}, @ready_ms}], Map.put(state, :gather, nil)},
-      else: :ok
+    # (the last assessment: the gate of the arena shuts behind the group)
+    shut = if index == length(@order) - 1, do: gate(:close), else: []
+
+    if index != nil and Map.get(state, :gather) == index and not state.complete do
+      state = Map.put(state, :gather, nil)
+      gone = [{:despawn, {:spawned, :ready_circle}}] ++ shut
+
+      case greeting(index, state) do
+        # (the first circle of an area: Phineas does his scene, and the boss appears when it ends, `scene_timer/2`)
+        name when is_binary(name) ->
+          {stop, state} = select(state, name)
+          scene = scene_of(state, name)
+          {actions, play} = ScenePlayer.start(play(state), scene, now(ctx), keep: scene["hold"] == true)
+          {gone ++ stop ++ actions, state |> Map.put(:scene, play) |> Map.put(:greeted, [name | Map.get(state, :greeted, [])])}
+
+        nil ->
+          # (a tester's Wrathbone, of the scene `wrathbone`, makes way for the boss)
+          {stop, play} = if scene_name(state) == "wrathbone", do: ScenePlayer.stop(play(state), scene_of(state, "wrathbone")), else: {[], play(state)}
+          {gone ++ stop ++ [{:timer, {:appear, index}, @ready_ms}], Map.put(state, :scene, play)}
+      end
+    else
+      :ok
+    end
   end
 
   def on_public_event_objective(_event, _objective, _status, _count, _ctx), do: :ok
@@ -260,8 +421,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       nil ->
         {[], state}
 
+      # (the end comes once: a second report of his fall brings no second exit portal)
       index when index == length(@order) - 1 ->
-        finish(%{state | killed: [id | state.killed]}, ctx)
+        if state.complete, do: {[], state}, else: finish(%{state | killed: [id | state.killed]}, ctx)
 
       index ->
         {_, objective} = Enum.at(@order, index)
@@ -273,7 +435,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
         open? = Map.get(state, :gather) == index
         close = if open?, do: [{:despawn, {:spawned, :ready_circle}}], else: []
         state = if open?, do: Map.put(state, :gather, nil), else: state
-        {opening ++ close ++ [{:cancel_timer, {:appear, index}}] ++ ensure(ctx, objective) ++ onward(index + 1), %{state | killed: [id | state.killed]}}
+        # (and a teleporter that still led to him, or to a boss before him, is done with)
+        {passed, state} = pass_teleporter(index, state, ctx)
+        {next, state} = onward(index + 1, state, ctx)
+        {follow, state} = follow(index, state, ctx)
+        {opening ++ close ++ passed ++ follow ++ [{:cancel_timer, {:appear, index}}] ++ ensure(ctx, objective) ++ next, Map.put(%{state | killed: [id | state.killed]}, :fighting, nil)}
     end
   end
 
@@ -283,19 +449,45 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     place = data["place"] || data[:place]
 
     case Enum.find(@transfers, fn {_index, p} -> p == place end) do
-      {index, _} when not state.complete -> {[{:timer, {:gather, index}, Launcher.launch_ms()}], Map.put(state, :place, place)}
+      {index, _} when not state.complete ->
+        {[{:timer, {:gather, index}, Launcher.launch_ms()}], Map.put(state, :place, place)}
+
       _ -> {[], state}
     end
   end
 
   defp signal("start", _data, state, ctx), do: begin(state, ctx)
   # (an instance that began before the scene's fields existed, after a reload of the scripts, is given them)
-  # `/c scene`: a tester plays, stops, winds and changes the welcome scene (not once the group has left the saucer).
-  defp signal("scene", _data, %{departed: true} = state, _ctx), do: {[], state}
-
+  # `/c scene`: a tester plays, stops, winds and changes the scene at hand; `/c scene use <name>` takes another one
+  # (`/c scene list` names them).
   defp signal("scene", data, state, ctx) do
-    {actions, play} = ScenePlayer.command(data[:args] || data["args"] || [], data, play(state), intro(), now(ctx), name: "protogames-intro")
-    {actions, Map.put(state, :scene, play)}
+    args = data[:args] || data["args"] || []
+    {ui, words} = if match?(["ui" | _], args), do: {["ui"], tl(args)}, else: {[], args}
+    command = fn words, state ->
+      name = scene_name(state)
+      {actions, play} = ScenePlayer.command(ui ++ words, data, play(state), scene_data(name), now(ctx), name: "protogames-" <> name, scenes: {name, @scene_names})
+      {actions, Map.put(state, :scene, play)}
+    end
+
+    case words do
+      ["list"] ->
+        {ScenePlayer.tell(data, "Scenes: #{Enum.join(@scene_names, ", ")}. At hand: #{scene_name(state)}. /c scene use <name>"), state}
+
+      ["use", name] when name in @scene_names ->
+        if ScenePlayer.real?(play(state)) do
+          {ScenePlayer.tell(data, "A scene is playing for real: wait for it to end."), state}
+        else
+          {stop, state} = select(state, name)
+          {shown, state} = command.(["pause"], state)
+          {stop ++ ScenePlayer.tell(data, "The scene at hand is #{name}.") ++ shown, state}
+        end
+
+      ["use" | _] ->
+        {ScenePlayer.tell(data, "No such scene. Scenes: #{Enum.join(@scene_names, ", ")}."), state}
+
+      _ ->
+        command.(words, state)
+    end
   end
   # `/c script signal ring <Creature2 id>[:<Creature2DisplayInfo id>[:<metres>]]`: a tester looks at another unit in
   # place of the dungeon's ring; it replaces the open one and stays for this instance. With a display (0: the unit's
@@ -325,13 +517,89 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   # -- the gauntlet: the group goes on, the next boss appears -------------------------------------
 
   # On to boss n (index in @order) when the one before it has fallen: the Launcher at once where the next
-  # assessment is across the first room, the transfer (or the ready circle, where there is none) after the loot time.
-  defp onward(index) do
-    with place when is_binary(place) <- @transfers[index],
-         {_, _, _} = from <- Launcher.stands(place) do
-      [{:spawn, Launcher.creature_id(), from, tag: :launcher, level: Launcher.level(), faction: Launcher.faction()}]
+  # assessment is across the first room, the ready circle at once where it is in the same arena, a transfer the data has
+  # no teleporter for after the loot time.
+  # (to the Seminar and the Review Zone: the teleporter at once, `teleporter_to/1`)
+  defp onward(index, state, ctx) do
+    place = @transfers[index]
+
+    case {place && Launcher.stands(place), place && teleporter_to(place)} do
+      {{_, _, _} = from, _} ->
+        {[{:spawn, Launcher.creature_id(), from, tag: :launcher, level: Launcher.level(), faction: Launcher.faction()}], state}
+
+      {_, {id, at, radius, opts}} ->
+        Logger.info("[Dungeon] Protogames Academy: the teleporter to #{place} appears", zone_id: @world)
+        # (whoever stands there when it appears is not taken: out, and in again, as with the Launcher)
+        standing = for p <- Context.players(ctx), Context.distance(p.position, at) <= radius, do: p.guid
+        teleport = %{index: index, place: place, at: at, radius: radius, standing: standing, gone: false}
+
+        {[{:spawn, id, at, [tag: :teleporter, level: 1] ++ opts}, {:public_event, :activate, @event, @turnstiles[place]}, {:timer, {:teleporter, index}, @teleporter_ms}],
+         Map.put(state, :teleport, teleport)}
+
+      # (the next assessment is in the same arena, the Seminar's second and third: its ready circle opens at once)
+      _ when place == nil ->
+        open_gather(index, state)
+
+      _ ->
+        {[{:timer, {:next, index}, @loot_ms}], state}
+    end
+  end
+
+  # -- the teleporters -----------------------------------------------------------------------------
+
+  # The teleporter to `place` (`routes.transfers.teleporter` of the data): `{Creature2 id, where it stands, the radius
+  # of its pad, spawn options}`, or nil. The options: the entity type and faction of its Creature2 row (a
+  # SimpleCollidable, which the client gives a body a player can stand on; spawned as a NonPlayer it has none).
+  defp teleporter_to(place) do
+    case get_in(Instances.for_world(@world) || %{}, ["routes", "transfers", "teleporter"]) do
+      %{"creature_id" => id, "radius_m" => radius, "from" => %{^place => [x, y, z]}} = t when is_map_key(@turnstiles, place) ->
+        opts = for {key, name} <- [entity_type: "entity_type", faction: "faction"], value = t[name], do: {key, value}
+        # (how it is turned: `yaw_degrees` of the place, set on the client)
+        opts = if is_number(get_in(t, ["yaw_degrees", place])), do: [yaw: t["yaw_degrees"][place] * :math.pi() / 180] ++ opts, else: opts
+        {id, {x / 1, y / 1, z / 1}, radius / 1, opts}
+
+      _ ->
+        nil
+    end
+  end
+
+  # Who is on the way through a teleporter: `%{player => place}`.
+  defp leaving(state), do: Map.get(state, :leaving, %{})
+
+  # These players take the teleporter to `place`: each starts to dissolve into data at once where they stand; the
+  # screen starts to fade to black as long after the dissolve shows as in the welcome scene (its 1.91 s less the
+  # 1.5 s start delay of the scene's effect: 0.41 s, `on_timer({:leave_fade, guid})`), and the carry follows the fade
+  # as there (`on_timer({:leave_go, guid})`).
+  defp leave(guids, place, state) do
+    {_, _, fade_ms, go_ms} = leave_effect()
+    fade_ms = max(fade_ms - @leave_start_delay_ms, 0)
+    actions = Enum.flat_map(guids, &[{:visual_effect, &1, @teleport_visual}, {:timer, {:leave_fade, &1}, fade_ms}, {:timer, {:leave_go, &1}, fade_ms + go_ms}])
+    {actions, Map.put(state, :leaving, Enum.reduce(guids, leaving(state), &Map.put(&2, &1, place)))}
+  end
+
+  # The welcome scene's way of leaving (`routes.intro` of the data: the players' visual effect, the fade to black and the
+  # scene's end): `{visual effect, when the dissolve starts, ms to the fade, ms from the fade to the carry}`.
+  defp leave_effect do
+    events = get_in(intro(), ["players", "events"]) || []
+    visual = Enum.find(events, &is_integer(&1["visual_effect_id"]))
+    fade = Enum.find(events, &(&1["fade"] == "out"))
+
+    with %{"at_ms" => v, "visual_effect_id" => id} <- visual, %{"at_ms" => f} when f >= v <- fade, e when is_number(e) and e >= f <- intro()["end_ms"] do
+      {id, v, f - v, e - f}
     else
-      _ -> [{:timer, {:next, index}, @loot_ms}]
+      _ -> {@leave_visual, 0, @leave_fade_ms, @leave_go_ms}
+    end
+  end
+
+  # The teleporter is done with: it goes and its objective is done.
+  defp close_teleporter(place, ctx), do: [{:cancel_timer, {:teleporter, Enum.find_value(@transfers, fn {i, p} -> p == place && i end)}}, {:despawn, {:spawned, :teleporter}}] ++ ensure(ctx, @turnstiles[place])
+
+  # A boss fell (index in @order) while a teleporter still led to him or to a boss before him (a GM's kill): the
+  # group is where he was.
+  defp pass_teleporter(index, state, ctx) do
+    case Map.get(state, :teleport) do
+      %{index: i, place: place} when i <= index -> {close_teleporter(place, ctx), state |> Map.delete(:teleport) |> Map.put(:place, place)}
+      _ -> {[], state}
     end
   end
 
@@ -344,7 +612,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     else
       case @transfers[index] do
         nil -> open_gather(index, state)
-        place -> {[{:push, :players, position(place), loading_screen: true}, {:timer, {:gather, index}, @arrive_ms}], Map.put(state, :place, place)}
+        place -> {[{:push, :players, arrival(place), [loading_screen: true] ++ facing(place)}, {:timer, {:gather, index}, @arrive_ms}], Map.put(state, :place, place)}
       end
     end
   end
@@ -355,8 +623,92 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     if state.complete, do: :ok, else: open_gather(index, state)
   end
 
+  # The teleporter looks who stands in it: each living player who has walked in is carried to the next area. When
+  # somebody has gone and nobody, dead or alive, is left nearer to it than to where it leads, it is done and the
+  # ready circle of the next assessment opens once the last one has arrived.
+  def on_timer({:teleporter, index}, _data, ctx) do
+    state = state(ctx)
+
+    case Map.get(state, :teleport) do
+      %{index: ^index, place: place, at: at, radius: radius} = t when not state.complete ->
+        players = Context.players(ctx)
+        to = arrival(place)
+        inside = for p <- players, Context.distance(p.position, at) <= radius, do: p.guid
+        standing = Enum.filter(t.standing, &(&1 in inside))
+        going = for p <- players, p.alive?, p.guid in inside, p.guid not in standing, not Map.has_key?(leaving(state), p.guid), do: p.guid
+        # (who is dissolving on the pad has not gone yet: they are still on this side)
+        left = for p <- players, Context.distance(p.position, at) < Context.distance(p.position, to), do: p.guid
+        gone? = t.gone or going != []
+        {carried, state} = leave(going, place, state)
+
+        if gone? and left == [] do
+          Logger.info("[Dungeon] Protogames Academy: everybody has taken the teleporter to #{place}", zone_id: @world)
+          {carried ++ close_teleporter(place, ctx) ++ [{:timer, {:gather, index}, @arrive_ms}], Map.delete(state, :teleport)}
+        else
+          {carried ++ [{:timer, {:teleporter, index}, @teleporter_ms}], Map.put(state, :teleport, %{t | standing: standing, gone: gone?})}
+        end
+
+      _ ->
+        :ok
+    end
+  end
+
+  # The screen of a player on the way through a teleporter starts to fade.
+  def on_timer({:leave_fade, guid}, _data, ctx), do: if(Map.has_key?(leaving(state(ctx)), guid), do: {[{:fade, guid}], state(ctx)}, else: :ok)
+
+  # A player who took a teleporter is carried once the screen is black (the effects on them go behind the loading
+  # screen). The group's place is the next area from the first who arrives.
+  def on_timer({:leave_go, guid}, _data, ctx) do
+    state = state(ctx)
+    visual = @teleport_visual
+
+    case Map.pop(leaving(state), guid) do
+      {nil, _} -> :ok
+      {place, rest} ->
+        {phineas, state} = await(place, state, ctx)
+        {[{:push, guid, arrival(place), [loading_screen: true] ++ facing(place)}, {:fade_end, guid}, {:visual_effect_end, guid, visual}] ++ phineas, state |> Map.put(:leaving, rest) |> Map.put(:place, place)}
+    end
+  end
+
   # Everybody stood in the ready circle: the boss.
-  def on_timer({:appear, index}, _data, ctx), do: spawn_boss(index, ctx)
+  def on_timer({:appear, index}, _data, ctx), do: {spawn_boss(index, ctx), Map.put(state(ctx), :fighting, index)}
+
+  # A ready circle that opened again after a wipe (`on_unit_evade/2`): everybody in the instance is alive and stands
+  # in it (looked at once a second: the event's own gather objective is done and counts no more).
+  def on_timer({:regather, index}, _data, ctx) do
+    state = state(ctx)
+
+    if Map.get(state, :regather) == index and Map.get(state, :gather) == index and not state.complete do
+      {_, place} = Enum.at(@gathers, index)
+      at = position(place)
+      players = Context.players(ctx)
+
+      if players != [] and Enum.all?(players, &(&1.alive? and Context.distance(&1.position, at) <= @regather_m)) do
+        shut = if index == length(@order) - 1, do: gate(:close), else: []
+        {[{:despawn, {:spawned, :ready_circle}}] ++ shut ++ [{:timer, {:appear, index}, @ready_ms}], state |> Map.put(:gather, nil) |> Map.put(:regather, nil)}
+      else
+        {[{:timer, {:regather, index}, 1_000}], state}
+      end
+    else
+      :ok
+    end
+  end
+
+  # Wrathbone's getting up (`rising/2`): a motion of his track, and its end.
+  def on_timer({:rise, id, i}, _data, ctx) do
+    unit = wrathbone_track(state(ctx))
+
+    case Enum.find(Scene.motions(unit, 0), &(elem(&1, 0) == i)) do
+      {_, from, to} -> [{:pose, {:creature_id, id}, Scene.samples(unit, from, to, 1.0)}]
+      nil -> :ok
+    end
+  end
+
+  def on_timer({:risen, id}, _data, _ctx) do
+    who = {:creature_id, id}
+    [{:set_flags, who, %{passive: false, invulnerable: false, stationary: false}}, {:settle, who}]
+  end
+
   # The welcome scene's timers (`ScenePlayer`). When it ends for real, Phineas and the Cambots are gone: the group is in
   # the first room, beside the first ready circle, which opens, and the clock runs.
   def on_timer({:scene, _, _, _} = name, _data, ctx), do: scene_timer(name, ctx)
@@ -365,7 +717,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   def on_timer({:catch_up, guid}, _data, ctx) do
     with place when is_binary(place) <- Map.get(state(ctx), :place),
          %{position: at} <- Context.player(ctx, guid),
-         to = position(place),
+         to = arrival(place),
          true <- Context.distance(at, to) > @catch_up_m do
       Logger.info("[Dungeon] Protogames Academy: a late arrival is carried to #{place}", zone_id: @world)
       [{:push, guid, to, loading_screen: true}]
@@ -379,23 +731,47 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   defp scene_timer(name, ctx) do
     state = state(ctx)
     play = play(state)
+    which = scene_name(state)
+    scene = ScenePlayer.scene(play, scene_data(which))
 
-    scene = ScenePlayer.scene(play, intro())
+    case {which == "intro" and not state.departed, ScenePlayer.timer(name, play, scene, now(ctx))} do
+      # (Phineas's scene at a ready circle is over: he stays where it left him, and the boss appears)
+      # (unless it appeared already, at the scene's mark)
+      {false, {:ended, _unstage, play}} ->
+        appear = if is_integer(scene["circle"]) and Map.get(state, :marked) != which, do: [{:timer, {:appear, scene["circle"]}, @ready_ms}], else: []
+        {appear, Map.put(state, :scene, %{play | staged: true})}
 
-    case {state.departed, ScenePlayer.timer(name, play, scene, now(ctx))} do
-      {false, {:ended, actions, play}} ->
+      # (the scene's mark, `mark_ms`: the boss of its circle appears now, while Phineas goes on)
+      {false, {:mark, play}} ->
+        appear = if is_integer(scene["circle"]), do: [{:timer, {:appear, scene["circle"]}, 1}], else: []
+        {appear, state |> Map.put(:scene, play) |> Map.put(:marked, which)}
+
+      {true, {:ended, actions, play}} ->
         # (a full-screen effect the scene put on the players goes behind the loading screen)
         {gather, state} = open_gather(0, state)
-        depart = [{:push, :players, position("start"), loading_screen: true}] ++ gather
+        depart = [{:push, :players, position("start"), [loading_screen: true] ++ facing("start")}] ++ gather
         {actions ++ depart ++ ScenePlayer.screens_off(scene), state |> Map.merge(%{started_at: now(ctx), departed: true, place: "start"}) |> Map.put(:scene, play)}
 
-      {false, {actions, play}} ->
+      {_, {actions, play}} ->
         {actions, Map.put(state, :scene, play)}
 
       _ ->
         :ok
     end
   end
+
+  # The gate of Wrathbone's arena (`doors` of the data): a Door unit that stands for the gate the client's map draws
+  # there (its prop, `active_prop_id`: the client plays the prop's open and closed states for the unit's). Open from the
+  # start; shut from the moment the last ready circle is first filled, for as long as the instance lasts (the Review
+  # Zone's Holo-Crypt stands inside it, and the group leaves by the exit portal).
+  defp gate do
+    for %{"creature_id" => id, "position" => [x, y, z]} = d <- (Instances.for_world(@world) || %{})["doors"] || [] do
+      prop = if is_integer(d["active_prop_id"]), do: [active_prop_id: d["active_prop_id"]], else: []
+      {:spawn, id, {x / 1, y / 1, z / 1}, [door: true, tag: :gate, yaw: (d["yaw"] || 0) / 1] ++ prop}
+    end ++ gate(:open)
+  end
+
+  defp gate(to), do: [{:door, {:spawned, :gate}, to}]
 
   # The Holo-Crypts of the first room (`routes.holocrypts` of the data): there from the start; the dead wake
   # in front of the nearest (`BezgelorWorld.HoloCrypt`).
@@ -413,7 +789,54 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     difficulty = if state(ctx).difficulty == 1, do: :veteran, else: :normal
     {id, _} = Enum.at(@order, index)
     Logger.info("[Dungeon] Protogames Academy: #{id} appears", zone_id: @world)
-    Expedition.phase_actions(@world, index + 1, difficulty)
+    # Each appears with its model's own birth sequence (the create flag UseDefaultBirthSequence), not at once.
+    # Wrathbone appears where and as his scene has him (`rise/1`: `routes.scenes.wrathbone`, a tester's place for it).
+    rise = rise(state(ctx))
+
+    Enum.flat_map(Expedition.phase_actions(@world, index + 1, difficulty), fn
+      {:spawn, id, _at, %{} = opts} when id in @wrathbone_ids and rise != nil ->
+        [{:spawn, id, elem(rise, 0), Map.merge(opts, %{birth: true, yaw: elem(rise, 1)})}] ++ rising(id, state(ctx))
+
+      {:spawn, id, at, %{} = opts} ->
+        [{:spawn, id, at, Map.put(opts, :birth, true)}]
+
+      other ->
+        [other]
+    end)
+  end
+
+  # Wrathbone gets up as his scene has it (`routes.scenes.wrathbone`, its first unit's track): until its last key he
+  # is not to be fought (he attacks nobody, takes no damage and stands where the track has him), each motion of the
+  # track starts at its time, and at the last key he is an ordinary boss there (`:risen`).
+  defp rising(id, state) do
+    who = {:creature_id, id}
+    unit = wrathbone_track(state)
+    last = unit |> Scene.keys() |> List.last() |> Map.get("at_ms", 0)
+
+    [{:set_flags, who, %{passive: true, invulnerable: true, stationary: true}}, {:hold, who, max(round(last), 1)}] ++
+      for({i, from, _to} <- Scene.motions(unit, 0), do: {:timer, {:rise, id, i}, max(round(from), 1)}) ++
+      [{:timer, {:risen, id}, max(round(last), 1)}]
+  end
+
+  defp wrathbone_track(state), do: state |> scene_of("wrathbone") |> Scene.units() |> hd()
+
+  # Where a player who is carried to `place` is put down: the area's own arrival point where the data has one
+  # (`routes.transfers.arrive`), else its gather volume.
+  defp arrival(place) do
+    case Instances.for_world(@world) do
+      %{"routes" => %{"transfers" => %{"arrive" => %{^place => [x, y, z]}}}} -> {x / 1, y / 1, z / 1}
+      _ -> position(place)
+    end
+  end
+
+  # The way a player faces on arriving in `place` (after the welcome, or by a teleporter): toward its first ready circle (`positions`), where
+  # Phineas waits. Nothing where the two are one place.
+  # (the first room: from where the welcome sets the group down, toward its first ready circle)
+  defp facing("start"), do: toward(position("start"), position("iruki"))
+  defp facing(place), do: toward(arrival(place), position(place))
+
+  defp toward({ax, _, az}, {px, _, pz}) do
+    if abs(px - ax) + abs(pz - az) > 0.5, do: [yaw: :math.atan2(-(px - ax), -(pz - az))], else: []
   end
 
   defp position(place) do
@@ -460,6 +883,37 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
 
+  # A wipe: the boss of the fight under way lost its targets and resets. It and what its assessment brought go, the
+  # gate of the last arena opens, and its ready circle is there again; the fight starts anew when everybody stands in
+  # it (`{:regather, index}`). Phineas does not do his scene again: only the boss appears.
+  @impl true
+  def on_unit_evade(%{creature_id: id}, ctx) do
+    state = state(ctx)
+    index = Map.get(state, :fighting)
+
+    if is_integer(index) and not state.complete and id in boss_ids(index) do
+      Logger.info("[Dungeon] Protogames Academy: a wipe on #{elem(Enum.at(@order, index), 0)}: its ready circle opens again", zone_id: @world)
+      {_, place} = Enum.at(@gathers, index)
+      open = if index == length(@order) - 1, do: gate(:open), else: []
+      rise = for boss <- boss_ids(index), n <- 0..8, do: {:cancel_timer, {:rise, boss, n}}
+      risen = for boss <- boss_ids(index), do: {:cancel_timer, {:risen, boss}}
+
+      {[{:despawn, {:spawned, :"phase_#{index + 1}"}}, {:cancel_timer, {:appear, index}}] ++ rise ++ risen ++ open ++ ring(state, place) ++ [{:timer, {:regather, index}, 1_000}],
+       state |> Map.put(:fighting, nil) |> Map.put(:gather, index) |> Map.put(:regather, index)}
+    else
+      :ok
+    end
+  end
+
+  # The boss of assessment `index`, on either difficulty (`encounters` of the data, in the order of `@order`).
+  defp boss_ids(index) do
+    case Enum.at((Instances.for_world(@world) || %{})["encounters"] || [], index) do
+      %{"creature_id" => %{} = ids} -> Map.values(ids)
+      %{"creature_id" => id} when is_integer(id) -> [id]
+      _ -> []
+    end
+  end
+
   # More than six Melee Mechs at once: Scrapyard Cleanup (veteran 4934, the same count on normal for the record).
   @impl true
   def on_add_to_map(%{type: :creature, creature_id: id}, ctx) when id in @mechs do
@@ -470,11 +924,53 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   # A player who enters (or comes back in) once the group has left the saucer: the saucer's Start Button is gone and
   # nothing there leads on, so they are carried to the group's room (`on_timer({:catch_up, guid})`, once their client
   # is in the world). Guess: retail's way back in is in no source we have.
-  def on_add_to_map(%{type: :player, guid: guid}, ctx) do
-    if is_binary(Map.get(state(ctx), :place)), do: [{:timer, {:catch_up, guid}, @catch_up_ms}], else: :ok
+  def on_add_to_map(%{type: :player, guid: guid} = player, ctx) do
+    state = state(ctx)
+    catch_up = if is_binary(Map.get(state, :place)), do: [{:timer, {:catch_up, guid}, @catch_up_ms}], else: []
+    # (the Seminar's role holograms are those of the first player's faction: they appear with that player)
+    {tutors, state} = if Map.get(state, :tutors), do: {[], state}, else: {tutors(player), Map.put(state, :tutors, true)}
+    {catch_up ++ tutors, state}
   end
 
   def on_add_to_map(_entity, _ctx), do: :ok
+
+  # The role holograms of the Seminar (`routes.tutors` of the data): the TANK, HEALER and DPS hologram of the player's
+  # faction, each standing `stand_m` above the foot of its Holobase (a SimpleCollidable: players stand on it).
+  defp tutors(player) do
+    side = if Map.get(player, :faction) == @dominion, do: "dominion", else: "exile"
+
+    case get_in(Instances.for_world(@world) || %{}, ["routes", "tutors"]) do
+      %{"holobase" => base, "stations" => stations} = tutors ->
+        up = (tutors["stand_m"] || 0) / 1
+
+        stations
+        |> Enum.with_index()
+        |> Enum.flat_map(fn {%{"position" => [x, y, z]} = s, i} ->
+          yaw = (s["yaw"] || 0) / 1
+          opts = [tag: :tutor, yaw: yaw]
+          at = {x / 1, y + up, z / 1}
+
+          # (the hologram is held where it is put, `:still`: left to itself the client stands a creature on the ground
+          # under it, which is the floor inside the base)
+          hologram =
+            if is_integer(s[side]) do
+              [
+                {:spawn, s[side], at, [tag: {:tutor, i}, yaw: yaw, faction: 219]},
+                {:pose, {:spawned, {:tutor, i}}, [{0, at, {x - :math.sin(yaw), y + up, z - :math.cos(yaw)}}], :still}
+              ]
+            else
+              []
+            end
+
+          [{:spawn, base, {x / 1, y / 1, z / 1}, opts ++ [entity_type: 32, faction: 219]}] ++ hologram
+        end)
+
+      _ ->
+        []
+    end
+  end
+
+  defp tutor_stations, do: get_in(Instances.for_world(@world) || %{}, ["routes", "tutors", "stations"]) || []
 
   # -- challenges from creature spells -------------------------------------------------------------
 
@@ -499,9 +995,21 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     actions =
       ensure(ctx, 4346) ++
         if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
-        [{:public_event, :complete, @event, :success}, {:cancel_timers}, {:despawn, {:spawned, :ready_circle}}]
+        [{:public_event, :complete, @event, :success}, {:cancel_timers}, {:despawn, {:spawned, :ready_circle}}, {:despawn, {:spawned, :teleporter}}] ++ exit_portal()
 
     {actions, %{state | complete: true}}
+  end
+
+  # The way out: the exit portal appears near where the last ready circle was (`routes.transfers.exit` of the data), once.
+  defp exit_portal do
+    case get_in(Instances.for_world(@world) || %{}, ["routes", "transfers", "exit"]) do
+      %{"creature_id" => id, "position" => [x, y, z]} = e ->
+        opts = for {key, name} <- [entity_type: "entity_type", faction: "faction"], value = e[name], do: {key, value}
+        [{:spawn, id, {x / 1, y / 1, z / 1}, [tag: :exit, yaw: (e["yaw_degrees"] || 0) * :math.pi() / 180] ++ opts}]
+
+      _ ->
+        []
+    end
   end
 
   @impl true

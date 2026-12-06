@@ -325,7 +325,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       {_, nil} ->
         state
 
-      {keys, %{ai: ai}} ->
+      {keys, %{ai: ai} = creature} ->
         threat = MapSet.new(Map.keys(ai.threat_table || %{}))
         {old_state, old_threat} = Map.get(s.seen, guid, {:idle, MapSet.new()})
         state = put(state, %{s | seen: Map.put(s.seen, guid, {ai.state, threat})})
@@ -362,6 +362,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           Enum.reduce(hooks ++ threat_hooks, state, fn {hook, args}, state ->
             Enum.reduce(keys, state, &fire(&2, &1, hook, args, effect))
           end)
+
+        # (the map hears of a reset too: an instance's script takes the boss away and opens its fight again)
+        state =
+          if Enum.any?(hooks, &match?({:on_evade, _}, &1)),
+            do: fire_type(state, :map, :on_unit_evade, [Context.creature_view(creature)], effect),
+            else: state
 
         range_check(state, guid, keys, now, effect)
     end
@@ -1190,6 +1196,20 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         &CreatureCombat.script_pose(&1, samples, now())
       )
 
+  defp apply_action(state, key, {:pose, who, [_ | _] = samples, :still}, _e),
+    do:
+      update_creatures(
+        state,
+        units(state, key, who),
+        &CreatureCombat.script_pose(&1, samples, now(), still: true)
+      )
+
+  defp apply_action(state, key, {:settle, who}, _e) do
+    guids = units(state, key, who)
+    state = update_creatures(state, guids, &CreatureCombat.script_settle(&1, now()))
+    Enum.reduce(guids, state, &aggro_spawn(&2, key, &1))
+  end
+
   defp apply_action(state, key, {:stop, who}, _e),
     do: update_creatures(state, units(state, key, who), &CreatureCombat.script_stop(&1, now()))
 
@@ -1376,6 +1396,14 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           state
       end
     end)
+  end
+
+  defp apply_action(state, key, {:stand_state, who, stand_state, emote_id}, _e) do
+    for guid <- units(state, key, who),
+        do:
+          to_viewers(guid, %World.ServerEntityStandState{unit_id: guid, stand_state: stand_state, emote_id: emote_id})
+
+    state
   end
 
   defp apply_action(state, key, {:stand_state, who, stand_state}, _e) do
@@ -1954,8 +1982,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         )
         # A creature spawned as it stood in a capture (an expedition's rooms):
         # its entity type, display and outfit.
+        # `active_prop_id`: the prop of the client's own map the unit stands for (a door's gate,
+        # ServerEntityCreate's WorldPlacement type 1); the client draws and animates that prop as the unit.
         |> then(
-          &Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth]))
+          &Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id]))
         )
         |> then(
           &if(

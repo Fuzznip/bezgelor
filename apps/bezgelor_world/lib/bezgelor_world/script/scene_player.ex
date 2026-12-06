@@ -15,18 +15,21 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   ## `/c scene`
 
       play [ms] | pause | seek <ms> | step <ms> | rate <x> | stop | show | reset | dump
+      use <name> | list    (a script with several scenes: which one the other words are for)
       set <path> <value> | nudge <path> <delta> | here <u<N>.key<I>> pos|look
       shift <from ms> <to ms> <delta ms> [u<N>,p,end]
-      addkey <u<N>> <ms> | delkey <u<N>.key<I>>
+      addkey <u<N>> <ms> | delkey <u<N>.key<I>> | ahead <u<N>.key<I>> [on|off]
       addev <u<N>|p> <ms> <effect> | delev <u<N>|p>.ev<J> | try <u<N>|p> <effect> | clear [spell4]
 
-  An `<effect>` is a Spell4 id, `v<id>` for a VisualEffect id played with no spell, or (players only)
+  An `<effect>` is a Spell4 id, `v<id>` for a VisualEffect id played with no spell, `m<id>` (units only) for an
+  animation of the unit (an Emotes row, once), `a<id>` (units only) for the stand state of an Emotes row (`a0`: idle again), or (players only)
   `f<ms>` for the screen going to black over that long or `e<id>` for a FullScreenEffect row.
 
   The paths are `Scene`'s. With `ui` first (the Scene Tuner add-on) the answer is the scene's state in
-  lines the add-on reads: `[scene:clock] <ms> <rate> <playing 0|1> <end ms>`, `[scene:unit] <n> <name>
-  <at,x,y,z,lx,ly,lz;...> <at,s|v|t,id;...>` (a unit's keys and its events: `s` a spell, `v` a visual effect, `t` a line),
-  `[scene:players] <events>`, `[scene:spells] <id=name;...>` (the scene's `"effect_choices"`, when asked
+  lines the add-on reads: `[scene:clock] <ms> <rate> <playing 0|1> <end ms> <mark ms or -1>`, `[scene:unit] <n> <name>
+  <at,x,y,z,lx,ly,lz,ahead 0|1;...> <at,s|v|t,id;...>` (a unit's keys and its events: `s` a spell, `v` a visual effect, `t` a line),
+  `[scene:count] <units>` (before the units: the add-on forgets any it has beyond that), `[scene:scenes] <the one at hand>
+  <name,name,...>` (a script with several, `opts[:scenes]`), `[scene:players] <events>`, `[scene:spells] <id=name;...>` (the scene's `"effect_choices"`, when asked
   with `state`) and `[scene:msg] <text>`. An empty list is `-`.
   """
 
@@ -36,8 +39,8 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   alias BezgelorWorld.Script.Scene
 
   @usage "Usage: /c scene play [ms] | pause | seek <ms> | step <ms> | rate <x> | stop | show | reset | dump | set <path> <value> | nudge <path> <delta> | shift <from> <to> <delta> [u1,p,end] | " <>
-           "here <u1.key2> pos|look | addkey <u1> <ms> | delkey <u1.key2> | addev <u1|p> <ms> <spell4|v<visual>> | delev <u1.ev0> | try <u1|p> <spell4|v<visual>> | clear [spell4]. " <>
-           "Paths: u1.key2.at|x|y|z|lx|ly|lz, u1.ev0, u1.ev0.spell, p.ev0, end_ms."
+           "here <u1.key2> pos|look | addkey <u1> <ms> | delkey <u1.key2> | ahead <u1.key2> [on|off] | addev <u1|p> <ms> <spell4|v<visual>> | delev <u1.ev0> | try <u1|p> <spell4|v<visual>> | clear [spell4]. " <>
+           "Paths: u1.key2.at|x|y|z|lx|ly|lz, u1.ev0, u1.ev0.spell, p.ev0, end_ms, mark_ms."
 
   @type play :: %{clock: map() | nil, staged: boolean(), tuned: map() | nil}
 
@@ -75,21 +78,47 @@ defmodule BezgelorWorld.Script.ScenePlayer do
 
   @doc "Play the scene for real from its start: `{actions, play}`. It ends with `timer/4` returning `{:ended, ...}`."
   @spec start(play(), map(), integer()) :: {[tuple()], play()}
-  def start(play, scene, now) do
+  def start(play, scene, now), do: start(play, scene, now, [])
+
+  @doc """
+  As `start/3`; with `keep: true` the scene's units that are there already (`hold/3`) stay and play on from
+  where they stand, with no second appearing.
+  """
+  @spec start(play(), map(), integer(), keyword()) :: {[tuple()], play()}
+  def start(%{staged: true} = play, scene, now, keep: true),
+    do: run(play, scene, 0, 1.0, true, false, now)
+
+  def start(play, scene, now, _opts) do
     {actions, play} = run(%{play | staged: false}, scene, 0, 1.0, true, false, now)
     {unstage(scene) ++ actions, play}
   end
+
+  @doc "Put the scene's units at its start and leave them there (nothing runs): `{actions, play}`."
+  @spec hold(play(), map(), integer()) :: {[tuple()], play()}
+  def hold(play, scene, now) do
+    {actions, play} = run(%{play | staged: false}, scene, 0, 1.0, false, true, now)
+    {unstage(scene) ++ actions, play}
+  end
+
+  @doc "Stop the scene, whatever it does: its timers, its units and its screen effects go. `{actions, play}` (a tester's changes stay)."
+  @spec stop(play(), map()) :: {[tuple()], play()}
+  def stop(play, scene),
+    do: {cancel(scene) ++ unstage(scene) ++ screens_off(scene), %{play | clock: nil, staged: false}}
 
   @doc """
   A `{:scene, ...}` timer of the script: `{actions, play}`, `{:ended, actions, play}` when a real run is
   over (its units are gone), or nil for a timer that is not the scene's or no longer means anything.
   """
   @spec timer(term(), play(), map(), integer()) ::
-          {[tuple()], play()} | {:ended, [tuple()], play()} | nil
+          {[tuple()], play()} | {:ended, [tuple()], play()} | {:mark, play()} | nil
   def timer({:scene, :glide, n, i}, %{clock: %{playing: true, rate: rate}} = play, scene, now) do
     with %{} = unit <- Enum.at(Scene.units(scene), n),
          {_, from, to} <- Enum.find(Scene.motions(unit, time(play, now)), &(elem(&1, 0) == i)) do
-      {[{:pose, {:spawned, tag(n)}, Scene.samples(unit, from, to, rate)}], play}
+      samples = Scene.samples(unit, from, to, rate)
+
+      # (a unit that is `still` is carried: it makes no movement of its own on the way)
+      pose = if unit["still"] == true, do: {:pose, {:spawned, tag(n)}, samples, :still}, else: {:pose, {:spawned, tag(n)}, samples}
+      {[pose], play}
     else
       _ -> nil
     end
@@ -102,10 +131,19 @@ defmodule BezgelorWorld.Script.ScenePlayer do
         _now
       ) do
     case Enum.find(Scene.events(scene, owner), &(elem(&1, 0) == j)) do
-      {_, _, what} -> {perform(owner, what, rate), play}
-      nil -> nil
+      {_, at, what} ->
+        # (the words are made whether or not the level logs them: a kind with no word must not stop the event)
+        word = effect_word(what)
+        Logger.debug("[Scene] #{inspect(owner)} event #{j} at #{at} ms: #{word}")
+        {perform(owner, what, rate), play}
+
+      nil ->
+        nil
     end
   end
+
+  # (the scene's mark, `mark_ms`: a real run tells the script; a preview has nothing to do at it)
+  def timer({:scene, :mark}, %{clock: %{preview: false, playing: true}} = play, _scene, _now), do: {:mark, play}
 
   def timer({:scene, :end}, %{clock: %{preview: false}} = play, scene, _now),
     do: {:ended, unstage(scene), %{play | clock: nil, staged: false}}
@@ -131,7 +169,14 @@ defmodule BezgelorWorld.Script.ScenePlayer do
       if(args in [["show"], ["state"]], do: [], else: Enum.take(said, -1))
       |> Enum.map(&("[scene:msg] " <> &1))
 
-    {quiet ++ Enum.flat_map(state_lines(play, scene(play, default), now) ++ lines, &raw(data, &1)),
+    # (a script with several scenes: which one this is, and the others, for the add-on's list)
+    scenes =
+      case opts[:scenes] do
+        {current, names} -> ["[scene:scenes] #{current} #{Enum.join(names, ",")}"]
+        _ -> []
+      end
+
+    {quiet ++ Enum.flat_map(scenes ++ state_lines(play, scene(play, default), now) ++ lines, &raw(data, &1)),
      play}
   end
 
@@ -156,7 +201,7 @@ defmodule BezgelorWorld.Script.ScenePlayer do
     poses =
       for {unit, n} <- units,
           {position, look} <- List.wrap(Scene.pose(unit, t)),
-          do: {:pose, {:spawned, tag(n)}, [{0, position, look}]}
+          do: if(unit["still"] == true, do: {:pose, {:spawned, tag(n)}, [{0, position, look}], :still}, else: {:pose, {:spawned, tag(n)}, [{0, position, look}]})
 
     wait = fn at -> max(round((at - t) / rate), 1) end
 
@@ -173,6 +218,7 @@ defmodule BezgelorWorld.Script.ScenePlayer do
             at >= t,
             do: {:timer, {:scene, :event, owner, j}, wait.(at)}
           ) ++
+          for(m <- [scene["mark_ms"]], is_number(m), m >= t, m < Scene.end_ms(scene), do: {:timer, {:scene, :mark}, wait.(m)}) ++
           [{:timer, {:scene, :end}, wait.(Scene.end_ms(scene))}]
       else
         []
@@ -191,13 +237,16 @@ defmodule BezgelorWorld.Script.ScenePlayer do
     for {%{"creature_id" => id} = unit, n} <- Enum.with_index(Scene.units(scene)),
         {{x, _, z} = position, {lx, _, lz}} <- List.wrap(Scene.pose(unit, t)) do
       # (`birth`: the create flag that asks the client for the unit's own appearing visual, unless the unit says no)
+      # (`faction`: a unit that is somebody's enemy by its own row stands in a scene as this faction's)
+      faction = if is_integer(unit["faction"]), do: [faction: unit["faction"]], else: []
+
       {:spawn, id, position,
-       tag: tag(n), yaw: :math.atan2(-(lx - x), -(lz - z)), birth: unit["birth"] != false}
+       [tag: tag(n), yaw: :math.atan2(-(lx - x), -(lz - z)), birth: unit["birth"] != false] ++ faction}
     end
   end
 
   defp cancel(scene) do
-    [{:cancel_timer, {:scene, :end}}] ++
+    [{:cancel_timer, {:scene, :end}}, {:cancel_timer, {:scene, :mark}}] ++
       for(
         {unit, n} <- Enum.with_index(Scene.units(scene)),
         i <- 0..length(unit["keys"] || []),
@@ -234,6 +283,16 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   defp perform(n, {:visual, id}, _rate) when is_integer(n),
     do: [{:visual_effect, {:spawned, tag(n)}, id}]
 
+  # (an animation of the unit: an Emotes row)
+  defp perform(n, {:emote, id}, _rate) when is_integer(n), do: [{:emote, {:spawned, tag(n)}, id}]
+
+  # (the stand state of an Emotes row: StandState 7 with the emote, as the rows that change the stand state name it;
+  # 0: State0, standing idle)
+  defp perform(n, {:stance, 0}, _rate) when is_integer(n), do: [{:stand_state, {:spawned, tag(n)}, 3}]
+  # (idle first: a unit already in this emote's stand state, from an earlier play or a try, would not start it again)
+  defp perform(n, {:stance, id}, _rate) when is_integer(n),
+    do: [{:stand_state, {:spawned, tag(n)}, 3}, {:stand_state, {:spawned, tag(n)}, 7, id}]
+
   # (each player's screen goes to black over that long)
   defp perform(:players, {:fade, 1}, _rate), do: [{:fade_end, :players}]
   defp perform(:players, {:fade, _}, _rate), do: [{:fade, :players}]
@@ -246,6 +305,20 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   defp effect("v" <> id) do
     case Integer.parse(id) do
       {id, ""} when id > 0 -> {:visual, id}
+      _ -> nil
+    end
+  end
+
+  defp effect("m" <> id) do
+    case Integer.parse(id) do
+      {id, ""} when id > 0 -> {:emote, id}
+      _ -> nil
+    end
+  end
+
+  defp effect("a" <> id) do
+    case Integer.parse(id) do
+      {id, ""} when id >= 0 -> {:stance, id}
       _ -> nil
     end
   end
@@ -272,10 +345,15 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   end
 
   defp effect_word({:visual, id}), do: "visual effect #{id}"
+  defp effect_word({:emote, id}), do: "emote #{id}"
+  defp effect_word({:stance, 0}), do: "idle stand state"
+  defp effect_word({:stance, id}), do: "stand state of emote #{id}"
   defp effect_word({:fade, 1}), do: "fade back in"
   defp effect_word({:fade, _}), do: "fade to black"
   defp effect_word({:screen, id}), do: "full-screen effect #{id}"
   defp effect_word({:spell, id}), do: "spell #{id}"
+  defp effect_word({:say, id}), do: "line #{id}"
+  defp effect_word(other), do: inspect(other)
 
   # A scene wound forward a little (a step, a slow drag: up to 2 s at once) plays the spells it passes. Wound back, or
   # far, it plays nothing; a line is never played by winding.
@@ -292,6 +370,15 @@ defmodule BezgelorWorld.Script.ScenePlayer do
 
   defp crossing(result, _scene, _from, _to), do: result
 
+  # A scene with `"restage": true` played from its start makes its units anew, so that each appears again (its birth
+  # sequence, which the client plays once, when the unit is created); nil for any other.
+  defp again(play, %{"restage" => true} = scene, 0, rate, now) do
+    {actions, play} = run(%{play | staged: false}, scene, 0, rate, true, true, now)
+    {unstage(scene) ++ actions, play}
+  end
+
+  defp again(_play, _scene, _from, _rate, _now), do: nil
+
   # -- the commands -------------------------------------------------------------------------------
 
   defp tune(_args, data, %{clock: %{preview: false}} = play, _default, _now, _opts),
@@ -305,6 +392,12 @@ defmodule BezgelorWorld.Script.ScenePlayer do
     at = fn scene, t, playing?, rate -> run(play, scene, t, rate, playing?, true, now) end
     # (a change is seen at once: the scene is put again where it is, with the change)
     changed = fn
+      # (a scene that is there to place a unit's appearing, `"replay_on_change"`: each change makes its units anew and
+      # plays it from the start, so the appearing is seen at the new place at once)
+      {:ok, %{"replay_on_change" => true} = scene}, said ->
+        {actions, play} = run(%{play | tuned: scene, staged: false}, scene, 0, rate, true, true, now)
+        {unstage(scene) ++ actions ++ tell(data, said), play}
+
       {:ok, scene}, said ->
         {actions, play} = run(%{play | tuned: scene}, scene, t, rate, playing?, true, now)
         {actions ++ tell(data, said), play}
@@ -318,9 +411,16 @@ defmodule BezgelorWorld.Script.ScenePlayer do
         from = if t >= Scene.end_ms(scene), do: 0, else: t
 
         with_reply(
-          at.(scene, from, true, rate),
+          again(play, scene, from, rate, now) || at.(scene, from, true, rate),
           data,
           "Playing from #{round(from)} ms at #{rate}x."
+        )
+
+      {["play", _], [_, from]} when from == 0 and is_map_key(scene, "restage") ->
+        with_reply(
+          again(play, scene, 0, rate, now) || at.(scene, 0, true, rate),
+          data,
+          "Playing from 0 ms at #{rate}x."
         )
 
       {["play", _], [_, from]} when is_number(from) ->
@@ -427,6 +527,22 @@ defmodule BezgelorWorld.Script.ScenePlayer do
             changed.(:error, nil)
         end
 
+      {["ahead", key | on], _} when on in [[], ["on"], ["off"]] ->
+        case Regex.run(~r/^u(\d+)\.key(\d+)$/, key) do
+          [_, n, i] ->
+            {n, i} = {String.to_integer(n), String.to_integer(i)}
+            was = match?(%{"ahead" => true}, scene |> Scene.units() |> Enum.at(n, %{}) |> Scene.keys() |> Enum.at(i))
+            on = if on == [], do: not was, else: on == ["on"]
+
+            changed.(
+              Scene.put_ahead(scene, n, i, on),
+              if(on, do: "#{key} faces the way it travels.", else: "#{key} looks at its point again.")
+            )
+
+          _ ->
+            changed.(:error, nil)
+        end
+
       {["delkey", key], _} ->
         case Regex.run(~r/^u(\d+)\.key(\d+)$/, key) do
           [_, n, i] ->
@@ -512,7 +628,7 @@ defmodule BezgelorWorld.Script.ScenePlayer do
 
         File.write!(
           path,
-          Jason.encode!(Map.take(scene, ["units", "players", "end_ms"]), pretty: true)
+          Jason.encode!(Map.take(scene, ["units", "players", "end_ms", "mark_ms"]), pretty: true)
         )
 
         Logger.info("[Scene] #{opts[:name] || "scene"} written to #{path}")
@@ -561,6 +677,8 @@ defmodule BezgelorWorld.Script.ScenePlayer do
       |> Enum.map_join(";", fn
         {_, at, {:spell, id}} -> "#{at},s,#{id}"
         {_, at, {:visual, id}} -> "#{at},v,#{id}"
+        {_, at, {:emote, id}} -> "#{at},m,#{id}"
+        {_, at, {:stance, id}} -> "#{at},a,#{id}"
         {_, at, {:fade, ms}} -> "#{at},f,#{ms}"
         {_, at, {:screen, id}} -> "#{at},e,#{id}"
         {_, at, {:say, id}} -> "#{at},t,#{id}"
@@ -569,12 +687,13 @@ defmodule BezgelorWorld.Script.ScenePlayer do
     end
 
     [
-      "[scene:clock] #{round(time(play, now))} #{clock.rate} #{if clock.playing, do: 1, else: 0} #{Scene.end_ms(scene)}"
+      "[scene:clock] #{round(time(play, now))} #{clock.rate} #{if clock.playing, do: 1, else: 0} #{Scene.end_ms(scene)} #{if is_number(scene["mark_ms"]), do: scene["mark_ms"], else: -1}",
+      "[scene:count] #{length(Scene.units(scene))}"
     ] ++
       for {unit, n} <- Enum.with_index(Scene.units(scene)) do
         keys =
           Enum.map_join(Scene.keys(unit), ";", fn k ->
-            Enum.join([k["at_ms"] | k["position"] ++ k["look"]], ",")
+            Enum.join([k["at_ms"] | k["position"] ++ k["look"]] ++ [if(k["ahead"], do: 1, else: 0)], ",")
           end)
 
         "[scene:unit] #{n} #{String.replace(unit["name"] || "Unit #{n}", " ", "_")} #{blank(keys)} #{events.(n)}"
@@ -587,7 +706,9 @@ defmodule BezgelorWorld.Script.ScenePlayer do
   defp with_reply({actions, play}, data, text), do: {actions ++ tell(data, text), play}
 
   # A System chat line to the tester who typed the command.
-  defp tell(data, text), do: raw(data, "[scene] " <> text)
+  @doc "The actions that tell the tester of a `/c scene` command (`data`: the signal's) something."
+  @spec tell(map(), String.t()) :: [tuple()]
+  def tell(data, text), do: raw(data, "[scene] " <> text)
 
   defp raw(data, text) do
     case data[:gm] || data["gm"] do

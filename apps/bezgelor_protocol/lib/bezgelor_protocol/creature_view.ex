@@ -114,6 +114,9 @@ defmodule BezgelorProtocol.CreatureView do
         spline = spline_movement(creature_state) -> [spline]
         ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
           build_movement_packet(creature_state)
+        # (a unit a script holds where it put it, `:still`: a viewer who comes later is told so too, or the client
+        # would stand the unit on the ground under it)
+        Map.get(creature_state, :still) == true -> [held(creature_state.entity)]
         true -> []
       end
 
@@ -137,6 +140,16 @@ defmodule BezgelorProtocol.CreatureView do
       nil ->
         []
     end
+  end
+
+  defp held(entity) do
+    {:server_entity_command,
+     CreatureMovement.encode(entity.guid, [
+       %{type: :set_state, state: 0},
+       %{type: :set_move_defaults, blend: false},
+       %{type: :set_position, position: entity.position, blend: false},
+       %{type: :set_rotation, rotation: entity.rotation || {0.0, 0.0, 0.0}, blend: false}
+     ])}
   end
 
   # A creature following a client table spline: send the spline from where it is

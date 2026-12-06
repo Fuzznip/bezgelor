@@ -106,6 +106,94 @@ defmodule BezgelorWorld.Script.SceneTest do
     assert Scene.owner("u3") == 3 and Scene.owner("p") == :players and Scene.owner("x") == nil
   end
 
+  test "a key that faces its travel looks along the line to the next key, and turns from line to line" do
+    key = fn at, x, z -> %{"at_ms" => at, "position" => [x, 5.0, z], "look" => [x, 5.0, z - 1.0]} end
+    scene = %{"end_ms" => 3000, "units" => [%{"creature_id" => 1, "keys" => [key.(0, 0.0, 0.0), key.(1000, 20.0, 0.0), key.(2000, 20.0, 20.0)]}]}
+
+    {:ok, scene} = Scene.put_ahead(scene, 0, 0, true)
+    {:ok, scene} = Scene.put_ahead(scene, 0, 1, true)
+    {:ok, scene} = Scene.put_ahead(scene, 0, 2, true)
+    [unit] = Scene.units(scene)
+
+    # (along +X at the start, along +Z at the corner and at the end, where it keeps the line it came by)
+    assert Scene.pose(unit, 0) == {{0.0, 5.0, 0.0}, {10.0, 5.0, 0.0}}
+    assert Scene.pose(unit, 1000) == {{20.0, 5.0, 0.0}, {20.0, 5.0, 10.0}}
+    assert Scene.pose(unit, 3000) == {{20.0, 5.0, 20.0}, {20.0, 5.0, 30.0}}
+    # (half way along the first line the heading is half way between the two lines)
+    assert Scene.pose(unit, 500) == {{10.0, 5.0, 0.0}, {15.0, 5.0, 5.0}}
+    assert Enum.any?(Scene.describe(scene), &(&1 =~ "u0.key1 at 1000" and &1 =~ "faces its travel"))
+
+    {:ok, scene} = Scene.put_ahead(scene, 0, 1, false)
+    assert Scene.pose(hd(Scene.units(scene)), 1000) == {{20.0, 5.0, 0.0}, {20.0, 5.0, -1.0}}
+    assert :error = Scene.put_ahead(scene, 0, 9, true)
+  end
+
+  test "an animation is an event of a unit; a still unit is carried through its motions" do
+    key = fn at, x -> %{"at_ms" => at, "position" => [x, 0.0, 0.0], "look" => [x, 0.0, -5.0]} end
+    scene = %{"end_ms" => 2000, "units" => [%{"creature_id" => 1, "still" => true, "keys" => [key.(0, 0.0), key.(1000, 10.0)]}]}
+
+    {:ok, scene} = Scene.add_event(scene, 0, 400, {:emote, 35})
+    assert [{0, 400, {:emote, 35}}] = Scene.events(scene, 0)
+    assert "u0.ev0 at 400 emote 35" in Scene.describe(scene)
+
+    {actions, play} = ScenePlayer.start(ScenePlayer.new(), scene, 0)
+    assert {:timer, {:scene, :event, 0, 0}, 400} in actions
+    assert {[{:emote, {:spawned, {:scene_unit, 0}}, 35}], play} = ScenePlayer.timer({:scene, :event, 0, 0}, play, scene, 400)
+    {:ok, held} = Scene.add_event(scene, 0, 800, {:stance, 75})
+    {_, held_play} = ScenePlayer.start(ScenePlayer.new(), held, 0)
+    assert {[{:stand_state, {:spawned, {:scene_unit, 0}}, 3}, {:stand_state, {:spawned, {:scene_unit, 0}}, 7, 75}], _} = ScenePlayer.timer({:scene, :event, 0, 1}, held_play, held, 800)
+    assert {[{:pose, {:spawned, {:scene_unit, 0}}, [_, _ | _], :still}], _} = ScenePlayer.timer({:scene, :glide, 0, 0}, play, scene, 0)
+  end
+
+  test "the scene's mark: a real run tells the script at it; it is tuned as the end is" do
+    key = %{"at_ms" => 0, "position" => [0.0, 0.0, 0.0], "look" => [0.0, 0.0, -5.0]}
+    scene = %{"end_ms" => 2000, "mark_ms" => 800, "units" => [%{"creature_id" => 1, "keys" => [key]}]}
+
+    {actions, play} = ScenePlayer.start(ScenePlayer.new(), scene, 0)
+    assert {:timer, {:scene, :mark}, 800} in actions
+    assert {:mark, ^play} = ScenePlayer.timer({:scene, :mark}, play, scene, 800)
+
+    assert {:ok, 800} = Scene.get(scene, "mark_ms")
+    {:ok, later} = Scene.put(scene, "mark_ms", 1200)
+    assert later["mark_ms"] == 1200
+    assert "mark_ms 1200" in Scene.describe(later)
+    # (at or after the end there is no cue for it: the script acts at the end)
+    {actions, _} = ScenePlayer.start(ScenePlayer.new(), %{scene | "mark_ms" => 2000}, 0)
+    refute Enum.any?(actions, &match?({:timer, {:scene, :mark}, _}, &1))
+  end
+
+  test "a smooth unit goes through its keys on a curve; a hold ends the curve; a key that faces its travel looks along it" do
+    key = fn at, x, z -> %{"at_ms" => at, "position" => [x, 5.0, z], "look" => [x, 5.0, z - 1.0], "ahead" => true} end
+    keys = [key.(0, 0.0, 0.0), key.(1000, 0.0, 0.0), key.(2000, 10.0, 0.0), key.(3000, 10.0, 10.0), key.(4000, 0.0, 10.0)]
+    unit = %{"creature_id" => 1, "smooth" => true, "keys" => keys}
+    near = fn {a, b, c}, {x, y, z} -> abs(a - x) < 0.001 and abs(b - y) < 0.001 and abs(c - z) < 0.001 end
+
+    # It is at every key at the key's time, and stands still through the hold.
+    for k <- keys, do: assert(near.(elem(Scene.pose(unit, k["at_ms"]), 0), List.to_tuple(k["position"])))
+    assert near.(elem(Scene.pose(unit, 500), 0), {0.0, 5.0, 0.0})
+
+    # Between keys it leaves the straight line (the corner at 10, 0 is rounded: past x = 10 on the way out of it).
+    {{x, _, z}, _} = Scene.pose(unit, 2500)
+    assert x > 10.2 and z > 3.0 and z < 7.0
+
+    # Velocity is continuous across a key (the same step just before and just after it), as a straight path's is not.
+    step = fn t -> {{x1, _, z1}, _} = Scene.pose(unit, t); {{x2, _, z2}, _} = Scene.pose(unit, t + 1); {x2 - x1, z2 - z1} end
+    {ax, az} = step.(1998)
+    {bx, bz} = step.(2001)
+    assert abs(ax - bx) < 0.001 and abs(az - bz) < 0.001
+
+    # A key that faces its travel looks along the curve: at the rounded corner neither along +X nor along +Z.
+    {{px, _, pz}, {lx, _, lz}} = Scene.pose(unit, 2000)
+    assert lx - px > 1.0 and lz - pz > 1.0
+
+    # A wall (three points of its plane) is not crossed: the bulge past x = 10 is held 0.5 m inside a wall at x = 10.
+    walled = Map.merge(unit, %{"walls" => [[[10.0, 0.0, 0.0], [10.0, 0.0, 5.0], [10.0, 3.0, 0.0]]], "wall_margin_m" => 0.5})
+    for t <- 1000..4000//50, do: assert(elem(elem(Scene.pose(walled, t), 0), 0) <= 9.5 + 1.0e-6)
+
+    # Without `smooth` the same keys are straight lines.
+    assert near.(elem(Scene.pose(Map.delete(unit, "smooth"), 2500), 0), {10.0, 5.0, 5.0})
+  end
+
   test "a section of the scene is moved as one" do
     scene = Scene.shift(@scene, 400, 2600, 500, [0, :players, :end])
     assert Enum.map(hd(scene["units"])["keys"], & &1["at_ms"]) == [0, 1500, 2500]
@@ -211,9 +299,9 @@ defmodule BezgelorWorld.Script.SceneTest do
         ScenePlayer.command(~w(ui nudge u0.key2.x 1), %{gm: 5}, stopped, @scene, 7_000, [])
 
       texts = for {:packet, 5, %{text: text}} <- actions, do: text
-      assert "[scene:clock] 5000 0.5 0 5000" in texts
+      assert "[scene:clock] 5000 0.5 0 5000 -1" in texts
 
-      assert "[scene:unit] 0 Camera 0,0.0,10.0,0.0,0.0,0.0,-10.0;1000,0.0,10.0,0.0,0.0,0.0,-10.0;2000,11.0,0.0,0.0,10.0,0.0,10.0 500,s,7;2500,t,9" in texts
+      assert "[scene:unit] 0 Camera 0,0.0,10.0,0.0,0.0,0.0,-10.0,0;1000,0.0,10.0,0.0,0.0,0.0,-10.0,0;2000,11.0,0.0,0.0,10.0,0.0,10.0,0 500,s,7;2500,t,9" in texts
 
       assert "[scene:players] 2800,s,8" in texts
       assert "[scene:msg] u0.key2.x = 11.0" in texts

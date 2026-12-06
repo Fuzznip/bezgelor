@@ -57,6 +57,7 @@ defmodule BezgelorWorld.Script do
   `on_remove_from_map(entity, ctx)`, `on_enter_zone(player, world_zone_id, ctx)`
   (NF IWorldEntityScript.OnEnterZone), `on_cinematic_end(player_guid, cinematic, ctx)` (the
   client reported the player's cinematic `cinematic` Ended; not in NF), `on_unit_death(unit, killer_guid, ctx)`,
+  `on_unit_evade(creature, ctx)` (a creature lost its targets or was leashed and resets: a wipe),
   `on_public_event_finish(event_id, result, ctx)`, `on_public_event_objective(event_id,
   objective_id, status, count, ctx)` (an objective of any event of the zone became `:active`, progressed or
   became `:succeeded` / `:failed`: an adventure's director hears its sub-events), `on_public_event_vote(event_id,
@@ -126,6 +127,7 @@ defmodule BezgelorWorld.Script do
   @callback on_enter_zone(entity(), non_neg_integer(), Context.t()) :: result()
   @callback on_cinematic_end(non_neg_integer(), module(), Context.t()) :: result()
   @callback on_unit_death(entity(), non_neg_integer() | nil, Context.t()) :: result()
+  @callback on_unit_evade(entity(), Context.t()) :: result()
   @callback on_public_event_finish(non_neg_integer(), term(), Context.t()) :: result()
   @callback on_public_event_objective(
               non_neg_integer(),
@@ -203,6 +205,7 @@ defmodule BezgelorWorld.Script do
                       on_enter_zone: 3,
                       on_cinematic_end: 3,
                       on_unit_death: 3,
+                      on_unit_evade: 2,
                       on_public_event_finish: 3,
                       on_public_event_objective: 5,
                       on_public_event_vote: 4,

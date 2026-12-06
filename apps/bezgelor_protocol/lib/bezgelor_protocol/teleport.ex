@@ -501,7 +501,9 @@ defmodule BezgelorProtocol.Teleport do
 
       entity ->
         unit = session[:control_guid] || session[:entity_guid]
-        rotation = entity.rotation || {0.0, 0.0, 0.0}
+        # (`yaw:` the way the unit faces on arrival)
+        turned = if is_number(Keyword.get(opts, :yaw)), do: {Keyword.get(opts, :yaw) / 1, 0.0, 0.0}, else: nil
+        rotation = turned || entity.rotation || {0.0, 0.0, 0.0}
         now = System.monotonic_time(:millisecond)
         [remove, command, control] = correction(unit, position, rotation)
 
@@ -512,7 +514,7 @@ defmodule BezgelorProtocol.Teleport do
 
         moved =
           state
-          |> MovementHandler.apply_movement(position, nil)
+          |> MovementHandler.apply_movement(position, turned)
           |> CreatureView.maybe_sync()
 
         case flight(opts, entity.position, position) do

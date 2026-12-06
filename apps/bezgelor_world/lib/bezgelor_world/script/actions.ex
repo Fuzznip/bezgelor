@@ -41,7 +41,9 @@ defmodule BezgelorWorld.Script.Actions do
       opts: `tag:` (for `{:spawned, tag}`), `count:`, `yaw:`, `faction:`,
       `level:`, `aggro: true` (attacks the owner's target or the nearest
       player), `door: true` (spawned as a Door entity, closed), `entity_type:`,
-      `display_info:`, `outfit_info:` (as a world capture has them). The
+      `display_info:`, `outfit_info:` (as a world capture has them),
+      `active_prop_id:` (the prop of the client's map the unit stands for: a
+      door's gate). The
       creature's own scripts load.
     * `{:despawn, who}` - removed for everyone (ServerEntityDestroy); its
       scripts unload
@@ -60,9 +62,12 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:patrol, who, [positions], opts}` - patrol the points (`speed:`,
       `mode: :cyclic | :back_and_forth`)
     * `{:pose, who, [{ms, position, look}]}` - a scene's track (`BezgelorWorld.Script.Scene`): one
-      sample puts it at the position looking at the point; several are one motion through them
+      sample puts it at the position looking at the point; several are one motion through them;
+      `{:pose, who, samples, :still}` carries it (no movement animation of its own)
     * `{:stop, who}`
     * `{:hold, who, ms}` - stand still, no swings, for `ms`
+    * `{:settle, who}` - a unit a script has moved about (`:pose`) is an ordinary creature again where it is: on the
+      ground, that place its home (where it resets to), and it attacks its target or the nearest living player
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
@@ -88,6 +93,7 @@ defmodule BezgelorWorld.Script.Actions do
       scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
+    * `{:stand_state, who, state, emote_id}` - a StandState with the Emotes row whose animation it holds
     * `{:stand_state, who, state}` - any StandState to those who see the unit now
       (ServerEntityStandState; an animated prop plays its state's look, WildStar64
       0x14046e720): the Landing Site drop pods go 3 (State0) then 0 (Stand, open). Not
@@ -214,7 +220,7 @@ defmodule BezgelorWorld.Script.Actions do
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
-            set_max_health set_damage_scale talking_head use_unit stand_state award touch)a
+            set_max_health set_damage_scale talking_head use_unit stand_state award touch settle pose face)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

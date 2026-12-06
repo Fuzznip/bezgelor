@@ -159,6 +159,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # ability pressed with none of its units in reach (its prerequisite, "You must be near a
   # Catapult in Point Firestorm", as the server judges it; `refuse_cast/4`).
   @cast_result_spell_prerequisites 0x11
+  # (CastResult CasterMovement: what a player the server is flying is told for a cast)
+  @cast_result_in_flight 0x22
 
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
@@ -1517,29 +1519,41 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
-    {hold?, request} = Map.pop(request, :hold, false)
-    # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
-    state =
-      if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
-    case UnstuckHooks.gate(state, guid, request) do
-      :ok ->
-        state =
-          update_caster(state, guid, fn caster, unit, info ->
-            traced_cast(
-              caster,
-              SpecHooks.with_tier(unstuck_spell(request, caster, now), info),
-              unit,
-              now
-            )
-          end)
+    # A player the server is flying (a launcher's throw, `carry/4` with `flight:`) casts nothing
+    # until the flight is over: the throw's spell restricts the abilities for as long (Spell4
+    # 77524's AbilityRestriction effect, which the pipeline does not apply).
+    if Map.get(request, :user_initiated, true) and in_flight?(state, guid, now) do
+      if is_map_key(request, :spell4_id),
+        do: refuse_cast(state, guid, request, @cast_result_in_flight)
 
-        {:noreply, if(hold?, do: hold_cast(state, guid, request), else: state)}
+      {:noreply, state}
+    else
+      {hold?, request} = Map.pop(request, :hold, false)
+      # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
+      state =
+        if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
-      {:error, reason} ->
-        {:noreply, UnstuckHooks.refused(state, guid, reason)}
+      case UnstuckHooks.gate(state, guid, request) do
+        :ok ->
+          state =
+            update_caster(state, guid, fn caster, unit, info ->
+              traced_cast(
+                caster,
+                SpecHooks.with_tier(unstuck_spell(request, caster, now), info),
+                unit,
+                now
+              )
+            end)
+
+          {:noreply, if(hold?, do: hold_cast(state, guid, request), else: state)}
+
+        {:error, reason} ->
+          {:noreply, UnstuckHooks.refused(state, guid, reason)}
+      end
     end
   end
+
 
   @impl true
   def handle_cast({:duel, guid, request}, state),
@@ -5769,6 +5783,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp carry(state, guid, position, opts) do
     case {Map.get(state.entities, guid), state.player_info[guid]} do
       {%Entity{type: :player} = entity, %{} = info} ->
+        # (`yaw:` the way the player faces on arrival; without it, as before)
+        facing = if is_number(Keyword.get(opts, :yaw)), do: {Keyword.get(opts, :yaw) / 1, 0.0, 0.0}, else: nil
         # (a living player may fly there: `flight: %{ms: ms, height: metres}`, a launcher's throw)
         commands =
           case {info[:ghost], Keyword.get(opts, :flight)} do
@@ -5782,7 +5798,7 @@ defmodule BezgelorWorld.Zone.Instance do
               )
 
             _ ->
-              BezgelorProtocol.Teleport.relocate_commands(position, entity.rotation)
+              BezgelorProtocol.Teleport.relocate_commands(position, facing || entity.rotation)
           end
 
         data = BezgelorProtocol.CreatureMovement.encode(guid, commands)
@@ -5791,8 +5807,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
         case info[:ghost] do
           nil ->
-            {:noreply, state} = handle_cast({:player_relocated, guid, position, nil}, state)
-            state
+            {:noreply, state} = handle_cast({:player_relocated, guid, position, facing}, state)
+            grounded(state, guid, Keyword.get(opts, :flight))
 
           ghost ->
             %{
@@ -5806,6 +5822,23 @@ defmodule BezgelorWorld.Zone.Instance do
 
       _ ->
         state
+    end
+  end
+
+  # A flown player: what they were casting stops, and they cast nothing until they have landed
+  # (`handle_cast({:cast_spell, ...})`).
+  defp grounded(state, guid, %{ms: ms}) when is_number(ms) and is_map_key(state.player_info, guid) do
+    state = interrupt_player_cast(state, guid)
+    until = System.monotonic_time(:millisecond) + round(ms)
+    %{state | player_info: Map.update!(state.player_info, guid, &Map.put(&1, :flight_until, until))}
+  end
+
+  defp grounded(state, _guid, _flight), do: state
+
+  defp in_flight?(state, guid, now) do
+    case state.player_info[guid] do
+      %{flight_until: until} when is_integer(until) -> now < until
+      _ -> false
     end
   end
 
