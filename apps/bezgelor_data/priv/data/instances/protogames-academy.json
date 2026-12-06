@@ -1884,6 +1884,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76107,
      "on_aggro": [
       {
@@ -2693,6 +2694,7 @@
      ],
      "stationary": true,
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76204,
      "on_aggro": [
       {
@@ -4139,6 +4141,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76303,
      "on_aggro": [
       {
@@ -4826,6 +4829,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",
@@ -5517,6 +5521,7 @@
       76534
      ],
      "interrupt_armor": 2,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",
@@ -6145,6 +6150,7 @@
       77034
      ],
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 77002,
      "on_aggro": [
       {
@@ -7545,6 +7551,7 @@
       76741
      ],
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",

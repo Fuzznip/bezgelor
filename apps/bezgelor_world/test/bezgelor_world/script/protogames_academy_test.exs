@@ -908,7 +908,6 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   describe "interrupt armor" do
     # Elsewhere armor that an interrupt took comes back on a timer (a point every 5 s unless the creature says
     # otherwise). No boss of this dungeon gets any back while its cast runs (a tester's statement of the live dungeon).
-    @tag :to_build
     test "a point taken from a boss's armor during its cast does not come back" do
       fights =
         for {id, spec, spell, armor} <- [

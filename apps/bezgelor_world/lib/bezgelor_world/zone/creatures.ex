@@ -994,6 +994,11 @@ defmodule BezgelorWorld.Zone.Creatures do
   @recharge_count 46
 
   @doc false
+  # A creature whose script says its armor does not come back (script flag
+  # `armor_recharge: false`, an encounter's `"interrupt_armor_recharge": false`)
+  # keeps the points it lost until its script sets the armor again or it evades.
+  def recharge_armor(%{script_flags: %{armor_recharge: false}} = c, _now), do: c
+
   def recharge_armor(%{armor_hit_at: hit_at} = c, now) when is_integer(hit_at) do
     max = max_armor(c)
     base = base_armor(c)
@@ -1040,6 +1045,7 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     with true <- cc_ended?,
          %{} = c <- Map.get(cs.creatures, guid),
+         false <- match?(%{script_flags: %{armor_recharge: false}}, c),
          [] <- Auras.cc_states(Map.get(c, :auras, %{})),
          max when max > 0 <- max_armor(c),
          base when base < max <- base_armor(c) do

@@ -154,6 +154,7 @@ defmodule BezgelorWorld.Script.Encounter do
     %{stationary: spec.stationary}
     |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
     |> then(&if(Map.get(spec, :aggressive), do: Map.put(&1, :aggressive, true), else: &1))
+    |> then(&if(Map.get(spec, :interrupt_armor_recharge) == false, do: Map.put(&1, :armor_recharge, false), else: &1))
     |> then(&if((range = EncounterSpec.cast_range(spec)) > 0, do: Map.put(&1, :cast_range, range), else: &1))
   end
 

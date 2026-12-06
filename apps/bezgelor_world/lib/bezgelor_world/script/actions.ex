@@ -71,7 +71,8 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
-      `stationary` (never chases), `aggro_range` (units)
+      `stationary` (never chases), `aggro_range` (units), `armor_recharge`
+      (`false`: interrupt armor that was taken does not come back)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or

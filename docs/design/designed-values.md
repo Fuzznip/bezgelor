@@ -661,6 +661,13 @@ Within each area the most gameplay-relevant entries come first.
   Retail: "IA regenerates very quickly; dump your CC all at once" (fan wiki,
   Carbine loading tip). Evade restores it to full. Where: `zone/creatures.ex`
   `recharge_armor/2`, `@default_recharge_ms`. Status: designed, to tune.
+- **Interrupt armor does not recharge in Protogames Academy.** Every encounter of the dungeon sets
+  `"interrupt_armor_recharge": false`: a point an interrupt took stays taken until the script sets the armor
+  again or the boss resets, on the timer and when a crowd control ends alike. Elsewhere the timer above
+  applies. Basis: a tester's statement of the live dungeon (no recording cited); the dungeon teaches players
+  to use their interrupts before it asks them to time them together. Where: `script/encounter_spec.ex`
+  `interrupt_armor_recharge`, script flag `armor_recharge`, `zone/creatures.ex` `recharge_armor/2`.
+  Status: designed (tester report).
 - **Moment of Opportunity:** a creature whose cast with a cast bar is
   interrupted by CC casts "MoO - 4s" (Spell4 30334: Vulnerability on itself
   for 4 s, 2.5 s for difficulty 6 by its own prerequisites); the cast's
