@@ -1230,17 +1230,27 @@
    "name": "Iruki Boldbeard",
    "position": [
     -24360.97,
-    -972.7,
+    -974.01,
     -28943.9
    ],
-   "yaw": 141.3,
+   "yaw": 49.7,
    "encounter": "iruki",
    "role": "boss",
    "basis": "Objective 4495 anchor WL48346 (derived). Phase 3: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess)",
    "provenance": "guess",
    "phase": 3,
    "faction1": 1322,
-   "faction2": 1322
+   "faction2": 1322,
+   "height": {
+    "was": -972.7,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.31 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   },
+   "facing": {
+    "was": 141.3,
+    "basis": "Faces the group: for his assessment the map script puts the group at WL48842 (-24400.12, -974.67, -28977.07; routes.transfers.iruki), 51 m south-west of him; the yaw towards it is 49.7 (the client's yaw, atan2(-dx, -dz)), as Invulnotron in the same room faces it from his marker WL50173 (50.4). 141.3 was the facing of his objective's marker WL48346, which looks along the room's cross axis (towards WL50541): 91.6 degrees to his left of the group (owner on vm1, 2026-12-06: 'facing 90 degrees to the left').",
+    "provenance": "derived"
+   }
   },
   {
    "id": "pa-seek-n-slaughter",

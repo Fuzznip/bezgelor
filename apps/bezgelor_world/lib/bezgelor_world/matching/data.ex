@@ -73,7 +73,12 @@ defmodule BezgelorWorld.Matching.Data do
   """
   @spec available?(map_info()) :: boolean()
   def available?(%{match_type: mt, world_id: world_id}) do
-    instance = Instances.for_world(world_id)
+    # `"group_finder": false`: the map is entered another way (the SuperMall's city teleporters).
+    instance =
+      case Instances.for_world(world_id) do
+        %{"group_finder" => false} -> nil
+        instance -> instance
+      end
 
     if Rules.pvp?(mt),
       # A battleground: its instance data has a start for each team and a PvP

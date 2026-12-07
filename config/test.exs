@@ -68,6 +68,7 @@ config :bezgelor_api, start_server: false
 
 # Tests check retail's damage numbers: creatures hit as hard as the data says.
 config :bezgelor_world, creature_damage_multiplier: 1.0
+config :bezgelor_world, gathering_tool_damage_multiplier: 1.0
 
 # Don't spawn every world's creatures (67k+) at startup in tests; tests that need
 # zones start them explicitly.

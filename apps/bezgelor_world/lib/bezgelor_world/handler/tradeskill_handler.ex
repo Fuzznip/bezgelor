@@ -104,9 +104,18 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
 
   @doc false
   def run(ctx, :client_tradeskill_learn, %{learn: learn, drop: drop}) do
-    with {:ok, _} = ok <- Tradeskills.learn(ctx.character, learn, drop) do
-      BezgelorWorld.Tradeskills.QuestHooks.learned(ctx.session)
-      ok
+    case Tradeskills.learn(ctx.character, learn, drop) do
+      {:ok, _} = ok ->
+        BezgelorWorld.Tradeskills.QuestHooks.learned(ctx.session)
+        ok
+
+      # Said out loud: the trainer's window shows nothing for a refusal
+      {:error, :level_too_low} ->
+        level = BezgelorWorld.Tradeskills.Rules.learn_level()
+        {:ok, [BezgelorProtocol.Packets.World.Chat.ServerChat.system("You can learn tradeskills from level #{level}.")]}
+
+      error ->
+        error
     end
   end
 

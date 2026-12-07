@@ -1375,6 +1375,30 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def store_item_names(_objective), do: []
 
+  @doc """
+  The Item2 ids a `store` objective sends the player to buy: the items of the In-Game Store offers named
+  as the objective's text quotes them (`store_item_names/1`) that redeeming completes it
+  (`redeem_matches?/2`). Title: Smart Shopper (offer 875) is Item2 86245 for Learning to Shop's 21267.
+  """
+  @spec store_items(map()) :: [non_neg_integer()]
+  def store_items(objective) do
+    case store_item_names(objective) do
+      [] ->
+        []
+
+      names ->
+        for offer <- BezgelorWorld.Storefront.Catalog.offers(),
+            offer.name in names,
+            %{account_item_id: account_item} <- offer.items,
+            {:ok, %{item2Id: item_id}} when is_integer(item_id) and item_id > 0 <- [
+              Store.get(:account_items, account_item)
+            ],
+            redeem_matches?(objective, item_id),
+            uniq: true,
+            do: item_id
+    end
+  end
+
   # -- equip: the objective's own text names the item to equip -------------------------------
 
   @equip_text ~r/^\s*Equip the \$\(item=(\d+)\)/
@@ -1502,19 +1526,38 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   Whether `position` in world `world_id` is inside one of the objective's map
   markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
   markers are points with radius 1) horizontally, and within its
-  maxVerticalDistance (or the radius, at least #{@min_height}) vertically.
+  maxVerticalDistance (or the radius, at least #{@min_height}) vertically; or
+  inside one of its designed columns (`Quest.DesignedAreas`: the ground under a
+  marker in the air).
   """
-  def at_location?(objective, world_id, {x, y, z}) do
-    Enum.any?(Map.get(objective, :locations, []), fn id ->
-      case Store.get_world_location(id) do
-        {:ok, %{worldId: ^world_id} = l} ->
-          radius = max(l.radius || 0.0, @min_radius)
-          vertical = Map.get(l, :maxVerticalDistance) || 0.0
-          height = if vertical > 0, do: vertical, else: max(radius, @min_height)
+  def at_location?(objective, world_id, {x, y, z} = position) do
+    in_column?(objective, world_id, position) or
+      Enum.any?(Map.get(objective, :locations, []), fn id ->
+        case Store.get_world_location(id) do
+          {:ok, %{worldId: ^world_id} = l} ->
+            radius = max(l.radius || 0.0, @min_radius)
+            vertical = Map.get(l, :maxVerticalDistance) || 0.0
+            height = if vertical > 0, do: vertical, else: max(radius, @min_height)
 
+            dx = x - l.position0
+            dz = z - l.position2
+            dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+
+          _ ->
+            false
+        end
+      end)
+  end
+
+  defp in_column?(objective, world_id, {x, y, z}) do
+    Enum.any?(Map.get(objective, :columns, []), fn column ->
+      case Store.get_world_location(column.world_location) do
+        {:ok, %{worldId: ^world_id} = l} ->
           dx = x - l.position0
           dz = z - l.position2
-          dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+
+          dx * dx + dz * dz <= column.radius * column.radius and y <= l.position1 and
+            l.position1 - y <= column.depth
 
         _ ->
           false

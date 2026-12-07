@@ -53,7 +53,7 @@ defmodule BezgelorPortalWeb.TotpDisableLive do
             and a code from your authenticator app.
           </p>
 
-          <.form for={@form} phx-submit="disable" class="space-y-4">
+          <.form method="post" for={@form} phx-submit="disable" class="space-y-4">
             <.input
               field={@form[:password]}
               type="password"

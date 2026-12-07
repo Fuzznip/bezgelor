@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-06: Protogames Academy: the way on after each boss
+## 2026-12-08: Protogames Academy: the way on after each boss
 
 ### 🔧 Fixes
 
@@ -22,6 +22,93 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Protogames Academy: a Holo-Crypt stands in the Intermediate Survival Seminar and one in the Mandatory Review Zone, so a defeated group wakes in the area it was fighting in.
 - Protogames Academy: abilities cannot be used while the Launcher throws you across the first room, until you have landed.
 - Protogames Academy: the TANK, HEALER and DPS Specialist holograms stand on their bases in the Intermediate Survival Seminar and explain their role when used.
+
+## 2026-12-07: 1.1.4: Gathering and crafting, Engineer bots, Stormtalon's Lair and Protogames Academy, ships, taxis and lifts, and crash fixes
+
+### ✨ New Features
+
+- Gathering: ore, wood, relic and plant nodes can be gathered. Break one with any attack for its materials and skill experience. Nodes used to pay coin and junk instead. (Reported by players)
+- Crafting: gear, runes and dishes can be made. Set a power core and pick the item's properties on the circuit board, or buy additives on the cooking grid to steer a dish towards new recipes. (Reported by players)
+- Crafting and gathering are just getting started in Bezgelor: this release is the first step of a longer journey, and many more improvements are on the way.
+- Engineers: your bots have their command bar (attack, stop, Go To), Dismiss in each bot's right-click menu, and a working stance menu. (Community contribution)
+- Abilities that give you a vehicle or pet bar now show it, and its buttons work. (Community contribution)
+- Item imbuements that ask for a kill now work: wear the item, follow the new imbuement quest, and the item keeps its bonus. The item tooltip does not yet show it as done. (Reported by players)
+- Northern Wilds: Scientists can now scan the Eldan Statue, as often as they like, and it gives off its Eldan Power. (Community contribution)
+- Winterfest: the foundation for Protostar's SuperMall-in-the-Sky is in place and still being worked on. It is switched off for now.
+
+### ⬆️ Improvements
+
+- Gathering tools break their nodes as quickly as their tier should: better tools take fewer pulses.
+- Tradeskills now open at level 10 and Farming arrives then; Runecrafting arrives at level 15. Characters keep the tradeskills they already have.
+- Stormtalon's Lair: the enemies on the way stand where players remember them, and more of them are back past Blade-Wind. Its boss mechanics are only getting started too, and will keep improving in coming updates.
+- Pressing another ability now ends the channel you are running, so Electrocute and similar no longer keep going beside it. (Reported by players)
+- Lasers, snap traps, falling rock, lightning, bee swarms and Elderoot tendrils now hurt you when you walk into them. (Reported by players)
+- Scientists: more scan missions accept the creatures they counted on the live servers, such as the Coldburrow Xenobreeder for Skeech Physiology. (Community contribution)
+- 178 more vendors now sell their retail stock instead of a list guessed from their type. (Community contribution)
+- Your latency to the server is now measured, instead of always reading 0.
+- The privacy policy is rewritten in plain language: what is recorded and why, how long it is kept, who sees it, and what you can ask for.
+- Questions about privacy or the terms now go to help@bezgelor.com.
+- The sign-up page writes less to the server log.
+
+### 🔧 Fixes
+
+- Weaponsmith, Armorer, Outfitter and Tailor: crafting no longer stops at 100 % with nothing made. The properties you pick in the circuit are the ones the item gets. (Reported by players)
+- Runes can be crafted at the Runecrafting Station again: the bar no longer stops at 100 % with nothing made. (Reported by players)
+- The U-Craft vendbots now sell wiring, framework, composite, thread and catalysts, so gear crafting and Technologist recipes can be made more than once.
+- Cooking, Technologist and Architect: additives work again. Clicking one buys it for the price shown and moves the marker, and you can use more than one. You pay when the craft completes. (Reported by players)
+- Missions that ask you to collect ore, wood or relic parts now count what is in your supply satchel, and take it from there when you hand them in.
+- Work orders that could never progress are no longer given out; ones you already hold can be abandoned. We are still looking for the items they asked for.
+- Gathering tools now damage only the kind of node they are made for, and plants take only a scratch from them.
+- Many hostile creatures that stood idle or followed you without attacking now fight back. "Dead" scouts, eggs and target dummies stay still. (Reported by players)
+- Stormtalon's Lair: the entrance in Galeras now takes you in from where you stand at its doorway, not only from a spot high above it. (Reported by players)
+- Stormtalon's Lair: the Out portal by the start now stands where you see it and takes you back out.
+- Stormtalon's Lair: the intro hall's two characters stand on the floor, and the rush of zealots attacks you as it should.
+- Stormtalon's Lair: the stone walls open when Blade-Wind, Aethros and Stormtalon fall, and the ramp up to Stormtalon is open, so you can reach him and leave at the end.
+- Protogames Academy: after each assessment the whole group is now taken to the next room. Its boss mechanics are only getting started too, and will keep improving in coming updates. (Reported by players)
+- Protogames Academy: after Wrathbone, the exit portal in the Review Zone now takes you out.
+- The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back. (Reported by players)
+- Levian Bay: the pad in The Elder Vault takes you back up to Star-Comm Station instead of out to Surfskitter Cave. (Community contribution)
+- Celestion: the controller at the Nanite Repository now opens its door. (Reported by players)
+- Boarding a taxi while mounted no longer leaves you behind: the taxi used to fly off without you and drop you back where you started.
+- The ship consoles between the starting zones, Levian Bay's ship to Ellevar after A Daring Escape, and the Escape Tunnel out of First Strike Mine now take you where they say, also after you have done their quest step. (Reported by players)
+- The Ship Controls in Tremor Ridge and the Transportation Console in Bloodfire Village take you back to the Northern Wilds and to Crimson Isle. (Reported by players)
+- The ships from Illium and Thayd to Northern Wastes, Crimson Badlands and Arcterra now take you there, and each has a ship back to where you boarded, seen only by your own faction. So does Thayd's ship to Whitevale.
+- The portal beside the Celestion arrival takes you back to Everstar Grove again. (Reported by players)
+- Lifts and moving platforms now run, among them the Walker's Bluff elevator and the Protostar Tram. Lifts no longer wiggle or turn. (Reported by players)
+- Spatial Anomaly (Northern Wilds): following the anomaly now gives you a jump boost and a slow fall where its path climbs. (Reported by players)
+- Spatial Anomaly (Crimson Isle): the quest step now completes on the ground below its map marker. (Reported by players)
+- Automated Demolition: the Demolition Bot now comes to the nearest Loftite Formation in First Strike Mine and destroys it, so the quest can be finished. (Reported by players)
+- Tremor Ridge Kidnappings: the cage step's progress bar now goes up with each cage and reaches 100 %, instead of stopping at 33 %. (Reported by players)
+- Learning to Shop: if your character already has the Smart Shopper title, in your bags or learned, the quest's step is done when you take the quest. (Reported by players)
+- Communicator: the red X on a call in Recent Calls now ignores it. The call stops coming back, and you can unignore it from the quest log. (Reported by players)
+- Chairs and benches can be sat on again: click one or press F next to it. (Reported by players)
+- Celestion: Sylvan Test of Spirit can be finished. Dig now appears on the quest tracker for the three dig steps; use it within 5 metres of each dig spot.
+- Daily Rewards: claimed rewards now go straight into the bags of the character who clicked Claim. Milestone rewards, and anything that does not fit your bags, still wait in the Account Inventory.
+- Soldier holdouts in Galeras and Whitevale that started with no enemies now send waves you can fight.
+- Survivors you protect in Soldier holdouts can no longer be hit by your own attacks or turn on you.
+- Seventeen Soldier missions and two holdouts in Whitevale, Wilderrun and Grimvault now have their beacon and can be started. (Community contribution)
+- Sixteen missing quest characters and objects now appear, among them Overseer Tongo and Director Kalea. (Community contribution)
+- Eight challenges now have their objects and creatures, such as the beer cans of Don't Drink and Fly and the Grublings of Grubling Gluttony. (Community contribution)
+- Thirteen challenges, such as Frantic Field Medicine, now count what you use instead of ending at their marker. (Community contribution)
+- Items you have bound now still count as soulbound after you log back in, so equipping them no longer asks you to bind them again. (Community contribution)
+- Engineers: two bots out together now stand, follow and go to a Go To point side by side instead of on top of each other.
+- A death or interrupt in the middle of a ground-targeted cast no longer takes the whole zone down.
+- Very long creature patrol paths (for example in Thermock Hold, near the Whitevale landing) no longer disconnect you.
+- A teleport while creatures nearby are moving no longer disconnects you on arrival.
+- Learning a dye from your bags no longer disconnects you, and neither does the housing action that removed an item from your bags.
+- Closing your account now works as described: a closed account can no longer sign in on the website or in the game.
+- Website: forms used while a page is still loading now behave correctly.
+- Linux installer: it no longer deletes your WildStar client when the client sits in the Wine prefix you give it. A leftover copy is renamed instead of deleted, and uninstall keeps any prefix that holds a client. (Reported by players)
+- Thank you to voxan-dev for reporting a security issue responsibly.
+
+### ⚠️ Known Issues
+
+- Mining and other gathering nodes do not open a target frame or show a health bar.
+- Crafting: a Preview window pops up beside the Crafting Result when a craft finishes; it is the crafting grid resetting for your next craft and you can close it.
+- Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.
+- In Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.
+- Two lifts in the Northern Wastes sit offset from their landings; this comes from the game data.
+- There is no fall damage yet.
 
 ## 2026-12-05: 1.1.3: Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes
 

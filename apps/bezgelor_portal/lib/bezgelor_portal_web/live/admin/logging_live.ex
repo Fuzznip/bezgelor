@@ -100,7 +100,7 @@ defmodule BezgelorPortalWeb.Admin.LoggingLive do
             The primary level, used by every module without a subsystem override. Currently
             <span class="badge" id="global-level">{@global}</span>.
           </p>
-          <form :if={@can_set} phx-submit="set_global" class="flex gap-2 items-center" id="global-form">
+          <form method="post" :if={@can_set} phx-submit="set_global" class="flex gap-2 items-center" id="global-form">
             <select name="level" class="select select-bordered select-sm">
               <option :for={l <- @levels} value={l} selected={l == @global}>{l}</option>
             </select>
@@ -132,7 +132,7 @@ defmodule BezgelorPortalWeb.Admin.LoggingLive do
                     </span>
                   </td>
                   <td :if={@can_set}>
-                    <form phx-submit="set" class="flex gap-1 items-center" id={"form-#{sub.id}"}>
+                    <form method="post" phx-submit="set" class="flex gap-1 items-center" id={"form-#{sub.id}"}>
                       <input type="hidden" name="subsystem" value={sub.id} />
                       <select name="level" class="select select-bordered select-xs">
                         <option value="default">default</option>

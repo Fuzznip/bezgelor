@@ -1,5 +1,9 @@
 # Gathering tools: how a new gatherer gets the first one (2026-10-12)
 
+Since this note, gathering needs no tool: breaking a node by any damage gathers it
+(`docs/design/designed-values.md`, "Gathering tools and group harvest"). The tool rule and its
+`:require_gathering_tool` setting described below are gone.
+
 `Harvest.Tools` (merged with crafting) requires a matching tool in the Tool slot
 to gather Mining, Survivalist and Relic Hunter nodes. Nothing gave players a
 tool, so a character who learned one of those could not gather.

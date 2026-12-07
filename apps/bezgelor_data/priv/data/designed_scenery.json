@@ -180,6 +180,231 @@
    "role": "scenery",
    "basis": "The right Exo-Lab Security Panel of the Scientist puzzle of the Northern Wilds' Exo-Lab 729 (Creature2 18670, 'Exo-Lab Security Panel (Right) - Scientist Flavor - Northern Wilds'). The capture has none of the three panels; the lab's door (18671, prop 929228) and its two security panels (18677 and 18678, props 1117737 and 1117738) are captured, bound to the area file's props. The three panels stand on the lab's three crystal consoles, map props PRP_ControlPanel_EldanCrystal_000 929294, 929295 and 929296 (left to right), read from the area file on a NexusForever-based server that placed them there and played the puzzle; the rotation is the prop's yaw minus pi, as for the door. Display 21492, which the capture gives the same display group (24079) at the Everstar Grove's Blighted Tunnel panels. Position and rotation derived from the client map: derived",
    "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 14032,
+   "entity_type": 14,
+   "position": [
+    3766.905,
+    -1080.987,
+    -3971.733
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 322,
+   "display_info": 23695,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 3930,
+   "role": "entrance",
+   "basis": "Morek Throg's Lair In (an InstancePortal unit, InstancePortal row 4) has no capture. It stands at WorldLocation2 27102, where the directions of 'Enter Morek Throg's Underground Lair' (QuestDirection 228) send a player in the hidden chamber. The client shows it only while 3930 is accepted (its visibility prerequisite 7976). The display is that of the captured Throg Flavor Portal (47880), which shares its display group.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17855,
+   "entity_type": 14,
+   "position": [
+    3777.5,
+    -1130.8,
+    -4176.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 322,
+   "display_info": 23695,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 3930,
+   "role": "exit",
+   "basis": "Morek Throg's Lair Out (InstancePortal row 6, an exit) has no capture. It stands at WorldLocation2 28425, where the completion directions of 3930 (QuestDirection 296) send a player who is in the lair (WorldZone 753).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46185,
+   "entity_type": 10,
+   "position": [
+    4497.863,
+    -936.573,
+    -572.034
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1099,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67490 arrives here; the unit (Creature2 46185, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 22, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67490's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 46184,
+   "entity_type": 10,
+   "position": [
+    -28240.338,
+    -697.968,
+    -28705.889
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1798,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67501 arrives here; the unit (Creature2 46184, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 50, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67501's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 50776,
+   "entity_type": 10,
+   "position": [
+    -28659.592,
+    -658.415,
+    -28696.439
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1787,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67489 arrives here; the unit (Creature2 50776, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 50, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67489's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 50789,
+   "entity_type": 10,
+   "position": [
+    -22492.9,
+    -940.192,
+    -27821.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1969,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67491 arrives here; the unit (Creature2 50789, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 49, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67491's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 70780,
+   "entity_type": 10,
+   "position": [
+    -21972.199,
+    -969.184,
+    -28302.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1968,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67480 arrives here; the unit (Creature2 70780, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 49, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 67480's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 70781,
+   "entity_type": 10,
+   "position": [
+    -145.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70783 arrives here; the unit (Creature2 70781, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 48, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 70783's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 44777,
+   "entity_type": 10,
+   "position": [
+    -151.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 48, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 70782's spot. Placement a designed value.",
+   "provenance": "guess"
   }
  ]
 }

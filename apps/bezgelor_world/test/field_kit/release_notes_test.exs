@@ -43,7 +43,7 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
         assert [_ | _] = e.sections
 
         keys = Enum.map(e.sections, & &1.key)
-        assert keys == Enum.filter([:new, :improved, :fixed], &(&1 in keys))
+        assert keys == Enum.filter([:new, :improved, :fixed, :known_issues], &(&1 in keys))
         for s <- e.sections, do: assert(s.items != [])
         assert length(items(e)) == length(e.server) + length(e.field_kit)
       end
@@ -58,6 +58,28 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
       for e <- ReleaseNotes.entries(),
           text <- [e.title | Enum.flat_map(items(e), &[&1.text | List.wrap(&1.credit)])] do
         assert {:ok, ^text} = Parser.check_text(text, "test")
+      end
+    end
+
+    test "an entry with a Known Issues section keeps its known issues there, not in its other sections" do
+      raw =
+        Path.join(@repo_root, "apps/bezgelor_world/priv/release_notes.json")
+        |> File.read!()
+        |> Jason.decode!()
+
+      with_known = Enum.filter(raw, &Map.has_key?(&1, "known_issues"))
+      assert with_known != []
+
+      for e <- with_known,
+          key <- ["new", "improved", "fixed"],
+          item <- Map.get(e, key, []) do
+        text = if is_binary(item), do: item, else: item["text"]
+        refute text =~ ~r/\Aknown issue/i, "#{e["date"]} #{key}: #{text}"
+      end
+
+      for e <- with_known, text <- e["known_issues"] do
+        assert is_binary(text), "a known issue is plain text, without a credit"
+        refute text =~ ~r/\Aknown issue/i, "the section's heading names it: #{text}"
       end
     end
 
@@ -206,6 +228,48 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
       assert {:ok, [e]} = ReleaseNotes.parse(file([entry(%{"fixed" => [item]})]))
       assert e.server == ["A fix. (Reported by players)"]
       assert ReleaseNotes.body(e) == "Fixes:\n- A fix. (Reported by players)"
+    end
+
+    test "Known Issues comes after Fixes; its lines say what they are where no heading shows" do
+      attrs = %{
+        "version" => "1.1.4",
+        "known_issues" => ["There is no fall damage yet."],
+        "new" => ["A feature."]
+      }
+
+      assert {:ok, [e]} = ReleaseNotes.parse(file([entry(attrs)]))
+      assert Enum.map(e.sections, & &1.label) == ["New Features", "Fixes", "Known Issues"]
+      assert Enum.map(e.sections, & &1.key) == [:new, :fixed, :known_issues]
+
+      assert [%{text: "There is no fall damage yet.", credit: nil, field_kit: nil}] =
+               List.last(e.sections).items
+
+      # The body and the Markdown page put it under its heading; the News tab's plain list has none.
+      assert ReleaseNotes.body(e) ==
+               "New Features:\n- A feature.\nFixes:\n- A fix.\nKnown Issues:\n- There is no fall damage yet."
+
+      assert e.server == ["A feature.", "A fix.", "Known issue: There is no fall damage yet."]
+    end
+
+    test "an entry may hold only known issues; an empty Known Issues section is not shown" do
+      assert {:ok, [only]} =
+               ReleaseNotes.parse(
+                 file([entry(%{"fixed" => [], "known_issues" => ["Lifts sit offset."]})])
+               )
+
+      assert Enum.map(only.sections, & &1.label) == ["Known Issues"]
+
+      assert {:ok, [none]} = ReleaseNotes.parse(file([entry(%{"known_issues" => []})]))
+      assert Enum.map(none.sections, & &1.label) == ["Fixes"]
+      assert ReleaseNotes.body(none) == "Fixes:\n- A fix."
+    end
+
+    test "a known issue is checked like any other line" do
+      assert {:error, reason} =
+               ReleaseNotes.parse(file([entry(%{"known_issues" => ["Fixed <b>soon</b>."]})]))
+
+      assert reason =~ "markup"
+      assert {:error, _} = ReleaseNotes.parse(file([entry(%{"known_issue" => ["x"]})]))
     end
 
     test "the Field Kit's items join the same sections and say they are its own" do

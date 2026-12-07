@@ -63,6 +63,14 @@ defmodule BezgelorWorld.SuspensionKickTest do
     refute_receive {:disconnect, _}
   end
 
+  test "closing an online account disconnects it", %{account: account, character: character} do
+    online(account, character)
+
+    {:ok, _} = Accounts.soft_delete_account(account)
+
+    assert_receive {:disconnect, "Your account has been closed"}
+  end
+
   test "a mute does not kick", %{account: account, character: character} do
     online(account, character)
 

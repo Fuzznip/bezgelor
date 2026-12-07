@@ -65,6 +65,12 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
               # (bez-k91).
               {:error, 401, "Invalid credentials", session}
 
+            %{deleted_at: closed_at} = account when closed_at != nil ->
+              Logger.info("[STS] login refused: account closed", account_id: account.id)
+              failed(session, :closed, %{account_id: account.id})
+              # As a banned account: the client shows "Invalid account name or password".
+              {:error, 403, "Account closed", session}
+
             account ->
               # Check if account is banned or suspended
               case Accounts.check_suspension(account) do

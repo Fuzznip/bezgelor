@@ -160,9 +160,39 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   Returns `:deflect` or `{:hit, description}`. `opts[:random]` is
   `fn low, high -> integer end` with C# `Random.Next` semantics (high
   exclusive); tests pass a fixed one.
+
+  `opts[:exact]` lands the effect's own value (times `opts[:share]`), rounded
+  up, and nothing else: no deflect, spread, armor, taken multiplier,
+  vulnerability, Multi-Hit, crit, glance or shield share. For a gathering
+  tool's pulse on its node (`BezgelorWorld.Harvest.Tools`), whose timing is the
+  client's share of health a pulse.
   """
   @spec calculate(unit(), unit(), map(), keyword()) :: :deflect | {:hit, description()}
   def calculate(attacker, victim, effect, opts \\ []) do
+    if Keyword.get(opts, :exact, false),
+      do: {:hit, exact(attacker, victim, effect, Keyword.get(opts, :share, 1.0))},
+      else: rolled(attacker, victim, effect, opts)
+  end
+
+  # Rounded up, after trimming the float32 tail of the parameter (0.15 reads as 0.1500000059):
+  # truncated, 25% of 2310 would need a fifth pulse where the client's figures need four.
+  defp exact(attacker, victim, effect, share) do
+    amount = (base_value(attacker, victim, effect) * share) |> max(0.0) |> Float.round(2) |> ceil()
+
+    %{
+      damage_type: field(effect, :damageType),
+      combat_result: @hit,
+      raw_damage: amount,
+      raw_scaled_damage: amount,
+      adjusted_damage: amount,
+      shield_absorb_amount: 0,
+      absorbed_amount: 0,
+      glance_amount: 0,
+      target_vulnerable: false
+    }
+  end
+
+  defp rolled(attacker, victim, effect, opts) do
     random = Keyword.get(opts, :random, &next/2)
     damage_type = field(effect, :damageType)
 

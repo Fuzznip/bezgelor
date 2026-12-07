@@ -111,12 +111,6 @@ defmodule BezgelorWorld.Harvest.StarterToolsTest do
       assert bag_count(cid, @pickaxe) == 1
     end
 
-    test "with the tool rule off nothing is granted", %{cid: cid} do
-      Application.put_env(:bezgelor_world, :require_gathering_tool, false)
-      on_exit(fn -> Application.delete_env(:bezgelor_world, :require_gathering_tool) end)
-      assert StarterTools.grant(cid, @mining) == []
-      assert bag_count(cid, @pickaxe) == 0
-    end
   end
 
   describe "backfill at world entry" do

@@ -3510,7 +3510,7 @@
    "name": "Zealous Battlemaiden",
    "position": [
     4267.5,
-    -794.32,
+    -800.87,
     -3920.11
    ],
    "yaw": 0,
@@ -3518,7 +3518,12 @@
    "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
    "provenance": "guess",
    "faction1": 1306,
-   "faction2": 1306
+   "faction2": 1306,
+   "height": {
+    "was": -794.32,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.55 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm-approach-1-2",
@@ -3528,7 +3533,7 @@
    "name": "Zealous Lifesinger",
    "position": [
     4261.5,
-    -794.32,
+    -800.79,
     -3920.11
    ],
    "yaw": 0,
@@ -3536,7 +3541,12 @@
    "basis": "Objective 495 kills 8 zealous Torine in WL22131 r160 (derived); pairing (reference https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden). Members are spread evenly on a circle around the pack centre (layout guess).; Zealous Battlemaiden + Lifesinger",
    "provenance": "guess",
    "faction1": 1306,
-   "faction2": 1306
+   "faction2": 1306,
+   "height": {
+    "was": -794.32,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.47 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm-approach-2-1",
@@ -3832,7 +3842,7 @@
    "name": "Zealous Battlemaiden",
    "position": [
     4270.77,
-    -794.3,
+    -800.88,
     -3907.72
    ],
    "yaw": 180,
@@ -3840,7 +3850,12 @@
    "basis": "Creature2 {\"normal\": 28580, \"veteran\": 28585} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "faction1": 1306,
    "faction2": 1306,
-   "pack": "ssm2-approach-3"
+   "pack": "ssm2-approach-3",
+   "height": {
+    "was": -794.3,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 6 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm2-zcs-3",
@@ -3851,7 +3866,7 @@
    "name": "Zealous Clawsister",
    "position": [
     4263.7,
-    -794.3,
+    -800.85,
     -3907.72
    ],
    "yaw": 90,
@@ -3859,7 +3874,12 @@
    "basis": "Creature2 {\"normal\": 28612, \"veteran\": 28613} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "faction1": 1306,
    "faction2": 1306,
-   "pack": "ssm2-approach-3"
+   "pack": "ssm2-approach-3",
+   "height": {
+    "was": -794.3,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.55 m above the floor; the terrain height under it: 6 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm2-zls-3",
@@ -3870,7 +3890,7 @@
    "name": "Zealous Lifesinger",
    "position": [
     4263.7,
-    -794.3,
+    -800.88,
     -3914.79
    ],
    "yaw": 0,
@@ -3878,7 +3898,12 @@
    "basis": "Creature2 {\"normal\": 28646, \"veteran\": 28647} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "faction1": 1306,
    "faction2": 1306,
-   "pack": "ssm2-approach-3"
+   "pack": "ssm2-approach-3",
+   "height": {
+    "was": -794.3,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm2-zsp-3",
@@ -3889,7 +3914,7 @@
    "name": "Silent Predator",
    "position": [
     4270.77,
-    -794.3,
+    -800.88,
     -3914.79
    ],
    "yaw": -90,
@@ -3897,7 +3922,12 @@
    "basis": "Creature2 {\"normal\": 28660, \"veteran\": 28661} (derived); counts for objective 495, 8 kills (derived, PublicEventObjective); cluster 3 on the line from the start to Shallaos (guess: the walkthrough says only that the Approach is full of zealots, https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "faction1": 1306,
    "faction2": 1306,
-   "pack": "ssm2-approach-3"
+   "pack": "ssm2-approach-3",
+   "height": {
+    "was": -794.3,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.58 m above the floor; the terrain height under it: 5 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "ssm2-pell-bind-1",

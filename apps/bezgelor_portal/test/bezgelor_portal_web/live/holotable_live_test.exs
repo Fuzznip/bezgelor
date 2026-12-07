@@ -113,7 +113,7 @@ defmodule BezgelorPortalWeb.HolotableLiveTest do
     assert tagline |> String.split() |> Enum.join(" ") ==
              "“Little thing called cartography, people. Look into it.” - A holographic cab driver"
 
-    assert length(Holotable.instances()) == 24
+    assert length(Holotable.instances()) == 25
 
     for instance <- Holotable.instances() do
       assert html =~ ~s(href="/holotable/#{instance.slug}")

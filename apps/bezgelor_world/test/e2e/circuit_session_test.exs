@@ -159,7 +159,8 @@ defmodule BezgelorWorld.E2E.CircuitSessionTest do
 
     # -- complete: a property of that group in the socket, one charge step, the Quartz Power Core --
     property = @property_of_group[group]
-    payload = complex_craft(station_guid, 5599, property, @quartz_core, 0, [1])
+    # CraftStats: the client sends each socket's property plus one (WildStar64 0x14059d660)
+    payload = complex_craft(station_guid, 5599, property + 1, @quartz_core, 0, [1])
     client = TestClient.send_packet(client, :client_crafting_complex_craft, payload)
     {client, finish} = TestClient.expect(client, :server_crafting_finish, 60_000)
     assert {true, 81_281} = finish_result(finish)
@@ -176,7 +177,7 @@ defmodule BezgelorWorld.E2E.CircuitSessionTest do
     client = TestClient.clear(client)
     client = TestClient.send_packet(client, :client_crafting_craft_item_auto_craft, u32s([0, station_guid, 5599, 1]))
     {client, _} = TestClient.expect(client, :server_crafting_current_craft, 30_000)
-    client = TestClient.send_packet(client, :client_crafting_complex_craft, complex_craft(station_guid, 5599, property, @quartz_core, 0, [4]))
+    client = TestClient.send_packet(client, :client_crafting_complex_craft, complex_craft(station_guid, 5599, property + 1, @quartz_core, 0, [4]))
     {client, finish} = TestClient.expect(client, :server_crafting_finish, 30_000)
     assert {false, 0} = finish_result(finish)
     assert cid |> Inventory.load() |> Inventory.item_count(81_821) == 4

@@ -6,7 +6,8 @@ defmodule BezgelorWorld.Quest.ItemRewards do
     * `:item` - a Quest2Reward of type Item: `Inventory.ItemCreate(Inventory, id, count)`
     * `:push_item` - Quest2 pushed items on accept: the same
     * `:take_item` - pushed items (and CollectItem items) reclaimed on completion:
-    `Inventory.ItemDelete(id, count)`
+    `Inventory.ItemDelete(id, count)`. At a turn-in, what the bags do not hold of a crafting
+    material is taken from the supply satchel (an abandon takes nothing from the satchel)
     * `:supply_item` - a quest-gated item nothing else supplies, given on accept
     only when the player doesn't have it already (a design, docs/design/designed-values.md, Quests)
   * `:quest_drop` - a quest item a kill dropped (`Zone.PlayerQuests.quest_drops/2`),
@@ -22,7 +23,7 @@ defmodule BezgelorWorld.Quest.ItemRewards do
   require Logger
 
   alias BezgelorProtocol.Packets.World.ServerItemError
-  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.{Inventory, SupplySatchel}
 
   @spec handle(:item | :push_item | :take_item | :quest_drop | :supply_item, integer() | nil, non_neg_integer(), non_neg_integer()) ::
           [struct()]
@@ -49,9 +50,16 @@ defmodule BezgelorWorld.Quest.ItemRewards do
         _ -> Inventory.create(model, item_id, count, :quest)
       end
 
+    # What a turn-in takes and the bags do not hold comes from the supply satchel, where
+    # CollectItem objectives count it. Read the bag count before the take.
+    short =
+      if kind == :take_item and turn_in?,
+        do: count - Inventory.item_count(Inventory.load(character_id), item_id),
+        else: 0
+
     with {:ok, model} <- result,
          {:ok, packets} <- Inventory.commit(model) do
-      packets
+      packets ++ take_from_satchel(character_id, item_id, short)
     else
       {:error, :item_inventory_full} when kind == :item and turn_in? ->
         raise "reward item #{item_id} x#{count} does not fit the bags"
@@ -74,6 +82,38 @@ defmodule BezgelorWorld.Quest.ItemRewards do
       # Inside a turn-in the whole turn-in is undone (Zone.PlayerQuests.complete/5).
       if Process.get(:quest_tx), do: reraise(error, __STACKTRACE__)
       []
+  end
+
+  # Takes up to `count` of a crafting material from the supply satchel (nothing for other items).
+  # Inside a turn-in's transaction, so a rollback puts it back.
+  defp take_from_satchel(_character_id, _item_id, count) when count < 1, do: []
+
+  defp take_from_satchel(character_id, item_id, count) do
+    case SupplySatchel.material_id(item_id) do
+      nil ->
+        []
+
+      material_id ->
+        unless BezgelorDb.Repo.in_transaction?(), do: BezgelorDb.WriteBehind.flush(character_id)
+
+        {:ok, packets} =
+          BezgelorDb.Repo.transaction(fn ->
+            BezgelorDb.Tradeskills.lock_character!(character_id)
+            satchel = SupplySatchel.load(character_id)
+
+            case min(count, SupplySatchel.count(satchel, item_id)) do
+              0 ->
+                []
+
+              n ->
+                {:ok, left} = SupplySatchel.take(satchel, material_id, n)
+                BezgelorWorld.EconomyEvents.items(character_id, [{item_id, -n}], :quest)
+                SupplySatchel.save(character_id, satchel, left)
+            end
+          end)
+
+        packets
+    end
   end
 
   # A reward that doesn't fit the bags arrives by mail instead.

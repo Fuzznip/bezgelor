@@ -248,7 +248,8 @@ defmodule BezgelorProtocol.PacketWriter do
   @spec write_wide_string_legacy(t(), String.t()) :: t()
   def write_wide_string_legacy(%__MODULE__{} = writer, string) when is_binary(string) do
     utf16 = :unicode.characters_to_binary(string, :utf8, {:utf16, :little})
-    length = String.length(string)
+    # The count is in UTF-16 code units, which is what the reader consumes.
+    length = div(byte_size(utf16), 2)
 
     writer
     |> write_uint32(length)

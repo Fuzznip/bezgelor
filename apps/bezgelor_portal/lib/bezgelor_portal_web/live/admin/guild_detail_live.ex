@@ -353,14 +353,14 @@ defmodule BezgelorPortalWeb.Admin.GuildDetailLive do
                   <span :if={active_until} class="badge badge-sm badge-success">active</span>
                 </li>
               </ul>
-              <form :if={"guilds.manage_bank" in @permissions} id="perk-form" phx-submit="perk" class="flex gap-2 items-end">
+              <form method="post" :if={"guilds.manage_bank" in @permissions} id="perk-form" phx-submit="perk" class="flex gap-2 items-end">
                 <select name="perk" class="select select-bordered select-sm">
                   <option :for={p <- @perk_catalog} :if={not Map.has_key?(@guild.perks, p.id)} value={p.id}>{p.name} ({p.id})</option>
                 </select>
                 <button type="submit" class="btn btn-sm">Unlock free</button>
               </form>
 
-              <form :if={"guilds.manage_bank" in @permissions} id="influence-form" phx-submit="influence" class="flex gap-2 items-end">
+              <form method="post" :if={"guilds.manage_bank" in @permissions} id="influence-form" phx-submit="influence" class="flex gap-2 items-end">
                 <input type="text" name="amount" placeholder="Influence (+/-)" class="input input-bordered input-sm" />
                 <button type="submit" class="btn btn-sm">Add influence</button>
               </form>
@@ -398,11 +398,11 @@ defmodule BezgelorPortalWeb.Admin.GuildDetailLive do
               </div>
 
               <div :if={"guilds.manage_bank" in @permissions} class="flex flex-wrap gap-4">
-                <form id="money-form" phx-submit="money" class="flex gap-2 items-end">
+                <form method="post" id="money-form" phx-submit="money" class="flex gap-2 items-end">
                   <input type="text" name="amount" placeholder="Copper (+/-)" class="input input-bordered input-sm" />
                   <button type="submit" class="btn btn-sm">Change credits</button>
                 </form>
-                <form :if={bank_tab_count(@guild) > 0} id="give-form" phx-submit="give" class="flex gap-2 items-end">
+                <form method="post" :if={bank_tab_count(@guild) > 0} id="give-form" phx-submit="give" class="flex gap-2 items-end">
                   <select name="tab" class="select select-bordered select-sm">
                     <option :for={tab <- 0..(bank_tab_count(@guild) - 1)//1} value={tab}>{tab_name(@guild, tab)}</option>
                   </select>
@@ -441,7 +441,7 @@ defmodule BezgelorPortalWeb.Admin.GuildDetailLive do
         <div :if={not @guild.disbanded and "guilds.manage" in @permissions} class="card bg-base-100 shadow">
           <div class="card-body">
             <h2 class="card-title">Game master</h2>
-            <form id="rename-form" phx-submit="rename" class="flex gap-2 items-end">
+            <form method="post" id="rename-form" phx-submit="rename" class="flex gap-2 items-end">
               <input type="text" name="name" value={@guild.name} class="input input-bordered input-sm" />
               <button type="submit" class="btn btn-sm">Rename</button>
             </form>

@@ -250,6 +250,88 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
     end
   end
 
+  # Reports 1017 and 1249: after the ambush nothing leads on. The friendly Skeech's only step is 4422; the next three moves
+  # (4426, 4429, 4430) say "follow the Life-Overseer projections", and the client has one projection for each place
+  # (Creature2 69061 DURINGAMBUSH, 69058 OUTSIDEXENO, 69059 OUTSIDEGRONYX, 69060 OUTSIDEPELL) with a visibility
+  # prerequisite on the event's objectives (36625-36628). Each stands while its condition holds.
+  describe "the Life-Overseer's projections lead on after the ambush" do
+    test "the data: four projections, each shown and hidden by the objectives of its visibility prerequisite" do
+      projections = Instances.for_world(@world)["shiphand"]["projections"]
+
+      shown =
+        for p <- projections,
+            into: %{},
+            do:
+              {p["creature"],
+               {p["at"], p["start"]["objective"], p["start"]["status"], p["stop"]["objective"]}}
+
+      assert shown == %{
+               69_061 => {49_225, 4425, "active", 4426},
+               69_058 => {48_711, 4425, "succeeded", 4426},
+               69_059 => {48_712, 4427, "succeeded", 4417},
+               69_060 => {48_713, 4417, "succeeded", 4444}
+             }
+
+      for p <- projections do
+        assert p["stop"]["status"] == "succeeded"
+        assert p["provenance"] in ["derived", "guess"] and is_binary(p["basis"])
+      end
+    end
+
+    test "from the ambush to the Creche, a projection stands at the next place while its step is ahead" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      shown = fn -> for id <- [69_061, 69_058, 69_059, 69_060], count_of(zone, id) > 0, do: id end
+      assert shown.() == []
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+
+      assert eventually(fn -> shown.() == [69_061] end, 10_000),
+             "during the ambush: #{inspect(shown.())}"
+
+      kill_all(zone, [67_999, 68_000])
+      await_status(zone, @event, 4425, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_061, 69_058] end, 10_000),
+             "after the ambush: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_058, wl(48_711), 3.0),
+             "the projection waits outside the Incubation Complex"
+
+      move(zone, player, wl(48_711))
+      await_status(zone, @event, 4426, :succeeded)
+      assert eventually(fn -> shown.() == [] end, 10_000), "at the airlock: #{inspect(shown.())}"
+
+      for id <- [4421, 4423, 4449, 4450, 4424, 4427], do: advance(zone, @event, id)
+      await_status(zone, @event, 4427, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_059] end, 10_000),
+             "out of the Incubation Complex: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_059, wl(48_712), 3.0)
+
+      for id <- [4429, 4420, 4417], do: advance(zone, @event, id)
+      await_status(zone, @event, 4417, :succeeded)
+
+      assert eventually(fn -> shown.() == [69_060] end, 10_000),
+             "Matron defeated: #{inspect(shown.())}"
+
+      assert [_] = creatures_of(zone, 69_060, wl(48_713), 3.0)
+
+      for id <- [4432, 4418, 4430, 4443, 4444], do: advance(zone, @event, id)
+      await_status(zone, @event, 4444, :succeeded)
+
+      assert eventually(fn -> shown.() == [] end, 10_000),
+             "the Life-Overseer defeated: #{inspect(shown.())}"
+    end
+  end
+
   describe "Level 2: what else the mission does" do
     test "a player who joins gets Fragment Zero's low gravity and a space helmet" do
       zone = zone()

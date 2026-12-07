@@ -6,7 +6,7 @@ defmodule BezgelorWorld.ItemProperties do
 
   `player/1` sums the equipped items' properties, as NexusForever
   `Player.CalculatePropertyValue` adds item properties to the base value.
-  Imbuements and runes are not modelled (TODO in NexusForever too).
+  A done imbuement adds its bonus (`BezgelorWorld.Imbuements`).
   """
 
   alias BezgelorData.Store
@@ -55,7 +55,13 @@ defmodule BezgelorWorld.ItemProperties do
   def sum(items) do
     items
     |> Enum.map(fn
-      %{item_id: id} = item -> merge(properties(id, Map.get(item, :circuit)), rune_properties(Map.get(item, :runes)))
+      %{item_id: id} = item ->
+        circuit = Map.get(item, :circuit)
+
+        properties(id, circuit)
+        |> merge(rune_properties(Map.get(item, :runes)))
+        |> merge(imbuement_properties(id, circuit, Map.get(item, :imbuement_progress)))
+
       id -> properties(id)
     end)
     |> Enum.reduce(%{}, fn props, acc -> Map.merge(acc, props, fn _k, a, b -> a + b end) end)
@@ -157,6 +163,31 @@ defmodule BezgelorWorld.ItemProperties do
   """
   @spec properties(non_neg_integer(), map() | nil) :: %{non_neg_integer() => float()}
   def properties(item_id, circuit \\ nil) do
+    case item_info(item_id, circuit) do
+      nil ->
+        %{}
+
+      info ->
+        {properties, budgets} = explicit(info)
+        implicit(info, properties, budgets)
+    end
+  end
+
+  # What an item's done imbuements add: each reward is a stat budget, scaled like the
+  # item's own (client FUN_14040ce50: item power x valuePerPoint x reward value).
+  defp imbuement_properties(item_id, circuit, progress) do
+    budgets = BezgelorWorld.Imbuements.budgets(item_id, progress)
+
+    with true <- budgets != %{},
+         %{} = info <- item_info(item_id, circuit) do
+      property_values(budgets, info)
+    else
+      _ -> %{}
+    end
+  end
+
+  # What the stat formulas need to know of an item, or nil for an unknown one.
+  defp item_info(item_id, circuit) do
     with {:ok, item} <- Store.get(:items, item_id),
          {:ok, family} <- Store.get(:item_families, item.family_id),
          {:ok, category} <- Store.get(:item_categories, item.category_id),
@@ -184,11 +215,9 @@ defmodule BezgelorWorld.ItemProperties do
         support: circuit_support(circuit) || support_power(item_id)
       }
 
-      info = Map.put(info, :item_power, item_power(info))
-      {properties, budgets} = explicit(info)
-      implicit(info, properties, budgets)
+      Map.put(info, :item_power, item_power(info))
     else
-      _ -> %{}
+      _ -> nil
     end
   end
 

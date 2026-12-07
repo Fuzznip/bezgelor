@@ -100,7 +100,12 @@ defmodule BezgelorProtocol.Opcode do
     {:server_store_purchase_history, 0x098E, "ServerStorePurchaseHistory"},
     # A unit's stealth state (unit id, 1 bit): the client's handler calls the unit's SetStealth
     # (see Packets.World.ServerUnitStealth).
-    {:server_unit_stealth, 0x08F5, "ServerUnitStealth"}
+    {:server_unit_stealth, 0x08F5, "ServerUnitStealth"},
+    # A pet command button of a shown bar: the bar's slot and the button's index, two u32 (the
+    # client's pack function 0x14007ec70 for both; the shortcut execution, 0x1405c9b90, sends
+    # 0x068A for shortcut type 11 and 0x0073 for type 12). The names are ours.
+    {:client_pet_command, 0x068A, "ClientPetCommand"},
+    {:client_pet_bar_command, 0x0073, "ClientPetBarCommand"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.

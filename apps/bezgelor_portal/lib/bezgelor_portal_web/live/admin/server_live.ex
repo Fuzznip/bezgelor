@@ -141,7 +141,7 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
           <a href="/admin/notices" class="link link-primary">Login Notices</a>.
         </p>
 
-        <form id="broadcast-form" phx-submit="send_broadcast" class="mt-4 space-y-4">
+        <form method="post" id="broadcast-form" phx-submit="send_broadcast" class="mt-4 space-y-4">
           <div class="form-control">
             <label class="label"><span class="label-text">Target</span></label>
             <select name="target" class="select select-bordered">

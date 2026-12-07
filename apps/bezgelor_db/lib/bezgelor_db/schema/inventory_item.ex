@@ -56,6 +56,9 @@ defmodule BezgelorDb.Schema.InventoryItem do
     field :circuit, :map
     field :runes, :map
 
+    # How many of the item's imbuements are done (BezgelorWorld.Imbuements)
+    field :imbuement_progress, :integer, default: 0
+
     timestamps(type: :utc_datetime)
   end
 
@@ -64,7 +67,7 @@ defmodule BezgelorDb.Schema.InventoryItem do
     |> cast(attrs, [
       :character_id, :item_id, :container_type, :bag_index, :slot,
       :quantity, :max_stack, :durability, :max_durability, :bound,
-      :random_seed, :enchant_id, :gem_ids, :charges, :circuit, :runes
+      :random_seed, :enchant_id, :gem_ids, :charges, :circuit, :runes, :imbuement_progress
     ])
     |> validate_required([:character_id, :item_id, :slot])
     |> validate_number(:quantity, greater_than: 0)

@@ -57,8 +57,31 @@ defmodule BezgelorWorld.Zone.WhitevaleShipsTest do
       assert {:ok, location} = Teleport.world_location(unquote(location_id))
       assert location.world_id == 51
 
-      assert {:ok, %{direction: :travel, to: ^location}} = Instances.portal(unquote(creature))
+      assert {:ok, %{direction: :travel, to: to}} = Instances.portal(unquote(creature))
+      assert Map.delete(to, :world_change) == location
       click(unquote(world), unquote(creature), unquote(Macro.escape(at)), ctx)
+    end
+  end
+
+  # Thayd and Whitevale are both world 51, so Thayd's ship was the one ship moved by the in-world relocate
+  # (ServerLoadingScreen, no world change). The client dropped 5 and 14 s after that arrival in 2 of 3 trips
+  # (vm1, 2026-12-05 and 12-06); the ships that change worlds (Northern Wastes, Arcterra, Crimson Badlands,
+  # Illium's ship to Whitevale) did not. Its landing, and the way back from it, take the full world change.
+  for creature <- [67_490, 46_185] do
+    test "the Thayd-Whitevale ship #{creature} moves the player by a full world change" do
+      assert %{to: to} = BezgelorWorld.TransportShips.get(unquote(creature))
+      assert to.world_id == 51
+      assert to[:world_change] == true
+
+      session = %{world_id: 51, entity_guid: 1, instance_id: 1}
+      refute Teleport.in_world?(session, to)
+    end
+  end
+
+  test "the ships to other worlds are unchanged" do
+    for creature <- [67_494, 67_489, 67_480] do
+      assert %{to: to} = BezgelorWorld.TransportShips.get(creature)
+      refute Map.has_key?(to, :world_change)
     end
   end
 end
