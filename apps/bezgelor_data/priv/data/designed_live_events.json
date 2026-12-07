@@ -1,0 +1,20 @@
+{
+ "_comment": "Live events (holidays) the server can switch on: BezgelorWorld.LiveEvents. None is on by default. No dates here: a calendar would drive the switch (docs/design/live-events.md).",
+ "events": [
+  {
+   "id": "winterfest",
+   "name": "Protostar Winterfest",
+   "live_event_id": 14,
+   "public_event_ids": [
+    671
+   ],
+   "world_ids": [
+    3094
+   ],
+   "vendor_tags": [],
+   "store_tags": [],
+   "provenance": "derived",
+   "basis": "LiveEvent 14; PublicEvent 671 (liveEventIdLifetime 14); World 3094 Map\\ProtostarWinterfest"
+  }
+ ]
+}

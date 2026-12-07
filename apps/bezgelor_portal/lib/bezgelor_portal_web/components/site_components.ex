@@ -115,6 +115,19 @@ defmodule BezgelorPortalWeb.SiteComponents do
   defp tone_class(_), do: "bg-white/10 text-white/70"
 
   @doc """
+  The contact address (`Community.contact_email/0`) as a mailto link, inside a sentence.
+  """
+  attr :class, :string, default: "underline"
+
+  def contact_email(assigns) do
+    assigns = assign(assigns, :email, Community.contact_email())
+
+    ~H"""
+    <a href={"mailto:" <> @email} class={@class}>{@email}</a>
+    """
+  end
+
+  @doc """
   Inline "where to ask" words: `Discord or a GitHub issue` while a Discord invite is set,
   `a GitHub issue` (and, with `bug`, `/c bug` in the game) while it is not. Reads
   `BezgelorPortalWeb.Community`.
@@ -221,8 +234,7 @@ defmodule BezgelorPortalWeb.SiteComponents do
       <p class="text-[var(--gaming-orange)] font-bold">Draft, pending legal review</p>
       <p class="text-white/70 text-sm mt-1">
         This text describes what the server does today, in plain words. It has not been reviewed by a
-        lawyer and may change. If something here worries you, ask via
-        <.contact_links bug={false} />.
+        lawyer and may change. If anything here worries you, write to <.contact_email />.
       </p>
     </div>
     """

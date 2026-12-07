@@ -75,6 +75,55 @@ defmodule BezgelorWorld.Zone.PlayerAurasTest do
              check(out)
   end
 
+  test "an ActionBarSet aura shows its bar to the holder and hides it when it ends" do
+    # "c957 - charge retractor action bar" 44469: ActionBarShortcutSet 409 in the pet bar slot (1).
+    {:ok, spell4} = BezgelorData.Store.get(:spells, 44_469)
+    [effect] = BezgelorData.Store.get_spell4_effects(44_469)
+    t = %{unit: %{guid: @guid}, effects: []}
+    caster = %{guid: @guid}
+
+    {_, [{:apply_aura, @guid, aura}], _} =
+      BezgelorWorld.Spell.AuraEffects.apply(effect, 9, t, 0, spell4, caster, {[t], [], []})
+
+    assert aura.action_bar == %{shortcut_set: 1, set_id: 409}
+
+    {info, out, _} = PlayerAuras.apply(info(), @guid, Map.put(aura, :cast_id, 1), 0)
+    assert [shown] = for({:to_player, :server_show_action_bar, bin} <- out, do: bin)
+
+    # The bar's buttons cast through the set it shows (ClientGameCommand, `Zone.Instance.bar_button/3`).
+    assert PlayerAuras.shown_bar(info, 1) == 409 and PlayerAuras.shown_bar(info, 0) == nil
+    {info, out, _} = PlayerAuras.remove(info, @guid, {:spell4, 44_469}, :removed)
+    assert [hidden] = for({:to_player, :server_show_action_bar, bin} <- out, do: bin)
+    assert PlayerAuras.shown_bar(info, 1) == nil
+
+    # With a bot out the pet bar slot goes back to the bot bar (299, naming the bot).
+    bot = %{expires_at: nil, passive: false}
+
+    {info, _, _} =
+      PlayerAuras.apply(Map.put(info(), :pets, %{1 => bot}), @guid, Map.put(aura, :cast_id, 2), 0)
+
+    {_info, out, _} = PlayerAuras.remove(info, @guid, {:spell4, 44_469}, :removed)
+    assert [back] = for({:to_player, :server_show_action_bar, bin} <- out, do: bin)
+    assert bits(back) == {1, 299, 1}
+
+    # ShortcutSet (4 bits), ActionBarShortcutSetId (14 bits), the unit (32 bits); set 0 with
+    # unit 0 hides it.
+    assert bits(shown) == {1, 409, @guid} and bits(hidden) == {1, 0, 0}
+
+    if ClientOracle.available?() do
+      assert :ok = ClientOracle.accepts?(:server_show_action_bar, shown)
+      assert :ok = ClientOracle.accepts?(:server_show_action_bar, hidden)
+    end
+  end
+
+  defp bits(bin) do
+    r = BezgelorProtocol.PacketReader.new(bin)
+    {:ok, set, r} = BezgelorProtocol.PacketReader.read_bits(r, 4)
+    {:ok, id, r} = BezgelorProtocol.PacketReader.read_bits(r, 14)
+    {:ok, unit, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+    {set, id, unit}
+  end
+
   test "an absorb aura's removal says the shield is gone" do
     {info, _, _} = PlayerAuras.apply(info(), @guid, aura(32823, 1, %{absorb: true}), 0)
     {_info, _out, changes} = PlayerAuras.expire(info, @guid, 5_000)

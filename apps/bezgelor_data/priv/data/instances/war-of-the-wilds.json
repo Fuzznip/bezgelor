@@ -2191,7 +2191,7 @@
    "name": "Samu-Samu Chieftain",
    "position": [
     3928.69,
-    -692.27,
+    -695.9,
     -5310.05
    ],
    "yaw": 0.0,
@@ -2200,7 +2200,12 @@
    "role": "boss",
    "phase": 0,
    "faction1": 891,
-   "faction2": 891
+   "faction2": 891,
+   "height": {
+    "was": -692.27,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.63 m above the floor; the terrain height under it: 15 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "wotw-giant-skeech",

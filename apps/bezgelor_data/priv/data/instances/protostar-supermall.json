@@ -1,0 +1,440 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "written by hand from the client tables (World 3094, WorldLocation2, Creature2, InstancePortal); see docs/design/live-events.md",
+ "slug": "protostar-supermall",
+ "name": "Protostar's SuperMall-in-the-Sky",
+ "kind": "expedition",
+ "world_id": 3094,
+ "world_asset": "Map/ProtostarWinterfest",
+ "zone_ids": [
+  4616,
+  4617,
+  4655,
+  4656,
+  4657,
+  4658,
+  4659,
+  4660,
+  4661,
+  4662,
+  4663,
+  4664,
+  4665,
+  4666,
+  4667,
+  4668,
+  4669,
+  4670,
+  4671,
+  4672
+ ],
+ "public_event_ids": [],
+ "matching_game_map_ids": [
+  97
+ ],
+ "group_finder": false,
+ "group_size": {
+  "max": 5,
+  "provenance": "derived",
+  "basis": "MatchingGameMap 97: an expedition team of 5"
+ },
+ "lockout": {
+  "period": "none",
+  "provenance": "guess",
+  "basis": "a daily quest sends players back every day; expeditions had no lockout"
+ },
+ "spawn_source": "instance",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "from client tables (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "designed: our choice (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "kind": "start",
+   "label": "Grand Entrance, on the arrival ship (players appear here)",
+   "world_id": 3094,
+   "world_location_id": 47085,
+   "position": [
+    594.6,
+    -896.3,
+    81.2
+   ],
+   "yaw": 140.3,
+   "provenance": "derived",
+   "basis": "WorldLocation2 47085 (world 3094, WorldZone 4671 Grand Entrance), position and facing. A data set contributed by michaeln23 (Discord) names it as the map entrance too; no capture of the expedition is known."
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "SuperMall Teleporter, Illium, Parade Grounds",
+   "world_id": 22,
+   "creature_id": 68653,
+   "instance_portal_id": 181,
+   "world_location_id": 49201,
+   "dialog": false,
+   "provenance": "derived",
+   "basis": "Creature2 68653 names InstancePortal 181 (type 1, levels 10-50); the unit stands at WorldLocation2 49201 (designed_live_event_spawns.json). No position here, so nobody without a return location is sent to one capital whatever their faction."
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "SuperMall Teleporter, Thayd, Shindig Hollow",
+   "world_id": 51,
+   "creature_id": 68654,
+   "instance_portal_id": 181,
+   "world_location_id": 49203,
+   "dialog": false,
+   "provenance": "derived",
+   "basis": "Creature2 68654 names InstancePortal 181 (type 1, levels 10-50); the unit stands at WorldLocation2 49203 (designed_live_event_spawns.json). No position here, so nobody without a return location is sent to one capital whatever their faction."
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Mall Exit Portal beside the arrival ship",
+   "world_id": 3094,
+   "creature_id": 68926,
+   "instance_portal_id": 182,
+   "provenance": "derived",
+   "basis": "Creature2 68926 names InstancePortal 182 (type 3, an exit). Where it stands is designed (spawns)."
+  }
+ ],
+ "objectives": [],
+ "spawns": [
+  {
+   "id": "greeter",
+   "creature_id": 68635,
+   "position": [
+    560.9,
+    -908.1,
+    119.0
+   ],
+   "yaw": -42.8,
+   "level": 50,
+   "entity_type": 0,
+   "provenance": "guess",
+   "basis": "Designed placement at WorldLocation2 49197, the gather point of the greeter's objective (PublicEventObjective 4388)."
+  },
+  {
+   "id": "exit-portal",
+   "creature_id": 68926,
+   "position": [
+    581.2,
+    -905.0,
+    97.3
+   ],
+   "yaw": 139.6,
+   "level": 50,
+   "entity_type": 14,
+   "provenance": "guess",
+   "basis": "At WorldLocation2 49320, a client location between the start (47085) and the greeter, where a note in the data contributed by michaeln23 (Discord) puts the exit portal. Not from a capture."
+  },
+  {
+   "id": "phineas-hologram",
+   "creature_id": 72563,
+   "position": [
+    464.0,
+    -908.1,
+    297.8
+   ],
+   "yaw": 0.0,
+   "level": 50,
+   "entity_type": 0,
+   "provenance": "guess",
+   "basis": "Designed placement at WorldLocation2 49321 on the central floor. The client names no spot for the meet and greet."
+  },
+  {
+   "id": "phineas-projector",
+   "creature_id": 72564,
+   "position": [
+    464.0,
+    -908.1,
+    297.8
+   ],
+   "yaw": 0.0,
+   "level": 1,
+   "entity_type": 0,
+   "provenance": "guess",
+   "basis": "Designed placement under the hologram (phineas-hologram)."
+  },
+  {
+   "id": "marker-toybots",
+   "creature_id": 68349,
+   "position": [
+    224.8,
+    -863.6,
+    167.7
+   ],
+   "yaw": 0.0,
+   "level": 1,
+   "entity_type": 10,
+   "provenance": "derived",
+   "basis": "Gather marker at WorldLocation2 49011, as placed in the data contributed by michaeln23 (Discord). The events are not built."
+  },
+  {
+   "id": "marker-automania",
+   "creature_id": 68270,
+   "position": [
+    581.6,
+    -884.2,
+    446.1
+   ],
+   "yaw": 0.0,
+   "level": 1,
+   "entity_type": 10,
+   "provenance": "derived",
+   "basis": "Gather marker at WorldLocation2 48958, as placed in the data contributed by michaeln23 (Discord). The events are not built."
+  },
+  {
+   "id": "shopper-entrance-1",
+   "creature_id": 68900,
+   "position": [
+    553.9,
+    -908.1,
+    124.0
+   ],
+   "yaw": -54.5,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49197, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-entrance-2",
+   "creature_id": 68901,
+   "position": [
+    551.9,
+    -908.1,
+    125.0
+   ],
+   "yaw": -56.3,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49197, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-entrance-3",
+   "creature_id": 68904,
+   "position": [
+    568.9,
+    -907.5,
+    126.0
+   ],
+   "yaw": 48.8,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49197, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-entrance-4",
+   "creature_id": 68917,
+   "position": [
+    569.9,
+    -907.3,
+    124.0
+   ],
+   "yaw": 60.9,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49197, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-bogo-1",
+   "creature_id": 68902,
+   "position": [
+    550.5,
+    -908.1,
+    197.5
+   ],
+   "yaw": 53.1,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49063, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-bogo-2",
+   "creature_id": 68903,
+   "position": [
+    552.5,
+    -908.1,
+    196.5
+   ],
+   "yaw": 71.6,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49063, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-bogo-3",
+   "creature_id": 68931,
+   "position": [
+    541.5,
+    -908.1,
+    191.5
+   ],
+   "yaw": -121.0,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49063, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-tower-1",
+   "creature_id": 68918,
+   "position": [
+    498.8,
+    -908.1,
+    276.7
+   ],
+   "yaw": 31.0,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49064, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-tower-2",
+   "creature_id": 68919,
+   "position": [
+    500.8,
+    -908.1,
+    277.7
+   ],
+   "yaw": 39.8,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49064, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-tower-3",
+   "creature_id": 68933,
+   "position": [
+    491.8,
+    -908.1,
+    266.7
+   ],
+   "yaw": -141.3,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49064, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-tills-1",
+   "creature_id": 68928,
+   "position": [
+    532.2,
+    -908.1,
+    267.7
+   ],
+   "yaw": 161.6,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49187, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-tills-2",
+   "creature_id": 68929,
+   "position": [
+    534.2,
+    -908.1,
+    268.7
+   ],
+   "yaw": 141.3,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49187, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-basement-1",
+   "creature_id": 68935,
+   "position": [
+    418.5,
+    -908.1,
+    277.3
+   ],
+   "yaw": -31.0,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49199, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-basement-2",
+   "creature_id": 68936,
+   "position": [
+    416.5,
+    -908.1,
+    276.3
+   ],
+   "yaw": -51.3,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 49199, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-doorbuster-1",
+   "creature_id": 68932,
+   "position": [
+    509.0,
+    -908.1,
+    401.0
+   ],
+   "yaw": 128.7,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 48965, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-doorbuster-2",
+   "creature_id": 68930,
+   "position": [
+    511.0,
+    -908.1,
+    402.0
+   ],
+   "yaw": 113.2,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 48965, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-doorbuster-3",
+   "creature_id": 68934,
+   "position": [
+    498.0,
+    -908.1,
+    409.0
+   ],
+   "yaw": -56.3,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 48965, on the terrain floor, facing it."
+  },
+  {
+   "id": "shopper-doorbuster-4",
+   "creature_id": 68937,
+   "position": [
+    500.0,
+    -908.1,
+    411.0
+   ],
+   "yaw": -33.7,
+   "level": 50,
+   "entity_type": 10,
+   "provenance": "guess",
+   "basis": "Designed placement beside WorldLocation2 48965, on the terrain floor, facing it."
+  }
+ ],
+ "encounters": []
+}

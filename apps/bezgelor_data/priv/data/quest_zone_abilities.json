@@ -85,6 +85,33 @@
    "basis": "Spell4 36312 is tagged Q7000, has a player tooltip and is granted by no table; its cast group is TargetGroup 4015, the group ActivateTargetGroup objective 12751 names",
    "radius": 15.0,
    "radius_basis": "Spell4 36312 targetMaxRange"
+  },
+  {
+   "quest_id": 7023,
+   "objective_id": 12826,
+   "spell4_id": 38040,
+   "provenance": "derived",
+   "basis": "Spell4 38040 is tagged Q7023, has a player tooltip, is granted only by an action bar set and only sends RavelSignals, behind caster prerequisites \"within 5 m of\" a WorldLocation2 (type 16); SucceedCSI objective 12826's unit has no activate spell",
+   "radius": 5.0,
+   "radius_basis": "the largest \"within\" distance of Spell4 38040's RavelSignal prerequisites"
+  },
+  {
+   "quest_id": 7023,
+   "objective_id": 12827,
+   "spell4_id": 38040,
+   "provenance": "derived",
+   "basis": "Spell4 38040 is tagged Q7023, has a player tooltip, is granted only by an action bar set and only sends RavelSignals, behind caster prerequisites \"within 5 m of\" a WorldLocation2 (type 16); SucceedCSI objective 12827's unit has no activate spell",
+   "radius": 5.0,
+   "radius_basis": "the largest \"within\" distance of Spell4 38040's RavelSignal prerequisites"
+  },
+  {
+   "quest_id": 7023,
+   "objective_id": 12828,
+   "spell4_id": 38040,
+   "provenance": "derived",
+   "basis": "Spell4 38040 is tagged Q7023, has a player tooltip, is granted only by an action bar set and only sends RavelSignals, behind caster prerequisites \"within 5 m of\" a WorldLocation2 (type 16); SucceedCSI objective 12828's unit has no activate spell",
+   "radius": 5.0,
+   "radius_basis": "the largest \"within\" distance of Spell4 38040's RavelSignal prerequisites"
   }
  ]
 }

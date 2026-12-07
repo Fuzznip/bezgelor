@@ -140,7 +140,11 @@ defmodule BezgelorData.Instances do
 
   @doc """
   Portal units named by the instance data, by Creature2 id:
-  `%{slug, world_id, direction: :enter | :exit, instance_portal_id}`.
+  `%{slug, world_id, direction: :enter | :exit, instance_portal_id}`, and for a
+  portal walked into, the optional `trigger_radius` (metres round the unit's
+  centre) and `triggers` (`[%{position: {x, y, z}, radius}]`: further places
+  that use the portal, where players stand to walk into it;
+  `BezgelorWorld.Zone.PortalPads`).
   """
   @spec portals() :: %{non_neg_integer() => map()}
   def portals, do: data().portals
@@ -368,7 +372,25 @@ defmodule BezgelorData.Instances do
          # `"dialog": false`: the portal takes the player in without the game
          # mode dialog (the Combat Training Room has no difficulties).
          dialog: e["dialog"] != false
-       }}
+       }
+       |> with_trigger_radius(e["trigger_radius"])
+       |> with_triggers(e["triggers"])}
     end
   end
+
+  defp with_trigger_radius(portal, r) when is_number(r) and r > 0,
+    do: Map.put(portal, :trigger_radius, r / 1)
+
+  defp with_trigger_radius(portal, _), do: portal
+
+  defp with_triggers(portal, list) when is_list(list) do
+    triggers =
+      for %{"position" => [x, y, z], "radius" => r} <- list,
+          is_number(r) and r > 0,
+          do: %{position: {x / 1, y / 1, z / 1}, radius: r / 1}
+
+    if triggers == [], do: portal, else: Map.put(portal, :triggers, triggers)
+  end
+
+  defp with_triggers(portal, _), do: portal
 end

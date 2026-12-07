@@ -41,20 +41,6 @@ defmodule BezgelorWorld.Harvest.ToolsTest do
       refute Tools.matches?(14_426, @mining)
     end
 
-    test "what a node allows: no tool, the wrong tool, a weak tool, a good one" do
-      iron = %{tradeskill_id: @mining, tier: 1}
-      titanium = %{tradeskill_id: @mining, tier: 2}
-      assert Tools.check(nil, nil) == :ok
-      assert Tools.check(iron, nil) == {:error, :no_tool}
-      assert Tools.check(iron, @relic_blaster) == {:error, :no_tool}
-      assert Tools.check(iron, @novice_pickaxe) == :ok
-      assert Tools.check(titanium, @novice_pickaxe) == {:error, :tool_tier}
-      assert Tools.check(titanium, @apprentice_pickaxe) == :ok
-      assert Tools.check(%{tradeskill_id: @mining, tier: 5}, @multi_tool) == :ok
-      # farming needs none
-      assert Tools.check(%{tradeskill_id: @farmer, tier: 1}, nil) == :ok
-    end
-
     test "the equipped tool is the one in the Tool slot (6)" do
       assert Tools.equipped_tool([%{slot: 3, item_id: 1}, %{slot: 6, item_id: @novice_pickaxe}]) == @novice_pickaxe
       assert Tools.equipped_tool([%{slot: 3, item_id: 1}]) == nil

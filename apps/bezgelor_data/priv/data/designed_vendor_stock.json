@@ -1,0 +1,40 @@
+{
+  "additions": [
+    {
+      "creature_id": 35997,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    },
+    {
+      "creature_id": 36130,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    },
+    {
+      "creature_id": 36131,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    },
+    {
+      "creature_id": 36132,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    },
+    {
+      "creature_id": 36133,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    },
+    {
+      "creature_id": 67549,
+      "item_ids": [81866, 81867, 81868, 81869, 84010, 81870, 81871, 81872, 81873, 84011],
+      "provenance": "derived",
+      "basis": "Our choice of vendor: the client prices these reagents as vendor goods (Item2VendorPrice) and quest 7515 sends the player to a vendbot for thread; no source lists which vendors sold the rest."
+    }
+  ]
+}

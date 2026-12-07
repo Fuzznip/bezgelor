@@ -17,6 +17,14 @@ defmodule BezgelorWorld.ObjectiveTeleports do
       in Progress", Dominion 9063 and Exile 9122). The entry of a quest in the log wins over the
       unit's entry for anyone (`quest` null), which serves a player with none of its quests.
 
+  A unit can be both: the step of a quest whose objective entry names it (`"used_unit"`, the
+  Ship Controls 39962 of "Last Resistance", or the objective's own unit), and an exit unit for
+  anyone. A player who holds that quest with that step still to do is moved by the step alone
+  (when its objective completes, after the steps before it), never by the entry for anyone too:
+  one use, one move. Once the step is done (the quest achieved and not yet handed in, or
+  completed), or for a player who never took it, the unit's entry for anyone moves them: nothing
+  else would (retest A7 step 3, the Navigation Controls 46980 with A Daring Escape achieved).
+
   Its destination (`to`) is a WorldLocation2 (`world_location`) or an explicit world, zone,
   position and yaw. The destination's zone is information (`world_zone`), not part of the
   teleport, as for the Eldan Teleporters: the client reports the zone it enters
@@ -34,6 +42,8 @@ defmodule BezgelorWorld.ObjectiveTeleports do
   alias BezgelorWorld.Quest.Info
 
   @file_name "objective_teleports.json"
+  # QuestState Completed (BezgelorWorld.Quest.QuestLog).
+  @completed 3
 
   @type entry :: %{
           optional(:objective) => non_neg_integer(),
@@ -70,18 +80,49 @@ defmodule BezgelorWorld.ObjectiveTeleports do
   The exit entry of a unit of Creature2 `creature_id` for a player with `log` (a QuestLog or
   nil), or nil: the
   unit's entry for a quest in the log (the lowest quest id when the log holds several), else
-  its entry for anyone.
+  its entry for anyone, unless the unit is the step of a quest in the log whose objective is
+  still to do (an objective entry's `used_unit`: that step moves the player when it completes).
   """
   @spec exit_unit(non_neg_integer(), map() | nil, map()) :: entry() | nil
   def exit_unit(creature_id, log, table \\ all()) do
+    held = quests(log)
+
     for_quest =
-      log
-      |> quests()
+      held
       |> Map.keys()
       |> Enum.sort()
       |> Enum.find_value(&Map.get(table.units, {creature_id, &1}))
 
-    for_quest || Map.get(table.units, {creature_id, nil})
+    cond do
+      for_quest != nil -> for_quest
+      on_step?(creature_id, held, table) -> nil
+      true -> Map.get(table.units, {creature_id, nil})
+    end
+  end
+
+  # Does the player hold a quest whose step, a use of this unit, is still to do? A step done
+  # (the quest achieved, waiting for its hand-in) moves nobody again.
+  defp on_step?(creature_id, held, table) do
+    table
+    |> Map.get(:step_units, %{})
+    |> Map.get(creature_id, [])
+    |> Enum.any?(fn {quest_id, objective_id} ->
+      case Map.get(held, quest_id) do
+        %{state: @completed} -> false
+        nil -> false
+        quest -> not step_done?(quest, quest_id, objective_id)
+      end
+    end)
+  end
+
+  defp step_done?(quest, quest_id, objective_id) do
+    with {:ok, info} <- Info.get(quest_id),
+         index when is_integer(index) <-
+           Enum.find_index(info.objectives, &(&1.id == objective_id)) do
+      done?(quest, index, Enum.at(info.objectives, index))
+    else
+      _ -> false
+    end
   end
 
   defp quests(%{quests: quests}) when is_map(quests), do: quests
@@ -94,7 +135,9 @@ defmodule BezgelorWorld.ObjectiveTeleports do
       Enum.at(Map.get(quest, :objectives) || [], index, 0) >= max(Info.max_progress(objective), 1)
 
   @doc """
-  The table: `%{by_quest: %{quest_id => [entry]}, units: %{{creature_id, quest_id | nil} => entry}}`.
+  The table: `%{by_quest: %{quest_id => [entry]}, units: %{{creature_id, quest_id | nil} => entry},
+  step_units: %{creature_id => [{quest_id, objective_id}]}}` (`step_units`: the units objective
+  entries name as their step's, `used_unit`).
   """
   @spec all() :: map()
   def all do
@@ -128,11 +171,19 @@ defmodule BezgelorWorld.ObjectiveTeleports do
         |> Enum.filter(& &1.objective)
         |> Enum.reject(& &1.creature)
         |> Enum.group_by(& &1.quest),
-      units: for(e <- entries, e.creature, into: %{}, do: {{e.creature, e.quest}, e})
+      units: for(e <- entries, e.creature, into: %{}, do: {{e.creature, e.quest}, e}),
+      step_units:
+        for(
+          %{"objective" => o, "used_unit" => unit, "quest" => q} = e <- list,
+          is_integer(o) and is_integer(unit) and is_integer(q) and is_nil(e["creature"]),
+          destination(e["to"]) != nil,
+          reduce: %{},
+          do: (acc -> Map.update(acc, unit, [{q, o}], &Enum.uniq([{q, o} | &1])))
+        )
     }
   end
 
-  def parse(_), do: %{by_quest: %{}, units: %{}}
+  def parse(_), do: %{by_quest: %{}, units: %{}, step_units: %{}}
 
   defp destination(%{"world_location" => id}) when is_integer(id) do
     case Teleport.world_location(id) do

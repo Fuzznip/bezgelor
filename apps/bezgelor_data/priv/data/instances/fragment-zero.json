@@ -885,7 +885,7 @@
    "name": "R-163 \"Ambusher\"",
    "position": [
     9892.72,
-    -781.19,
+    -783.38,
     -6040.75
    ],
    "yaw": 13.8,
@@ -893,7 +893,12 @@
    "provenance": "guess",
    "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
    "faction1": 248,
-   "faction2": 248
+   "faction2": 248,
+   "height": {
+    "was": -781.19,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.18 m above the floor; the terrain height under it: 7 of 7 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p2-2",
@@ -3723,6 +3728,80 @@
    "provenance": "guess",
    "basis": "Objective 4422 (the friendly Skeech step; derived: a participants-in-trigger-volume objective at WorldLocation2 49225, radius 1 m, which counts every member within 5 m; the ambush 4425 starts after it, derived); the friendly Skeech E-754 (Creature2 67991, phase 1, derived) stands at WorldLocation2 48709 (4397's anchor) and is the one that walks: the phase 1 spawn is adopted, not spawned again. It walks the group from 48709 to 49225 while a member is within 45 m, waits when nobody is, and stays at the ambush once the objective is done. The route is a straight line and the pace is ours (guess)"
   },
+  "projections": [
+   {
+    "creature": 69061,
+    "faction": 219,
+    "at": 49225,
+    "yaw": -12.3,
+    "start": {
+     "event": 680,
+     "objective": 4425,
+     "status": "active"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4426,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Creature2 69061 \"Life-Overseer\" (Holo Projection DURINGAMBUSH, faction 219) has visibility prerequisite 36625: shown while objective 4426 has not succeeded (derived: Prerequisite type 118, PublicEventObjective status; its only condition). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: during the ambush. It stands on the ambush anchor 49225 from the moment the ambush begins (the prerequisite would show it from the start of the event: shown with the ambush is a guess from its name) until the group reaches the Incubation Complex airlock (derived); the spot on the anchor and the facing toward where the group came from are guesses"
+   },
+   {
+    "creature": 69058,
+    "faction": 219,
+    "at": 48711,
+    "yaw": 72.6,
+    "start": {
+     "event": 680,
+     "objective": 4425,
+     "status": "succeeded"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4426,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Creature2 69058 \"Life-Overseer\" (Holo Projection OUTSIDEXENO, faction 219) has visibility prerequisite 36626: shown once objective 4425 (the ambush) has succeeded and while 4426 has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Xenobyte wing (the Incubation Complex). It stands on 4426's anchor 48711 (zone 4625, the Incubation Complex: derived), the place 4426 asks the group to reach; on the anchor itself and facing the ambush are guesses"
+   },
+   {
+    "creature": 69059,
+    "faction": 219,
+    "at": 48712,
+    "yaw": -87.4,
+    "start": {
+     "event": 680,
+     "objective": 4427,
+     "status": "succeeded"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4417,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Creature2 69059 \"Life-Overseer\" (Holo Projection OUTSIDEGRONYX, faction 219) has visibility prerequisite 36627: shown once objective 4427 (back at the Incubation airlock) has succeeded and while 4417 (Project \"Matron\") has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Gronyx wing (the Biomatics Chamber). It stands on 4429's anchor 48712 (zone 4630, the Biomatics Chamber: derived), the place 4429 asks the group to reach; on the anchor itself and facing the Incubation Complex are guesses"
+   },
+   {
+    "creature": 69060,
+    "faction": 219,
+    "at": 48713,
+    "yaw": 56.0,
+    "start": {
+     "event": 680,
+     "objective": 4417,
+     "status": "succeeded"
+    },
+    "stop": {
+     "event": 680,
+     "objective": 4444,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Creature2 69060 \"Life-Overseer\" (Holo Projection OUTSIDEPELL, faction 219) has visibility prerequisite 36628: shown once objective 4417 (Project \"Matron\") has succeeded and while 4444 (the Life-Overseer) has not (derived: Prerequisite type 118, PublicEventObjective status; both conditions). The steps 4426, 4429 and 4430 ask the group to follow the Life-Overseer's projections (derived), and the projection's description names its place: outside the Pell wing (the Life-Overseer's Creche). It stands on 4430's anchor 48713 (zone 4633, the Creche: derived), the place 4430 asks the group to reach; on the anchor itself and facing the Biomatics Chamber are guesses"
+   }
+  ],
   "escort": {
    "creature": {
     "normal": 68860,

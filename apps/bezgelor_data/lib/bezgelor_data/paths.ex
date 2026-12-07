@@ -332,13 +332,28 @@ defmodule BezgelorData.Paths do
         do: creature
   end
 
-  @doc "Creature2 ids a scan-type mission (Scan, ScanChecklist, FieldStudy, SpecimenSurvey) counts."
+  @doc "Every creature a Soldier holdout spawns for the player to protect."
+  @spec holdout_defenders() :: MapSet.t(non_neg_integer())
+  def holdout_defenders do
+    for {_mission, h} <- targets().holdouts, creature <- h.defend || [], into: MapSet.new(), do: creature
+  end
+
+  @doc """
+  Creature2 ids a scan-type mission (Scan, ScanChecklist, FieldStudy, SpecimenSurvey) counts: the
+  derived targets (`path_mission_targets.json`) and the ones Jabbithole recorded for the mission
+  (`scan_targets_reference.json`, `tools/ground_truth/jabbithole_scan_targets.py`).
+  """
   @spec scan_targets(non_neg_integer()) :: [non_neg_integer()]
   def scan_targets(mission_id), do: get_in(targets(), [:scans, mission_id, :creatures]) || []
 
+  @doc "The creatures Jabbithole recorded for a scan mission (reference), or `[]`."
+  @spec scan_reference(non_neg_integer()) :: [non_neg_integer()]
+  def scan_reference(mission_id), do: Map.get(scan_references(), mission_id, [])
+
   @doc """
-  How a scan mission's targets were found (`derived`, or `guess (name holds 'X')`: the tables link
-  no creature to a scan mission, see `tools/tbl_extractor/path_mission_targets.py`), or nil.
+  How a scan mission's derived targets were found (`derived`, or `guess (name holds 'X')`: the tables
+  link no creature to a scan mission, see `tools/tbl_extractor/path_mission_targets.py`), or nil. The
+  creatures Jabbithole recorded for it (`scan_reference/1`) are reference.
   """
   @spec scan_basis(non_neg_integer()) :: String.t() | nil
   def scan_basis(mission_id), do: get_in(targets(), [:scans, mission_id, :basis])
@@ -420,11 +435,14 @@ defmodule BezgelorData.Paths do
           beacons: for({mid, h} <- holdouts, b <- h.beacons, into: %{}, do: {b, mid}),
           scans:
             Map.new(data["scans"], fn {k, v} ->
-              {String.to_integer(k),
+              id = String.to_integer(k)
+              reference = scan_reference(id)
+
+              {id,
                %{
                  type: v["type"],
                  object: v["object"],
-                 creatures: v["creatures"],
+                 creatures: Enum.uniq(v["creatures"] ++ reference),
                  basis: v["basis"]
                }}
             end),
@@ -463,6 +481,20 @@ defmodule BezgelorData.Paths do
             soldier_beacons: %{},
             path_units: MapSet.new()
           }
+      end
+    end)
+  end
+
+  # Scan targets Jabbithole recorded (priv/data/scan_targets_reference.json): %{mission => [creature]}.
+  defp scan_references do
+    cached(:scan_references, fn ->
+      path = Application.app_dir(:bezgelor_data, "priv/data/scan_targets_reference.json")
+
+      with {:ok, json} <- File.read(path),
+           {:ok, %{"missions" => missions}} <- Jason.decode(json) do
+        Map.new(missions, fn {k, v} -> {String.to_integer(k), v["creatures"] || []} end)
+      else
+        _ -> %{}
       end
     end)
   end

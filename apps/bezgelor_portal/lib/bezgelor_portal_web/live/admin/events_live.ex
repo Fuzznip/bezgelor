@@ -263,7 +263,7 @@ defmodule BezgelorPortalWeb.Admin.EventsLive do
             </tbody>
           </table>
 
-          <form :if={@can_manage} id="clear-cooldown" phx-submit="clear_cooldown" class="flex gap-2 items-end mt-4">
+          <form method="post" :if={@can_manage} id="clear-cooldown" phx-submit="clear_cooldown" class="flex gap-2 items-end mt-4">
             <label class="form-control">
               <span class="label-text">Character id</span>
               <input type="number" name="character_id" class="input input-bordered input-sm" />

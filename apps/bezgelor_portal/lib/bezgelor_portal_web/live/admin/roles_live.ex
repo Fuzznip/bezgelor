@@ -63,7 +63,7 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
       <!-- Create Modal -->
       <.modal :if={@show_create_modal} id="create-role-modal" show on_cancel={JS.push("hide_create_modal")}>
         <:title>Create New Role</:title>
-        <form id="create-role-form" phx-submit="create_role" class="space-y-4">
+        <form method="post" id="create-role-form" phx-submit="create_role" class="space-y-4">
           <div class="form-control">
             <label class="label">
               <span class="label-text">Role Name</span>

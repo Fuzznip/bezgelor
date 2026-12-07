@@ -14,11 +14,36 @@ later note, and it says what was not tested. Each note carries one verdict:
 Testers can add feedback through the Field Kit (Report a problem, or `/c bug` in chat). For the current state of the
 testing, see [Testing status](testing-status.md).
 
-Notes: [Many test players on one server](#many-test-players-on-one-server-2026-10-26) |
+Notes: [Quest reward items and the game version](#quest-reward-items-and-the-game-version-2026-12-05) |
+[Many test players on one server](#many-test-players-on-one-server-2026-10-26) |
 [What the automated players found](#what-the-automated-players-found-2026-10-25) |
 [From one long run to coverage](#from-one-long-run-to-coverage-2026-10-25) |
 [Can the real client be automated for testing?](#can-the-real-client-be-automated-for-testing-2026-10-25) |
 [Notes in progress](#notes-in-progress)
+
+## Quest reward items and the game version (2026-12-05)
+
+**Verdict: Rejected.** Replacing the client's quest reward items with the archive's: the lists differ because the game changed, and the client is the later version.
+
+**What we tried.** The archived Jabbithole quest pages disagree with our reward items for 64 quests. Jabbithole's database, in its users' copy ("data
+reloaded"), names for each reward row the Quest2Reward row it was seen as, the item, and the game version it was last
+seen in. `tools/ground_truth/jabbithole_quest_rewards.py` compares those rows with the client's Quest2Reward table.
+
+**What we found.** Of the 3,019 rows last seen in Drop 5, the version of the archived pages, 64% are the same row
+with the same item in our client; 176 rows of the same id now give another item and 919 ids are gone. Of the 115
+rows last seen in the version after Drop 5, 86% are the same. Older versions agree less (13% and 15% for the two before
+Drop 5). The items only the client gives have a median Item2 id of 77,120; the items only Jabbithole saw, 40,300: the
+client's are the newer items. For the quests that differ, the client holds the later reward list, so our reward items
+stay as they are. The same database gives the archived pages' values for the six quests whose level, giver, experience or
+credits differ, so it does not settle those.
+
+**What it costs.** Nothing changes in the game. The comparison needs the database dump, which is not in the repository.
+
+**What we did not test.** Which game version our client is: the newer item ids point to a version after Drop 5, and the
+client's build was not dated. Reward currencies and reputation.
+
+**Next.** The reward items stay as the client has them. The six quests whose level, giver, experience or credits
+differ are still open.
 
 ## Many test players on one server (2026-10-26)
 

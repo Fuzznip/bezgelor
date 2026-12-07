@@ -11839,7 +11839,7 @@
         "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@ravel_signal_left_out", "ids": [44214], "issue": "#746", "reason": "The RavelSignal row of Spell4 44214 is left out of its ServerSpellGo: it is the one difference from the working portal spell, and its move crashed the client. A guess, not yet tried in the client."}],
       "next_experiment": "Decompile the reader of the type (it calls into the Ravel runtime) and see whether a signal id reaches the server; a retail capture of ServerSpellGo for 37270.",
       "columns": {
         "dataBits00": {

@@ -81,7 +81,7 @@ defmodule BezgelorPortalWeb.ActivityLive do
         </div>
       </div>
 
-      <form id="activity-filter" phx-change="filter" class="flex gap-3">
+      <form method="post" id="activity-filter" phx-change="filter" class="flex gap-3">
         <select name="character" class="select select-bordered select-sm">
           <option value="">All my characters</option>
           <option :for={{id, name} <- Enum.sort_by(@characters, &elem(&1, 1))} value={id} selected={@character_id == id}>{name}</option>

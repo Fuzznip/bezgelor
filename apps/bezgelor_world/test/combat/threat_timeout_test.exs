@@ -162,7 +162,10 @@ defmodule BezgelorWorld.Combat.ThreatTimeoutTest do
   # levelling bots "fought" relic nodes that had them on their threat list, taking no damage, and
   # did not regenerate after.
   test "a harvest node never enters combat, hit or not: the player keeps regenerating", ctx do
-    player = enter_player(ctx.zone, 3, position: @pos)
+    # Only a Relic Hunter can damage a relic node (Zone.Harvest).
+    character = BezgelorWorld.MailFixtures.player("RelicHitter", level: 3).character
+    {:ok, _} = BezgelorWorld.Tradeskills.learn(%{id: character.id, name: character.name}, 18, 0)
+    player = enter_player(ctx.zone, character.id, position: @pos)
 
     node =
       spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0),
@@ -171,7 +174,7 @@ defmodule BezgelorWorld.Combat.ThreatTimeoutTest do
         creature_id: 26369
       )
 
-    health = hurt(ctx.zone, player, 3)
+    health = hurt(ctx.zone, player, character.id)
 
     {:ok, :damaged, _} = CreatureManager.damage_creature(ctx.world_id, node, player, 100)
     :ok = Instance.creature_enter_combat(ctx.zone, node, player)

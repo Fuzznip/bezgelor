@@ -237,7 +237,7 @@ defmodule BezgelorPortalWeb.Admin.MarketplaceLive do
         </div>
       </div>
 
-      <form phx-change="filter" id="window-form" class="flex items-center gap-2">
+      <form method="post" phx-change="filter" id="window-form" class="flex items-center gap-2">
         <label for="window" class="text-sm">Statistics window</label>
         <select name="window" id="window" class="select select-sm select-bordered">
           <option :for={w <- ["24h", "3d", "7d", "30d"]} value={w} selected={w == @window}>{w}</option>
@@ -407,7 +407,7 @@ defmodule BezgelorPortalWeb.Admin.MarketplaceLive do
 
   defp filter_form(assigns) do
     ~H"""
-    <form phx-change="filter" phx-submit="filter" id="item-filter" class="flex flex-wrap items-center gap-2">
+    <form method="post" phx-change="filter" phx-submit="filter" id="item-filter" class="flex flex-wrap items-center gap-2">
       <label for="item" class="text-sm">Item id</label>
       <input type="text" name="item" id="item" value={@item} placeholder="all" class="input input-sm input-bordered w-28" phx-debounce="400" />
       <label for="window-select" class="text-sm">Window</label>

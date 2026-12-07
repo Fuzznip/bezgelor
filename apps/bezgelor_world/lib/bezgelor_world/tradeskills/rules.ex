@@ -10,10 +10,15 @@ defmodule BezgelorWorld.Tradeskills.Rules do
 
     * At most **two primary tradeskills** are active (`TradeskillTrainer.lua`
       `knMaxTradeskills = 2`; it counts the active non-hobby tradeskills).
+    * Tradeskills open at level 10 (`learn_level/0`; the client's "learn
+      tradeskills at level 10" texts).
     * Hobbies (Tradeskill.flags 0x1: cooking, farming) and auto-learned
-      tradeskills (0x10: runecrafting, farming) are not trained: every
-      character knows them (`granted/0`). Fishing (a hobby with no schematics
-      or XP in the client tables; never released) is not granted.
+      tradeskills (0x10: runecrafting, farming) are not trained: a character
+      is given them (`granted/1`): Farming at level 10 and Runecrafting at 15
+      (the client's Tradeskill descriptions), Cooking from level 1 (designed:
+      the client names no level and retail had it from a cooking trainer).
+      Fishing (a hobby with no schematics or XP in the client tables; never
+      released) is not granted. What a character already has is never taken.
     * Learning while fewer than two are active is free. At two, the client
       offers a **swap** (`CraftingLib.LearnTradeskill(id, dropped)`): the
       dropped tradeskill turns inactive and **keeps its XP**; relearning a
@@ -30,8 +35,10 @@ defmodule BezgelorWorld.Tradeskills.Rules do
 
   @max_primary 2
   @relearn_cooldown_s 86_400
-  # Hobby and auto-learned tradeskills every character knows (not Fishing, 19).
-  @granted [2, 20, 22]
+  # The level at which a tradeskill can be learned.
+  @learn_level 10
+  # Hobby and auto-learned tradeskills (not Fishing, 19) and the level that gives each.
+  @granted [{2, 1}, {20, 10}, {22, 15}]
 
   @type tradeskill :: %{
           tradeskill_id: non_neg_integer(),
@@ -47,8 +54,11 @@ defmodule BezgelorWorld.Tradeskills.Rules do
   @doc "The relearn cooldown after a swap, in seconds (designed: 24 hours)."
   def relearn_cooldown_s, do: @relearn_cooldown_s
 
-  @doc "Tradeskills every character knows: cooking, farming, runecrafting."
-  def granted, do: @granted
+  @doc "The level from which tradeskills can be learned (10)."
+  def learn_level, do: @learn_level
+
+  @doc "The tradeskills a character of `level` is given: cooking, farming (10), runecrafting (15)."
+  def granted(level), do: for({id, from} <- @granted, level >= from, do: id)
 
   @doc "Is the tradeskill a primary one (not a hobby, not auto-learned)?"
   def primary?(id), do: not (Data.hobby?(id) or Data.always_known?(id))
@@ -81,7 +91,8 @@ defmodule BezgelorWorld.Tradeskills.Rules do
 
   @doc """
   Decide a ClientTradeskillLearn: learn `learn_id`, dropping `drop_id` (0
-  for none). `ctx` is `%{cooldown_remaining_s, relearn_count, credits}`.
+  for none). `ctx` is `%{cooldown_remaining_s, relearn_count, credits,
+  level}`; without a level (a quest teaching a tradeskill) none is asked for.
 
   Returns `{:ok, %{tradeskills, learned, dropped, cost, cooldown_s, relearn}}`
   (the new list, the tradeskill now active, the one dropped or nil, the
@@ -96,6 +107,7 @@ defmodule BezgelorWorld.Tradeskills.Rules do
     cond do
       Data.tradeskill(learn_id) == nil -> {:error, :unknown_tradeskill}
       not primary?(learn_id) -> {:error, :not_trainable}
+      is_integer(ctx[:level]) and ctx.level < @learn_level -> {:error, :level_too_low}
       existing && existing.active -> {:error, :already_known}
       drop_id == 0 and length(active) >= @max_primary -> {:error, :max_tradeskills}
       drop_id != 0 and not Enum.any?(active, &(&1.tradeskill_id == drop_id)) -> {:error, :invalid_drop}
@@ -149,13 +161,13 @@ defmodule BezgelorWorld.Tradeskills.Rules do
   end
 
   @doc """
-  The granted tradeskills a character lacks (to add as new entries at world
-  entry); granted ones it has are left alone.
+  The tradeskills a character of `level` is given and lacks (to add as new
+  entries at world entry or a level up); ones it has are left alone.
   """
-  @spec missing_granted([tradeskill()]) :: [tradeskill()]
-  def missing_granted(tradeskills) do
+  @spec missing_granted([tradeskill()], pos_integer()) :: [tradeskill()]
+  def missing_granted(tradeskills, level) do
     have = MapSet.new(tradeskills, & &1.tradeskill_id)
-    for id <- @granted, Data.tradeskill(id) != nil, not MapSet.member?(have, id), do: new(id)
+    for id <- granted(level), Data.tradeskill(id) != nil, not MapSet.member?(have, id), do: new(id)
   end
 
   # -- XP ------------------------------------------------------------------------

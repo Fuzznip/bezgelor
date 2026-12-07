@@ -1,0 +1,6660 @@
+{
+ "_comment": "Where Jabbithole's users saw quest creatures the captures lack, by Creature2 id, quest and world; written by tools/ground_truth/jabbithole_positions.py from Jabbithole's database (its users' copy), read by tools/designed_spawns/generate.py. Do not edit.",
+ "provenance": "reference",
+ "spread": 25.0,
+ "positions": [
+  {
+   "creature_id": 10137,
+   "quest_id": 5796,
+   "world_id": 22,
+   "position": [
+    -5607.0,
+    -978.0,
+    -610.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3570
+   ]
+  },
+  {
+   "creature_id": 10343,
+   "quest_id": 3160,
+   "world_id": 22,
+   "position": [
+    -5687.0,
+    -994.0,
+    122.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3534
+   ]
+  },
+  {
+   "creature_id": 11161,
+   "quest_id": 5751,
+   "world_id": 22,
+   "position": [
+    -5407.0,
+    -920.0,
+    -1865.0
+   ],
+   "sightings": 66,
+   "jabbithole_creatures": [
+    9236
+   ]
+  },
+  {
+   "creature_id": 11164,
+   "quest_id": 5751,
+   "world_id": 22,
+   "position": [
+    -5406.0,
+    -920.0,
+    -1865.0
+   ],
+   "sightings": 78,
+   "jabbithole_creatures": [
+    9228
+   ]
+  },
+  {
+   "creature_id": 11285,
+   "quest_id": 3506,
+   "world_id": 22,
+   "position": [
+    -5071.0,
+    -948.0,
+    -1543.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3785
+   ]
+  },
+  {
+   "creature_id": 12015,
+   "quest_id": 5916,
+   "world_id": 22,
+   "position": [
+    -4990.0,
+    -935.0,
+    -155.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4703
+   ]
+  },
+  {
+   "creature_id": 12484,
+   "quest_id": 3668,
+   "world_id": 426,
+   "position": [
+    4800.0,
+    -710.0,
+    -5651.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1043
+   ]
+  },
+  {
+   "creature_id": 12521,
+   "quest_id": 3673,
+   "world_id": 426,
+   "position": [
+    4367.0,
+    -745.0,
+    -5637.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    756
+   ]
+  },
+  {
+   "creature_id": 12737,
+   "quest_id": 3668,
+   "world_id": 426,
+   "position": [
+    4355.0,
+    -750.0,
+    -5681.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    34
+   ]
+  },
+  {
+   "creature_id": 13150,
+   "quest_id": 3673,
+   "world_id": 426,
+   "position": [
+    4367.0,
+    -745.0,
+    -5637.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    756
+   ]
+  },
+  {
+   "creature_id": 13151,
+   "quest_id": 3673,
+   "world_id": 426,
+   "position": [
+    4367.0,
+    -745.0,
+    -5637.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    756
+   ]
+  },
+  {
+   "creature_id": 13663,
+   "quest_id": 3891,
+   "world_id": 22,
+   "position": [
+    -2066.0,
+    -876.0,
+    -2072.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5730
+   ]
+  },
+  {
+   "creature_id": 13665,
+   "quest_id": 3891,
+   "world_id": 22,
+   "position": [
+    -1982.0,
+    -875.0,
+    -2000.0
+   ],
+   "sightings": 97,
+   "jabbithole_creatures": [
+    5701
+   ]
+  },
+  {
+   "creature_id": 13665,
+   "quest_id": 6147,
+   "world_id": 22,
+   "position": [
+    -1982.0,
+    -875.0,
+    -2000.0
+   ],
+   "sightings": 97,
+   "jabbithole_creatures": [
+    5701
+   ]
+  },
+  {
+   "creature_id": 13666,
+   "quest_id": 3891,
+   "world_id": 22,
+   "position": [
+    -1868.5,
+    -888.0,
+    -2102.0
+   ],
+   "sightings": 52,
+   "jabbithole_creatures": [
+    5593
+   ]
+  },
+  {
+   "creature_id": 13666,
+   "quest_id": 6147,
+   "world_id": 22,
+   "position": [
+    -1868.5,
+    -888.0,
+    -2102.0
+   ],
+   "sightings": 52,
+   "jabbithole_creatures": [
+    5593
+   ]
+  },
+  {
+   "creature_id": 13714,
+   "quest_id": 3901,
+   "world_id": 22,
+   "position": [
+    -2070.0,
+    -876.0,
+    -2019.0
+   ],
+   "sightings": 67,
+   "jabbithole_creatures": [
+    2594
+   ]
+  },
+  {
+   "creature_id": 13809,
+   "quest_id": 3902,
+   "world_id": 22,
+   "position": [
+    -2121.5,
+    -875.0,
+    -2094.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    5595
+   ]
+  },
+  {
+   "creature_id": 15447,
+   "quest_id": 4294,
+   "world_id": 51,
+   "position": [
+    4129.0,
+    -1074.0,
+    -3548.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4960,
+    28654
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4508,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4509,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4510,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4512,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4534,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4606,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 4717,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16814,
+   "quest_id": 5500,
+   "world_id": 51,
+   "position": [
+    5612.0,
+    -1012.0,
+    -2435.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1864
+   ]
+  },
+  {
+   "creature_id": 16838,
+   "quest_id": 5500,
+   "world_id": 51,
+   "position": [
+    5623.0,
+    -1013.0,
+    -2456.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3026
+   ]
+  },
+  {
+   "creature_id": 16941,
+   "quest_id": 4617,
+   "world_id": 51,
+   "position": [
+    5596.0,
+    -1012.0,
+    -2439.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3239
+   ]
+  },
+  {
+   "creature_id": 16965,
+   "quest_id": 4621,
+   "world_id": 51,
+   "position": [
+    5627.0,
+    -1013.0,
+    -2466.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3032
+   ]
+  },
+  {
+   "creature_id": 17175,
+   "quest_id": 4666,
+   "world_id": 51,
+   "position": [
+    6241.0,
+    -838.0,
+    -3096.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2124
+   ]
+  },
+  {
+   "creature_id": 17175,
+   "quest_id": 4667,
+   "world_id": 51,
+   "position": [
+    6241.0,
+    -838.0,
+    -3096.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2124
+   ]
+  },
+  {
+   "creature_id": 17175,
+   "quest_id": 4696,
+   "world_id": 51,
+   "position": [
+    6241.0,
+    -838.0,
+    -3096.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2124
+   ]
+  },
+  {
+   "creature_id": 17355,
+   "quest_id": 4732,
+   "world_id": 51,
+   "position": [
+    6089.0,
+    -899.0,
+    -2243.0
+   ],
+   "sightings": 96,
+   "jabbithole_creatures": [
+    6073
+   ]
+  },
+  {
+   "creature_id": 17498,
+   "quest_id": 4746,
+   "world_id": 51,
+   "position": [
+    5053.0,
+    -906.0,
+    -2036.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5516
+   ]
+  },
+  {
+   "creature_id": 17545,
+   "quest_id": 3668,
+   "world_id": 426,
+   "position": [
+    4643.0,
+    -728.0,
+    -5718.0
+   ],
+   "sightings": 63,
+   "jabbithole_creatures": [
+    215
+   ]
+  },
+  {
+   "creature_id": 18451,
+   "quest_id": 4978,
+   "world_id": 51,
+   "position": [
+    4423.0,
+    -1105.0,
+    -3926.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5842
+   ]
+  },
+  {
+   "creature_id": 18451,
+   "quest_id": 4982,
+   "world_id": 51,
+   "position": [
+    4423.0,
+    -1105.0,
+    -3926.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5842
+   ]
+  },
+  {
+   "creature_id": 18761,
+   "quest_id": 4926,
+   "world_id": 51,
+   "position": [
+    5240.5,
+    -882.5,
+    -2352.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3104
+   ]
+  },
+  {
+   "creature_id": 19017,
+   "quest_id": 4929,
+   "world_id": 51,
+   "position": [
+    5433.0,
+    -996.0,
+    -2791.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1888
+   ]
+  },
+  {
+   "creature_id": 19048,
+   "quest_id": 4928,
+   "world_id": 51,
+   "position": [
+    5431.0,
+    -996.0,
+    -2787.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1842
+   ]
+  },
+  {
+   "creature_id": 19123,
+   "quest_id": 4929,
+   "world_id": 51,
+   "position": [
+    5521.0,
+    -957.0,
+    -2880.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8824
+   ]
+  },
+  {
+   "creature_id": 19224,
+   "quest_id": 5187,
+   "world_id": 51,
+   "position": [
+    4741.0,
+    -866.0,
+    -2087.0
+   ],
+   "sightings": 76,
+   "jabbithole_creatures": [
+    11363
+   ]
+  },
+  {
+   "creature_id": 19241,
+   "quest_id": 4971,
+   "world_id": 51,
+   "position": [
+    2489.0,
+    -1025.0,
+    -3906.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6149
+   ]
+  },
+  {
+   "creature_id": 19351,
+   "quest_id": 4984,
+   "world_id": 51,
+   "position": [
+    4639.0,
+    -1070.0,
+    -4295.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7645
+   ]
+  },
+  {
+   "creature_id": 20169,
+   "quest_id": 4767,
+   "world_id": 51,
+   "position": [
+    4620.5,
+    -843.5,
+    -2288.0
+   ],
+   "sightings": 6,
+   "jabbithole_creatures": [
+    2194
+   ]
+  },
+  {
+   "creature_id": 20293,
+   "quest_id": 5119,
+   "world_id": 51,
+   "position": [
+    4589.0,
+    -919.0,
+    -98.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    622
+   ]
+  },
+  {
+   "creature_id": 20368,
+   "quest_id": 5112,
+   "world_id": 51,
+   "position": [
+    6281.0,
+    -885.0,
+    -124.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    534
+   ]
+  },
+  {
+   "creature_id": 20478,
+   "quest_id": 5057,
+   "world_id": 51,
+   "position": [
+    5238.0,
+    -970.0,
+    -117.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1141
+   ]
+  },
+  {
+   "creature_id": 20479,
+   "quest_id": 5057,
+   "world_id": 51,
+   "position": [
+    5245.0,
+    -970.0,
+    -115.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    717
+   ]
+  },
+  {
+   "creature_id": 20480,
+   "quest_id": 5057,
+   "world_id": 51,
+   "position": [
+    5236.0,
+    -970.0,
+    -114.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1180
+   ]
+  },
+  {
+   "creature_id": 20481,
+   "quest_id": 5057,
+   "world_id": 51,
+   "position": [
+    5244.0,
+    -970.0,
+    -110.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    950
+   ]
+  },
+  {
+   "creature_id": 20623,
+   "quest_id": 5111,
+   "world_id": 51,
+   "position": [
+    5971.0,
+    -950.0,
+    -240.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28599
+   ]
+  },
+  {
+   "creature_id": 20626,
+   "quest_id": 5112,
+   "world_id": 51,
+   "position": [
+    6366.0,
+    -887.0,
+    -76.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    644
+   ]
+  },
+  {
+   "creature_id": 20787,
+   "quest_id": 5181,
+   "world_id": 51,
+   "position": [
+    4265.0,
+    -814.0,
+    -2446.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2283
+   ]
+  },
+  {
+   "creature_id": 20788,
+   "quest_id": 5181,
+   "world_id": 51,
+   "position": [
+    4247.0,
+    -803.0,
+    -2338.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2313
+   ]
+  },
+  {
+   "creature_id": 20789,
+   "quest_id": 5181,
+   "world_id": 51,
+   "position": [
+    4215.0,
+    -789.5,
+    -2161.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2268
+   ]
+  },
+  {
+   "creature_id": 20790,
+   "quest_id": 5181,
+   "world_id": 51,
+   "position": [
+    4188.0,
+    -787.5,
+    -2233.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2281
+   ]
+  },
+  {
+   "creature_id": 20803,
+   "quest_id": 5057,
+   "world_id": 51,
+   "position": [
+    5240.0,
+    -970.0,
+    -113.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    645
+   ]
+  },
+  {
+   "creature_id": 20803,
+   "quest_id": 5058,
+   "world_id": 51,
+   "position": [
+    5240.0,
+    -970.0,
+    -113.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    645
+   ]
+  },
+  {
+   "creature_id": 20803,
+   "quest_id": 5059,
+   "world_id": 51,
+   "position": [
+    5240.0,
+    -970.0,
+    -113.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    645
+   ]
+  },
+  {
+   "creature_id": 20803,
+   "quest_id": 5106,
+   "world_id": 51,
+   "position": [
+    5240.0,
+    -970.0,
+    -113.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    645
+   ]
+  },
+  {
+   "creature_id": 21263,
+   "quest_id": 3765,
+   "world_id": 51,
+   "position": [
+    3659.0,
+    -1050.0,
+    -4070.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    699
+   ]
+  },
+  {
+   "creature_id": 21263,
+   "quest_id": 3766,
+   "world_id": 51,
+   "position": [
+    3659.0,
+    -1050.0,
+    -4070.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    699
+   ]
+  },
+  {
+   "creature_id": 21263,
+   "quest_id": 3769,
+   "world_id": 51,
+   "position": [
+    3659.0,
+    -1050.0,
+    -4070.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    699
+   ]
+  },
+  {
+   "creature_id": 21263,
+   "quest_id": 3782,
+   "world_id": 51,
+   "position": [
+    3659.0,
+    -1050.0,
+    -4070.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    699
+   ]
+  },
+  {
+   "creature_id": 21567,
+   "quest_id": 5256,
+   "world_id": 51,
+   "position": [
+    4692.0,
+    -933.0,
+    -809.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    103
+   ]
+  },
+  {
+   "creature_id": 21597,
+   "quest_id": 5256,
+   "world_id": 51,
+   "position": [
+    4678.0,
+    -931.0,
+    -816.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    373
+   ]
+  },
+  {
+   "creature_id": 21684,
+   "quest_id": 9392,
+   "world_id": 51,
+   "position": [
+    4587.0,
+    -915.0,
+    -796.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    230
+   ]
+  },
+  {
+   "creature_id": 21744,
+   "quest_id": 4606,
+   "world_id": 51,
+   "position": [
+    5624.0,
+    -987.0,
+    -2124.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2179
+   ]
+  },
+  {
+   "creature_id": 21745,
+   "quest_id": 5279,
+   "world_id": 51,
+   "position": [
+    5080.0,
+    -873.0,
+    -3219.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5215
+   ]
+  },
+  {
+   "creature_id": 22115,
+   "quest_id": 4828,
+   "world_id": 51,
+   "position": [
+    5036.0,
+    -1229.0,
+    -4218.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1544,
+    28984
+   ]
+  },
+  {
+   "creature_id": 22222,
+   "quest_id": 5165,
+   "world_id": 51,
+   "position": [
+    5218.0,
+    -969.0,
+    -85.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    347
+   ]
+  },
+  {
+   "creature_id": 22274,
+   "quest_id": 4766,
+   "world_id": 51,
+   "position": [
+    4552.0,
+    -857.0,
+    -2265.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2191
+   ]
+  },
+  {
+   "creature_id": 22696,
+   "quest_id": 5360,
+   "world_id": 51,
+   "position": [
+    2330.0,
+    -1001.0,
+    -296.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    24170
+   ]
+  },
+  {
+   "creature_id": 22697,
+   "quest_id": 5360,
+   "world_id": 51,
+   "position": [
+    2239.0,
+    -996.0,
+    -369.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    24104
+   ]
+  },
+  {
+   "creature_id": 22698,
+   "quest_id": 5360,
+   "world_id": 51,
+   "position": [
+    2292.0,
+    -997.0,
+    -313.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    24169
+   ]
+  },
+  {
+   "creature_id": 22699,
+   "quest_id": 5360,
+   "world_id": 51,
+   "position": [
+    2199.0,
+    -985.0,
+    -264.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    24102
+   ]
+  },
+  {
+   "creature_id": 22762,
+   "quest_id": 5372,
+   "world_id": 51,
+   "position": [
+    2882.0,
+    -937.0,
+    -759.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4586
+   ]
+  },
+  {
+   "creature_id": 22859,
+   "quest_id": 5419,
+   "world_id": 51,
+   "position": [
+    1441.0,
+    -998.0,
+    328.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8283
+   ]
+  },
+  {
+   "creature_id": 22944,
+   "quest_id": 5420,
+   "world_id": 22,
+   "position": [
+    -5672.0,
+    -978.0,
+    -468.0
+   ],
+   "sightings": 82,
+   "jabbithole_creatures": [
+    2746
+   ]
+  },
+  {
+   "creature_id": 22945,
+   "quest_id": 5420,
+   "world_id": 22,
+   "position": [
+    -5680.0,
+    -978.0,
+    -467.0
+   ],
+   "sightings": 13,
+   "jabbithole_creatures": [
+    2727
+   ]
+  },
+  {
+   "creature_id": 22946,
+   "quest_id": 5420,
+   "world_id": 22,
+   "position": [
+    -5673.0,
+    -978.0,
+    -467.0
+   ],
+   "sightings": 73,
+   "jabbithole_creatures": [
+    2749
+   ]
+  },
+  {
+   "creature_id": 23324,
+   "quest_id": 5395,
+   "world_id": 51,
+   "position": [
+    2204.5,
+    -980.5,
+    134.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6427
+   ]
+  },
+  {
+   "creature_id": 23341,
+   "quest_id": 5397,
+   "world_id": 51,
+   "position": [
+    2183.5,
+    -982.0,
+    117.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6428
+   ]
+  },
+  {
+   "creature_id": 23758,
+   "quest_id": 4516,
+   "world_id": 51,
+   "position": [
+    5544.0,
+    -981.0,
+    -3105.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4395
+   ]
+  },
+  {
+   "creature_id": 23995,
+   "quest_id": 5512,
+   "world_id": 22,
+   "position": [
+    -4638.0,
+    -857.0,
+    -1710.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4770
+   ]
+  },
+  {
+   "creature_id": 23995,
+   "quest_id": 5517,
+   "world_id": 22,
+   "position": [
+    -4638.0,
+    -857.0,
+    -1710.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4770
+   ]
+  },
+  {
+   "creature_id": 23995,
+   "quest_id": 5519,
+   "world_id": 22,
+   "position": [
+    -4638.0,
+    -857.0,
+    -1710.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4770
+   ]
+  },
+  {
+   "creature_id": 24343,
+   "quest_id": 5532,
+   "world_id": 51,
+   "position": [
+    3823.0,
+    -1065.0,
+    811.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5048
+   ]
+  },
+  {
+   "creature_id": 24343,
+   "quest_id": 5719,
+   "world_id": 51,
+   "position": [
+    3823.0,
+    -1065.0,
+    811.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5048
+   ]
+  },
+  {
+   "creature_id": 24372,
+   "quest_id": 5546,
+   "world_id": 51,
+   "position": [
+    4094.0,
+    -914.0,
+    -975.0
+   ],
+   "sightings": 64,
+   "jabbithole_creatures": [
+    408
+   ]
+  },
+  {
+   "creature_id": 24373,
+   "quest_id": 5547,
+   "world_id": 51,
+   "position": [
+    3603.0,
+    -936.0,
+    -556.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    518
+   ]
+  },
+  {
+   "creature_id": 24600,
+   "quest_id": 5658,
+   "world_id": 22,
+   "position": [
+    -2303.0,
+    -923.0,
+    -1353.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2551
+   ]
+  },
+  {
+   "creature_id": 24619,
+   "quest_id": 5658,
+   "world_id": 22,
+   "position": [
+    -2376.0,
+    -923.0,
+    -1292.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2567
+   ]
+  },
+  {
+   "creature_id": 24620,
+   "quest_id": 5658,
+   "world_id": 22,
+   "position": [
+    -2514.0,
+    -928.0,
+    -1313.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2382
+   ]
+  },
+  {
+   "creature_id": 24858,
+   "quest_id": 5694,
+   "world_id": 22,
+   "position": [
+    -4996.0,
+    -1203.0,
+    -1757.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3752,
+    30096
+   ]
+  },
+  {
+   "creature_id": 25075,
+   "quest_id": 5751,
+   "world_id": 22,
+   "position": [
+    -5407.0,
+    -920.0,
+    -1863.0
+   ],
+   "sightings": 87,
+   "jabbithole_creatures": [
+    9244
+   ]
+  },
+  {
+   "creature_id": 25088,
+   "quest_id": 5548,
+   "world_id": 22,
+   "position": [
+    -2374.0,
+    -917.0,
+    -1167.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2349
+   ]
+  },
+  {
+   "creature_id": 25337,
+   "quest_id": 3753,
+   "world_id": 22,
+   "position": [
+    -2476.0,
+    -925.0,
+    -1845.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    5737,
+    29292
+   ]
+  },
+  {
+   "creature_id": 25644,
+   "quest_id": 5539,
+   "world_id": 51,
+   "position": [
+    3906.0,
+    -956.0,
+    -742.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4540
+   ]
+  },
+  {
+   "creature_id": 26032,
+   "quest_id": 5837,
+   "world_id": 51,
+   "position": [
+    3188.0,
+    -1029.0,
+    802.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    16567
+   ]
+  },
+  {
+   "creature_id": 26032,
+   "quest_id": 9105,
+   "world_id": 51,
+   "position": [
+    3188.0,
+    -1029.0,
+    802.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    16567
+   ]
+  },
+  {
+   "creature_id": 26072,
+   "quest_id": 5861,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26072,
+   "quest_id": 6789,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26072,
+   "quest_id": 8826,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26199,
+   "quest_id": 5861,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26199,
+   "quest_id": 8826,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26200,
+   "quest_id": 5861,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26200,
+   "quest_id": 8826,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 26211,
+   "quest_id": 5911,
+   "world_id": 22,
+   "position": [
+    -4815.0,
+    -959.0,
+    -376.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4741
+   ]
+  },
+  {
+   "creature_id": 26591,
+   "quest_id": 5583,
+   "world_id": 870,
+   "position": [
+    -7752.0,
+    -950.0,
+    -1334.0
+   ],
+   "sightings": 75,
+   "jabbithole_creatures": [
+    2700
+   ]
+  },
+  {
+   "creature_id": 26613,
+   "quest_id": 5959,
+   "world_id": 1387,
+   "position": [
+    -1869.0,
+    -988.0,
+    -6225.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4115
+   ]
+  },
+  {
+   "creature_id": 26779,
+   "quest_id": 6005,
+   "world_id": 22,
+   "position": [
+    -1841.0,
+    -866.0,
+    -2260.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5675
+   ]
+  },
+  {
+   "creature_id": 26917,
+   "quest_id": 6037,
+   "world_id": 22,
+   "position": [
+    -4417.0,
+    -965.0,
+    -586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4713
+   ]
+  },
+  {
+   "creature_id": 26932,
+   "quest_id": 6037,
+   "world_id": 22,
+   "position": [
+    -4449.0,
+    -966.0,
+    -621.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4697
+   ]
+  },
+  {
+   "creature_id": 26968,
+   "quest_id": 6045,
+   "world_id": 22,
+   "position": [
+    -4229.0,
+    -948.0,
+    -155.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4758
+   ]
+  },
+  {
+   "creature_id": 26978,
+   "quest_id": 6045,
+   "world_id": 22,
+   "position": [
+    -4422.0,
+    -967.0,
+    35.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4757
+   ]
+  },
+  {
+   "creature_id": 26991,
+   "quest_id": 5841,
+   "world_id": 51,
+   "position": [
+    3097.0,
+    -1031.0,
+    774.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    5091
+   ]
+  },
+  {
+   "creature_id": 26997,
+   "quest_id": 5914,
+   "world_id": 22,
+   "position": [
+    -4668.0,
+    -970.0,
+    -429.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4749
+   ]
+  },
+  {
+   "creature_id": 27095,
+   "quest_id": 6147,
+   "world_id": 22,
+   "position": [
+    -1739.0,
+    -901.0,
+    -1976.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12147
+   ]
+  },
+  {
+   "creature_id": 27095,
+   "quest_id": 7962,
+   "world_id": 22,
+   "position": [
+    -1739.0,
+    -901.0,
+    -1976.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12147
+   ]
+  },
+  {
+   "creature_id": 27215,
+   "quest_id": 3904,
+   "world_id": 22,
+   "position": [
+    -1510.0,
+    -948.0,
+    -1717.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5585
+   ]
+  },
+  {
+   "creature_id": 27362,
+   "quest_id": 5932,
+   "world_id": 51,
+   "position": [
+    2388.0,
+    -1039.0,
+    695.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    540
+   ]
+  },
+  {
+   "creature_id": 27363,
+   "quest_id": 5932,
+   "world_id": 51,
+   "position": [
+    2214.0,
+    -1039.0,
+    843.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    775
+   ]
+  },
+  {
+   "creature_id": 27412,
+   "quest_id": 6331,
+   "world_id": 22,
+   "position": [
+    -1543.0,
+    -1001.0,
+    -1350.0
+   ],
+   "sightings": 76,
+   "jabbithole_creatures": [
+    2862
+   ]
+  },
+  {
+   "creature_id": 27558,
+   "quest_id": 6310,
+   "world_id": 990,
+   "position": [
+    462.0,
+    -948.0,
+    -3623.0
+   ],
+   "sightings": 65,
+   "jabbithole_creatures": [
+    155
+   ]
+  },
+  {
+   "creature_id": 27686,
+   "quest_id": 6236,
+   "world_id": 22,
+   "position": [
+    2646.0,
+    -761.0,
+    -2917.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10187
+   ]
+  },
+  {
+   "creature_id": 27686,
+   "quest_id": 6237,
+   "world_id": 22,
+   "position": [
+    2646.0,
+    -761.0,
+    -2917.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10187
+   ]
+  },
+  {
+   "creature_id": 27686,
+   "quest_id": 6241,
+   "world_id": 22,
+   "position": [
+    2646.0,
+    -761.0,
+    -2917.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10187
+   ]
+  },
+  {
+   "creature_id": 27686,
+   "quest_id": 6242,
+   "world_id": 22,
+   "position": [
+    2646.0,
+    -761.0,
+    -2917.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10187
+   ]
+  },
+  {
+   "creature_id": 27841,
+   "quest_id": 6225,
+   "world_id": 22,
+   "position": [
+    2380.0,
+    -744.0,
+    -2380.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    12365
+   ]
+  },
+  {
+   "creature_id": 27842,
+   "quest_id": 6225,
+   "world_id": 22,
+   "position": [
+    2243.0,
+    -746.0,
+    -2347.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    10097
+   ]
+  },
+  {
+   "creature_id": 28127,
+   "quest_id": 6270,
+   "world_id": 22,
+   "position": [
+    1278.0,
+    -752.0,
+    -2491.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8723
+   ]
+  },
+  {
+   "creature_id": 28133,
+   "quest_id": 6270,
+   "world_id": 22,
+   "position": [
+    1336.0,
+    -743.0,
+    -2373.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8757
+   ]
+  },
+  {
+   "creature_id": 28485,
+   "quest_id": 6331,
+   "world_id": 22,
+   "position": [
+    -1542.0,
+    -1001.0,
+    -1352.0
+   ],
+   "sightings": 53,
+   "jabbithole_creatures": [
+    13253
+   ]
+  },
+  {
+   "creature_id": 28625,
+   "quest_id": 6421,
+   "world_id": 22,
+   "position": [
+    -1760.0,
+    -955.0,
+    -1275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6531
+   ]
+  },
+  {
+   "creature_id": 28625,
+   "quest_id": 6427,
+   "world_id": 22,
+   "position": [
+    -1760.0,
+    -955.0,
+    -1275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6531
+   ]
+  },
+  {
+   "creature_id": 28625,
+   "quest_id": 6439,
+   "world_id": 22,
+   "position": [
+    -1760.0,
+    -955.0,
+    -1275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6531
+   ]
+  },
+  {
+   "creature_id": 28662,
+   "quest_id": 6424,
+   "world_id": 22,
+   "position": [
+    2352.0,
+    -724.0,
+    -3172.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10193
+   ]
+  },
+  {
+   "creature_id": 29161,
+   "quest_id": 6442,
+   "world_id": 22,
+   "position": [
+    -1823.0,
+    -916.0,
+    -1449.0
+   ],
+   "sightings": 63,
+   "jabbithole_creatures": [
+    12044
+   ]
+  },
+  {
+   "creature_id": 29576,
+   "quest_id": 6485,
+   "world_id": 22,
+   "position": [
+    -5036.0,
+    -972.0,
+    -654.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3559
+   ]
+  },
+  {
+   "creature_id": 29730,
+   "quest_id": 6523,
+   "world_id": 22,
+   "position": [
+    1808.0,
+    -774.0,
+    -3470.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10179,
+    29000
+   ]
+  },
+  {
+   "creature_id": 29731,
+   "quest_id": 6523,
+   "world_id": 22,
+   "position": [
+    1675.0,
+    -810.0,
+    -3526.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10159,
+    29016
+   ]
+  },
+  {
+   "creature_id": 29733,
+   "quest_id": 6531,
+   "world_id": 22,
+   "position": [
+    2315.0,
+    -838.0,
+    -1731.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12357
+   ]
+  },
+  {
+   "creature_id": 29777,
+   "quest_id": 6541,
+   "world_id": 22,
+   "position": [
+    3673.0,
+    -752.0,
+    -2550.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    12524,
+    29069
+   ]
+  },
+  {
+   "creature_id": 29778,
+   "quest_id": 6541,
+   "world_id": 22,
+   "position": [
+    3728.0,
+    -754.0,
+    -2566.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    12606,
+    29095
+   ]
+  },
+  {
+   "creature_id": 29793,
+   "quest_id": 6540,
+   "world_id": 22,
+   "position": [
+    -1892.0,
+    -958.0,
+    -1151.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6503,
+    29339
+   ]
+  },
+  {
+   "creature_id": 29830,
+   "quest_id": 6571,
+   "world_id": 22,
+   "position": [
+    -1841.0,
+    -924.0,
+    -1129.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    14772
+   ]
+  },
+  {
+   "creature_id": 30047,
+   "quest_id": 6585,
+   "world_id": 22,
+   "position": [
+    -1835.0,
+    -924.0,
+    -1140.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    14784
+   ]
+  },
+  {
+   "creature_id": 30240,
+   "quest_id": 5861,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 30240,
+   "quest_id": 5866,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 30240,
+   "quest_id": 8826,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 30249,
+   "quest_id": 6612,
+   "world_id": 22,
+   "position": [
+    -2459.5,
+    -760.5,
+    -3440.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    5567
+   ]
+  },
+  {
+   "creature_id": 30253,
+   "quest_id": 6612,
+   "world_id": 22,
+   "position": [
+    -2570.0,
+    -779.0,
+    -3489.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5563
+   ]
+  },
+  {
+   "creature_id": 30387,
+   "quest_id": 6663,
+   "world_id": 51,
+   "position": [
+    1652.5,
+    -1019.0,
+    -2358.0
+   ],
+   "sightings": 34,
+   "jabbithole_creatures": [
+    29181
+   ]
+  },
+  {
+   "creature_id": 30484,
+   "quest_id": 6587,
+   "world_id": 22,
+   "position": [
+    -2892.0,
+    -819.0,
+    -3486.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4014
+   ]
+  },
+  {
+   "creature_id": 30484,
+   "quest_id": 6588,
+   "world_id": 22,
+   "position": [
+    -2892.0,
+    -819.0,
+    -3486.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4014
+   ]
+  },
+  {
+   "creature_id": 30561,
+   "quest_id": 6589,
+   "world_id": 22,
+   "position": [
+    -2948.0,
+    -818.0,
+    -3661.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4022
+   ]
+  },
+  {
+   "creature_id": 30561,
+   "quest_id": 6590,
+   "world_id": 22,
+   "position": [
+    -2948.0,
+    -818.0,
+    -3661.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4022
+   ]
+  },
+  {
+   "creature_id": 30753,
+   "quest_id": 6720,
+   "world_id": 22,
+   "position": [
+    -1300.0,
+    -888.0,
+    -1038.0
+   ],
+   "sightings": 9,
+   "jabbithole_creatures": [
+    2839
+   ]
+  },
+  {
+   "creature_id": 30878,
+   "quest_id": 6628,
+   "world_id": 51,
+   "position": [
+    671.0,
+    -909.0,
+    -2583.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2757
+   ]
+  },
+  {
+   "creature_id": 30899,
+   "quest_id": 6639,
+   "world_id": 22,
+   "position": [
+    -662.0,
+    -640.0,
+    -3403.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6250,
+    29328
+   ]
+  },
+  {
+   "creature_id": 30973,
+   "quest_id": 6678,
+   "world_id": 51,
+   "position": [
+    1377.0,
+    -939.0,
+    -3138.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1047,
+    29229
+   ]
+  },
+  {
+   "creature_id": 30999,
+   "quest_id": 6638,
+   "world_id": 22,
+   "position": [
+    -736.0,
+    -639.0,
+    -3510.5
+   ],
+   "sightings": 10,
+   "jabbithole_creatures": [
+    29384
+   ]
+  },
+  {
+   "creature_id": 31056,
+   "quest_id": 6656,
+   "world_id": 22,
+   "position": [
+    -2038.0,
+    -661.0,
+    -2904.0
+   ],
+   "sightings": 64,
+   "jabbithole_creatures": [
+    6196
+   ]
+  },
+  {
+   "creature_id": 31269,
+   "quest_id": 6779,
+   "world_id": 22,
+   "position": [
+    -2610.0,
+    -797.0,
+    -3732.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1343
+   ]
+  },
+  {
+   "creature_id": 31489,
+   "quest_id": 6640,
+   "world_id": 22,
+   "position": [
+    -614.0,
+    -640.0,
+    -3474.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6239,
+    29314
+   ]
+  },
+  {
+   "creature_id": 31490,
+   "quest_id": 6640,
+   "world_id": 22,
+   "position": [
+    -506.0,
+    -658.0,
+    -3630.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6176,
+    29285
+   ]
+  },
+  {
+   "creature_id": 31494,
+   "quest_id": 8772,
+   "world_id": 51,
+   "position": [
+    946.0,
+    -954.0,
+    -2284.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5331
+   ]
+  },
+  {
+   "creature_id": 31779,
+   "quest_id": 6658,
+   "world_id": 22,
+   "position": [
+    -1611.0,
+    -677.0,
+    -3316.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11153
+   ]
+  },
+  {
+   "creature_id": 31780,
+   "quest_id": 6658,
+   "world_id": 22,
+   "position": [
+    -1990.0,
+    -734.0,
+    -3324.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11152
+   ]
+  },
+  {
+   "creature_id": 31781,
+   "quest_id": 6658,
+   "world_id": 22,
+   "position": [
+    -1873.0,
+    -715.0,
+    -3380.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8645
+   ]
+  },
+  {
+   "creature_id": 31918,
+   "quest_id": 6575,
+   "world_id": 22,
+   "position": [
+    -3175.0,
+    -793.0,
+    -3670.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1325
+   ]
+  },
+  {
+   "creature_id": 31923,
+   "quest_id": 6810,
+   "world_id": 22,
+   "position": [
+    -2289.0,
+    -924.0,
+    -398.0
+   ],
+   "sightings": 19,
+   "jabbithole_creatures": [
+    9105
+   ]
+  },
+  {
+   "creature_id": 32065,
+   "quest_id": 5609,
+   "world_id": 870,
+   "position": [
+    -7064.0,
+    -990.0,
+    -781.0
+   ],
+   "sightings": 93,
+   "jabbithole_creatures": [
+    7394
+   ]
+  },
+  {
+   "creature_id": 32069,
+   "quest_id": 5609,
+   "world_id": 870,
+   "position": [
+    -7063.0,
+    -990.0,
+    -782.0
+   ],
+   "sightings": 58,
+   "jabbithole_creatures": [
+    7393
+   ]
+  },
+  {
+   "creature_id": 32221,
+   "quest_id": 6834,
+   "world_id": 51,
+   "position": [
+    1091.0,
+    -948.0,
+    -2358.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8330
+   ]
+  },
+  {
+   "creature_id": 32244,
+   "quest_id": 6836,
+   "world_id": 51,
+   "position": [
+    3579.0,
+    -944.0,
+    647.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    400
+   ]
+  },
+  {
+   "creature_id": 32444,
+   "quest_id": 7598,
+   "world_id": 51,
+   "position": [
+    3383.0,
+    -951.0,
+    -390.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5508
+   ]
+  },
+  {
+   "creature_id": 32532,
+   "quest_id": 6893,
+   "world_id": 22,
+   "position": [
+    -2508.0,
+    -696.0,
+    -2648.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6102,
+    29532
+   ]
+  },
+  {
+   "creature_id": 32560,
+   "quest_id": 6893,
+   "world_id": 22,
+   "position": [
+    -2381.5,
+    -696.0,
+    -2500.5
+   ],
+   "sightings": 16,
+   "jabbithole_creatures": [
+    6093,
+    29543
+   ]
+  },
+  {
+   "creature_id": 32758,
+   "quest_id": 6981,
+   "world_id": 51,
+   "position": [
+    2918.0,
+    -926.0,
+    -2348.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1504
+   ]
+  },
+  {
+   "creature_id": 32758,
+   "quest_id": 7051,
+   "world_id": 51,
+   "position": [
+    2918.0,
+    -926.0,
+    -2348.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1504
+   ]
+  },
+  {
+   "creature_id": 32852,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    801.0,
+    88.0,
+    -1032.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3369
+   ]
+  },
+  {
+   "creature_id": 32974,
+   "quest_id": 6982,
+   "world_id": 51,
+   "position": [
+    3179.0,
+    -896.0,
+    -2154.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1644
+   ]
+  },
+  {
+   "creature_id": 33022,
+   "quest_id": 7009,
+   "world_id": 1634,
+   "position": [
+    -256.0,
+    0.0,
+    -36.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28823
+   ]
+  },
+  {
+   "creature_id": 33220,
+   "quest_id": 6993,
+   "world_id": 1634,
+   "position": [
+    682.0,
+    87.0,
+    -944.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3375
+   ]
+  },
+  {
+   "creature_id": 33363,
+   "quest_id": 7005,
+   "world_id": 51,
+   "position": [
+    2098.0,
+    -871.0,
+    -1163.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1762,
+    29193
+   ]
+  },
+  {
+   "creature_id": 33466,
+   "quest_id": 6798,
+   "world_id": 22,
+   "position": [
+    -2499.0,
+    -765.0,
+    -3476.0
+   ],
+   "sightings": 24,
+   "jabbithole_creatures": [
+    12161
+   ]
+  },
+  {
+   "creature_id": 33650,
+   "quest_id": 7031,
+   "world_id": 22,
+   "position": [
+    -2951.0,
+    -858.0,
+    -2489.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6257,
+    28767
+   ]
+  },
+  {
+   "creature_id": 33732,
+   "quest_id": 6045,
+   "world_id": 22,
+   "position": [
+    -4183.0,
+    -939.0,
+    -464.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4759
+   ]
+  },
+  {
+   "creature_id": 33733,
+   "quest_id": 6045,
+   "world_id": 22,
+   "position": [
+    -4294.0,
+    -944.0,
+    -346.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4720
+   ]
+  },
+  {
+   "creature_id": 33742,
+   "quest_id": 6903,
+   "world_id": 51,
+   "position": [
+    3845.0,
+    -837.0,
+    -2452.0
+   ],
+   "sightings": 61,
+   "jabbithole_creatures": [
+    2265
+   ]
+  },
+  {
+   "creature_id": 33742,
+   "quest_id": 6904,
+   "world_id": 51,
+   "position": [
+    3845.0,
+    -837.0,
+    -2452.0
+   ],
+   "sightings": 61,
+   "jabbithole_creatures": [
+    2265
+   ]
+  },
+  {
+   "creature_id": 33802,
+   "quest_id": 7057,
+   "world_id": 1634,
+   "position": [
+    -681.0,
+    81.0,
+    590.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6708
+   ]
+  },
+  {
+   "creature_id": 33802,
+   "quest_id": 7058,
+   "world_id": 1634,
+   "position": [
+    -681.0,
+    81.0,
+    590.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6708
+   ]
+  },
+  {
+   "creature_id": 33802,
+   "quest_id": 7059,
+   "world_id": 1634,
+   "position": [
+    -681.0,
+    81.0,
+    590.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6708
+   ]
+  },
+  {
+   "creature_id": 33802,
+   "quest_id": 7060,
+   "world_id": 1634,
+   "position": [
+    -681.0,
+    81.0,
+    590.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6708
+   ]
+  },
+  {
+   "creature_id": 33806,
+   "quest_id": 6900,
+   "world_id": 51,
+   "position": [
+    3858.0,
+    -837.0,
+    -2445.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2271
+   ]
+  },
+  {
+   "creature_id": 33806,
+   "quest_id": 6901,
+   "world_id": 51,
+   "position": [
+    3858.0,
+    -837.0,
+    -2445.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2271
+   ]
+  },
+  {
+   "creature_id": 33948,
+   "quest_id": 6970,
+   "world_id": 51,
+   "position": [
+    2701.0,
+    -1493.0,
+    -1254.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2894,
+    29191
+   ]
+  },
+  {
+   "creature_id": 34740,
+   "quest_id": 7213,
+   "world_id": 1061,
+   "position": [
+    1883.0,
+    -955.0,
+    3878.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    9291
+   ]
+  },
+  {
+   "creature_id": 34740,
+   "quest_id": 7214,
+   "world_id": 1061,
+   "position": [
+    1883.0,
+    -955.0,
+    3878.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    9291
+   ]
+  },
+  {
+   "creature_id": 34740,
+   "quest_id": 7215,
+   "world_id": 1061,
+   "position": [
+    1883.0,
+    -955.0,
+    3878.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    9291
+   ]
+  },
+  {
+   "creature_id": 34740,
+   "quest_id": 7217,
+   "world_id": 1061,
+   "position": [
+    1883.0,
+    -955.0,
+    3878.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    9291
+   ]
+  },
+  {
+   "creature_id": 34740,
+   "quest_id": 7335,
+   "world_id": 1061,
+   "position": [
+    1883.0,
+    -955.0,
+    3878.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    9291
+   ]
+  },
+  {
+   "creature_id": 34765,
+   "quest_id": 7216,
+   "world_id": 1061,
+   "position": [
+    1878.0,
+    -955.0,
+    3877.0
+   ],
+   "sightings": 5,
+   "jabbithole_creatures": [
+    9324
+   ]
+  },
+  {
+   "creature_id": 34765,
+   "quest_id": 7223,
+   "world_id": 1061,
+   "position": [
+    1878.0,
+    -955.0,
+    3877.0
+   ],
+   "sightings": 5,
+   "jabbithole_creatures": [
+    9324
+   ]
+  },
+  {
+   "creature_id": 34846,
+   "quest_id": 5853,
+   "world_id": 51,
+   "position": [
+    2733.0,
+    -1072.0,
+    1183.0
+   ],
+   "sightings": 5,
+   "jabbithole_creatures": [
+    5090
+   ]
+  },
+  {
+   "creature_id": 34932,
+   "quest_id": 4784,
+   "world_id": 51,
+   "position": [
+    3862.0,
+    -997.0,
+    -3872.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4934
+   ]
+  },
+  {
+   "creature_id": 34932,
+   "quest_id": 4789,
+   "world_id": 51,
+   "position": [
+    3862.0,
+    -997.0,
+    -3872.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4934
+   ]
+  },
+  {
+   "creature_id": 34973,
+   "quest_id": 7227,
+   "world_id": 22,
+   "position": [
+    -5708.0,
+    -974.0,
+    -610.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3715
+   ]
+  },
+  {
+   "creature_id": 34986,
+   "quest_id": 7147,
+   "world_id": 1061,
+   "position": [
+    3180.0,
+    -802.0,
+    4588.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9505
+   ]
+  },
+  {
+   "creature_id": 35249,
+   "quest_id": 5261,
+   "world_id": 51,
+   "position": [
+    5172.0,
+    -1224.0,
+    -4208.5
+   ],
+   "sightings": 8,
+   "jabbithole_creatures": [
+    7642,
+    29027
+   ]
+  },
+  {
+   "creature_id": 35681,
+   "quest_id": 7178,
+   "world_id": 1061,
+   "position": [
+    1307.5,
+    -914.0,
+    4191.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    9452
+   ]
+  },
+  {
+   "creature_id": 35682,
+   "quest_id": 7178,
+   "world_id": 1061,
+   "position": [
+    1462.0,
+    -907.0,
+    3898.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9417
+   ]
+  },
+  {
+   "creature_id": 35683,
+   "quest_id": 7178,
+   "world_id": 1061,
+   "position": [
+    1306.0,
+    -908.0,
+    4041.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    9355
+   ]
+  },
+  {
+   "creature_id": 35825,
+   "quest_id": 8609,
+   "world_id": 1061,
+   "position": [
+    1350.0,
+    -830.0,
+    2393.0
+   ],
+   "sightings": 82,
+   "jabbithole_creatures": [
+    17769
+   ]
+  },
+  {
+   "creature_id": 35825,
+   "quest_id": 9108,
+   "world_id": 1061,
+   "position": [
+    1350.0,
+    -830.0,
+    2393.0
+   ],
+   "sightings": 82,
+   "jabbithole_creatures": [
+    17769
+   ]
+  },
+  {
+   "creature_id": 35832,
+   "quest_id": 7361,
+   "world_id": 51,
+   "position": [
+    3852.0,
+    -1001.0,
+    -4509.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8581
+   ]
+  },
+  {
+   "creature_id": 35865,
+   "quest_id": 3769,
+   "world_id": 51,
+   "position": [
+    3695.0,
+    -1030.0,
+    -4489.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    580
+   ]
+  },
+  {
+   "creature_id": 35921,
+   "quest_id": 7402,
+   "world_id": 1061,
+   "position": [
+    2024.0,
+    -675.0,
+    3260.0
+   ],
+   "sightings": 75,
+   "jabbithole_creatures": [
+    12856
+   ]
+  },
+  {
+   "creature_id": 35921,
+   "quest_id": 7406,
+   "world_id": 1061,
+   "position": [
+    2024.0,
+    -675.0,
+    3260.0
+   ],
+   "sightings": 75,
+   "jabbithole_creatures": [
+    12856
+   ]
+  },
+  {
+   "creature_id": 35921,
+   "quest_id": 7412,
+   "world_id": 1061,
+   "position": [
+    2024.0,
+    -675.0,
+    3260.0
+   ],
+   "sightings": 75,
+   "jabbithole_creatures": [
+    12856
+   ]
+  },
+  {
+   "creature_id": 36113,
+   "quest_id": 7400,
+   "world_id": 1061,
+   "position": [
+    2206.5,
+    -780.0,
+    3072.0
+   ],
+   "sightings": 52,
+   "jabbithole_creatures": [
+    12853
+   ]
+  },
+  {
+   "creature_id": 36113,
+   "quest_id": 7402,
+   "world_id": 1061,
+   "position": [
+    2206.5,
+    -780.0,
+    3072.0
+   ],
+   "sightings": 52,
+   "jabbithole_creatures": [
+    12853
+   ]
+  },
+  {
+   "creature_id": 36113,
+   "quest_id": 7404,
+   "world_id": 1061,
+   "position": [
+    2206.5,
+    -780.0,
+    3072.0
+   ],
+   "sightings": 52,
+   "jabbithole_creatures": [
+    12853
+   ]
+  },
+  {
+   "creature_id": 36141,
+   "quest_id": 7372,
+   "world_id": 1061,
+   "position": [
+    2990.0,
+    -842.0,
+    3682.0
+   ],
+   "sightings": 69,
+   "jabbithole_creatures": [
+    12834
+   ]
+  },
+  {
+   "creature_id": 36141,
+   "quest_id": 8568,
+   "world_id": 1061,
+   "position": [
+    2990.0,
+    -842.0,
+    3682.0
+   ],
+   "sightings": 69,
+   "jabbithole_creatures": [
+    12834
+   ]
+  },
+  {
+   "creature_id": 36163,
+   "quest_id": 7372,
+   "world_id": 1061,
+   "position": [
+    2987.0,
+    -842.0,
+    3682.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12681
+   ]
+  },
+  {
+   "creature_id": 36163,
+   "quest_id": 8568,
+   "world_id": 1061,
+   "position": [
+    2987.0,
+    -842.0,
+    3682.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12681
+   ]
+  },
+  {
+   "creature_id": 36247,
+   "quest_id": 6302,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 36247,
+   "quest_id": 7540,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 36247,
+   "quest_id": 8784,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 36701,
+   "quest_id": 5751,
+   "world_id": 22,
+   "position": [
+    -5407.0,
+    -920.0,
+    -1863.0
+   ],
+   "sightings": 61,
+   "jabbithole_creatures": [
+    9253
+   ]
+  },
+  {
+   "creature_id": 36704,
+   "quest_id": 5751,
+   "world_id": 22,
+   "position": [
+    -5406.0,
+    -920.0,
+    -1865.0
+   ],
+   "sightings": 68,
+   "jabbithole_creatures": [
+    9260
+   ]
+  },
+  {
+   "creature_id": 37198,
+   "quest_id": 4971,
+   "world_id": 51,
+   "position": [
+    2479.0,
+    -997.0,
+    -3944.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    6147
+   ]
+  },
+  {
+   "creature_id": 37282,
+   "quest_id": 4951,
+   "world_id": 51,
+   "position": [
+    3480.5,
+    -1045.0,
+    -3928.5
+   ],
+   "sightings": 58,
+   "jabbithole_creatures": [
+    1729
+   ]
+  },
+  {
+   "creature_id": 37295,
+   "quest_id": 3927,
+   "world_id": 51,
+   "position": [
+    4191.0,
+    -1028.0,
+    -4296.0
+   ],
+   "sightings": 66,
+   "jabbithole_creatures": [
+    10948
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7707,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7708,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7713,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7895,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7897,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 37872,
+   "quest_id": 7898,
+   "world_id": 1061,
+   "position": [
+    2039.0,
+    -986.0,
+    -1586.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12683
+   ]
+  },
+  {
+   "creature_id": 38084,
+   "quest_id": 5609,
+   "world_id": 870,
+   "position": [
+    -7063.0,
+    -990.0,
+    -782.5
+   ],
+   "sightings": 74,
+   "jabbithole_creatures": [
+    7400
+   ]
+  },
+  {
+   "creature_id": 38120,
+   "quest_id": 7682,
+   "world_id": 1061,
+   "position": [
+    1447.0,
+    -1485.0,
+    -4006.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    7296,
+    29569
+   ]
+  },
+  {
+   "creature_id": 38228,
+   "quest_id": 5583,
+   "world_id": 870,
+   "position": [
+    -7749.0,
+    -950.0,
+    -1336.0
+   ],
+   "sightings": 73,
+   "jabbithole_creatures": [
+    3381
+   ]
+  },
+  {
+   "creature_id": 38368,
+   "quest_id": 7687,
+   "world_id": 1061,
+   "position": [
+    1526.0,
+    -1423.0,
+    -4176.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    13989,
+    29583
+   ]
+  },
+  {
+   "creature_id": 38482,
+   "quest_id": 7688,
+   "world_id": 1061,
+   "position": [
+    1254.0,
+    -1423.0,
+    -4133.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7284
+   ]
+  },
+  {
+   "creature_id": 39204,
+   "quest_id": 7753,
+   "world_id": 22,
+   "position": [
+    2177.5,
+    -776.0,
+    -4437.5
+   ],
+   "sightings": 58,
+   "jabbithole_creatures": [
+    12604
+   ]
+  },
+  {
+   "creature_id": 39204,
+   "quest_id": 8075,
+   "world_id": 22,
+   "position": [
+    2177.5,
+    -776.0,
+    -4437.5
+   ],
+   "sightings": 58,
+   "jabbithole_creatures": [
+    12604
+   ]
+  },
+  {
+   "creature_id": 39374,
+   "quest_id": 7754,
+   "world_id": 22,
+   "position": [
+    2583.0,
+    -775.5,
+    -4277.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10146
+   ]
+  },
+  {
+   "creature_id": 40187,
+   "quest_id": 5907,
+   "world_id": 22,
+   "position": [
+    -5102.0,
+    -1208.0,
+    595.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1437
+   ]
+  },
+  {
+   "creature_id": 40392,
+   "quest_id": 8096,
+   "world_id": 1061,
+   "position": [
+    1952.0,
+    -1484.0,
+    -4007.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    31722
+   ]
+  },
+  {
+   "creature_id": 40394,
+   "quest_id": 8101,
+   "world_id": 1061,
+   "position": [
+    2026.0,
+    -1426.0,
+    -4177.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    7038,
+    28948
+   ]
+  },
+  {
+   "creature_id": 40517,
+   "quest_id": 7795,
+   "world_id": 22,
+   "position": [
+    1002.0,
+    -587.0,
+    -4119.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12752
+   ]
+  },
+  {
+   "creature_id": 40726,
+   "quest_id": 8849,
+   "world_id": 1061,
+   "position": [
+    2022.0,
+    -1530.0,
+    -4278.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28968
+   ]
+  },
+  {
+   "creature_id": 40893,
+   "quest_id": 6436,
+   "world_id": 22,
+   "position": [
+    2155.0,
+    -750.0,
+    -2247.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10258
+   ]
+  },
+  {
+   "creature_id": 40894,
+   "quest_id": 6436,
+   "world_id": 22,
+   "position": [
+    2205.0,
+    -740.0,
+    -2336.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    12343
+   ]
+  },
+  {
+   "creature_id": 40895,
+   "quest_id": 6436,
+   "world_id": 22,
+   "position": [
+    2336.0,
+    -774.0,
+    -2429.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    12329
+   ]
+  },
+  {
+   "creature_id": 40896,
+   "quest_id": 6436,
+   "world_id": 22,
+   "position": [
+    2485.0,
+    -774.0,
+    -2542.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12353
+   ]
+  },
+  {
+   "creature_id": 41756,
+   "quest_id": 8354,
+   "world_id": 1061,
+   "position": [
+    -1279.0,
+    -1020.0,
+    -5378.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    7795,
+    28971
+   ]
+  },
+  {
+   "creature_id": 41756,
+   "quest_id": 8356,
+   "world_id": 1061,
+   "position": [
+    -1279.0,
+    -1020.0,
+    -5378.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7795
+   ]
+  },
+  {
+   "creature_id": 41904,
+   "quest_id": 7176,
+   "world_id": 1061,
+   "position": [
+    1522.0,
+    -961.0,
+    4034.0
+   ],
+   "sightings": 4,
+   "jabbithole_creatures": [
+    12836
+   ]
+  },
+  {
+   "creature_id": 43397,
+   "quest_id": 8609,
+   "world_id": 1061,
+   "position": [
+    1243.0,
+    -847.0,
+    2520.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    19310
+   ]
+  },
+  {
+   "creature_id": 43397,
+   "quest_id": 9108,
+   "world_id": 1061,
+   "position": [
+    1243.0,
+    -847.0,
+    2520.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    19310
+   ]
+  },
+  {
+   "creature_id": 44498,
+   "quest_id": 9087,
+   "world_id": 51,
+   "position": [
+    1099.0,
+    -949.0,
+    -2438.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    188
+   ]
+  },
+  {
+   "creature_id": 44961,
+   "quest_id": 6539,
+   "world_id": 22,
+   "position": [
+    -3449.0,
+    -890.0,
+    -739.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5088
+   ]
+  },
+  {
+   "creature_id": 44961,
+   "quest_id": 8768,
+   "world_id": 22,
+   "position": [
+    -3449.0,
+    -890.0,
+    -739.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5088
+   ]
+  },
+  {
+   "creature_id": 44961,
+   "quest_id": 9467,
+   "world_id": 22,
+   "position": [
+    -3449.0,
+    -890.0,
+    -739.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5088
+   ]
+  },
+  {
+   "creature_id": 44963,
+   "quest_id": 6537,
+   "world_id": 51,
+   "position": [
+    4030.5,
+    -798.5,
+    -2380.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3308
+   ]
+  },
+  {
+   "creature_id": 44963,
+   "quest_id": 8767,
+   "world_id": 51,
+   "position": [
+    4030.5,
+    -798.5,
+    -2380.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3308
+   ]
+  },
+  {
+   "creature_id": 44963,
+   "quest_id": 9468,
+   "world_id": 51,
+   "position": [
+    4030.5,
+    -798.5,
+    -2380.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3308
+   ]
+  },
+  {
+   "creature_id": 45043,
+   "quest_id": 5357,
+   "world_id": 51,
+   "position": [
+    2312.0,
+    -978.0,
+    -640.0
+   ],
+   "sightings": 6,
+   "jabbithole_creatures": [
+    2693
+   ]
+  },
+  {
+   "creature_id": 45046,
+   "quest_id": 5357,
+   "world_id": 51,
+   "position": [
+    2477.0,
+    -1002.0,
+    -496.0
+   ],
+   "sightings": 6,
+   "jabbithole_creatures": [
+    2705
+   ]
+  },
+  {
+   "creature_id": 45047,
+   "quest_id": 5357,
+   "world_id": 51,
+   "position": [
+    2531.0,
+    -991.0,
+    -362.0
+   ],
+   "sightings": 5,
+   "jabbithole_creatures": [
+    2676
+   ]
+  },
+  {
+   "creature_id": 45306,
+   "quest_id": 5940,
+   "world_id": 22,
+   "position": [
+    -5129.0,
+    -931.0,
+    -148.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1380
+   ]
+  },
+  {
+   "creature_id": 45476,
+   "quest_id": 9212,
+   "world_id": 51,
+   "position": [
+    3784.0,
+    -929.0,
+    -525.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1050
+   ]
+  },
+  {
+   "creature_id": 45496,
+   "quest_id": 7059,
+   "world_id": 1634,
+   "position": [
+    -702.0,
+    81.0,
+    840.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3463
+   ]
+  },
+  {
+   "creature_id": 45734,
+   "quest_id": 6620,
+   "world_id": 51,
+   "position": [
+    1342.0,
+    -900.0,
+    -1870.0
+   ],
+   "sightings": 97,
+   "jabbithole_creatures": [
+    4792
+   ]
+  },
+  {
+   "creature_id": 45734,
+   "quest_id": 6624,
+   "world_id": 51,
+   "position": [
+    1342.0,
+    -900.0,
+    -1870.0
+   ],
+   "sightings": 97,
+   "jabbithole_creatures": [
+    4792
+   ]
+  },
+  {
+   "creature_id": 45825,
+   "quest_id": 6902,
+   "world_id": 51,
+   "position": [
+    3595.0,
+    -840.0,
+    -2692.0
+   ],
+   "sightings": 54,
+   "jabbithole_creatures": [
+    7634
+   ]
+  },
+  {
+   "creature_id": 45825,
+   "quest_id": 6903,
+   "world_id": 51,
+   "position": [
+    3595.0,
+    -840.0,
+    -2692.0
+   ],
+   "sightings": 54,
+   "jabbithole_creatures": [
+    7634
+   ]
+  },
+  {
+   "creature_id": 45825,
+   "quest_id": 6904,
+   "world_id": 51,
+   "position": [
+    3595.0,
+    -840.0,
+    -2692.0
+   ],
+   "sightings": 54,
+   "jabbithole_creatures": [
+    7634
+   ]
+  },
+  {
+   "creature_id": 46237,
+   "quest_id": 4621,
+   "world_id": 51,
+   "position": [
+    5628.0,
+    -1012.0,
+    -2473.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7920
+   ]
+  },
+  {
+   "creature_id": 46576,
+   "quest_id": 8058,
+   "world_id": 1061,
+   "position": [
+    1314.0,
+    -964.0,
+    452.0
+   ],
+   "sightings": 85,
+   "jabbithole_creatures": [
+    12878
+   ]
+  },
+  {
+   "creature_id": 46577,
+   "quest_id": 8806,
+   "world_id": 51,
+   "position": [
+    3711.0,
+    -982.0,
+    423.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    679
+   ]
+  },
+  {
+   "creature_id": 46605,
+   "quest_id": 8813,
+   "world_id": 51,
+   "position": [
+    2889.0,
+    -929.5,
+    -2304.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1507
+   ]
+  },
+  {
+   "creature_id": 46666,
+   "quest_id": 8813,
+   "world_id": 51,
+   "position": [
+    2889.0,
+    -929.5,
+    -2304.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1507
+   ]
+  },
+  {
+   "creature_id": 46678,
+   "quest_id": 8818,
+   "world_id": 51,
+   "position": [
+    3628.0,
+    -987.0,
+    379.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4570
+   ]
+  },
+  {
+   "creature_id": 46710,
+   "quest_id": 8816,
+   "world_id": 51,
+   "position": [
+    2567.0,
+    -1039.0,
+    -1351.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2958,
+    29809
+   ]
+  },
+  {
+   "creature_id": 46796,
+   "quest_id": 8102,
+   "world_id": 1061,
+   "position": [
+    1754.0,
+    -1423.0,
+    -4133.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7143
+   ]
+  },
+  {
+   "creature_id": 46850,
+   "quest_id": 5859,
+   "world_id": 1387,
+   "position": [
+    -1766.0,
+    -1044.0,
+    -5813.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4095
+   ]
+  },
+  {
+   "creature_id": 46949,
+   "quest_id": 8824,
+   "world_id": 22,
+   "position": [
+    -2547.0,
+    -784.0,
+    -3519.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5715
+   ]
+  },
+  {
+   "creature_id": 46997,
+   "quest_id": 6806,
+   "world_id": 22,
+   "position": [
+    -2343.0,
+    -767.0,
+    -3333.5
+   ],
+   "sightings": 80,
+   "jabbithole_creatures": [
+    5574
+   ]
+  },
+  {
+   "creature_id": 47271,
+   "quest_id": 8829,
+   "world_id": 22,
+   "position": [
+    -2554.0,
+    -770.0,
+    -3447.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    10439
+   ]
+  },
+  {
+   "creature_id": 48079,
+   "quest_id": 7972,
+   "world_id": 1061,
+   "position": [
+    728.0,
+    -982.0,
+    -1699.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    14020
+   ]
+  },
+  {
+   "creature_id": 48124,
+   "quest_id": 7972,
+   "world_id": 1061,
+   "position": [
+    726.0,
+    -982.0,
+    -1701.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    14085
+   ]
+  },
+  {
+   "creature_id": 48385,
+   "quest_id": 7753,
+   "world_id": 22,
+   "position": [
+    2178.0,
+    -776.0,
+    -4440.0
+   ],
+   "sightings": 66,
+   "jabbithole_creatures": [
+    12530
+   ]
+  },
+  {
+   "creature_id": 48385,
+   "quest_id": 8075,
+   "world_id": 22,
+   "position": [
+    2178.0,
+    -776.0,
+    -4440.0
+   ],
+   "sightings": 66,
+   "jabbithole_creatures": [
+    12530
+   ]
+  },
+  {
+   "creature_id": 48580,
+   "quest_id": 8924,
+   "world_id": 1061,
+   "position": [
+    3254.0,
+    -855.0,
+    4300.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7830
+   ]
+  },
+  {
+   "creature_id": 49612,
+   "quest_id": 8914,
+   "world_id": 22,
+   "position": [
+    2252.0,
+    -863.0,
+    -1641.0
+   ],
+   "sightings": 68,
+   "jabbithole_creatures": [
+    10089
+   ]
+  },
+  {
+   "creature_id": 49827,
+   "quest_id": 8924,
+   "world_id": 1061,
+   "position": [
+    3263.0,
+    -855.0,
+    4302.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9398
+   ]
+  },
+  {
+   "creature_id": 49852,
+   "quest_id": 8926,
+   "world_id": 22,
+   "position": [
+    1901.0,
+    -747.0,
+    -4297.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    17408
+   ]
+  },
+  {
+   "creature_id": 49852,
+   "quest_id": 9107,
+   "world_id": 22,
+   "position": [
+    1901.0,
+    -747.0,
+    -4297.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    17408
+   ]
+  },
+  {
+   "creature_id": 50068,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    805.0,
+    86.0,
+    -1021.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3405
+   ]
+  },
+  {
+   "creature_id": 50371,
+   "quest_id": 8874,
+   "world_id": 22,
+   "position": [
+    2175.0,
+    -843.0,
+    -1655.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12219
+   ]
+  },
+  {
+   "creature_id": 50372,
+   "quest_id": 8875,
+   "world_id": 22,
+   "position": [
+    1430.0,
+    -719.0,
+    -1997.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    8740
+   ]
+  },
+  {
+   "creature_id": 50467,
+   "quest_id": 7011,
+   "world_id": 1634,
+   "position": [
+    -256.0,
+    -1.0,
+    -55.0
+   ],
+   "sightings": 68,
+   "jabbithole_creatures": [
+    3434
+   ]
+  },
+  {
+   "creature_id": 50468,
+   "quest_id": 7011,
+   "world_id": 1634,
+   "position": [
+    -239.0,
+    0.0,
+    -75.0
+   ],
+   "sightings": 66,
+   "jabbithole_creatures": [
+    3433
+   ]
+  },
+  {
+   "creature_id": 50469,
+   "quest_id": 7011,
+   "world_id": 1634,
+   "position": [
+    -289.0,
+    0.0,
+    -57.0
+   ],
+   "sightings": 69,
+   "jabbithole_creatures": [
+    3409
+   ]
+  },
+  {
+   "creature_id": 50582,
+   "quest_id": 3892,
+   "world_id": 22,
+   "position": [
+    -2282.0,
+    -927.0,
+    -1451.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11695
+   ]
+  },
+  {
+   "creature_id": 50626,
+   "quest_id": 8096,
+   "world_id": 1061,
+   "position": [
+    1978.0,
+    -1487.0,
+    -4038.0
+   ],
+   "sightings": 28,
+   "jabbithole_creatures": [
+    12920,
+    30445
+   ]
+  },
+  {
+   "creature_id": 50685,
+   "quest_id": 5999,
+   "world_id": 51,
+   "position": [
+    4202.5,
+    -1043.0,
+    -4015.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1564
+   ]
+  },
+  {
+   "creature_id": 50685,
+   "quest_id": 6098,
+   "world_id": 51,
+   "position": [
+    4202.5,
+    -1043.0,
+    -4015.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1564
+   ]
+  },
+  {
+   "creature_id": 50685,
+   "quest_id": 6108,
+   "world_id": 51,
+   "position": [
+    4202.5,
+    -1043.0,
+    -4015.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    1564
+   ]
+  },
+  {
+   "creature_id": 50949,
+   "quest_id": 5865,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 50949,
+   "quest_id": 5866,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 50949,
+   "quest_id": 8826,
+   "world_id": 1387,
+   "position": [
+    -2711.0,
+    -1326.0,
+    -5967.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4078
+   ]
+  },
+  {
+   "creature_id": 51015,
+   "quest_id": 7057,
+   "world_id": 1634,
+   "position": [
+    -688.0,
+    81.0,
+    959.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7269
+   ]
+  },
+  {
+   "creature_id": 51015,
+   "quest_id": 7058,
+   "world_id": 1634,
+   "position": [
+    -688.0,
+    81.0,
+    959.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7269
+   ]
+  },
+  {
+   "creature_id": 51015,
+   "quest_id": 7059,
+   "world_id": 1634,
+   "position": [
+    -688.0,
+    81.0,
+    959.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7269
+   ]
+  },
+  {
+   "creature_id": 51015,
+   "quest_id": 7060,
+   "world_id": 1634,
+   "position": [
+    -688.0,
+    81.0,
+    959.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7269
+   ]
+  },
+  {
+   "creature_id": 51116,
+   "quest_id": 7060,
+   "world_id": 1634,
+   "position": [
+    -702.0,
+    81.0,
+    945.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6558
+   ]
+  },
+  {
+   "creature_id": 51117,
+   "quest_id": 7057,
+   "world_id": 1634,
+   "position": [
+    -705.0,
+    81.0,
+    694.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4471
+   ]
+  },
+  {
+   "creature_id": 51124,
+   "quest_id": 7058,
+   "world_id": 1634,
+   "position": [
+    -704.0,
+    81.0,
+    590.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4456
+   ]
+  },
+  {
+   "creature_id": 51158,
+   "quest_id": 7013,
+   "world_id": 1634,
+   "position": [
+    -778.0,
+    -30.0,
+    -1280.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3446
+   ]
+  },
+  {
+   "creature_id": 51166,
+   "quest_id": 8968,
+   "world_id": 22,
+   "position": [
+    -1621.0,
+    -726.0,
+    -3800.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    13537
+   ]
+  },
+  {
+   "creature_id": 51349,
+   "quest_id": 7009,
+   "world_id": 1634,
+   "position": [
+    -241.5,
+    9.5,
+    -93.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3429
+   ]
+  },
+  {
+   "creature_id": 52245,
+   "quest_id": 6993,
+   "world_id": 1634,
+   "position": [
+    712.0,
+    87.0,
+    -943.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3441
+   ]
+  },
+  {
+   "creature_id": 52313,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    824.0,
+    88.0,
+    -1010.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3444
+   ]
+  },
+  {
+   "creature_id": 52314,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    826.0,
+    89.0,
+    -1058.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3422
+   ]
+  },
+  {
+   "creature_id": 52315,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    770.0,
+    86.5,
+    -1034.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3447
+   ]
+  },
+  {
+   "creature_id": 52316,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    777.0,
+    89.0,
+    -1058.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3392
+   ]
+  },
+  {
+   "creature_id": 52317,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    777.0,
+    88.0,
+    -1009.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3378
+   ]
+  },
+  {
+   "creature_id": 52318,
+   "quest_id": 7007,
+   "world_id": 1634,
+   "position": [
+    833.0,
+    87.0,
+    -1034.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3459
+   ]
+  },
+  {
+   "creature_id": 52557,
+   "quest_id": 7057,
+   "world_id": 1634,
+   "position": [
+    -754.0,
+    81.0,
+    768.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3412
+   ]
+  },
+  {
+   "creature_id": 52586,
+   "quest_id": 8995,
+   "world_id": 1061,
+   "position": [
+    1346.0,
+    -1277.0,
+    -4923.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    27678
+   ]
+  },
+  {
+   "creature_id": 52586,
+   "quest_id": 9004,
+   "world_id": 1061,
+   "position": [
+    1345.0,
+    -1277.0,
+    -5601.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    27605
+   ]
+  },
+  {
+   "creature_id": 52811,
+   "quest_id": 5112,
+   "world_id": 51,
+   "position": [
+    6370.0,
+    -693.0,
+    -73.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    29033
+   ]
+  },
+  {
+   "creature_id": 52872,
+   "quest_id": 6979,
+   "world_id": 51,
+   "position": [
+    2489.5,
+    -788.5,
+    -3140.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    4212
+   ]
+  },
+  {
+   "creature_id": 52938,
+   "quest_id": 6759,
+   "world_id": 990,
+   "position": [
+    -768.0,
+    -904.0,
+    -2275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9751
+   ]
+  },
+  {
+   "creature_id": 52948,
+   "quest_id": 6759,
+   "world_id": 426,
+   "position": [
+    4108.0,
+    -667.0,
+    -5169.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6058
+   ]
+  },
+  {
+   "creature_id": 53330,
+   "quest_id": 7118,
+   "world_id": 51,
+   "position": [
+    3496.0,
+    -839.0,
+    -2234.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2307
+   ]
+  },
+  {
+   "creature_id": 53445,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3290.0,
+    -972.0,
+    -6080.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21839
+   ]
+  },
+  {
+   "creature_id": 53477,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3275.0,
+    -972.0,
+    -6114.0
+   ],
+   "sightings": 19,
+   "jabbithole_creatures": [
+    21822
+   ]
+  },
+  {
+   "creature_id": 53532,
+   "quest_id": 6760,
+   "world_id": 990,
+   "position": [
+    -768.0,
+    -904.0,
+    -2275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9016
+   ]
+  },
+  {
+   "creature_id": 53533,
+   "quest_id": 6760,
+   "world_id": 426,
+   "position": [
+    3843.0,
+    -676.0,
+    -5279.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    890
+   ]
+  },
+  {
+   "creature_id": 53538,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3282.0,
+    -972.0,
+    -6080.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21813
+   ]
+  },
+  {
+   "creature_id": 53540,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3286.0,
+    -971.5,
+    -6080.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    21807
+   ]
+  },
+  {
+   "creature_id": 53541,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3294.0,
+    -972.0,
+    -6080.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21816
+   ]
+  },
+  {
+   "creature_id": 53561,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3275.0,
+    -972.0,
+    -6117.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21787
+   ]
+  },
+  {
+   "creature_id": 53563,
+   "quest_id": 9068,
+   "world_id": 1061,
+   "position": [
+    3164.0,
+    -964.0,
+    -6227.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21845
+   ]
+  },
+  {
+   "creature_id": 53574,
+   "quest_id": 6761,
+   "world_id": 426,
+   "position": [
+    3843.0,
+    -676.0,
+    -5279.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6683
+   ]
+  },
+  {
+   "creature_id": 53575,
+   "quest_id": 6761,
+   "world_id": 990,
+   "position": [
+    -768.0,
+    -904.0,
+    -2275.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5663
+   ]
+  },
+  {
+   "creature_id": 53601,
+   "quest_id": 6762,
+   "world_id": 426,
+   "position": [
+    3843.0,
+    -676.0,
+    -5279.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3813
+   ]
+  },
+  {
+   "creature_id": 53602,
+   "quest_id": 6762,
+   "world_id": 990,
+   "position": [
+    -285.0,
+    -936.0,
+    -2361.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    843
+   ]
+  },
+  {
+   "creature_id": 53610,
+   "quest_id": 9092,
+   "world_id": 22,
+   "position": [
+    -3372.0,
+    -1032.0,
+    -1673.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    24114,
+    29717
+   ]
+  },
+  {
+   "creature_id": 53619,
+   "quest_id": 7057,
+   "world_id": 870,
+   "position": [
+    -8255.0,
+    -994.0,
+    -240.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6286
+   ]
+  },
+  {
+   "creature_id": 53620,
+   "quest_id": 7057,
+   "world_id": 1387,
+   "position": [
+    -3835.0,
+    -980.0,
+    -6053.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5036
+   ]
+  },
+  {
+   "creature_id": 53655,
+   "quest_id": 9130,
+   "world_id": 1387,
+   "position": [
+    -3780.0,
+    -995.0,
+    -6337.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6693
+   ]
+  },
+  {
+   "creature_id": 53656,
+   "quest_id": 9131,
+   "world_id": 870,
+   "position": [
+    -8255.0,
+    -994.0,
+    -240.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    4451
+   ]
+  },
+  {
+   "creature_id": 53703,
+   "quest_id": 9129,
+   "world_id": 22,
+   "position": [
+    -3372.0,
+    -1032.0,
+    -1698.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2808,
+    30001
+   ]
+  },
+  {
+   "creature_id": 53715,
+   "quest_id": 9132,
+   "world_id": 870,
+   "position": [
+    -8255.0,
+    -994.0,
+    -240.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3406
+   ]
+  },
+  {
+   "creature_id": 53716,
+   "quest_id": 9133,
+   "world_id": 1387,
+   "position": [
+    -3835.0,
+    -980.0,
+    -6053.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5691
+   ]
+  },
+  {
+   "creature_id": 53718,
+   "quest_id": 9966,
+   "world_id": 1061,
+   "position": [
+    2254.0,
+    -1090.0,
+    -5129.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21836
+   ]
+  },
+  {
+   "creature_id": 53719,
+   "quest_id": 9967,
+   "world_id": 1061,
+   "position": [
+    2209.0,
+    -1070.0,
+    -5374.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21644
+   ]
+  },
+  {
+   "creature_id": 53725,
+   "quest_id": 9134,
+   "world_id": 870,
+   "position": [
+    -7661.0,
+    -992.0,
+    46.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    7260
+   ]
+  },
+  {
+   "creature_id": 53726,
+   "quest_id": 9135,
+   "world_id": 1387,
+   "position": [
+    -3835.0,
+    -980.0,
+    -6053.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    6549
+   ]
+  },
+  {
+   "creature_id": 53797,
+   "quest_id": 9138,
+   "world_id": 1061,
+   "position": [
+    -1184.0,
+    -1038.0,
+    -5328.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    9588,
+    29989
+   ]
+  },
+  {
+   "creature_id": 53803,
+   "quest_id": 9138,
+   "world_id": 22,
+   "position": [
+    -3389.0,
+    -1033.0,
+    -1663.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    24131,
+    30118
+   ]
+  },
+  {
+   "creature_id": 53813,
+   "quest_id": 9139,
+   "world_id": 22,
+   "position": [
+    -3390.0,
+    -1032.0,
+    -1673.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2248,
+    29083
+   ]
+  },
+  {
+   "creature_id": 53834,
+   "quest_id": 9143,
+   "world_id": 22,
+   "position": [
+    -3372.0,
+    -1032.0,
+    -1685.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    24162,
+    29330
+   ]
+  },
+  {
+   "creature_id": 53836,
+   "quest_id": 9141,
+   "world_id": 22,
+   "position": [
+    -3390.0,
+    -1032.0,
+    -1698.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    7464,
+    29969
+   ]
+  },
+  {
+   "creature_id": 53837,
+   "quest_id": 9144,
+   "world_id": 22,
+   "position": [
+    -3381.0,
+    -1032.0,
+    -1653.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    5966,
+    30120
+   ]
+  },
+  {
+   "creature_id": 53849,
+   "quest_id": 9145,
+   "world_id": 51,
+   "position": [
+    4277.0,
+    -664.0,
+    -1652.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    9007
+   ]
+  },
+  {
+   "creature_id": 53851,
+   "quest_id": 9147,
+   "world_id": 1061,
+   "position": [
+    -148.0,
+    -768.0,
+    -5235.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    7788,
+    29470
+   ]
+  },
+  {
+   "creature_id": 53856,
+   "quest_id": 9146,
+   "world_id": 22,
+   "position": [
+    -3389.0,
+    -1032.0,
+    -1685.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    12863,
+    28737
+   ]
+  },
+  {
+   "creature_id": 54073,
+   "quest_id": 9074,
+   "world_id": 1061,
+   "position": [
+    3273.0,
+    -972.0,
+    -6017.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21832
+   ]
+  },
+  {
+   "creature_id": 54243,
+   "quest_id": 6993,
+   "world_id": 1634,
+   "position": [
+    691.0,
+    88.0,
+    -928.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3423
+   ]
+  },
+  {
+   "creature_id": 54243,
+   "quest_id": 6994,
+   "world_id": 1634,
+   "position": [
+    691.0,
+    88.0,
+    -928.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    3423
+   ]
+  },
+  {
+   "creature_id": 54274,
+   "quest_id": 9160,
+   "world_id": 51,
+   "position": [
+    4047.0,
+    -820.0,
+    -1696.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2308
+   ]
+  },
+  {
+   "creature_id": 54275,
+   "quest_id": 9159,
+   "world_id": 22,
+   "position": [
+    -3265.0,
+    -904.0,
+    -824.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    2826
+   ]
+  },
+  {
+   "creature_id": 54650,
+   "quest_id": 9310,
+   "world_id": 51,
+   "position": [
+    4884.0,
+    -877.0,
+    -2491.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11763
+   ]
+  },
+  {
+   "creature_id": 54885,
+   "quest_id": 9306,
+   "world_id": 22,
+   "position": [
+    -2582.0,
+    -864.0,
+    -1949.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    23791
+   ]
+  },
+  {
+   "creature_id": 54934,
+   "quest_id": 9190,
+   "world_id": 1061,
+   "position": [
+    4916.0,
+    -979.0,
+    -4084.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26646
+   ]
+  },
+  {
+   "creature_id": 54977,
+   "quest_id": 9188,
+   "world_id": 1061,
+   "position": [
+    5087.5,
+    -830.0,
+    -3796.0
+   ],
+   "sightings": 54,
+   "jabbithole_creatures": [
+    26488
+   ]
+  },
+  {
+   "creature_id": 54977,
+   "quest_id": 9191,
+   "world_id": 1061,
+   "position": [
+    5087.5,
+    -830.0,
+    -3796.0
+   ],
+   "sightings": 54,
+   "jabbithole_creatures": [
+    26488
+   ]
+  },
+  {
+   "creature_id": 55025,
+   "quest_id": 9312,
+   "world_id": 22,
+   "position": [
+    -873.0,
+    -841.0,
+    -618.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    23829
+   ]
+  },
+  {
+   "creature_id": 55051,
+   "quest_id": 9314,
+   "world_id": 1061,
+   "position": [
+    1835.0,
+    -936.0,
+    -2200.0
+   ],
+   "sightings": 36,
+   "jabbithole_creatures": [
+    23798
+   ]
+  },
+  {
+   "creature_id": 55082,
+   "quest_id": 9316,
+   "world_id": 1061,
+   "position": [
+    3110.5,
+    -744.5,
+    3471.0
+   ],
+   "sightings": 12,
+   "jabbithole_creatures": [
+    23894
+   ]
+  },
+  {
+   "creature_id": 56098,
+   "quest_id": 9191,
+   "world_id": 1061,
+   "position": [
+    5095.0,
+    -831.0,
+    -3822.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26614
+   ]
+  },
+  {
+   "creature_id": 56149,
+   "quest_id": 5063,
+   "world_id": 51,
+   "position": [
+    5232.0,
+    -970.0,
+    -72.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    479
+   ]
+  },
+  {
+   "creature_id": 56175,
+   "quest_id": 9191,
+   "world_id": 1061,
+   "position": [
+    5104.0,
+    -831.0,
+    -3803.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26637
+   ]
+  },
+  {
+   "creature_id": 56324,
+   "quest_id": 9173,
+   "world_id": 1061,
+   "position": [
+    4769.0,
+    -979.0,
+    -3990.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26405
+   ]
+  },
+  {
+   "creature_id": 56352,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3265.0,
+    -972.0,
+    -6118.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21789
+   ]
+  },
+  {
+   "creature_id": 56364,
+   "quest_id": 9188,
+   "world_id": 1061,
+   "position": [
+    5077.0,
+    -831.0,
+    -3796.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26370
+   ]
+  },
+  {
+   "creature_id": 56658,
+   "quest_id": 6994,
+   "world_id": 1634,
+   "position": [
+    703.0,
+    85.0,
+    -941.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3401
+   ]
+  },
+  {
+   "creature_id": 56680,
+   "quest_id": 9257,
+   "world_id": 51,
+   "position": [
+    6029.0,
+    -906.0,
+    -2366.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    17996
+   ]
+  },
+  {
+   "creature_id": 56681,
+   "quest_id": 9257,
+   "world_id": 51,
+   "position": [
+    6043.0,
+    -903.0,
+    -2354.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    13570
+   ]
+  },
+  {
+   "creature_id": 58482,
+   "quest_id": 9419,
+   "world_id": 51,
+   "position": [
+    3195.0,
+    -1029.0,
+    801.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    15980
+   ]
+  },
+  {
+   "creature_id": 58482,
+   "quest_id": 9421,
+   "world_id": 51,
+   "position": [
+    3195.0,
+    -1029.0,
+    801.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    15980
+   ]
+  },
+  {
+   "creature_id": 58644,
+   "quest_id": 9427,
+   "world_id": 22,
+   "position": [
+    -2956.0,
+    -750.0,
+    -2714.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11783
+   ]
+  },
+  {
+   "creature_id": 59076,
+   "quest_id": 7752,
+   "world_id": 22,
+   "position": [
+    2589.5,
+    -775.5,
+    -4281.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10129
+   ]
+  },
+  {
+   "creature_id": 59076,
+   "quest_id": 7754,
+   "world_id": 22,
+   "position": [
+    2589.5,
+    -775.5,
+    -4281.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10129
+   ]
+  },
+  {
+   "creature_id": 59076,
+   "quest_id": 7915,
+   "world_id": 22,
+   "position": [
+    2589.5,
+    -775.5,
+    -4281.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    10129
+   ]
+  },
+  {
+   "creature_id": 59640,
+   "quest_id": 9475,
+   "world_id": 51,
+   "position": [
+    4135.0,
+    -798.0,
+    -2078.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    8225
+   ]
+  },
+  {
+   "creature_id": 59670,
+   "quest_id": 9477,
+   "world_id": 22,
+   "position": [
+    -2881.0,
+    -893.0,
+    -1028.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    11339
+   ]
+  },
+  {
+   "creature_id": 59954,
+   "quest_id": 9050,
+   "world_id": 1061,
+   "position": [
+    2234.0,
+    -1094.0,
+    -5116.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21778
+   ]
+  },
+  {
+   "creature_id": 59955,
+   "quest_id": 9117,
+   "world_id": 1061,
+   "position": [
+    2181.0,
+    -1075.0,
+    -5380.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21615
+   ]
+  },
+  {
+   "creature_id": 60163,
+   "quest_id": 9149,
+   "world_id": 1061,
+   "position": [
+    2569.0,
+    -1074.0,
+    -5444.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21800
+   ]
+  },
+  {
+   "creature_id": 60164,
+   "quest_id": 9161,
+   "world_id": 1061,
+   "position": [
+    2564.0,
+    -1073.0,
+    -5453.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    22073
+   ]
+  },
+  {
+   "creature_id": 60197,
+   "quest_id": 9110,
+   "world_id": 1061,
+   "position": [
+    3276.0,
+    -972.0,
+    -6078.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    21795
+   ]
+  },
+  {
+   "creature_id": 61415,
+   "quest_id": 8870,
+   "world_id": 22,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2328,
+    29513
+   ]
+  },
+  {
+   "creature_id": 61415,
+   "quest_id": 8873,
+   "world_id": 22,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2328,
+    29513
+   ]
+  },
+  {
+   "creature_id": 61415,
+   "quest_id": 9085,
+   "world_id": 22,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2328,
+    29513
+   ]
+  },
+  {
+   "creature_id": 61415,
+   "quest_id": 9089,
+   "world_id": 22,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2328,
+    29513
+   ]
+  },
+  {
+   "creature_id": 61415,
+   "quest_id": 9090,
+   "world_id": 22,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2328,
+    29513
+   ]
+  },
+  {
+   "creature_id": 61436,
+   "quest_id": 6670,
+   "world_id": 51,
+   "position": [
+    1661.0,
+    -877.0,
+    -3085.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    12254
+   ]
+  },
+  {
+   "creature_id": 61607,
+   "quest_id": 6582,
+   "world_id": 22,
+   "position": [
+    -3186.0,
+    -776.0,
+    -3985.0
+   ],
+   "sightings": 90,
+   "jabbithole_creatures": [
+    9638
+   ]
+  },
+  {
+   "creature_id": 61708,
+   "quest_id": 9535,
+   "world_id": 1061,
+   "position": [
+    2220.0,
+    -924.0,
+    -6305.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    22425
+   ]
+  },
+  {
+   "creature_id": 61995,
+   "quest_id": 5549,
+   "world_id": 22,
+   "position": [
+    -2549.0,
+    -895.0,
+    -934.0
+   ],
+   "sightings": 53,
+   "jabbithole_creatures": [
+    2358
+   ]
+  },
+  {
+   "creature_id": 62030,
+   "quest_id": 6031,
+   "world_id": 22,
+   "position": [
+    -1048.0,
+    -823.0,
+    -1894.0
+   ],
+   "sightings": 20,
+   "jabbithole_creatures": [
+    11229
+   ]
+  },
+  {
+   "creature_id": 62185,
+   "quest_id": 9488,
+   "world_id": 22,
+   "position": [
+    -3254.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2351,
+    29774
+   ]
+  },
+  {
+   "creature_id": 62185,
+   "quest_id": 9507,
+   "world_id": 22,
+   "position": [
+    -3254.0,
+    -1026.0,
+    -1827.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    2351,
+    29774
+   ]
+  },
+  {
+   "creature_id": 62225,
+   "quest_id": 9526,
+   "world_id": 1061,
+   "position": [
+    3138.0,
+    -941.0,
+    -6821.5
+   ],
+   "sightings": 10,
+   "jabbithole_creatures": [
+    23111
+   ]
+  },
+  {
+   "creature_id": 62272,
+   "quest_id": 9499,
+   "world_id": 22,
+   "position": [
+    -3631.0,
+    -862.0,
+    -811.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    16489
+   ]
+  },
+  {
+   "creature_id": 62273,
+   "quest_id": 9492,
+   "world_id": 51,
+   "position": [
+    3897.0,
+    -769.0,
+    -2380.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    17302
+   ]
+  },
+  {
+   "creature_id": 62280,
+   "quest_id": 9540,
+   "world_id": 1061,
+   "position": [
+    4428.0,
+    -967.0,
+    -4586.0
+   ],
+   "sightings": 15,
+   "jabbithole_creatures": [
+    27794
+   ]
+  },
+  {
+   "creature_id": 62807,
+   "quest_id": 9716,
+   "world_id": 1061,
+   "position": [
+    80.0,
+    -877.0,
+    -4163.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26500
+   ]
+  },
+  {
+   "creature_id": 62809,
+   "quest_id": 9729,
+   "world_id": 1061,
+   "position": [
+    79.0,
+    -877.0,
+    -4022.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26592
+   ]
+  },
+  {
+   "creature_id": 63205,
+   "quest_id": 9964,
+   "world_id": 1061,
+   "position": [
+    2549.0,
+    -958.0,
+    -5902.0
+   ],
+   "sightings": 88,
+   "jabbithole_creatures": [
+    22079
+   ]
+  },
+  {
+   "creature_id": 63205,
+   "quest_id": 9965,
+   "world_id": 1061,
+   "position": [
+    2549.0,
+    -958.0,
+    -5902.0
+   ],
+   "sightings": 88,
+   "jabbithole_creatures": [
+    22079
+   ]
+  },
+  {
+   "creature_id": 63359,
+   "quest_id": 9614,
+   "world_id": 1061,
+   "position": [
+    5924.0,
+    -834.0,
+    -5135.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26455
+   ]
+  },
+  {
+   "creature_id": 63359,
+   "quest_id": 9615,
+   "world_id": 1061,
+   "position": [
+    5924.0,
+    -834.0,
+    -5135.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26455
+   ]
+  },
+  {
+   "creature_id": 63555,
+   "quest_id": 9618,
+   "world_id": 1061,
+   "position": [
+    4331.0,
+    -930.0,
+    -4267.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26304
+   ]
+  },
+  {
+   "creature_id": 63616,
+   "quest_id": 9618,
+   "world_id": 1061,
+   "position": [
+    4079.5,
+    -949.5,
+    -4571.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26334
+   ]
+  },
+  {
+   "creature_id": 63774,
+   "quest_id": 9620,
+   "world_id": 1061,
+   "position": [
+    5206.0,
+    -914.0,
+    -5064.0
+   ],
+   "sightings": 9,
+   "jabbithole_creatures": [
+    26312
+   ]
+  },
+  {
+   "creature_id": 64819,
+   "quest_id": 9631,
+   "world_id": 1061,
+   "position": [
+    4336.0,
+    -944.0,
+    -4496.0
+   ],
+   "sightings": 72,
+   "jabbithole_creatures": [
+    27110
+   ]
+  },
+  {
+   "creature_id": 64847,
+   "quest_id": 9618,
+   "world_id": 1061,
+   "position": [
+    4356.0,
+    -947.0,
+    -4490.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26473
+   ]
+  },
+  {
+   "creature_id": 64869,
+   "quest_id": 9632,
+   "world_id": 1061,
+   "position": [
+    4514.0,
+    -948.0,
+    -4404.0
+   ],
+   "sightings": 86,
+   "jabbithole_creatures": [
+    27122
+   ]
+  },
+  {
+   "creature_id": 65057,
+   "quest_id": 9621,
+   "world_id": 1061,
+   "position": [
+    4079.5,
+    -949.5,
+    -4571.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26334
+   ]
+  },
+  {
+   "creature_id": 66096,
+   "quest_id": 9727,
+   "world_id": 22,
+   "position": [
+    -3245.0,
+    -1027.0,
+    -1815.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26602,
+    29755
+   ]
+  },
+  {
+   "creature_id": 66096,
+   "quest_id": 9728,
+   "world_id": 22,
+   "position": [
+    -3245.0,
+    -1027.0,
+    -1815.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    26602,
+    29755
+   ]
+  },
+  {
+   "creature_id": 67337,
+   "quest_id": 9716,
+   "world_id": 1061,
+   "position": [
+    80.0,
+    -877.0,
+    -4163.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26500
+   ]
+  },
+  {
+   "creature_id": 67338,
+   "quest_id": 9729,
+   "world_id": 1061,
+   "position": [
+    79.0,
+    -877.0,
+    -4022.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    26592
+   ]
+  },
+  {
+   "creature_id": 67801,
+   "quest_id": 9798,
+   "world_id": 51,
+   "position": [
+    2772.0,
+    -926.0,
+    -2291.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28794
+   ]
+  },
+  {
+   "creature_id": 68051,
+   "quest_id": 9745,
+   "world_id": 51,
+   "position": [
+    3315.0,
+    -1018.0,
+    -900.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    903
+   ]
+  },
+  {
+   "creature_id": 68055,
+   "quest_id": 9746,
+   "world_id": 51,
+   "position": [
+    2698.0,
+    -1227.0,
+    937.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    5512,
+    31666
+   ]
+  },
+  {
+   "creature_id": 68467,
+   "quest_id": 9798,
+   "world_id": 51,
+   "position": [
+    2772.0,
+    -926.0,
+    -2291.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28794
+   ]
+  },
+  {
+   "creature_id": 69653,
+   "quest_id": 9898,
+   "world_id": 51,
+   "position": [
+    3927.0,
+    -776.0,
+    -2391.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28985
+   ]
+  },
+  {
+   "creature_id": 69654,
+   "quest_id": 9899,
+   "world_id": 51,
+   "position": [
+    4342.5,
+    -788.0,
+    -2317.0
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    28983
+   ]
+  },
+  {
+   "creature_id": 69795,
+   "quest_id": 9903,
+   "world_id": 22,
+   "position": [
+    -3174.0,
+    -912.0,
+    -718.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    28701
+   ]
+  },
+  {
+   "creature_id": 69796,
+   "quest_id": 9904,
+   "world_id": 22,
+   "position": [
+    -2985.5,
+    -896.0,
+    -985.5
+   ],
+   "sightings": 2,
+   "jabbithole_creatures": [
+    28703
+   ]
+  },
+  {
+   "creature_id": 69943,
+   "quest_id": 9905,
+   "world_id": 22,
+   "position": [
+    -2803.0,
+    -921.0,
+    -1408.0
+   ],
+   "sightings": 3,
+   "jabbithole_creatures": [
+    29375
+   ]
+  },
+  {
+   "creature_id": 69953,
+   "quest_id": 5312,
+   "world_id": 51,
+   "position": [
+    3930.0,
+    -776.0,
+    -2388.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28471
+   ]
+  },
+  {
+   "creature_id": 69954,
+   "quest_id": 9878,
+   "world_id": 22,
+   "position": [
+    -3363.0,
+    -890.0,
+    -674.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28712
+   ]
+  },
+  {
+   "creature_id": 70247,
+   "quest_id": 9958,
+   "world_id": 1061,
+   "position": [
+    4490.0,
+    -954.0,
+    -4019.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    31183
+   ]
+  },
+  {
+   "creature_id": 70436,
+   "quest_id": 10014,
+   "world_id": 1061,
+   "position": [
+    3979.0,
+    -954.0,
+    -5626.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    31573
+   ]
+  },
+  {
+   "creature_id": 71137,
+   "quest_id": 8929,
+   "world_id": 1634,
+   "position": [
+    860.0,
+    86.0,
+    -942.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    5889
+   ]
+  },
+  {
+   "creature_id": 71138,
+   "quest_id": 8930,
+   "world_id": 1634,
+   "position": [
+    822.0,
+    86.0,
+    -957.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3478
+   ]
+  },
+  {
+   "creature_id": 71139,
+   "quest_id": 8931,
+   "world_id": 1634,
+   "position": [
+    836.0,
+    87.0,
+    -1018.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    3403
+   ]
+  },
+  {
+   "creature_id": 71762,
+   "quest_id": 9873,
+   "world_id": 51,
+   "position": [
+    1034.0,
+    -947.0,
+    -2471.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    29218
+   ]
+  },
+  {
+   "creature_id": 71762,
+   "quest_id": 9874,
+   "world_id": 22,
+   "position": [
+    -2583.0,
+    -780.0,
+    -3475.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    28752
+   ]
+  },
+  {
+   "creature_id": 71764,
+   "quest_id": 5346,
+   "world_id": 51,
+   "position": [
+    5838.0,
+    -861.0,
+    -2278.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    30
+   ]
+  },
+  {
+   "creature_id": 71764,
+   "quest_id": 7583,
+   "world_id": 22,
+   "position": [
+    -1347.0,
+    -898.0,
+    -1157.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    1319
+   ]
+  },
+  {
+   "creature_id": 72021,
+   "quest_id": 6302,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 72021,
+   "quest_id": 7540,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 72021,
+   "quest_id": 8784,
+   "world_id": 990,
+   "position": [
+    -338.0,
+    -911.0,
+    -3263.0
+   ],
+   "sightings": 1,
+   "jabbithole_creatures": [
+    656
+   ]
+  },
+  {
+   "creature_id": 73186,
+   "quest_id": 5515,
+   "world_id": 22,
+   "position": [
+    -4259.5,
+    -726.0,
+    -1947.0
+   ],
+   "sightings": 4,
+   "jabbithole_creatures": [
+    4779
+   ]
+  }
+ ]
+}

@@ -30,6 +30,11 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
   @moduletag timeout: 400_000
 
   @stormtalon_in {23_700, 51, {5597.29, -997.71, -1787.27}}
+  # WorldLocation2 12676 (Galeras, zone 945): ground 12 m south of where the reporters of 418 and 837 stood.
+  @wl_12676 {5594.752, -1005.421, -1795.636}
+  # Where a player arrives in Stormtalon's Lair (WorldLocation2 17697), and the ground under the Out portal by it.
+  @stl_start {15.76, 8.94, -5.27}
+  @stl_out_ground {34.52, 13.33, -15.59}
   @galeras_blue_sparrow {22_988, 51, {5828.06, -861.45, -2291.71}}
   @wilderrun_blue_sparrow {36_831, 22, {-1355.95, -898.63, -1159.3}}
 
@@ -97,6 +102,22 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
     {TestClient.send_packet(client, :client_entity_interact, payload), door.entity.guid}
   end
 
+  # The guid of the door's unit, once it stands in its world.
+  defp unit_guid({creature_id, world, position}) do
+    door =
+      Enum.find_value(1..50, fn _ ->
+        found =
+          {world, 1}
+          |> Instance.creatures_in_range(position, 30.0, false)
+          |> Enum.find(&(&1.entity.creature_id == creature_id))
+
+        found || (Process.sleep(100) && nil)
+      end)
+
+    assert door, "door #{creature_id} is not standing in world #{world}"
+    door.entity.guid
+  end
+
   defp settings(guid) do
     PacketWriter.new()
     |> PacketWriter.write_bits(guid, 32)
@@ -125,6 +146,77 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
       {client, _} = TestClient.expect(client, :server_instance_settings)
       client = GroupRun.loaded(client)
       assert Enum.any?(Instances.list(), &(&1.world_id == 382))
+      TestClient.close(client)
+    end
+
+    # Reports 418 and 837: the client sends nothing for this portal (InstancePortal type 0), so a player can only
+    # walk into it, and the players who tried stood 6 m from its unit and 7.6 m below it, at about (5592.9, -1005.4,
+    # -1783.6). From WorldLocation2 12676, on that ground 12 m south, a level 20 walks there over the wire.
+    test "a level 20 character walks up to the In portal where the reporters stood, answers the dialog and arrives in the Lair",
+         ctx do
+      {x, y, z} = @wl_12676
+      p = GroupRun.player("Stormwalk", 1, 1, 20, 167, at: {51, 945, @wl_12676})
+      client = GroupRun.enter(ctx.port, p)
+      guid = unit_guid(@stormtalon_in)
+
+      client =
+        Enum.reduce(0..8, client, fn i, c ->
+          f = i / 8
+          GroupRun.move(c, {x + (5592.7 - x) * f, y + (-1005.3 - y) * f, z + (-1783.6 - z) * f})
+        end)
+
+      {client, _dialog} =
+        TestClient.expect(client, :server_show_instance_game_mode_dialog, 15_000)
+
+      client = TestClient.send_packet(client, :client_set_instance_settings, settings(guid))
+      {client, world} = GroupRun.change_world(client)
+      assert world == 382
+      {client, _} = TestClient.expect(client, :server_instance_settings)
+      client = GroupRun.loaded(client)
+      assert Enum.any?(Instances.list(), &(&1.world_id == 382))
+      TestClient.close(client)
+    end
+
+    # The owner on vm1 (2026-12-06): "In STL I couldn't leave via the portal." The client draws the way out at the
+    # start (Instance_Portal_GRY and Instance_Vortex_BLU, map props 154857 and 154856, about 22 m from where a player
+    # arrives); its unit is Stormtalon's Lair Out (23701, InstancePortal 14, type 2: walked into, no click), the twin of
+    # the In portal. The vortex stands where the In portal's does, so the ground is taken 8.4 m below it, as in Galeras.
+    test "a level 20 character who came in from Galeras walks into the Out portal by the start and is back at the In portal",
+         ctx do
+      p = GroupRun.player("Stormout", 1, 1, 20, 167, at: {51, 945, @wl_12676})
+      # Galeras loads its spawns before it serves the first entry (longer than the entry's wait, cold).
+      pid =
+        case BezgelorWorld.Zone.InstanceSupervisor.start_instance(51, 1, %{id: 51, name: "Galeras"}) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
+
+      :sys.get_state(pid, 120_000)
+      [client] = GroupRun.enter_by_command([GroupRun.enter(ctx.port, p)], 382)
+      {sx, sy, sz} = @stl_start
+      {ex, ey, ez} = @stl_out_ground
+
+      client =
+        Enum.reduce(0..10, client, fn i, c ->
+          f = i / 10
+          GroupRun.move(c, {sx + (ex - sx) * f, sy + (ey - sy) * f, sz + (ez - sz) * f})
+        end)
+
+      {client, world} = GroupRun.change_world(client)
+      assert world == 51
+      client = GroupRun.loaded(client)
+
+      character = BezgelorDb.Characters.get_character(p.character.id)
+      {x, y, z} = @wl_12676
+      assert character.world_id == 51
+
+      assert :math.sqrt(
+               (character.location_x - x) ** 2 + (character.location_y - y) ** 2 +
+                 (character.location_z - z) ** 2
+             ) < 1.0,
+             "back where it entered, not at #{inspect({character.location_x, character.location_y, character.location_z})}"
+
+      refute Enum.any?(Instances.list(), &Map.has_key?(&1.occupants, p.character.id))
       TestClient.close(client)
     end
 

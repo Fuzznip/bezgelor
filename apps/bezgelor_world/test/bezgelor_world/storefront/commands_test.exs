@@ -113,8 +113,9 @@ defmodule BezgelorWorld.Storefront.CommandsTest do
     test "login days can be set, claimed and reset", %{ctx: ctx, account: account} do
       assert {"Daily login: no login days counted yet.", [], []} = run(ctx, "dailylogin", [])
       assert {_, [%World.ServerDailyLoginUpdate{login_days_total: 3, claimed_days: 0}], []} = run(ctx, "dailylogin", ["set", "3"])
-      assert {_, packets, []} = run(ctx, "dailylogin", ["claim"])
-      assert Enum.count(packets, &match?(%World.ServerAccountItemAdd{}, &1)) == 3
+      # into the bags of the character that typed it
+      assert {_, packets, [:items_changed]} = run(ctx, "dailylogin", ["claim"])
+      assert Enum.count(packets, &match?(%World.ServerItemAdd{}, &1)) == 3
       assert DailyLogins.get(account.id).claimed_through == 3
       assert {_, [%World.ServerDailyLoginUpdate{login_days_total: 0}], []} = run(ctx, "dailylogin", ["reset"])
     end

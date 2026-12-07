@@ -22,7 +22,7 @@ defmodule BezgelorData.Holotable do
 
   @ops ~w(add update remove confirm note)
   @kinds ~w(spawn door)
-  @seen ~w(reference guess)
+  @seen ~w(reference derived guess)
   @height_sources ~w(nearby typed none)
   @lists %{"spawn" => "spawns", "door" => "doors"}
   @fields %{
@@ -514,7 +514,7 @@ defmodule BezgelorData.Holotable do
 
     [
       {Map.keys(evidence) -- @evidence == [], "evidence has fields it does not know"},
-      {evidence["seen"] in @seen, "evidence.seen must be reference or guess"},
+      {evidence["seen"] in @seen, "evidence.seen must be reference, derived or guess"},
       {is_nil(note) or (is_binary(note) and String.length(note) <= limit),
        "the note is longer than #{limit} characters"},
       {is_nil(video) or Map.has_key?(videos, video), "it names a video the file does not list"},
@@ -528,7 +528,9 @@ defmodule BezgelorData.Holotable do
        "height_from_m must be a number"},
       {evidence["seen"] != "reference" or Map.has_key?(videos, video) or
          (is_binary(note) and String.trim(note) != ""),
-       "a reference change needs a video link or a note naming the source"}
+       "a reference change needs a video link or a note naming the source"},
+      {evidence["seen"] != "derived" or (is_binary(note) and String.trim(note) != ""),
+       "a derived change needs a note saying what it was worked out from"}
     ]
     |> Enum.reject(&elem(&1, 0))
     |> Enum.map(&elem(&1, 1))

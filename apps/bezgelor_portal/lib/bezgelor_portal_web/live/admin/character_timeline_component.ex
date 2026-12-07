@@ -83,7 +83,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterTimelineComponent do
       <div :if={@notice} id="timeline-notice" class="alert alert-info py-2">{@notice}</div>
 
       <div :if={@can_view} class="flex flex-wrap items-center gap-3">
-        <form id="timeline-category" phx-change="category" phx-target={@myself}>
+        <form method="post" id="timeline-category" phx-change="category" phx-target={@myself}>
           <select name="category" class="select select-bordered select-sm">
             <option value="">All categories</option>
             <option :for={c <- Taxonomy.categories()} value={c} selected={@category == to_string(c)}>{c}</option>
@@ -93,7 +93,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterTimelineComponent do
         <span class={["badge", if(@debug, do: "badge-warning", else: "badge-ghost")]} id="timeline-debug-state">
           debug recording {if @debug, do: "on", else: "off"}
         </span>
-        <form :if={@can_debug and !@debug} id="timeline-debug-on" phx-submit="debug" phx-target={@myself} class="flex items-center gap-1">
+        <form method="post" :if={@can_debug and !@debug} id="timeline-debug-on" phx-submit="debug" phx-target={@myself} class="flex items-center gap-1">
           <input type="hidden" name="on" value="true" />
           <input name="hours" value="24" class="input input-bordered input-xs w-14" /> h
           <button class="btn btn-xs">Record debug</button>

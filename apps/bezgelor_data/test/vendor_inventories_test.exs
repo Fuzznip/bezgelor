@@ -15,6 +15,12 @@ defmodule BezgelorData.VendorInventoriesTest do
 
   defp facts, do: load("ground_truth/jabbithole_vendors.json")["creatures"]
 
+  # A list from an archived page (a list from Jabbithole's database is reference too, but has no page).
+  defp page?(inv),
+    do:
+      inv["provenance"] == "reference" and
+        not String.starts_with?(inv["basis"], "Jabbithole's database")
+
   # A client table: BEZGELOR_DATA_DIR first, then priv/data (BezgelorData.DataDir).
   defp load_extracted(name),
     do: name |> BezgelorData.DataDir.resolve() |> File.read!() |> Jason.decode!()
@@ -30,7 +36,7 @@ defmodule BezgelorData.VendorInventoriesTest do
   test "a vendor with an archived page sells exactly the page's list, in its order",
        %{inventories: inventories} do
     facts = facts()
-    reference = Enum.filter(inventories, &(&1["provenance"] == "reference"))
+    reference = Enum.filter(inventories, &page?/1)
     assert length(reference) >= 60
 
     for inv <- reference do
@@ -55,7 +61,7 @@ defmodule BezgelorData.VendorInventoriesTest do
     for inv <- inventories, inv["provenance"] != "derived" do
       key = to_string(inv["creature_id"])
       has_page = Map.has_key?(facts, key) and facts[key]["stock"]["value"] != []
-      assert has_page == (inv["provenance"] == "reference"), "vendor #{inv["vendor_id"]}"
+      assert has_page == page?(inv), "vendor #{inv["vendor_id"]}"
     end
   end
 
@@ -108,5 +114,27 @@ defmodule BezgelorData.VendorInventoriesTest do
     assert record.provenance == "reference"
     assert length(record.items) == length(inv["items"])
     assert Store.get_vendor_inventory_for_creature(1) == :error
+  end
+
+  test "a vendor with no archived page sells its list from Jabbithole's database, in its order (Merchant Jonas)",
+       %{inventories: inventories} do
+    jonas = Enum.find(inventories, &(&1["creature_id"] == 38_259))
+    assert jonas["provenance"] == "reference"
+    assert jonas["basis"] =~ ~s(vendor "Merchant Jonas") and jonas["basis"] =~ "matched by world"
+
+    assert [%{"item_id" => 14_963, "retail_price_copper" => 7950}, %{"item_id" => 14_968} | _] =
+             jonas["items"]
+
+    database =
+      Enum.filter(inventories, &String.starts_with?(&1["basis"] || "", "Jabbithole's database"))
+
+    assert length(database) >= 150
+
+    for inv <- database, item <- inv["items"] do
+      assert inv["provenance"] == "reference"
+
+      assert {:ok, _} = Store.get(:items, item["item_id"]),
+             "#{inv["name"]}: item #{item["item_id"]}"
+    end
   end
 end

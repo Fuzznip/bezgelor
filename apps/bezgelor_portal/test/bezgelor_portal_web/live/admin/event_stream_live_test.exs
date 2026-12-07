@@ -116,6 +116,19 @@ defmodule BezgelorPortalWeb.Admin.EventStreamLiveTest do
     end
   end
 
+  describe "insights: client messages without a handler" do
+    test "lists what has no handler and drops what has gained one", %{conn: conn} do
+      # server_hello is a name no handler is ever registered for; client_encrypted has one.
+      write(:packet_unhandled, %{opcode: :server_hello, server: :world})
+      write(:packet_unhandled, %{opcode: :client_encrypted, server: :world})
+
+      {:ok, view, _html} = live(conn, ~p"/admin/insights")
+      assert has_element?(view, "#unhandled-messages", "server_hello")
+      assert has_element?(view, "#unhandled-messages", "0x0003")
+      refute has_element?(view, "#unhandled-messages", "client_encrypted")
+    end
+  end
+
   describe "abuse" do
     test "shows the busiest keys and the alert history", %{conn: conn} do
       BezgelorWorld.Telemetry.Abuse.reset()

@@ -136,11 +136,35 @@ case config_env() != :test && String.trim(System.get_env("CREATURE_DAMAGE_MULTIP
     end
 end
 
+# GATHERING_TOOL_DAMAGE_MULTIPLIER: how much faster than the client's own figures a gathering
+# tool breaks its nodes (1.0 = as the client has it; BezgelorWorld.Harvest.Tools). The yield does
+# not change. Unset keeps config/config.exs's value.
+case config_env() != :test && String.trim(System.get_env("GATHERING_TOOL_DAMAGE_MULTIPLIER", "")) do
+  value when value in [false, ""] ->
+    :ok
+
+  value ->
+    case Float.parse(value) do
+      {x, ""} when x >= 0 ->
+        config :bezgelor_world, gathering_tool_damage_multiplier: x
+
+      _ ->
+        raise "GATHERING_TOOL_DAMAGE_MULTIPLIER is not a number: #{inspect(value)}"
+    end
+end
+
 # The joke "Play to Win" store section for the testing server: STOREFRONT_JOKES=1 shows it. It
 # never shows on production (INSTANCE_NAME=production, or a release without one), whatever this
 # says (BezgelorWorld.Storefront.Jokes).
 if System.get_env("STOREFRONT_JOKES") in ~w(1 true on yes) do
   config :bezgelor_world, storefront_jokes: true
+end
+
+# Live events (holidays) that are on (docs/design/live-events.md): LIVE_EVENTS, comma separated ids
+# of apps/bezgelor_data/priv/data/designed_live_events.json (`winterfest`). Unset, none.
+if live_events = System.get_env("LIVE_EVENTS") do
+  config :bezgelor_world,
+    live_events: live_events |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 end
 
 # The server instance this node runs (docs/design/instances.md). INSTANCE_NAME labels it

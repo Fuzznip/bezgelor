@@ -111,6 +111,7 @@ defmodule BezgelorProtocol.CreatureView do
 
     movement =
       cond do
+        platform = platform_movement(creature_state) -> [platform]
         spline = spline_movement(creature_state) -> [spline]
         ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
           build_movement_packet(creature_state)
@@ -151,6 +152,14 @@ defmodule BezgelorProtocol.CreatureView do
        %{type: :set_rotation, rotation: entity.rotation || {0.0, 0.0, 0.0}, blend: false}
      ])}
   end
+
+  # A moving platform (BezgelorWorld.Zone.Platforms): its path from where it is now.
+  defp platform_movement(%{platform: %{spline: spline, started: started}, entity: entity}) do
+    commands = CreatureMovement.platform_commands(spline, now() - started)
+    {:server_entity_command, CreatureMovement.encode(entity.guid, commands)}
+  end
+
+  defp platform_movement(_creature_state), do: nil
 
   # A creature following a client table spline: send the spline from where it is
   # now; the client carries on from that time parameter.

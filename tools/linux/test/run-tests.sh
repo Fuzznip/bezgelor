@@ -205,6 +205,7 @@ assert_has "doctor: a copied install folder is a FAIL" "FAIL  Install folder lin
 
 # ---- the report removes what identifies the person -----------------------------------------------
 rep=$(HOME=/home/exampleuser USER=exampleuser bash -c 'source "$1"; SERVER=10.9.8.7; printf "%s\n" "/home/exampleuser/x user exampleuser connects 192.168.1.5 and 10.9.8.7 file WildStar64.16042.Error.00007FF.1.NEXUS-SIX.251213.120931.log" | report_filter' _ "$SCRIPT")
+# shellcheck disable=SC2088  # a literal ~ is what the filter writes
 assert_has "report: home folder" "~/x" "$rep"
 assert_lacks "report: user name" "exampleuser" "$rep"
 assert_has "report: other IPs hidden" "x.x.x.x" "$rep"
@@ -636,10 +637,16 @@ assert_has "rpm-ostree: the command is printed" "rpm-ostree install --idempotent
 # ---- the embedded starter program is the one in mkstart.py ----------------------------------------
 if python3 -I "$HERE/../embed_mkstart.py" --check; then ok; else bad "bezgelor-linux.sh embeds a stale mkstart.py: run python3 -I tools/linux/embed_mkstart.py"; fi
 
+# ---- the client folder is never removed or replaced (its own file, also runnable alone) ----------
+if "$HERE/keep-client.sh"; then ok; else bad "keep-client.sh (the client folder must never be removed)"; fi
+
 # ---- static checks ---------------------------------------------------------------------------------
-if bash -n "$SCRIPT"; then ok; else bad "bash -n bezgelor-linux.sh"; fi
+for f in "$SCRIPT" "$HERE/../../macos/wildstar-wine.sh" "$HERE/keep-client.sh"; do
+  if bash -n "$f"; then ok; else bad "bash -n $f"; fi
+done
 if command -v shellcheck >/dev/null 2>&1; then
-  if shellcheck -x "$SCRIPT" "$0"; then ok; else bad "shellcheck"; fi
+  # warnings and errors; the info notes left are deliberate single quotes
+  if shellcheck -S warning -x "$SCRIPT" "$0" "$HERE/../../macos/wildstar-wine.sh" "$HERE/keep-client.sh"; then ok; else bad "shellcheck"; fi
 else
   echo "shellcheck is not installed: skipped (bash -n only)"
 fi

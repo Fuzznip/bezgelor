@@ -259,7 +259,7 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
     ~H"""
     <div class="card bg-base-100 shadow">
       <div class="card-body">
-        <form id="residence-search" phx-change="search" phx-submit="search">
+        <form method="post" id="residence-search" phx-change="search" phx-submit="search">
           <input
             type="text"
             name="q"
@@ -351,7 +351,7 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
           </p>
 
           <div :if={@manage} class="flex flex-wrap gap-3 items-end">
-            <form id="residence-privacy-form" phx-submit="privacy" class="flex gap-2 items-end">
+            <form method="post" id="residence-privacy-form" phx-submit="privacy" class="flex gap-2 items-end">
               <select name="level" class="select select-bordered select-sm">
                 <option
                   :for={{level, name} <- Admin.privacy_levels()}
@@ -363,7 +363,7 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
               </select>
               <button class="btn btn-sm">Set privacy</button>
             </form>
-            <form id="residence-grant-form" phx-submit="grant" class="flex gap-2 items-end">
+            <form method="post" id="residence-grant-form" phx-submit="grant" class="flex gap-2 items-end">
               <input
                 type="number"
                 name="decor_info_id"
@@ -392,6 +392,7 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
             </button>
           </div>
           <form
+            method="post"
             :if={@teleport}
             id="residence-teleport-form"
             phx-submit="teleport"

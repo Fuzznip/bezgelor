@@ -146,6 +146,41 @@ defmodule BezgelorWorld.Zone.SceneProps do
       (Regex.match?(@fallen, head) and Regex.match?(@corpse_label, description))
   end
 
+  # The designed passive list (docs/design/designed-values.md, Combat: creatures): units that
+  # are drawn as something that does not fight, found by reading the captured spawns whose
+  # appearance resolves to an attacking model (and the reports about them). They never aggro,
+  # chase or swing, scripted spawns excepted (`Zone.CreatureCombat.combatant?/1`); they can
+  # still be hit, used and killed. The client tables mark none of this.
+  @passive MapSet.new(
+             # Lying dead or fallen. Everstar Grove: the Firestorm Scouts of Bloodbloom Vale
+             # (flavor and bee-stung), a dawngrazer, the alchemists a quest searches.
+             [29_903, 46_163, 30_172, 28_959, 50_876] ++
+               # Corpses and "dead" flavor units elsewhere.
+               [17_250, 19_654, 19_721, 19_760, 23_498, 25_805, 26_656, 26_657, 26_658, 26_910] ++
+               [27_059, 27_061, 33_600, 33_601, 33_603, 33_604, 39_905, 46_898, 46_899, 47_085] ++
+               [48_406, 50_513, 50_564, 50_951, 52_229, 52_230, 64_827] ++
+               [59_948, 59_949, 59_951, 59_952, 59_980, 59_981, 59_982, 59_983, 59_984] ++
+               # Eggs.
+               [17_696, 18_750, 28_317, 31_434, 47_656, 48_614] ++
+               # Target dummies and holographic targets.
+               [21_995, 30_006, 34_600, 40_528, 65_803, 65_805, 65_806, 75_108] ++
+               # Holograms and projections.
+               [28_198, 29_017, 29_056, 29_057, 29_822, 34_039, 34_040, 34_041, 34_042, 34_043] ++
+               [34_044, 47_672, 52_363, 52_369, 52_370, 56_967] ++
+               # Things: parked bikes and a speeder, a war drum, a bloom and a gland to destroy,
+               # an ore deposit, inactive power map visuals, a spark effect, a lava field, a caged captive.
+               [30_872, 32_881, 37_926, 48_894, 49_984, 51_190, 52_037, 52_988] ++
+               [60_004, 60_005, 60_026, 60_027, 60_207, 60_217]
+           )
+
+  @doc "Is Creature2 `creature_id` on the designed passive list?"
+  @spec passive?(non_neg_integer() | nil) :: boolean()
+  def passive?(creature_id), do: MapSet.member?(@passive, creature_id)
+
+  @doc "The designed passive list."
+  @spec passive_ids() :: [non_neg_integer()]
+  def passive_ids, do: MapSet.to_list(@passive)
+
   @doc """
   A spawn definition marked by its creature: a scene prop (`scene_prop`, `keep_height`: never
   attackable, never aggroes), a corpse with nothing to use likewise but lowered onto the ground

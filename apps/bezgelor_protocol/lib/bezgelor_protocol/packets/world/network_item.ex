@@ -5,14 +5,28 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   ```
   Item:          Guid u64, Unknown0 u64, ItemId 18, ItemLocation, StackCount u32,
                  Charges u32, RandomCircuitData u64, RandomGlyphData u32,
-                 ThresholdData u64, Durability f32, Unknown44 u32, Unknown48 u8,
-                 DyeData u32, DynamicFlags u32, ExpirationTimeLeft u32,
+                 ThresholdData u64, Durability f32, DyeData u32, Flags 8,
+                 Unknown4C u32, ExpirationTimeLeft u32, Unknown54 u32,
                  Unknown58[2] {3, u32, u32}, Unknown70 18, Microchips 3+u32[],
                  Glyphs 4+u32[], Unknown88 6+{14, u64}[], EffectiveItemLevel u32
   InventoryItem: Item, Reason 6 (ItemUpdateReason)
   ItemLocation:  Location 9 (InventoryLocation), BagIndex u32
   ItemDragDrop:  Guid u64, DragDrop u64 (location << 8 | bag index)
   ```
+
+  The five fields after Durability follow the client, not NexusForever, whose names
+  (Unknown44, Unknown48, DyeData, DynamicFlags, ExpirationTimeLeft) are out of place from the
+  third on; the widths are the same, so the client accepted either order. The client's unpack of
+  0x0111 stores them at struct offsets 0x44, 0x48, 0x4c, 0x50 and 0x54 (client oracle, a marker
+  value per field). Its item construction (WildStar64.exe 0x140569d30) then copies 0x44 to item
+  +0x88 and the byte at 0x48 to item +0x80; when 0x50 is not 0 it sets item +0x120 to the
+  client's clock plus that many ms, the item's remaining time (`GetDurationRemaining`,
+  0x14041ceb0, reads it against the same clock); when 0x4c is not 0 it starts a
+  second timer (item +0xec) and reads the two Unknown58 entries; 0x54 is not read there. Item
+  +0x80 holds the ItemFlags: ServerItemFlags (0x0567) writes that byte, and the client's
+  `IsSoulbound` (0x140418cb0) returns its bit 0x01 for an item that can bind. That 0x44 holds
+  the dye is NexusForever's name moved to the first field, not checked in the client; nothing
+  sends an item dye in this record (costume dyes have their own messages).
 
   Locations (InventoryLocation): Equipped 0 (bag index = EquippedItem),
   Inventory 1 (one flat bag), PlayerBank 2, Ability 4.
@@ -21,6 +35,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   import Bitwise
 
   alias BezgelorProtocol.PacketWriter
+
+  require Logger
 
   @locations %{equipped: 0, inventory: 1, bag: 1, bank: 2, player_bank: 2, ability: 4}
 
@@ -44,14 +60,20 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     buyback: 0x10,
     mail: 0x14,
     trade: 0x17,
+    # HousingCrate: decor from the bags put in the residence's crate (`Housing.add_item_to_crate/2`)
+    housing: 0x18,
     player_requested: 0x15,
     # An account inventory item taken into the bags (the player asked for it); a reward
     # track claim (RewardTrack) and a reward rotation payout.
     account_item: 0x15,
     reward: 0x27,
+    # GenericUnlock: a dye item used up for the dye it unlocks (ClientItemGenericUnlock)
+    generic_unlock: 0x2F,
     reward_rotation: 0x30,
     no_reason: 0x31
   }
+
+  @no_reason 0x31
 
   @doc "InventoryLocation value for a location atom (or integer)."
   @spec location(atom() | non_neg_integer()) :: non_neg_integer()
@@ -65,10 +87,20 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   def container_type(2), do: :bank
   def container_type(_), do: nil
 
-  @doc "ItemUpdateReason value for a reason atom (or integer)."
+  @doc """
+  ItemUpdateReason value for a reason atom (or integer). A reason the table does
+  not have is logged and sent as NoReason: the reason only labels the change for
+  the client, and raising here, while a reply is written in the connection
+  process, closed the player's connection (`:consumed` and `:housing` did).
+  """
   @spec reason(atom() | non_neg_integer()) :: non_neg_integer()
   def reason(r) when is_integer(r), do: r
   def reason(r) when is_map_key(@reasons, r), do: Map.fetch!(@reasons, r)
+
+  def reason(r) do
+    Logger.warning("[NetworkItem] no ItemUpdateReason for #{inspect(r)}; sent as NoReason")
+    @no_reason
+  end
 
   @doc "NexusForever `ItemLocationToDragDropData`: location << 8 | bag index."
   @spec drag_drop(atom() | non_neg_integer(), non_neg_integer()) :: non_neg_integer()
@@ -78,8 +110,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   Write an `Item`. Keys: `:guid`, `:item_id`, `:location`, `:bag_index`,
   `:stack_count`, `:charges`, `:durability` (0.0-1.0, or 0-100), and optional
   `:random_circuit_data`, `:random_glyph_data`, `:threshold_data`, `:dye_data`,
-  `:dynamic_flags`, `:expiration_time_left`, `:core_item_id`, `:microchips`,
-  `:glyphs`, `:effective_item_level`.
+  `:flags` (ItemFlags, as in ServerItemFlags), `:expiration_time_left` (ms),
+  `:core_item_id`, `:microchips`, `:glyphs`, `:effective_item_level`.
   """
   @spec write_item(PacketWriter.t(), map()) :: PacketWriter.t()
   def write_item(writer, item) do
@@ -97,11 +129,12 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     |> PacketWriter.write_uint32(item[:random_glyph_data] || 0)
     |> PacketWriter.write_uint64(item[:threshold_data] || 0)
     |> PacketWriter.write_float32(durability(item[:durability]))
-    |> PacketWriter.write_uint32(0)
-    |> PacketWriter.write_byte(0)
+    # The client's places for these five are in the moduledoc.
     |> PacketWriter.write_uint32(item[:dye_data] || 0)
-    |> PacketWriter.write_uint32(item[:dynamic_flags] || 0)
+    |> PacketWriter.write_bits(item[:flags] || 0, 8)
+    |> PacketWriter.write_uint32(0)
     |> PacketWriter.write_uint32(item[:expiration_time_left] || 0)
+    |> PacketWriter.write_uint32(0)
     |> write_unknown58()
     |> write_unknown58()
     |> PacketWriter.write_bits(item[:core_item_id] || 0, 18)
@@ -173,9 +206,9 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       stack_count: item.quantity,
       charges: item.charges || default_charges(item.item_id),
       durability: item.durability,
-      # ItemFlags (NexusForever Item.Flags): Soulbound for a bound item, so the client doesn't
-      # ask again to bind an item it already bound (bind on equip, BezgelorWorld.Inventory).
-      dynamic_flags: if(Map.get(item, :bound) == true, do: 0x01, else: 0)
+      # ItemFlags: Soulbound for a bound item, so the client doesn't ask again to bind an
+      # item it already bound (bind on equip, BezgelorWorld.Inventory).
+      flags: if(Map.get(item, :bound) == true, do: 0x01, else: 0)
     }
     |> Map.merge(circuit_fields(Map.get(item, :circuit)))
     |> Map.merge(rune_fields(item))

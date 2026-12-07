@@ -235,6 +235,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_activate 0x07
   @effect_teleport 0x41
   @effect_rapid_transport 0x8B
+  @effect_npc_force_ai_movement 117
   # HousingTeleport (NexusForever SpellEffectType 0x16, no handler): Recall -
   # House (Spell4 49882 / 38408) takes the caster to its residence.
   @effect_housing_teleport 0x16
@@ -349,6 +350,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule_finish, non_neg_integer(), pos_integer()}
           | {:hold_facing, float()}
           | {:damage, non_neg_integer(), non_neg_integer(), source()}
+          | {:node_refused, non_neg_integer(), non_neg_integer(), atom()}
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:sap_vital, non_neg_integer(), non_neg_integer(), float()}
           | {:schedule_queued, non_neg_integer(), channel()}
@@ -454,6 +456,8 @@ defmodule BezgelorWorld.Spell.Caster do
           do: cancel_pending_activation(caster, cast_request.activate_unit, unit),
           else: {caster, []}
 
+      {caster, channel_actions} = end_channels(caster, spell4, cast_request, unit)
+
       cast_id = next_cast_id()
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
       {caster, charge_actions} = use_charge(caster, spell4, cast_request)
@@ -462,7 +466,7 @@ defmodule BezgelorWorld.Spell.Caster do
         with {:open_charge, s, rows} <- threshold, do: {:open_charge, s, rows, cast_request}
 
       {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, unit, now)
-      {caster, cancel_actions ++ actions ++ charge_actions ++ threshold_actions}
+      {caster, cancel_actions ++ channel_actions ++ actions ++ charge_actions ++ threshold_actions}
     else
       # A press while a ChargeRelease spell charges (a quick second tap, or the
       # zone's repeat of a held key): it keeps charging, and a release just
@@ -1432,7 +1436,8 @@ defmodule BezgelorWorld.Spell.Caster do
           emm: emm,
           root_spell4_id: root_spell4_id(cast, spell4),
           go_shift: Map.get(cast, :go_shift, 0),
-          aura_duration_ms: Map.get(cast, :aura_duration_ms)
+          aura_duration_ms: Map.get(cast, :aura_duration_ms),
+          ground_position: Map.get(cast, :ground_position)
         }
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
@@ -2324,6 +2329,34 @@ defmodule BezgelorWorld.Spell.Caster do
   defp starting_channel(%{global_cooldown_enum: @gcd_own}), do: @gcd_own
   defp starting_channel(%{global_cooldown_enum: @gcd_none}), do: nil
   defp starting_channel(_spell4), do: @gcd_abilities
+
+  # A player's press of another ability ends the channel they are running (report 995; designed,
+  # docs/design/designed-values.md): the channel is interrupted as by ClientSpellStopCast when
+  # the new cast starts, so a refused press, or one still waiting behind a global cooldown,
+  # leaves it. Only Channeled spells: a ChanneledField is a placed field the player does not
+  # stand channeling (Voidspring, Restraint). Not for casts the player did not press (proxies,
+  # procs), a held key's repeat, item uses, activations, or the casts with a global cooldown of
+  # their own (the default attack, which the client resends while the button is held).
+  defp end_channels(caster, spell4, request, unit) do
+    ends? =
+      Map.get(unit, :type) != :creature and user_initiated?(request) and not activation?(request) and
+        is_nil(Map.get(request, :item_use)) and Map.get(request, :held_resend) != true and
+        Map.get(spell4, :global_cooldown_enum) != @gcd_own
+
+    if ends? do
+      {caster, actions, _stopped} =
+        interrupt_matching(
+          caster,
+          &(CastMethod.of(&1) == CastMethod.channeled()),
+          @cast_result_spell_cancelled,
+          Map.get(unit, :guid)
+        )
+
+      {caster, actions}
+    else
+      {caster, []}
+    end
+  end
 
   # The Esper's and the Engineer's default attacks (Psyblade Strike 960, Heavy Shot 40510:
   # the Class table's spell4IdAttackPrimary00) are the only class default attacks with no
@@ -3317,6 +3350,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {targets, actions ++ activations, proxies}
 
+      # NPCForceAIMovement (NexusForever has no handler): the player's pets go to the cast's
+      # ground point and hold it (Go To Location 41693, its only player spell; Zone.Pets).
+      type == @effect_npc_force_ai_movement and Map.get(caster_unit, :type) == :player and
+          is_tuple(params[:ground_position]) ->
+        {targets, actions ++ [{:pets_go_to, caster_unit.guid, params[:ground_position]}], proxies}
+
       # SetBusy and DespawnUnit (NexusForever has no handler): the unit a creature spell lands on
       # is marked busy / leaves (Spell.UnitEffects has the evidence; Zone.Instance applies them).
       type in UnitEffects.types() ->
@@ -4020,7 +4059,24 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # A gathering node takes damage only from a player who may gather it (Zone.Harvest): a refused
+  # hit lands nothing and shows no number, and the zone tells the player why.
   defp damage_target(victim, caster_unit, effect, spell4, info, opts) do
+    case BezgelorWorld.Zone.Harvest.refusal(victim, caster_unit) do
+      nil -> land_damage(victim, caster_unit, effect, spell4, info, tool_pulse(opts, victim, caster_unit, spell4))
+      reason -> {Map.put(info, :dropped, true), [{:node_refused, caster_unit.guid, victim.guid, reason}]}
+    end
+  end
+
+  # A gathering tool's pulse on its node lands the client's own share of the node's health, times
+  # the configured multiplier (Harvest.Tools).
+  defp tool_pulse(opts, victim, caster_unit, spell4) do
+    if BezgelorWorld.Harvest.Tools.node_pulse?(victim, caster_unit, spell4.id),
+      do: Keyword.merge(opts, exact: true, share: BezgelorWorld.Harvest.Tools.configured_multiplier()),
+      else: opts
+  end
+
+  defp land_damage(victim, caster_unit, effect, spell4, info, opts) do
     cast_data = fn result ->
       %{
         caster_id: caster_unit.guid,

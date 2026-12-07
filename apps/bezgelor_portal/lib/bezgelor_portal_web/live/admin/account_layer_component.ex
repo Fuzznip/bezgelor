@@ -87,7 +87,7 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerComponent do
                 <td>{c.name} <span class="font-mono text-xs">({c.id})</span></td>
                 <td class="text-right font-mono" id={"currency-balance-#{c.id}"}>{c.balance}</td>
                 <td :if={@can_currency}>
-                  <form phx-submit="currency" phx-target={@myself} class="flex gap-1 items-center">
+                  <form method="post" phx-submit="currency" phx-target={@myself} class="flex gap-1 items-center">
                     <input type="hidden" name="currency_id" value={c.id} />
                     <input type="number" name="amount" min="0" placeholder="amount" class="input input-bordered input-xs w-24" />
                     <button name="op" value="grant" class="btn btn-xs btn-outline btn-success">Grant</button>
@@ -135,7 +135,7 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerComponent do
             </tbody>
           </table>
 
-          <form :if={@can_currency} id="entitlement-form" phx-submit="entitlement" phx-target={@myself} class="flex flex-wrap gap-2 items-end mt-2">
+          <form method="post" :if={@can_currency} id="entitlement-form" phx-submit="entitlement" phx-target={@myself} class="flex flex-wrap gap-2 items-end mt-2">
             <select name="id" class="select select-bordered select-sm">
               <option :for={d <- @definitions} value={d.id}>{d.id} {d.name} ({d.scope}, max {d.max})</option>
             </select>
@@ -176,7 +176,7 @@ defmodule BezgelorPortalWeb.Admin.AccountLayerComponent do
             </tbody>
           </table>
 
-          <form :if={@can_items} id="item-form" phx-submit="grant_item" phx-target={@myself} class="flex flex-wrap gap-2 items-end mt-2">
+          <form method="post" :if={@can_items} id="item-form" phx-submit="grant_item" phx-target={@myself} class="flex flex-wrap gap-2 items-end mt-2">
             <select name="account_item_id" class="select select-bordered select-sm max-w-md">
               <option :for={c <- @choices} value={c.id}>{c.id}: {c.label}</option>
             </select>

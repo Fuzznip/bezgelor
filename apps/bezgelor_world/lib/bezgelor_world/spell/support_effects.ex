@@ -59,6 +59,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_modify_ability_charges 0x5A
   @effect_ravel_signal 0x51
 
+  # Spells whose RavelSignal row is not listed in ServerSpellGo (see apply/9 below).
+  @ravel_signal_left_out [44_214]
+
   @combat_result_hit 2
 
   @doc "Effect types handled here."
@@ -282,6 +285,14 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       acc
     end
   end
+
+  # A RavelSignal row is left out of the ServerSpellGo of the spells in @ravel_signal_left_out: the
+  # Spell4 44214 cast of the portal beside the Celestion arrival (objective_teleports.json, 37049)
+  # is followed by a world change, and its signal is the one difference from the working portal
+  # (33983) that the client crash of 2026-12-01 is suspected of. Designed, not client-tested.
+  def apply(@effect_ravel_signal, _effect, _effect_id, _t, _index, %{id: id}, _caster_unit, _opts, acc)
+      when id in @ravel_signal_left_out,
+      do: acc
 
   def apply(type, effect, effect_id, t, index, _spell4, _caster_unit, _opts, acc)
       when type in [@effect_fluff, @effect_ravel_signal] do

@@ -189,6 +189,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 29431,
+   "entity_type": 10,
+   "position": [
+    2170.548,
+    -752.969,
+    -2222.789
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1485,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1626 beacon at the mission location (WorldLocation2 22725)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 29597,
    "entity_type": 10,
    "position": [
@@ -414,6 +439,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 29641,
+   "entity_type": 10,
+   "position": [
+    2360.272,
+    -823.605,
+    -1886.394
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1648 beacon at the mission location (WorldLocation2 23076)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 29849,
    "entity_type": 10,
    "position": [
@@ -511,6 +561,1181 @@
    "role": "activate",
    "basis": "path mission 1679 location WorldLocation2 23087 (4 of 4)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2018.0,
+    -849.0,
+    -1630.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2046.0,
+    -850.0,
+    -1658.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2052.0,
+    -849.0,
+    -1673.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2053.0,
+    -845.0,
+    -1711.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2056.0,
+    -850.0,
+    -1736.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2061.0,
+    -844.0,
+    -1715.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2064.0,
+    -848.0,
+    -1725.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2075.0,
+    -847.0,
+    -1744.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2083.0,
+    -848.0,
+    -1748.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2092.0,
+    -848.0,
+    -1746.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2107.0,
+    -850.0,
+    -1735.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2110.0,
+    -850.0,
+    -1734.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2115.0,
+    -848.0,
+    -1664.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2115.0,
+    -845.0,
+    -1755.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2122.0,
+    -849.0,
+    -1762.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2148.0,
+    -844.0,
+    -1656.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2149.0,
+    -850.0,
+    -1799.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2158.0,
+    -844.0,
+    -1631.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2175.0,
+    -836.0,
+    -1838.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2179.0,
+    -844.0,
+    -1663.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2186.0,
+    -847.0,
+    -1735.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2186.0,
+    -847.0,
+    -1731.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2191.0,
+    -838.0,
+    -1838.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2210.0,
+    -838.0,
+    -1860.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2222.0,
+    -836.0,
+    -1865.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2240.0,
+    -838.0,
+    -1887.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2245.0,
+    -838.0,
+    -1913.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2250.0,
+    -838.0,
+    -1830.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2258.0,
+    -838.0,
+    -1922.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2263.0,
+    -838.0,
+    -1841.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2265.0,
+    -848.0,
+    -1768.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2267.0,
+    -838.0,
+    -1917.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2291.0,
+    -838.0,
+    -1833.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2300.0,
+    -833.0,
+    -1895.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2312.0,
+    -835.0,
+    -1795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2314.0,
+    -840.0,
+    -1728.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2316.0,
+    -833.0,
+    -1884.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2325.0,
+    -840.0,
+    -1731.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2327.0,
+    -840.0,
+    -1723.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2328.0,
+    -833.0,
+    -1865.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2342.0,
+    -838.0,
+    -1779.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2345.0,
+    -839.0,
+    -1704.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2352.0,
+    -838.0,
+    -1793.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2361.0,
+    -837.0,
+    -1762.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2368.0,
+    -838.0,
+    -1779.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2374.0,
+    -832.0,
+    -1833.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30049,
+   "entity_type": 8,
+   "position": [
+    2401.0,
+    -833.0,
+    -1715.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 446 counts (in its reward pane, or a Combat challenge's target) in world 22 (Jabbithole creature 6930)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
@@ -1061,6 +2286,31 @@
    "role": "receiver",
    "basis": "quest 3347 receiver location (WorldLocation2 7285)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 11285,
+   "entity_type": 10,
+   "position": [
+    -5071.0,
+    -948.0,
+    -1543.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 25513,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 9,
+   "respawn_time_ms": 0,
+   "quest_id": 3506,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 22, all within 25 units (Jabbithole creature 3785)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
@@ -2439,6 +3689,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 25088,
+   "entity_type": 0,
+   "position": [
+    -2374.0,
+    -917.0,
+    -1167.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 27264,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 14,
+   "respawn_time_ms": 0,
+   "quest_id": 5548,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 22, all within 25 units (Jabbithole creature 2349)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
    "creature_id": 7030,
    "entity_type": 0,
    "position": [
@@ -3489,6 +4764,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 26779,
+   "entity_type": 0,
+   "position": [
+    -1841.0,
+    -866.0,
+    -2260.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 25700,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 15,
+   "respawn_time_ms": 0,
+   "quest_id": 6005,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 22, all within 25 units (Jabbithole creature 5675)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
    "creature_id": 26470,
    "entity_type": 0,
    "position": [
@@ -4511,6 +5811,31 @@
    "role": "activate",
    "basis": "objective 9866 marker WorldLocation2 22094 (activate of 1)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 28662,
+   "entity_type": 10,
+   "position": [
+    2352.0,
+    -724.0,
+    -3172.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 24322,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 33,
+   "respawn_time_ms": 0,
+   "quest_id": 6424,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 22, all within 25 units (Jabbithole creature 10193)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
@@ -7839,6 +9164,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 40517,
+   "entity_type": 0,
+   "position": [
+    1002.0,
+    -587.0,
+    -4119.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 25705,
+   "faction1": 963,
+   "faction2": 963,
+   "level": 40,
+   "respawn_time_ms": 0,
+   "quest_id": 7795,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 22, all within 25 units (Jabbithole creature 12752)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
    "creature_id": 37928,
    "entity_type": 0,
    "position": [
@@ -8764,6 +10114,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 61415,
+   "entity_type": 0,
+   "position": [
+    -3251.0,
+    -1026.0,
+    -1827.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 34802,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 8873,
+   "role": "receiver",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 22, all within 25 units (Jabbithole creature 2328, 29513)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
    "creature_id": 49672,
    "entity_type": 10,
    "position": [
@@ -9064,6 +10439,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 53803,
+   "entity_type": 32,
+   "position": [
+    -3389.0,
+    -1033.0,
+    -1663.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28700,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9138,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 22, all within 25 units (Jabbithole creature 24131, 30118)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
    "creature_id": 53836,
    "entity_type": 32,
    "position": [
@@ -9111,6 +10511,31 @@
    "role": "activate",
    "basis": "objective 16499 has no marker: around the quest giver 53840: guess",
    "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53837,
+   "entity_type": 32,
+   "position": [
+    -3381.0,
+    -1032.0,
+    -1653.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21375,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9144,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 22, all within 25 units (Jabbithole creature 5966, 30120)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
@@ -9864,6 +11289,56 @@
   },
   {
    "world_id": 51,
+   "creature_id": 23200,
+   "entity_type": 10,
+   "position": [
+    2689.212,
+    -975.947,
+    -232.758
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1181,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 896 beacon at the mission location (WorldLocation2 16805)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23468,
+   "entity_type": 10,
+   "position": [
+    2322.15,
+    -985.845,
+    104.602
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1175,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 894 beacon at the mission location (WorldLocation2 17105)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 23850,
    "entity_type": 0,
    "position": [
@@ -9885,6 +11360,131 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 1029 location WorldLocation2 28072 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24734,
+   "entity_type": 10,
+   "position": [
+    3436.266,
+    -942.286,
+    -441.437
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1100 beacon at the mission location (WorldLocation2 18210)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24790,
+   "entity_type": 10,
+   "position": [
+    3613.595,
+    -972.268,
+    54.637
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1121 beacon at the mission location (WorldLocation2 27845)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24917,
+   "entity_type": 10,
+   "position": [
+    3704.969,
+    -973.999,
+    35.626
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1161 beacon at the mission location (WorldLocation2 37662)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24993,
+   "entity_type": 10,
+   "position": [
+    3880.943,
+    -934.36,
+    -929.779
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1224,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1174 beacon at the mission location (WorldLocation2 18541)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26473,
+   "entity_type": 10,
+   "position": [
+    2087.877,
+    -1027.57,
+    1288.76
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1337,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1301 beacon at the mission location (WorldLocation2 19737)",
    "provenance": "derived"
   },
   {
@@ -9911,6 +11511,1981 @@
    "role": "beacon",
    "basis": "holdout path mission 1318 beacon at the mission location (WorldLocation2 19777)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1934.0,
+    -950.0,
+    -2548.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1944.0,
+    -925.0,
+    -2644.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1946.0,
+    -951.0,
+    -2548.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1956.0,
+    -922.0,
+    -2712.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1985.0,
+    -951.0,
+    -2504.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1988.0,
+    -951.0,
+    -2505.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    1996.0,
+    -948.0,
+    -2504.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2008.0,
+    -947.0,
+    -2506.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2020.0,
+    -916.0,
+    -2740.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2024.0,
+    -914.0,
+    -2745.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2028.0,
+    -938.0,
+    -2584.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2028.0,
+    -914.0,
+    -2755.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2029.0,
+    -915.0,
+    -2739.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2032.0,
+    -943.0,
+    -2582.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2034.0,
+    -943.0,
+    -2576.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2035.0,
+    -915.0,
+    -2749.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2035.0,
+    -915.0,
+    -2744.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2035.0,
+    -905.0,
+    -2822.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2035.0,
+    -904.0,
+    -2820.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2036.0,
+    -945.0,
+    -2587.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2039.0,
+    -904.0,
+    -2821.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2041.0,
+    -901.0,
+    -2831.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2043.0,
+    -904.0,
+    -2822.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2044.0,
+    -903.0,
+    -2826.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2067.0,
+    -922.0,
+    -2745.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2072.0,
+    -924.0,
+    -2734.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2075.0,
+    -925.0,
+    -2731.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2075.0,
+    -924.0,
+    -2735.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2080.0,
+    -924.0,
+    -2744.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2100.0,
+    -928.0,
+    -2541.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2105.0,
+    -927.0,
+    -2544.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2112.0,
+    -932.0,
+    -2548.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2117.0,
+    -922.0,
+    -2619.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2120.0,
+    -924.0,
+    -2620.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2158.0,
+    -928.0,
+    -2650.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2160.0,
+    -934.0,
+    -2509.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2162.0,
+    -930.0,
+    -2642.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2164.0,
+    -930.0,
+    -2640.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2167.0,
+    -938.0,
+    -2511.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2170.0,
+    -929.0,
+    -2656.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2172.0,
+    -926.0,
+    -2722.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2174.0,
+    -927.0,
+    -2727.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2176.0,
+    -924.0,
+    -2724.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2179.0,
+    -927.0,
+    -2733.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2180.0,
+    -928.0,
+    -2721.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2183.0,
+    -941.0,
+    -2608.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2184.0,
+    -928.0,
+    -2723.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2185.0,
+    -941.0,
+    -2606.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2186.0,
+    -944.0,
+    -2595.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2190.0,
+    -942.0,
+    -2595.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2190.0,
+    -938.0,
+    -2604.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2191.0,
+    -941.0,
+    -2599.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2191.0,
+    -937.0,
+    -2602.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2201.0,
+    -913.0,
+    -2795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2208.0,
+    -910.0,
+    -2799.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2213.0,
+    -942.0,
+    -2566.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2216.0,
+    -941.0,
+    -2566.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2217.0,
+    -939.0,
+    -2503.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2218.0,
+    -941.0,
+    -2572.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2218.0,
+    -941.0,
+    -2567.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2219.0,
+    -939.0,
+    -2496.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2222.0,
+    -940.0,
+    -2499.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2224.0,
+    -928.0,
+    -2637.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2225.0,
+    -940.0,
+    -2568.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2226.0,
+    -942.0,
+    -2503.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2227.0,
+    -940.0,
+    -2491.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2227.0,
+    -939.0,
+    -2499.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2228.0,
+    -941.0,
+    -2509.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2229.0,
+    -939.0,
+    -2574.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2232.0,
+    -940.0,
+    -2568.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2233.0,
+    -943.0,
+    -2490.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2233.0,
+    -939.0,
+    -2575.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2282.0,
+    -927.0,
+    -2610.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2286.0,
+    -926.0,
+    -2615.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2292.0,
+    -926.0,
+    -2708.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2294.0,
+    -927.0,
+    -2700.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2294.0,
+    -926.0,
+    -2707.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2299.0,
+    -925.0,
+    -2704.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33139,
+   "entity_type": 8,
+   "position": [
+    2299.0,
+    -925.0,
+    -2610.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 11,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -9985,6 +13560,31 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 3047 location WorldLocation2 37861 (1 of 3)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46439,
+   "entity_type": 10,
+   "position": [
+    3892.889,
+    -953.281,
+    443.94
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3048 beacon at the mission location (WorldLocation2 37862)",
    "provenance": "derived"
   },
   {
@@ -10239,6 +13839,1031 @@
   },
   {
    "world_id": 51,
+   "creature_id": 53548,
+   "entity_type": 8,
+   "position": [
+    988.0,
+    -950.0,
+    -2427.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21413,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23943)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53548,
+   "entity_type": 8,
+   "position": [
+    1083.0,
+    -903.0,
+    -2410.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21413,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23943)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53548,
+   "entity_type": 8,
+   "position": [
+    1091.0,
+    -909.0,
+    -2406.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21413,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23943)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53548,
+   "entity_type": 8,
+   "position": [
+    1140.0,
+    -953.0,
+    -2468.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21413,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23943)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1033.0,
+    -946.0,
+    -2497.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1040.0,
+    -947.0,
+    -2381.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1073.0,
+    -895.0,
+    -2406.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1083.0,
+    -937.0,
+    -2408.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1083.0,
+    -923.0,
+    -2431.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53549,
+   "entity_type": 8,
+   "position": [
+    1103.0,
+    -948.0,
+    -2496.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21414,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1026 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23736)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4489.0,
+    -1108.0,
+    -3798.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4503.0,
+    -1109.0,
+    -3846.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4505.0,
+    -1107.0,
+    -3811.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4515.0,
+    -1103.0,
+    -3711.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4522.0,
+    -1103.0,
+    -3812.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4525.0,
+    -1109.0,
+    -3869.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4530.0,
+    -1109.0,
+    -3879.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4542.0,
+    -1107.0,
+    -3848.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4544.0,
+    -1109.0,
+    -3897.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4544.0,
+    -1103.0,
+    -3683.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4548.0,
+    -1103.0,
+    -3818.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4550.0,
+    -1103.0,
+    -3791.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4553.0,
+    -1107.0,
+    -3861.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4555.0,
+    -1103.0,
+    -3795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4565.0,
+    -1103.0,
+    -3835.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4566.0,
+    -1108.0,
+    -3887.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4567.0,
+    -1108.0,
+    -3869.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4581.0,
+    -1107.0,
+    -3863.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4588.0,
+    -1103.0,
+    -3650.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4594.0,
+    -1080.0,
+    -3622.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4595.0,
+    -1106.0,
+    -3911.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4600.0,
+    -1104.0,
+    -3881.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4605.0,
+    -1103.0,
+    -3885.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4608.0,
+    -1103.0,
+    -3851.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4616.0,
+    -1099.0,
+    -3644.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4623.0,
+    -1102.0,
+    -3859.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4629.0,
+    -1103.0,
+    -3825.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4631.0,
+    -1103.0,
+    -3835.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4654.0,
+    -1103.0,
+    -3653.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4664.0,
+    -1103.0,
+    -3816.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 53600,
+   "entity_type": 8,
+   "position": [
+    4701.0,
+    -1098.0,
+    -3695.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29470,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1031 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 23722)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
    "creature_id": 53771,
    "entity_type": 10,
    "position": [
@@ -10336,6 +14961,1531 @@
    "role": "activate",
    "basis": "path mission 3205 location WorldLocation2 42268 (6 of 6)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6085.0,
+    -920.0,
+    -2632.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6096.0,
+    -924.0,
+    -2578.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6106.0,
+    -926.0,
+    -2606.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6120.0,
+    -917.0,
+    -2660.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6165.0,
+    -916.0,
+    -2670.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6166.0,
+    -919.0,
+    -2663.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6182.0,
+    -929.0,
+    -2518.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6192.0,
+    -913.0,
+    -2687.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6200.0,
+    -914.0,
+    -2684.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6202.0,
+    -918.0,
+    -2634.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6204.0,
+    -918.0,
+    -2632.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6238.0,
+    -912.0,
+    -2672.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6244.0,
+    -910.0,
+    -2668.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6252.0,
+    -906.0,
+    -2698.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6261.0,
+    -905.0,
+    -2711.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6263.0,
+    -907.0,
+    -2695.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6270.0,
+    -919.0,
+    -2595.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6298.0,
+    -905.0,
+    -2704.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6308.0,
+    -904.0,
+    -2695.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6312.0,
+    -904.0,
+    -2726.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6320.0,
+    -904.0,
+    -2724.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6322.0,
+    -925.0,
+    -2577.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6322.0,
+    -904.0,
+    -2728.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6322.0,
+    -904.0,
+    -2722.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6339.0,
+    -926.0,
+    -2455.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6341.0,
+    -926.0,
+    -2459.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6344.0,
+    -917.0,
+    -2625.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6344.0,
+    -915.0,
+    -2634.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6346.0,
+    -913.0,
+    -2645.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6350.0,
+    -917.0,
+    -2632.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6351.0,
+    -906.0,
+    -2671.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6352.0,
+    -909.0,
+    -2658.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6354.0,
+    -916.0,
+    -2636.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6358.0,
+    -907.0,
+    -2671.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6370.0,
+    -896.0,
+    -2759.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6370.0,
+    -896.0,
+    -2756.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6371.0,
+    -926.0,
+    -2538.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6376.0,
+    -926.0,
+    -2536.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6376.0,
+    -895.0,
+    -2758.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6378.0,
+    -906.0,
+    -2678.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6379.0,
+    -894.0,
+    -2750.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6382.0,
+    -906.0,
+    -2677.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6386.0,
+    -924.0,
+    -2564.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6387.0,
+    -908.0,
+    -2666.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6389.0,
+    -928.0,
+    -2496.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6389.0,
+    -905.0,
+    -2684.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6391.0,
+    -928.0,
+    -2497.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6391.0,
+    -917.0,
+    -2629.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6393.0,
+    -906.0,
+    -2672.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6395.0,
+    -928.0,
+    -2499.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6395.0,
+    -902.0,
+    -2696.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6398.0,
+    -900.0,
+    -2705.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6408.0,
+    -883.0,
+    -2840.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6409.0,
+    -899.0,
+    -2693.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6412.0,
+    -883.0,
+    -2869.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6419.0,
+    -882.0,
+    -2881.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6460.0,
+    -885.0,
+    -2782.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6468.0,
+    -884.0,
+    -2785.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6479.0,
+    -880.0,
+    -2816.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6480.0,
+    -879.0,
+    -2827.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 57171,
+   "entity_type": 0,
+   "position": [
+    6483.0,
+    -879.0,
+    -2827.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28923,
+   "faction1": 1004,
+   "faction2": 1004,
+   "level": 21,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 111 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5241)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -32414,6 +38564,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 46666,
+   "entity_type": 0,
+   "position": [
+    2889.0,
+    -929.5,
+    -2304.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 29088,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 8813,
+   "role": "receiver",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 51, all within 25 units (Jabbithole creature 1507)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
    "creature_id": 46664,
    "entity_type": 0,
    "position": [
@@ -33839,6 +40014,31 @@
   },
   {
    "world_id": 870,
+   "creature_id": 53725,
+   "entity_type": 0,
+   "position": [
+    -7661.0,
+    -992.0,
+    46.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 30265,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 3,
+   "respawn_time_ms": 0,
+   "quest_id": 9134,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 870, all within 25 units (Jabbithole creature 7260)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 870,
    "creature_id": 54661,
    "entity_type": 10,
    "position": [
@@ -34514,6 +40714,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 40831,
+   "entity_type": 10,
+   "position": [
+    124.506,
+    -1082.793,
+    -4551.543
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2278,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2397 beacon at the mission location (WorldLocation2 32706)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 40833,
    "entity_type": 0,
    "position": [
@@ -34535,6 +40760,56 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 2395 location WorldLocation2 32712 (1 of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 42621,
+   "entity_type": 10,
+   "position": [
+    2791.61,
+    -879.21,
+    1144.78
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2115,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 2512 beacon at the mission location (WorldLocation2 34288)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 42622,
+   "entity_type": 10,
+   "position": [
+    1215.84,
+    -929.91,
+    126.97
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4224,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 2513 beacon at the mission location (WorldLocation2 34331)",
    "provenance": "derived"
   },
   {
@@ -34689,6 +40964,56 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 50663,
+   "entity_type": 10,
+   "position": [
+    687.706,
+    -1008.343,
+    -4123.873
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2751,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3109 beacon at the mission location (WorldLocation2 30456)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50693,
+   "entity_type": 10,
+   "position": [
+    -695.261,
+    -1031.636,
+    -5362.879
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2337,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3110 beacon at the mission location (WorldLocation2 40222)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 50700,
    "entity_type": 0,
    "position": [
@@ -34764,6 +41089,331 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 51175,
+   "entity_type": 10,
+   "position": [
+    2025.637,
+    -1530.716,
+    -4244.046
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3126 beacon at the mission location (WorldLocation2 40689)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51177,
+   "entity_type": 10,
+   "position": [
+    -697.473,
+    -1031.636,
+    -5360.852
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2337,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3127 beacon at the mission location (WorldLocation2 40222)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1883.0,
+    -1233.0,
+    -7314.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1903.0,
+    -1242.0,
+    -7339.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1904.0,
+    -1242.0,
+    -7273.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1924.0,
+    -1232.0,
+    -7241.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1927.0,
+    -1235.0,
+    -7260.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1953.0,
+    -1242.0,
+    -7235.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1958.0,
+    -1237.0,
+    -7256.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1967.0,
+    -1242.0,
+    -7339.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1986.0,
+    -1231.0,
+    -7267.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53069,
+   "entity_type": 0,
+   "position": [
+    1989.0,
+    -1244.0,
+    -7254.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "kill",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1010 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 30811)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53095,
+   "entity_type": 10,
+   "position": [
+    2596.854,
+    -1056.354,
+    -5616.927
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3160 beacon at the mission location (WorldLocation2 41720)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 53204,
    "entity_type": 0,
    "position": [
@@ -34785,6 +41435,31 @@
    "quest_id": 0,
    "role": "activate",
    "basis": "path mission 3160 location WorldLocation2 41720 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54585,
+   "entity_type": 10,
+   "position": [
+    1350.75,
+    -965.31,
+    -5176.09
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 22984,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 3224 beacon at the mission location (WorldLocation2 43019)",
    "provenance": "derived"
   },
   {
@@ -34886,6 +41561,756 @@
    "role": "activate",
    "basis": "path mission 3245 location WorldLocation2 43715 (4 of 4)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56635,
+   "entity_type": 10,
+   "position": [
+    4678.0,
+    -981.0,
+    -4227.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 23225,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26795)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56636,
+   "entity_type": 10,
+   "position": [
+    4800.0,
+    -976.0,
+    -4056.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 23227,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26608)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56637,
+   "entity_type": 10,
+   "position": [
+    4609.0,
+    -977.0,
+    -4288.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26594,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26798)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56662,
+   "entity_type": 10,
+   "position": [
+    4121.744,
+    -928.112,
+    -4319.033
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3020,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3249 beacon at the mission location (WorldLocation2 43787)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    715.0,
+    -962.0,
+    -175.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    716.0,
+    -961.0,
+    -142.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    720.0,
+    -965.0,
+    -209.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    725.0,
+    -959.0,
+    -105.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    752.0,
+    -973.0,
+    -196.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    756.0,
+    -970.0,
+    -127.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    757.0,
+    -968.0,
+    -233.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    758.0,
+    -955.0,
+    -81.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    763.0,
+    -975.0,
+    -160.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    782.0,
+    -965.0,
+    -104.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    786.0,
+    -967.0,
+    -316.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    790.0,
+    -969.0,
+    -279.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    791.0,
+    -976.0,
+    -229.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    808.0,
+    -974.0,
+    -169.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    818.0,
+    -969.0,
+    -131.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    821.0,
+    -978.0,
+    -269.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    836.0,
+    -967.0,
+    -342.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    841.0,
+    -974.0,
+    -303.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    854.0,
+    -949.0,
+    -103.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    856.0,
+    -957.0,
+    -138.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    868.0,
+    -968.0,
+    -349.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    871.0,
+    -933.0,
+    -70.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58405,
+   "entity_type": 10,
+   "position": [
+    896.0,
+    -940.0,
+    -96.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26022,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 46,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1088 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 12872)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63329,
+   "entity_type": 10,
+   "position": [
+    4706.0,
+    -983.0,
+    -4184.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 23188,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26634)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63331,
+   "entity_type": 10,
+   "position": [
+    4748.0,
+    -982.0,
+    -4154.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 30084,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26632)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63332,
+   "entity_type": 10,
+   "position": [
+    4778.0,
+    -976.0,
+    -4071.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 30590,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26793)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -38386,6 +45811,31 @@
    "role": "receiver",
    "basis": "quest 7966 receiver location (WorldLocation2 32749)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 48079,
+   "entity_type": 10,
+   "position": [
+    728.0,
+    -982.0,
+    -1699.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 32770,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7972,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 14020)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -42964,6 +50414,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 59954,
+   "entity_type": 0,
+   "position": [
+    2234.0,
+    -1094.0,
+    -5116.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 30441,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9050,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 21778)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 52555,
    "entity_type": 0,
    "position": [
@@ -43311,6 +50786,31 @@
    "role": "talk",
    "basis": "objective 16352 marker WorldLocation2 41860 (talk of 1)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54073,
+   "entity_type": 0,
+   "position": [
+    3273.0,
+    -972.0,
+    -6017.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 27749,
+   "faction1": 1140,
+   "faction2": 1140,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9074,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 21832)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -43711,6 +51211,56 @@
    "role": "talk",
    "basis": "objective 16465 marker WorldLocation2 42924 (talk of 1)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53797,
+   "entity_type": 10,
+   "position": [
+    -1184.0,
+    -1038.0,
+    -5328.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28700,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9138,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 9588, 29989)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53851,
+   "entity_type": 10,
+   "position": [
+    -148.0,
+    -768.0,
+    -5235.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 28700,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9147,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 3 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 7788, 29470)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -44511,6 +52061,31 @@
    "role": "receiver",
    "basis": "quest 9190 receiver location (WorldLocation2 43095)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56098,
+   "entity_type": 0,
+   "position": [
+    5095.0,
+    -831.0,
+    -3822.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 27880,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9191,
+   "role": "receiver",
+   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 26614)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -45939,6 +53514,31 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 53655,
+   "entity_type": 0,
+   "position": [
+    -3780.0,
+    -995.0,
+    -6337.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 30261,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 3,
+   "respawn_time_ms": 0,
+   "quest_id": 9130,
+   "role": "giver",
+   "basis": "Jabbithole's database (its users' copy): the median of 1 sightings of the creature in world 1387, all within 25 units (Jabbithole creature 6693)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 71137,
    "entity_type": 0,
    "position": [
@@ -46139,12 +53739,6 @@
   }
  ],
  "unplaced": [
-  {
-   "creature_id": 11285,
-   "role": "giver",
-   "quest_id": 3506,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
   {
    "creature_id": 13800,
    "role": "receiver",
@@ -47532,12 +55126,6 @@
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
-   "creature_id": 25088,
-   "role": "giver",
-   "quest_id": 5548,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
    "creature_id": 25202,
    "role": "giver",
    "quest_id": 8117,
@@ -47560,12 +55148,6 @@
    "role": "receiver",
    "quest_id": 5905,
    "reason": "no receiver location in Quest2, and no other source row"
-  },
-  {
-   "creature_id": 26779,
-   "role": "giver",
-   "quest_id": 6005,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
    "creature_id": 27366,
@@ -48538,12 +56120,6 @@
    "role": "activate",
    "quest_id": 6497,
    "reason": "objective 10067 has no map marker in a world the server spawns"
-  },
-  {
-   "creature_id": 28662,
-   "role": "giver",
-   "quest_id": 6424,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
    "creature_id": 28729,
@@ -52068,12 +59644,6 @@
    "reason": "objective 14645 has no map marker in a world the server spawns"
   },
   {
-   "creature_id": 40517,
-   "role": "giver",
-   "quest_id": 7795,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
    "creature_id": 40913,
    "role": "activate",
    "quest_id": 7925,
@@ -52626,18 +60196,6 @@
    "reason": "objective 15770 has no map marker in a world the server spawns"
   },
   {
-   "creature_id": 46666,
-   "role": "receiver",
-   "quest_id": 8813,
-   "reason": "no receiver location in Quest2, and no other source row"
-  },
-  {
-   "creature_id": 48079,
-   "role": "giver",
-   "quest_id": 7972,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
    "creature_id": 49731,
    "role": "activate",
    "quest_id": 7925,
@@ -52866,12 +60424,6 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
-   "creature_id": 53655,
-   "role": "giver",
-   "quest_id": 9130,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
    "creature_id": 53656,
    "role": "giver",
    "quest_id": 9131,
@@ -52887,12 +60439,6 @@
    "creature_id": 53716,
    "role": "giver",
    "quest_id": 9133,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 53725,
-   "role": "giver",
-   "quest_id": 9134,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
@@ -52926,39 +60472,15 @@
    "reason": "objective 10068 has no map marker in a world the server spawns"
   },
   {
-   "creature_id": 53797,
-   "role": "giver",
-   "quest_id": 9138,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 53803,
-   "role": "activate",
-   "quest_id": 9138,
-   "reason": "objective 16492 has no map marker in a world the server spawns"
-  },
-  {
    "creature_id": 53833,
    "role": "giver",
    "quest_id": 9144,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
-   "creature_id": 53837,
-   "role": "activate",
-   "quest_id": 9144,
-   "reason": "objective 16502 has no map marker in a world the server spawns"
-  },
-  {
    "creature_id": 53849,
    "role": "giver",
    "quest_id": 9145,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 53851,
-   "role": "giver",
-   "quest_id": 9147,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
@@ -52977,12 +60499,6 @@
    "creature_id": 53919,
    "role": "giver",
    "quest_id": 8147,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 54073,
-   "role": "giver",
-   "quest_id": 9074,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
@@ -53044,12 +60560,6 @@
    "role": "giver",
    "quest_id": 9189,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 56098,
-   "role": "receiver",
-   "quest_id": 9191,
-   "reason": "no receiver location in Quest2, and no other source row"
   },
   {
    "creature_id": 56166,
@@ -53121,12 +60631,6 @@
    "creature_id": 58747,
    "role": "giver",
    "quest_id": 9444,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
-  },
-  {
-   "creature_id": 59954,
-   "role": "giver",
-   "quest_id": 9050,
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
@@ -54166,6 +61670,18 @@
    "role": "activate",
    "quest_id": 6503,
    "reason": "objective 10076 has no map marker in a world the server spawns"
+  },
+  {
+   "creature_id": 68653,
+   "role": "entrance",
+   "quest_id": 0,
+   "reason": "no quest direction in world 22 leads to this instance entrance"
+  },
+  {
+   "creature_id": 68654,
+   "role": "entrance",
+   "quest_id": 0,
+   "reason": "no quest direction in world 51 leads to this instance entrance"
   },
   {
    "creature_id": 70218,

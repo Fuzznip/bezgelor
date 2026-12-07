@@ -6,7 +6,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
   sign in, on the website or in the game, until the link in the verification
   email is clicked.
   """
-  use BezgelorPortalWeb, :live_view
+  use BezgelorPortalWeb, :unlogged_live_view
 
   alias BezgelorDb.Accounts
   alias BezgelorPortal.{Notifier, RateLimiter}
@@ -60,7 +60,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
       the address before you sign in, on this website or in the game.
     </p>
 
-    <.form for={@form} phx-change="validate" phx-submit="register" class="space-y-4">
+    <.form method="post" for={@form} phx-change="validate" phx-submit="register" class="space-y-4">
       <.input
         field={@form[:email]}
         type="email"
@@ -105,8 +105,8 @@ defmodule BezgelorPortalWeb.RegisterLive do
             required
           />
           <span class="label-text min-w-0 flex-1">
-            I agree to the <a href="/terms" class="link link-primary">Terms of Service</a>
-            and <a href="/privacy" class="link link-primary">Privacy Policy</a>
+            I agree to the <a href="/terms" class="link link-primary">Terms of Service</a>.
+            The <a href="/privacy" class="link link-primary">Privacy Policy</a> says how my data is handled.
           </span>
         </label>
       </div>
@@ -199,9 +199,8 @@ defmodule BezgelorPortalWeb.RegisterLive do
     end
   end
 
-  def handle_event("validate", %{"registration" => params}, socket) do
-    Logger.debug("RegisterLive validate called with params: #{inspect(params)}")
-
+  # Nothing the form sends is ever logged: it holds the password.
+  def handle_event("validate", %{"registration" => params}, socket) when is_map(params) do
     # Ensure terms_accepted has a value (browsers don't send unchecked checkboxes)
     params = Map.put_new(params, "terms_accepted", "false")
 
@@ -223,12 +222,12 @@ defmodule BezgelorPortalWeb.RegisterLive do
   end
 
   # Catch-all for validate to prevent crashes
-  def handle_event("validate", params, socket) do
-    Logger.warning("RegisterLive validate catch-all called with: #{inspect(params)}")
+  def handle_event("validate", _params, socket) do
+    Logger.warning("RegisterLive: validate event without the form, ignored")
     {:noreply, socket}
   end
 
-  def handle_event("register", %{"registration" => params}, socket) do
+  def handle_event("register", %{"registration" => params}, socket) when is_map(params) do
     # Ensure terms_accepted has a value (browsers don't send unchecked checkboxes)
     params = Map.put_new(params, "terms_accepted", "false")
 
@@ -242,6 +241,12 @@ defmodule BezgelorPortalWeb.RegisterLive do
          socket
          |> put_flash(:error, "Too many registration attempts. Please try again later.")}
     end
+  end
+
+  # An unmatched event would crash the page, and a crash report carries the event as it arrived.
+  def handle_event("register", _params, socket) do
+    Logger.warning("RegisterLive: register event without the form, ignored")
+    {:noreply, socket}
   end
 
   defp do_register(params, socket) do

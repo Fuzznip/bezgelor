@@ -346,6 +346,8 @@ From NexusForever's path commands, with mission completion and the path mission 
 | `/c event stop <id> [success, failure or reset]` | `events.manage` | End it (failure if not said) |
 | `/c event advance <id> <objective> [n]` | `events.manage` | Advance an objective by n (1 if not said), activating it |
 | `/c event activate <id> <objective>` | `events.manage` | Activate an objective |
+| `/c holiday` | `server.view_logs` | Every live event (holiday) and whether it is on |
+| `/c holiday <id> on` | `events.manage` | Force it on until the server restarts; `off` forces it off, `auto` gives it back to the setting |
 | `/c challenge list` | `characters.view` | Your unlocked and active challenges |
 | `/c challenge unlock <id>` | `characters.manage_challenges` | Unlock a challenge |
 | `/c challenge start <id>` | `characters.manage_challenges` | Start it, without the area, start-location or cooldown checks |

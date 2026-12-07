@@ -8,7 +8,6 @@ defmodule BezgelorPortalWeb.AuthController do
   use BezgelorPortalWeb, :controller
 
   alias BezgelorPortal.Auth
-  alias BezgelorDb.Accounts
 
   @doc """
   Finish a sign-in started in a LiveView (the sign-in page or the two-factor page).
@@ -22,13 +21,13 @@ defmodule BezgelorPortalWeb.AuthController do
       account must still exist and still have that address.
     * `totp_token` (after the two-factor code, salt "totp_verified_login") holds the account id.
 
-  Anything else, an expired or forged token included, goes back to the sign-in page.
+  A closed account is refused. Anything else, an expired or forged token included, goes back to the sign-in page.
   """
   def callback(conn, %{"login_token" => token}) when is_binary(token) do
     case Phoenix.Token.verify(BezgelorPortalWeb.Endpoint, "login_token", token, max_age: 60) do
       {:ok, {account_id, email}} ->
         # Double-check the account exists and still has the address it signed in with
-        case Accounts.get_by_id(account_id) do
+        case Auth.open_account(account_id) do
           %{email: ^email} = account -> sign_in(conn, account)
           _ -> refuse(conn, "Invalid login attempt.")
         end
@@ -43,7 +42,7 @@ defmodule BezgelorPortalWeb.AuthController do
            max_age: 60
          ) do
       {:ok, account_id} when is_integer(account_id) ->
-        case Accounts.get_by_id(account_id) do
+        case Auth.open_account(account_id) do
           nil -> refuse(conn, "Account not found.")
           account -> sign_in(conn, account)
         end
