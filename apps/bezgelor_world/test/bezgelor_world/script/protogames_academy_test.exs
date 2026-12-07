@@ -841,6 +841,62 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       for at <- [{-24_398.37, -974.83, -29_015.54}, {-24_541.98, -974.71, -28_849.04}, {-19_834.91, -945.61, -29_498.26}, {-15_751.26, -905.08, -29_625.81}], do: assert([_] = creatures_of(zone, 36_495, at, 1.0))
     end
 
+    test "goto: a tester starts at a boss, its ready circle open and the bosses before it done; not in a run under way" do
+      zone = dungeon_zone()
+      did? = fn pattern -> Enum.any?(actions(zone), fn {_, action} -> pattern.(action) end) end
+      said = fn -> for {_, {:packet, 77, %{text: text}}} <- actions(zone), do: text end
+      seminar = {-19_804.34, -946.94, -29_483.94}
+      player = join(zone, position: {-29_439.25, -775.67, -29_386.15})
+
+      # Each start is a little short of its boss's circle (outside the ring's 8.5 m, within 25 m) and faces it.
+      for n <- 1..7 do
+        {at, yaw} = Dungeon.boss_start(n)
+        {_, place} = Enum.at(Dungeon.gathers(), n - 1)
+        [x, y, z] = doc()["routes"]["transfers"]["positions"][place]
+        d = BezgelorWorld.Script.Context.distance(at, {x, y, z})
+        assert d > 9.0 and d <= 25.0, "boss #{n}: #{d} m from its circle"
+        assert_in_delta yaw, :math.atan2(-(x - elem(at, 0)), -(z - elem(at, 2))), 0.001
+      end
+
+      assert Dungeon.boss_start(0) == nil
+      assert Dungeon.boss_start(8) == nil
+      assert Dungeon.boss_start("6") == nil
+
+      Instance.scripts(zone, {:signal_maps, "goto", %{gm: 77, boss: "9"}})
+      assert eventually(fn -> Enum.any?(said.(), &(&1 =~ "Usage: /c script signal goto <1-7>")) end, 2_000)
+      assert status_of(zone, 4341) == :active
+
+      # Boss 6, Super-Invulnotron: the initiation, the five bosses and the teleporter to the Seminar are done; the
+      # ready circles of those bosses never open.
+      Instance.scripts(zone, {:signal_maps, "goto", %{gm: 77, boss: "6"}})
+      assert eventually(fn -> status_of(zone, 4343) == :active end, 2_000), inspect(script_errors(zone), limit: 3)
+      for id <- [4341, 4342, 4496, 4495, 4497, 4498, 4501], do: assert(status_of(zone, id) == :succeeded, "objective #{id}")
+      for id <- [4490, 4493, 4492, 4491, 4494, 4499, 4345, 4346, 4500], do: refute(status_of(zone, id) in [:active, :succeeded], "objective #{id}")
+      for id <- [4436, 4437, 4438, 4960, 5156], do: assert(status_of(zone, id) == :active, "challenge #{id}")
+      assert creatures_of(zone, 68_339, {-29_439.25, -775.67, -29_386.15}, 50.0) == [], "the Start Button stays"
+      assert eventually(fn -> creatures_of(zone, 70_003, seminar, 3.0) != [] end, 2_000), "no ring"
+      assert %{started: true, departed: true, place: "seminar", gather: 5, killed: ["icebox", "seek_n_slaughter", "iruki", "gromka", "invulnotron"]} = script_state(zone, "ProtogamesAcademy")
+      # Nothing of the assessments before it stands, no teleporter, no Launcher, no Phineas.
+      for id <- @bosses ++ [62_475, 67_539, 68_342], do: assert(creatures_of(zone, id, seminar, 10_000.0) == [], "creature #{id}")
+      # Whoever is inside is carried to the start.
+      {at, yaw} = Dungeon.boss_start(6)
+      assert did?.(&match?({:push, :players, ^at, [loading_screen: true, yaw: ^yaw]}, &1))
+      assert Enum.any?(said.(), &(&1 =~ "The ready circle of super_invulnotron (boss 6) is open."))
+
+      # The circle fills: the boss appears half a second later, without a scene of Phineas.
+      trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4343, :succeeded, 1])
+      assert eventually(fn -> did?.(&match?({:timer, {:appear, 5}, 500}, &1)) end, 2_000)
+      assert eventually(fn -> creatures_of(zone, @super, seminar, 400.0) != [] end, 3_000), "Super-Invulnotron does not appear"
+      assert creatures_of(zone, 68_342, seminar, 10_000.0) == []
+
+      # A run under way is not moved.
+      Instance.scripts(zone, {:signal_maps, "goto", %{gm: 77, boss: "2"}})
+      assert eventually(fn -> Enum.any?(said.(), &(&1 =~ "This run has started")) end, 2_000)
+      assert %{place: "seminar"} = script_state(zone, "ProtogamesAcademy")
+      assert script_errors(zone) == []
+      _ = player
+    end
+
     test "/c scene: a tester stages the welcome, winds it, changes it and plays it slowly; the press then plays the changed scene" do
       zone = dungeon_zone()
       did? = fn pattern -> Enum.any?(actions(zone), fn {_, action} -> pattern.(action) end) end

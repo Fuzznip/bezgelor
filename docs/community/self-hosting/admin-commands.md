@@ -362,6 +362,7 @@ From NexusForever's path commands, with mission completion and the path mission 
 | `/c instance leave` | `instances.enter` | Out to your return location |
 | `/c instance reset [all or worldId]` | `instances.reset_lockouts` | Reset your instances (as leader, your group's) that nobody is in, as `/resetinstances` does |
 | `/c instance kill` | `instances.close` | Reset the instance you are in by force: everyone inside goes to their return location |
+| `/c instance boss <n> [worldId] [veteran]` | `instances.close` | A testing aid for any dungeon, adventure, expedition or raid: opens a new instance of the world you are in (or of `worldId`) at its boss `n`, counted in the order of the instance's encounters. The bosses before it are left out, the instance's scripts and event count them as defeated (doors, objectives, the next rooms), and you stand where the boss does, so a boss that is there from the start fights at once. The instance of that world you were in is reset, and anyone else inside goes to their return location. In Protogames Academy you stand a little short of the boss's ready circle, and `/c script signal goto <n>` does the same in an instance nobody has started |
 | `/c instance list` | `instances.view` | The running instances |
 | `/c instance info` | `instances.view` | Where you are and your lockouts |
 

@@ -141,6 +141,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @flameling_goal 15
   @flameling_window_ms 10_000
 
+  # A tester who starts at a boss (`boss_start/1`, the signal `"goto"`) stands this far short of its ready circle (outside
+  # the ring's 8.5 m) where the group's own arrival is further from it than `@approach_far_m` (ours: a testing aid).
+  @approach_m 12.0
+  @approach_far_m 25.0
+
   @loot_ms 20_000
   @arrive_ms 6_000
 
@@ -172,6 +177,51 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
   @doc "The ring of a gather volume (Creature2)."
   def ring, do: @ring
+
+  @doc """
+  Where a tester who starts at boss `n` (1 to 7, the place in `order/0`) is put: `{position, yaw}`, a little short of
+  that boss's ready circle and facing it, or nil (`BezgelorWorld.Instances.BossStart`: the script moves its own run
+  there, the signal `"goto"`). It is where the group comes to the circle in a run (where the welcome
+  sets it down, where the Launcher's throw lands, where the teleporter arrives); where that is far from the circle
+  (the Review Zone's arrival, 137 m), the point `@approach_m` short of the circle on the way from it.
+  """
+  @spec boss_start(term()) :: {{float(), float(), float()}, float()} | nil
+  def boss_start(n) when is_integer(n) and n >= 1 and n <= length(@order) do
+    index = n - 1
+    {_, place} = Enum.at(@gathers, index)
+    {cx, cy, cz} = circle = position(place)
+
+    {fx, fy, fz} =
+      from =
+      case {index, landing(place)} do
+        {0, _} -> position("start")
+        {_, {_, _, _} = land} -> land
+        _ -> arrival(place)
+      end
+
+    distance = Context.distance(from, circle)
+
+    at =
+      if distance <= @approach_far_m do
+        from
+      else
+        t = @approach_m / distance
+        # (the floor between the two is not known: a metre above the straight line, so that the tester comes down on it)
+        {cx + (fx - cx) * t, cy + (fy - cy) * t + 1.0, cz + (fz - cz) * t}
+      end
+
+    {at, Keyword.get(toward(at, circle), :yaw, 0.0)}
+  end
+
+  def boss_start(_n), do: nil
+
+  # Where the Launcher's throw to `place` comes down (`routes.transfers.launcher.land`), or nil.
+  defp landing(place) do
+    case get_in(Instances.for_world(@world) || %{}, ["routes", "transfers", "launcher", "land", place]) do
+      [x, y, z] -> {x / 1, y / 1, z / 1}
+      _ -> nil
+    end
+  end
 
   @impl true
   def on_load(ctx) do
@@ -410,6 +460,14 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @impl true
   def on_signal(name, data, ctx), do: signal(to_string(name), data, state(ctx), ctx)
 
+  # A line in the chat of the GM who sent a signal (nothing when a signal names none).
+  defp told(data, text) do
+    case is_map(data) && (data[:gm] || data["gm"]) do
+      guid when is_integer(guid) -> [{:packet, guid, BezgelorProtocol.Packets.World.Chat.ServerChat.system(text)}]
+      _ -> []
+    end
+  end
+
   defp boss(%{"boss" => boss}), do: boss
   defp boss(%{boss: boss}), do: to_string(boss)
   defp boss(_), do: nil
@@ -457,6 +515,45 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   end
 
   defp signal("start", _data, state, ctx), do: begin(state, ctx)
+
+  # `/c script signal goto <n>` (and `/c instance boss <n>`, which sends it to a new instance): a tester starts at
+  # boss `n` (1 to 7). In an instance nobody has started, the run is as if the bosses before it had fallen: the
+  # initiation, their objectives and the teleporters on the way are done, the group's place is that boss's area, the
+  # clock starts, and its ready circle is open; whoever is inside is carried to just short of it (`boss_start/1`). The
+  # ready circles of the bosses before it never open (a gather objective is done only by players standing in it).
+  # Phineas's scenes are not played (the boss appears as the circle fills), and nothing of the earlier assessments is
+  # spawned. The challenges stand as at the start.
+  defp signal("goto", data, %{started: false, complete: false} = state, ctx) do
+    case Integer.parse(to_string(boss(data) || "")) do
+      {n, ""} when n >= 1 and n <= length(@order) ->
+        index = n - 1
+        {id, _} = Enum.at(@order, index)
+        {_, place} = Enum.at(@gathers, index)
+        before = Enum.take(@order, index)
+        Logger.info("[Dungeon] Protogames Academy: a tester starts at #{id} (boss #{n})", zone_id: @world)
+
+        passed =
+          Enum.map(before, &elem(&1, 1)) ++
+            for {i, to} <- Enum.sort(@transfers), i <= index, turnstile = @turnstiles[to], do: turnstile
+
+        state =
+          state
+          |> Map.merge(%{started: true, departed: true, started_at: now(ctx), place: if(index == 0, do: "start", else: place), killed: before |> Enum.map(&elem(&1, 0)) |> Enum.reverse()})
+          |> Map.put(:greeted, @scene_names -- ["intro"])
+
+        {gather, state} = open_gather(index, state)
+        {at, yaw} = boss_start(n)
+
+        {[{:public_event, :advance, @event, @initiation, 1}, {:despawn, {:creature_id, @start_button}}] ++
+           Enum.flat_map(passed, &ensure(ctx, &1)) ++ gather ++ [{:push, :players, at, loading_screen: true, yaw: yaw}] ++ told(data, "The ready circle of #{id} (boss #{n}) is open."), state}
+
+      _ ->
+        {told(data, "Usage: /c script signal goto <1-#{length(@order)}>"), state}
+    end
+  end
+
+  defp signal("goto", data, state, _ctx),
+    do: {told(data, "This run has started: /c instance boss <n> opens a new instance at that boss."), state}
   # (an instance that began before the scene's fields existed, after a reload of the scripts, is given them)
   # `/c scene`: a tester plays, stops, winds and changes the scene at hand; `/c scene use <name>` takes another one
   # (`/c scene list` names them).

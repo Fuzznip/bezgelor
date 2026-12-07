@@ -882,6 +882,19 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       {:signal_maps, name, data} ->
         {:ok, fire_type(state, :map, :on_signal, [name, data], effect)}
 
+      # A tester starts the instance at boss `n`: its events count what comes before (`Instances.BossStart`).
+      # Its map scripts hear that each boss before it fell, in order; then the events count what is left.
+      {:boss_start, n} ->
+        difficulty = BezgelorWorld.Instances.Rules.difficulty_name(get_in(state, [:zone_data, :instance, :difficulty]) || 0)
+
+        state =
+          Enum.reduce(BezgelorWorld.Instances.BossStart.fallen(state.zone_id, n, difficulty), state, fn boss, state ->
+            fire_type(state, :map, :on_unit_death, [boss, nil], effect)
+          end)
+
+        {count, state} = BezgelorWorld.Instances.BossStart.complete_before(state, n, effect)
+        {{:ok, count}, state}
+
       {:cinematic, guid, module} ->
         {:ok, play_cinematic(state, guid, module)}
 

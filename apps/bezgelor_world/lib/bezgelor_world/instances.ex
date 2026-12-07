@@ -128,8 +128,10 @@ defmodule BezgelorWorld.Instances do
   @doc """
   The zone instance a teleport to `location` goes to (in the connection
   process). `location` may carry `:instance` options: `difficulty`,
-  `prime_level`, `rally`, `instance_id` (a GM's choice), `bypass_limit`, and
-  `position: :entrance` for the instance's start. Returns the location with
+  `prime_level`, `rally`, `instance_id` (a GM's choice), `bypass_limit`,
+  `fresh` (a new instance even when the owner has one of the world running, or
+  is in it: a tester starting over), `defeated` (the encounters a new instance
+  starts without), and `position: :entrance` for the instance's start. Returns the location with
   `:instance_id` and `:instance` (the settings for ServerInstanceSettings),
   or `{:error, reason}`.
   """
@@ -147,7 +149,7 @@ defmodule BezgelorWorld.Instances do
       # a log in back into the run) is resolved to that instance's start, not left unresolved, which was
       # refused with instance_invalid_destination and no move.
       session[:world_id] == world_id and (session[:instance_id] || 1) != @open_world and
-          not Map.has_key?(opts, :instance_id) ->
+          not Map.has_key?(opts, :instance_id) and not Map.get(opts, :fresh, false) ->
         if location[:position] == :entrance do
           enter(session, location, Map.put(opts, :instance_id, session[:instance_id]))
         else
@@ -178,6 +180,8 @@ defmodule BezgelorWorld.Instances do
       lockout: Rules.lockout_period(world_id),
       instance_id: Map.get(opts, :instance_id),
       bypass_limit: Map.get(opts, :bypass_limit, false),
+      fresh: Map.get(opts, :fresh, false),
+      defeated: Map.get(opts, :defeated),
       saved: saved(cid, world_id, difficulty)
     }
 
@@ -617,12 +621,20 @@ defmodule BezgelorWorld.Instances do
 
   @doc """
   Teleport the connection's player into an instance of `world_id` at its
-  entrance (portal, GM, admin portal). Returns `{packets, state}`; a refusal
-  is a ServerGenericError (and closes the dialog).
+  entrance (portal, GM, admin portal), or at `opts.at` (`{position, yaw}`: a
+  tester put somewhere inside). Returns `{packets, state}`; a refusal is a
+  ServerGenericError (and closes the dialog).
   """
   @spec teleport_in(map(), non_neg_integer(), map()) :: {list(), map()}
   def teleport_in(state, world_id, opts) do
+    {at, opts} = Map.pop(opts, :at)
     location = %{world_id: world_id, position: :entrance, instance: opts, source: :instance}
+
+    location =
+      case at do
+        {{_, _, _} = position, yaw} -> Map.merge(location, %{position: position, rotation: {yaw / 1, 0.0, 0.0}})
+        nil -> location
+      end
 
     case BezgelorProtocol.Teleport.teleport_to(state, location) do
       {:ok, packets, state} ->

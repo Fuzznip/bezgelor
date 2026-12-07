@@ -216,6 +216,140 @@ defmodule BezgelorWorld.Instances.FlowTest do
     wait_until(fn -> BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil end, 5_000)
   end
 
+  test "/c instance boss: a new Protogames Academy at a boss, short of its ready circle; again, and the one before is reset",
+       %{character: character, state: state} do
+    academy = 3173
+    {_, state} = log_in(state, character)
+
+    # Outside an instance the world is named; a boss the world does not have is refused.
+    for args <- [["boss", "6"], ["boss", "0", "3173"], ["boss", "8", "3173"], ["boss", "1", "#{@open}"]] do
+      assert {[{:server_chat, _}], ^state} = Commands.run(args, state)
+    end
+
+    {packets, state} = Commands.run(["boss", "6", "3173"], state)
+    assert world_of(packets) == academy
+    state = enter_world(state)
+    assert {^academy, first} = key = state.session_data.zone_key
+    assert first > 1
+    {at, _yaw} = BezgelorWorld.Scripts.ProtogamesAcademy.boss_start(6)
+    {:ok, entity} = Instance.get_entity(key, EntityId.player(character.id))
+    assert entity.position == at
+    # The run is at boss 6: its ready circle (the ring, Creature2 70003) is open in the Seminar.
+    wait_until(fn -> Enum.any?(Instance.creatures_in_range(key, at, 30.0, true), &(&1.entity.creature_id == 70_003)) end, 3_000)
+    # The return location is where the tester came from.
+    assert %{world_id: @open} = state.session_data.instance_return
+
+    # Again, from inside (veteran, another boss): another instance, and the one before stops without sending the
+    # tester anywhere.
+    {packets, state} = Commands.run(["boss", "2", "veteran"], state)
+    assert world_of(packets) == academy
+    state = enter_world(state)
+    assert {^academy, second} = key2 = state.session_data.zone_key
+    assert second != first
+    refute_receive {:run, _from, _ref, _fun}, 300
+    wait_until(fn -> BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil end, 5_000)
+    assert [%{key: ^key2, difficulty: 1, occupants: occupants}] = Instances.list()
+    assert Map.keys(occupants) == [character.id]
+    {at, _yaw} = BezgelorWorld.Scripts.ProtogamesAcademy.boss_start(2)
+    {:ok, entity} = Instance.get_entity(key2, EntityId.player(character.id))
+    assert entity.position == at
+    assert %{world_id: @open} = state.session_data.instance_return
+
+    {packets, state} = Commands.run(["leave"], state)
+    assert world_of(packets) == @open
+    _ = state
+  end
+
+  test "/c instance boss in any instance: the bosses before it are left out, the event counts them, the tester stands where it does",
+       %{character: character, state: state} do
+    lair = 382
+    {_, state} = log_in(state, character)
+
+    # Stormtalon's Lair, boss 3 (Stormtalon): Blade-Wind and Aethros are left out, and the event's steps before
+    # "Defeat Stormtalon" (314) have succeeded.
+    {packets, state} = Commands.run(["boss", "3", "#{lair}"], state)
+    assert world_of(packets) == lair
+    state = enter_world(state)
+    assert {^lair, _} = key = state.session_data.zone_key
+    assert [%{key: ^key, defeated: ["blade_wind", "aethros"]}] = Instances.list()
+
+    {:ok, plan} = BezgelorWorld.Instances.BossStart.plan(lair, 3)
+    assert %{encounter: "stormtalon", defeated: ["blade_wind", "aethros"], script: nil, at: {at, _yaw}} = plan
+    {:ok, entity} = Instance.get_entity(key, EntityId.player(character.id))
+    assert entity.position == at
+
+    # (a metre above where the data spawns him; the Lair's script summons him when the arena is entered)
+    [x, y, z] = Enum.find(BezgelorData.Instances.for_world(lair)["spawns"], &(&1["id"] == "stl-stormtalon"))["position"]
+    assert at == {x, y + 1.0, z}
+    here = fn id -> Enum.filter(Instance.creatures_in_range(key, at, 5_000.0, true), &(&1.entity.creature_id == id)) end
+    assert here.(17_160) == [] and here.(17_166) == [], "the bosses before it stand"
+    # The Lair's script heard both fall, so it summons Stormtalon once the tester is in his arena (where the start
+    # puts them), and has no errors.
+    %{id: script} = Enum.find(Instance.scripts(key, :list), &(&1.name =~ "StormtalonsLair" and &1.type == :map))
+    assert {:ok, %{aethros_dead: true}} = Instance.scripts(key, {:state, script})
+    assert Instance.scripts(key, :errors) == []
+
+    event = Enum.find(Map.values(Instance.scripts(key, :public_events)), &Enum.any?(&1.objective_states, fn o -> o.id == 314 end))
+    status = fn id -> Enum.find_value(event.objective_states, &if(&1.id == id, do: &1.status)) end
+    assert status.(312) == :succeeded and status.(313) == :succeeded
+    assert status.(314) == :active
+
+    # Again from inside, without naming the world: its first boss, nothing left out.
+    {_packets, state} = Commands.run(["boss", "1", "veteran"], state)
+    state = enter_world(state)
+    assert {^lair, _} = key2 = state.session_data.zone_key
+    assert key2 != key
+    assert [%{key: ^key2, difficulty: 1, defeated: []}] = Instances.list()
+    _ = state
+  end
+
+  @tag timeout: 600_000
+  test "/c instance boss: every instanced world with bosses starts at its last boss without a script error",
+       %{character: character, state: state} do
+    alias BezgelorWorld.Instances.{BossStart, Rules}
+    {_, state} = log_in(state, character)
+
+    worlds =
+      for doc <- BezgelorData.Instances.all(), world = doc["world_id"], is_integer(world), Rules.instanced?(world), (doc["encounters"] || []) != [], uniq: true, do: world
+
+    assert length(worlds) >= 20
+
+    {problems, _state} =
+      Enum.reduce(worlds, {[], state}, fn world, {problems, state} ->
+        n = length(BossStart.encounters(world))
+        {packets, state} = Commands.run(["boss", "#{n}", "#{world}"], state)
+
+        if state.session_data[:pending_teleport] do
+          assert world_of(packets) == world
+          state = enter_world(state)
+          key = state.session_data.zone_key
+          errors = for e <- Instance.scripts(key, :errors), do: "#{e.name} #{inspect(e.hook)}: #{String.slice(e.message, 0, 160)}"
+          [%{defeated: defeated}] = Enum.filter(Instances.list(), &(&1.key == key))
+          problems = if length(defeated) == n - 1, do: problems, else: [{world, :defeated, defeated} | problems]
+          {if(errors == [], do: problems, else: [{world, errors} | problems]), state}
+        else
+          {[{world, :refused} | problems], state}
+        end
+      end)
+
+    assert problems == []
+  end
+
+  test "BossStart.skipped: the steps before the boss's, or up to the last earlier boss's; then the earlier bosses' own" do
+    alias BezgelorWorld.Instances.BossStart
+    sequence = [[1], [2, 3], [10], [4], [20], [5]]
+    present = [1, 2, 3, 4, 5, 10, 20, 30]
+    assert BossStart.skipped(sequence, present, [10], 20) == [1, 2, 3, 10, 4]
+    assert BossStart.skipped(sequence, present, [], 10) == [1, 2, 3]
+    # (the boss has no objective in the sequence: up to the last boss before it)
+    assert BossStart.skipped(sequence, present, [10, 20], nil) == [1, 2, 3, 10, 4, 20]
+    assert BossStart.skipped(sequence, present, [10, 20], 99) == [1, 2, 3, 10, 4, 20]
+    # (an earlier boss outside the sequence is counted too; an objective the event does not have is not)
+    assert BossStart.skipped(sequence, present, [30, 40], 10) == [1, 2, 3, 30]
+    assert BossStart.skipped([], present, [10], 20) == [10]
+    assert BossStart.skipped(sequence, present, [], nil) == []
+  end
+
   test "resets: an occupied instance isn't reset; an empty one is, and the next entry is a new instance",
        %{character: character, state: state} do
     {_, state} = log_in(state, character)

@@ -189,6 +189,10 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   def script_op(state, :fail, id, objective_id, effect),
     do: with_event(state, id, effect, &PublicEvent.fail(&1, objective_id, &2))
 
+  # An objective succeeds whatever it counts (`BezgelorWorld.Instances.BossStart`: a tester's start at a boss).
+  def script_op(state, :succeed, id, objective_id, effect),
+    do: with_event(state, id, effect, &PublicEvent.succeed(&1, objective_id, &2))
+
   def script_op(state, :complete, id, result, effect),
     do: with_event(state, id, effect, &PublicEvent.finish(&1, if(result == :failure, do: :failure, else: :success), &2))
 
