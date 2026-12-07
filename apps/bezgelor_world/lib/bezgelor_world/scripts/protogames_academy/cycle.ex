@@ -309,7 +309,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
   defp release_all(s), do: Enum.flat_map(s.holds, &release/1)
 
   @doc """
-  An interrupt got through the armor: the cast stops and the shield goes. What holds a player stays until
+  An interrupt got through the armor: the cast stops and the shield goes (with `dispel`, the Spell4 the boss
+  casts on itself to end the shield's aura). What holds a player stays until
   they end it. With `repeat_ms` the next cast is planned. `:ok` when the cast that stopped is not the cycle's.
   """
   def interrupted(ctx, spell4_ids) do
@@ -322,7 +323,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
 
           again = if is_number(config(ctx)["repeat_ms"]), do: [{:timer, :cycle_begin, config(ctx)["repeat_ms"]}], else: []
 
-          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_hold}, {:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}] ++ again,
+          # (the shield's aura ends with the boss's own Dispel, `dispel` of the cycle: Gromka's 76203 takes Shielded 76202)
+          dispel = if is_integer(config(ctx)["dispel"]), do: [{:cast, :self, config(ctx)["dispel"], :self}], else: []
+
+          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_hold}, {:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}] ++ dispel ++ again,
            %{s | cycle: nil, retry: nil, pending: again != []}}
         else
           :ok

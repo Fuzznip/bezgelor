@@ -3946,9 +3946,13 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
 
-  # A Teleport on a creature (`Spell.Caster`): moved where the location is, as a ForcedMove moves it.
-  defp apply_state_action(state, _guid, {:teleport_unit, target, position}),
-    do: forced_move(state, target, position)
+  # A Teleport on a creature (`Spell.Caster`): placed where the location is at once (not blended: its
+  # viewers would see it slide across), and stopped as a ForcedMove stops it.
+  defp apply_state_action(state, _guid, {:teleport_unit, target, position}) do
+    if Map.has_key?(state.player_info, target),
+      do: forced_move(state, target, position),
+      else: %{state | zone_creatures: Creatures.forced_move(state.zone_creatures, target, position, now(), blend: false)}
+  end
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
        when is_map_key(state.player_info, target_guid) do

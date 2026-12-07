@@ -307,6 +307,22 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
     end
   end
 
+  describe "143 Difficulty" do
+    # Gromka's Firebolt 76199 and her totems' Flamethrower 76209 gate their damage rows on the target:
+    # 14409 (normal) and 14893 (veteran).
+    test "a unit without a difficulty (a player hit by a boss) is in the content of the other unit" do
+      assert Prerequisite.met?(14409, %{guid: 1}, %{guid: 2, difficulty: 0})
+      refute Prerequisite.met?(14893, %{guid: 1}, %{guid: 2, difficulty: 0})
+      assert Prerequisite.met?(14893, %{guid: 1}, %{guid: 2, difficulty: 1})
+      refute Prerequisite.met?(14409, %{guid: 1}, %{guid: 2, difficulty: 1})
+    end
+
+    test "its own difficulty first; with neither it is not met" do
+      refute Prerequisite.met?(14409, %{guid: 1, difficulty: 1}, %{guid: 2, difficulty: 0})
+      refute Prerequisite.met?(14409, %{guid: 1}, %{guid: 2})
+    end
+  end
+
   test "the types that stay unhandled say so instead of passing: 27, 69, 160, 293" do
     for type <- [27, 69, 160, 293], do: refute(type in Prerequisite.handled_types())
     for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 40, 68, 102], do: assert(type in Prerequisite.handled_types())

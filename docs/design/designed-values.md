@@ -10046,11 +10046,17 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   stand on a 10 m circle about her and hold their Flamethrower on, the script casting it again every 0.5 s and turning
   each totem a step at the same time, 3 turns in 180 s (veteran 1.5 in 60 s), each the way Random Spin picks (50 / 50);
   in the last stage the totems hold still; the Flame Waves are two units that start 40 m to either side of the room's axis
-  and walk to the mirror point in 10 s, casting the field every 0.5 s.** Basis: reference for the stages ([WG],
-  [P0303], [P0929]: no rotation in the last stage), derived for the anchors, spells, phase times and the turn (Spin Left
-  76211 / Spin Right 76212: dataBits08 turns in dataBits03 ms, our reading of dataBits08), tester for "the totems
-  turn all the time" (2026-12-06), guess for the rest (the totems' count and places and the width of the room are in no
-  table; a tester recalls the same places and directions every run, to be placed from a video).
+  and walk to the mirror point in 10 s, casting the field every 0.5 s, a pair 8 s into the Shield and Destroy of stages 2
+  and 3 and again every 22 s (stage 3: 30 s) while it runs. The totems and waves belong to the cast: an interrupt that
+  gets through takes them away and ends the shield with her Dispel 76203. She does not auto-attack before her first
+  interrupt. Her Teleport to the bottom lands at (-24513.94, -974.71, -28865.23), 4.5 m from WorldLocation 48385, and
+  places her there at once (an unblended SetPosition). The totems are untargetable.** Basis: reference for the stages
+  ([WG], [P0303], [P0929]: no rotation in the last stage), derived for the anchors, spells, phase times, the Dispel and
+  the turn (Spin Left 76211 / Spin Right 76212: dataBits08 turns in dataBits03 ms, our reading of dataBits08), tester
+  for "the totems turn all the time" (2026-12-06), for the bottom spot, the untargetable totems, no opening swing and
+  the interrupt taking the totems and waves away (2026-12-07), guess for the rest (the totems' count and places, the
+  wave cadence and the width of the room are in no table; a tester recalls the same places and directions every run,
+  to be placed from a video).
   Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
 - **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
   38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a

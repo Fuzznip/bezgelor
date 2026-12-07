@@ -9,12 +9,15 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
     * **stage 1** (100%): Fire Totems (67609) stand about her and hold their Flamethrower (76209) on,
       each sweeping its cone round all the time (`extra.spin`);
     * **stage 2** (66%): she teleports to the far end of her room (Teleport (Bottom) 76206), the totems
-      go, red Flame Waves cross the room from both sides (`Scripts.ProtogamesAcademy.FlameWave`, the
-      ability's spawns);
+      go, red Flame Waves cross the room from both sides (`Scripts.ProtogamesAcademy.FlameWave`: a pair
+      at `extra.wave`'s places, `first_ms` into the stage's cast and every `every_ms` while it runs);
     * **stage 3** (33%): she teleports back (Teleport (Top) 76207); totems and waves together. The totems
       hold their cone still (patch 2015-09-29: they no longer rotate in the final phase).
 
-  Each stage starts a Shield and Destroy; she never chases (a caster).
+  Each stage starts a Shield and Destroy; she never chases (a caster). The totems and waves belong to the
+  cast: an interrupt that gets through takes them away, ends the shield (her Dispel, the cycle's `dispel`)
+  and lets her attack, which she does not before (she opens with the cast). Her Teleport to the bottom lands
+  where `extra.teleport_at` says (the unit's `teleport_to`).
 
   ## The totems
 
@@ -42,10 +45,12 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
   @after_teleport_ms 1_500
 
   @impl true
-  def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), Map.merge(Cycle.fresh(), %{spot: "top", spins: %{}}))} end)
+  def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {teleport_places(ctx), Map.merge(state(ctx), Map.merge(Cycle.fresh(), %{spot: "top", spins: %{}}))} end)
 
   @impl true
-  def on_enter_combat(target, ctx), do: Encounter.chain(super(target, ctx), ctx, &Cycle.schedule(&1, :first))
+  def on_enter_combat(target, ctx) do
+    Encounter.chain(super(target, ctx), ctx, fn ctx -> Encounter.chain(Cycle.schedule(ctx, :first), ctx, fn _ -> [{:auto_attack, :self, false}] end) end)
+  end
 
   @impl true
   def on_damaged(attacker, amount, ctx), do: Encounter.chain(super(attacker, amount, ctx), ctx, &Cycle.schedule(&1, :phase))
@@ -82,10 +87,25 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
     end
   end
 
+  # A pair of Flame Waves while the cast runs.
+  def on_timer(:waves, _data, ctx) do
+    s = state(ctx)
+
+    case {s.cycle, stage(ctx, s.phase)["waves"]} do
+      {%{}, %{"every_ms" => every}} -> wave_spawn(ctx) ++ [{:timer, :waves, every}]
+      _ -> :ok
+    end
+  end
+
   def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
-  def on_interrupted(spell4_ids, ctx), do: Cycle.interrupted(ctx, spell4_ids)
+  def on_interrupted(spell4_ids, ctx) do
+    case Cycle.interrupted(ctx, spell4_ids) do
+      {actions, s} -> {actions ++ clear() ++ [{:auto_attack, :self, args(ctx).auto_attack}], %{s | spins: %{}}}
+      other -> other
+    end
+  end
 
   @impl true
   def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &reset(&1, true))
@@ -97,10 +117,13 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
   defp reset(ctx, home?) do
     {actions, s} = Cycle.reset(ctx)
     home = if home? and state(ctx).spot != "top", do: teleport(ctx, "top"), else: []
-    {actions ++ [{:cancel_timer, :flame}] ++ home, Map.merge(s, %{spot: "top", spins: %{}})}
+    {actions ++ [{:cancel_timer, :flame}, {:cancel_timer, :waves}] ++ home, Map.merge(s, %{spot: "top", spins: %{}})}
   end
 
-  # The stage's totems and a Shield and Destroy.
+  # What a cast brought into the room goes.
+  defp clear, do: [{:cancel_timer, :flame}, {:cancel_timer, :waves}, {:despawn, {:spawned, "totems"}}, {:despawn, {:spawned, "waves"}}]
+
+  # The stage's totems and waves, and a Shield and Destroy.
   defp stage_go(ctx) do
     s = state(ctx)
     stage = stage(ctx, s.retry || s.phase)
@@ -112,7 +135,20 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
         {[], s}
       end
 
-    Encounter.chain({totems, s}, ctx, &Cycle.begin/1)
+    waves =
+      case stage["waves"] do
+        %{"first_ms" => first} when s.retry == nil -> [{:cancel_timer, :waves}, {:timer, :waves, first}]
+        _ -> []
+      end
+
+    Encounter.chain({totems ++ waves, s}, ctx, &Cycle.begin/1)
+  end
+
+  defp wave_spawn(ctx) do
+    wave = args(ctx).extra["wave"] || %{}
+    opts = [tag: "waves"] ++ if(wave["faction"], do: [faction: wave["faction"]], else: []) ++ if(wave["level"], do: [level: wave["level"]], else: [])
+
+    for [x, y, z] <- wave["at"] || [], is_integer(wave["creature"]), do: {:spawn, wave["creature"], {x / 1, y / 1, z / 1}, opts}
   end
 
   defp totems?(n) when is_integer(n), do: n > 0
@@ -156,6 +192,17 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
       %{"turns" => turns, "ms" => ms} when is_number(turns) and is_number(ms) and ms > 0 -> 2 * :math.pi() * turns * @tick_ms / ms
       _ -> 0.0
     end
+  end
+
+  # Where her Teleports land when not at their WorldLocation (`extra.teleport_at`: spot => place).
+  defp teleport_places(ctx) do
+    extra = args(ctx).extra
+
+    places =
+      for {spot, [x, y, z]} <- extra["teleport_at"] || %{}, spell = get_in(extra, ["teleport", spot]), is_integer(spell), into: %{},
+        do: {spell, {x / 1, y / 1, z / 1}}
+
+    if places == %{}, do: [], else: [{:set_flags, :self, %{teleport_to: places}}]
   end
 
   # Her Teleport to `spot` (`extra.teleport`: the spell that takes her there).

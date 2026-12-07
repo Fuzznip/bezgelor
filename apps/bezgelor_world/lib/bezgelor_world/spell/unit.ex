@@ -233,6 +233,10 @@ defmodule BezgelorWorld.Spell.Unit do
       # Counters an encounter script keeps on it (`{:set_flags, who, %{counters: %{id => n}}}`),
       # read by Prerequisite type 76.
       script_counters: get_in(creature_state, [Access.key(:script_flags, %{}), :counters]) || %{},
+      # A script's `untargetable` flag: no spell takes it as a target (`attackable?/1`).
+      untargetable?: get_in(creature_state, [Access.key(:script_flags, %{}), :untargetable]) == true,
+      # A script's `teleport_to` (Spell4 id => position): where its own Teleport of that spell lands (Spell.Caster).
+      teleport_to: get_in(creature_state, [Access.key(:script_flags, %{}), :teleport_to]),
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).
@@ -269,10 +273,12 @@ defmodule BezgelorWorld.Spell.Unit do
   to attack the Fallen Trees, and Creature2OverrideProperties gives them 200
   health), so a HarvestUnit is attackable too. Doors and the like can't be
   attacked, nor can a quest scene's props (designed,
-  `BezgelorWorld.Zone.SceneProps`: the Skywatch hologram, the dead of a scene).
+  `BezgelorWorld.Zone.SceneProps`: the Skywatch hologram, the dead of a scene), nor a unit a
+  script made `untargetable` (Gromka's Fire Totems: a cast meant for her is not spent on them).
   """
   @spec attackable?(map()) :: boolean()
   def attackable?(%{scene_prop?: true}), do: false
+  def attackable?(%{untargetable?: true}), do: false
 
   def attackable?(%{entity_type: type}),
     do:

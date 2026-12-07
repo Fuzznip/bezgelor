@@ -247,8 +247,8 @@ ROOM_HALF_WIDTH = 40.0                       # guess: the room's width is not in
 WAVE_STARTS = [[round(_mid[0] + s * ROOM_HALF_WIDTH * _u[0] + 10.0 * _a[0], 2), _mid[1], round(_mid[2] + s * ROOM_HALF_WIDTH * _u[1] + 10.0 * _a[1], 2)] for s in (1, -1)]
 
 
-def waves():
-    return [{'spawn': 67620, 'at': WAVE_STARTS, 'tag': 'waves', 'level': LEVEL, 'faction': 1322}]
+def wave():
+    return {'creature': 67620, 'at': WAVE_STARTS, 'level': LEVEL, 'faction': 1322}
 
 
 def gromka_script():
@@ -280,12 +280,6 @@ def gromka_script():
             'abilities': [
                 ab('Firebolt Volley', 76199, 3000, 5500, 'target', 'derived (spell: 0.725 s cast) / guess (cadence)', 'Spell4 76199 "e4496 - Gromka - Auto-Attack #1": her ranged filler between casts',
                    jitter=500, phases=[1, 2, 3]),
-                ab('Flame Wave', None, 8000, 22000, 'self',
-                   'derived (Spell4 76221 / 76222: a 10 m x 2 m square that crosses the room in 10 s) / reference (Flame Waves from left and right, ' + P0929 + ': slightly less often) / guess (cadence, two waves)',
-                   'The waves are Creature2 67620 units spawned by the script at the two sides of the room; each walks to the mirror point and casts the field on the way (Scripts.ProtogamesAcademy.FlameWave)',
-                   phases=[2], jitter=1500, actions=waves()),
-                ab('Flame Wave', None, 8000, 30000, 'self',
-                   'derived (spell) / reference (' + P0929 + ': less often in the last stage) / guess (cadence)', 'as above', phases=[3], jitter=1500, actions=waves()),
                 ab('Demon\'s Step', 82164, 12000, 30000, 'random_player',
                    'derived (spell: 8 m circle, 3 s cast, dmg magic 2.5, forced move; veteran) / guess (cadence; the Demon\'s Step units 71446 / Inferno 71906 are not built)',
                    'Spell4 82164 "e4496 - Gromka - Demon\'s Step - Base"', phases=[2, 3], jitter=2000, difficulty=V, hazard=hz(3200)),
@@ -298,15 +292,18 @@ def gromka_script():
                         '2': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                         '3': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                     },
+                    'dispel': 76203,
                 },
                 'stages': {
                     '1': {'totems': 3, 'spin': True, 'spot': 'top'},
-                    '2': {'totems': 0, 'waves': 2, 'spot': 'bottom'},
-                    '3': {'totems': 3, 'spin': False, 'waves': 2, 'spot': 'top'},
+                    '2': {'totems': 0, 'waves': {'first_ms': 8000, 'every_ms': 22000}, 'spot': 'bottom'},
+                    '3': {'totems': 3, 'spin': False, 'waves': {'first_ms': 8000, 'every_ms': 30000}, 'spot': 'top'},
                 },
                 'teleport': {'top': 76207, 'bottom': 76206},
                 'spin': {'turns': nv(3.0, 1.5), 'ms': nv(180000, 60000)},
-                'basis': "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); the rate is dataBits08 turns in dataBits03 ms of those ForcedMove rows, 3 in 180 s on normal and 1.5 in 60 s on veteran (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015); the totems' places and directions are to be placed by hand from a video (a list of places in a stage's totems); health thresholds 66% and 33% (guess)",
+                'wave': wave(),
+                'teleport_at': {'bottom': [-24513.94, -974.71, -28865.23]},
+                'basis': "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); the rate is dataBits08 turns in dataBits03 ms of those ForcedMove rows, 3 in 180 s on normal and 1.5 in 60 s on veteran (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015); the totems' places and directions are to be placed by hand from a video (a list of places in a stage's totems); the Flame Waves come during the Shield and Destroy of stages 2 and 3, a pair from the two sides 8 s into the cast and again every 22 s (stage 3: 30 s, slightly less often: https://wildstar.fandom.com/wiki/Patch_09/29/2015) (guess: cadence); health thresholds 66% and 33% (guess)",
             },
         },
     }
@@ -315,8 +312,8 @@ def gromka_script():
 def totem_kit():
     return kit('fire-totem', 'Fire Totem', nv(67609, 71320), [],
                tuning={N: {'health': 40000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 320000}},
-               stationary=True, auto=False, invulnerable=True,
-               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable (guess: the guide never has the group attack it); it holds Flamethrower 76209 (a 22 m 35 degree cone, derived) '
+               stationary=True, auto=False, invulnerable=True, untargetable=True,
+               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable and untargetable, so a cast at Gromka is not spent on a totem in between (guess: the guide never has the group attack it; a tester, 2026-12-07); it holds Flamethrower 76209 (a 22 m 35 degree cone, derived) '
                'on and Gromka turns it all the time, and holds it still once it no longer rotates (' + P0929 + '); ' + WG + '; veteran 4931 "Demon\'s Stepping Stones" wants Demon\'s Step to hit the totem (not built)')
 
 
@@ -585,7 +582,7 @@ def flameling_kit():
                auto=False, note='Creature2 67977 / 71229 "e4346 - Room 3 - Boss - Fire Add"; health a guess; it detonates (Spell4 76781, "Adds (Detonate)") if it lives when the transition ends (Scripts.ProtogamesAcademy.Flameling); veteran challenge 4936 wants 15 killed within 10 s')
 
 
-def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=False, auto=True, invulnerable=False, leash=60.0, events=False):
+def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=False, auto=True, invulnerable=False, leash=60.0, events=False, untargetable=False):
     """spells: [(name, spell, first, every, target, label)] -> one phase, abilities with guessed cadence."""
     abilities = []
     for s in spells:
@@ -600,7 +597,7 @@ def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=F
     if stationary:
         enc['stationary'] = True
     if invulnerable:
-        enc['on_spawn'] = [{'flags': {'invulnerable': True, 'passive': True}}]
+        enc['on_spawn'] = [{'flags': {'invulnerable': True, 'passive': True, **({'untargetable': True} if untargetable else {})}}]
     if tuning:
         enc['tuning'] = tuning
     return {

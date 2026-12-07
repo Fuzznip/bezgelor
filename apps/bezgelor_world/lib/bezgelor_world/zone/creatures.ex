@@ -1221,14 +1221,21 @@ defmodule BezgelorWorld.Zone.Creatures do
   @doc """
   A knockback or pull (ForcedMove) moves a living creature to `position`: it
   stops any movement and its viewers see it placed there (ServerEntityCommand
-  SetPosition, blended).
+  SetPosition, blended). `blend: false` (a Teleport) places it there at once:
+  a blended SetPosition is drawn as the unit sliding across.
   """
-  @spec forced_move(t(), non_neg_integer(), tuple(), integer()) :: t()
-  def forced_move(%__MODULE__{} = cs, guid, position, now) do
+  @spec forced_move(t(), non_neg_integer(), tuple(), integer(), keyword()) :: t()
+  def forced_move(%__MODULE__{} = cs, guid, position, now, opts \\ []) do
     case Map.get(cs.creatures, guid) do
       %{ai: %{state: state}} = c when state != :dead ->
         c = CreatureCombat.held(c, now)
-        broadcast_entity_commands(guid, CreatureMovement.stop_commands(position))
+
+        commands =
+          if Keyword.get(opts, :blend, true),
+            do: CreatureMovement.stop_commands(position),
+            else: [%{type: :set_state_default}, %{type: :set_move_defaults, blend: false}, %{type: :set_position, position: position, blend: false}]
+
+        broadcast_entity_commands(guid, commands)
         put(cs, %{c | entity: %{c.entity | position: position}})
 
       _ ->

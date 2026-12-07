@@ -3757,7 +3757,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # A creature a Teleport lands on is moved to the location's position in the world it stands
   # in (`{:teleport_unit, guid, position}`; the zone moves it as a ForcedMove does): a creature
   # does not change worlds. Gromka's Teleport (Bottom) 76206 and (Top) 76207 name WorldLocations
-  # of her room.
+  # of her room. A script may place one elsewhere (the unit's `teleport_to`, Spell4 id => position:
+  # where a tester saw her stand).
   defp apply_travel_effect(type, effect, effect_id, t, index, params, acc) do
     {targets, actions, proxies} = acc
 
@@ -3811,6 +3812,7 @@ defmodule BezgelorWorld.Spell.Caster do
         {targets, actions ++ travel, proxies}
 
       {:creature, {:ok, %{position: position}}} when type == @effect_teleport ->
+        position = Map.get(Map.get(t.unit, :teleport_to) || %{}, Map.get(effect, :spellId), position)
         info = %{entry: effect, effect_unique_id: effect_id}
         targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
         {targets, actions ++ [{:teleport_unit, t.unit.guid, position}], proxies}
