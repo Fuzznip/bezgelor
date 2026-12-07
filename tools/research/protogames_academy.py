@@ -292,7 +292,7 @@ def gromka_script():
             ],
             'extra': {
                 'cycle': {
-                    'armor': 3, 'first_ms': 2000, 'gap_ms': 3000, 'retry_ms': 5000, 'fail_share': [0.7, 1.0],
+                    'armor': 3, 'first_ms': 1000, 'gap_ms': 3000, 'retry_ms': 5000, 'fail_share': [1.0],
                     'variants': {
                         '1': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                         '2': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
@@ -300,14 +300,13 @@ def gromka_script():
                     },
                 },
                 'stages': {
-                    '1': {'totems': 3, 'aim_ms': 6000, 'spot': 'top'},
+                    '1': {'totems': 3, 'spin': True, 'spot': 'top'},
                     '2': {'totems': 0, 'waves': 2, 'spot': 'bottom'},
-                    '3': {'totems': 3, 'aim_ms': 14000, 'waves': 2, 'spot': 'top'},
+                    '3': {'totems': 3, 'spin': False, 'waves': 2, 'spot': 'top'},
                 },
-                'spots': {'top': GROMKA, 'bottom': GROMKA_BOTTOM},
-                'dash_speed': 120.0,
-                'basis': ('the two spots are the anchors of Teleport 76207 (top, WL48386) and 76206 (bottom, WL48385) (derived); a creature cannot use the Teleport effect here, so she dashes at 120 m/s (guess); '
-                          'the totem\'s spinning cone is a Flamethrower aimed at a random player every 6 s, and every 14 s once the totems no longer rotate (guess); health thresholds 66% and 33% (guess)'),
+                'teleport': {'top': 76207, 'bottom': 76206},
+                'spin': {'turns': nv(3.0, 1.5), 'ms': nv(180000, 60000)},
+                'basis': "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); the rate is dataBits08 turns in dataBits03 ms of those ForcedMove rows, 3 in 180 s on normal and 1.5 in 60 s on veteran (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015); the totems' places and directions are to be placed by hand from a video (a list of places in a stage's totems); health thresholds 66% and 33% (guess)",
             },
         },
     }
@@ -317,8 +316,8 @@ def totem_kit():
     return kit('fire-totem', 'Fire Totem', nv(67609, 71320), [],
                tuning={N: {'health': 40000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 320000}},
                stationary=True, auto=False, invulnerable=True,
-               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable (guess: the guide never has the group attack it); Gromka aims it with Flamethrower 76209 (a 22 m 35 degree cone, derived) '
-               'every 6 s, every 14 s once it no longer rotates (' + P0929 + '); ' + WG + '; veteran 4931 "Demon\'s Stepping Stones" wants Demon\'s Step to hit the totem (not built)')
+               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable (guess: the guide never has the group attack it); it holds Flamethrower 76209 (a 22 m 35 degree cone, derived) '
+               'on and Gromka turns it all the time, and holds it still once it no longer rotates (' + P0929 + '); ' + WG + '; veteran 4931 "Demon\'s Stepping Stones" wants Demon\'s Step to hit the totem (not built)')
 
 
 def iruki_script():

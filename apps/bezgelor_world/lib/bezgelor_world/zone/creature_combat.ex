@@ -1485,16 +1485,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           {yaw0, pitch0, _} = c.entity.rotation || {0.0, 0.0, 0.0}
           # (the shorter way round: the difference of the yaws within half a turn)
           dyaw = :math.atan2(:math.sin(yaw - yaw0), :math.cos(yaw - yaw0))
-          clock = BezgelorCore.EntityClock.now()
-          steps = max(ceil(ms / 100), 1)
-
-          keys =
-            for i <- 0..steps do
-              f = i / steps
-              {rem(clock + round(f * ms), 0x1_0000_0000), {yaw0 + dyaw * f, pitch0 + (pitch - pitch0) * f, 0.0}}
-            end
-
-          %{type: :set_rotation_keys, keys: keys, blend: false}
+          rotation_keys({yaw0, pitch0}, {dyaw, pitch - pitch0}, ms)
         else
           %{type: :set_rotation, rotation: {yaw, pitch, 0.0}, blend: true}
         end
@@ -1502,6 +1493,35 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       send_commands(c, mode ++ [turn])
       put_in(c.entity.rotation, {yaw, pitch, 0.0})
     end
+  end
+
+  @doc """
+  Turn a creature where it stands by `radians` of yaw over `ms` (a script's `{:turn, who, radians, ms}`):
+  positive turns it left (anticlockwise seen from above), negative right, and a turn may be more than half
+  a turn. Rotation keys every 100 ms on the entity clock, as `script_face/4` with a time. A unit turned
+  again before the last turn ends starts the new one from where the last was to end, so a script that
+  turns it a step at a time keeps it turning without a stop.
+  """
+  @spec script_turn(map(), number(), pos_integer()) :: map()
+  def script_turn(c, radians, ms) when is_integer(ms) and ms > 0 do
+    {yaw0, pitch, roll} = c.entity.rotation || {0.0, 0.0, 0.0}
+    send_commands(c, [rotation_keys({yaw0, pitch}, {radians / 1, 0.0}, ms)])
+    yaw = :math.atan2(:math.sin(yaw0 + radians), :math.cos(yaw0 + radians))
+    put_in(c.entity.rotation, {yaw, pitch, roll})
+  end
+
+  # Rotation keys every 100 ms from `{yaw, pitch}` by `{dyaw, dpitch}` over `ms`.
+  defp rotation_keys({yaw0, pitch0}, {dyaw, dpitch}, ms) do
+    clock = BezgelorCore.EntityClock.now()
+    steps = max(ceil(ms / 100), 1)
+
+    keys =
+      for i <- 0..steps do
+        f = i / steps
+        {rem(clock + round(f * ms), 0x1_0000_0000), {yaw0 + dyaw * f, pitch0 + dpitch * f, 0.0}}
+      end
+
+    %{type: :set_rotation_keys, keys: keys, blend: false}
   end
 
   @doc """

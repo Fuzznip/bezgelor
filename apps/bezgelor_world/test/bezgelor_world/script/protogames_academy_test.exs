@@ -790,7 +790,6 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
   describe "Gromka the Flamewitch" do
     # (how many totems there are, where each stands and which way it turns is placed by hand: not asserted)
-    @tag :to_build
     test "stage 1: the Fire Totems hold their flame on and sweep it round all the time; a Shield and Destroy of 35 s with 3 points of armor" do
       spec = quick(spec(@gromka, abilities: []))
       {zone, _player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
@@ -810,34 +809,35 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       for {totem, yaw} <- first, do: assert(second[totem] != yaw and third[totem] != second[totem], "a totem stands still")
     end
 
-    @tag :to_build
     test "below 66% she teleports to the far end, the totems go and a new Shield and Destroy begins; below 33% she is back and the totems return" do
+      # (in her room: she stands at the top end, the player 20 m from her; her teleports are to the room's two
+      # ends, which a fight elsewhere would leash)
+      top = {-24_424.6, -974.09, -28_788.1}
+      bottom = {-24_510.5, -974.72, -28_862.3}
       spec = quick(spec(@gromka, abilities: []))
-      {zone, player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
+      {zone, player, guid} = fight(@gromka, spec, top, {-24_439.7, -974.09, -28_801.1}) |> pull()
       assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
       health_pct(zone, guid, player, 65)
       assert state_of(zone, guid).phase == 2
 
-      # She is at the far end at once (Teleport 76206): she does not run or dash there.
-      bottom = {-24_510.5, -974.72, -28_862.3}
+      # She is at the far end at once (Teleport 76206): she does not run or dash there. The Teleport is a
+      # multiphase spell that moves her in its third phase, 1.2 s after the cast (SpellPhase 19951-19954).
       at? = fn place -> Context.distance(Instance.get_creature(zone, guid).entity.position, place) < 1.0 end
-      assert eventually(fn -> at?.(bottom) end, 1_000), "she is not at the far end"
+      assert eventually(fn -> at?.(bottom) end, 2_000), "she is not at the far end"
       refute Enum.any?(actions(zone), &match?({_, {:move_to, :self, ^bottom, _}}, &1)), "she travelled there"
       assert_action(zone, {:despawn, {:spawned, "totems"}})
       before = length(Enum.filter(casts(zone), &(&1 == 76_201)))
       assert eventually(fn -> length(Enum.filter(casts(zone), &(&1 == 76_201))) > before end, 5_000), "the second Shield and Destroy"
-      assert creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) == [], "no totems in stage 2"
+      assert creatures_of(zone, 67_609, top, 150.0) == [], "no totems in stage 2"
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
       health_pct(zone, guid, player, 32)
       assert state_of(zone, guid).phase == 3
-      top = {-24_424.6, -974.09, -28_788.1}
       assert eventually(fn -> at?.(top) end, 5_000), "she did not return"
-      assert eventually(fn -> creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) != [] end, 5_000), "the totems return in the last stage"
+      assert eventually(fn -> creatures_of(zone, 67_609, top, 60.0) != [] end, 5_000), "the totems return in the last stage"
     end
 
-    @tag :to_build
     test "a Shield and Destroy that completes wipes the group" do
       spec = quick(spec(@gromka, abilities: []))
       {zone, player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()

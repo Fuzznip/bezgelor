@@ -9995,10 +9995,10 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   damage taken 0; MoO 76107 10 s, 76204 and 76303 5 s) and reference ([WG], [P0330]: 4 interrupts since 2016-03-30).
   The shield is a script flag, not the table's aura (the script cannot take an aura off a creature). Where:
   `Scripts.ProtogamesAcademy.Cycle`. Status: designed.
-- **A completed Shield and Destroy kills every player (Invulnotron); for Gromka and Iruki it hurts every player by 70%
+- **A completed Shield and Destroy kills every player (Invulnotron, Gromka); for Iruki it hurts every player by 70%
   of their health the first time and kills the second time, and the boss casts again 5 s (Iruki 6 s) later.** Basis:
-  Invulnotron: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a wipe; [WG]: "wipes the
-  group"). Gromka and Iruki: guess ([WG]; [P0330]: Invulnotron "will give players more than one chance before
+  Invulnotron and Gromka: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a wipe; [WG]: "wipes
+  the group"). Iruki: guess ([WG]; [P0330]: Invulnotron "will give players more than one chance before
   eliminating them"), not yet brought in line with that review. Where: `extra.cycle.fail_share`. Status: guess.
 - **Invulnotron: the first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of
   Opportunity ends (10 s, veteran 5 s), whatever his health, throws the group back (nobody is knocked down: they move again as
@@ -10040,12 +10040,17 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **A Protogames Academy boss appears already in combat with the nearest living player** (Wrathbone when his scene
   lets him go). Basis: guess (a tester's review of reference videos, 2026-12-05). Where:
   `Scripts.ProtogamesAcademy` `spawn_boss/2`. Status: guess.
-- **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy;
-  she dashes at 120 m/s between the two Teleport anchors (a creature cannot use the Teleport effect); the totems
-  are aimed at a random player every 6 s (14 s in the last stage, standing for "no longer rotate"), as a burst of
-  four Flamethrowers 0.8 s apart; the Flame Waves are two units that start 40 m to either side of the room's axis
+- **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy,
+  the first 1 s after she appears; she casts her Teleport (76206 / 76207) between the room's two ends and the next
+  Shield and Destroy begins 1.5 s after it (the Teleport moves her 1.2 s in, its third SpellPhase); three Fire Totems
+  stand on a 10 m circle about her and hold their Flamethrower on, the script casting it again every 0.5 s and turning
+  each totem a step at the same time, 3 turns in 180 s (veteran 1.5 in 60 s), each the way Random Spin picks (50 / 50);
+  in the last stage the totems hold still; the Flame Waves are two units that start 40 m to either side of the room's axis
   and walk to the mirror point in 10 s, casting the field every 0.5 s.** Basis: reference for the stages ([WG],
-  [P0303], [P0929]), derived for the anchors and spells, guess for the rest (the width of the room is in no table).
+  [P0303], [P0929]: no rotation in the last stage), derived for the anchors, spells, phase times and the turn (Spin Left
+  76211 / Spin Right 76212: dataBits08 turns in dataBits03 ms, our reading of dataBits08), tester for "the totems
+  turn all the time" (2026-12-06), guess for the rest (the totems' count and places and the width of the room are in no
+  table; a tester recalls the same places and directions every run, to be placed from a video).
   Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
 - **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
   38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a

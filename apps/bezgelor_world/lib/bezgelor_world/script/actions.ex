@@ -63,6 +63,8 @@ defmodule BezgelorWorld.Script.Actions do
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);
       `{:face, who, {x, y, z}, ms}` takes `ms` over the turn
+    * `{:turn, who, radians, ms}` - turn where it stands by `radians` of yaw over `ms` (positive left,
+      negative right; more than half a turn goes the long way round): a sweeping cone turns a step at a time
     * `{:patrol, who, [positions], opts}` - patrol the points (`speed:`,
       `mode: :cyclic | :back_and_forth`)
     * `{:pose, who, [{ms, position, look}]}` - a scene's track (`BezgelorWorld.Script.Scene`): one
@@ -229,7 +231,7 @@ defmodule BezgelorWorld.Script.Actions do
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
-            set_max_health set_damage_scale talking_head use_unit stand_state award touch settle pose face)a
+            set_max_health set_damage_scale talking_head use_unit stand_state award touch settle pose face turn)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

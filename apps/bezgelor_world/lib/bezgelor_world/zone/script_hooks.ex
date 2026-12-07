@@ -1216,6 +1216,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
            &CreatureCombat.script_face(&1, at, now(), ms)
          )
 
+  defp apply_action(state, key, {:turn, who, radians, ms}, _e)
+       when is_number(radians) and is_integer(ms) and ms > 0,
+       do: update_creatures(state, units(state, key, who), &CreatureCombat.script_turn(&1, radians, ms))
+
   defp apply_action(state, key, {:pose, who, [_ | _] = samples}, _e),
     do:
       update_creatures(

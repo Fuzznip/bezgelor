@@ -404,6 +404,13 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @move_to [9, 10]
   @move_pull [8, 13]
   @stop_short 1.5
+  @no_move 0.01
+
+  # A move forward of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
+  # Fire Totems' Spin Left / Spin Right, 76211 / 76212, 0.000001 m; the housing Proto Hazards'
+  # 0.001 m), and a move to where it stands would cut the turn short.
+  defp self_move(mode, _caster, distance, _target) when mode in @move_forward and abs(distance) < @no_move,
+    do: nil
 
   defp self_move(mode, caster, distance, _target) when mode in @move_forward,
     do: forward(caster.position, yaw(caster), distance)

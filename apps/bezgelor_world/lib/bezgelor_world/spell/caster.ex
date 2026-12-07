@@ -67,6 +67,7 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:absorb, guid, amount, duration_ms}` - give a player an absorb shield
     * `{:consume_absorb, guid, amount}` - damage the absorb shield took
     * `{:forced_move, guid, position}` - move a unit (Gate's blink)
+    * `{:teleport_unit, guid, position}` - a Teleport moves a creature within its zone
     * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
       the jump), for players and for creatures that opt in (`delay_proxies`)
@@ -388,6 +389,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:absorb, non_neg_integer(), non_neg_integer(), non_neg_integer()}
           | {:consume_absorb, non_neg_integer(), non_neg_integer()}
           | {:forced_move, non_neg_integer(), tuple()}
+          | {:teleport_unit, non_neg_integer(), tuple()}
           | {:delayed_cast, non_neg_integer(), map()}
           | {:impact, pos_integer(), non_neg_integer(), [tuple()], [tuple()] | nil}
           | {:spawn_field_unit, FieldUnit.t()}
@@ -3751,6 +3753,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # target's connection do it (`{:teleport, guid, location}`). NexusForever's
   # RapidTransport builds the facing quaternion from Facing0 twice (always yaw
   # 0 for these entries); the entry's real facing is used here.
+  #
+  # A creature a Teleport lands on is moved to the location's position in the world it stands
+  # in (`{:teleport_unit, guid, position}`; the zone moves it as a ForcedMove does): a creature
+  # does not change worlds. Gromka's Teleport (Bottom) 76206 and (Top) 76207 name WorldLocations
+  # of her room.
   defp apply_travel_effect(type, effect, effect_id, t, index, params, acc) do
     {targets, actions, proxies} = acc
 
@@ -3802,6 +3809,11 @@ defmodule BezgelorWorld.Spell.Caster do
         targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
         travel = fare(type, t.unit.guid, params) ++ [{:teleport, t.unit.guid, location}]
         {targets, actions ++ travel, proxies}
+
+      {:creature, {:ok, %{position: position}}} when type == @effect_teleport ->
+        info = %{entry: effect, effect_unique_id: effect_id}
+        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+        {targets, actions ++ [{:teleport_unit, t.unit.guid, position}], proxies}
 
       _ ->
         acc
