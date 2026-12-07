@@ -5,16 +5,19 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Invulnotron do
   (`Scripts.ProtogamesAcademy.Cycle`). Research: `docs/dungeons/protogames-academy.md`,
   `docs/research/2026-10-12-protogames-academy.md`.
 
-    * every health phase (100, 75, 50, 25%) starts a cycle: he shields himself (untouchable) and
-      casts Shield and Destroy (30 s; veteran 25 s) with 3 points of interrupt armor, so the
-      fourth interrupt gets through (4 interrupts since the 2016-03-30 patch; the cycle's
-      variant follows the guide: knockdown, then tether, then disarm, then the basic cast);
-    * the tether and the disarm are put on every player when the cast begins and end after
-      4 / 5 s (the client's "destroy your tether" and "collect your weapon" actions are not
-      modelled);
-    * an interrupt that gets through cancels the cast, drops the shield and gives the
-      10 s Moment of Opportunity (76107); a cast that completes hurts everyone (60%, then
-      all of it) and he casts again 5 s later (the patch: "more than one chance").
+    * he casts Shield and Destroy (30 s; veteran 25 s) at once: he shields himself (untouchable) with 3
+      points of interrupt armor, so the fourth interrupt gets through (4 interrupts since the 2016-03-30
+      patch). The first cast of a fight does nothing else;
+    * an interrupt that gets through cancels the cast, drops the shield and gives the 10 s Moment of
+      Opportunity (76107). The next cast begins when it ends, whatever his health;
+    * every later cast throws the group back; nobody is knocked down, and a player moves again as soon
+      as they land. Above a third of his health each player
+      is also tethered to a Tether Anchor (76110) and has to destroy it; below, each is disarmed (Subdue
+      76112) and has to walk to their weapon. Neither ends by itself (`Cycle`'s moduledoc);
+    * a cast that completes kills everyone.
+
+  The order and what ends a hold are a tester's review of reference videos (a guess with that basis); the
+  units are the client's (GameFormula 646 and 608).
 
   Signals to the map script: `boss_engaged` / `boss_reset` / `boss_down` (the JSON's) and
   `shield_failed` (challenge 4437).
@@ -31,12 +34,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Invulnotron do
   def on_enter_combat(target, ctx), do: Encounter.chain(super(target, ctx), ctx, &Cycle.schedule(&1, :first))
 
   @impl true
-  def on_damaged(attacker, amount, ctx), do: Encounter.chain(super(attacker, amount, ctx), ctx, &Cycle.schedule(&1, :phase))
-
-  @impl true
   def on_timer(:cycle_begin, _data, ctx), do: Cycle.begin(ctx)
   def on_timer(:cycle_end, _data, ctx), do: Cycle.finish(ctx)
-  def on_timer(:cycle_release, _data, ctx), do: Cycle.release(ctx)
+  def on_timer(:cycle_hold, landings, ctx), do: Cycle.land(ctx, landings)
+  def on_timer(:cycle_watch, _data, ctx), do: Cycle.watch(ctx)
   def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true

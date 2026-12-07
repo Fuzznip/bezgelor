@@ -797,8 +797,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       {:spawn, id, _at, %{} = opts} when id in @wrathbone_ids and rise != nil ->
         [{:spawn, id, elem(rise, 0), Map.merge(opts, %{birth: true, yaw: elem(rise, 1)})}] ++ rising(id, state(ctx))
 
+      # A boss appears already in combat, on the nearest living player: nobody has to pull it (a tester's review of
+      # reference videos; Wrathbone, above, starts when his scene lets him go).
       {:spawn, id, at, %{} = opts} ->
-        [{:spawn, id, at, Map.put(opts, :birth, true)}]
+        [{:spawn, id, at, Map.merge(opts, %{birth: true, aggro: true})}]
 
       other ->
         [other]

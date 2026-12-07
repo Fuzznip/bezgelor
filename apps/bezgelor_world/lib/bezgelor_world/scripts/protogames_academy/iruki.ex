@@ -49,7 +49,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Iruki do
 
   def on_timer(:cycle_begin, _data, ctx), do: Cycle.begin(ctx)
   def on_timer(:cycle_end, _data, ctx), do: Cycle.finish(ctx)
-  def on_timer(:cycle_release, _data, ctx), do: Cycle.release(ctx)
   def on_timer(:annihilate, _data, ctx), do: annihilate(ctx)
   def on_timer(:annihilate_end, _data, ctx), do: annihilate_end(ctx)
   def on_timer(name, data, ctx), do: super(name, data, ctx)

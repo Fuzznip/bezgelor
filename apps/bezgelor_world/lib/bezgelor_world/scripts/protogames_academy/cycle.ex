@@ -4,7 +4,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
   boss raises a shield (immune to damage), casts Shield and Destroy and opens a few points of
   interrupt armor; the group has to break the armor with interrupts, and the interrupt that gets
   through cancels the cast and gives a Moment of Opportunity. A cast that completes is a failure:
-  every player loses a share of their health (the second time all of it) and the boss tries again.
+  every player loses a share of their health (`fail_share`; 1.0 kills, a wipe) and the boss tries again
+  if anyone is left.
 
   Used by Invulnotron, Gromka and Iruki (`Scripts.ProtogamesAcademy.*`). The values come from the
   encounter's `extra.cycle` block of `protogames-academy.json`:
@@ -12,27 +13,62 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
       "cycle": {"armor": 3, "first_ms": 4000, "gap_ms": 4000, "retry_ms": 5000,
                 "fail_share": [0.6, 1.0],
                 "variants": {"1": {"spell": 76101, "cast_ms": 30000},
-                             "2": {"spell": 76109, "cast_ms": 30000, "start_aura": 76110, "for_ms": 4000}}}
+                             "2": {"spell": 76109, "cast_ms": 30000, "pushback": true,
+                                   "hold": {"kind": "anchor", "aura": 76110, "creature": 33916}}}}
 
-  A variant is chosen by the boss's phase. `start_aura` is an effect the cast puts on every player when
-  it begins (the tether, the disarm; the guide: "at the beginning of the second cast, the players are
-  pushed back and tethered"), taken off after `for_ms` or when the cast is interrupted.
+  ## Which cast, and when
+
+  Without `repeat_ms` a variant is chosen by the boss's phase, and a new phase starts a new cycle (Gromka,
+  Iruki). With `repeat_ms` (Invulnotron) the next cast begins that long after an interrupt got through (the
+  length of his Moment of Opportunity), whatever his health; the first cast is variant `"1"` and every later
+  one is chosen by his health: `"later": {"above_pct": 33, "above": "2", "below": "3"}`.
+
+  ## The pushback and what holds a player
+
+  A variant with `"pushback": true` throws every living player away from the boss when the cast begins
+  (`"pushback": {"by_m", "ms", "height_m", "knockdown"}` of the cycle: `by_m` further from him along the line
+  from him to where they stand, a flight of `ms`; with a `knockdown` aura they land knocked down, without one
+  they move again as soon as they land). A throw always goes away from him: it stops at the arena's edge
+  (below) and never brings anyone nearer to him. A variant's `hold` is a crowd control
+  that lasts until the player ends it themselves, put on each of them as they land:
+
+    * `"kind": "anchor"` (the Tether, CCState 20): a Tether Anchor (Creature2 33916, the unit the client's
+      GameFormula 646 names) stands where the player lands. The boss casts the tether at them from it, so it
+      is the unit the tether is measured from (`BezgelorWorld.Spell.Tether`). Destroying the anchor ends the
+      tether.
+    * `"kind": "weapon"` (Subdue, CCState 24): the boss's Subdue drops the player's weapon `away_m` from where
+      they land, in any direction (the cast's `subdue_at`). The zone spawns the Disarmed Weapon there and ends
+      the Subdue when the player reaches it, as for every Subdue (`BezgelorWorld.Zone.SubdueHooks`).
+
+  The boss casts the hold as a proxy of the cast that runs (its root and parent spell), as the cast's own
+  Proxy rows do in the client's tables (197104, 197109). Their visual signals belong to that order.
+
+  Nobody and no weapon lands outside the cycle's `arena` (`{"center": [x, z], "toward": [x, z], "along_m":
+  [from, to], "half_width_m": w}`: a rectangle about `center`, its long axis pointing at `toward`): a throw
+  stops where its line leaves it, and a player already outside it is not thrown; a weapon beyond it is moved
+  to its edge. An arena the boss does not stand in is ignored.
+
+  Neither ends by itself, and neither ends when the cast is interrupted: the rows last until removed
+  (Spell4Effects 197107 and 197112, flag 2) and the boss's dispels (76104, 78066) do not name them. They end
+  with the player's death, with the fight, and when the next cast begins. `watch/1` looks every
+  #{250} ms at whether an anchor is gone or a weapon was reached.
 
   A module that uses it keeps `Cycle.fresh/0` in its state, calls `schedule/2` after it enters combat
-  and after damage (a new phase starts a new cycle), `begin/1` on `:cycle_begin`, `finish/1` on
-  `:cycle_end`, `release/1` on `:cycle_release`, `interrupted/2` from `on_interrupted` and `reset/1`
-  when the fight ends.
+  and (without `repeat_ms`) after damage, `begin/1` on `:cycle_begin`, `finish/1` on `:cycle_end`,
+  `land/2` on `:cycle_hold`, `watch/1` on `:cycle_watch`, `interrupted/2` from `on_interrupted` and
+  `reset/1` when the fight ends.
 
   Signals to the map script: `shield_failed` (`%{"boss" => id}`). Events: `encounter.mechanic`
-  (`shield` up / interrupted / failed).
+  (`shield` up / interrupted / failed; `tether` and `disarm` broken).
   """
 
   alias BezgelorWorld.Script.Context
 
   @slack_ms 300
+  @watch_ms 250
 
-  @doc "The state a cycle keeps."
-  def fresh, do: %{cycle: nil, fails: 0, started: nil, pending: false, retry: nil}
+  @doc "The state a cycle keeps (`casts`: how many began in this fight; `holds`: what holds which player)."
+  def fresh, do: %{cycle: nil, fails: 0, started: nil, pending: false, retry: nil, casts: 0, holds: %{}}
 
   @doc "The cycle block of the encounter."
   def config(ctx), do: Map.get(Context.args(ctx).extra || %{}, "cycle", %{})
@@ -43,7 +79,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
   """
   def schedule(ctx, :first) do
     s = Context.state(ctx)
-    {[{:timer, :cycle_begin, config(ctx)["first_ms"] || 4000}], %{s | pending: true, started: nil, cycle: nil, fails: 0, retry: nil}}
+    {[{:timer, :cycle_begin, config(ctx)["first_ms"] || 4000}], %{s | pending: true, started: nil, cycle: nil, fails: 0, retry: nil, casts: 0}}
   end
 
   def schedule(ctx, :phase) do
@@ -56,56 +92,238 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
     end
   end
 
-  @doc "The variant to start: a retry's, else the phase's."
-  def variant(s), do: s.retry || s.phase || 1
+  @doc """
+  The variant to start: a retry's; with `later`, `1` for the first cast of the fight and after it the one the
+  boss's health names; else the phase's.
+  """
+  def variant(ctx) do
+    s = Context.state(ctx)
+
+    case {s.retry, config(ctx)["later"]} do
+      {retry, _} when retry != nil -> retry
+      {_, %{} = later} when s.casts > 0 -> if health_pct(ctx) > (later["above_pct"] || 0), do: later["above"], else: later["below"]
+      {_, %{}} -> 1
+      _ -> s.phase || 1
+    end
+  end
 
   @doc "Start the cycle of the current phase (or the retry of a failed one)."
   def begin(ctx) do
     s = Context.state(ctx)
     cfg = config(ctx)
     variants = cfg["variants"] || %{}
-    key = to_string(variant(s))
-    v = variants[key] || variants |> Enum.max_by(fn {k, _} -> k end) |> elem(1)
-    aura = v["start_aura"]
-    players = live_players(ctx)
-
-    start =
-      if aura do
-        for(p <- players, do: {:apply_aura, p.guid, aura}) ++ [{:timer, :cycle_release, v["for_ms"] || 4000}]
-      else
-        []
-      end
+    variant = variant(ctx)
+    v = variants[to_string(variant)] || variants |> Enum.max_by(fn {k, _} -> k end) |> elem(1)
+    {thrown, landings} = pushback(ctx, cfg, v)
+    # (what the last cast left on a player goes: they are thrown again)
+    freed = if thrown != [] or v["hold"], do: release_all(s), else: []
+    hold = if thrown != [] or v["hold"], do: [{:timer, :cycle_hold, (if(thrown != [], do: (cfg["pushback"] || %{})["ms"] || 1_500, else: 0)) + 50, landings}], else: []
 
     actions =
       [{:set_interrupt_armor, :self, cfg["armor"] || 2}, {:set_flags, :self, %{invulnerable: true}}, {:cast, :self, v["spell"], :self}] ++
-        start ++ [{:timer, :cycle_end, (v["cast_ms"] || 30_000) + @slack_ms}]
+        freed ++ thrown ++ hold ++ [{:timer, :cycle_end, (v["cast_ms"] || 30_000) + @slack_ms}]
 
     mechanic(ctx, "shield", "up")
-    {actions, %{s | cycle: %{variant: variant(s), spell: v["spell"], aura: aura}, started: s.phase, pending: false, retry: nil}}
+    holds = if freed == [], do: s.holds, else: %{}
+    {actions, %{s | cycle: %{variant: variant, spell: v["spell"], hold: v["hold"], pushback: v["pushback"] == true}, started: s.phase, pending: false, retry: nil, casts: s.casts + 1, holds: holds}}
   end
 
-  @doc "`:cycle_release`: the tether or the disarm ends."
-  def release(ctx) do
-    case Context.state(ctx).cycle do
-      %{aura: aura} when is_integer(aura) -> for(p <- Context.players(ctx), do: {:remove_aura, p.guid, aura})
-      _ -> :ok
+  # The throw of a variant with `pushback`: every living player lands `by_m` further from the boss along the
+  # line from him to them, or where that line leaves the arena, so never nearer to him than they stood.
+  # `{actions, %{guid => landing}}`; with no pushback the landings are where the players stand.
+  defp pushback(ctx, cfg, v) do
+    players = live_players(ctx)
+    throw = if v["pushback"], do: cfg["pushback"]
+
+    case {throw, Context.owner(ctx)} do
+      {%{} = throw, %{position: {bx, _, bz}}} ->
+        by = (throw["by_m"] || 20.0) / 1
+        flight = %{ms: throw["ms"] || 1_500, height: (throw["height_m"] || 3.0) / 1, fall_damage: false}
+
+        landings =
+          Map.new(players, fn %{guid: guid, position: {x, y, z}} ->
+            {dx, dz} = {x - bx, z - bz}
+            d = :math.sqrt(dx * dx + dz * dz)
+            # (a player standing in him is thrown along the x axis)
+            {ux, uz} = if d < 0.01, do: {1.0, 0.0}, else: {dx / d, dz / d}
+            t = reach(ctx, cfg, {x, z}, {ux, uz}, by)
+            {guid, if(t > 0.0, do: {x + ux * t, y / 1, z + uz * t}, else: {x, y, z})}
+          end)
+
+        thrown = for p <- players, landings[p.guid] != p.position, do: {:push, p.guid, landings[p.guid], flight: flight}
+        {thrown, landings}
+
+      _ ->
+        {[], Map.new(players, &{&1.guid, &1.position})}
+    end
+  end
+
+  # How far a throw from `{x, z}` along the unit vector `{ux, uz}` goes, at most `by`: as far as the arena
+  # allows (0.0 for a player already outside it). Without an arena, or one the boss is not in, `by`.
+  defp reach(ctx, cfg, {x, z}, {ux, uz}, by) do
+    with %{"center" => [cx, cz], "toward" => [tx, tz], "along_m" => [from, to], "half_width_m" => half} <- cfg["arena"],
+         n when n > 0.01 <- :math.sqrt((tx - cx) * (tx - cx) + (tz - cz) * (tz - cz)),
+         {ax, az} = {(tx - cx) / n, (tz - cz) / n},
+         local = fn {px, pz} -> {(px - cx) * ax + (pz - cz) * az, (px - cx) * az - (pz - cz) * ax} end,
+         outside? = fn {a, l} -> a < from or a > to or abs(l) > half end,
+         %{position: {bx, _, bz}} <- Context.owner(ctx),
+         false <- outside?.(local.({bx, bz})) do
+      # (in the arena's own axes: `a` along it, `l` across it)
+      {a, l} = local.({x, z})
+      {da, dl} = {ux * ax + uz * az, ux * az - uz * ax}
+
+      if outside?.({a, l}) do
+        0.0
+      else
+        by |> min(slab(a, da, from, to)) |> min(slab(l, dl, -half, half)) |> max(0.0)
+      end
+    else
+      _ -> by
+    end
+  end
+
+  # How far a point at `p` moving `dp` per metre can go and stay within `[lo, hi]`.
+  defp slab(p, dp, lo, hi) do
+    cond do
+      dp > 1.0e-9 -> (hi - p) / dp
+      dp < -1.0e-9 -> (lo - p) / dp
+      true -> :infinity
+    end
+  end
+
+  # `position` held inside the cycle's `arena` (the moduledoc): as it is when there is none, or when the boss
+  # does not stand in it.
+  defp within(ctx, cfg, {x, y, z} = position) do
+    with %{"center" => [cx, cz], "toward" => [tx, tz], "along_m" => [from, to], "half_width_m" => half} <- cfg["arena"],
+         n when n > 0.01 <- :math.sqrt((tx - cx) * (tx - cx) + (tz - cz) * (tz - cz)),
+         {ux, uz} = {(tx - cx) / n, (tz - cz) / n},
+         local = fn {px, _, pz} -> {(px - cx) * ux + (pz - cz) * uz, (px - cx) * uz - (pz - cz) * ux} end,
+         inside? = fn {a, l} -> a >= from and a <= to and abs(l) <= half end,
+         %{position: boss} <- Context.owner(ctx),
+         true <- inside?.(local.(boss)) do
+      {a, l} = local.(position)
+      {a, l} = {a |> max(from) |> min(to), l |> max(-half) |> min(half)}
+      {cx + a * ux + l * uz, y, cz + a * uz - l * ux}
+    else
+      _ -> {x, y, z}
     end
   end
 
   @doc """
-  An interrupt got through the armor: the cast stops, the shield goes, the effects on the players end.
-  `:ok` when the cast that stopped is not the cycle's.
+  `:cycle_hold`: the players have landed (`landings`: `%{guid => position}`). They are knocked down if the
+  pushback names a `knockdown`, and the cast's `hold` is put on each of them with its unit (the moduledoc's "what holds a player").
+  """
+  def land(ctx, landings) do
+    s = Context.state(ctx)
+
+    case s.cycle do
+      nil ->
+        :ok
+
+      cycle ->
+        knockdown = (config(ctx)["pushback"] || %{})["knockdown"]
+        landed = for p <- live_players(ctx), at = landings[p.guid], do: {p.guid, at}
+        down = if knockdown && cycle[:pushback], do: for({guid, _} <- landed, do: {:apply_aura, guid, knockdown, :self}), else: []
+
+        case cycle[:hold] do
+          %{"aura" => _} = hold ->
+            since = System.monotonic_time(:millisecond)
+
+            {down ++ Enum.flat_map(landed, &hold_actions(ctx, hold, &1)) ++ [{:timer, :cycle_watch, @watch_ms}],
+             %{s | holds: Map.merge(s.holds, Map.new(landed, fn {guid, _} -> {guid, Map.put(hold, "since", since)} end))}}
+
+          _ ->
+            down
+        end
+    end
+  end
+
+  defp hold_tag(guid), do: {:hold, guid}
+
+  # The spell of the cast that runs (the hold is its proxy), or nil.
+  defp cast_spell(ctx) do
+    case Context.state(ctx).cycle do
+      %{spell: spell} when is_integer(spell) -> spell
+      _ -> nil
+    end
+  end
+
+  # A Tether Anchor where the player landed. He casts the tether at the player as a proxy of his cast (the
+  # client's own order: the cast's Proxy row 197104 / 197109 on each of its targets), from the anchor, so the
+  # tether is measured from it.
+  defp hold_actions(ctx, %{"kind" => "anchor", "aura" => aura, "creature" => creature}, {guid, at}) do
+    tag = hold_tag(guid)
+
+    # (with its own faction, Creature2 33916's 988: the players see it as neutral, and can attack it)
+    [
+      {:spawn, creature, at, tag: tag},
+      {:set_flags, {:spawned, tag}, %{passive: true, stationary: true}},
+      {:auto_attack, {:spawned, tag}, false},
+      {:apply_aura, guid, aura, :self, origin: {:spawned, tag}, parent: cast_spell(ctx)}
+    ]
+  end
+
+  # The Subdue, with its weapon `away_m` from where the player landed, in any direction (it may lie beyond
+  # the boss), inside the arena. The zone drops the weapon there and ends the Subdue when the player reaches
+  # it (Zone.SubdueHooks): every Subdue works so.
+  defp hold_actions(ctx, %{"kind" => "weapon", "aura" => aura} = hold, {guid, {x, y, z}}) do
+    away = (hold["away_m"] || 16.0) / 1
+    angle = :rand.uniform() * 2 * :math.pi()
+    at = within(ctx, config(ctx), {x + :math.cos(angle) * away, y, z + :math.sin(angle) * away})
+    [{:apply_aura, guid, aura, :self, parent: cast_spell(ctx), subdue_at: at}]
+  end
+
+  defp hold_actions(_ctx, _hold, _landed), do: []
+
+  @doc """
+  `:cycle_watch`: a hold ends when its anchor is destroyed, when its weapon is reached, or when its player is
+  dead or gone. Looks again while any is left.
+  """
+  def watch(ctx) do
+    s = Context.state(ctx)
+    {over, kept} = Enum.split_with(s.holds, fn {guid, hold} -> over?(ctx, guid, hold) end)
+
+    for {guid, hold} <- over, match?(%{alive?: true}, Context.player(ctx, guid)) do
+      mechanic(ctx, if(hold["kind"] == "weapon", do: "disarm", else: "tether"), "broken")
+    end
+
+    again = if kept == [], do: [], else: [{:timer, :cycle_watch, @watch_ms}]
+    {Enum.flat_map(over, &release/1) ++ again, %{s | holds: Map.new(kept)}}
+  end
+
+  # (a Subdue is over when the player is no longer subdued, once it has had a moment to land)
+  @land_ms 1_000
+
+  defp over?(ctx, guid, hold) do
+    units = ctx |> Context.spawned(hold_tag(guid)) |> Enum.map(&Context.creature(ctx, &1)) |> Enum.filter(&match?(%{alive?: true}, &1))
+    settled? = System.monotonic_time(:millisecond) - (hold["since"] || 0) >= @land_ms
+
+    case {Context.player(ctx, guid), hold["kind"]} do
+      {%{alive?: true} = p, "weapon"} -> settled? and 24 not in (p[:cc_states] || [])
+      {%{alive?: true}, _} -> units == []
+      _ -> true
+    end
+  end
+
+  defp release({guid, hold}), do: [{:remove_aura, guid, hold["aura"]}, {:despawn, {:spawned, hold_tag(guid)}}]
+  defp release_all(s), do: Enum.flat_map(s.holds, &release/1)
+
+  @doc """
+  An interrupt got through the armor: the cast stops and the shield goes. What holds a player stays until
+  they end it. With `repeat_ms` the next cast is planned. `:ok` when the cast that stopped is not the cycle's.
   """
   def interrupted(ctx, spell4_ids) do
     s = Context.state(ctx)
 
     case s.cycle do
-      %{spell: spell} = cycle ->
+      %{spell: spell} ->
         if spell in spell4_ids do
           mechanic(ctx, "shield", "interrupted")
 
-          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_release}] ++ clear_aura(ctx, cycle) ++
-             [{:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}], %{s | cycle: nil, retry: nil}}
+          again = if is_number(config(ctx)["repeat_ms"]), do: [{:timer, :cycle_begin, config(ctx)["repeat_ms"]}], else: []
+
+          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_hold}, {:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}] ++ again,
+           %{s | cycle: nil, retry: nil, pending: again != []}}
         else
           :ok
         end
@@ -123,7 +341,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
       nil ->
         :ok
 
-      %{variant: variant} = cycle ->
+      %{variant: variant} ->
         cfg = config(ctx)
         shares = cfg["fail_share"] || [1.0]
         share = Enum.at(shares, min(s.fails, length(shares) - 1))
@@ -137,20 +355,18 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
 
         boss = Context.args(ctx).encounter_id
 
-        {clear_aura(ctx, cycle) ++ hurt ++ [{:signal, :map, "shield_failed", %{"boss" => boss}}, {:timer, :cycle_begin, cfg["retry_ms"] || 5000}],
-         %{s | cycle: nil, fails: s.fails + 1, retry: variant, pending: true}}
+        {[{:cancel_timer, :cycle_hold}, {:cancel_timer, :cycle_watch}] ++ release_all(s) ++ hurt ++ [{:signal, :map, "shield_failed", %{"boss" => boss}}, {:timer, :cycle_begin, cfg["retry_ms"] || 5000}],
+         %{s | cycle: nil, fails: s.fails + 1, retry: variant, pending: true, holds: %{}}}
     end
   end
 
-  @doc "The fight is over (wipe or death): the state goes back, the effects on the players end."
+  @doc "The fight is over (wipe or death): the state goes back, what holds the players ends."
   def reset(ctx) do
     s = Context.state(ctx)
-    actions = if s.cycle, do: clear_aura(ctx, s.cycle), else: []
-    {actions, Map.merge(s, fresh())}
+    {release_all(s), Map.merge(s, fresh())}
   end
 
-  defp clear_aura(ctx, %{aura: aura}) when is_integer(aura), do: for(p <- Context.players(ctx), do: {:remove_aura, p.guid, aura})
-  defp clear_aura(_ctx, _cycle), do: []
+  defp health_pct(ctx), do: (Context.owner(ctx) || %{})[:health_pct] || 100.0
 
   defp live_players(ctx), do: Enum.filter(Context.players(ctx), & &1.alive?)
 

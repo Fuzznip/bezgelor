@@ -2580,7 +2580,9 @@
    "tests": []
   },
   "143": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -2613,11 +2615,11 @@
      "statement": "The condition tests what the failure text names ('Difficulty requirement not met'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Difficulty requirement not met'.",
+   "meaning": "The difficulty of the content the unit is in equals `value`: 0 normal, 1 veteran. Read from the row pairs it gates (Spell4 76107: Vulnerability 10 s under value 0, 5 s under value 1). The server knows it for an encounter's boss only.",
    "name": "Difficulty",
    "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
    "special_cases": [],
-   "status": "hypothesis",
+   "status": "probable",
    "tests": []
   },
   "144": {

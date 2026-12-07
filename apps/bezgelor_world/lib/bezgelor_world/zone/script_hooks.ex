@@ -1129,16 +1129,21 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
-  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster}, effect) do
+  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster}, effect),
+    do: apply_action(state, key, {:apply_aura, who, spell4_id, caster, []}, effect)
+
+  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster, opts}, effect) do
     case one(state, key, caster) do
       nil ->
         state
 
       caster_guid ->
+        extra = aura_cast_extra(state, key, Map.new(opts))
+
         Enum.reduce(
           units(state, key, who),
           state,
-          &creature_cast(&2, caster_guid, spell4_id, &1, effect)
+          &creature_cast(&2, caster_guid, spell4_id, &1, effect, extra)
         )
     end
   end
@@ -2136,7 +2141,36 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   # A creature casts: it faces the target (the telegraphs are placed facing
   # it) and stands for the cast time and channel.
-  defp creature_cast(state, guid, spell4_id, target_guid, effect) do
+  # What `{:apply_aura, who, spell, caster, opts}` adds to the cast: the spell it is a proxy of
+  # (`parent:`), the unit it comes from (`origin:`, `%{guid, position}`) and where a Subdue drops the
+  # weapon (`subdue_at:`).
+  defp aura_cast_extra(state, key, opts) do
+    parent =
+      case opts[:parent] do
+        id when is_integer(id) and id > 0 -> %{parent_spell4_id: id, root_spell4_id: id}
+        _ -> %{}
+      end
+
+    origin =
+      with ref when ref != nil <- opts[:origin],
+           guid when is_integer(guid) <- one(state, key, ref),
+           {_, _, _} = position <- unit_position(state, guid) do
+        %{origin_unit: %{guid: guid, position: position}}
+      else
+        _ -> %{}
+      end
+
+    # (`subdue_at:` where a Subdue the cast lands drops the weapon, Zone.SubdueHooks)
+    at =
+      case opts[:subdue_at] do
+        {_, _, _} = at -> %{subdue_at: at}
+        _ -> %{}
+      end
+
+    parent |> Map.merge(origin) |> Map.merge(at)
+  end
+
+  defp creature_cast(state, guid, spell4_id, target_guid, effect, extra \\ %{}) do
     case creature(state, guid) do
       %{ai: %{state: ai_state}} = c when ai_state != :dead ->
         now = now()
@@ -2171,6 +2205,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
         request =
           %{spell4_id: spell4_id, target_id: target_guid || 0, user_initiated: false}
+          |> Map.merge(extra)
           |> then(
             &if(target_position, do: Map.put(&1, :target_position, target_position), else: &1)
           )

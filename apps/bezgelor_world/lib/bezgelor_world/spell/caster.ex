@@ -1446,7 +1446,8 @@ defmodule BezgelorWorld.Spell.Caster do
                |> Map.put(:cast_id, cast_id)
                # Whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
                |> Map.put(:single_cast, Map.get(cast, :kind, :single) == :single)
-               |> Tether.anchored(Map.get(cast, :origin_unit))}
+               |> Tether.anchored(Map.get(cast, :origin_unit))
+               |> with_subdue_at(Map.get(cast, :subdue_at))}
 
             # The cast a pet came from (its root, through the proxies): Spectral Swarm's
             # three Proxy rows each cast the summon, and those pets stand together
@@ -2442,6 +2443,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
       origin_unit: Map.get(request, :origin_unit),
+      # Where a Subdue it lands drops the player's weapon (`{x, y, z}`), when the cast says
+      # (a script's); else the zone places it (Zone.SubdueHooks).
+      subdue_at: Map.get(request, :subdue_at),
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
@@ -4806,6 +4810,10 @@ defmodule BezgelorWorld.Spell.Caster do
     do: Map.put_new(request, :origin_unit, origin)
 
   defp with_origin_unit(request, _cast), do: request
+
+  # A Subdue (CCState 24) keeps the point its cast chose for the dropped weapon (Zone.SubdueHooks).
+  defp with_subdue_at(%{cc_state: 24} = aura, {_, _, _} = at), do: Map.put(aura, :subdue_at, at)
+  defp with_subdue_at(aura, _at), do: aura
 
   defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
     %{

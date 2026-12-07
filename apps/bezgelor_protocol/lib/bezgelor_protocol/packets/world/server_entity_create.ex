@@ -1285,12 +1285,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
       active_prop_id: spawn_def[:active_prop_id] || 0,
       unit_name_id: if(BezgelorData.UnitNameGroups.member?(creature_id), do: creature_id, else: 0),
-      owner_id: get_in(spawn_def, [:pet, :owner]) || 0,
+      # (a pet's owner, or the unit a spawn belongs to: a Subdue's Disarmed Weapon, Zone.SubdueHooks)
+      owner_id: get_in(spawn_def, [:pet, :owner]) || spawn_def[:owner] || 0,
       create_flags: creature_create_flags(spawn_def),
       stats: stats,
       properties: properties,
       time: BezgelorCore.EntityClock.now(),
-      visible_items: [],
+      # (`{slot, display_id, colour_set_id, dye_data}`: a Disarmed Weapon shows its player's weapon)
+      visible_items: spawn_def[:visible_items] || [],
       faction1: faction,
       faction2: faction2,
       display_info: display_info,

@@ -241,6 +241,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_spell_base_id 214
   @type_action_set_spell_base 221
   @type_creature_difficulty 179
+  @type_difficulty 143
   @type_item_family 133
   @type_item_category 134
   @type_item_level 137
@@ -296,6 +297,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_item_level,
                    @type_health,
                    @type_creature_difficulty,
+                   @type_difficulty,
                    @type_spell_base_id,
                    @type_action_set_spell_base,
                    @type_faction,
@@ -484,6 +486,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :public_event_objectives,
         :public_event_teams,
         :creature_difficulty,
+        :difficulty,
         :creature_id,
         :faction,
         :health,
@@ -784,6 +787,19 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     if max > 0,
       do: compare_value(comparison, health * 100.0 / max, value),
       else: comparison == @not_equal
+  end
+
+  # Difficulty (named only in NexusForever): the difficulty of the content the unit is in equals `value`, 0 normal
+  # and 1 veteran. All 113 conditions use Equal; 30 name 1, 6 name 0 (one more with an objectId). The rows it
+  # gates come in pairs that differ by tier: the Protogames Academy bosses' Moment of Opportunity is Vulnerability
+  # for 10 s under value 0 and for 5 s under value 1 (Spell4 76107, effects 197092 and 213406), and the dungeon
+  # guide gives 10 s on normal. Known only for a unit of an encounter (`Script.Encounter` sets it on its boss);
+  # for any other unit the condition stays unhandled, as before.
+  defp condition_met?({@type_difficulty, @equal, _object_id, value}, unit) do
+    case Map.get(unit, :difficulty) do
+      d when is_integer(d) -> d == value
+      _ -> :unhandled
+    end
   end
 
   defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do

@@ -810,7 +810,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     # Already in reach (not moving): turn to the new target, unless it holds a cast's facing
     # (`hold_facing/2`; it turns when the cast is done).
     if Map.get(c, :move) == nil and not Map.has_key?(c, :facing_held),
-      do: send_commands(c, [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}])
+      do: send_commands(c, turn_commands(c, target_guid))
 
     c
   end
@@ -938,9 +938,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   end
 
   # Face the target (the client keeps turning it to the unit), or, during a telegraphed cast, the
-  # facing the cast's telegraphs were placed with (`hold_facing/2`).
+  # facing the cast's telegraphs were placed with (`hold_facing/2`). A creature whose script fixed
+  # its facing (`fixed_facing`, a boss that faces one way the whole fight) never turns.
   defp turn_commands(c, target_guid) do
+    if fixed_facing?(c), do: [], else: target_turn_commands(c, target_guid)
+  end
+
+  defp fixed_facing?(c), do: match?(%{fixed_facing: true}, Map.get(c, :script_flags))
+
+  defp target_turn_commands(c, target_guid) do
     case Map.get(c, :facing_held) do
+
       nil -> [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}]
       yaw -> CreatureMovement.face_commands({yaw, 0.0, 0.0}, false)
     end
@@ -1578,8 +1586,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # from the player they were firing at.
   @entity_type_turret 13
 
+  # A creature whose script fixed its facing (`fixed_facing`) is not turned either, by any path.
   defp unturned(c, commands) do
-    if get_in(c, [Access.key(:spawn_def, %{}), :entity_type]) == @entity_type_turret,
+    if get_in(c, [Access.key(:spawn_def, %{}), :entity_type]) == @entity_type_turret or fixed_facing?(c),
       do: Enum.reject(commands, &(&1.type in [:set_rotation, :set_rotation_face_unit])),
       else: commands
   end

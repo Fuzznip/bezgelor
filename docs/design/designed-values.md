@@ -772,6 +772,20 @@ Within each area the most gameplay-relevant entries come first.
   tethered creature's combat, evade and scripted moves end at the circle (measured on the ground),
   so one caught outside it can only move inwards. Basis: `spell/tether.ex`'s evidence. Where:
   `spell/tether.ex`, `zone/creature_combat.ex` `move/5`, `zone/player_auras.ex`. Status: designed.
+- **A Subdue drops the player's weapon 10 m away, away from the caster within a 90 degree arc; walking
+  to within 2 m of it ends every Subdue on the player.** From the client: Subdue ends "after your weapon
+  has been recovered" (Incapacitate's tooltip, text 246916); the weapon is Creature2 60075 "Disarmed
+  Weapon - CC State Master Creature", named by GameFormula 608, which the client never reads; the
+  client's CC handler hides a disarmed or subdued unit's weapon itself but skips players (0x45df29).
+  Ours: the first Subdue spawns the weapon (passive, invulnerable, owned by the player, showing the
+  player's weapon) and hides the player's weapon (ServerEntityVisualUpdate without ItemSlot 20); a cast
+  may name the point instead (`subdue_at`, Invulnotron's 16 m in any direction); the last Subdue gone
+  takes the weapon away and shows the player's again. A crowd control taken off early also stops the
+  cast that runs it, when that cast is the CC's own spell at the player. The weapon flies out from the
+  player over 1 s, 3 m high, and it, like a Tether's spawned anchor, is shown targeting its player
+  (ServerEntityTargetUnit), for the line the client draws (no CC state or spell carries a visual for
+  it). Basis: guess (10 m, 90 degrees, 2 m, the flight; the target link is untested). Where: `zone/subdue_hooks.ex`, `zone/instance.ex` `stop_cc_cast/3`. Status: guess,
+  to tune.
 - **A SummonCreature's creatures stand where the row puts them, for its duration, on the
   summoner's side**: SummonCreature (0x15, no NexusForever handler) puts dataBits02 of dataBits00's
   Creature2 where the row lands (Fear Fetish Mojo: 31530 at the field unit for 10 s). Ours: each
@@ -9418,17 +9432,44 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   damage taken 0; MoO 76107 10 s, 76204 and 76303 5 s) and reference ([WG], [P0330]: 4 interrupts since 2016-03-30).
   The shield is a script flag, not the table's aura (the script cannot take an aura off a creature). Where:
   `Scripts.ProtogamesAcademy.Cycle`. Status: designed.
-- **A completed Shield and Destroy hurts every player by 60% (Invulnotron), 70% (Gromka, Iruki) of their health the first
-  time and kills the second time; the boss casts again 5 s (Iruki 6 s) later.** Basis: guess ([WG]: "wipes the
-  group"; [P0330]: Invulnotron "will give players more than one chance before eliminating them"). Where:
-  `extra.cycle.fail_share`. Status: guess.
-- **Invulnotron: the first cast 4 s after the pull and 4 s after a phase begins; a cycle per quarter of health
-  (100, 75, 50, 25%) with the knockdown, tether, subdue and basic variants in that order.** Basis: reference for the order
-  and effects ([WG]), guess for the thresholds. Status: guess.
-- **The tether (76110) is put on every player when the second cast begins and released 4 s later; the disarm
-  (76112) when the third begins, released after 5 s.** Basis: reference ([WG]: "at the beginning of the second
-  cast ... pushed back and tethered", then disarmed); the client's "destroy your tether" and "collect your weapon"
-  actions are not modelled, so the length is a guess. Where: `extra.cycle.variants`. Status: guess.
+- **A completed Shield and Destroy kills every player (Invulnotron); for Gromka and Iruki it hurts every player by 70%
+  of their health the first time and kills the second time, and the boss casts again 5 s (Iruki 6 s) later.** Basis:
+  Invulnotron: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a wipe; [WG]: "wipes the
+  group"). Gromka and Iruki: guess ([WG]; [P0330]: Invulnotron "will give players more than one chance before
+  eliminating them"), not yet brought in line with that review. Where: `extra.cycle.fail_share`. Status: guess.
+- **Invulnotron: the first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of
+  Opportunity ends (10 s, veteran 5 s), whatever his health, throws the group back (nobody is knocked down: they move again as
+  soon as they land), and tethers above 33% of his health or disarms below it; the basic cast (76164) is not used.** Basis: guess (a tester's review
+  of reference videos, 2026-12-05; the 33% is that tester's estimate), against [WG]'s order by cast (knockdown,
+  tether, disarm). The throw is 20 m further from him over 1.5 s (derived: ForcedMove rows 197103 and 197108), 3 m
+  high (guess), always away from him from where the player stands, and never nearer to him (a tester, 2026-12-06). No knockdown on landing (a tester's review of reference videos,
+  2026-12-06). He stands still for the whole fight (a tester, 2026-12-06). Where:
+  `extra.cycle` (`repeat_ms`, `later`, `pushback`), `stationary`. Status: guess.
+- **Invulnotron's arena: nobody is thrown, and no weapon lands, outside a rectangle about the Launcher's place in the
+  middle of the platform, its long axis towards the ready circle: from 50 m behind the middle to 55 m in front of it
+  and 20 m to either side. A place beyond it is moved to its edge.** Basis: guess (where a tester stood on the
+  platform on 2026-12-06 and where the ground rose; a throw of 30 m to the side went over the fence). The fence is
+  not measured. Where: `extra.cycle.arena`, `Scripts.ProtogamesAcademy.Cycle` `within/3`. Status: guess, to tune.
+- **Prerequisite type 143 (Difficulty) compares the difficulty of the content a unit is in with `value`: 0 normal,
+  1 veteran. The server knows it for an encounter's boss only; for any other unit the condition is unhandled.**
+  Basis: derived from the row pairs it gates (Spell4 76107, the Academy bosses' Moment of Opportunity: Vulnerability
+  10 s under value 0, 5 s under value 1; all 113 conditions use Equal) and reference ([WG]: 10 s on normal). Without
+  it no row of those spells landed and the bosses had no Moment of Opportunity. Where: `spell/prerequisite.ex`,
+  `Script.Encounter` (`difficulty` flag), `spell/unit.ex`. Status: designed.
+- **Invulnotron's tether (76110) and disarm (Subdue 76112) last until the player ends them: the tether is measured
+  from a Tether Anchor (Creature2 33916) that stands where the player lands and ends when the anchor is destroyed;
+  the weapon is a Disarmed Weapon (Creature2 60075) 16 m from the landing, in any direction, and the Subdue ends when
+  the player comes within 2 m of it. An interrupt of the cast ends neither; the player's death, the end of the fight and
+  the next cast do.** Basis: derived for the lasting (Spell4Effects 197107 and 197112, flag 2, no duration; the
+  boss's dispels 76104 and 78066 do not name them), the 5 m length (CCStateAdditionalData 79) and the two units
+  (GameFormula 646 and 608 name them); reference for how each ends ([WG]: "destroy your tether", pick the weapon up
+  "by following the white line"); guess for where the weapon lies (a tester, 2026-12-06: about twice the first 8 m, and it may lie beyond the boss),
+  the 2 m, the anchor's health (its own Creature2
+  row at the boss's level) and that a script places the units instead of the crowd-control states themselves. Where:
+  `Scripts.ProtogamesAcademy.Cycle` (`land/2`, `watch/1`), `extra.cycle.variants`. Status: guess.
+- **A Protogames Academy boss appears already in combat with the nearest living player** (Wrathbone when his scene
+  lets him go). Basis: guess (a tester's review of reference videos, 2026-12-05). Where:
+  `Scripts.ProtogamesAcademy` `spawn_boss/2`. Status: guess.
 - **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy;
   she dashes at 120 m/s between the two Teleport anchors (a creature cannot use the Teleport effect); the totems
   are aimed at a random player every 6 s (14 s in the last stage, standing for "no longer rotate"), as a burst of

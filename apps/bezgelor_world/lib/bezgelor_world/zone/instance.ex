@@ -100,6 +100,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Zone.TeleporterHooks
   alias BezgelorWorld.Zone.PortalPads
+  alias BezgelorWorld.Zone.SubdueHooks
   alias BezgelorWorld.Zone.Lifts
   alias BezgelorWorld.Zone.ClientSideInteractions
 
@@ -1527,7 +1528,9 @@ defmodule BezgelorWorld.Zone.Instance do
       if is_map_key(request, :spell4_id),
         do: refuse_cast(state, guid, request, @cast_result_in_flight)
 
-      {:noreply, state}
+      # A key that goes down during the flight is still held when it is over: its repeats begin then
+      # (the client sends the press once, `hold_cast/3`).
+      {:noreply, if(Map.get(request, :hold, false), do: hold_cast(state, guid, Map.delete(request, :hold)), else: state)}
     else
       {hold?, request} = Map.pop(request, :hold, false)
       # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
@@ -1804,6 +1807,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> CommandHooks.moved(guid, position)
               |> TeleporterHooks.moved(guid, position, &teleporter_cast(&1, guid, &2))
               |> PortalPads.moved(guid, position)
+              |> SubdueHooks.moved(guid, position, &recover_weapon/2)
               |> SpeedPads.moved(
                 guid,
                 entity.position,
@@ -2832,8 +2836,9 @@ defmodule BezgelorWorld.Zone.Instance do
             |> Map.put(:held_resend, true)
             |> Map.put(:target_id, Map.get(info, :target) || request.target_id)
 
+          # (a repeat waits for a flight to end, as a press does)
           state =
-            if Caster.held_repeat_waits?(info.caster, request.spell4_base_id, now),
+            if in_flight?(state, guid, now) or Caster.held_repeat_waits?(info.caster, request.spell4_base_id, now),
               do: state,
               else:
                 update_caster(state, guid, fn caster, unit, info ->
@@ -3196,6 +3201,7 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
     state = Pets.dismiss_all(state, guid)
+    state = SubdueHooks.left(state, guid, subdue_ops())
     state = Traps.left(state, guid)
     state = Summons.left(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
@@ -4507,10 +4513,94 @@ defmodule BezgelorWorld.Zone.Instance do
           state
       end
 
+    # A Subdue drops the weapon; the last one gone gives it back (Zone.SubdueHooks).
+    state = SubdueHooks.aura_events(state, guid, Map.get(changes, :events, []), subdue_ops())
+
+    # A Tether anchored on a unit other than its caster (a trap, a spawned anchor): the unit targets
+    # the player, as a dropped weapon does (SubdueHooks.target_link/3).
+    for {:added, %{tether: %{anchor_id: anchor}} = aura} <- Map.get(changes, :events, []),
+        anchor != Map.get(aura, :caster_guid),
+        Map.has_key?(state.zone_creatures.creatures, anchor) do
+      SubdueHooks.target_link(state, anchor, guid)
+    end
+
+    # A crowd control taken off early ends the cast that is still running it.
+    state = Enum.reduce(Map.get(changes, :events, []), state, &stop_cc_cast(&2, guid, &1))
+
     # An interrupting CC that got through stops the player's cast.
     if Enum.any?(Map.get(changes, :cc, []), &BezgelorWorld.Spell.InterruptArmor.interrupt?/1),
       do: interrupt_player_cast(state, guid),
       else: state
+  end
+
+  # A crowd control on `guid` was taken off before its time (a Tether's anchor destroyed, a Subdue's
+  # weapon recovered, a script's release): the cast that applied it stops when it is still running and
+  # is that CC's own spell at this player (Invulnotron's Tether 76110 runs 15 s of phases). Without
+  # that, its later phases list the player again and the client shows the debuff once more.
+  defp stop_cc_cast(state, guid, {:removed, %{cc_state: cc, cast_key: {caster, cast_id}} = aura, reason})
+       when is_integer(cc) and reason not in [:expired, :replaced] do
+    own_cast? = fn c ->
+      case c.pending[cast_id] do
+        %{spell4: %{id: id}, target_id: ^guid} -> id == aura.spell4_id
+        _ -> false
+      end
+    end
+
+    cond do
+      Map.has_key?(state.player_info, caster) ->
+        update_caster(state, caster, fn c ->
+          if own_cast?.(c), do: Caster.stop(c, cast_id, caster), else: {c, []}
+        end)
+
+      Map.has_key?(state.creature_casters, caster) ->
+        update_creature_caster(state, caster, fn c, _unit ->
+          if own_cast?.(c), do: Caster.stop(c, cast_id, caster), else: {c, []}
+        end)
+
+      true ->
+        state
+    end
+  end
+
+  defp stop_cc_cast(state, _guid, _event), do: state
+
+  # The player reached their dropped weapon: every Subdue on them ends (Zone.SubdueHooks).
+  defp recover_weapon(state, guid) do
+    mask = Bitwise.bsl(1, SubdueHooks.cc_state())
+    change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, {:cc_mask, mask}, :removed))
+  end
+
+  # Zone.SubdueHooks' view of the zone: show a creature, take one away, a unit's position.
+  defp subdue_ops do
+    %{
+      introduce: fn state, guid ->
+        introduce_creature(state, guid)
+        state
+      end,
+      despawn: fn state, guid ->
+        %{
+          state
+          | zone_creatures: Creatures.remove(state.zone_creatures, guid),
+            creature_casters: Map.delete(state.creature_casters, guid)
+        }
+      end,
+      position: fn
+        state, guid when is_integer(guid) ->
+          case state.entities[guid] do
+            %Entity{position: p} ->
+              p
+
+            nil ->
+              case Creatures.get(state.zone_creatures, guid, now()) do
+                %{entity: %{position: p}} -> p
+                _ -> nil
+              end
+          end
+
+        _state, _guid ->
+          nil
+      end
+    }
   end
 
   # Fire a player's procs for `trigger` (Spell.Procs, `opts` passed on: the event's `:source`)

@@ -174,7 +174,9 @@ defmodule BezgelorWorld.Script.Context do
       health: e.health,
       max_health: e.max_health,
       health_pct: pct(e.health, e.max_health),
-      alive?: (e.health || 0) > 0 and Map.get(info, :ghost) == nil
+      alive?: (e.health || 0) > 0 and Map.get(info, :ghost) == nil,
+      # (the crowd-control states on the player: 20 Tether, 24 Subdue, ...)
+      cc_states: for({_, %{cc_state: cc}} when is_integer(cc) <- Map.get(info, :auras) || %{}, uniq: true, do: cc)
     }
   end
 

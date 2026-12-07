@@ -191,6 +191,8 @@ def invulnotron_script():
                   + tuning_basis('invulnotron')),
         'encounter': {
             'tuning': tuning('invulnotron'),
+            'stationary': True,
+            'fixed_facing': True,
             'leash_range': 120.0,
             'auto_attack': nv(True, [80564, 80565]),
             'interrupt_armor': -1,
@@ -200,10 +202,7 @@ def invulnotron_script():
             'on_reset': [SIGNAL_MAP('boss_reset', 'invulnotron')],
             'on_death': [SIGNAL_MAP('boss_down', 'invulnotron')],
             'phases': [
-                ph(1, 100, 'reference', 'Shield and Destroy (knockdown): the first cast starts a few seconds after the pull (' + WG + ')'),
-                ph(2, 75, 'guess (the order is the guide\'s, the thresholds ours)', 'The second cast (tether): pushed back and tethered at the start of the cast (' + WG + ')'),
-                ph(3, 50, 'guess (the order is the guide\'s, the thresholds ours)', 'The third cast (subdue): pushed back and disarmed (' + WG + ')'),
-                ph(4, 25, 'guess', 'Basic casts for the rest of the fight (Spell4 76164 "IA Cycle - Basic (Cast)"; the guide describes three variants)'),
+                ph(1, 100, 'guess', 'One phase: his casts follow each other by time, not by health (a tester\'s review of reference videos, 2026-12-05); which later cast he uses is chosen by his health when it begins (extra.cycle.later)'),
             ],
             'abilities': [
                 ab('Disintegrate', 80556, 14000, 18000, 'random_player',
@@ -215,17 +214,25 @@ def invulnotron_script():
             ],
             'extra': {
                 'cycle': {
-                    'armor': 3, 'first_ms': 4000, 'gap_ms': 4000, 'retry_ms': 5000,
-                    'fail_share': [0.6, 1.0],
+                    'armor': 3, 'first_ms': 1000, 'repeat_ms': nv(10000, 5000), 'retry_ms': 5000,
+                    'fail_share': [1.0],
+                    'later': {'above_pct': 33, 'above': '2', 'below': '3'},
+                    'arena': {'center': [-24360.83, -28943.64], 'toward': [-24400.12, -28977.07], 'along_m': [-50.0, 55.0], 'half_width_m': 20.0},
+                    'pushback': {'by_m': 20.0, 'ms': 1500, 'height_m': 3.0},
                     'variants': {
                         '1': {'spell': nv(76101, 81673), 'cast_ms': nv(30000, 25000)},
-                        '2': {'spell': nv(76109, 81673), 'cast_ms': nv(30000, 25000), 'start_aura': 76110, 'for_ms': 4000},
-                        '3': {'spell': nv(76111, 81673), 'cast_ms': nv(30000, 25000), 'start_aura': 76112, 'for_ms': 5000},
-                        '4': {'spell': nv(76164, 81673), 'cast_ms': nv(30000, 25000)},
+                        '2': {'spell': nv(76109, 81673), 'cast_ms': nv(30000, 25000), 'pushback': True, 'hold': {'kind': 'anchor', 'aura': 76110, 'creature': 33916}},
+                        '3': {'spell': nv(76111, 81673), 'cast_ms': nv(30000, 25000), 'pushback': True, 'hold': {'kind': 'weapon', 'aura': 76112, 'away_m': 16.0}},
                     },
                 },
-                'basis': ('armor 3: Shielded 76103 (derived); first cast 4 s after the pull and 4 s between a Moment of Opportunity and the next cast (guess); a failed cast hurts every player by 60% of their health the first time and kills on the second '
-                          '(guess from ' + P0330 + '); the tether is released after 4 s and the disarm after 5 s (guess: the client\'s "destroy your tether" and "collect your weapon" actions are not modelled)'),
+                'basis': ('armor 3: Shielded 76103 (derived). The first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of Opportunity ends '
+                          '(10 s, veteran 5 s: Spell4 76107), throws the group back, and tethers above a third of his health (Tether 76110) '
+                          'or disarms below it (Subdue 76112); a cast that completes kills everyone; the basic cast 76164 is not used (guess: a tester\'s review of reference videos, '
+                          '2026-12-05; the third is that tester\'s estimate). The tether and the Subdue last until removed (derived: Spell4Effects 197107 and 197112, flag 2). '
+                          'The tether is measured from a Tether Anchor, Creature2 33916, and the weapon is a Disarmed Weapon, Creature2 60075 (derived: GameFormula 646 and 608 name them); '
+                          'destroying the anchor ends the tether and walking to within 2 m of the weapon, which lies 16 m away in any direction, ends the Subdue (guess: ' + WG
+                          + ' "destroy your tether", pick the weapon up "by following the white line"). The throw: 20 m further from him over 1.5 s (derived: ForcedMove rows 197103 and 197108, '
+                          '20.0 and 1500), 3 m high (guess); always away from him, from where the player stands, and never nearer to him (a tester, 2026-12-06); the players are not knocked down and move again as soon as they land, so the Knockdown 76102 of the encounter\'s spells is not used (a tester\'s review of reference videos, 2026-12-06). Nobody and no weapon lands outside the arena: a rectangle about the Launcher\'s place in the middle of the platform, its long axis towards the ready circle, from 50 m behind the middle to 55 m in front of it and 20 m to either side (guess: where a tester stood on the platform, 2026-12-06, and where the ground rose; the fence itself is not measured). He stands still for the whole fight (a tester, 2026-12-06)'),
             },
         },
     }
