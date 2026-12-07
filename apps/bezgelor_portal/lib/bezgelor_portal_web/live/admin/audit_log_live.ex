@@ -90,7 +90,7 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
       <!-- Filters -->
       <div class="card bg-base-100 shadow">
         <div class="card-body">
-          <form phx-submit="filter" class="flex flex-wrap gap-4 items-end">
+          <form method="post" phx-submit="filter" class="flex flex-wrap gap-4 items-end">
             <div class="form-control min-w-[200px]">
               <label class="label">
                 <span class="label-text">Admin</span>

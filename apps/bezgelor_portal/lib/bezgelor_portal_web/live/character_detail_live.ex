@@ -763,7 +763,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
         <p class="text-sm text-base-content/70 mb-4">
           Type the character name to confirm:
         </p>
-        <form phx-submit="delete_character">
+        <form method="post" phx-submit="delete_character">
           <input
             type="text"
             name="confirm_name"

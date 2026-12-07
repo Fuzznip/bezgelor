@@ -18,8 +18,11 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   end
 
   test "every designed spawn says where its position comes from and names a real creature" do
+    # 1658 (Northern Wastes), 2997 (Crimson Badlands) and 3335 (Arcterra) have no captured spawns: their
+    # designed units are the derived ways back of the one-way ships, each at its ship's arrival marker
+    # (designed_scenery.json, tools/transport_returns).
     for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
-      assert world in [426, 51, 990, 1387, 870, 22, 1061, 1537, 1634, 3460]
+      assert world in [426, 51, 990, 1387, 870, 22, 1061, 1537, 1634, 1658, 2997, 3335, 3460]
       assert is_binary(s.label) and s.label != ""
       assert {:ok, _} = BezgelorData.Store.get_creature_full(s.creature_id)
       assert [_, _, _] = s.position
@@ -188,6 +191,27 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert_in_delta x, -1710.8, 0.01
     assert_in_delta z, -6054.7, 0.01
     assert label =~ "holdout path mission 1356"
+  end
+
+  test "a Soldier mission's missing beacon stands at the mission's first location (Whitevale 894: ASSASSINATION: Brother Vasker 23468)" do
+    # Without its beacon (Creature2.pathMissionIdSoldier) the mission waits forever
+    # (Missions.awaits_beacon?/2). PathMission 894's worldLocation2Id00 is WorldLocation2 17105; the
+    # captured beacons of other Soldier missions stand within a metre of theirs.
+    {:ok, mission} = Store.get(:path_missions, 894)
+    {:ok, wl} = Store.get_world_location(mission.worldLocation2Id00)
+
+    assert [%{position: [x, y, z], label: label, designed: true}] =
+             Enum.filter(DesignedSpawns.for_world(wl.worldId), &(&1.creature_id == 23_468))
+
+    assert_in_delta x, wl.position0, 0.01
+    assert_in_delta y, wl.position1, 0.01
+    assert_in_delta z, wl.position2, 0.01
+    assert label =~ "path mission 894 beacon"
+  end
+
+  test "Grimvault's holdouts get their beacons (3224, and 2513 now that it has waves)" do
+    assert 54_585 in DesignedSpawns.creature_ids(1061)
+    assert 42_622 in DesignedSpawns.creature_ids(1061)
   end
 
   test "a chain quest's giver the captures lack stands at the receiver location (Save the Keepers 6304: Queen Myala Everstar 28789, who then gives Mender Bender 6306)" do
@@ -402,11 +426,108 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       end
     end
 
-    test "every guessed entry is marked a guess" do
+    test "every guessed entry is marked a guess, and every sighted one reference" do
       for e <- designed_entries() do
-        assert e["provenance"] == if(e["basis"] =~ ~r/: guess$/, do: "guess", else: "derived")
+        expected =
+          cond do
+            String.starts_with?(e["basis"], "Jabbithole's database") -> "reference"
+            e["basis"] =~ ~r/: guess$/ -> "guess"
+            true -> "derived"
+          end
+
+        assert e["provenance"] == expected
       end
     end
+
+    test "a quest creature no client row places stands where Jabbithole's users saw it (Overseer Tongo, 3506)" do
+      # Overseer Tongo gives 3506 and was listed unplaced: no quest it follows, no marker. Jabbithole
+      # saw him once, in Auroria (world 22).
+      assert [tongo] =
+               Enum.filter(
+                 designed_entries(),
+                 &(&1["creature_id"] == 11_285 and &1["quest_id"] == 3506)
+               )
+
+      assert %{"world_id" => 22, "role" => "giver", "provenance" => "reference"} = tongo
+      assert tongo["position"] == [-5071.0, -948.0, -1543.0]
+
+      refute Enum.any?(
+               designed_unplaced(),
+               &(&1["creature_id"] == 11_285 and &1["quest_id"] == 3506)
+             )
+
+      sighted =
+        Path.join(Application.app_dir(:bezgelor_data, "priv/data"), "jabbithole_positions.json")
+        |> File.read!()
+        |> Jason.decode!()
+
+      assert sighted["provenance"] == "reference"
+
+      for e <- designed_entries(), e["provenance"] == "reference", e["quest_id"] > 0 do
+        assert Enum.any?(
+                 sighted["positions"],
+                 &(&1["creature_id"] == e["creature_id"] and &1["quest_id"] == e["quest_id"] and
+                     &1["position"] == e["position"])
+               ),
+               "creature #{e["creature_id"]} of #{e["quest_id"]}"
+      end
+    end
+  end
+
+  test "a challenge's objects stand where Jabbithole's users saw them (Don't Drink and Fly, 446)" do
+    # The beer cans of Don't Drink and Fly (446, reward pane unit 30049) were never captured; those
+    # of Radiant Contraband (443, 30048) were, and every captured one is a Jabbithole sighting.
+    assert %{reward_pane: pane} = BezgelorWorld.Challenge.info(446)
+    assert {:ok, %{data0: 30_049}} = Store.get(:target_groups, pane)
+
+    cans = Enum.filter(designed_entries(), &(&1["creature_id"] == 30_049))
+    assert length(cans) > 40
+
+    for c <- cans do
+      assert %{
+               "world_id" => 22,
+               "role" => "activate",
+               "provenance" => "reference",
+               "quest_id" => 0
+             } = c
+
+      assert c["respawn_time_ms"] > 0
+    end
+
+    units =
+      Path.join(
+        Application.app_dir(:bezgelor_data, "priv/data"),
+        "jabbithole_challenge_units.json"
+      )
+      |> File.read!()
+      |> Jason.decode!()
+
+    assert units["provenance"] == "reference"
+
+    for e <- designed_entries(), e["provenance"] == "reference", e["quest_id"] == 0 do
+      assert Enum.any?(
+               units["units"],
+               &(&1["creature_id"] == e["creature_id"] and &1["world_id"] == e["world_id"] and
+                   e["position"] in &1["positions"])
+             ),
+             "creature #{e["creature_id"]} at #{inspect(e["position"])}"
+    end
+  end
+
+  test "a Combat challenge none of whose creatures the world has gets them where they were seen (Grubling Gluttony 111)" do
+    assert %{type: 0, target: target} = BezgelorWorld.Challenge.info(111)
+    assert {:ok, %{type: 1, data0: 57_171}} = Store.get(:target_groups, target)
+
+    grublings = Enum.filter(designed_entries(), &(&1["creature_id"] == 57_171))
+    assert length(grublings) > 40
+
+    for g <- grublings do
+      assert %{"world_id" => 51, "role" => "kill", "provenance" => "reference", "quest_id" => 0} = g
+      assert g["respawn_time_ms"] > 0
+    end
+
+    # Incorruptible (657): its illusions come with the Bio-Phage effect, so none stands.
+    refute Enum.any?(designed_entries(), &(&1["creature_id"] == 39_516))
   end
 
   test "an activation objective is topped up to its count on its own marker (6170: 4 units of 16655)" do

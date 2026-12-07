@@ -29,6 +29,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   - `:set_velocity_defaults` - Reset velocity
   - `:set_rotation` - Rotation update
   - `:set_rotation_face_unit` - Keep facing a unit (`unit_id`)
+  - `:set_rotation_spline` - Face as a client Spline2 table spline's node facings say, by id
   - `:set_move` - Movement direction
   - `:set_move_defaults` - Reset movement
 
@@ -71,6 +72,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   alias BezgelorProtocol.PacketWriter
 
   # Entity command types (5 bits) - only defining those currently in use
+  # SetPositionPath's point count is 10 bits.
+  @max_path_points 1023
+
   @cmd_set_platform 1
   @cmd_set_position 2
   @cmd_set_position_keys 3
@@ -82,6 +86,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
   @cmd_set_rotation_keys 15
+  @cmd_set_rotation_spline 16
   @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24
@@ -147,6 +152,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
             }
           | %{type: :set_state_keys, keys: [{non_neg_integer(), non_neg_integer()}]}
           | %{type: :set_rotation_defaults, blend: boolean()}
+          | %{
+              type: :set_rotation_spline,
+              spline_id: non_neg_integer(),
+              speed: float(),
+              position: float(),
+              mode: 0..10,
+              offset: non_neg_integer(),
+              blend: boolean(),
+              adjust_speed_to_length: boolean()
+            }
           | %{type: :set_rotation_face_unit, unit_id: non_neg_integer(), blend: boolean()}
           | %{type: :set_move, move: position(), blend: boolean()}
           | %{type: :set_move_defaults, blend: boolean()}
@@ -204,7 +219,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   end
 
   defp write_command(%{type: :set_position_path} = cmd, writer) do
-    positions = Map.get(cmd, :positions, [])
+    positions = cmd |> Map.get(:positions, []) |> client_path()
 
     writer
     |> PacketWriter.write_bits(@cmd_set_position_path, 5)
@@ -314,6 +329,22 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
 
+  # SetRotationSpline: the unit takes its facing from the nodes of a client Spline2 spline
+  # (their facing quaternions), at the same time parameter as a SetPositionSpline. Client pack
+  # 0x1400ae910, 118 bits; the speed is a packed float (16 bits, the helper 0x1400a8a90 that
+  # also packs a SetPositionSpline's formation vector).
+  defp write_command(%{type: :set_rotation_spline} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_rotation_spline, 5)
+    |> PacketWriter.write_uint32_bits(cmd.spline_id)
+    |> PacketWriter.write_packed_float(Map.get(cmd, :speed, 0.0) / 1)
+    |> PacketWriter.write_float32_bits(Map.get(cmd, :position, 0.0) / 1)
+    |> PacketWriter.write_bits(Map.get(cmd, :mode, 0), 4)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :adjust_speed_to_length, true)), 1)
+  end
+
   defp write_command(%{type: :set_rotation_defaults} = cmd, writer) do
     writer
     |> PacketWriter.write_bits(@cmd_set_rotation_defaults, 5)
@@ -333,6 +364,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     |> PacketWriter.write_bits(@cmd_set_move_defaults, 5)
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
+
+  @doc """
+  The points of a SetPositionPath as sent: its count has 10 bits, so at most #{@max_path_points}. A longer path
+  (a creature's patrol lap: Thermock Hold's Plainswatch walked 1052 and 1713 points, every 2 m of 531 waypoints)
+  was read as its count modulo 1024 and the rest as the speed, and the client failed the whole message (case
+  A24, "Invalid or foreign Message Id #1592"). Points on a straight line between their neighbours are left out
+  first (the client walks the same line); a path still too long keeps evenly spaced points, its ends included.
+  """
+  @spec client_path([{number(), number(), number()}]) :: [{number(), number(), number()}]
+  def client_path(positions) when length(positions) <= @max_path_points, do: positions
+
+  def client_path(positions) do
+    corners = drop_straight(positions)
+
+    if length(corners) <= @max_path_points do
+      corners
+    else
+      points = List.to_tuple(corners)
+      last = tuple_size(points) - 1
+      for i <- 0..(@max_path_points - 1), do: elem(points, round(i * last / (@max_path_points - 1)))
+    end
+  end
+
+  defp drop_straight([first | _] = positions) do
+    inner =
+      positions
+      |> Enum.chunk_every(3, 1, :discard)
+      |> Enum.reject(fn [a, b, c] -> distance(a, b) + distance(b, c) - distance(a, c) < 1.0e-3 end)
+      |> Enum.map(fn [_, b, _] -> b end)
+
+    [first | inner] ++ [List.last(positions)]
+  end
+
+  defp distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz))
 
   defp write_positions(writer, positions) do
     Enum.reduce(positions, writer, fn pos, w ->

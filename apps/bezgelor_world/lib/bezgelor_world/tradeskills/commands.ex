@@ -84,6 +84,8 @@ defmodule BezgelorWorld.Tradeskills.Commands do
       {satchel2, added, _} ->
         packets = SupplySatchel.save(cid, satchel, satchel2)
         BezgelorWorld.EconomyEvents.items(cid, [{int(item), added}], :gm)
+        # Collect objectives count the satchel
+        BezgelorWorld.Tradeskills.QuestHooks.items_changed(state.session_data)
         {encode_all(packets) ++ system("#{added} x #{item} in the satchel."), state}
     end
   end

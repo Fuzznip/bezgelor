@@ -34,6 +34,11 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     * AggroImmune (77): `aggro_immune: true` while it has an end (`aggro_immune_row?/1`):
       creatures don't start a fight with a player who holds it
       (`BezgelorWorld.Zone.CreatureCombat.aggro_target/3`).
+    * ActionBarSet (23): `action_bar` %{shortcut_set: dataBits02, set_id: dataBits00}, an
+      ActionBarShortcutSet the holder's client shows while the aura lasts, in the
+      ActionSetLib.CodeEnumShortcutSet slot dataBits02 (0 the vehicle bar, 1 the pet bar,
+      2 a pet mini bar: 308, 96 and 1 of the 405 rows), `Zone.PlayerAuras`. 404 of the rows
+      last (259 until removed, 145 timed); "Grant Tether" 72904 (Datascape) gives set 420.
     * Visual lasting effects listed for the client: DisguiseOutfit (112),
       Scale (18), FacilityModification (71), ChangePlane (133), Disguise (31) and
       FullScreenEffect (95) (client looks: the server keeps no display change).
@@ -78,6 +83,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_spell_force_remove 0x50
   @effect_spell_force_remove_channeled 0x33
   @effect_stealth 0x53
+  @effect_action_bar_set 0x17
   @effect_threat_transfer 0x2F
   @effect_aggro_immune 0x4D
   @effect_delay_death 0x79
@@ -106,7 +112,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_scale,
     @effect_facility_modification,
     @effect_disguise_outfit,
-    @effect_change_plane
+    @effect_change_plane,
+    @effect_action_bar_set
   ]
 
   @instant [
@@ -365,6 +372,15 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(@effect_stealth, effect, effect_id, t, index, spell4, caster, acc),
     do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{stealth: true})
+
+  defp run(@effect_action_bar_set, effect, effect_id, t, index, spell4, caster, acc) do
+    bar = %{
+      shortcut_set: Map.get(effect, :dataBits02, 0),
+      set_id: Map.get(effect, :dataBits00, 0)
+    }
+
+    lasting(effect, effect_id, t, index, spell4, caster, acc, %{action_bar: bar})
+  end
 
   defp run(type, effect, effect_id, t, index, spell4, caster, acc)
        when type in [@effect_fluff, @effect_scale, @effect_facility_modification, @effect_disguise_outfit,

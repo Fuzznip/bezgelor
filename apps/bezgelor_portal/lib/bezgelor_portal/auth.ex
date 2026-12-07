@@ -14,6 +14,7 @@ defmodule BezgelorPortal.Auth do
       case Auth.authenticate("user@example.com", "password") do
         {:ok, account} -> # success
         {:error, :invalid_credentials} -> # wrong email or password
+        {:error, :account_closed} -> # right password, the account is closed
         {:error, :account_banned} -> # permanently banned
         {:error, {:account_suspended, days}} -> # temporarily suspended
         {:error, :email_not_verified} -> # right password, email not verified yet
@@ -31,10 +32,10 @@ defmodule BezgelorPortal.Auth do
   @doc """
   Authenticate a user by email and password.
 
-  Verifies the password against stored SRP6 credentials, checks
-  for any active suspensions or bans, then that the email is verified.
-  The verification check comes after the password, so only someone who
-  knows the password learns that the address is not verified yet.
+  Verifies the password against stored SRP6 credentials, then that the
+  account is not closed, then checks for any active suspensions or bans and
+  that the email is verified. These come after the password, so only someone
+  who knows the password learns the state of the account.
 
   ## Parameters
 
@@ -45,6 +46,7 @@ defmodule BezgelorPortal.Auth do
 
   - `{:ok, account}` on successful authentication
   - `{:error, :invalid_credentials}` if email not found or password wrong
+  - `{:error, :account_closed}` if the account is closed
   - `{:error, :account_banned}` if account is permanently banned
   - `{:error, {:account_suspended, days}}` if account is temporarily suspended
   - `{:error, :email_not_verified}` if the password is right but the email
@@ -53,12 +55,14 @@ defmodule BezgelorPortal.Auth do
   @spec authenticate(String.t(), String.t()) ::
           {:ok, Account.t()}
           | {:error, :invalid_credentials}
+          | {:error, :account_closed}
           | {:error, :account_banned}
           | {:error, {:account_suspended, float()}}
           | {:error, :email_not_verified}
   def authenticate(email, password) when is_binary(email) and is_binary(password) do
     with {:ok, account} <- find_account(email),
          :ok <- verify_password(account, password),
+         :ok <- check_open(account),
          :ok <- check_suspension(account),
          :ok <- Accounts.check_email_verified(account) do
       {:ok, account}
@@ -78,6 +82,10 @@ defmodule BezgelorPortal.Auth do
     else
       {:error, :invalid_credentials}
     end
+  end
+
+  defp check_open(account) do
+    if Accounts.deleted?(account), do: {:error, :account_closed}, else: :ok
   end
 
   defp check_suspension(account) do
@@ -121,6 +129,18 @@ defmodule BezgelorPortal.Auth do
   end
 
   @doc """
+  The account a session may act as: nil when there is no such account or it is closed, so
+  a session made before the account was closed stops working at its next page.
+  """
+  @spec open_account(integer()) :: Account.t() | nil
+  def open_account(account_id) do
+    case Accounts.get_by_id(account_id) do
+      %Account{deleted_at: nil} = account -> account
+      _ -> nil
+    end
+  end
+
+  @doc """
   Get the current authenticated account from the session.
 
   ## Parameters
@@ -135,7 +155,7 @@ defmodule BezgelorPortal.Auth do
   @spec get_current_account(Plug.Conn.t()) :: Account.t() | nil
   def get_current_account(conn) do
     if account_id = Plug.Conn.get_session(conn, @session_key) do
-      Accounts.get_by_id(account_id)
+      open_account(account_id)
     end
   end
 
@@ -157,7 +177,7 @@ defmodule BezgelorPortal.Auth do
   end
 
   @doc """
-  True when a LiveView session names an account that still exists.
+  True when a LiveView session names an account that still exists and is not closed.
 
   The sign-in and sign-up pages send a signed-in visitor to the dashboard. A session whose account has
   since been deleted must show the page instead: the dashboard sends it back to sign in, and the two
@@ -166,7 +186,7 @@ defmodule BezgelorPortal.Auth do
   @spec session_account_exists?(map()) :: boolean()
   def session_account_exists?(session) do
     case session[Atom.to_string(@session_key)] do
-      id when is_integer(id) -> BezgelorDb.Accounts.get_by_id(id) != nil
+      id when is_integer(id) -> open_account(id) != nil
       _ -> false
     end
   end

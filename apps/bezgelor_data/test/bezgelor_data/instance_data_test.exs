@@ -43,6 +43,179 @@ defmodule BezgelorData.InstancesTest do
     assert Instances.encounter_creatures(stl)[33_405] == "blade_wind"
   end
 
+  # The owner on vm1: "in STL the first two NPCs are floating 4 m off the ground". The lair has no
+  # terrain under any spawn (its map is a structure, so the client cannot lower a unit onto ground and
+  # draws it at the sent height). Both intro units stood at their WorldLocation2 markers' heights
+  # (38051 y 15.17, 38056 y 17.02). The floor: the median height of the ground-cover props (bushes,
+  # mushrooms, debris) of the lair's layout round each one: 8.89 (5 within 25 m, 8.88-9.36; the start
+  # marker 17697 is 8.94) and 10.08 (4 within 15 m, 10.04-10.28; marker 38055 10 m away is 9.06).
+  test "Stormtalon's Lair: the two intro units stand on the floor, not at their markers' height" do
+    stl = Instances.get("stormtalons-lair")
+    spawn = fn id -> Enum.find(Instances.spawns(stl, :normal), &(&1.id == id)) end
+    raw = fn id -> Enum.find(stl["spawns"], &(&1["id"] == id)) end
+
+    floors = [{"stl-intro-candidate", 47_441, 8.89}, {"stl-intro-high-priest", 24_315, 10.08}]
+
+    for {id, creature, floor} <- floors do
+      assert %{creature_id: ^creature, position: {_, y, _}} = spawn.(id)
+      assert_in_delta y, floor, 0.5, "#{id} stands at y #{y}, the floor is #{floor}"
+      assert %{"provenance" => "derived", "basis" => _} = raw.(id)["height"]
+    end
+  end
+
+  # The owner on vm1: "a lot of trash is still missing before the first boss". Archived Jabbithole NPC
+  # pages of the lair draw each unit's retail sightings on the zone map, with the world x,z as the dot's
+  # title (the four Channelers' dots sit exactly on their posts, WL28625-28628). Between the intro hall and
+  # Blade-Wind they show two Sentinel + Shaman pairs and two Storm-Watcher + Fleshripper trios (2 m spread);
+  # our one guessed pair and trio stood 25-37 m from any sighting. Heights: the floor, never a sighting.
+  test "Stormtalon's Lair: the trash before Blade-Wind stands where retail sightings put it" do
+    stl = Instances.get("stormtalons-lair")
+    spawns = Instances.spawns(stl, :normal)
+
+    near = fn creature, {x, y, z} ->
+      Enum.find(spawns, fn %{creature_id: c, position: {sx, sy, sz}} ->
+        c == creature and :math.sqrt((sx - x) ** 2 + (sz - z) ** 2) <= 2.5 and abs(sy - y) <= 0.5
+      end)
+    end
+
+    expected = [
+      # the pair on the way north out of the intro hall (floor: ground cover 17-25 m off, 10.0-12.45)
+      {36_758, {12.0, 12.08, 90.0}},
+      {34_697, {12.0, 12.08, 94.5}},
+      # the trio at the north bend (floor: ground cover 18-20 m off at 0.23-0.31)
+      {36_862, {27.0, 0.30, 130.0}},
+      {36_861, {29.5, 0.30, 131.5}},
+      # the pair where the way turns west: see the next test (centre line, provenance derived)
+      # the trio before Blade-Wind's door (floor: WL50172 at 14 m, -8.71)
+      {36_862, {-41.0, -8.71, 131.0}},
+      {36_861, {-38.0, -8.71, 133.0}}
+    ]
+
+    for {creature, pos} <- expected do
+      assert %{} = unit = near.(creature, pos), "no #{creature} within 2.5 m of #{inspect(pos)}"
+      raw = Enum.find(stl["spawns"], &(&1["id"] == unit.id))
+      assert %{"provenance" => "reference", "basis" => basis} = raw
+      assert basis =~ "Jabbithole"
+    end
+
+    # Two Fleshrippers in each trio before Blade-Wind (the corridor, x -60..40, z 80..160).
+    fleshrippers =
+      Enum.filter(spawns, fn %{creature_id: c, position: {x, _, z}} ->
+        c == 36_861 and x >= -60 and x <= 40 and z >= 80 and z <= 160
+      end)
+    assert length(fleshrippers) == 4
+
+    # No trash left at the guessed spots no sighting supports.
+    for {x, z} <- [{-29.5, 93.56}, {-35.5, 90.1}, {-30.85, 128.0}, {-36.85, 128.0}] do
+      refute Enum.any?(spawns, fn %{position: {sx, _, sz}} -> abs(sx - x) < 0.1 and abs(sz - z) < 0.1 end)
+    end
+  end
+
+  # The owner on vm1 (build 6d66452554): the second-to-last pack before Blade-Wind "is next to and facing
+  # the wall where it should be in the middle of the cave path and facing east"; the pack right before
+  # the boss "should face east as well". The pair stood on its sightings (z 125-128), beside the rocks at
+  # the corridor's north edge (z 116-124), at yaw 0, which faces -z, north (WorldLocation2 yaw 180 faces
+  # +z; north is -z on the client's maps). The corridor's centre line at x -5..-11: the midpoint of the
+  # floor-level layout props across it (z 116.5-156.8) and of every Jabbithole sighting across it
+  # (z 124-139 within 3 m of x -8): z 134.3. East (+x) is yaw -90 (atan2(-dx, -dz)), back along the route
+  # towards the approaching group: the route heading from the pair to the trio before it is -83.5, from
+  # the last trio to the pair -93.1.
+  test "Stormtalon's Lair: the last pair before Blade-Wind stands mid-path and the last two packs face east" do
+    stl = Instances.get("stormtalons-lair")
+    spawns = Instances.spawns(stl, :normal)
+    in_box = fn %{position: {x, _, z}} -> x >= -16 and x <= 0 and z >= 115 and z <= 160 end
+
+    pair = Enum.filter(spawns, &(&1.creature_id in [36_758, 34_697] and in_box.(&1)))
+    assert length(pair) == 2, "the pair at x -5..-11: #{inspect(Enum.map(pair, & &1.position))}"
+
+    centre_z = Enum.sum(Enum.map(pair, fn %{position: {_, _, z}} -> z end)) / 2
+    assert_in_delta centre_z, 134.3, 2.0, "the pair's centre z #{centre_z}, the centre line is 134.3"
+
+    for %{id: id} <- pair do
+      raw = Enum.find(stl["spawns"], &(&1["id"] == id))
+      assert %{"provenance" => "derived", "basis" => basis} = raw
+      assert basis =~ "centre line" and basis =~ "Jabbithole"
+    end
+
+    trio = Enum.filter(spawns, fn %{creature_id: c, position: {x, _, z}} ->
+      c in [36_862, 36_861] and x >= -45 and x <= -33 and z >= 125 and z <= 140
+    end)
+
+    assert length(trio) == 3
+
+    east = -:math.pi() / 2
+
+    for %{id: id, yaw: yaw} <- pair ++ trio do
+      off = abs(:math.atan2(:math.sin(yaw - east), :math.cos(yaw - east))) * 180 / :math.pi()
+      assert off <= 15, "#{id} faces #{Float.round(yaw * 180 / :math.pi(), 1)}, #{Float.round(off, 1)} degrees off east"
+    end
+  end
+
+  # The owner on vm1 (build f2ddf45c61): "We're missing a lot of trash in STL, between bosses". Past
+  # Blade-Wind only 5 hostile trash units stood on the main path, all at guessed spots; the archived
+  # Jabbithole pages show about 31-42 there. The packs below have strong sighting clusters and floor
+  # evidence (the layout's floor-standing props or WorldLocation2 markers within 15 m, within 3 m of the
+  # unit's height). Positions from sightings, heights from the floor, never from a sighting.
+  test "Stormtalon's Lair: the trash past Blade-Wind stands where retail sightings put it" do
+    stl = Instances.get("stormtalons-lair")
+    spawns = Instances.spawns(stl, :normal)
+
+    near = fn creature, {x, y, z} ->
+      Enum.find(spawns, fn %{creature_id: c, position: {sx, sy, sz}} ->
+        c == creature and :math.sqrt((sx - x) ** 2 + (sz - z) ** 2) <= 2.5 and abs(sy - y) <= 0.5
+      end)
+    end
+
+    expected = [
+      # the prisoner cave (floor y -32)
+      {36_796, {-163.5, -32.27, 162.0}},
+      {36_796, {-217.0, -31.74, 141.0}},
+      {36_859, {-210.0, -31.74, 144.0}},
+      {36_859, {-157.0, -32.4, 197.0}},
+      {36_758, {-202.0, -32.5, 175.0}},
+      {34_697, {-199.0, -32.5, 178.0}},
+      # the ramp from Aethros's east door round to Stormtalon's arena (y -47 rising to -19)
+      {36_862, {60.0, -46.9, 157.0}},
+      {36_859, {75.5, -45.6, 174.0}},
+      {36_862, {97.0, -44.8, 186.5}},
+      {36_859, {115.0, -44.75, 176.0}},
+      {34_697, {144.0, -38.0, 198.0}},
+      {36_796, {151.0, -32.3, 219.0}},
+      {34_697, {160.0, -29.6, 247.5}},
+      {36_796, {175.0, -29.3, 253.0}},
+      {36_796, {172.0, -25.8, 291.0}},
+      {34_697, {158.0, -25.4, 308.0}},
+      {36_862, {125.0, -18.7, 311.0}}
+    ]
+
+    for {creature, pos} <- expected do
+      assert %{} = unit = near.(creature, pos), "no #{creature} within 2.5 m of #{inspect(pos)}"
+      raw = Enum.find(stl["spawns"], &(&1["id"] == unit.id))
+      assert %{"provenance" => prov, "basis" => basis} = raw
+      assert prov in ["reference", "derived"]
+      assert basis =~ "Jabbithole"
+    end
+
+    hostile = [36_758, 34_697, 36_862, 36_861, 36_796, 36_859]
+    count = fn x0, x1, z0, z1, y0, y1 ->
+      Enum.count(spawns, fn %{creature_id: c, position: {x, y, z}} ->
+        c in hostile and x >= x0 and x <= x1 and z >= z0 and z <= z1 and y >= y0 and y <= y1
+      end)
+    end
+
+    # the cave: 2 Tempests, 2 Storm-Weavers, 1 pair (was 2 guessed Tempests)
+    assert count.(-235, -135, 75, 215, -36, -28) == 6
+    # the ramp: 3 trios, 3 pairs, 2 Tempests, 3 Storm-Weavers (was 1 guessed pair)
+    assert count.(45, 185, 145, 320, -50, -15) == 20
+
+    # No trash left at the guessed spots no sighting supports.
+    for {x, z} <- [{-154.59, 153.13}, {-178.59, 153.13}, {42.08, 231.51}, {36.08, 231.51}] do
+      refute Enum.any?(spawns, fn %{creature_id: c, position: {sx, _, sz}} ->
+               c in hostile and abs(sx - x) < 0.1 and abs(sz - z) < 0.1
+             end)
+    end
+  end
+
   test "Evil from the Ether: phased spawns, entrance, portals" do
     efte = Instances.get("evil-from-the-ether")
     refute Instances.world_spawns?(efte)

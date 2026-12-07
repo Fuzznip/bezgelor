@@ -43,10 +43,10 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
 
   describe "learning" do
     test "world entry grants the hobbies and sends ProfessionsLoad", %{cid: cid} do
-      assert [%P.ServerProfessionsLoad{professions: profs, relearn_cooldown: 0}, %P.ServerProfessionModifiers{}] = Tradeskills.enter_world(cid)
+      assert [%P.ServerProfessionsLoad{professions: profs, relearn_cooldown: 0}, %P.ServerProfessionModifiers{}] = Tradeskills.enter_world(cid, 50)
       assert Enum.map(profs, & &1.tradeskill_id) == [2, 20, 22]
       # idempotent
-      [%P.ServerProfessionsLoad{professions: again}, _] = Tradeskills.enter_world(cid)
+      [%P.ServerProfessionsLoad{professions: again}, _] = Tradeskills.enter_world(cid, 50)
       assert length(again) == 3
     end
 
@@ -87,7 +87,7 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     # Technologist 2958 (auto-learn, auto-craft, tier 1): 2 Standard Omni-Plasm + 5 Yellowbell -> 5 Yellowbell Serum
     setup %{character: c, cid: cid} do
       {:ok, _} = Tradeskills.learn(c, @technologist, 0)
-      Tradeskills.enter_world(cid)
+      Tradeskills.enter_world(cid, 50)
       :ok
     end
 
@@ -141,7 +141,7 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     # Technologist 2958: 2 Standard Omni-Plasm (satchel) + 5 Yellowbell -> 5 Yellowbell Serum (14_978), 10 XP per craft
     setup %{character: c, cid: cid} do
       {:ok, _} = Tradeskills.learn(c, @technologist, 0)
-      Tradeskills.enter_world(cid)
+      Tradeskills.enter_world(cid, 50)
       :ok
     end
 
@@ -214,14 +214,14 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
 
     test "world entry sends the modifiers after the professions", %{cid: cid} do
-      assert [%P.ServerProfessionsLoad{}, %P.ServerProfessionModifiers{modifiers: []}] = Tradeskills.enter_world(cid)
+      assert [%P.ServerProfessionsLoad{}, %P.ServerProfessionModifiers{modifiers: []}] = Tradeskills.enter_world(cid, 50)
     end
   end
 
   describe "grid crafts (cooking)" do
     # Cooking 1098 (taught): 2 Shellark Meat + 2 Stoutroot -> 3 x 18520; variant 1099 is discoverable.
     setup %{cid: cid} do
-      Tradeskills.enter_world(cid)
+      Tradeskills.enter_world(cid, 50)
       {:ok, _} = Tradeskills.teach_schematic(cid, 1098, :admin)
       give(cid, 14_266, 4)
       give(cid, 15_482, 4)
@@ -262,6 +262,53 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
 
       assert 1099 in learned
       assert flags != 0
+    end
+
+    # The coordinate window is an additive store (CraftingGrid.lua: GetAvailableAdditives with each
+    # item's buy price, unaffordable ones coloured): the player owns no additive. Reports #261, #514
+    # and the "bar at 100 %" crafts: the server asked for the item and refused (missing_materials).
+    test "an additive is bought: no item needed, its buy price paid in credits when the craft completes", %{character: c, cid: cid} do
+      # 17194: a tier-1 Cooking additive (vector 0, 0.75)
+      additive = 17_194
+      # its buy price, the client's GetBuyPrice (credits)
+      assert [{1, price} | _] = BezgelorWorld.Vendor.buy_price(additive)
+      assert price > 0
+      assert count(cid, additive) == 0
+
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+
+      # Too few credits: refused, the cursor stays
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, price - 1)
+      assert {:error, :insufficient_funds} = Crafting.add_additive(ctx(c), %{additive_item_id: additive})
+      assert %{"additives" => [], "x" => +0.0} = Db.crafting_state(cid).current_craft
+
+      # Enough: the cursor moves, nothing is paid yet
+      {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 1)
+      assert {:ok, [%P.ServerCraftingCurrentCraft{additive_count: 1, discovery_y: y}]} =
+               Crafting.add_additive(ctx(c), %{additive_item_id: additive})
+
+      assert y > 0.0
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == price
+
+      # Completion pays for it with the materials, and tells the client its credits
+      assert {:ok, packets} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      encodes!(packets)
+      assert %P.ServerCraftingFinish{pass: true} = List.last(packets)
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerCombatReward{}, &1))
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == 0
+      assert count(cid, 14_266) == 2
+    end
+
+    test "every additive is priced in credits" do
+      additives =
+        for row <- BezgelorData.Store.list(:item_tradeskill), Map.get(row, :tradeskillAdditiveId, 0) != 0, do: row.id
+
+      assert length(additives) > 100
+
+      for item <- additives do
+        assert [{1, amount} | _] = BezgelorWorld.Vendor.buy_price(item), "additive #{item}"
+        assert amount > 0, "additive #{item}"
+      end
     end
 
     test "abandon forgets the craft and takes nothing", %{character: c, cid: cid} do

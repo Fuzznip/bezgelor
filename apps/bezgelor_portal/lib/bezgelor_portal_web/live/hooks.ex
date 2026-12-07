@@ -181,7 +181,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
         assign(socket, :current_account, nil)
 
       account_id ->
-        account = Accounts.get_by_id(account_id)
+        account = BezgelorPortal.Auth.open_account(account_id)
         assign(socket, :current_account, account)
     end
   end

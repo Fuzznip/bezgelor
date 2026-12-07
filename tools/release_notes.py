@@ -10,7 +10,8 @@ website's release notes page, the Field Kit's News tab and `/c news`
 "Release notes"), then run this script and commit both.
 
 Standard library only. The page is Markdown: one level-2 heading per release, then a level-3 heading
-for each section that has items (New Features, Improvements, Fixes), each with its icon. The Field
+for each section that has items (New Features, Improvements, Fixes, Known Issues), each with its
+icon. The Field
 Kit's lines say so. The HTML comment at the top is stripped by the portal's renderer and marks the
 page as generated.
 """
@@ -31,11 +32,12 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 Kit's News tab and the `/c news` command in the game show the latest of these.
 """
 
-# The same three sections, in the same order, as BezgelorWorld.BugReport.ReleaseNotes.Parser.
+# The same sections, in the same order, as BezgelorWorld.BugReport.ReleaseNotes.Parser.
 SECTIONS = [
     ("new", "✨ New Features"),
     ("improved", "⬆️ Improvements"),
     ("fixed", "\U0001f527 Fixes"),
+    ("known_issues", "⚠️ Known Issues"),
 ]
 
 

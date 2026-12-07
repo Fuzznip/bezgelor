@@ -167,7 +167,7 @@ defmodule BezgelorPortalWeb.Admin.EventStreamLive do
         </a>
       </div>
 
-      <form id="stream-filter" phx-submit="filter" class="card bg-base-100 shadow">
+      <form method="post" id="stream-filter" phx-submit="filter" class="card bg-base-100 shadow">
         <div class="card-body flex flex-row flex-wrap gap-3 items-end">
           <label class="form-control">
             <span class="label-text">Type</span>

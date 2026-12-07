@@ -646,6 +646,7 @@
 .site .rel-sec.rel-new h3 { color: var(--eldan); }
 .site .rel-sec.rel-improved h3 { color: var(--gold); }
 .site .rel-sec.rel-fixed h3 { color: var(--exile); }
+.site .rel-sec.rel-known h3 { color: var(--dust); }
 .site .rel-sec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .site .rel-sec li { position: relative; padding-left: 22px; color: var(--ink); max-width: 46rem; }
 .site .rel-sec li::before { content: ""; position: absolute; left: 2px; top: 0.78em; width: 8px; height: 2px; background: var(--faint); }

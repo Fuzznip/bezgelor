@@ -25,8 +25,8 @@ defmodule BezgelorWorld.Quest.DbStore do
   @states Map.new(@db_states, fn {k, v} -> {v, k} end)
 
   # NexusForever CurrencyType -> CharacterCurrency field
-  # CurrencyType ids: 1 Credits, 5 Prestige (PvP matches), 7 Glory
-  @currency_fields %{1 => :gold, 5 => :prestige, 7 => :glory}
+  # CurrencyType ids: 1 Credits, 5 Prestige (PvP matches), 7 Glory, 9 ColdCash (Winterfest quests)
+  @currency_fields %{1 => :gold, 5 => :prestige, 7 => :glory, 9 => :cold_cash}
 
   @doc "Writes can be undone together: a turn-in runs in one database transaction."
   def transactional?, do: true

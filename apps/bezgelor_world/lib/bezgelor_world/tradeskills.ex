@@ -78,26 +78,50 @@ defmodule BezgelorWorld.Tradeskills do
   # -- world entry -------------------------------------------------------------------
 
   @doc """
-  At world entry: give the character the tradeskills everyone knows (cooking,
-  farming, runecrafting) if it lacks them, and return ServerProfessionsLoad.
+  At world entry: give the character the tradeskills its level brings (cooking,
+  farming at 10, runecrafting at 15; `Rules.granted/1`) if it lacks them, and
+  return ServerProfessionsLoad.
   """
-  @spec enter_world(integer()) :: [struct()]
-  def enter_world(character_id) do
-    tradeskills = list(character_id)
-
-    granted =
-      for t <- Rules.missing_granted(tradeskills) do
-        Db.put_tradeskill(character_id, t.tradeskill_id, Map.take(t, [:xp, :active]))
-      end
-
-    # The tracker may have started (and read the tiers) before these were granted.
-    if granted != [], do: refresh_tiers(character_id)
+  @spec enter_world(integer(), pos_integer()) :: [struct()]
+  def enter_world(character_id, level) do
+    give_granted(character_id, level)
 
     [professions_load(character_id), modifiers_packet(character_id)]
   rescue
     error ->
       Logger.error("[Tradeskill] ProfessionsLoad for character #{character_id} failed: #{Exception.message(error)}")
       []
+  end
+
+  @doc """
+  A character reached `level` in play (from `old_level`): give what that level
+  brings. Returns a ServerProfessionUpdate for each tradeskill given.
+  """
+  @spec level_up(integer(), pos_integer(), pos_integer()) :: [struct()]
+  def level_up(character_id, old_level, level) do
+    if Rules.granted(level) == Rules.granted(old_level) do
+      []
+    else
+      for t <- give_granted(character_id, level), do: %P.ServerProfessionUpdate{profession: Rules.profession(t)}
+    end
+  rescue
+    error ->
+      Logger.error("[Tradeskill] level #{level} grant for character #{character_id} failed: #{Exception.message(error)}")
+      []
+  end
+
+  # Stores the tradeskills the level brings that the character lacks, and returns them.
+  defp give_granted(character_id, level) do
+    missing = character_id |> list() |> Rules.missing_granted(level)
+
+    for t <- missing do
+      Db.put_tradeskill(character_id, t.tradeskill_id, Map.take(t, [:xp, :active]))
+    end
+
+    # The tracker may have started (and read the tiers) before these were granted.
+    if missing != [], do: refresh_tiers(character_id)
+
+    missing
   end
 
   @doc "ServerProfessionsLoad for a character."
@@ -159,7 +183,8 @@ defmodule BezgelorWorld.Tradeskills do
 
   @doc """
   ClientTradeskillLearn: learn `learn_id`, dropping `drop_id` (0 for none).
-  `character` is `%{id, name}`. Returns `{:ok, packets}` or `{:error, reason}`.
+  `character` is `%{id, name, level}`; below `Rules.learn_level/0` it is refused
+  (`:level_too_low`). Returns `{:ok, packets}` or `{:error, reason}`.
   """
   @spec learn(map(), non_neg_integer(), non_neg_integer()) :: {:ok, [struct()]} | {:error, atom()}
   def learn(%{id: cid} = character, learn_id, drop_id) do
@@ -169,7 +194,8 @@ defmodule BezgelorWorld.Tradeskills do
     ctx = %{
       cooldown_remaining_s: remaining(state, DateTime.utc_now()),
       relearn_count: state.relearn_count,
-      credits: BezgelorDb.Inventory.get_currency(cid, :gold)
+      credits: BezgelorDb.Inventory.get_currency(cid, :gold),
+      level: character[:level]
     }
 
     with {:ok, result} <- Rules.learn(tradeskills, learn_id, drop_id, ctx),

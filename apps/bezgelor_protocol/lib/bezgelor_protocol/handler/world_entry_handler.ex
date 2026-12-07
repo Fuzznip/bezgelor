@@ -35,6 +35,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
               BezgelorWorld.Guild.Manager,
               BezgelorWorld.Marketplace,
               BezgelorWorld.Marketplace.Notifier,
+              BezgelorWorld.LiveEvents,
               BezgelorWorld.Notices,
               BezgelorWorld.Progress,
               BezgelorWorld.TriggerManager,
@@ -186,6 +187,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     for packet <- BezgelorWorld.Marketplace.login_packets(), do: BezgelorWorld.Marketplace.Notifier.transmit(self(), packet)
     # Login notices (chat lines, a window): a few seconds later, once the client's UI is up.
     if login?, do: BezgelorWorld.Notices.login(account_id, character.id, self())
+    # The live events (holidays) that are on, for the client's event list.
+    if login?, do: BezgelorWorld.LiveEvents.login(self())
 
     # 3. The zone instance owns the player's world state from here on. It needs
     # the WorldZone the player is in (path episodes): after a teleport to

@@ -1,5 +1,25 @@
 {
- "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, Transport ships; BezgelorWorld.TransportShips). `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. Ids and numbers only: no client text. `held_back` lists ships whose destination is known but which are not offered yet; the server does not read it.",
+ "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, Transport ships; BezgelorWorld.TransportShips). `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. `world_change: true` moves the player by the full world change even within the same world. `trigger_radius` (metres, walk-in portals only) is the size of the trigger round the portal's centre where the portal drawn is wider than half its unit's hit radius (designed). Ids and numbers only: no client text. `portals` are InstancePortal units a player walks into (no click), with the same fields. `held_back` lists ships whose destination is known but which are not offered yet; the server does not read it.",
+ "portals": [
+  {
+   "creature": 14032,
+   "trigger_radius": 1.5,
+   "to": {
+    "world_location": 28399
+   },
+   "provenance": "guess",
+   "basis": "Morek Throg's Lair In: no table names where it lands. WorldLocation2 28399 (world 51, zone Morek Throg's Lair, radius 7.9) is a marker of the lair 48 m inside from the way out (28425) on the way to Morek Throg."
+  },
+  {
+   "creature": 17855,
+   "trigger_radius": 1.5,
+   "to": {
+    "world_location": 13038
+   },
+   "provenance": "guess",
+   "basis": "Morek Throg's Lair Out: no table names where it lands. WorldLocation2 13038 is a marker of the hidden chamber (zone Throg's Lair) 17 m from the way in (27102), towards Judge Kain."
+  }
+ ],
  "ships": [
   {
    "creature": 67494,
@@ -11,6 +31,7 @@
   },
   {
    "creature": 67490,
+   "world_change": true,
    "to": {
     "world_location": 37803
    },
@@ -183,9 +204,208 @@
    },
    "provenance": "guess",
    "basis": "no marker stands on this platform, so the spot is computed: on the two platforms that have an arrival marker (WorldLocation2 49914 against 49620, 36729 against 49618) the marker is 13.2 m from the platform's ship marker and 7.8 m below it, at the same angle to the ship's heading, and faces 83 to 85 degrees off it. The same offset and facing from this platform's ship marker (WorldLocation2 49619)."
+  },
+  {
+   "creature": 70173,
+   "to": {
+    "world_location": 18987
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's own spell for the trip into the same place from Ellevar (Spell4 44223, on the console Creature2 45075) names WorldLocation2 18987 (world 1387, zone 1411), 8.8 m from the return console there (Creature2 70174). It is also the Levian Bay arrival of the New Player Experience (instances/new-player-experience.json, destinations). The same kind of console as Creature2 70663 (player report 1157)."
+  },
+  {
+   "creature": 70174,
+   "to": {
+    "world_id": 870,
+    "zone_id": 1236,
+    "position": [
+     -8261.398,
+     -995.471,
+     -242.3648
+    ],
+    "yaw": -126.9
+   },
+   "provenance": "derived",
+   "basis": "the Crimson Isle arrival of the New Player Experience (instances/new-player-experience.json, destinations: the start position of a new character there), 13 m from the return console (Creature2 70173) and 3.5 m from WorldLocation2 8223 (zone 1236). No table names the console's arrival; the pair of 70173, whose arrival is the Levian Bay one of the same list."
+  },
+  {
+   "creature": 70663,
+   "to": {
+    "world_id": 426,
+    "zone_id": 648,
+    "position": [
+     4110.71,
+     -658.6249,
+     -5145.48
+    ],
+    "yaw": 18.2
+   },
+   "provenance": "derived",
+   "basis": "the Northern Wilds arrival of the New Player Experience (instances/new-player-experience.json, destinations: the start position of a new character there), 44 m from the console back to the Everstar Grove (Creature2 70172, whose own move waits: its activate spell is the one that crashed the client on the way back from Celestion, objective_teleports.json, Creature2 37049). No table names the console's arrival. Player report 1157: the click was refused (InstanceNotFound)."
+  },
+  {
+   "creature": 67501,
+   "to": {
+    "world_location": 49748
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49748 is the lower marker of a pair made with the ships (49635 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 67489,
+   "to": {
+    "world_location": 49747
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49747 is the lower marker of a pair made with the ships (49636 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 67491,
+   "to": {
+    "world_location": 53011
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53011 is a facing marker in the faction's camp; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 67480,
+   "to": {
+    "world_location": 53009
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53009 is a facing marker in the faction's camp, the counterpart of 53011; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 70783,
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 70782,
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03. No way back: the zone has no ship home, so a player leaves by recall (the bind point, set at a capital terminal)."
+  },
+  {
+   "creature": 46185,
+   "faction": 167,
+   "world_change": true,
+   "to": {
+    "world_id": 51,
+    "zone_id": 0,
+    "position": [
+     4044.405,
+     -803.212,
+     -2312.362
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 67490 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 46184,
+   "faction": 166,
+   "to": {
+    "world_id": 22,
+    "zone_id": 0,
+    "position": [
+     -3541.163,
+     -878.089,
+     -846.581
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 67501 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 50776,
+   "faction": 167,
+   "to": {
+    "world_id": 51,
+    "zone_id": 0,
+    "position": [
+     4063.186,
+     -803.212,
+     -2312.189
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 67489 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 50789,
+   "faction": 166,
+   "to": {
+    "world_id": 22,
+    "zone_id": 0,
+    "position": [
+     -3553.434,
+     -878.089,
+     -571.046
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 67491 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 70780,
+   "faction": 167,
+   "to": {
+    "world_id": 51,
+    "zone_id": 0,
+    "position": [
+     4038.109,
+     -803.212,
+     -2312.685
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 67480 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 70781,
+   "faction": 166,
+   "to": {
+    "world_id": 22,
+    "zone_id": 0,
+    "position": [
+     -3535.62,
+     -878.089,
+     -852.46
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 70783 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
+  },
+  {
+   "creature": 44777,
+   "faction": 167,
+   "to": {
+    "world_id": 51,
+    "zone_id": 0,
+    "position": [
+     3999.56,
+     -803.212,
+     -2322.35
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 70782 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
   }
  ],
- "held_back_reason": "These zones have no captured units and no ship back, so a player who went there could only leave by recall. Move an entry to `ships` when its zone has a way back.",
+ "held_back_reason": "These zones have no captured units and no ship back, so a player who went there could only leave by recall. Farside (67492, 67487) stays held back: no landing was tested there. Move an entry to `ships` when its zone has a way back.",
  "held_back": [
   {
    "creature": 67492,
@@ -202,54 +422,6 @@
    },
    "provenance": "derived",
    "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 44076) names WorldLocation2 36742. That the later ship kept it is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 67501,
-   "to": {
-    "world_location": 49748
-   },
-   "provenance": "guess",
-   "basis": "WorldLocation2 49748 is the lower marker of a pair made with the ships (49635 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 67489,
-   "to": {
-    "world_location": 49747
-   },
-   "provenance": "guess",
-   "basis": "WorldLocation2 49747 is the lower marker of a pair made with the ships (49636 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 67491,
-   "to": {
-    "world_location": 53011
-   },
-   "provenance": "guess",
-   "basis": "WorldLocation2 53011 is a facing marker in the faction's camp; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 67480,
-   "to": {
-    "world_location": 53009
-   },
-   "provenance": "guess",
-   "basis": "WorldLocation2 53009 is a facing marker in the faction's camp, the counterpart of 53011; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 70783,
-   "to": {
-    "world_location": 49948
-   },
-   "provenance": "derived",
-   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
-  },
-  {
-   "creature": 70782,
-   "to": {
-    "world_location": 49948
-   },
-   "provenance": "derived",
-   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
   }
  ]
 }

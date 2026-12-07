@@ -194,12 +194,12 @@ defmodule BezgelorWorld.E2E.BotScientistPathSessionTest do
   end
 
   test "Scan: a mission with no derived target creature is reported as a server gap", ctx do
-    # Mission 778 (Exile, Whitevale): no creature is derived as its target.
+    # Mission 184: no creature is derived as its target, and Jabbithole recorded none.
     s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})
-    s = Bot.sweep_path_mission(s, 778)
+    s = Bot.sweep_path_mission(s, 184)
 
-    refute Bot.sweep_path_completed?(s, 778)
-    assert %{result: :unsupported} = s.report.paths.missions[778]
+    refute Bot.sweep_path_completed?(s, 184)
+    assert %{result: :unsupported} = s.report.paths.missions[184]
     assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
     assert detail =~ "server gap"
     assert detail =~ "no creature is derived"

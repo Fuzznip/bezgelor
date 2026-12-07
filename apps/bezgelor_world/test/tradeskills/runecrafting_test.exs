@@ -664,7 +664,7 @@ defmodule BezgelorWorld.RunecraftingTest do
       {_account, character} = account_with_character()
       cid = character.id
       c = %{id: cid, name: character.name, level: 50}
-      Tradeskills.enter_world(cid)
+      Tradeskills.enter_world(cid, 50)
 
       # 4373: Divine Furor Rune: Strikethrough (83545) from 24 Sign of Air, 12 Divine Rune Fragment, 1 Divine Set Focus
       for {item, n} <- [{78_092, 24}, {78_103, 12}, {78_119, 1}] do
@@ -682,6 +682,27 @@ defmodule BezgelorWorld.RunecraftingTest do
       assert Enum.any?(packets, &match?(%P.ServerCraftingFinish{pass: true, item_id: 83_545}, &1))
       assert count(cid, 83_545) == 1
       assert BezgelorWorld.SupplySatchel.count(BezgelorWorld.SupplySatchel.load(cid), 78_092) == 0
+    end
+
+    # The client names its engraving station's unit when it makes a rune (reports #377, #659, #1261:
+    # the bar reached 100 % at a Runecrafting Station and the server refused for no station).
+    test "a Runecrafting Station serves rune schematics; it is no station for other tradeskills" do
+      rune = BezgelorData.Tradeskills.schematic(3523)
+      weapon = BezgelorData.Tradeskills.schematic(5599)
+      assert rune.tradeSkillId == BezgelorData.Tradeskills.id(:runecrafting)
+
+      # 49962 the Runecrafting Station of the cities and hubs (Woodhaven, Thayd, Illium),
+      # 63333 the Dorian one, 71681 the personal one
+      for station <- [49_962, 63_333, 71_681] do
+        assert Crafting.station_serves?(station, rune), "station #{station}"
+        refute Crafting.station_serves?(station, weapon), "station #{station}"
+      end
+
+      # A crafting station (21793, every tradeskill) still serves both; a creature that is no station neither
+      assert Crafting.station_serves?(21_793, rune)
+      assert Crafting.station_serves?(21_793, weapon)
+      refute Crafting.station_serves?(32_275, rune)
+      refute Crafting.station_serves?(nil, rune)
     end
   end
 end

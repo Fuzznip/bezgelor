@@ -642,7 +642,8 @@ defmodule BezgelorDb.Inventory do
     4 => :crafting_vouchers,
     5 => :prestige,
     6 => :shade_silver,
-    7 => :glory
+    7 => :glory,
+    9 => :cold_cash
   }
 
   @doc "Currency column for a NexusForever CurrencyType id (nil if not stored)."
@@ -819,6 +820,15 @@ defmodule BezgelorDb.Inventory do
         )
 
         {:ok, total}
+    end
+  end
+
+  @doc "Save how many of inventory item `item_id`'s imbuements are done."
+  @spec set_imbuement_progress(integer(), non_neg_integer()) :: {:ok, map()} | {:error, term()}
+  def set_imbuement_progress(item_id, progress) do
+    case Repo.get(InventoryItem, item_id) do
+      nil -> {:error, :not_found}
+      item -> item |> Ecto.Changeset.change(imbuement_progress: progress) |> Repo.update()
     end
   end
 end

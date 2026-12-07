@@ -15,6 +15,9 @@ defmodule BezgelorWorld.Zone.PetsTest do
   # Artillerybot (Exile).
   @artillerybot_summon 42814
   @artillerybot 59846
+  # Bruiser Bot (Exile), the second bot.
+  @bruiser_summon 42894
+  @bruiser 59848
 
   defp state do
     entity = %Entity{
@@ -34,7 +37,9 @@ defmodule BezgelorWorld.Zone.PetsTest do
   end
 
   defp summon(state, spell4_id, creature_id, cast_root) do
-    spec = %{effect: %{dataBits00: creature_id, durationTime: 10_000}, spell4_id: spell4_id}
+    # The client's rows: the Phantoms last 10 s, a bot's SummonPet row has no duration.
+    duration = if spell4_id in [@artillerybot_summon, @bruiser_summon], do: 0, else: 10_000
+    spec = %{effect: %{dataBits00: creature_id, durationTime: duration}, spell4_id: spell4_id}
     spec = if cast_root, do: Map.put(spec, :cast_root, cast_root), else: spec
     Pets.summon(state, @owner, spec)
   end
@@ -82,6 +87,279 @@ defmodule BezgelorWorld.Zone.PetsTest do
     assert [second] = Map.keys(pets(state))
     assert second != first
     refute Map.has_key?(state.zone_creatures.creatures, first)
+  end
+
+  # The packets Pets sent the owner (state's connection is the test process).
+  defp sent do
+    receive do
+      {:"$gen_cast", {:send_packet, opcode, bin}} -> [{opcode, bin} | sent()]
+    after
+      0 -> []
+    end
+  end
+
+  # The owner's bar, stance, spawn and despawn packets in `packets`, in the order sent.
+  defp told(packets \\ sent()) do
+    for {opcode, bin} <- packets,
+        opcode in [
+          :server_show_action_bar,
+          :server_pet_stance_changed,
+          :server_pet_spawned,
+          :server_pet_despawned
+        ] do
+      r = BezgelorProtocol.PacketReader.new(bin)
+
+      case opcode do
+        :server_show_action_bar ->
+          {:ok, slot, r} = BezgelorProtocol.PacketReader.read_bits(r, 4)
+          {:ok, set, r} = BezgelorProtocol.PacketReader.read_bits(r, 14)
+          {:ok, unit, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+          {:bar, slot, set, unit}
+
+        :server_pet_stance_changed ->
+          {:ok, unit, r} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+          {:ok, stance, _} = BezgelorProtocol.PacketReader.read_bits(r, 5)
+          {:stance, unit, stance}
+
+        _ ->
+          {:ok, unit, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
+          {if(opcode == :server_pet_spawned, do: :spawned, else: :despawned), unit}
+      end
+    end
+  end
+
+  # An Artillerybot, then a Bruiser Bot; the packets of the second summon are left unread.
+  defp bots do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [first] = Map.keys(pets(state))
+    sent()
+    state = summon(state, @bruiser_summon, @bruiser, 2)
+    [second] = Map.keys(pets(state)) -- [first]
+    {state, first, second}
+  end
+
+  # Retail's packet order (a contributor's packet logs): the bot bar (299) in slot 1 and the
+  # bot's Dismiss bar (499) in slot 2, both naming the pet, its stance, then the spawn.
+  test "a bot's summon shows the bot bar and its Dismiss bar, naming the pet, and its stance" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [bot] = Map.keys(pets(state))
+
+    assert told() == [{:bar, 1, 299, bot}, {:bar, 2, 499, bot}, {:stance, bot, 1}, {:spawned, bot}]
+
+    info = state.player_info[@owner]
+    assert Enum.map(0..3, &Pets.shown_bar(info, &1)) == [nil, 299, 499, nil]
+  end
+
+  test "a second bot gets its Dismiss bar in slot 3, after its stance" do
+    {state, first, second} = bots()
+
+    assert told() == [
+             {:bar, 1, 299, first},
+             {:bar, 2, 499, first},
+             {:stance, second, 1},
+             {:bar, 3, 499, second},
+             {:spawned, second}
+           ]
+
+    assert Pets.bar_unit(state.player_info[@owner], 3) == second
+  end
+
+  test "a Phantom shows no bar and takes no stance" do
+    summon(state(), @swarm_summon, @phantom, 77)
+    assert [{:spawned, _}] = told()
+  end
+
+  test "the last bot leaving hides slots 2 and 3, then the pet, then slot 1" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [bot] = Map.keys(pets(state))
+    sent()
+
+    state = Pets.dismiss_all(state, @owner)
+    gone = sent()
+    assert told(gone) == [{:bar, 2, 0, 0}, {:bar, 3, 0, 0}, {:despawned, bot}, {:bar, 1, 0, 0}]
+    assert pets(state) == %{}
+    assert Pets.shown_bar(state.player_info[@owner], 1) == nil
+
+    # The summon cast's listed effect goes with its pet (the client counts the bot active by it).
+    remove = BezgelorProtocol.Packets.World.ServerSpellBuffRemove
+
+    {:ok, w} =
+      remove.write(
+        %{__struct__: remove, server_unique_id: 1, targets: [@owner]},
+        BezgelorProtocol.PacketWriter.new()
+      )
+
+    assert {remove.opcode(), BezgelorProtocol.PacketWriter.to_binary(w)} in gone
+  end
+
+  test "a bot replaced hides the bars and shows them again for the new one" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [old] = Map.keys(pets(state))
+    sent()
+    state = summon(state, @artillerybot_summon, @artillerybot, 2)
+    [new] = Map.keys(pets(state))
+
+    assert told() == [
+             {:bar, 2, 0, 0},
+             {:bar, 3, 0, 0},
+             {:despawned, old},
+             {:bar, 1, 0, 0},
+             {:bar, 1, 299, new},
+             {:bar, 2, 499, new},
+             {:stance, new, 1},
+             {:spawned, new}
+           ]
+  end
+
+  # 499's one button is type 11 object 2: the Dismiss of the bot its bar names.
+  test "Dismiss in slot 3 removes only the second bot" do
+    {state, first, second} = bots()
+    sent()
+
+    state = Pets.order(state, @owner, {:button, 3, 0}, 0)
+    assert Map.keys(pets(state)) == [first]
+    assert told() == [{:bar, 3, 0, 0}, {:despawned, second}]
+  end
+
+  test "Dismiss in slot 2 removes only the first bot; the bot bar then names the second" do
+    {state, first, second} = bots()
+    sent()
+
+    state = Pets.order(state, @owner, {:button, 2, 0}, 0)
+    assert Map.keys(pets(state)) == [second]
+    assert told() == [{:bar, 2, 0, 0}, {:despawned, first}, {:bar, 1, 299, second}]
+
+    # The next bot takes the slot that was left.
+    state = summon(state, @artillerybot_summon, @artillerybot, 3)
+    [new] = Map.keys(pets(state)) -- [second]
+    assert Pets.bar_unit(state.player_info[@owner], 2) == new
+    assert Pets.bar_unit(state.player_info[@owner], 3) == second
+  end
+
+  # 299's buttons are type 12 with objects 0, 1, 2 (attack, stop, despawn) and, 4th, Go To.
+  test "the bot bar's buttons give their object's command to every bot" do
+    {state, _first, _second} = bots()
+    {state, foe} = with_foe(state)
+
+    state = Pets.order(state, @owner, {:button, 1, 0}, 0)
+    assert Enum.map(Map.values(pets(state)), & &1.attack) == [foe, foe]
+
+    state = Pets.order(state, @owner, {:button, 1, 1}, 0)
+    assert Enum.all?(Map.values(pets(state)), &(&1.attack == nil and &1.hold_off == foe))
+
+    # The 4th button is a spell (Zone.Instance.bar_button/3), not a pet command; nothing is
+    # shown in slot 4, and button 11 is empty.
+    for order <- [{:button, 1, 3}, {:button, 4, 0}, {:button, 1, 11}, {:button, 1, 4000}],
+        do: assert(Pets.order(state, @owner, order, 0) == state)
+
+    state = Pets.order(state, @owner, {:button, 1, 2}, 0)
+    assert pets(state) == %{}
+  end
+
+  test "an ActionBarSet aura's bar in the pet bar slot comes back when the bot goes" do
+    aura = %{cast_key: {@owner, 9}, spell4_id: 44_469, action_bar: %{shortcut_set: 1, set_id: 409}}
+    state = put_in(state().player_info[@owner][:auras], %{1 => aura})
+    state = summon(state, @artillerybot_summon, @artillerybot, 3)
+    sent()
+
+    Pets.order(state, @owner, {:command, 2}, 0)
+    assert {:bar, 1, 409, @owner} in told()
+  end
+
+  test "a stance order sets the bots' stance and tells the client; an unknown stance is ignored" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+    [{guid, %{stance: 1}}] = Map.to_list(pets(state))
+    sent()
+
+    state = Pets.order(state, @owner, {:stance, 0, 16}, 0)
+    assert [%{stance: 16}] = Map.values(pets(state))
+    changed = BezgelorProtocol.Packets.World.ServerPetStanceChanged
+
+    {:ok, w} =
+      changed.write(
+        %{__struct__: changed, pet_unit_id: guid, stance: 16},
+        BezgelorProtocol.PacketWriter.new()
+      )
+
+    assert sent() == [{changed.opcode(), BezgelorProtocol.PacketWriter.to_binary(w)}]
+
+    state = Pets.order(state, @owner, {:stance, 0, 3}, 0)
+    assert [%{stance: 16}] = Map.values(pets(state))
+    assert sent() == []
+  end
+
+  test "the bots' orders: attack takes the owner's target, stop drops it, go to holds a spot" do
+    {state, foe} = state() |> summon(@artillerybot_summon, @artillerybot, 1) |> with_foe()
+    sent()
+
+    state = Pets.order(state, @owner, {:command, 0}, 0)
+    assert [%{attack: ^foe}] = Map.values(pets(state))
+
+    # Stop: the order goes, and the owner's current target is left alone until they pick another.
+    state = Pets.order(state, @owner, {:command, 1}, 0)
+    assert [%{attack: nil, spot: nil, hold_off: ^foe}] = Map.values(pets(state))
+
+    state = Pets.order(state, @owner, {:go_to, {110.0, 0.0, 100.0}}, 0)
+    assert [%{attack: nil, spot: {110.0, 0.0, 100.0}}] = Map.values(pets(state))
+
+    # The bot bar's 4th button is Go To Location, a spell the server casts on the press.
+    assert {6, 41_693} = BezgelorData.Store.action_bar_shortcut(299, 3)
+  end
+
+  test "a bot's stance picks what it attacks when the owner has no target" do
+    {state, foe} = state() |> summon(@artillerybot_summon, @artillerybot, 1) |> with_foe()
+    state = put_in(state.player_info[@owner][:target], nil)
+    now = System.monotonic_time(:millisecond)
+
+    attacks = fn state ->
+      Enum.reduce(0..12, {state, []}, fn n, {state, acc} ->
+        {state, casts} = Pets.tick(state, now + n * 250)
+        {state, acc ++ for({_pet, %{target_id: ^foe}} <- casts, do: foe)}
+      end)
+      |> elem(1)
+    end
+
+    # Assist (the default) and Passive wait for a target; Aggressive takes the nearest foe (15 m).
+    assert attacks.(state) == []
+    assert attacks.(Pets.order(state, @owner, {:stance, 0, 4}, now)) == []
+    assert attacks.(Pets.order(state, @owner, {:stance, 0, 16}, now)) != []
+  end
+
+  test "no order or stance makes a bot attack a gathering node" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+
+    # An iron node 4 m in front of the owner, the owner's target.
+    {{:ok, node}, zone_creatures} =
+      Creatures.spawn_dynamic(state.zone_creatures, %{
+        creature_id: 18_563,
+        position: [100.0, 0.0, 96.0],
+        faction1: 281,
+        faction2: 281,
+        stat_overrides: [%{stat_id: 10, value: 10.0}]
+      })
+
+    zone_creatures =
+      update_in(zone_creatures.creatures[node].spawn_def, &Map.put(&1, :entity_type, 5))
+
+    state = %{state | zone_creatures: zone_creatures}
+    state = put_in(state.player_info[@owner][:target], node)
+    now = System.monotonic_time(:millisecond)
+
+    ordered = Pets.order(state, @owner, {:command, 0}, now)
+    assert Enum.all?(Map.values(pets(ordered)), &(Map.get(&1, :attack) == nil))
+
+    for stance <- [1, 2, 8, 16] do
+      state = Pets.order(state, @owner, {:stance, 0, stance}, now)
+
+      casts =
+        Enum.reduce(0..12, {state, []}, fn n, {state, acc} ->
+          {state, casts} = Pets.tick(state, now + n * 250)
+          {state, acc ++ casts}
+        end)
+        |> elem(1)
+
+      assert casts == [], "stance #{stance} attacked the node"
+    end
   end
 
   # A hostile creature 4 m in front of the owner (a Phantom reaches 25 m), the owner's target.
@@ -171,6 +449,67 @@ defmodule BezgelorWorld.Zone.PetsTest do
 
     assert {yaw, _, _} = state.zone_creatures.creatures[guid].entity.rotation
     assert_in_delta yaw, 1.2, 1.0e-6
+  end
+
+  # Owner's report (vm1, Stormtalon's Lair): "I summoned two bots and they're effectively merged
+  # rather than running separately." The Artillerybot and the Bruiser Bot are summoned by two
+  # spells, so each was the first of its spell: both stood on the one spot behind the owner and
+  # chased the owner's one position, on the same path, for as long as they lived.
+  describe "two bots of one Engineer" do
+    defp spot_of(state, guid, now),
+      do: BezgelorWorld.Zone.CreatureCombat.current_position(state.zone_creatures.creatures[guid], now)
+
+    test "are two entities that arrive apart" do
+      {state, first, second} = bots()
+
+      assert first != second
+      assert Map.has_key?(state.zone_creatures.creatures, first)
+      assert Map.has_key?(state.zone_creatures.creatures, second)
+      [a, b] = positions(state)
+      assert distance(a, b) >= 1.5
+      for p <- [a, b], do: assert(distance(p, {100.0, 0.0, 100.0}) < 5.0)
+    end
+
+    test "follow the owner side by side, not on one path" do
+      {state, first, second} = bots()
+      now = System.monotonic_time(:millisecond)
+      # The owner runs 20 m ahead (facing yaw 0 is -z).
+      state = put_in(state.entities[@owner].position, {100.0, 0.0, 80.0})
+
+      {state, _} =
+        Enum.reduce(0..24, {state, []}, fn n, {state, _} -> Pets.tick(state, now + n * 250) end)
+
+      later = now + 24 * 250 + 5_000
+      a = spot_of(state, first, later)
+      b = spot_of(state, second, later)
+      # Both came after the owner, and they are not one on top of the other.
+      for p <- [a, b], do: assert(distance(p, {100.0, 0.0, 80.0}) < 6.0)
+      assert distance(a, b) >= 1.5, "bots at #{inspect(a)} and #{inspect(b)}"
+    end
+
+    test "go to the Go To point side by side" do
+      {state, first, second} = bots()
+      state = Pets.order(state, @owner, {:go_to, {120.0, 0.0, 100.0}}, 0)
+
+      a = pets(state)[first].spot
+      b = pets(state)[second].spot
+      assert distance(a, b) >= 1.5
+      for p <- [a, b], do: assert(distance(p, {120.0, 0.0, 100.0}) < 4.0)
+    end
+
+    test "take their own stance, and dismissing one leaves the other at its post" do
+      {state, first, second} = bots()
+      sent()
+
+      state = Pets.order(state, @owner, {:stance, second, 4}, 0)
+      assert pets(state)[first].stance == 1
+      assert pets(state)[second].stance == 4
+
+      state = Pets.order(state, @owner, {:button, 2, 0}, 0)
+      assert Map.keys(pets(state)) == [second]
+      assert pets(state)[second].stance == 4
+      assert Map.has_key?(state.zone_creatures.creatures, second)
+    end
   end
 
   test "a summon from no cast (the scanbot's) replaces the pet of its spell" do

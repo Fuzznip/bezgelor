@@ -95,8 +95,9 @@ defmodule BezgelorWorld.Handler.AccountHandler do
   @doc """
   Use the dye item at an item location (NexusForever `ClientItemGenericUnlockHandler`):
   its GenericUnlockSet unlocks for the account and, when something new was
-  unlocked, the item is used up (one from the stack). An item that unlocks
-  nothing, or only what the account already has, is left alone.
+  unlocked, the item is used up (one from the stack), with ItemUpdateReason
+  GenericUnlock. An item that unlocks nothing, or only what the account already
+  has, is left alone.
   """
   @spec use_dye_item(map(), %{location: integer(), bag_index: integer()}) :: {[struct()], [atom()]}
   def use_dye_item(ctx, %{location: location, bag_index: bag_index}) do
@@ -122,8 +123,8 @@ defmodule BezgelorWorld.Handler.AccountHandler do
   defp consume_packets(model, item, location, bag_index) do
     result =
       if item.quantity > 1,
-        do: {:ok, Inventory.set_stack_count(model, item, item.quantity - 1, :consumed)},
-        else: Inventory.delete(model, {location, bag_index}, :consumed)
+        do: {:ok, Inventory.set_stack_count(model, item, item.quantity - 1, :generic_unlock)},
+        else: Inventory.delete(model, {location, bag_index}, :generic_unlock)
 
     with {:ok, model} <- result,
          {:ok, packets} <- Inventory.commit(model) do

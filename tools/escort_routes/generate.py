@@ -59,6 +59,9 @@ another, hidden objective of the quest stands (QuestObjective flags 0x8: the pla
 hidden checklist "invis - updates checklist" of the five Strange Panels, whose five node events are each 6 to
 8 m from one of them).
 
+`jumps` (designed, JUMPS): the travelled nodes of a route at the foot of a rise a normal jump cannot
+climb, and the spells the follower is given there. No client table links the spells to the route.
+
     python3 -I tools/escort_routes/generate.py [--data DIR] [--terrain DIR] [--out FILE] [--check] [--report]
 
 `--check` exits 1 when the committed file would change (2 without the client tables). `--report` prints every
@@ -100,6 +103,19 @@ STEP = 10.0              # a designed route: a point every STEP
 GROUND = 3.0             # ... on the terrain when both its ends stand this close to it
 WALK = 3.0               # walkLand of a unit with no model row (the most common value)
 MOVE_SPEED = 100         # UnitProperty2 MoveSpeedMultiplier
+
+# Designed jumps by objective: the travelled nodes where Spline2 leaves the ground, and what the follower gets.
+JUMPS = {
+    6165: {
+        'nodes': [11, 17],
+        'spells': [24881, 79423],
+        'provenance': 'guess',
+        'basis': ('Spline2 3377 leaves the terrain upward after nodes 11 and 17 (about 15 m each; its node events 2 '
+                  'and 3 come just before). Spell4 24881 "Anomaly Chaser - Q3827 - Jump and Speed boost" is the '
+                  'anomaly spell that raises JumpHeight; 79423 "Q4526" is the slow fall. Which spells retail cast, '
+                  'and where, is not known: a recording would settle it.'),
+    },
+}
 
 ESCORT_TEXT = re.compile(r'\b(escort|follow|tour)\b|\btravel with\b', re.I)
 WATCH_TEXT = re.compile(r'\bwait for (an? |the )?\$\(creature=\d+\) to\b', re.I)
@@ -396,6 +412,8 @@ def escort_record(t, world, qid, objectives, i, oid, kind, units, terrain, repor
                                                speed_what, ' Also matching: %s.' % ', '.join(map(str, others))
                                                if others else '')),
         })
+        if oid in JUMPS:
+            record['jumps'] = JUMPS[oid]
         return record
     start = designed_start(t, world, objectives, i, units, starts)
     goal = designed_goal(t, world, qid, oid, start[1]) if start else None
@@ -476,7 +494,8 @@ def build(d, terrain_dir, report=False):
                      '`ride` (done when the ride on `vehicle_creature_id` ends, vehicle_routes.json). `creature_id` '
                      'walks from `start` along `spline_ids` (a client Spline2) or `points` (designed) to '
                      '`destination` at `speed`; at each of `events` (a travelled node of the spline) the player uses '
-                     'that unit. Designed: docs/design/designed-values.md, "Escorts and tours".'),
+                     'that unit; a follower standing at the foot of one of `jumps`\' nodes, once the unit has left it, is '
+                     'given its spells. Designed: docs/design/designed-values.md, "Escorts and tours".'),
         'escort_routes': records,
     }
 

@@ -173,7 +173,7 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
           online get a new-mail notice at once; everyone else finds it at their next login.
         </p>
 
-        <form id="compose-form" phx-change="validate" phx-submit="send" class="space-y-4 mt-2">
+        <form method="post" id="compose-form" phx-change="validate" phx-submit="send" class="space-y-4 mt-2">
           <div class="form-control">
             <label class="label"><span class="label-text">Recipients</span></label>
             <select name="mode" class="select select-bordered" id="compose-mode">
@@ -433,6 +433,7 @@ defmodule BezgelorPortalWeb.Admin.MailLive do
         <h2 class="card-title">Mail log</h2>
 
         <form
+          method="post"
           id="log-filter-form"
           phx-submit="filter_log"
           class="grid grid-cols-2 md:grid-cols-6 gap-2 items-end"

@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -31,6 +32,40 @@ class TransformItem(unittest.TestCase):
 
     def test_item_source_id_defaults_to_zero(self):
         self.assertEqual(extract_game_data.transform_item({"ID": 7})["item_source_id"], 0)
+
+
+class DisplayAttacks(unittest.TestCase):
+    """The attack of the model an appearance draws (creatures with no model info)."""
+
+    def test_an_appearance_takes_the_attack_of_its_model(self):
+        tables = {
+            "Race.tbl": [{"ID": 1, "maleAssetPath": "Art\\Character\\Human\\Male\\m.m3",
+                          "femaleAssetPath": "Art\\Character\\Human\\Female\\f.m3"}],
+            "Spell4.tbl": [{"ID": 100, "description": "Yeti - Auto-Attack #1"}],
+            "Spell4Effects.tbl": [{"spellId": 100, "effectType": 8, "parameterType00": 1}],
+        }
+        displays = [
+            {"ID": 1, "assetPath": "Art\\Creature\\Yeti\\Yeti.m3", "raceId": 0, "sex": 0},
+            {"ID": 2, "assetPath": "", "raceId": 1, "sex": 1},
+            {"ID": 3, "assetPath": "Art\\Prop\\Egg\\Egg.m3", "raceId": 0, "sex": 0},
+            {"ID": 4, "assetPath": "", "raceId": 0, "sex": 0},
+        ]
+
+        class Stub:
+            def __init__(self, path):
+                self.rows = tables[os.path.basename(path)]
+
+            def extract(self):
+                return self.rows
+
+        with mock.patch.object(extract_game_data, "TblExtractor", Stub), \
+                mock.patch.object(extract_game_data, "TBL_DIR", Path("DB")):
+            rows = {r["ID"]: r["spell4Id"] for r in extract_game_data.transform_creature_display_attacks(displays)}
+
+        self.assertEqual(rows[1], 100)
+        self.assertEqual(rows[2], extract_game_data.HUMANOID_AUTO_ATTACK)
+        self.assertEqual(rows[3], 0)
+        self.assertEqual(rows[4], 0)
 
 
 class ProducedFiles(unittest.TestCase):

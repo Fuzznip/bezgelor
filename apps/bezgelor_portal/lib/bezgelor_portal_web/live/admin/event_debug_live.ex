@@ -116,7 +116,7 @@ defmodule BezgelorPortalWeb.Admin.EventDebugLive do
             <span id="global-state" class={["badge", if(@toggles.global, do: "badge-warning", else: "badge-ghost")]}>
               {until(@toggles.global)}
             </span>
-            <form :if={@can_toggle and !@toggles.global} id="global-on" phx-submit="global" class="flex gap-2 items-center">
+            <form method="post" :if={@can_toggle and !@toggles.global} id="global-on" phx-submit="global" class="flex gap-2 items-center">
               <input type="hidden" name="on" value="true" />
               <input name="hours" value="1" class="input input-bordered input-xs w-16" /> h
               <button class="btn btn-warning btn-xs">Record everyone</button>
@@ -140,7 +140,7 @@ defmodule BezgelorPortalWeb.Admin.EventDebugLive do
             </ul>
           </div>
 
-          <form :if={@can_toggle} id="character-on" phx-submit="character" class="flex gap-2 items-center">
+          <form method="post" :if={@can_toggle} id="character-on" phx-submit="character" class="flex gap-2 items-center">
             <input name="character" placeholder="Character id" class="input input-bordered input-xs w-32" />
             <input name="hours" value="24" class="input input-bordered input-xs w-16" /> h
             <button class="btn btn-xs">Record character</button>
@@ -150,7 +150,7 @@ defmodule BezgelorPortalWeb.Admin.EventDebugLive do
 
       <div class="card bg-base-100 shadow">
         <div class="card-body p-4">
-          <form id="show-character" phx-submit="show" class="flex gap-2 items-center">
+          <form method="post" id="show-character" phx-submit="show" class="flex gap-2 items-center">
             <span class="font-semibold">Debug rows of character</span>
             <input name="character" value={@character_id} class="input input-bordered input-xs w-32" />
             <button class="btn btn-xs">Show</button>

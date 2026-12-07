@@ -12,6 +12,7 @@ measurements: `docs/research/2026-10-11-observability.md`.
 | Saving player progress: write-behind queue, oldest queued write, lag, retries, dropped writes | portal `/admin/metrics`, card "Saving player progress"; `write_behind` in `/health` | `server.view_metrics` |
 | Everything else (every metric, request logger, processes, ETS, Ecto stats) | portal `/admin/dashboard` (Phoenix LiveDashboard) | `server.view_metrics` |
 | Log level per subsystem | portal `/admin/logging` | view `server.view_metrics`, change `server.set_log_levels` |
+| Client messages that have no handler, ranked by the connections that sent them | portal `/admin/insights`, card "Client messages without a handler" | `stream.view` |
 | Alerts | banner on `/admin` and `/admin/metrics`; `[Alert]` warnings in the log | `server.view_metrics` |
 | Health | `GET :4002/health` (JSON, 503 when down), `GET :4002/health/live`, `scripts/health.sh` | none |
 | Logs | console, `logs/dev.log` (dev), JSON lines in production (`LOG_FORMAT=json`) | |

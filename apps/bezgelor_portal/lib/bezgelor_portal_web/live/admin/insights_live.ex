@@ -3,6 +3,7 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
   Dashboards from the event stream (F12, `stream.view`): population over
   time, quest funnels, economy sources and sinks, zone activity, per-minute
   combat and zone performance rollups, over the last day, week or month.
+  The client messages still without a handler are ranked from `packet.unhandled`.
   History comes from `event_rollups` and `game_events`; the live tiles at
   the top still come from F9's in-memory ring (`BezgelorWorld.Telemetry.Store`).
   """
@@ -10,6 +11,7 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
 
   alias Bezgelor.Events.Query
   alias BezgelorPortalWeb.StreamCharts
+  alias BezgelorProtocol.PacketEvents
   alias BezgelorWorld.Telemetry.Store
 
   @windows %{"day" => {86_400, "hour"}, "week" => {7 * 86_400, "hour"}, "month" => {30 * 86_400, "day"}}
@@ -64,7 +66,8 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
       funnel: Query.quest_funnel(from, to, 20),
       sources: for(e <- economy, e.direction == "source", do: {"#{e.reason} (#{e.currency_id})", e.total}),
       sinks: for(e <- economy, e.direction == "sink", do: {"#{e.reason} (#{e.currency_id})", e.total}),
-      zones: Query.zone_activity(from, to, 20)
+      zones: Query.zone_activity(from, to, 20),
+      unhandled: Query.unhandled_messages(from, to) |> PacketEvents.still_unhandled() |> Enum.take(25)
     )
   end
 
@@ -89,7 +92,7 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
             Raw events: <.link navigate={~p"/admin/event-stream"} class="link">Event Stream</.link>.
           </p>
         </div>
-        <form id="window-form" phx-change="window">
+        <form method="post" id="window-form" phx-change="window">
           <select name="window" class="select select-bordered select-sm">
             <option value="day" selected={@window == "day"}>Last 24 hours</option>
             <option value="week" selected={@window == "week"}>Last 7 days</option>
@@ -164,7 +167,52 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
           </div>
         </div>
       </div>
+
+      <div class="card bg-base-100 shadow">
+        <div class="card-body p-4">
+          <h3 class="font-semibold">Client messages without a handler</h3>
+          <p class="text-sm text-base-content/70">
+            Ranked by the connections that sent each one; a connection counts once, however often it repeats a message.
+            Messages that have a handler now are left out.
+          </p>
+          <table id="unhandled-messages" class="table table-xs">
+            <thead>
+              <tr>
+                <th>Message</th>
+                <th>Opcode</th>
+                <th>Server</th>
+                <th>Connections</th>
+                <th>Accounts</th>
+                <th>Last seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :if={@unhandled == []}>
+                <td colspan="6" class="text-base-content/50">None in this range.</td>
+              </tr>
+              <tr :for={m <- @unhandled}>
+                <td>
+                  <.link
+                    navigate={~p"/admin/event-stream?#{%{type: "packet.unhandled"}}"}
+                    class="link"
+                  >
+                    {m.opcode}
+                  </.link>
+                </td>
+                <td class="font-mono">{opcode_hex(m.id)}</td>
+                <td>{m.server}</td>
+                <td>{m.connections}</td>
+                <td>{m.accounts}</td>
+                <td>{Calendar.strftime(m.last_seen, "%Y-%m-%d %H:%M")}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
     """
   end
+
+  defp opcode_hex(nil), do: "-"
+  defp opcode_hex(id), do: "0x" <> String.pad_leading(Integer.to_string(id, 16), 4, "0")
 end

@@ -1,0 +1,89 @@
+{
+ "_comment": "Open-world units that stand only while a live event is on (BezgelorWorld.LiveEvents), by event id of designed_live_events.json. Entries have the shape of designed_spawns.json.",
+ "events": {
+  "winterfest": {
+   "spawns": [
+    {
+     "world_id": 22,
+     "creature_id": 68648,
+     "entity_type": 0,
+     "position": [
+      -3485.07,
+      -884.964,
+      -991.752
+     ],
+     "rotation": [
+      -1.58,
+      0.0,
+      0.0
+     ],
+     "area_id": 2196,
+     "level": 50,
+     "world_location_id": 49200,
+     "provenance": "derived",
+     "basis": "WorldLocation2 49200, quest 9829's receiver"
+    },
+    {
+     "world_id": 22,
+     "creature_id": 68653,
+     "entity_type": 14,
+     "position": [
+      -3497.18,
+      -884.964,
+      -991.757
+     ],
+     "rotation": [
+      -1.5456,
+      0.0,
+      0.0
+     ],
+     "area_id": 2196,
+     "level": 50,
+     "world_location_id": 49201,
+     "provenance": "derived",
+     "basis": "WorldLocation2 49201, the marker of quest 9829's teleporter step (18798)"
+    },
+    {
+     "world_id": 51,
+     "creature_id": 68652,
+     "entity_type": 0,
+     "position": [
+      3717.6,
+      -837.912,
+      -1638.79
+     ],
+     "rotation": [
+      2.4673,
+      0.0,
+      0.0
+     ],
+     "area_id": 4408,
+     "level": 50,
+     "world_location_id": 49202,
+     "provenance": "derived",
+     "basis": "WorldLocation2 49202, quest 9830's receiver"
+    },
+    {
+     "world_id": 51,
+     "creature_id": 68654,
+     "entity_type": 14,
+     "position": [
+      3717.78,
+      -834.297,
+      -1650.86
+     ],
+     "rotation": [
+      2.8809,
+      0.0,
+      0.0
+     ],
+     "area_id": 4408,
+     "level": 50,
+     "world_location_id": 49203,
+     "provenance": "derived",
+     "basis": "WorldLocation2 49203, the marker of quest 9830's teleporter step (18800)"
+    }
+   ]
+  }
+ }
+}

@@ -163,7 +163,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
 
         <!-- Placeholder search form -->
         <div class="mt-6 opacity-50 pointer-events-none">
-          <form class="flex flex-wrap gap-4 items-end">
+          <form method="post" class="flex flex-wrap gap-4 items-end">
             <div class="form-control">
               <label class="label"><span class="label-text">Character</span></label>
               <input type="text" class="input input-bordered input-sm" placeholder="Character name" disabled />
@@ -207,7 +207,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
             All grants are logged to the audit log.
           </p>
 
-          <form phx-submit="send_gift" class="space-y-4">
+          <form method="post" phx-submit="send_gift" class="space-y-4">
             <!-- Recipient -->
             <div class="form-control">
               <label class="label">

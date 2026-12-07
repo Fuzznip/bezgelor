@@ -48,10 +48,13 @@ defmodule BezgelorWorld.Crafting.CircuitFlowTest do
 
   defp request(attrs \\ %{}) do
     Map.merge(
-      %{schematic_id: 5599, station_unit_id: 1, power_core_item_id: 13_940, temp: @crit, ap_sp_split_delta: 0, charge_counts: [0]},
+      %{schematic_id: 5599, station_unit_id: 1, power_core_item_id: 13_940, temp: stats([@crit]), ap_sp_split_delta: 0, charge_counts: [0]},
       attrs
     )
   end
+
+  # CraftStats as the client packs it (WildStar64 0x14059d660): one byte per socket, the property id plus one
+  defp stats(props), do: props |> Enum.with_index() |> Enum.reduce(0, fn {p, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(p + 1, 8 * i)) end)
 
   defp encodes!(packets) do
     for p <- packets do
@@ -128,13 +131,24 @@ defmodule BezgelorWorld.Crafting.CircuitFlowTest do
     assert with_gear[@crit] > Map.get(without, @crit, 0.0)
   end
 
+  # Reports #529, #911, #929, #1213 (the bar reached 100 % and nothing was made): the server read the
+  # byte as the property itself, so the client's choice became the next property (uncraftable:
+  # bad_property; craftable but of another group: a mismatch, over_cap).
+  test "CraftStats carries each socket's property plus one; 0 is no property" do
+    assert Crafting.props_from_stats(stats([@crit])) == [@crit, 0, 0, 0, 0]
+    assert Crafting.props_from_stats(stats([@crit, 32, 5])) == [@crit, 32, 5, 0, 0]
+    assert Crafting.props_from_stats(0) == [0, 0, 0, 0, 0]
+    # the byte the client sends for Rating_CritChanceIncrease (34)
+    assert Crafting.props_from_stats(35) == [@crit, 0, 0, 0, 0]
+  end
+
   test "refusals change nothing: no core, not a core, missing core, too much charge, bad choices", %{character: c, cid: cid} do
     {:ok, _} = start(ctx(c))
 
     assert {:error, :no_power_core} = Crafting.complete(ctx(c), :circuit, request(%{power_core_item_id: 0}))
     assert {:error, :not_a_power_core} = Crafting.complete(ctx(c), :circuit, request(%{power_core_item_id: 81_821}))
     assert {:error, :missing_power_core} = Crafting.complete(ctx(c), :circuit, request(%{power_core_item_id: 13_943}))
-    assert {:error, :over_cap} = Crafting.complete(ctx(c), :circuit, request(%{charge_counts: [4], temp: 32}))
+    assert {:error, :over_cap} = Crafting.complete(ctx(c), :circuit, request(%{charge_counts: [4], temp: stats([32])}))
     assert {:error, :bad_property} = Crafting.complete(ctx(c), :circuit, request(%{temp: 0}))
     assert {:error, :charge_range} = Crafting.complete(ctx(c), :circuit, request(%{charge_counts: [0xFFFFFFFB]}))
 
@@ -183,7 +197,7 @@ defmodule BezgelorWorld.Crafting.CircuitFlowTest do
     ctx = ctx(c, %{rand01: fn -> 0.0 end})
     assert {:ok, [%P.ServerCraftingCurrentCraft{}]} = Crafting.auto_craft(ctx, %{spellcast_id: 0, schematic_id: 6391, station_unit_id: 1, count: 1})
 
-    request = %{schematic_id: 6391, station_unit_id: 1, power_core_item_id: 0, temp: @crit, ap_sp_split_delta: 1, charge_counts: [0xFFFFFFFC]}
+    request = %{schematic_id: 6391, station_unit_id: 1, power_core_item_id: 0, temp: stats([@crit]), ap_sp_split_delta: 1, charge_counts: [0xFFFFFFFC]}
     assert {:ok, packets} = Crafting.complete(ctx, :circuit, request)
     assert %P.ServerCraftingFinish{pass: true, item_id: 81_392} = List.last(packets)
     assert count(cid, 81_392) == 1

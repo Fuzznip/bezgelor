@@ -105,6 +105,31 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     assert headings == entries |> Enum.map(&length(&1.sections)) |> Enum.sum()
   end
 
+  test "a release's known issues have their own section after its fixes, with its icon", %{conn: conn} do
+    html = conn |> get("/community/release-notes") |> html_response(200)
+    entries = BezgelorWorld.BugReport.ReleaseNotes.entries()
+    entry = Enum.find(entries, fn e -> Enum.any?(e.sections, &(&1.key == :known_issues)) end)
+    assert entry, "no release has a Known Issues section"
+
+    [_, article] = String.split(html, ~s(id="release-#{entry.date}"), parts: 2)
+    [article, _] = String.split(article, "</article>", parts: 2)
+
+    [before_known, known] = String.split(article, ~s(class="rel-sec rel-known"), parts: 2)
+    assert before_known =~ ~s(class="rel-sec rel-fixed")
+    assert known =~ "hero-exclamation-triangle"
+    assert known =~ ~r/<h3[^>]*>\s*<span[^>]*><\/span>\s*Known Issues\s*<\/h3>/
+
+    escape = &(&1 |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string())
+    known_items = Enum.find(entry.sections, &(&1.key == :known_issues)).items
+
+    for item <- known_items do
+      assert known =~ escape.(item.text)
+      refute before_known =~ escape.(item.text)
+    end
+
+    refute article =~ "Known issue:"
+  end
+
   test "a tag after a release line has no space inside its edges, so it cannot break after its left border",
        %{conn: conn} do
     html = conn |> get("/community/release-notes") |> html_response(200)

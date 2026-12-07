@@ -10,6 +10,7 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
   alias BezgelorWorld.Account.Entitlements, as: AccountEntitlements
   alias BezgelorWorld.Account.Unlocks
   alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Handler.{AccountHandler, InventoryHandler}
 
   alias BezgelorProtocol.Packets.World.{
     ServerAccountCurrencyGrant,
@@ -21,6 +22,8 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
     ServerGenericUnlockAccount,
     ServerGenericError,
     ServerGenericUnlockResult,
+    ServerItemDelete,
+    ServerItemStackCountUpdate,
     ServerPendingAccountItemAdd,
     ServerPendingAccountItemRemove,
     ServerRewardPropertySet
@@ -137,6 +140,35 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
       assert {:ok, [%ServerGenericUnlockAccount{entry_id: 101}, %{result: :granted}]} = Unlocks.unlock_set(account.id, set)
       assert {:already, _} = Unlocks.unlock_set(account.id, set)
       assert Unlocks.dye_unlocked?(account.id, 2)
+    end
+
+    # Using a dye item from the bags (ClientItemGenericUnlock) unlocked the dye and used the item up, then
+    # the reply raised FunctionClauseError in NetworkItem.reason(:consumed) while it was written, so the
+    # connection closed (Discord report 1579287232316178503, production reports 1648 and 1650).
+    test "a dye item used from the bags is used up and every reply packet is written", %{ctx: ctx, account: account} do
+      item = bag_item(ctx.character_id, 29004, 1)
+      {packets, effects} = AccountHandler.use_dye_item(ctx, %{location: 1, bag_index: item.index})
+
+      assert effects == [:items_changed]
+      assert [%ServerGenericUnlockAccount{entry_id: 101}, %ServerGenericUnlockResult{result: :granted} | used] = packets
+      assert [%ServerItemDelete{guid: guid, reason: :generic_unlock}] = used
+      assert guid == item.id
+      assert {:reply_multi_world_encrypted, encoded, %{}} = InventoryHandler.reply(packets, %{})
+      assert length(encoded) == 3
+      assert Inventory.get_item(Inventory.load(ctx.character_id), 1, item.index) == nil
+      assert GenericUnlocks.list(account.id) == [101]
+    end
+
+    test "a dye item from a stack takes one and the stack count update is written", %{ctx: ctx} do
+      # item 92340 is a dye that stacks to 99
+      item = bag_item(ctx.character_id, 92340, 2)
+      assert item.quantity == 2
+      {packets, [:items_changed]} = AccountHandler.use_dye_item(ctx, %{location: 1, bag_index: item.index})
+
+      assert [%{stack_count: 1, reason: :generic_unlock}] =
+               Enum.filter(packets, &match?(%ServerItemStackCountUpdate{}, &1))
+
+      assert {:reply_multi_world_encrypted, _encoded, %{}} = InventoryHandler.reply(packets, %{})
     end
 
     test "known ramps are the unlocked entries' ramps (learnable ones only)", %{account: account} do
@@ -294,5 +326,13 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
       assert [%ServerAccountOperationResult{operation: 4, result: 16}] = Items.refuse_gift()
       assert [%ServerAccountOperationResult{operation: 2, result: 19}] = Items.refuse_return()
     end
+  end
+
+  # A stack of `count` of an item put in the character's bags and committed; the item as loaded.
+  defp bag_item(character_id, item_id, count) do
+    {:ok, model} = character_id |> Inventory.load() |> Inventory.create(item_id, count)
+    {:ok, _packets} = Inventory.commit(model)
+    [item] = Enum.filter(Inventory.items(Inventory.load(character_id)), &(&1.item_id == item_id))
+    item
   end
 end

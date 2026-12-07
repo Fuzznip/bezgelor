@@ -209,6 +209,36 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
     end
   end
 
+  @doc """
+  The units of `zone_creatures` limited to one faction, `%{unit_id => faction_id}`: the derived
+  returns of the one-way ships (`BezgelorWorld.TransportShips` entries with a faction). The zone
+  indexes them when it loads.
+  """
+  @spec faction_limited(map()) :: %{non_neg_integer() => non_neg_integer()}
+  def faction_limited(%{creatures: creatures}) do
+    for {unit_id, creature} <- creatures,
+        id = creature_id(creature),
+        id != nil,
+        %{faction: faction} <- [BezgelorWorld.TransportShips.get(id)],
+        into: %{},
+        do: {unit_id, faction}
+  end
+
+  def faction_limited(_zone_creatures), do: %{}
+
+  @doc """
+  The units of `limited` (`faction_limited/1`) a player of `faction_id` does not see: those of
+  the other faction. The client draws some of them for both factions (44777 has no prerequisite
+  at all; 70780 and 70781 are drawn for both, dim for one), so the server does not send them.
+  A player of no known faction is shown everything, as before.
+  """
+  @spec faction_hidden(map(), non_neg_integer() | nil) :: MapSet.t()
+  def faction_hidden(limited, faction_id) when is_integer(faction_id) do
+    for {unit_id, faction} <- limited, faction != faction_id, into: MapSet.new(), do: unit_id
+  end
+
+  def faction_hidden(_limited, _faction_id), do: MapSet.new()
+
   defp creature_id(%{entity: %{creature_id: id}}) when is_integer(id), do: id
   defp creature_id(_creature), do: nil
 end

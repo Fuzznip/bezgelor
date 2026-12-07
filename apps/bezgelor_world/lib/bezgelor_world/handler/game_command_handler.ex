@@ -14,6 +14,13 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
   u32 as the command when it is one of those ids (designed), starts the
   command's spell in the player's zone, and logs every message at info so the
   client test shows what arrives.
+
+  A button of a bar the server shows (ServerShowActionBar: an ActionBarSet aura's bar, the
+  Engineer's bot bar) sends this message too, seen in the client: the first u32 is then the
+  client's cast counter, the 4-bit fields the button (index) and the bar (its ShortcutSet:
+  0 vehicle, 1 pet bar), the target the player's target, and Position the point the button's
+  reticle was placed at (Go To Location). Such a press casts the button's spell
+  (`Zone.Instance.bar_button/3`) and is not read as a command.
   """
   @behaviour BezgelorProtocol.Handler
 
@@ -33,7 +40,7 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
     with {:ok, first, r} <- PacketReader.read_bits(r, 32),
          {:ok, index, r} <- PacketReader.read_bits(r, 4),
          {:ok, set, r} <- PacketReader.read_bits(r, 4),
-         {:ok, target, _r} <- PacketReader.read_bits(r, 32) do
+         {:ok, target, r} <- PacketReader.read_bits(r, 32) do
       session = state.session_data
 
       Logger.info(
@@ -41,7 +48,15 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
           "index #{index}, set #{set}, target #{target}"
       )
 
-      command(first, session)
+      button = %{
+        set: set,
+        index: index,
+        target: target,
+        position: position(r),
+        client_cast_id: first
+      }
+
+      if bar_button(session, button) != :cast, do: command(first, session)
       {:ok, state}
     else
       {:error, reason} ->
@@ -59,6 +74,25 @@ defmodule BezgelorWorld.Handler.GameCommandHandler do
     do: started(session, Recall.cast_spell(session, escape_spell(), 0), :escape_house)
 
   defp command(_other, _session), do: :ok
+
+  defp bar_button(session, button) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      BezgelorWorld.Zone.Instance.bar_button({world_id, session[:instance_id] || 1}, guid, button)
+    end
+  catch
+    # The zone went (a world change in flight): not a bar press then.
+    :exit, _ -> :none
+  end
+
+  # Position: three floats, or nil when the message ends before them.
+  defp position(r) do
+    with {:ok, x, r} <- PacketReader.read_float32(r),
+         {:ok, y, r} <- PacketReader.read_float32(r),
+         {:ok, z, _r} <- PacketReader.read_float32(r),
+         do: {x, y, z},
+         else: (_ -> nil)
+  end
 
   defp house(session) do
     case BezgelorWorld.Housing.house_destination(session[:character_id]) do

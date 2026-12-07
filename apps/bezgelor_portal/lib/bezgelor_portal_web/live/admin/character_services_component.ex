@@ -170,6 +170,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
 
       <div :if={@can_modify} class="grid gap-4 md:grid-cols-2">
         <form
+          method="post"
           id="bank-grant"
           phx-submit="bank_grant"
           phx-target={@myself}
@@ -196,6 +197,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
         </form>
 
         <form
+          method="post"
           id="bank-slots"
           phx-submit="bank_slots"
           phx-target={@myself}
@@ -323,6 +325,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
 
       <div :if={@can_modify} class="grid gap-4 md:grid-cols-2">
         <form
+          method="post"
           id="bind-set"
           phx-submit="bind_set"
           phx-target={@myself}

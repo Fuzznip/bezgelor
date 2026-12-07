@@ -246,7 +246,7 @@ defmodule BezgelorPortalWeb.Admin.LootLive do
       <div class="card bg-base-100 shadow lg:col-span-2">
         <div class="card-body">
           <h2 class="card-title">By creature</h2>
-          <form id="creature-form" phx-submit="lookup_creature" class="flex flex-wrap gap-2 items-end">
+          <form method="post" id="creature-form" phx-submit="lookup_creature" class="flex flex-wrap gap-2 items-end">
             <label class="form-control">
               <span class="label-text">Creature id</span>
               <input type="text" name="creature[creature_id]" value={@creature_form["creature_id"]} class="input input-bordered input-sm w-32" />
@@ -271,7 +271,7 @@ defmodule BezgelorPortalWeb.Admin.LootLive do
       <div class="card bg-base-100 shadow">
         <div class="card-body">
           <h2 class="card-title">By item</h2>
-          <form id="item-form" phx-submit="lookup_item" class="flex gap-2 items-end">
+          <form method="post" id="item-form" phx-submit="lookup_item" class="flex gap-2 items-end">
             <label class="form-control">
               <span class="label-text">Item id</span>
               <input type="text" name="item[item_id]" value={@item_form["item_id"]} class="input input-bordered input-sm w-32" />
@@ -405,7 +405,7 @@ defmodule BezgelorPortalWeb.Admin.LootLive do
     <div class="card bg-base-100 shadow">
       <div class="card-body">
         <h2 class="card-title">Drop simulator</h2>
-        <form id="sim-form" phx-submit="simulate" class="flex flex-wrap gap-2 items-end">
+        <form method="post" id="sim-form" phx-submit="simulate" class="flex flex-wrap gap-2 items-end">
           <label class="form-control">
             <span class="label-text">Creature id</span>
             <input type="text" name="sim[creature_id]" value={@form["creature_id"]} class="input input-bordered input-sm w-32" />
@@ -542,7 +542,7 @@ defmodule BezgelorPortalWeb.Admin.LootLive do
               <td class="font-semibold">{name}</td>
               <td>x{Map.get(@multipliers, String.to_existing_atom(name), 1.0)}</td>
               <td>
-                <form :if={@can_manage} id={"multiplier-#{name}"} phx-submit="set_multiplier" class="flex gap-2">
+                <form method="post" :if={@can_manage} id={"multiplier-#{name}"} phx-submit="set_multiplier" class="flex gap-2">
                   <input type="hidden" name="name" value={name} />
                   <input type="text" name="value" value={Map.get(@multipliers, String.to_existing_atom(name), 1.0)} class="input input-bordered input-sm w-24" />
                   <button type="submit" class="btn btn-sm">Set</button>

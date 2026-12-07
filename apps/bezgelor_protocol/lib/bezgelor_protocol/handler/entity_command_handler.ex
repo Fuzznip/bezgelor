@@ -87,12 +87,12 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
 
         # On a lift the client's positions are relative to it: the server works with the
         # zone's (the others are sent what the client sent).
-        {state, packet} = on_platform(packet, state)
+        {state, packet, ridden?} = on_platform(packet, state)
 
         # The server checks how far the player could have moved (MovementCheck): in
         # :reject mode a position that fails is neither relayed nor applied, and the
         # client is put back.
-        case check_movement(packet, state) do
+        case if(ridden?, do: {:ok, state}, else: check_movement(packet, state)) do
           {:ok, state} ->
             broadcast_movement(packet, payload, state)
 
@@ -122,8 +122,13 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
     state = note_platform(ClientEntityCommand.platform(packet), packet, state)
 
     case state.session_data[:platform] do
-      {unit, :lift} -> {state, relative_to_world(packet, unit, state)}
-      _ -> {state, packet}
+      {unit, :lift} ->
+        world = relative_to_world(packet, unit, state)
+        # A ride: a relative position the platform turned into the zone's, of a player who got on beside it.
+        {state, world, world != packet and match?({^unit, true}, state.session_data[:riding])}
+
+      _ ->
+        {state, packet, false}
     end
   end
 
@@ -140,10 +145,42 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
         true -> {unit, :other}
       end
 
+    state = note_ride(state, zone, kind)
+
     guid = state.session_data[:entity_guid]
     if zone != nil and guid != nil, do: ZoneInstance.player_platform(zone, guid, unit)
 
     put_in(state, [Access.key(:session_data), :platform], kind)
+  end
+
+  # A rider on a platform the zone moves is moved by the server's own platform, not by its feet: the
+  # movement check stands aside for its relative positions. A ride starts only beside the platform (the
+  # position the server holds is within `@boarding_m` of it), and stepping off is free, as after any
+  # change of what moves the player: the server's last position may be where a rider who stood still
+  # got on.
+  @boarding_m 40.0
+
+  defp note_ride(state, zone, {unit, :lift}) do
+    cond do
+      match?({^unit, true}, state.session_data[:riding]) -> state
+      boarding?(state, zone, unit) -> put_in(state.session_data[:riding], {unit, true})
+      true -> state
+    end
+  end
+
+  defp note_ride(%{session_data: %{riding: _}} = state, _zone, _kind) do
+    MovementCheck.control_changed(%{state | session_data: Map.delete(state.session_data, :riding)})
+  end
+
+  defp note_ride(state, _zone, _kind), do: state
+
+  defp boarding?(state, zone, unit) do
+    with %{position: {x, y, z}} <- state.session_data[:entity],
+         {:ok, {px, py, pz}} <- ZoneInstance.platform_to_world(zone, unit, {0.0, 0.0, 0.0}) do
+      :math.sqrt((x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2) <= @boarding_m
+    else
+      _ -> false
+    end
   end
 
   # A relative position is a few metres at most; a larger one is the world's (a teleport the client

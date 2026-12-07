@@ -28,7 +28,8 @@ defmodule BezgelorWorld.Challenge do
       Ability (1) casts of Spell4 `target`; General (2) a Spell4 or TargetGroup
       target like the others, or with target 0 the touches of its challenge
       NPCs (`touch_creatures/1`: Flitterfly Chaser's flitterflies) when it has
-      some, else reaching its indicator location; Item (4) and Collect (5) kills or uses (activations) of the
+      some, or with a reward pane the uses of the pane's units (Frantic Field
+      Medicine's wounded; `pane_counts?/1`), else reaching its indicator location; Item (4) and Collect (5) kills or uses (activations) of the
       units in `targetGroupIdRewardPane` (designed: a drop each). The panes say
       which: of the 75 Collect challenges, 36 panes hold only challenge objects
       (Creature2 creation type 8, such as Pilfering Pearls' Seaspine Mollusk, used
@@ -658,6 +659,16 @@ defmodule BezgelorWorld.Challenge do
   defp counts?(%{type: @type_general, target: 0, touch: [_ | _] = creatures}, {:touch, cid}),
     do: cid in creatures
 
+  # A General challenge with no target and a reward pane counts the uses of the pane's units, as an
+  # Item or Collect challenge does (Frantic Field Medicine 112: pane 4376, its wounded roan and
+  # farmers), unless its tiers are times or have no count (`pane_counts?/1`).
+  defp counts?(
+         %{type: @type_general, target: 0, reward_pane: tg} = info,
+         {:activate, _cid, groups}
+       )
+       when tg > 0,
+       do: pane_counts?(info) and tg in groups
+
   defp counts?(%{type: @type_general, target: t}, {:kill, _cid, groups}) when t > 0,
     do: t in groups
 
@@ -954,10 +965,18 @@ defmodule BezgelorWorld.Challenge do
     end)
   end
 
-  # A General challenge with no target is reaching its indicator location (races, vistas).
+  # A General challenge with no target is reaching its indicator location (races, vistas), unless it
+  # counts touches of its NPCs or uses of its reward pane's units.
   defp reached?(%{touch: [_ | _]}, _position), do: false
 
-  defp reached?(%{type: @type_general, target: 0, indicator: loc}, {_, _, _} = p) when loc > 0 do
+  defp reached?(%{type: @type_general, target: 0, indicator: loc} = info, {_, _, _} = p)
+       when loc > 0 do
+    if pane_counts?(info), do: false, else: at_indicator?(loc, p)
+  end
+
+  defp reached?(_info, _position), do: false
+
+  defp at_indicator?(loc, p) do
     case BezgelorData.get_world_location(loc) do
       {:ok, wl} ->
         distance(p, {wl.position0, wl.position1, wl.position2}) <=
@@ -968,7 +987,22 @@ defmodule BezgelorWorld.Challenge do
     end
   end
 
-  defp reached?(_info, _position), do: false
+  # A General challenge with no target counts its reward pane's units (TargetGroup
+  # targetGroupIdRewardPane) when it has one, its tiers are counts (not a time-tiered challenge's
+  # milliseconds) and its first tier has one: 13 challenges, from Frantic Field Medicine (112) to
+  # The Price of Clean Energy (1114). Pulp-Gulp Guzzler (666, time-tiered) and the three whose tier
+  # is 0 (Grounding the Storm 743, Top of the World 753, Diagnostic Tests 1078) keep the indicator.
+  defp pane_counts?(%{
+         type: @type_general,
+         target: 0,
+         reward_pane: tg,
+         time_tiered: false,
+         tiers: [n | _]
+       })
+       when tg > 0 and n > 0,
+       do: true
+
+  defp pane_counts?(_info), do: false
 
   # -- sharing ----------------------------------------------------------------------------------
 

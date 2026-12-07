@@ -5,6 +5,17 @@
 # 443 are open.
 {
 	@ACME_EMAIL_LINE@
+
+	# Caddy's own log (proxy errors, in the journal) leaves out query strings too.
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Referer regexp \?.* ""
+			}
+		}
+	}
 }
 
 import /etc/caddy/sites/*.caddy
