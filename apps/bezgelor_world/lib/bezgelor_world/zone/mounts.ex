@@ -46,7 +46,8 @@ defmodule BezgelorWorld.Zone.Mounts do
     ServerEntityCommand,
     ServerEntityCreate,
     ServerEntityFaction,
-    ServerMovementControl
+    ServerMovementControl,
+    ServerMovementControlRemove
   }
 
   alias BezgelorWorld.Zone.Vehicles
@@ -142,6 +143,19 @@ defmodule BezgelorWorld.Zone.Mounts do
   VehicleEntity.PassengerRemove: the last passenger leaving removes the
   vehicle). With `dismounted_by_damage: true`, a CombatLogMount (dismounted)
   entry tells everyone.
+
+  With `control_back: false` the pilot is not given its own unit to move: a
+  taxi flight has taken movement control (TaxiFlight's
+  ServerMovementControlRemove) and seats the player next. A client that moves
+  its unit ignores the server's SetPlatform onto the taxi, so the taxi would
+  fly off without it. That earlier ServerMovementControlRemove reached the
+  mount, the unit the client moved then: the client clears the "control
+  granted" flag (+0xd54) of its controlled unit only (WildStar64 0x14057a790).
+  The mount's destroy makes the pilot's own unit the controlled one again
+  (0x1403d965e) with its flag still set from before the ride, and the check
+  the client runs after each server command for a unit (0x1405b9140) then
+  takes control of it by itself. So a second ServerMovementControlRemove
+  follows the destroy, for the pilot's own unit now.
   """
   @spec dismount(mount(), keyword()) :: outbound()
   def dismount(mount, opts \\ []) do
@@ -151,6 +165,12 @@ defmodule BezgelorWorld.Zone.Mounts do
       if Keyword.get(opts, :dismounted_by_damage, false),
         do: [{:all, combat_log(mount, true)}],
         else: []
+
+    {control, control_taken} =
+      if Keyword.get(opts, :control_back, true),
+        do:
+          {[{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}], []},
+        else: {[], [{:player, %ServerMovementControlRemove{}}]}
 
     off_platform =
       {:all,
@@ -162,11 +182,7 @@ defmodule BezgelorWorld.Zone.Mounts do
        }}
 
     Vehicles.off_vehicle(mount.guid, player, off_platform) ++
-      [
-        {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}},
-        Vehicles.destroy(mount.guid)
-      ] ++
-      log
+      control ++ [Vehicles.destroy(mount.guid)] ++ control_taken ++ log
   end
 
   @doc """

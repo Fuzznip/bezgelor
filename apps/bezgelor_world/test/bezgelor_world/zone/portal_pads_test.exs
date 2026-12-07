@@ -77,11 +77,21 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
   end
 
   describe "radius_of/1: the centre of each pad, half its unit's hit radius" do
-    test "the Combat Training teleporters (hit radius 2.0) fire within 1.0; Stormtalon's Lair (1.0) within 0.5" do
+    test "the Combat Training teleporters (hit radius 2.0) fire within 1.0" do
       assert PortalPads.radius_of(71_123) == 1.0
       assert PortalPads.radius_of(71_103) == 1.0
       assert PortalPads.radius_of(70_970) == 1.0
-      assert PortalPads.radius_of(23_700) == 0.5
+    end
+
+    test "Stormtalon's Lair Out takes the instance data's 1.5 m and a trigger on the floor below its swirl" do
+      assert PortalPads.radius_of(23_701) == 1.5
+      assert [%{position: {34.52, 13.33, -15.59}, radius: 2.5}] = PortalPads.triggers_of(23_701)
+    end
+
+    test "Stormtalon's Lair In takes the instance data's 1.5 m and a trigger where players stand (reports 418, 837)" do
+      assert PortalPads.radius_of(23_700) == 1.5
+      assert [%{position: {_, _, _}, radius: 2.5}] = PortalPads.triggers_of(23_700)
+      assert PortalPads.triggers_of(71_123) == []
     end
   end
 

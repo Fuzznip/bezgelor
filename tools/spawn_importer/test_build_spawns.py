@@ -82,6 +82,29 @@ INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, 
 """
 
 
+# A gathering node (HarvestUnit, entity type 5) with its captured health (stat 0) and level (stat
+# 10), another stat that is not taken, a collectable unit and a quest object of the HarvestUnit
+# type (a Fallen Tree, faction 988) whose stats are not taken.
+NODES = """\
+-- --------------------------------------
+-- Nodes
+SET @WORLD = 98;
+SET @GUID = (SELECT IFNULL(MAX(`id`), 0) FROM `entity`);
+INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `DisplayInfo`, `OutfitInfo`, `Faction1`, `Faction2`) VALUES
+    (@GUID+1, 5, 18563, @WORLD, 5, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 27356, 0, 876, 876),
+    (@GUID+2, 8, 302, @WORLD, 5, 2.0, 2.0, 2.0, 0.0, 0.0, 0.0, 223, 0, 7, 7),
+    (@GUID+3, 5, 30796, @WORLD, 5, 3.0, 3.0, 3.0, 0.0, 0.0, 0.0, 224, 0, 988, 988);
+INSERT INTO `entity_stats` (`Id`, `Stat`, `Value`) VALUES
+    (@GUID+1, 0, 1540),
+    (@GUID+1, 10, 10),
+    (@GUID+1, 15, 0),
+    (@GUID+2, 0, 55),
+    (@GUID+2, 10, 3),
+    (@GUID+3, 0, 416),
+    (@GUID+3, 10, 7);
+"""
+
+
 class SyntheticPipeline(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp(prefix="build-spawns-test-"))
@@ -92,6 +115,7 @@ class SyntheticPipeline(unittest.TestCase):
         (self.dir / "Instance" / "Tutorial" / "Tutorial.sql").write_text(TUTORIAL)
         (self.dir / "Props.sql").write_text(PROPS)
         (self.dir / "Duplicates.sql").write_text(DUPLICATES)
+        (self.dir / "Nodes.sql").write_text(NODES)
 
     def build(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -160,11 +184,19 @@ class SyntheticPipeline(unittest.TestCase):
         self.assertEqual(object_spawn["active_prop_id"], 5502)
         self.assertEqual(list(object_spawn)[-1], "active_prop_id")
 
+    def test_a_gathering_node_keeps_its_captured_health_and_level(self):
+        zone = next(z for z in self.build()["zone_spawns"] if z["world_id"] == 98)
+        node, other, tree = zone["object_spawns"]
+        self.assertEqual(node["stat_overrides"],
+                         [{"stat_id": 0, "value": 1540.0}, {"stat_id": 10, "value": 10.0}])
+        self.assertNotIn("stat_overrides", other)
+        self.assertNotIn("stat_overrides", tree)
+
     def test_overlay_adds_placeholder_worlds(self):
         data = self.build()
         ids = [z["world_id"] for z in data["zone_spawns"]]
         self.assertEqual(ids, sorted(ids))
-        self.assertEqual(ids, [22, 51, 99, 1537, 1634, 3460])
+        self.assertEqual(ids, [22, 51, 98, 99, 1537, 1634, 3460])
         placeholder = next(z for z in data["zone_spawns"] if z["world_id"] == 1537)
         self.assertEqual(placeholder["creature_spawns"], [])
         self.assertEqual(placeholder["sub_zones"], ["Cryo Awakening Protocol"])

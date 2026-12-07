@@ -148,7 +148,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAbilitiesComponent do
             <button class="btn btn-sm btn-warning" phx-click="reset" phx-value-what="tiers" phx-target={@myself} data-confirm="Reset every ability tier in every action set?">Reset tiers</button>
             <button class="btn btn-sm btn-error" phx-click="reset" phx-value-what="sets" phx-target={@myself} data-confirm="Empty every action set (the default returns for the first)?">Reset action sets</button>
           </div>
-          <form phx-submit="set_bonus" phx-target={@myself} class="flex flex-wrap items-end gap-2" id="bonus-form">
+          <form method="post" phx-submit="set_bonus" phx-target={@myself} class="flex flex-wrap items-end gap-2" id="bonus-form">
             <label class="form-control">
               <span class="label-text text-xs">Bonus AMP power</span>
               <input type="number" min="0" name="power" value={@summary.amp_power_bonus} class="input input-bordered input-sm w-28" />
@@ -159,7 +159,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAbilitiesComponent do
             </label>
             <button class="btn btn-sm btn-primary" type="submit">Set</button>
           </form>
-          <form phx-submit="unlock_amp" phx-target={@myself} class="flex items-end gap-2" id="unlock-amp-form">
+          <form method="post" phx-submit="unlock_amp" phx-target={@myself} class="flex items-end gap-2" id="unlock-amp-form">
             <label class="form-control">
               <span class="label-text text-xs">Unlock an inlaid AMP (EldanAugmentation id)</span>
               <input type="number" min="1" name="amp_id" class="input input-bordered input-sm w-28" />

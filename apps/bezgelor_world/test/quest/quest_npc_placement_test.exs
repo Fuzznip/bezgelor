@@ -40,16 +40,16 @@ defmodule BezgelorWorld.Quest.QuestNpcPlacementTest do
            # Receivers with no spawn and no receiver location (8117, 9203).
            # The Exile arkship's Docking Bay copies of Durek and Lazarin (47749, 47750): not in
            # the arkship's instance data.
-           [{3506, :giver}, {5548, :giver}, {5766, :giver}, {5822, :giver}, {8117, :giver}] ++
+           # Placed since by where Jabbithole's users saw them (jabbithole_positions.json): 3506, 5548,
+           # 9130, 9134, 9147.
+           [{5766, :giver}, {5822, :giver}, {8117, :giver}] ++
              [
-               {9130, :giver},
                {9131, :giver},
                {9132, :giver},
                {9133, :giver},
-               {9134, :giver},
                {9135, :giver}
              ] ++
-             [{9145, :giver}, {9147, :giver}, {9203, :giver}, {10610, :giver}, {10612, :giver}] ++
+             [{9145, :giver}, {9203, :giver}, {10610, :giver}, {10612, :giver}] ++
              [
                {4969, :giver},
                {5504, :giver},

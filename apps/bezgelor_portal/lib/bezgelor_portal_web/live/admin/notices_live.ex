@@ -326,7 +326,7 @@ defmodule BezgelorPortalWeb.Admin.NoticesLive do
     <div class="card bg-base-100 shadow">
       <div class="card-body">
         <h2 class="card-title">{if @editing == :new, do: "New notice", else: "Edit notice"}</h2>
-        <form id="notice-form" phx-submit="save" class="space-y-3">
+        <form method="post" id="notice-form" phx-submit="save" class="space-y-3">
           <div class="form-control">
             <label class="label" for="notice-title"><span class="label-text">Title (character select line)</span></label>
             <input id="notice-title" name="title" value={@form["title"]} maxlength={Notice.max_title()} class="input input-bordered" required />

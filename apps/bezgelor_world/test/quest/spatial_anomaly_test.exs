@@ -63,6 +63,24 @@ defmodule BezgelorWorld.Quest.SpatialAnomalyTest do
     refute ObjectiveRules.at_location?(objective(), @world, @far_ground)
   end
 
+  test "the ground under the map marker completes the step, where players are sent (reports 683, 951)" do
+    # The map shows 18214, 75 m up: a player runs to its x and z and stands on the terrain there,
+    # 26 m from the discovery spot. Also a player stopped short of it, and one partway up the rock.
+    for position <- [
+          {-7690.9, -939.0, -596.6},
+          {-7690.9, -939.0, -560.0},
+          {-7660.0, -935.0, -610.0},
+          {-7700.0, -900.0, -590.0}
+        ] do
+      assert ObjectiveRules.at_location?(objective(), @world, position), inspect(position)
+    end
+
+    # Not beyond 40 m of the marker, not far under the ground, not in another world.
+    refute ObjectiveRules.at_location?(objective(), @world, {-7690.9, -939.0, -551.0})
+    refute ObjectiveRules.at_location?(objective(), @world, {-7690.9, -1000.0, -596.6})
+    refute ObjectiveRules.at_location?(objective(), 51, {-7690.9, -939.0, -596.6})
+  end
+
   test "the plateau marker still completes it for a player who is up there" do
     assert ObjectiveRules.at_location?(objective(), @world, @plateau)
   end

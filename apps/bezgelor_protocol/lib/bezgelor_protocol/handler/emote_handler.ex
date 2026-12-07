@@ -7,10 +7,16 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance, BezgelorWorld.Progress]}
+  @compile {:no_warn_undefined,
+            [
+              BezgelorWorld.Zone.Instance,
+              BezgelorWorld.Progress,
+              BezgelorWorld.Handler.ChairHandler
+            ]}
 
   alias BezgelorProtocol.PacketReader
   alias BezgelorProtocol.Packets.World.ServerEmote
+  alias BezgelorWorld.Handler.ChairHandler
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
@@ -19,28 +25,37 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
   def handle(payload, state) do
     session = state.session_data
 
-    with {:ok, emote} <- read(payload),
-         world_id when not is_nil(world_id) <- session[:world_id],
-         guid when not is_nil(guid) <- session[:entity_guid] do
-      ZoneInstance.broadcast_packet(
-        {world_id, session[:instance_id] || 1},
-        %ServerEmote{
-          emotes_id: emote.emote_id,
-          seed: emote.seed,
-          source_unit_id: guid,
-          target_unit_id: emote.target_unit_id,
-          targeted: emote.targeted,
-          silent: emote.silent
-        },
-        guid
-      )
+    state =
+      with {:ok, emote} <- read(payload),
+           world_id when not is_nil(world_id) <- session[:world_id],
+           guid when not is_nil(guid) <- session[:entity_guid] do
+        # Emote 0 stands a seated player up (NexusForever ClientEmoteHandler: Unsit).
+        state = if emote.emote_id == 0, do: ChairHandler.stand_up(state), else: state
 
-      publish_emote(state, emote)
-      credit_quests(state, emote)
-    else
-      {:error, reason} -> Logger.warning("Failed to parse ClientEmote: #{inspect(reason)}")
-      _ -> :ok
-    end
+        ZoneInstance.broadcast_packet(
+          {world_id, session[:instance_id] || 1},
+          %ServerEmote{
+            emotes_id: emote.emote_id,
+            seed: emote.seed,
+            source_unit_id: guid,
+            target_unit_id: emote.target_unit_id,
+            targeted: emote.targeted,
+            silent: emote.silent
+          },
+          guid
+        )
+
+        publish_emote(state, emote)
+        credit_quests(state, emote)
+        state
+      else
+        {:error, reason} ->
+          Logger.warning("Failed to parse ClientEmote: #{inspect(reason)}")
+          state
+
+        _ ->
+          state
+      end
 
     {:ok, state}
   end

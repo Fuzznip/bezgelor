@@ -50,7 +50,8 @@ defmodule BezgelorProtocol.ClientOracle.LiftPacketsTest do
   end
 
   test "the lift is created as EntityType 11 with the NonPlayer model, whole to the client's parser" do
-    payload = ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(lift_state()))
+    payload =
+      ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(lift_state()))
 
     <<_guid::little-32, rest::bitstring>> = payload
     reader = PacketReader.new(rest)
@@ -61,6 +62,29 @@ defmodule BezgelorProtocol.ClientOracle.LiftPacketsTest do
     assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
     assert {:error, _} = ClientOracle.accepts?(:server_entity_create, cut(payload))
     assert {:ok, %{consumed_bits: bits}} = ClientOracle.unpack(:server_entity_create, payload)
+    assert bits > byte_size(payload) * 8 - 8
+  end
+
+  test "a moving platform's commands, its spline's facing with its path, are whole to the client's parser" do
+    nodes =
+      for {y, ft} <- [
+            {-949.5, 0.0},
+            {-949.5, 0.0},
+            {-963.0, 8.75},
+            {-973.0, 11.25},
+            {-980.5, 13.14},
+            {-980.5, 18.14}
+          ],
+          do: %{position: {2741.0, y, -1647.0}, delay: 0.0, frame_time: ft}
+
+    {:ok, spline} = BezgelorCore.Spline.new(9_889, nodes, 0, 6, -1.0)
+    commands = CreatureMovement.platform_commands(spline, 5_000)
+    assert Enum.any?(commands, &(&1.type == :set_rotation_spline))
+
+    payload = CreatureMovement.encode(@lift, commands)
+    assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    assert {:ok, %{consumed_bits: bits}} = ClientOracle.unpack(:server_entity_command, payload)
     assert bits > byte_size(payload) * 8 - 8
   end
 

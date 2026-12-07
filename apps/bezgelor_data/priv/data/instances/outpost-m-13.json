@@ -564,7 +564,7 @@
    "name": "Dead Miner",
    "position": [
     -121.81,
-    -520.2,
+    -526.12,
     -158.19
    ],
    "yaw": 101.7,
@@ -572,7 +572,12 @@
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
    "faction2": 466,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -520.2,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 5.92 m above the floor; the terrain height under it: 4 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p2-11",
@@ -580,7 +585,7 @@
    "name": "Dead Miner",
    "position": [
     -153.7,
-    -509.45,
+    -524.42,
     -125.59
    ],
    "yaw": 324.0,
@@ -588,7 +593,12 @@
    "basis": "Objective 656 (10); TargetGroup 10832/10833/10834 = Creature2 29512..29587 (derived). Ten WorldLocation2 rows of world 1319 that no objective uses sit in two groups on the surface (4 at -200 -499 -27 and 6 at -140 -520 -150); ten is the number of miners, their facings vary like corpses lying in different poses. Standing a miner on each is a guess about what the rows are (position derived, assignment guess)",
    "faction1": 466,
    "faction2": 466,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -509.45,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 14.97 m above the floor; the terrain height under it: 4 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p3-1",

@@ -929,9 +929,20 @@ defmodule BezgelorWorld.Zone.PathHooks do
 
   defp finish_scan(state, guid, bot, now, effect) do
     h = hooks(state)
+    lore = LoreScans.target(state.zone_id, bot.scan.creature)
+    repeatable? = match?(%{repeatable: true}, lore)
 
+    # A repeatable lore target (a raw scan that renews its buff) stays scannable.
     scanned =
-      Map.update(h.scanned, guid, MapSet.new([bot.scan.target]), &MapSet.put(&1, bot.scan.target))
+      if repeatable?,
+        do: h.scanned,
+        else:
+          Map.update(
+            h.scanned,
+            guid,
+            MapSet.new([bot.scan.target]),
+            &MapSet.put(&1, bot.scan.target)
+          )
 
     cooldown = Scientist.cooldown_ms(bot.profile)
 
@@ -952,7 +963,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
         send_to(info, %W.ServerPathScientistUnitScanParameters{
           unit_id: bot.scan.target,
           scan_reward_flags: 0,
-          scannable: false
+          scannable: repeatable?
         })
 
         Logger.info("[Path] #{guid} scanned #{bot.scan.target} (creature #{bot.scan.creature})")
@@ -977,6 +988,19 @@ defmodule BezgelorWorld.Zone.PathHooks do
                 )
             end
           end)
+
+        # A lore target's own scan info buff (PathScientistCreatureInfo.spell4IdBuff00: a raw scan's).
+        state =
+          case lore && Scientist.info_buff(lore.creature_info) do
+            spell when is_integer(spell) ->
+              effect.(
+                state,
+                {:player_cast, guid, %{spell4_id: spell, target_id: guid, user_initiated: false}}
+              )
+
+            _ ->
+              state
+          end
 
         # A scripted achievement the scan awards (`Progress.ScriptedAwards.for_scan/2`), then the scanned
         # unit's scripts (`on_activate(player, unit, :scan, ctx)`): a lore target's report.

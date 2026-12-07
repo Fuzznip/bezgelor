@@ -3338,7 +3338,7 @@
    "name": "Ravenous Razorbeak",
    "position": [
     405.12,
-    -957.95,
+    -961.45,
     -412.04
    ],
    "yaw": 0,
@@ -3346,7 +3346,12 @@
    "pack": "sk-b3",
    "faction1": 868,
    "faction2": 868,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -957.95,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.50 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sk-b3-2",

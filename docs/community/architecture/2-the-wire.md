@@ -37,6 +37,11 @@ decrypts the payload, reads the inner opcode and passes the inner message on as 
 own. The server does the same in reverse, wrapping its messages in `ServerRealmEncrypted` on the world
 server and `ServerAuthEncrypted` on the realm server.
 
+The client's ping is the exception: message `0x0000` with a one-byte number, sent bare, unencrypted, on
+both connections. `BezgelorProtocol.Connection` answers it at once with a bare `0x0001` carrying the same
+number, before any handler runs. The client sends its next ping only after that answer and measures its
+round-trip time from it.
+
 The key starts as one derived from the client build, which both sides know. After `ClientHelloRealm`, the
 world server switches to a key made from the session key the realm server handed out
 (`WorldAuthHandler`).

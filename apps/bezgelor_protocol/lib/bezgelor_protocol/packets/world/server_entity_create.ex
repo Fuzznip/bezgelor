@@ -1219,6 +1219,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     max_health = entity.max_health || template.max_health || health
     level = entity.level || template.level || 1
 
+    # A harvest node captured with its health is sent with it, its level and its maximum, so the
+    # client shows a unit that can be attacked.
+    node? = spawn_def[:entity_type] == @entity_type_harvest_unit and captured_health?(spawn_def[:stat_overrides])
+
     mailbox? =
       spawn_def[:entity_type] in [
         @entity_type_mailbox,
@@ -1226,12 +1230,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         @entity_type_bind_point,
         @entity_type_instance_portal,
         @entity_type_harvest_unit
-      ]
+      ] and not node?
+
     door? = spawn_def[:entity_type] == @entity_type_door
 
-    # A mailbox, a bind point or a harvest node is a plain world entity (NexusForever
-    # MailboxEntity, BindPointEntity, HarvestUnitEntity): only the stats captured with its spawn, no health, level or
-    # properties. A door (NexusForever DoorEntity) has 101 health ("sniffs showed all
+    # A mailbox, a bind point or a harvest node captured without health is a plain world entity
+    # (NexusForever MailboxEntity, BindPointEntity, HarvestUnitEntity): only the stats captured
+    # with its spawn, no health, level or properties. A door (NexusForever DoorEntity) has 101 health ("sniffs showed all
     # doors had 101hp") and its StandState: State0 (3) closed, State1 (4) open.
     stats =
       merge_spawn_stats(
@@ -1243,6 +1248,12 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             [
               {@stat_health, @stat_type_integer, @door_health},
               {@stat_stand_state, @stat_type_data, if(Map.get(creature_state, :door_open), do: 4, else: 3)}
+            ]
+
+          node? ->
+            [
+              {@stat_health, @stat_type_integer, health},
+              {@stat_level, @stat_type_integer, level}
             ]
 
           true ->
@@ -1377,6 +1388,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       _ -> []
     end
   end
+
+  defp captured_health?(overrides) when is_list(overrides),
+    do: Enum.any?(overrides, &match?(%{stat_id: @stat_health, value: value} when value >= 1, &1))
+
+  defp captured_health?(_overrides), do: false
 
   defp merge_spawn_stats(stats, overrides) when is_list(overrides) do
     spawn_stats =

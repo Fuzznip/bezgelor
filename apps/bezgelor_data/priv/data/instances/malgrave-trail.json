@@ -9175,7 +9175,7 @@
    "name": "Pricklevine Leafspike",
    "position": [
     2602.08,
-    -820.99,
+    -823.21,
     3032.65
    ],
    "yaw": 0,
@@ -9185,7 +9185,12 @@
    "phase": 0,
    "faction1": 781,
    "faction2": 781,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -820.99,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.22 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-base-greenleaf_ridge-1-1",
@@ -9195,7 +9200,7 @@
    "name": "Pricklevine Leafspike",
    "position": [
     2594.42,
-    -820.99,
+    -823.74,
     3026.23
    ],
    "yaw": 0,
@@ -9205,7 +9210,12 @@
    "phase": 0,
    "faction1": 781,
    "faction2": 781,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -820.99,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.75 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-base-nellys-0-0",
@@ -10515,7 +10525,7 @@
    "name": "Stray Oxian{p:Stray Oxian}",
    "position": [
     1515.05,
-    -908.93,
+    -935.98,
     3892.6
    ],
    "yaw": 0,
@@ -10525,7 +10535,12 @@
    "phase": 0,
    "faction1": 413,
    "faction2": 413,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -908.93,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 27.05 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-base-seaview-1-1",
@@ -10535,7 +10550,7 @@
    "name": "Stray Oxian{p:Stray Oxian}",
    "position": [
     1507.39,
-    -908.93,
+    -923.87,
     3886.18
    ],
    "yaw": 0,
@@ -10545,7 +10560,12 @@
    "phase": 0,
    "faction1": 413,
    "faction2": 413,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -908.93,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 14.94 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-base-blisterbone-0-0",
@@ -11330,7 +11350,7 @@
    "name": "Scrap Pile",
    "position": [
     2336.02,
-    -756.73,
+    -758.59,
     2237.46
    ],
    "yaw": 0,
@@ -11341,7 +11361,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -756.73,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.86 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-33-1-0-4",
@@ -12170,7 +12195,7 @@
    "name": "Scrap Pile",
    "position": [
     2285.15,
-    -866.84,
+    -868.38,
     3752.97
    ],
    "yaw": 0,
@@ -12181,7 +12206,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -866.84,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.53 m above the floor; the terrain height under it: 4 of 4 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-36-1-0-2",
@@ -12212,7 +12242,7 @@
    "name": "Scrap Pile",
    "position": [
     2248.39,
-    -866.84,
+    -867.88,
     3752.97
    ],
    "yaw": 0,
@@ -12223,7 +12253,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -866.84,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.03 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-36-1-0-4",
@@ -12338,7 +12373,7 @@
    "name": "Pell Ritualist",
    "position": [
     2289.06,
-    -866.84,
+    -868.26,
     3750.18
    ],
    "yaw": 0,
@@ -12349,7 +12384,12 @@
    "variant": 1,
    "faction1": 218,
    "faction2": 218,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -866.84,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.42 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-36-1-2-1",
@@ -12401,7 +12441,7 @@
    "name": "Pell Summoner",
    "position": [
     2252.77,
-    -866.84,
+    -867.88,
     3744.59
    ],
    "yaw": 0,
@@ -12412,7 +12452,12 @@
    "variant": 1,
    "faction1": 218,
    "faction2": 218,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -866.84,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.03 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-37-1-0-0",
@@ -14544,7 +14589,7 @@
    "name": "Hostage",
    "position": [
     2695.93,
-    -850.61,
+    -853.6,
     3444.68
    ],
    "yaw": 0,
@@ -14555,7 +14600,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.99 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-0-2",
@@ -14565,7 +14615,7 @@
    "name": "Hostage",
    "position": [
     2662.39,
-    -850.61,
+    -854.72,
     3433.78
    ],
    "yaw": 0,
@@ -14576,7 +14626,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.11 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-0-3",
@@ -14586,7 +14641,7 @@
    "name": "Hostage",
    "position": [
     2662.39,
-    -850.61,
+    -851.79,
     3398.52
    ],
    "yaw": 0,
@@ -14597,7 +14652,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.18 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-0-4",
@@ -14649,7 +14709,7 @@
    "name": "Hostage",
    "position": [
     2691.18,
-    -850.61,
+    -856.08,
     3450.15
    ],
    "yaw": 0,
@@ -14660,7 +14720,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 5.47 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-1-2",
@@ -14670,7 +14735,7 @@
    "name": "Hostage",
    "position": [
     2662.29,
-    -850.61,
+    -854.22,
     3429.92
    ],
    "yaw": 0,
@@ -14681,7 +14746,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.61 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-1-3",
@@ -14754,7 +14824,7 @@
    "name": "Blisterbone Raider",
    "position": [
     2667.65,
-    -850.61,
+    -855.65,
     3444.34
    ],
    "yaw": 0,
@@ -14765,7 +14835,12 @@
    "variant": 1,
    "faction1": 853,
    "faction2": 853,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 5.04 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-2-2",
@@ -14775,7 +14850,7 @@
    "name": "Blisterbone Raider",
    "position": [
     2658.47,
-    -850.61,
+    -852.02,
     3397.14
    ],
    "yaw": 0,
@@ -14786,7 +14861,12 @@
    "variant": 1,
    "faction1": 853,
    "faction2": 853,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.41 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-2-3",
@@ -14817,7 +14897,7 @@
    "name": "Blisterbone Junker",
    "position": [
     2716.06,
-    -850.61,
+    -851.98,
     3450.57
    ],
    "yaw": 0,
@@ -14828,7 +14908,12 @@
    "variant": 1,
    "faction1": 853,
    "faction2": 853,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.37 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-3-1",
@@ -14838,7 +14923,7 @@
    "name": "Blisterbone Junker",
    "position": [
     2661.08,
-    -850.61,
+    -854.12,
     3429.47
    ],
    "yaw": 0,
@@ -14849,7 +14934,12 @@
    "variant": 1,
    "faction1": 853,
    "faction2": 853,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.51 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-3-2",
@@ -14880,7 +14970,7 @@
    "name": "Blisterbone Meatfiend",
    "position": [
     2691.4,
-    -850.61,
+    -856.5,
     3455.67
    ],
    "yaw": 0,
@@ -14891,7 +14981,12 @@
    "variant": 1,
    "faction1": 853,
    "faction2": 853,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -850.61,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 5.89 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-48-1-4-1",
@@ -15090,7 +15185,7 @@
    "name": "Blisterbone Raider",
    "position": [
     894.31,
-    -843.72,
+    -846.46,
     2184.99
    ],
    "yaw": 0,
@@ -15101,7 +15196,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -843.72,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.74 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-50-1-3-3",
@@ -15195,7 +15295,7 @@
    "name": "Blisterbone Pariah",
    "position": [
     902.24,
-    -843.72,
+    -845.36,
     2184.71
    ],
    "yaw": 0,
@@ -15206,7 +15306,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -843.72,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.64 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-50-1-4-2",
@@ -15258,7 +15363,7 @@
    "name": "Blisterbone Meatfiend",
    "position": [
     886.08,
-    -843.72,
+    -847.41,
     2191.05
    ],
    "yaw": 0,
@@ -15269,7 +15374,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -843.72,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.69 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-50-1-5-2",
@@ -19181,7 +19291,7 @@
    "name": "Thirsty Pricklevine",
    "position": [
     2502.4,
-    -820.99,
+    -824.12,
     3102.78
    ],
    "yaw": 0,
@@ -19192,7 +19302,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -820.99,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.13 m above the floor; the terrain height under it: 3 of 3 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "mg-102-1-3-0",

@@ -9,9 +9,13 @@ defmodule BezgelorWorld.BugReport.ReleaseNotes do
        "new": ["plain sentence", ...],
        "improved": [{"text": "plain sentence", "credit": "Reported by players"}],
        "fixed": ["plain sentence", ...],
+       "known_issues": ["plain sentence", ...],
        "field_kit": {"version": "1.1.9", "fixed": ["plain sentence", ...]}}
 
-  `version` and each section may be left out; an entry needs at least one item. The text is for
+  `version` and each section may be left out; an entry needs at least one item. The sections read
+  New Features, Improvements, Fixes, then Known Issues: what still does not work in the release, one
+  plain sentence each, without a "Known issue:" prefix (the heading says it; the News tab's plain
+  lists, which have no headings, add it). The text is for
   players: plain sentences, no issue ids, commit hashes, code names or markup. The website's page
   (`/community/release-notes`) reads `sections`, `tools/release_notes.py` writes the same entries as
   `docs/players/release-notes.md`, and the News tab and `/c news` read them through
@@ -40,7 +44,9 @@ defmodule BezgelorWorld.BugReport.ReleaseNotes do
           date: String.t(),
           title: String.t(),
           version: String.t() | nil,
-          sections: [%{key: :new | :improved | :fixed, label: String.t(), items: [item()]}],
+          sections: [
+            %{key: :new | :improved | :fixed | :known_issues, label: String.t(), items: [item()]}
+          ],
           server: [String.t()],
           field_kit: [String.t()],
           field_kit_version: String.t() | nil

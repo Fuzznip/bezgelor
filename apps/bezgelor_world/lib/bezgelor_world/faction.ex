@@ -150,6 +150,42 @@ defmodule BezgelorWorld.Faction do
   # keeps NexusForever's rule), so what they cast is scripted on purpose (the New Player
   # Experience's mines, the environmental traps and hazards). Designed (2026-10-22).
   defp player_may_fight?(player_faction, reputation, creature, attacker) do
+    if protected_defender?(creature),
+      do: false,
+      else: disposition_may_fight?(player_faction, reputation, creature, attacker)
+  end
+
+  # "Generic Soldier Faction - Aggressive": Farside holdout 2248's Tanglevine Hag is listed
+  # with the units to defend but is a foe.
+  @soldier_aggressive 1084
+
+  # The units a Soldier holdout asks the player to protect: a player can't hurt them and
+  # they never turn on a player. Their faction ("Generic Soldier Faction - Friendly" 1086)
+  # reads neutral, so an area hit used to damage one, it attacked the Soldier back and the
+  # holdout was lost (reports 83, 716, 1195, 1270). The wave's attackers still fight them.
+  # Whatever `kill_target?/1` says: Northern Wilds' Injured Survivors are named by a
+  # kill-or-use quest objective. No defend unit has a captured world spawn. Designed.
+  @doc false
+  def protected_defender?(creature) do
+    creature_id = Map.get(creature, :creature_id)
+
+    is_integer(creature_id) and MapSet.member?(holdout_defenders(), creature_id) and
+      Map.get(creature, :faction) != @soldier_aggressive
+  end
+
+  defp holdout_defenders do
+    case :persistent_term.get({__MODULE__, :holdout_defenders}, nil) do
+      nil ->
+        set = BezgelorData.Paths.holdout_defenders()
+        if MapSet.size(set) > 0, do: :persistent_term.put({__MODULE__, :holdout_defenders}, set)
+        set
+
+      set ->
+        set
+    end
+  end
+
+  defp disposition_may_fight?(player_faction, reputation, creature, attacker) do
     case client_disposition(player_faction, Map.get(creature, :faction) || 166, reputation) do
       :hostile ->
         true

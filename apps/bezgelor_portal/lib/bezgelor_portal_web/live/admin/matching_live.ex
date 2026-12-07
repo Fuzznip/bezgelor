@@ -441,7 +441,7 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
             <p class="text-base-content/70">
               Puts online characters into a match for one map now, replacing their queued requests.
             </p>
-            <form id="force-match" phx-submit="force_match" class="space-y-3">
+            <form method="post" id="force-match" phx-submit="force_match" class="space-y-3">
               <label class="form-control">
                 <span class="label-text">Map</span>
                 <select name="map_id" class="select select-bordered select-sm max-w-md" required>
@@ -470,7 +470,7 @@ defmodule BezgelorPortalWeb.Admin.MatchingLive do
         <div class="card-body">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="card-title">Map list</h2>
-            <form id="map-filter" phx-change="filter">
+            <form method="post" id="map-filter" phx-change="filter">
               <select name="type" class="select select-bordered select-sm">
                 <option value="all" selected={@type_filter == "all"}>All match types</option>
                 <option :for={t <- match_types(@maps)} value={t} selected={@type_filter == to_string(t)}>

@@ -159,6 +159,10 @@ config :bezgelor_world,
   # 2.0 = double). Designed, not retail (BezgelorWorld.Spell.DamageCalculator.creature_scaled/3).
   # CREATURE_DAMAGE_MULTIPLIER overrides it when the server starts (config/runtime.exs).
   creature_damage_multiplier: 1.0,
+  # A gathering tool's damage to its nodes, on top of the client's own per-tier figures (1.0 =
+  # the client's, BezgelorWorld.Harvest.Tools). GATHERING_TOOL_DAMAGE_MULTIPLIER overrides it
+  # when the server starts (config/runtime.exs).
+  gathering_tool_damage_multiplier: 1.0,
   # Groups and PvE group finder teams may hold both factions (docs/design/designed-values.md,
   # "Groups"). CROSS_FACTION_GROUPS overrides it when the server starts (config/runtime.exs).
   matching_cross_faction: true,

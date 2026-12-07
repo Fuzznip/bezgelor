@@ -78,7 +78,63 @@
    "world_id": 51,
    "creature_id": 23700,
    "instance_portal_id": 13,
-   "provenance": "guess"
+   "provenance": "guess",
+   "trigger_radius": 1.5,
+   "triggers": [
+    {
+     "position": [
+      5592.87,
+      -1005.37,
+      -1783.6
+     ],
+     "radius": 2.5,
+     "provenance": "derived",
+     "basis": "Where the players who tried to walk in stood: report 418 (5592.7, -1005.3, -1783.6), report 837 (5592.1, -1005.2, -1783.9; its target was 23700, 9.7 m away) and a third player's saved place before an expedition (5593.8, -1005.6, -1783.3); the mean, and a radius that holds all three with a metre to spare. They stand about 6 m to one side of the unit and 7.6 m below it, so no trigger round the unit's centre reaches them. trigger_radius 1.5: the unit's centre, as Morek Throg's Lair In and Out (same model, display 23695; designed-values.md)."
+    }
+   ]
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Stormtalon's Lair (the Out portal by the start)",
+   "world_id": 382,
+   "creature_id": 23701,
+   "instance_portal_id": 14,
+   "position": [
+    34.52,
+    21.72,
+    -15.59
+   ],
+   "yaw": 144.5,
+   "provenance": "derived",
+   "basis": "Creature2 23701 \"Stormtalon's Lair - Out - Galeras Tract 3\" (InstancePortal 14, type 2: walked into, the client offers no click), the twin of the In portal 23700 (model info 3160, display group 26282). Placed on the portal the client draws by the start: map props 154857 Instance_Portal_GRY and 154856 Instance_Vortex_BLU of Map/EthnDunon (vortex at 34.52, 21.72, -15.59, rotation 2.5217 rad), 22 m from WorldLocation2 17697. In Galeras the same pair of props stands where the retail capture has the In unit (3.6 m away). Leads out to the place the player came in from (character_instance_returns), else the In portal.",
+   "trigger_radius": 1.5,
+   "triggers": [
+    {
+     "position": [
+      34.52,
+      13.33,
+      -15.59
+     ],
+     "radius": 2.5,
+     "provenance": "guess",
+     "basis": "The ground under the vortex, taken as in Galeras: there the players who walked into the In portal stood 1 m from its vortex prop sideways and 8.4 m below it (5592.87, -1005.37, -1783.6 against 5593.84, -996.98, -1783.39). The dungeon is props, not terrain, so the ground here is not in our data; with the 8 m standing band this trigger and the unit's own (8 m above it) cover a floor anywhere from 5.3 to 29.7 m (the start is at 8.94)."
+    }
+   ]
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Stormtalon's Lair (after Stormtalon)",
+   "world_id": 382,
+   "creature_id": 40770,
+   "instance_portal_id": 41,
+   "position": [
+    81.83,
+    -10.61,
+    305.7
+   ],
+   "yaw": 53.7,
+   "provenance": "guess",
+   "basis": "Creature2 40770 \"e145 - Leave Stormtalon's Lair - Portal\" (InstancePortal 41, type 3: clicked); Scripts.StormtalonsLair spawns it at WorldLocation2 50168 when Stormtalon dies (spawns: stl-exit-portal, phase 1)."
   }
  ],
  "objectives": [
@@ -2806,52 +2862,56 @@
    "name": "Stone Wall",
    "opens_on_objective": 312,
    "position": [
-    -46.85,
-    -9.57,
-    128.0
+    -120.61,
+    5.82,
+    103.98
    ],
-   "yaw": 0,
-   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. Placement guessed on the east approach (WL12819-12821 line up north-south there).",
-   "provenance": "guess"
+   "yaw": -115.5,
+   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5485, Blade-Wind's chamber, its west side (the way on to the prisoner cave) (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [-46.85, -9.57, 128.0], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23557895667907
   },
   {
    "creature_id": 40735,
    "name": "Stone Wall",
    "opens_on_objective": null,
    "position": [
-    -130.84,
-    -38.85,
-    224.48
+    -137.84,
+    -21.11,
+    216.9
    ],
-   "yaw": 0,
-   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. Placed just west of the pull-in teleport target WL28443, which is where players are pulled back to.",
-   "provenance": "guess"
+   "yaw": -122.6,
+   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5513, the west entrance of Aethros's arena (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [-130.84, -38.85, 224.48], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23678154752195
   },
   {
    "creature_id": 36078,
    "name": "Stone Wall",
    "opens_on_objective": 313,
    "position": [
-    19.08,
-    -48.22,
-    211.51
+    26.25,
+    -40.86,
+    177.72
    ],
-   "yaw": 0,
-   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes; placed at the east edge of the arena (WL45700), the side that faces Stormtalon.",
-   "provenance": "guess"
+   "yaw": 101.8,
+   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5508, the east end of Aethros's arena (the way on to Stormtalon) (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [19.08, -48.22, 211.51], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23656679915715
   },
   {
    "creature_id": 36079,
    "name": "Stone Wall",
-   "opens_on_objective": 314,
+   "opens_on_objective": null,
    "position": [
-    75.83,
-    -10.61,
-    299.7
+    102.27,
+    0.54,
+    305.33
    ],
-   "yaw": 0,
-   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\"; guessed between the arena and the exit portal.",
-   "provenance": "guess"
+   "yaw": 41.4,
+   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\". The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5507, at the top of the ramp from Aethros, the way into Stormtalon's arena (derived: the area and layout files; the ramp's floor, read from the layout's ground cover, climbs from -30 at Breeze-Binder to -15 at x 90 and ends at this wall, with the arena floor (-10.5) and the volume that summons Stormtalon (WorldLocation2 12736) beyond it). It stands open: shut until Stormtalon died, it kept everyone out of the room where he is summoned (owner on vm1, 2026-12-06, stopped 4.7 m from it facing it). Whether retail closed it during the fight is not known. ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [75.83, -10.61, 299.7], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23652384948419
   }
  ],
  "spawns": [
@@ -3411,6 +3471,22 @@
    "provenance": "guess"
   },
   {
+   "id": "stl-out-portal",
+   "creature_id": {
+    "normal": 23701
+   },
+   "name": "Stormtalon's Lair - Out",
+   "position": [
+    34.52,
+    21.72,
+    -15.59
+   ],
+   "yaw": 144.5,
+   "role": "portal",
+   "basis": "Creature2 23701 (InstancePortal 14, type 2: walked into), on the portal the client draws by the start (map props 154857 and 154856 of Map/EthnDunon); see the exit_portal entrance.",
+   "provenance": "derived"
+  },
+  {
    "id": "stl-intro-high-priest",
    "creature_id": {
     "normal": 24315
@@ -3418,13 +3494,18 @@
    "name": "Thundercall High Priest",
    "position": [
     -3.7,
-    17.02,
+    10.08,
     46.79
    ],
    "yaw": 183.5,
    "role": "flavour",
    "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him.; Thundercall High Priest (intro vignette)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": 17.02,
+    "basis": "The floor, not WL38056's height: the lair has no terrain under it, so the client draws the unit at the sent y and at 17.02 it floated (owner on vm1, 2026-12-06). 10.08 is the median y of the 4 ground-cover props (bushes, mushrooms) of the lair's layout (dressing 3) within 15 m (10.04-10.28); WL38055 10 m away is at 9.06.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "stl-intro-candidate",
@@ -3434,13 +3515,18 @@
    "name": "Sacrificial Candidate",
    "position": [
     3.25,
-    15.17,
+    8.89,
     22.55
    ],
    "yaw": 162.6,
    "role": "flavour",
    "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor.; Sacrificial Candidate (intro flavour)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": 15.17,
+    "basis": "The floor, not WL38051's height: the lair has no terrain under it, so the client draws the unit at the sent y and at 15.17 it floated (owner on vm1, 2026-12-06). 8.89 is the median y of the 5 ground-cover props (bushes) of the lair's layout (dressing 3) within 25 m (8.88-9.36); the start WL17697 30 m away is at 8.94.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "stl-intro-zealots-1",
@@ -3457,7 +3543,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-2",
@@ -3474,7 +3563,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-3",
@@ -3491,7 +3583,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-4",
@@ -3508,7 +3603,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-5",
@@ -3525,7 +3623,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-6",
@@ -3542,7 +3643,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-7",
@@ -3559,7 +3663,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-8",
@@ -3576,7 +3683,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-9",
@@ -3593,7 +3703,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-10",
@@ -3610,7 +3723,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-11",
@@ -3627,7 +3743,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-12",
@@ -3644,7 +3763,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-pre-invoker-sentinels-1",

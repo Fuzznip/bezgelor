@@ -75,7 +75,7 @@ defmodule BezgelorPortalWeb.TotpVerifyLive do
       Enter the 6-digit code from your authenticator app.
     </p>
 
-    <.form for={@form} phx-submit="verify" class="space-y-4">
+    <.form method="post" for={@form} phx-submit="verify" class="space-y-4">
       <.input
         field={@form[:code]}
         type="text"

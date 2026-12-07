@@ -291,6 +291,34 @@ defmodule Bezgelor.Events.Query do
     %{types: types, fees: fees}
   end
 
+  @doc """
+  Client messages that arrived without a handler (`packet.unhandled`), per
+  opcode and server: `[%{opcode, server, connections, accounts, last_seen}]`,
+  most connections first. The event is written once per opcode per
+  connection, so `connections` counts connections, not messages. `accounts`
+  counts the signed-in accounts among them.
+  """
+  @spec unhandled_messages(DateTime.t(), DateTime.t()) :: [map()]
+  def unhandled_messages(from, to) do
+    from(e in GameEvent,
+      where: e.type == "packet.unhandled" and e.occurred_at >= ^from and e.occurred_at < ^to,
+      group_by: [fragment("?->>'opcode'", e.data), fragment("?->>'server'", e.data)],
+      select: %{
+        opcode: fragment("?->>'opcode'", e.data),
+        server: fragment("?->>'server'", e.data),
+        connections: count(e.id),
+        accounts: count(e.account_id, :distinct),
+        last_seen: max(e.occurred_at)
+      },
+      order_by: [
+        desc: count(e.id),
+        desc: count(e.account_id, :distinct),
+        asc: fragment("?->>'opcode'", e.data)
+      ]
+    )
+    |> Repo.all()
+  end
+
   @doc "Zone activity: events and distinct characters per world (activity, not position)."
   @spec zone_activity(DateTime.t(), DateTime.t(), pos_integer()) :: [map()]
   def zone_activity(from, to, limit \\ 25) do

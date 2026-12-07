@@ -271,6 +271,33 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
     end
   end
 
+  describe "ignoring a call (ClientQuestSetIgnore: the red X in Recent Calls)" do
+    test "ClientQuestSetIgnore has a handler" do
+      registrations = BezgelorWorld.HandlerRegistration.registrations()
+      assert {:client_quest_set_ignore, BezgelorWorld.Handler.QuestHandler.SetIgnore} in registrations
+    end
+
+    test "8944 \"Ability Training 101\": ignored, it leaves Recent Calls and the call does not ring again" do
+      {info, _} = PlayerQuests.zone_entered(wilds_info(4), @world, @northern_wilds)
+      assert QuestLog.quest_state(info.quests, 8944) == 5
+
+      {info, out} = PlayerQuests.set_ignored(info, 8944, true)
+      assert [_] = state_changes(out)
+      assert QuestLog.quest_state(info.quests, 8944) == 7
+
+      # Not Mentioned again: not on a quest change, nor at the next zone entry, nor after a relog.
+      assert {info, []} = PlayerQuests.designed_calls(info)
+      {info, out} = PlayerQuests.zone_entered(info, @world, @northern_wilds)
+      assert state_changes(out) == []
+      assert %{quest_id: 8944, state: 7} in QuestLog.init_packet(info.quests).inactive
+
+      # Unignore from the quest log: Mentioned again.
+      {info, out} = PlayerQuests.set_ignored(info, 8944, false)
+      assert [_] = state_changes(out)
+      assert QuestLog.quest_state(info.quests, 8944) == 5
+    end
+  end
+
   describe "answering a missed call (a Mentioned quest)" do
     test "10457 is delivered by call 7906 and accepted from the call, without a quest giver" do
       assert Communicator.delivered?(10_457)

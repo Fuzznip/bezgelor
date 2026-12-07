@@ -218,7 +218,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
       <div :if={@notice} id="store-notice" class={"alert #{notice_class(@notice)}"}>{elem(@notice, 1)}</div>
 
       <div :if={@tab == "catalog"} class="space-y-4">
-        <form id="catalog-filter" phx-change="filter" phx-submit="filter" class="card bg-base-100 shadow">
+        <form method="post" id="catalog-filter" phx-change="filter" phx-submit="filter" class="card bg-base-100 shadow">
           <div class="card-body flex flex-row flex-wrap gap-3 items-end">
             <label class="form-control">
               <span class="label-text">Name or id</span>
@@ -283,7 +283,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
               </tr>
             </tbody>
           </table>
-          <form :for={o <- @offers.rows} id={"offer-form-#{o.id}"} phx-submit="save_offer"></form>
+          <form method="post" :for={o <- @offers.rows} id={"offer-form-#{o.id}"} phx-submit="save_offer"></form>
         </div>
 
         <div class="flex gap-2 items-center">
@@ -307,7 +307,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
           </div>
         </div>
 
-        <form id="purchase-filter" phx-change="purchase_filter" class="card bg-base-100 shadow">
+        <form method="post" id="purchase-filter" phx-change="purchase_filter" class="card bg-base-100 shadow">
           <div class="card-body flex flex-row flex-wrap gap-3 items-end">
             <label class="form-control">
               <span class="label-text">Account id</span>
@@ -350,7 +350,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
       </div>
 
       <div :if={@tab == "rewards"} class="space-y-4">
-        <form id="reward-lookup" phx-submit="lookup" class="card bg-base-100 shadow">
+        <form method="post" id="reward-lookup" phx-submit="lookup" class="card bg-base-100 shadow">
           <div class="card-body flex flex-row gap-3 items-end">
             <label class="form-control">
               <span class="label-text">Account id or email</span>

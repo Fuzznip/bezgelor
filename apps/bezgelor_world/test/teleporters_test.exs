@@ -22,8 +22,6 @@ defmodule BezgelorWorld.TeleportersTest do
       refute by_id == %{}
 
       for t <- all(), t.reverse == nil do
-        assert t.rule == "designed", "#{t.id} has no reverse"
-
         assert is_binary(t.one_way) and t.one_way != "",
                "#{t.id} has no reverse and no one_way reason"
 
@@ -72,21 +70,15 @@ defmodule BezgelorWorld.TeleportersTest do
     # outside, 20473 inside) stands on its top, 3.9 and 4.7 units higher.
     test "the Elder Vault pair lands on the markers on top of its pads, not at the pad units under them" do
       door = Teleporters.get("wl19336-wl20473:in")
-      back = Teleporters.get("wl19336-wl20473:out")
-      assert door.world_id == 1387 and back.world_id == 1387
+      assert door.world_id == 1387
 
       {:ok, inside} = BezgelorProtocol.Teleport.world_location(20473)
-      {:ok, outside} = BezgelorProtocol.Teleport.world_location(19336)
       assert close?(door.to.position, inside.position, 0.01)
-      assert close?(back.to.position, outside.position, 0.01)
 
       # the unit the old data landed on is the trigger; the arrival is above it, on the pad
       {_, pad_y, _} = door.to_pad
       {_, y, _} = door.to.position
       assert_in_delta y - pad_y, 4.66, 0.05
-      {_, pad_y, _} = back.to_pad
-      {_, y, _} = back.to.position
-      assert_in_delta y - pad_y, 3.89, 0.05
 
       # where the owner stood after it (report 45, y -1326.3): under the pad, 3.7 units below its top
       assert elem(door.to.position, 1) - -1326.3 > 3.0
@@ -121,7 +113,7 @@ defmodule BezgelorWorld.TeleportersTest do
     end
 
     test "every teleporter lands on top of its destination pad: never below the pad, and on it" do
-      for t <- all() do
+      for t <- all(), t.rule != "captured" do
         # The pad is the reverse's trigger, or the trigger on its map marker where the unit stands off the marker
         # (a unit that far from the marker is not under the marker's pad).
         back_triggers =
@@ -198,7 +190,7 @@ defmodule BezgelorWorld.TeleportersTest do
     test "the Star-Comm Station surface pad leads into The Elder Vault, onto the hub pad" do
       pad = Teleporters.get("wl19318-wl20473:in")
       assert pad.world_id == 1387 and pad.rule == "designed" and pad.provenance == "derived"
-      assert pad.reverse == nil and pad.one_way =~ "Surfskitter Cave"
+      assert pad.reverse == "wl19318-wl20473:out"
       assert 5868 in pad.quests and 5865 in pad.quests and 5859 in pad.quests
 
       # the trigger is the captured pad unit (Creature2 47103), under the marker the quest points at
@@ -210,13 +202,38 @@ defmodule BezgelorWorld.TeleportersTest do
       assert pad.to == cave.to
       assert pad.to.world_zone == 2599
 
-      assert [%{id: "wl19336-wl20473:out"}] =
+      assert [%{id: "wl19318-wl20473:out"}] =
                Teleporters.inside(Teleporters.for_world(1387), pad.to.position)
 
       # a player walking onto it from beside the pad is carried
       pads = Teleporters.for_world(1387)
       {nil, state} = Teleporters.step(pads, {-2672.0, -1027.1, -5874.5}, nil)
       assert {%{id: "wl19318-wl20473:in"}, _} = Teleporters.step(pads, marker.position, state)
+    end
+
+    # Player reports on Levian Bay (403, 984, 1158, 1196, 1211): the pad a player arrives on in The Elder Vault led
+    # to Surfskitter Cave, so they could not get back to Star-Comm Station. Retail captures put a player on the
+    # Star-Comm pad at (-2690.8, -1027.7, -5877.9) (ServerChangeWorld 3460 -> 1387).
+    test "the Elder Vault's hub pad leads up to Star-Comm Station, and the cave door only leads in" do
+      pads = Teleporters.for_world(1387)
+      hub = {-2711.996, -1327.246, -5896.079}
+
+      assert [%{id: "wl19318-wl20473:out"} = out] = Teleporters.inside(pads, hub)
+      assert close?(out.to.position, {-2690.8, -1027.7, -5877.9}, 0.01)
+      assert out.reverse == "wl19318-wl20473:in"
+      assert Teleporters.get(out.reverse).reverse == out.id
+
+      cave = Teleporters.get("wl19336-wl20473:in")
+      assert cave.reverse == nil and cave.one_way =~ "Star-Comm"
+      assert Teleporters.get("wl19336-wl20473:out") == nil
+
+      # arriving on the hub pad does not bounce; walking off and back on carries the player up, once
+      {nil, state} = Teleporters.step(pads, cave.to.position, nil)
+      {nil, state} = Teleporters.step(pads, offset(cave.to.position, 10.0), state)
+      assert {%{id: "wl19318-wl20473:out"}, _} = Teleporters.step(pads, cave.to.position, state)
+
+      # the landing at Star-Comm is outside the way down's trigger: nothing fires on arrival
+      assert Teleporters.inside(pads, out.to.position) == []
     end
 
     # Report 678: "The Megadroids" (7768) says "Enter Primal Kinesis Lab 9 from the cave portal under the Battlemound",

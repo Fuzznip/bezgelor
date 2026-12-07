@@ -145,7 +145,7 @@ defmodule BezgelorPortalWeb.Admin.InstancesLive do
             </table>
           </div>
 
-          <form :if={"characters.teleport" in @permissions} id="teleport-into-instance" phx-submit="teleport_into" class="flex flex-wrap items-end gap-2 mt-4">
+          <form method="post" :if={"characters.teleport" in @permissions} id="teleport-into-instance" phx-submit="teleport_into" class="flex flex-wrap items-end gap-2 mt-4">
             <label class="form-control">
               <span class="label-text">Online character id</span>
               <input type="number" name="character_id" class="input input-bordered input-sm w-36" required />

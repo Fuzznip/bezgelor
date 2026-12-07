@@ -36,7 +36,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       it stops and faces the target (SetRotationFaceUnit).
     * **Attack**: its model's auto-attack spell (`Store.get_creature_auto_attack/1`)
       through the same spell pipeline as players, at the spell's global
-      cooldown (1.5 s for the standard creature attacks).
+      cooldown (1.5 s for the standard creature attacks). A creature whose
+      Creature2 row names no model info takes the attack of the model its
+      appearance draws (`Store.get_display_auto_attack/1`), if it can be fought
+      (`fightable?/1`).
+    * **Still units**: objects, the units on the designed passive list and the
+      corpses a quest uses never aggro, chase or swing (`combatant?/1`).
     * **Abilities**: an unscripted creature with known abilities
       (`BezgelorData.CreatureAbilities`) casts one in place of a swing when
       one is due (`BezgelorWorld.Zone.CreatureAbilityRotation`), standing still
@@ -64,10 +69,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation, SceneProps}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
+    ServerEntityCreate,
     ServerEntityHealthUpdate,
     ServerEntityStandState,
     ServerEntityStatUpdateInteger,
@@ -137,10 +143,20 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @doc """
   Does this creature fight at all? Objects spawned as creatures (props,
   effects, a "creature" that is an avalanche) have no attack and never enter
-  combat or aggro.
+  combat or aggro. Nor does a unit that stays still (`still?/1`). Either can
+  still be hit.
   """
   @spec combatant?(map()) :: boolean()
-  def combatant?(creature_state), do: not profile(creature_state).object?
+  def combatant?(creature_state), do: not (still?(creature_state) or profile(creature_state).object?)
+
+  # A unit on the designed passive list (Zone.SceneProps.passive?/1) or a corpse a quest uses
+  # (Zone.SceneProps `:corpse`): it neither starts a fight nor gets up when hit. A scripted
+  # unit is its script's business.
+  defp still?(c) do
+    not Map.has_key?(c, :script_flags) and
+      (match?(%{corpse: true}, Map.get(c, :spawn_def)) or
+         SceneProps.passive?(get_in(c, [Access.key(:entity), Access.key(:creature_id)])))
+  end
 
   @doc """
   The live player an idle creature aggroes on, or nil: the nearest player
@@ -181,7 +197,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     # A script's passive flag: it only fights back.
     if candidates == [] or Map.get(flags, :passive, false) or scene_creature?(creature_state) or
-         not attacks?(creature_state) or holds_fire?(creature_state) do
+         still?(creature_state) or not attacks?(creature_state) or holds_fire?(creature_state) do
       nil
     else
       unit = Unit.from_creature(creature_state)
@@ -1398,10 +1414,13 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     # (Zone.Pets.pet_attack/1).
     auto_attack =
       Map.get(c, :pet_attack) ||
-        (model_info &&
-           model_info
-           |> Store.get_creature_auto_attack()
-           |> playable_attack(Map.get(c.entity, :display_info)))
+        if(model_info,
+          do:
+            model_info
+            |> Store.get_creature_auto_attack()
+            |> playable_attack(Map.get(c.entity, :display_info)),
+          else: appearance_attack(c)
+        )
 
     spell4_id = if is_integer(auto_attack) and auto_attack > 0, do: auto_attack
 
@@ -1430,6 +1449,49 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     }
   end
 
+  # The attack of a creature whose Creature2 row names no model info (creature2ModelInfoId 0,
+  # 19,182 rows): that of the model its appearance draws, the Creature2DisplayInfo it was
+  # spawned with, else the first of its display group. An object's model gives 0. A creature
+  # that can't be fought gets none (nil). nil too without a row or the extracted table.
+  defp appearance_attack(c) do
+    with id when is_integer(id) <- c.entity.creature_id,
+         {:ok, %{model_info_id: 0} = row} <- Store.get(:creatures, id),
+         display = appearance(c.entity, row),
+         attack when is_integer(attack) <- Store.get_display_auto_attack(display) do
+      cond do
+        # A summoned unit drawn as an object (a fetish) still joins its summoner's fight and
+        # casts: it gets no swing, and is not made an object.
+        attack == 0 and Map.has_key?(Map.get(c, :spawn_def) || %{}, :summon) -> nil
+        attack == 0 -> 0
+        fightable?(c) -> playable_attack(attack, display)
+        true -> nil
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  defp appearance(entity, row) do
+    case Map.get(entity, :display_info) do
+      display when is_integer(display) and display > 0 -> display
+      _ -> Store.display_info_for_group(Map.get(row, :display_group_id) || 0)
+    end
+  end
+
+  # The two player factions (Exile, Dominion).
+  @player_factions [167, 166]
+
+  # Friendly to neither player faction (hostile or neutral to both), or a unit some content
+  # asks to be killed. A unit of one side (townspeople, janitors, shoppers, wounded and caged
+  # characters: friendly to its own side's players, hostile to the other's) gets no swing, nor
+  # does a unit friendly to both (a hazard, an ally).
+  defp fightable?(creature_state) do
+    {faction, _} = ServerEntityCreate.creature_factions(creature_state)
+
+    Enum.all?(@player_factions, &(Faction.disposition(faction, &1) != :friendly)) or
+      Faction.kill_target?(creature_state.entity.creature_id)
+  end
+
   # Its abilities (Zone.CreatureAbilityRotation), looked up once, when it first fights
   # (`entered_combat/2` caches the profile); [] for an object or a pet, and when the
   # feature is off (`CreatureAbilityRotation.enabled?/0`).
@@ -1443,9 +1505,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   end
 
   @doc """
-  The spells a Creature2 swings with when it isn't a pet: its model's auto-attack
-  (`Store.get_creature_auto_attack/1`) and that attack's "#2", if there is one; [] for
-  an object or a creature with no model.
+  The spells a Creature2 with a model info swings with when it isn't a pet: its model's
+  auto-attack (`Store.get_creature_auto_attack/1`) and that attack's "#2", if there is one;
+  [] for an object or a creature with no model info (whose attack depends on the spawn's
+  appearance, `appearance_attack/1`).
   """
   @spec auto_attacks(non_neg_integer(), non_neg_integer() | nil) :: [non_neg_integer()]
   def auto_attacks(creature_id, display_info \\ nil) do

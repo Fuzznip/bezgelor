@@ -124,7 +124,7 @@ defmodule BezgelorPortalWeb.Admin.SocialLive do
           <div class="card-body">
             <div class="flex items-center justify-between">
               <h2 class="card-title">Online ({length(@online)})</h2>
-              <form phx-change="filter" id="online-filter">
+              <form method="post" phx-change="filter" id="online-filter">
                 <input type="text" name="filter" value={@filter} placeholder="Filter by name" class="input input-bordered input-sm" phx-debounce="200" />
               </form>
             </div>
@@ -156,7 +156,7 @@ defmodule BezgelorPortalWeb.Admin.SocialLive do
       <% else %>
         <div class="card bg-base-100 shadow">
           <div class="card-body">
-            <form id="character-lookup" phx-submit="lookup" class="flex gap-2 items-end">
+            <form method="post" id="character-lookup" phx-submit="lookup" class="flex gap-2 items-end">
               <label class="form-control">
                 <span class="label-text">Character name</span>
                 <input type="text" name="name" value={@lookup} class="input input-bordered" />

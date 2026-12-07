@@ -141,7 +141,7 @@ defmodule BezgelorPortalWeb.Admin.ScriptsLive do
                   <td>{s.errors}</td>
                   <td class="text-xs font-mono max-w-md truncate" title={s.state}>{s.state}</td>
                   <td :if={@can_manage}>
-                    <form phx-submit="trigger" class="flex gap-1 items-center">
+                    <form method="post" phx-submit="trigger" class="flex gap-1 items-center">
                       <input type="hidden" name="zone" value={zone.zone_id} />
                       <input type="hidden" name="instance" value={zone.instance_id} />
                       <input type="hidden" name="key" value={s.id} />
