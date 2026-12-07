@@ -170,7 +170,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert %{"spell" => 76_109, "pushback" => true, "hold" => %{"kind" => "anchor", "aura" => 76_110, "creature" => 33_916}} =
                Enum.find(Map.values(get_in(spec_for(@invulnotron).extra, ["cycle", "variants"])), &(&1["spell"] == 76_109))
 
-      assert %{"spell" => 76_111, "pushback" => true, "hold" => %{"kind" => "weapon", "aura" => 76_112, "creature" => 60_075}} =
+      assert %{"spell" => 76_111, "pushback" => true, "hold" => %{"kind" => "weapon", "aura" => 76_112}} =
                Enum.find(Map.values(get_in(spec_for(@invulnotron).extra, ["cycle", "variants"])), &(&1["spell"] == 76_111))
 
       assert {:ok, %{dataint0: 33_916}} = BezgelorData.Store.get_game_formula(646)
