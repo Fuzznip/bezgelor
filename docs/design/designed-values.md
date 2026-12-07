@@ -11249,5 +11249,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   screen was still showing). For 5000 ms after a world entry or an in-world teleport a player starts no proximity or
   zone public event, and no creature picks it as a new foe on its own. A mitigation: no crash file exists and the same
   start did not crash at a later login, so the cause is not proven. 5000 ms is designed; no client message says the
-  loading screen is gone. Where: `BezgelorWorld.Zone.Arrival` (`config :bezgelor_world, :arrival_grace_ms`). Status:
-  designed.
+  loading screen is gone. A player who walks 3 m from where they first stood after arriving ends it early: their client
+  is past the loading screen (2026-12-06: a boss that appears as its ready circle fills, Protogames Academy's
+  Invulnotron, found nobody to fight when the circle was reached within the grace, and stood idle 91 m away; 3 m is
+  designed, beyond the drift of a standing player's reports). Where: `BezgelorWorld.Zone.Arrival`
+  (`config :bezgelor_world, :arrival_grace_ms`, `moved/2`). Status: designed.

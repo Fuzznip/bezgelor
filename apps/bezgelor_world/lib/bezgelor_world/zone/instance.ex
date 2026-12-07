@@ -1793,6 +1793,8 @@ defmodule BezgelorWorld.Zone.Instance do
           if position != entity.position,
             do:
               state
+              # (A player who walks is past their loading screen: Zone.Arrival.)
+              |> update_in([Access.key(:player_info), guid], &if(&1, do: Arrival.moved(&1, position), else: &1))
               |> update_caster(guid, fn caster ->
                 motion = {System.monotonic_time(:millisecond), entity.position, position}
                 Caster.moved(caster, guid, motion)

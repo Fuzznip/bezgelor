@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Zone.ArrivalGraceTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.PublicEvent.Definitions
-  alias BezgelorWorld.Zone.CreatureCombat
+  alias BezgelorWorld.Zone.{Arrival, CreatureCombat}
 
   @grace 3_000
 
@@ -37,6 +37,23 @@ defmodule BezgelorWorld.Zone.ArrivalGraceTest do
     Process.sleep(2_000)
     refute started?(zone)
     assert eventually(fn -> started?(zone) end, 5_000)
+  end
+
+  test "a player who walks is past arriving: the event starts without waiting out the grace", %{zone: zone, anchor: {x, y, z} = anchor} do
+    guid = enter(zone, connection(), position: anchor, health: 100_000, character: [arriving: true])
+    Instance.player_moved(zone, guid, {x + 0.5, y, z}, nil)
+    Instance.player_moved(zone, guid, {x + 4.0, y, z}, nil)
+
+    assert eventually(fn -> started?(zone) end, 1_500), "started before the #{@grace} ms grace ran out"
+  end
+
+  test "moved/2: the first position after arriving is where they stand; 3 m from it ends the arrival" do
+    info = Arrival.arrived(%{})
+    info = Arrival.moved(info, {10.0, 0.0, 0.0})
+    assert Arrival.arriving?(info), "the first report (where they arrived) is not a walk"
+    info = Arrival.moved(info, {12.0, 5.0, 0.0})
+    assert Arrival.arriving?(info), "2 m (height aside) is not yet a walk"
+    refute Arrival.arriving?(Arrival.moved(info, {13.5, 0.0, 0.0}))
   end
 
   test "no creature picks an arriving player" do
