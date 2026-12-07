@@ -5,8 +5,14 @@ defmodule BezgelorWorld.BugReport.ReleaseNotes.Parser do
   the server.
   """
 
-  # The three sections of an entry, in the order players read them.
-  @sections [new: "New Features", improved: "Improvements", fixed: "Fixes"]
+  # The sections of an entry, in the order players read them. Known Issues lists what still does not
+  # work, after the fixes; an entry without it reads as before.
+  @sections [
+    new: "New Features",
+    improved: "Improvements",
+    fixed: "Fixes",
+    known_issues: "Known Issues"
+  ]
   @section_keys Enum.map(@sections, fn {key, _} -> Atom.to_string(key) end)
   @keys ["date", "title", "version", "field_kit" | @section_keys]
   @field_kit_keys ["version" | @section_keys]
@@ -93,10 +99,14 @@ defmodule BezgelorWorld.BugReport.ReleaseNotes.Parser do
     end
   end
 
-  # The same items as plain lines in section order (the News tab's lists), credits in brackets.
+  # The same items as plain lines in section order (the News tab's lists), credits in brackets. The
+  # News tab draws these lists without section headings, so a known issue says what it is.
   defp lines(by_section) do
-    for {key, _} <- @sections, item <- Map.get(by_section, key, []), do: line(item)
+    for {key, _} <- @sections, item <- Map.get(by_section, key, []), do: list_line(key, item)
   end
+
+  defp list_line(:known_issues, item), do: "Known issue: " <> line(item)
+  defp list_line(_key, item), do: line(item)
 
   @doc "An item as one line of plain text: its text, with the credit in brackets."
   def line(%{text: text, credit: nil}), do: text

@@ -11,6 +11,7 @@ defmodule BezgelorProtocol.PacketEvents do
   """
 
   alias Bezgelor.Events
+  alias BezgelorProtocol.{Opcode, PacketRegistry}
 
   @seen :bezgelor_unhandled_opcodes
 
@@ -30,6 +31,30 @@ defmodule BezgelorProtocol.PacketEvents do
     end
 
     :ok
+  end
+
+  @doc """
+  Narrow `Bezgelor.Events.Query.unhandled_messages/2` rows to the messages
+  that still have no handler, keeping their order, and add `:id`, the opcode
+  number (`nil` for a name the table no longer has). The answer comes from
+  `PacketRegistry` at the time of the call, so a message that has gained a
+  handler since it was recorded drops out.
+  """
+  @spec still_unhandled([map()]) :: [map()]
+  def still_unhandled(rows) do
+    ids = Map.new(Opcode.all(), fn atom -> {Atom.to_string(atom), atom} end)
+
+    Enum.flat_map(rows, fn %{opcode: name} = row ->
+      case Map.fetch(ids, name) do
+        {:ok, atom} ->
+          if PacketRegistry.lookup(atom),
+            do: [],
+            else: [Map.put(row, :id, Opcode.to_integer(atom))]
+
+        :error ->
+          [Map.put(row, :id, nil)]
+      end
+    end)
   end
 
   @doc "A message received (debug tier only)."

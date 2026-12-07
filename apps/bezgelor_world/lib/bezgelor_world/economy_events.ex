@@ -40,7 +40,8 @@ defmodule BezgelorWorld.EconomyEvents do
     crafting_vouchers: 4,
     prestige: 5,
     shade_silver: 6,
-    glory: 7
+    glory: 7,
+    cold_cash: 9
   }
 
   @doc """

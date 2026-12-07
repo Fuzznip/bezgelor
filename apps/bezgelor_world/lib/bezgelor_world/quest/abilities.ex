@@ -42,6 +42,13 @@ defmodule BezgelorWorld.Quest.Abilities do
   ("Indigenous Mapping" 6963: Spell4 36553 "Release Mapjabbit", one row per place, InSubZone on
   the caster). Read from the tables; the two quests of this shape are 6963 and 6966.
 
+  Where the button goes: the tracker draws an objective's ability only on the rows
+  `Quest:GetVisibleObjectiveData()` returns (QuestTracker.lua `DrawObjective`), so a hidden objective
+  (QuestObjective flag 0x08) would carry an ability nobody sees. Its shortcut goes on the quest
+  instead (reason 1, `DrawQuestSpell`: "Use quest ability" under the quest), once for all the
+  quest's hidden objectives that want it: the three hidden digs of Sylvan Test of Spirit (7023,
+  Spell4 38040 "Q7023 Dig"). Designed, docs/design/designed-values.md, "Quest abilities".
+
   Pure: `wanted/1` is the set of `{spell4_id, objective_id}` a quest log
   calls for; `packets/2` turns a change of that set into packets.
   """
@@ -53,6 +60,16 @@ defmodule BezgelorWorld.Quest.Abilities do
   @spell_success_types [11, 13, 35, 36]
 
   @proxy_effect 0x1A
+
+  # Quest2's objective columns.
+  @quest_objective_keys [
+    :objective0,
+    :objective01,
+    :objective02,
+    :objective03,
+    :objective04,
+    :objective05
+  ]
 
   @type shortcut :: {spell4_id :: non_neg_integer(), objective_id :: non_neg_integer()}
 
@@ -178,7 +195,24 @@ defmodule BezgelorWorld.Quest.Abilities do
               end)
           end
 
-        index = %{parents: parents, item_spells: item_spells, quest_advances: quest_advances}
+        # objective id => its quest, for the hidden objectives (QuestObjective flag 0x08).
+        hidden =
+          for quest <- Store.list(:quests),
+              key <- @quest_objective_keys,
+              id = Map.get(quest, key, 0),
+              is_integer(id) and id > 0,
+              {:ok, o} <- [Store.get_quest_objective(id)],
+              Info.hidden?(%{flags: Map.get(o, :flags, 0) || 0}),
+              into: %{},
+              do: {id, quest.id}
+
+        index = %{
+          parents: parents,
+          item_spells: item_spells,
+          quest_advances: quest_advances,
+          hidden: hidden
+        }
+
         :persistent_term.put({__MODULE__, :index}, index)
         index
 
@@ -202,9 +236,23 @@ defmodule BezgelorWorld.Quest.Abilities do
   """
   @spec packets(MapSet.t(shortcut()), MapSet.t(shortcut())) :: [{:player, atom(), binary()}]
   def packets(old, new) do
+    {old, new} = {tracker(old), tracker(new)}
     removed = MapSet.difference(old, new) |> Enum.sort()
     added = MapSet.difference(new, old) |> Enum.sort()
     Enum.map(removed, &packet(&1, false)) ++ Enum.map(added, &packet(&1, true))
+  end
+
+  # The tracker's shortcuts for a set of `{spell4_id, objective_id}`: `{spell4_id, reason, source}`,
+  # on the objective, or on its quest when the objective is hidden (the tracker draws no row for it).
+  defp tracker(shortcuts) do
+    hidden = index().hidden
+
+    for {spell4_id, objective_id} <- shortcuts, into: MapSet.new() do
+      case Map.fetch(hidden, objective_id) do
+        {:ok, quest_id} -> {spell4_id, ServerQuestSpellShortcut.reason_quest(), quest_id}
+        :error -> {spell4_id, ServerQuestSpellShortcut.reason_objective(), objective_id}
+      end
+    end
   end
 
   @doc "All shortcuts of `log` as add packets (world entry)."
@@ -212,11 +260,11 @@ defmodule BezgelorWorld.Quest.Abilities do
   def entry_packets(log),
     do: for({:player, opcode, data} <- packets(MapSet.new(), wanted(log)), do: {opcode, data})
 
-  defp packet({spell4_id, objective_id}, add) do
+  defp packet({spell4_id, reason, source_id}, add) do
     packet = %ServerQuestSpellShortcut{
       spell4_id: spell4_id,
-      reason: ServerQuestSpellShortcut.reason_objective(),
-      source_id: objective_id,
+      reason: reason,
+      source_id: source_id,
       add: add
     }
 

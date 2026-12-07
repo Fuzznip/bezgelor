@@ -13,6 +13,7 @@ defmodule BezgelorProtocol.Packets.World.QuestClientPacketsTest do
     ClientQuestAbandon,
     ClientQuestAccept,
     ClientQuestComplete,
+    ClientQuestSetIgnore,
     ClientQuestSetTracked
   }
 
@@ -70,5 +71,13 @@ defmodule BezgelorProtocol.Packets.World.QuestClientPacketsTest do
   test "ClientQuestSetTracked: QuestId 15, Tracked 1" do
     {packet, _} = read(ClientQuestSetTracked, nf_bytes([{3480, 15}, {1, 1}]))
     assert packet == %ClientQuestSetTracked{quest_id: 3480, tracked: true}
+  end
+
+  test "ClientQuestSetIgnore: QuestId 15, Ignore 1" do
+    {packet, _} = read(ClientQuestSetIgnore, nf_bytes([{8944, 15}, {1, 1}]))
+    assert packet == %ClientQuestSetIgnore{quest_id: 8944, ignore: true}
+
+    {packet, _} = read(ClientQuestSetIgnore, nf_bytes([{8944, 15}, {0, 1}]))
+    assert packet == %ClientQuestSetIgnore{quest_id: 8944, ignore: false}
   end
 end

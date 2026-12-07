@@ -63,6 +63,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 STEP = re.compile(r"\b(use|take|enter|go through|step onto|step on|ride|launch|activate)\b[^.]{0,40}?"
                   r"\b(teleporters?|transporter|portal|teleport pad|transport ship)\b", re.I)
 CREATURE_LINK = re.compile(r'\$m?\(creature=(\d+)\)')
+# "Take the Transport Ship in Thayd to Crimson Badlands or Northern Wastes": the capital, then the destinations.
+TRANSPORT_STEP = re.compile(r'\bTake the Transport Ship in (Thayd|Illium) to (.+)$')
 MARKUP = re.compile(r'<[^>]+>')
 NEAR = 30.0
 # `next_enter_zone` needs the next step's marker in another world or at least this far from the step's first place.
@@ -224,6 +226,7 @@ def main():
     wz = {r['ID']: r for r in TblExtractor(os.path.join(args.client_db, 'WorldZone.tbl')).extract()}
 
     texts = load('texts.json')
+    ships = {s['creature']: s for s in json.load(open(DATA + 'transport_ships.json'))['ships']}
     quests = {q['ID']: q for q in load('quests.json')}
     objectives = {o['ID']: o for o in load('quest_objectives.json')}
     wl = {r['ID']: r for r in load('world_locations.json')}
@@ -358,6 +361,16 @@ def main():
                       if rank(r['from']['position'], r['from']['world_id']))
         if pads:
             return {'by': 'eldan', 'ids': [i for _, i in pads]}
+        # A transport ship step: the terminals of the capital it names that carry the player to a destination the
+        # text names (the terminals stand in the capital; their descriptions say "Thayd - Ship to <destination>").
+        trip = TRANSPORT_STEP.search(objective_text(o))
+        if trip:
+            dests = [d.strip() for d in trip.group(2).split(' or ')]
+            ships_cap = [cid for cid in ships
+                         if any((creatures.get(cid) or {}).get('description', '').startswith(
+                             '%s - Ship to %s - ' % (trip.group(1), d)) for d in dests)]
+            if ships_cap:
+                return {'by': 'unit', 'creatures': sorted(ships_cap)}
         movers = {}
         for w, _ in ps:
             for cid, up in units.get(w, []):

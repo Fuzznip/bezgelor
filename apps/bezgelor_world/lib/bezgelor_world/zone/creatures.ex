@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, SpawnOverlap, Sparring}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, Hazards, SpawnOverlap, Sparring}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -129,25 +129,46 @@ defmodule BezgelorWorld.Zone.Creatures do
   (collectables, mailboxes, Transmat Terminals, portals, nodes, crafting stations) and the
   designed spawns. `{:ok, defs, designed}` (`designed` is the designed ones alone), or
   `:error` when the world has no spawn data.
+
+  A world with no captured units still spawns its designed ones: Arcterra (3335), the Northern
+  Wastes (1658) and the Crimson Badlands (2997) have no capture, only the derived returns of the
+  one-way ships (`designed_scenery.json`), which the zone otherwise never spawned.
   """
   @spec world_spawn_defs(non_neg_integer()) :: {:ok, [map()], [map()]} | :error
   def world_spawn_defs(world_id) do
-    case Store.get_creature_spawns(world_id) do
+    designed =
+      BezgelorWorld.DesignedSpawns.for_world(world_id) ++
+        BezgelorWorld.PropBindings.designed_spawns(world_id) ++
+        BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
+
+    case captured_or_empty(world_id, designed) do
       {:ok, zone_data} ->
-        designed =
-          BezgelorWorld.DesignedSpawns.for_world(world_id) ++
-            BezgelorWorld.PropBindings.designed_spawns(world_id) ++
-            BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
+        # The captured platforms that move along a captured path (Zone.Platforms).
+        platforms = BezgelorWorld.Zone.Platforms.spawn_defs(world_id, zone_data)
 
         # Checklist units without a captured QuestChecklistIdx get distinct ones.
         defs =
-          (zone_data.creature_spawns ++ collectables(zone_data) ++ designed)
+          (zone_data.creature_spawns ++ collectables(zone_data) ++ platforms ++ designed)
           |> BezgelorWorld.Quest.ChecklistIndex.assign()
           # Captured units moved where a player can reach them (bez-in1x).
           |> BezgelorWorld.DesignedSpawns.apply_moves(world_id)
 
         # Captured units on a world prop the capture didn't bind them to (BezgelorWorld.PropBindings).
         {:ok, BezgelorWorld.PropBindings.apply(defs, world_id), designed}
+
+      :error ->
+        :error
+    end
+  end
+
+  # The world's captured spawn data; a world without any but with designed spawns gets empty data.
+  defp captured_or_empty(world_id, designed) do
+    case Store.get_creature_spawns(world_id) do
+      {:ok, zone_data} ->
+        {:ok, zone_data}
+
+      :error when designed != [] ->
+        {:ok, %{world_id: world_id, creature_spawns: [], object_spawns: [], resource_spawns: []}}
 
       :error ->
         :error
@@ -164,7 +185,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # BindPoint objects (entity type 19, the Transmat Terminals) are spawned the
   # same way: the player binds to them (`BezgelorWorld.BindPoint`).
   # Other object-only types (portals) have models of their own and stay unspawned.
-  # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts), except the
+  # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts, and every one
+  # with a captured path, BezgelorWorld.Zone.Platforms), except the
   # open-state props (`@open_state_props`).
   # Doors stay unspawned too, except the ones a script opens (`@scripted_doors`): a door is
   # shut on spawn (StandState State0) and the client blocks the way where the door's world
@@ -188,8 +210,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   # Grove's Blighted Tunnel (59086), opened by its two Eldan Security Panels
   # (BezgelorWorld.Scripts.BlightedTunnelPuzzle), and the two doors of the Northern Wilds'
   # Exo-Lab 729: its entrance (11276, BezgelorWorld.Scripts.ExoLab729Entrance) and the Scientist
-  # door (18671, BezgelorWorld.Scripts.ExoLab729Puzzle).
-  @scripted_doors [11_276, 16_799, 18_671, 31_974, 59_086]
+  # door (18671, BezgelorWorld.Scripts.ExoLab729Puzzle), and First Strike Mine's Explorer Door (17462,
+  # BezgelorWorld.Scripts.ExplorerDoor), and the Explorer door of Celestion's Nanite
+  # Repository (33455, opened by its controller, BezgelorWorld.Scripts.NaniteRepositoryDoor).
+  @scripted_doors [11_276, 16_799, 17_462, 18_671, 31_974, 33_455, 59_086]
   @platform 11
   # Platform units that are a world prop's open look: Creature2 26859 "Q5866 - Gate - Levian Bay -
   # ACT III", the gate in front of the Exile transport ship of "A Daring Escape" (5866). The unit
@@ -1241,7 +1265,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     range = Keyword.get(opts, :activity_range, CreatureActivity.default_range())
     cells = if players?, do: CreatureActivity.awake_cells(players, range), else: MapSet.new()
 
-    Enum.reduce(cs.creatures, {cs, []}, fn {_guid, creature_state}, {cs, casts} ->
+    Enum.reduce(cs.creatures, {cs, []}, fn {guid, creature_state}, {cs, casts} ->
       cond do
         # Plain world objects (mailboxes, bind points, harvest nodes, portals)
         # have no AI: nothing to tick, no aggro scan.
@@ -1264,6 +1288,13 @@ defmodule BezgelorWorld.Zone.Creatures do
         not players? ->
           {cs, casts}
 
+        # A hazard casts at a player in reach (Zone.Hazards), looked at every tick: a moving
+        # beam is past in less than the idle tick's second.
+        Hazards.hazard?(creature_state) ->
+          if CreatureActivity.awake?(cells, creature_state.entity.position, range),
+            do: hazard_tick(cs, guid, players, now, idle?, casts),
+            else: {cs, casts}
+
         # Creatures far from every player sleep (Zone.CreatureActivity, #93).
         idle? ->
           if CreatureActivity.awake?(cells, creature_state.entity.position, range),
@@ -1284,6 +1315,21 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp active?(ai), do: ai.state in [:combat, :evade]
+
+  # An idle hazard: its patrol as any other creature's, then its cast.
+  defp hazard_tick(cs, guid, players, now, idle?, casts) do
+    creature_state = Map.fetch!(cs.creatures, guid)
+
+    cs =
+      cond do
+        idle? -> idle_tick(cs, creature_state, players, now)
+        creature_state.ai.state in [:patrol, :wandering] -> move_tick(cs, creature_state, now)
+        true -> cs
+      end
+
+    {creature_state, new_casts} = Hazards.cast(Map.fetch!(cs.creatures, guid), players, now)
+    {put(cs, creature_state), new_casts ++ casts}
+  end
 
   defp plain_object?(%{spawn_def: %{plain: true}}), do: true
 
@@ -1554,6 +1600,8 @@ defmodule BezgelorWorld.Zone.Creatures do
         level = spawn_level(spawn_def, template.level)
         max_health = BezgelorWorld.CreatureProperties.max_health(creature_id, level)
         max_health = if max_health > 0, do: max_health, else: template.max_health
+        # A gathering node has the health captured with it.
+        max_health = node_health(spawn_def) || max_health
         # A unit there to be healed (A Healing Hand's Injured Radiant Guards) stands wounded.
         wounded_health =
           BezgelorWorld.Zone.WoundedUnits.health(creature_id, max_health, spawn_def)
@@ -1619,6 +1667,16 @@ defmodule BezgelorWorld.Zone.Creatures do
     do: {x / 1, y / 1, z / 1}
 
   defp spawn_rotation(_), do: {0.0, 0.0, 0.0}
+
+  # NexusForever entity_stats Health (stat 0) of a HarvestUnit spawn, or nil.
+  defp node_health(%{entity_type: @harvest_unit} = spawn_def) do
+    Enum.find_value(spawn_def[:stat_overrides] || [], fn
+      %{stat_id: 0, value: health} when health >= 1 -> trunc(health)
+      _ -> nil
+    end)
+  end
+
+  defp node_health(_spawn_def), do: nil
 
   # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
   defp spawn_level(spawn_def, default) do

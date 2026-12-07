@@ -101,7 +101,22 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
     end
   end
 
+  # A gathering tool used on something: whether and how the client does this for a node has not
+  # been seen (`BezgelorWorld.Harvest.Tools`), so each one is logged.
+  defp log_tool_use(item, use) do
+    case BezgelorData.Store.get(:items, item.item_id) do
+      {:ok, %{type_id: type}} ->
+        if BezgelorWorld.Harvest.Tools.tool_type?(type),
+          do: Logger.info("[Harvest] tool #{item.item_id} used on unit #{use.target_unit_id}")
+
+      _ ->
+        :ok
+    end
+  end
+
   defp cast(model, item, special, use, session) do
+    log_tool_use(item, use)
+
     request = %{
       spell4_id: special.spell4IdOnActivate,
       tier: 1,

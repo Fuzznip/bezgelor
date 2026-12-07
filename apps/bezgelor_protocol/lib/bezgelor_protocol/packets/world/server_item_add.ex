@@ -23,7 +23,7 @@ defmodule BezgelorProtocol.Packets.World.ServerItemAdd do
     random_glyph_data: 0,
     threshold_data: 0,
     dye_data: 0,
-    dynamic_flags: 0,
+    flags: 0,
     expiration_time_left: 0,
     effective_item_level: 0,
     core_item_id: 0,

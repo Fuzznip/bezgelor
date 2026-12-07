@@ -35,6 +35,7 @@ defmodule BezgelorWorld.Escorts do
           destination_yaw: float(),
           speed: float(),
           events: %{non_neg_integer() => map()},
+          jumps: %{nodes: [non_neg_integer()], spells: [non_neg_integer()]} | nil,
           provenance: String.t()
         }
 
@@ -45,6 +46,8 @@ defmodule BezgelorWorld.Escorts do
   @watch_range 250.0
   @event_range 10.0
   @park_ms 3_000
+  @jump_range 15.0
+  @jump_again_ms 5_000
 
   @doc "An escort starts when its player is this close to the route's start (sideways)."
   def start_range, do: Application.get_env(:bezgelor_world, :escort_start_range, @start_range)
@@ -63,6 +66,12 @@ defmodule BezgelorWorld.Escorts do
 
   @doc "How long the unit stays where it arrived before it goes."
   def park_ms, do: Application.get_env(:bezgelor_world, :escort_park_ms, @park_ms)
+
+  @doc "A follower this close (sideways) to the foot of a rise (`route.jumps`) is given its jump spells."
+  def jump_range, do: @jump_range
+
+  @doc "...and given them again this long after, while still there (the buffs last 10 s)."
+  def jump_again_ms, do: @jump_again_ms
 
   @doc """
   How fast a route's unit walks, units/s: the route's `speed` (its model's walkLand times its
@@ -160,6 +169,7 @@ defmodule BezgelorWorld.Escorts do
          destination_yaw: (record[:destination_yaw] || 0.0) / 1,
          speed: (record[:speed] || 3.0) / 1,
          events: Map.new(record[:events] || [], &{&1.node, &1}),
+         jumps: record[:jumps],
          provenance: record[:provenance]
        }}
     else

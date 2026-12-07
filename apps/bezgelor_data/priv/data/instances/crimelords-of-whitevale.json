@@ -10674,7 +10674,7 @@
    "name": "Darkspur Goon",
    "position": [
     4459.5,
-    -879.86,
+    -883.73,
     -907.1
    ],
    "yaw": 0,
@@ -10684,7 +10684,12 @@
    "phase": 0,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -879.86,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.87 m above the floor; the terrain height under it: 8 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-darkspur-0-1",
@@ -10695,7 +10700,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4453.5,
-    -879.86,
+    -893.49,
     -903.64
    ],
    "yaw": 0,
@@ -10705,7 +10710,12 @@
    "phase": 0,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -879.86,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 13.63 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-darkspur-0-2",
@@ -10716,7 +10726,7 @@
    "name": "Darkspur Enforcer",
    "position": [
     4453.5,
-    -879.86,
+    -898.07,
     -910.56
    ],
    "yaw": 0,
@@ -10726,7 +10736,12 @@
    "phase": 0,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -879.86,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 18.21 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-darkspur-1-0",
@@ -11052,7 +11067,7 @@
    "name": "Protostar Hammerbot",
    "position": [
     4747.72,
-    -939.13,
+    -943.61,
     -783.49
    ],
    "yaw": 0,
@@ -11062,7 +11077,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.48 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-0-1",
@@ -11073,7 +11093,7 @@
    "name": "Protostar Battlebot",
    "position": [
     4741.72,
-    -939.13,
+    -943.79,
     -780.03
    ],
    "yaw": 0,
@@ -11083,7 +11103,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.66 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-0-2",
@@ -11094,7 +11119,7 @@
    "name": "Protostar Saboteur",
    "position": [
     4741.72,
-    -939.13,
+    -944.11,
     -786.95
    ],
    "yaw": 0,
@@ -11104,7 +11129,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.98 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-1-0",
@@ -11115,7 +11145,7 @@
    "name": "Protostar Hammerbot",
    "position": [
     4775.72,
-    -939.13,
+    -943.13,
     -740.03
    ],
    "yaw": 0,
@@ -11125,7 +11155,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.00 m above the floor; the terrain height under it: 10 of 12 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-1-1",
@@ -11136,7 +11171,7 @@
    "name": "Protostar Battlebot",
    "position": [
     4769.72,
-    -939.13,
+    -942.51,
     -743.49
    ],
    "yaw": 0,
@@ -11146,7 +11181,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.38 m above the floor; the terrain height under it: 10 of 12 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-1-2",
@@ -11199,7 +11239,7 @@
    "name": "Protostar Battlebot",
    "position": [
     4801.72,
-    -939.13,
+    -940.33,
     -786.95
    ],
    "yaw": 0,
@@ -11209,7 +11249,12 @@
    "phase": 0,
    "faction1": 233,
    "faction2": 233,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.13,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.20 m above the floor; the terrain height under it: 6 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-base-protostar-2-2",
@@ -11240,7 +11285,7 @@
    "name": "Thermock Citizen",
    "position": [
     4552.32,
-    -913.34,
+    -917.41,
     -816.3
    ],
    "yaw": 0,
@@ -11249,7 +11294,12 @@
    "phase": 0,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.07 m above the floor; the terrain height under it: 18 of 20 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-citizen-1",
@@ -11259,7 +11309,7 @@
    "name": "Thermock Citizen",
    "position": [
     4564.32,
-    -913.34,
+    -916.52,
     -808.3
    ],
    "yaw": 0,
@@ -11268,7 +11318,12 @@
    "phase": 0,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.18 m above the floor; the terrain height under it: 16 of 21 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-citizen-2",
@@ -11278,7 +11333,7 @@
    "name": "Thermock Citizen",
    "position": [
     4576.32,
-    -913.34,
+    -917.46,
     -800.3
    ],
    "yaw": 0,
@@ -11287,7 +11342,12 @@
    "phase": 0,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 4.12 m above the floor; the terrain height under it: 13 of 18 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-citizen-3",
@@ -11497,7 +11557,7 @@
    "name": "Blood Scion Grunt",
    "position": [
     4670.06,
-    -934.02,
+    -935.62,
     -220.76
    ],
    "yaw": 0,
@@ -11508,7 +11568,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -934.02,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.61 m above the floor; the terrain height under it: 16 of 26 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-109-1-1-1",
@@ -11815,7 +11880,7 @@
    "name": "Shady Character",
    "position": [
     4690.32,
-    -913.34,
+    -934.09,
     -801.3
    ],
    "yaw": 0,
@@ -11826,7 +11891,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.75 m above the floor; the terrain height under it: 10 of 12 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-0",
@@ -11836,7 +11906,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4723.71,
-    -913.34,
+    -943.19,
     -797.21
    ],
    "yaw": 0,
@@ -11847,7 +11917,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 29.85 m above the floor; the terrain height under it: 16 of 17 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-1",
@@ -11857,7 +11932,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4713.47,
-    -913.34,
+    -941.44,
     -787.66
    ],
    "yaw": 0,
@@ -11868,7 +11943,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 28.10 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-2",
@@ -11878,7 +11958,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4700.08,
-    -913.34,
+    -933.88,
     -791.75
    ],
    "yaw": 0,
@@ -11889,7 +11969,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.54 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-3",
@@ -11899,7 +11984,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4696.93,
-    -913.34,
+    -933.88,
     -805.39
    ],
    "yaw": 0,
@@ -11910,7 +11995,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-4",
@@ -11920,7 +12010,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4707.17,
-    -913.34,
+    -933.88,
     -814.94
    ],
    "yaw": 0,
@@ -11931,7 +12021,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-1-1-5",
@@ -11941,7 +12036,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4720.56,
-    -913.34,
+    -940.72,
     -810.85
    ],
    "yaw": 0,
@@ -11952,7 +12047,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 27.38 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-2-0-0",
@@ -12067,7 +12167,7 @@
    "name": "Clockhead Freebot",
    "position": [
     4517.17,
-    -913.34,
+    -915.06,
     -794.94
    ],
    "yaw": 0,
@@ -12078,7 +12178,12 @@
    "variant": 2,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.72 m above the floor; the terrain height under it: 22 of 26 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-111-2-1-5",
@@ -13054,7 +13159,7 @@
    "name": "Barrel of Fish",
    "position": [
     4563.63,
-    -938.64,
+    -939.85,
     -644.74
    ],
    "yaw": 0,
@@ -13065,7 +13170,12 @@
    "variant": 2,
    "faction1": 988,
    "faction2": 988,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -938.64,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.21 m above the floor; the terrain height under it: 15 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-112-2-2-3",
@@ -13369,7 +13479,7 @@
    "name": "Crate of Parts",
    "position": [
     4745.24,
-    -939.44,
+    -943.25,
     -682.16
    ],
    "yaw": 0,
@@ -13380,7 +13490,12 @@
    "variant": 3,
    "faction1": 988,
    "faction2": 988,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.44,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.81 m above the floor; the terrain height under it: 17 of 18 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-112-3-1-1",
@@ -13537,7 +13652,7 @@
    "name": "Crate of Parts",
    "position": [
     4744.89,
-    -939.44,
+    -943.14,
     -688.99
    ],
    "yaw": 0,
@@ -13548,7 +13663,12 @@
    "variant": 3,
    "faction1": 988,
    "faction2": 988,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.44,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.70 m above the floor; the terrain height under it: 17 of 18 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-112-3-2-0",
@@ -13915,7 +14035,7 @@
    "name": "Crate of Valuables",
    "position": [
     4604.06,
-    -938.11,
+    -941.25,
     -663.46
    ],
    "yaw": 0,
@@ -13926,7 +14046,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -938.11,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.14 m above the floor; the terrain height under it: 7 of 7 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-113-1-1-1",
@@ -14104,7 +14229,7 @@
    "name": "Crate of Valuables",
    "position": [
     4589.45,
-    -938.11,
+    -940.67,
     -690.93
    ],
    "yaw": 0,
@@ -14115,7 +14240,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -938.11,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.56 m above the floor; the terrain height under it: 8 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-113-1-1-10",
@@ -14125,7 +14255,7 @@
    "name": "Crate of Valuables",
    "position": [
     4599.11,
-    -938.11,
+    -941.39,
     -684.89
    ],
    "yaw": 0,
@@ -14136,7 +14266,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -938.11,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.28 m above the floor; the terrain height under it: 8 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-113-1-1-11",
@@ -14146,7 +14281,7 @@
    "name": "Crate of Valuables",
    "position": [
     4604.46,
-    -938.11,
+    -941.25,
     -674.84
    ],
    "yaw": 0,
@@ -14157,7 +14292,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -938.11,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.14 m above the floor; the terrain height under it: 9 of 10 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-113-2-0-0",
@@ -15626,7 +15766,7 @@
    "name": "Darkspur Operative",
    "position": [
     4690.32,
-    -913.34,
+    -934.09,
     -801.3
    ],
    "yaw": 0,
@@ -15637,7 +15777,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.75 m above the floor; the terrain height under it: 10 of 12 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-281-1-1-0",
@@ -15648,7 +15793,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4704.06,
-    -913.34,
+    -933.91,
     -799.55
    ],
    "yaw": 0,
@@ -15659,7 +15804,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.57 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-281-1-1-1",
@@ -15670,7 +15820,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4693.93,
-    -913.34,
+    -933.75,
     -797.21
    ],
    "yaw": 0,
@@ -15681,7 +15831,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.41 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-281-1-1-2",
@@ -15692,7 +15847,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4696.97,
-    -913.34,
+    -933.88,
     -807.15
    ],
    "yaw": 0,
@@ -15703,7 +15858,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-281-1-2-0",
@@ -15714,7 +15874,7 @@
    "name": "Darkspur Assassin",
    "position": [
     4706.32,
-    -913.34,
+    -934.48,
     -795.3
    ],
    "yaw": 0,
@@ -15725,7 +15885,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 21.14 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-281-2-0-0",
@@ -15956,7 +16121,7 @@
    "name": "Darkspur Guard",
    "position": [
     4698.32,
-    -913.34,
+    -933.4,
     -801.3
    ],
    "yaw": 0,
@@ -15967,7 +16132,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.06 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-0-1",
@@ -15978,7 +16148,7 @@
    "name": "Darkspur Guard",
    "position": [
     4686.32,
-    -913.34,
+    -933.85,
     -794.37
    ],
    "yaw": 0,
@@ -15989,7 +16159,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.51 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-0-2",
@@ -16000,7 +16175,7 @@
    "name": "Darkspur Guard",
    "position": [
     4686.32,
-    -913.34,
+    -933.97,
     -808.23
    ],
    "yaw": 0,
@@ -16011,7 +16186,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.63 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-1-0",
@@ -16022,7 +16202,7 @@
    "name": "Darkspur Guard",
    "position": [
     4703.97,
-    -913.34,
+    -934.25,
     -792.96
    ],
    "yaw": 0,
@@ -16033,7 +16213,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.91 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-1-1",
@@ -16044,7 +16229,7 @@
    "name": "Darkspur Guard",
    "position": [
     4690.47,
-    -913.34,
+    -933.88,
     -789.84
    ],
    "yaw": 0,
@@ -16055,7 +16240,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-1-2",
@@ -16066,7 +16256,7 @@
    "name": "Darkspur Guard",
    "position": [
     4694.52,
-    -913.34,
+    -933.88,
     -803.09
    ],
    "yaw": 0,
@@ -16077,7 +16267,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-2-0",
@@ -16087,7 +16282,7 @@
    "name": "Contraband Pallet",
    "position": [
     4695.29,
-    -913.34,
+    -933.88,
     -787.94
    ],
    "yaw": 0,
@@ -16098,7 +16293,12 @@
    "variant": 1,
    "faction1": 218,
    "faction2": 218,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-2-1",
@@ -16108,7 +16308,7 @@
    "name": "Contraband Pallet",
    "position": [
     4685.35,
-    -913.34,
+    -934.36,
     -794.66
    ],
    "yaw": 0,
@@ -16119,7 +16319,12 @@
    "variant": 1,
    "faction1": 218,
    "faction2": 218,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 21.02 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-1-3-0",
@@ -16130,7 +16335,7 @@
    "name": "Darkspur VIP",
    "position": [
     4702.32,
-    -913.34,
+    -933.75,
     -801.3
    ],
    "yaw": 0,
@@ -16141,7 +16346,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.41 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-2-0-0",
@@ -16240,7 +16450,7 @@
    "name": "Redmoon Guard",
    "position": [
     4500.47,
-    -913.34,
+    -919.82,
     -769.84
    ],
    "yaw": 0,
@@ -16251,7 +16461,12 @@
    "variant": 2,
    "faction1": 390,
    "faction2": 390,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.48 m above the floor; the terrain height under it: 17 of 21 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-2-1-2",
@@ -16283,7 +16498,7 @@
    "name": "Contraband Pallet",
    "position": [
     4505.29,
-    -913.34,
+    -921.32,
     -767.94
    ],
    "yaw": 0,
@@ -16294,7 +16509,12 @@
    "variant": 2,
    "faction1": 218,
    "faction2": 218,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 7.98 m above the floor; the terrain height under it: 17 of 21 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-282-2-2-1",
@@ -16967,7 +17187,7 @@
    "name": "Rollo the Fence",
    "position": [
     4570.32,
-    -913.34,
+    -915.79,
     -821.3
    ],
    "yaw": 0,
@@ -16978,7 +17198,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.45 m above the floor; the terrain height under it: 14 of 23 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-283-2-0-0",
@@ -17412,7 +17637,7 @@
    "name": "Rollo the Fence",
    "position": [
     4570.32,
-    -913.34,
+    -915.79,
     -821.3
    ],
    "yaw": 0,
@@ -17423,7 +17648,12 @@
    "variant": 2,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.45 m above the floor; the terrain height under it: 14 of 23 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-283-3-0-0",
@@ -17857,7 +18087,7 @@
    "name": "Rollo the Fence",
    "position": [
     4570.32,
-    -913.34,
+    -915.79,
     -821.3
    ],
    "yaw": 0,
@@ -17868,7 +18098,12 @@
    "variant": 3,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.45 m above the floor; the terrain height under it: 14 of 23 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-284-1-0-0",
@@ -17967,7 +18202,7 @@
    "name": "Darkspur Enforcer",
    "position": [
     4459.03,
-    -885.96,
+    -888.44,
     -989.94
    ],
    "yaw": 0,
@@ -17978,7 +18213,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -885.96,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.48 m above the floor; the terrain height under it: 5 of 5 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-284-1-1-1",
@@ -18406,7 +18646,7 @@
    "name": "Tony Two-Tongues",
    "position": [
     4690.32,
-    -913.34,
+    -934.09,
     -801.3
    ],
    "yaw": 0,
@@ -18417,7 +18657,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.75 m above the floor; the terrain height under it: 10 of 12 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-1-1-0",
@@ -18427,7 +18672,7 @@
    "name": "Stolen Hoverbike",
    "position": [
     4706.06,
-    -913.34,
+    -934.16,
     -799.55
    ],
    "yaw": 0,
@@ -18438,7 +18683,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.82 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-1-1-1",
@@ -18448,7 +18698,7 @@
    "name": "Stolen Hoverbike",
    "position": [
     4694.58,
-    -913.34,
+    -933.88,
     -803.05
    ],
    "yaw": 0,
@@ -18459,7 +18709,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-1-2-0",
@@ -18470,7 +18725,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4709.29,
-    -913.34,
+    -937.03,
     -789.94
    ],
    "yaw": 0,
@@ -18481,7 +18736,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 23.69 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-1-2-1",
@@ -18492,7 +18752,7 @@
    "name": "Darkspur Gunman",
    "position": [
     4699.35,
-    -913.34,
+    -933.71,
     -796.66
    ],
    "yaw": 0,
@@ -18503,7 +18763,12 @@
    "variant": 1,
    "faction1": 709,
    "faction2": 709,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.37 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-2-0-0",
@@ -18623,7 +18888,7 @@
    "name": "Redmoon Scallywag",
    "position": [
     4500.32,
-    -913.34,
+    -923.96,
     -767.3
    ],
    "yaw": 0,
@@ -18634,7 +18899,12 @@
    "variant": 2,
    "faction1": 390,
    "faction2": 390,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 10.62 m above the floor; the terrain height under it: 15 of 19 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-285-3-0-0",
@@ -18728,7 +18998,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4706.32,
-    -913.34,
+    -934.08,
     -801.3
    ],
    "yaw": 0,
@@ -18739,7 +19009,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.74 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-1",
@@ -18749,7 +19024,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4701.63,
-    -913.34,
+    -933.87,
     -789.99
    ],
    "yaw": 0,
@@ -18760,7 +19035,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-2",
@@ -18770,7 +19050,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4690.32,
-    -913.34,
+    -933.88,
     -785.3
    ],
    "yaw": 0,
@@ -18781,7 +19061,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-3",
@@ -18791,7 +19076,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4679.01,
-    -913.34,
+    -934.12,
     -789.99
    ],
    "yaw": 0,
@@ -18802,7 +19087,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.78 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-4",
@@ -18812,7 +19102,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4674.32,
-    -913.34,
+    -934.86,
     -801.3
    ],
    "yaw": 0,
@@ -18823,7 +19113,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 21.51 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-5",
@@ -18833,7 +19128,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4679.01,
-    -913.34,
+    -932.46,
     -812.61
    ],
    "yaw": 0,
@@ -18844,7 +19139,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 19.12 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-6",
@@ -18854,7 +19154,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4690.32,
-    -913.34,
+    -933.88,
     -817.3
    ],
    "yaw": 0,
@@ -18865,7 +19165,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-1-0-7",
@@ -18875,7 +19180,7 @@
    "name": "Darkspur Speeder",
    "position": [
     4701.63,
-    -913.34,
+    -933.88,
     -812.61
    ],
    "yaw": 0,
@@ -18886,7 +19191,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-2-0-0",
@@ -18941,7 +19251,7 @@
    "name": "Darkspur Goon",
    "position": [
     4500.32,
-    -913.34,
+    -927.49,
     -765.3
    ],
    "yaw": 0,
@@ -18952,7 +19262,12 @@
    "variant": 2,
    "faction1": 990,
    "faction2": 990,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 14.15 m above the floor; the terrain height under it: 14 of 18 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-2-0-3",
@@ -19328,7 +19643,7 @@
    "name": "Poison Barrel",
    "position": [
     4706.32,
-    -913.34,
+    -934.08,
     -801.3
    ],
    "yaw": 0,
@@ -19339,7 +19654,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.74 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-1",
@@ -19349,7 +19669,7 @@
    "name": "Poison Barrel",
    "position": [
     4701.63,
-    -913.34,
+    -933.87,
     -789.99
    ],
    "yaw": 0,
@@ -19360,7 +19680,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-2",
@@ -19370,7 +19695,7 @@
    "name": "Poison Barrel",
    "position": [
     4690.32,
-    -913.34,
+    -933.88,
     -785.3
    ],
    "yaw": 0,
@@ -19381,7 +19706,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-3",
@@ -19391,7 +19721,7 @@
    "name": "Poison Barrel",
    "position": [
     4679.01,
-    -913.34,
+    -934.12,
     -789.99
    ],
    "yaw": 0,
@@ -19402,7 +19732,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.78 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-4",
@@ -19412,7 +19747,7 @@
    "name": "Poison Barrel",
    "position": [
     4674.32,
-    -913.34,
+    -934.86,
     -801.3
    ],
    "yaw": 0,
@@ -19423,7 +19758,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 21.51 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-5",
@@ -19433,7 +19773,7 @@
    "name": "Poison Barrel",
    "position": [
     4679.01,
-    -913.34,
+    -932.46,
     -812.61
    ],
    "yaw": 0,
@@ -19444,7 +19784,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 19.12 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-6",
@@ -19454,7 +19799,7 @@
    "name": "Poison Barrel",
    "position": [
     4690.32,
-    -913.34,
+    -933.88,
     -817.3
    ],
    "yaw": 0,
@@ -19465,7 +19810,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-4-0-7",
@@ -19475,7 +19825,7 @@
    "name": "Poison Barrel",
    "position": [
     4701.63,
-    -913.34,
+    -933.88,
     -812.61
    ],
    "yaw": 0,
@@ -19486,7 +19836,12 @@
    "variant": 4,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-5-0-0",
@@ -19519,7 +19874,7 @@
    "name": "Redmoon Bruiser",
    "position": [
     4508.32,
-    -913.34,
+    -920.23,
     -767.44
    ],
    "yaw": 0,
@@ -19530,7 +19885,12 @@
    "variant": 5,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 6.89 m above the floor; the terrain height under it: 17 of 21 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-5-0-2",
@@ -19673,7 +20033,7 @@
    "name": "Redmoon Pounder",
    "position": [
     4498.95,
-    -913.34,
+    -922.22,
     -768.83
    ],
    "yaw": 0,
@@ -19684,7 +20044,12 @@
    "variant": 5,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 8.88 m above the floor; the terrain height under it: 16 of 20 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-5-2-1",
@@ -19886,7 +20251,7 @@
    "name": "Assembly Controls",
    "position": [
     4706.32,
-    -913.34,
+    -934.08,
     -801.3
    ],
    "yaw": 0,
@@ -19897,7 +20262,12 @@
    "variant": 7,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.74 m above the floor; the terrain height under it: 13 of 15 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-7-0-1",
@@ -19907,7 +20277,7 @@
    "name": "Assembly Controls",
    "position": [
     4695.26,
-    -913.34,
+    -933.8,
     -786.08
    ],
    "yaw": 0,
@@ -19918,7 +20288,12 @@
    "variant": 7,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.46 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-7-0-2",
@@ -19928,7 +20303,7 @@
    "name": "Assembly Controls",
    "position": [
     4677.38,
-    -913.34,
+    -934.15,
     -791.9
    ],
    "yaw": 0,
@@ -19939,7 +20314,12 @@
    "variant": 7,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.81 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-7-0-3",
@@ -19949,7 +20329,7 @@
    "name": "Assembly Controls",
    "position": [
     4677.38,
-    -913.34,
+    -932.63,
     -810.7
    ],
    "yaw": 0,
@@ -19960,7 +20340,12 @@
    "variant": 7,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 19.29 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-7-0-4",
@@ -19970,7 +20355,7 @@
    "name": "Assembly Controls",
    "position": [
     4695.26,
-    -913.34,
+    -933.88,
     -816.52
    ],
    "yaw": 0,
@@ -19981,7 +20366,12 @@
    "variant": 7,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.53 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-8-0-0",
@@ -20033,7 +20423,7 @@
    "name": "Arriving Shipment",
    "position": [
     4500.32,
-    -913.34,
+    -927.49,
     -765.3
    ],
    "yaw": 0,
@@ -20044,7 +20434,12 @@
    "variant": 8,
    "faction1": 255,
    "faction2": 255,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 14.15 m above the floor; the terrain height under it: 14 of 18 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-286-8-0-3",
@@ -21769,7 +22164,7 @@
    "name": "Business Owner",
    "position": [
     4567.55,
-    -913.28,
+    -914.59,
     -827.83
    ],
    "yaw": 0,
@@ -21780,7 +22175,12 @@
    "variant": 1,
    "faction1": 1129,
    "faction2": 1129,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.28,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.31 m above the floor; the terrain height under it: 15 of 24 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-294-1-4-0",
@@ -22331,7 +22731,7 @@
    "name": "Thrasher Thug",
    "position": [
     4540.32,
-    -913.34,
+    -916.68,
     -857.3
    ],
    "yaw": 0,
@@ -22342,7 +22742,12 @@
    "variant": 1,
    "faction1": 1124,
    "faction2": 1124,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.34 m above the floor; the terrain height under it: 6 of 10 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-298-1-0-3",
@@ -23687,7 +24092,7 @@
    "name": "Thermock Hater",
    "position": [
     4561.92,
-    -915.51,
+    -917.13,
     -774.06
    ],
    "yaw": 0,
@@ -23698,7 +24103,12 @@
    "variant": 1,
    "faction1": 717,
    "faction2": 717,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -915.51,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.62 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-309-1-1-1",
@@ -24471,7 +24881,7 @@
    "name": "Barrel",
    "position": [
     4808.4,
-    -939.34,
+    -940.92,
     -813.6
    ],
    "yaw": 0,
@@ -24482,7 +24892,12 @@
    "variant": 3,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.58 m above the floor; the terrain height under it: 9 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-310-3-2-2",
@@ -24492,7 +24907,7 @@
    "name": "Barrel",
    "position": [
     4798.27,
-    -939.34,
+    -942.04,
     -826.57
    ],
    "yaw": 0,
@@ -24503,7 +24918,12 @@
    "variant": 3,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.70 m above the floor; the terrain height under it: 11 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-310-3-2-3",
@@ -24513,7 +24933,7 @@
    "name": "Barrel",
    "position": [
     4807.47,
-    -939.34,
+    -942.0,
     -840.22
    ],
    "yaw": 0,
@@ -24524,7 +24944,12 @@
    "variant": 3,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -939.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.66 m above the floor; the terrain height under it: 10 of 10 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-310-3-2-4",
@@ -24620,7 +25045,7 @@
    "name": "Fire",
    "position": [
     4570.32,
-    -913.34,
+    -916.56,
     -811.3
    ],
    "yaw": 0,
@@ -24631,7 +25056,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.22 m above the floor; the terrain height under it: 15 of 22 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-313-1-2-0",
@@ -24683,7 +25113,7 @@
    "name": "Police Constable",
    "position": [
     4664.07,
-    -913.34,
+    -923.58,
     -832.03
    ],
    "yaw": 0,
@@ -24694,7 +25124,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 10.24 m above the floor; the terrain height under it: 8 of 10 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-313-1-4-1",
@@ -25385,7 +25820,7 @@
    "name": "Blank Canvas",
    "position": [
     4704.32,
-    -913.34,
+    -933.83,
     -801.3
    ],
    "yaw": 0,
@@ -25396,7 +25831,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.49 m above the floor; the terrain height under it: 12 of 14 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-317-1-0-1",
@@ -25406,7 +25846,7 @@
    "name": "Blank Canvas",
    "position": [
     4683.32,
-    -913.34,
+    -933.37,
     -789.18
    ],
    "yaw": 0,
@@ -25417,7 +25857,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.03 m above the floor; the terrain height under it: 11 of 13 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-317-1-0-2",
@@ -25427,7 +25872,7 @@
    "name": "Blank Canvas",
    "position": [
     4683.32,
-    -913.34,
+    -933.45,
     -813.42
    ],
    "yaw": 0,
@@ -25438,7 +25883,12 @@
    "variant": 1,
    "faction1": 219,
    "faction2": 219,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.34,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 20.11 m above the floor; the terrain height under it: 7 of 9 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-317-2-0-0",
@@ -26614,7 +27064,7 @@
    "name": "Grinder Smashbot",
    "position": [
     4560.84,
-    -913.28,
+    -915.87,
     -811.88
    ],
    "yaw": 0,
@@ -26625,7 +27075,12 @@
    "variant": 1,
    "faction1": 1120,
    "faction2": 1120,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.28,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.59 m above the floor; the terrain height under it: 16 of 20 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-338-1-2-2",
@@ -26636,7 +27091,7 @@
    "name": "Grinder Smashbot",
    "position": [
     4557.6,
-    -913.28,
+    -916.66,
     -828.54
    ],
    "yaw": 0,
@@ -26647,7 +27102,12 @@
    "variant": 1,
    "faction1": 1120,
    "faction2": 1120,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -913.28,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 3.38 m above the floor; the terrain height under it: 14 of 20 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-338-1-2-3",
@@ -27294,7 +27754,7 @@
    "name": "Protostar Delivery Specialist",
    "position": [
     4729.2,
-    -936.98,
+    -939.46,
     -201.78
    ],
    "yaw": 0,
@@ -27305,7 +27765,12 @@
    "variant": 1,
    "faction1": 255,
    "faction2": 255,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -936.98,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.48 m above the floor; the terrain height under it: 32 of 37 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-367-1-1-1",
@@ -27315,7 +27780,7 @@
    "name": "Protostar Delivery Specialist",
    "position": [
     4716.72,
-    -936.98,
+    -938.8,
     -195.14
    ],
    "yaw": 0,
@@ -27326,7 +27791,12 @@
    "variant": 1,
    "faction1": 255,
    "faction2": 255,
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": -936.98,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.82 m above the floor; the terrain height under it: 33 of 39 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "cw-367-1-1-2",

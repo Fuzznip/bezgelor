@@ -104,6 +104,17 @@ defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
     all = for {world, %{pads: list}} <- pads, pad <- list, do: {world, pad}
     assert all != []
 
+    # (A pad between two places of the open world, Morek Throg's Lair In and Out, is `walk_in` in
+    # transport_ships.json: it travels within its world.)
+    {within, all} =
+      Enum.split_with(all, fn {_world, pad} -> BezgelorWorld.TransportShips.walk_in(pad.creature_id) end)
+
+    assert Enum.sort(for {_world, pad} <- within, do: pad.creature_id) == [14_032, 17_855]
+
+    for {world, pad} <- within do
+      assert {:ok, %{direction: :travel, to: %{world_id: ^world}}} = Instances.portal(pad.creature_id)
+    end
+
     for {world, pad} <- all do
       where = "#{pad.creature_id} (unit #{pad.guid}) in world #{world}"
       assert {:ok, %{direction: :enter} = portal} = Instances.portal(pad.creature_id), where
@@ -144,7 +155,9 @@ defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
         quest_id <- CombatTrainingRoom.quests(),
         do: %{id: quest_id, state: 1, objectives: [0, 0, 0, 0]}
       ) ++
-        [%{id: 9960, state: 3, objectives: [1, 1]}]
+        [%{id: 9960, state: 3, objectives: [1, 1]}] ++
+        # And 3930 accepted: Morek Throg's Lair In (14032) shows only then (visibility prerequisite 7976).
+        [%{id: 3930, state: 1, objectives: [0, 0, 0, 0]}]
 
     for quest <- seeds,
         do: MemoryStore.save_quest(@character_id, Map.merge(quest, %{flags: 2, reset: nil}))

@@ -36,6 +36,8 @@ defmodule BezgelorWorld.Quest.QuestInvariantsTest do
               info.prerequisite_quests == [],
               Relations.givers(q.id) != [],
               Relations.receivers(q.id) != [],
+              # work orders whose item we do not know are refused (Tradeskills.WorkOrders)
+              BezgelorWorld.Tradeskills.WorkOrders.offered?(info),
               do: q.id
 
         :persistent_term.put({__MODULE__, :quests}, ids)

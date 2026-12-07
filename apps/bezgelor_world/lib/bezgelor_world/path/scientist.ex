@@ -113,8 +113,11 @@ defmodule BezgelorWorld.Path.Scientist do
   def creature_info(_row), do: nil
 
   @doc "The buff a scan for this mission gives (PathScientistCreatureInfo.spell4IdBuff00), or nil."
-  def scan_buff(row) do
-    with id when is_integer(id) <- creature_info(row),
+  def scan_buff(row), do: info_buff(creature_info(row))
+
+  @doc "The buff of a PathScientistCreatureInfo (spell4IdBuff00), or nil."
+  def info_buff(id) do
+    with id when is_integer(id) <- id,
          %{spell4IdBuff00: spell} when spell > 0 <- PathData.row(:scientist_creature_info, id) do
       spell
     else

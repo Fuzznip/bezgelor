@@ -8,6 +8,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   Conditions are checked against a `BezgelorWorld.Spell.Unit` map. Handled types:
 
+    * 4 Faction, for the harvesting factions only (the Faction2 children of 841 "Harvesting
+      Nodes": 876 mining, 994 farming, 995 tree and 996 relic node): the unit's faction compared
+      with `value`. Each gathering tool's damage rows name their node this way (29471-29474), so
+      one row lands on a node, not both. The type's other rows (player and creature factions)
+      stay unhandled.
+
     * 1 Level, 2 Race, 3 Class, 11 OtherPrerequisite, 6 QuestState
       (NexusForever's checks; race, class and the quest log (`:quests`) are on
       the units quest checks build).
@@ -30,9 +36,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       creature whose Creature2 the group lists (TargetGroup types 1, and 10 and 11 through the
       groups they list; `BezgelorData.Paths.target_group_creatures/1`). The client's check
       (0x14049ee40) looks the group up by `value` and tests the unit with 0x3b4a20; Equal is the
-      unit matching. Tether Mine's trap (SummonTrap `dataBits05` 29445) is set off by no unit of
-      the class pets' groups (9019-9024, 10493, 8414). Groups of other types (factions, races)
-      hold no unit here.
+      unit matching. A type 3 group lists factions (the gathering tools' cast targets, 1879
+      "mining node or plant"): the unit's own faction is looked up. Tether Mine's trap (SummonTrap `dataBits05` 29445) is set off by no unit of
+      the class pets' groups (9019-9024, 10493, 8414). Groups of other types (races, ...) hold
+      no unit here.
     * 129 SpellObj - the unit has an active spell (aura) of Spell4Group
       `objectId` (Equal) or none (NotEqual), as the client's check walks the
       unit's spells. NexusForever names the type but has no check. Sprint's
@@ -229,6 +236,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_spell_obj 129
   @type_spell_obj_by_other 130
   @type_in_target_group 44
+  @type_node_faction 4
+  # Faction2 "Harvesting Nodes", the parent of the node factions.
+  @harvesting_nodes 841
+  @faction_group 3
   @type_in_combat 28
   @type_unknown50 50
   @type_unknown64 64
@@ -378,6 +389,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
           case Map.get(entry, :"prerequisiteTypeId#{i}", 0) do
             0 -> true
             @type_other_prerequisite -> handled?(Map.get(entry, :"objectId#{i}", 0), depth + 1)
+            @type_node_faction -> node_faction?(Map.get(entry, :"value#{i}", 0))
             type -> type in @handled_types
           end
         end)
@@ -505,13 +517,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @spec handled_types() :: [pos_integer()]
   def handled_types, do: @handled_types
 
-  # InTargetGroup (44): the unit's Creature2 in TargetGroup `value` (the moduledoc). A player is in
-  # none of the creature groups.
-  defp condition_met?({@type_in_target_group, comparison, _object_id, group}, unit) do
-    creature_id = Map.get(unit, :creature_id)
+  # Faction (4) on a gathering node (the moduledoc); any other faction value is unhandled.
+  defp condition_met?({@type_node_faction, comparison, _object_id, value}, unit) do
+    if node_faction?(value),
+      do: compare_value(comparison, Map.get(unit, :faction), value),
+      else: :unhandled
+  end
 
-    in_group? =
-      is_integer(creature_id) and creature_id in BezgelorData.Paths.target_group_creatures(group)
+  # InTargetGroup (44): the unit's Creature2 in TargetGroup `value`, or its faction in a faction
+  # group (the moduledoc). A player is in none of the creature groups.
+  defp condition_met?({@type_in_target_group, comparison, _object_id, group}, unit) do
+    in_group? = in_target_group?(unit, group)
 
     case comparison do
       @equal -> in_group?
@@ -1028,6 +1044,21 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     d = :math.fmod(a - b, 360.0)
     d = if d < 0, do: d + 360.0, else: d
     min(d, 360.0 - d)
+  end
+
+  defp node_faction?(faction),
+    do: match?({:ok, %{faction2IdParent: @harvesting_nodes}}, BezgelorData.Store.get_faction2(faction))
+
+  defp in_target_group?(unit, group) do
+    case BezgelorData.Store.get(:target_groups, group) do
+      {:ok, %{type: @faction_group} = row} ->
+        faction = Map.get(unit, :faction)
+        faction not in [nil, 0] and faction in for(i <- 0..6, do: Map.get(row, :"data#{i}", 0))
+
+      _ ->
+        creature_id = Map.get(unit, :creature_id)
+        is_integer(creature_id) and creature_id in BezgelorData.Paths.target_group_creatures(group)
+    end
   end
 
   defp compare_membership(@equal, object_id, set), do: object_id in set

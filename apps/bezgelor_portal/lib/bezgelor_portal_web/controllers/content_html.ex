@@ -10,10 +10,12 @@ defmodule BezgelorPortalWeb.ContentHTML do
   defp section_icon(:new), do: "hero-sparkles"
   defp section_icon(:improved), do: "hero-arrow-up-circle"
   defp section_icon(:fixed), do: "hero-wrench-screwdriver"
+  defp section_icon(:known_issues), do: "hero-exclamation-triangle"
 
   defp section_class(:new), do: "rel-new"
   defp section_class(:improved), do: "rel-improved"
   defp section_class(:fixed), do: "rel-fixed"
+  defp section_class(:known_issues), do: "rel-known"
 
   attr :entry, :map, required: true
 

@@ -28,6 +28,7 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     ServerUnitStealth
   }
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor, Prerequisite}
+  alias BezgelorProtocol.Packets.World.Housing.ServerShowActionBar
 
   @stat_interrupt_armor 21
 
@@ -149,6 +150,8 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     packets = for {opcode, bin} <- AuraPackets.for_events(guid, events, after_auras), do: {:to_all, opcode, bin}
     # A Tether: the player's own client holds it to the anchor (Spell.Tether).
     packets = packets ++ for({:added, %{tether: %{anchor_id: anchor}}} <- events, do: tether_unit(anchor))
+    # An ActionBarSet: the holder's client shows the bar while the aura lasts.
+    packets = packets ++ for(event <- events, bar = action_bar_event(info, guid, event), do: bar)
     changes = changes(before, after_auras, events)
 
     armor =
@@ -222,6 +225,52 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
       )
 
     {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
+  end
+
+  @doc "The ActionBarShortcutSet an ActionBarSet aura shows in ShortcutSet slot `slot`, or nil."
+  @spec shown_bar(map() | nil, non_neg_integer()) :: non_neg_integer() | nil
+  def shown_bar(info, slot) do
+    Enum.find_value(Map.values(auras(info || %{})), fn
+      %{action_bar: %{shortcut_set: ^slot, set_id: id}} -> id
+      _ -> nil
+    end)
+  end
+
+  defp action_bar_event(_info, guid, {:added, %{action_bar: bar}}),
+    do: action_bar(guid, bar.shortcut_set, bar.set_id)
+
+  # The slot goes back to a bar another source still shows there (another aura's, the bots',
+  # which names the bot), else it is hidden.
+  defp action_bar_event(info, guid, {:removed, %{action_bar: %{shortcut_set: slot}}, _}) do
+    alias BezgelorWorld.Zone.Pets
+
+    case {shown_bar(info, slot), Pets.bar_unit(info, slot)} do
+      {nil, bot} when bot != nil -> action_bar(bot, slot, Pets.shown_bar(info, slot))
+      {set, _} -> action_bar(guid, slot, set || 0)
+    end
+  end
+
+  defp action_bar_event(_info, _guid, _event), do: nil
+
+  @doc """
+  ServerShowActionBar (0x016C) to the player: show ActionBarShortcutSet `set_id` in
+  `shortcut_set` (ActionSetLib.CodeEnumShortcutSet) for the unit `guid`, or hide that bar
+  with set 0, which names no unit.
+  """
+  @spec action_bar(non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          {:to_player, atom(), binary()}
+  def action_bar(guid, shortcut_set, set_id) do
+    {:ok, writer} =
+      ServerShowActionBar.write(
+        %ServerShowActionBar{
+          shortcut_set: shortcut_set,
+          shortcut_set_id: set_id,
+          unit_id: if(set_id == 0, do: 0, else: guid)
+        },
+        PacketWriter.new()
+      )
+
+    {:to_player, ServerShowActionBar.opcode(), PacketWriter.to_binary(writer)}
   end
 
   @doc "ServerEntityCCTetherUnit to the tethered player: the unit its Tether is measured from."

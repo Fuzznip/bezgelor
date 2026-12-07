@@ -138,7 +138,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
                 results={@results}
                 label="Change the creature"
               />
-              <form id="ht-edit" phx-submit="edit" class="grid grid-cols-3 gap-1">
+              <form method="post" id="ht-edit" phx-submit="edit" class="grid grid-cols-3 gap-1">
                 <.field name="x" label="x" value={Enum.at(@selected.position, 0)} />
                 <.field
                   name="y"
@@ -252,7 +252,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
             phx-value-id=""
           /> Cite no video
         </label>
-        <form id="ht-video-add" phx-submit="video_add" class="flex gap-1">
+        <form method="post" id="ht-video-add" phx-submit="video_add" class="flex gap-1">
           <input
             type="url"
             name="url"
@@ -275,6 +275,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
     ~H"""
     <section class="card card-border bg-base-200">
       <form
+        method="post"
         id="ht-evidence"
         phx-change="evidence"
         phx-submit="evidence"
@@ -321,6 +322,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
         </p>
       </form>
       <form
+        method="post"
         :if={@video}
         id="ht-at"
         phx-change="video_at"
@@ -368,7 +370,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
         </div>
         <%= if match?({:add, _}, @mode) do %>
           <.creature_search pick={@pick} query={@query} results={@results} label="Creature" />
-          <form id="ht-adding" phx-change="adding" phx-submit="adding" class="grid grid-cols-3 gap-1">
+          <form method="post" id="ht-adding" phx-change="adding" phx-submit="adding" class="grid grid-cols-3 gap-1">
             <%= if @mode == {:add, "spawn"} do %>
               <.choice
                 name="role"
@@ -405,7 +407,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
   defp creature_search(assigns) do
     ~H"""
     <div class="space-y-1">
-      <form id="ht-search" phx-change="search" phx-submit="search">
+      <form method="post" id="ht-search" phx-change="search" phx-submit="search">
         <label class="flex flex-col gap-1">
           {@label}
           <input
@@ -493,7 +495,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
         <p :if={@draft["changes"] == []} class="text-base-content/70">
           None yet. They are kept in this browser, and nothing reaches the server until a pull request is merged.
         </p>
-        <form :if={@draft["changes"] != []} id="ht-title" phx-change="title" phx-submit="title">
+        <form method="post" :if={@draft["changes"] != []} id="ht-title" phx-change="title" phx-submit="title">
           <label class="flex flex-col gap-1">
             Title
             <input
@@ -537,6 +539,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
               </button>
             </div>
             <form
+              method="post"
               :if={needs_height?(change)}
               id={"ht-height-#{index}"}
               phx-submit="height"

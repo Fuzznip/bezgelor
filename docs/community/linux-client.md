@@ -66,7 +66,8 @@ If `bezgelor-launcher` is not found, `~/.local/bin` is not in your `PATH`. The i
 adds it. The installer is also available in the repository as `tools/linux/bezgelor-linux.sh`.
 
 To remove what the installer created, run `bezgelor-launcher uninstall`. It asks before it removes the Wine
-prefix and never removes the client folder.
+prefix, removes only a prefix the installer created itself (it holds a `.bezgelor-prefix` file) and no client is
+in, and never removes the client folder.
 
 ## Without the installer
 
@@ -130,9 +131,10 @@ doctor shows the command for your distribution. Then run `bezgelor-launcher doct
 Detected by: `FAIL  Install folder link`.
 
 The client was not found at `C:\Program Files (x86)\NCSOFT\WildStar` inside the prefix, so the 32-bit launcher
-started and copies the client. Stop it. If the doctor reports a real folder in place of the link, remove it
-(`rm -rf` on the path the doctor prints) and run `bezgelor-launcher install` again. See
-[Why the install folder is a link](#why-the-install-folder-is-a-link).
+started and copies the client. Stop it. If the doctor reports a real folder (a copy) in place of the link, run
+`bezgelor-launcher install` again: it renames the copy to `WildStar.bezgelor-backup-<date>` (nothing is deleted;
+delete the backup yourself once the game starts) and makes the link. Never delete that folder before checking it
+is not your own client folder. See [Why the install folder is a link](#why-the-install-folder-is-a-link).
 
 ### The old patcher opens ("failed to connect to patch server")
 
@@ -253,7 +255,9 @@ The client expects to live in `C:\Program Files (x86)\NCSOFT\WildStar`. `WildSta
 the client is not found there, it starts the 32-bit launcher (`Wildstar.exe`), which copies the whole client
 (about 14 GB) into that folder and shows a news page that talks to the original service's servers. Inside the
 prefix, `drive_c/Program Files (x86)/NCSOFT/WildStar` is therefore a symbolic link to your client folder, so
-nothing is copied and the client files stay where they are.
+nothing is copied and the client files stay where they are. If your client already is that folder (a prefix you
+installed the game into), no link is needed and the installer leaves it as it is. The installer refuses a prefix
+that is your home folder, `/`, or the client folder or a folder inside it.
 
 ### Why the file times in Patch matter
 
@@ -309,4 +313,6 @@ DISPLAY=:77 PROTON_ENABLE_WAYLAND=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp
 
 `tools/linux/test/run-tests.sh` tests the distribution detection, the graphics card to package mapping, the
 configuration file, the doctor output and the installer's dry run for each distribution, in a temporary home
-folder. For the Steam Deck see the [Steam Deck guide](steam-deck.md); for a Mac see [macos.md](macos.md).
+folder. It also runs `tools/linux/test/keep-client.sh`, which checks that install, play and uninstall never remove
+or replace a client folder (no Wine needed).
+For the Steam Deck see the [Steam Deck guide](steam-deck.md); for a Mac see [macos.md](macos.md).

@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Tradeskills.TierFactsTest do
     {:ok, _} = Progress.state(c.id)
     refute Map.has_key?(PlayerCache.get(c.id).tradeskills, @cooking)
 
-    Tradeskills.enter_world(c.id)
+    Tradeskills.enter_world(c.id, 50)
     {:ok, _} = Progress.state(c.id)
     assert Map.has_key?(PlayerCache.get(c.id).tradeskills, @cooking)
   end

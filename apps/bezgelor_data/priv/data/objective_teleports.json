@@ -26,7 +26,7 @@
     "world_location": 19336
    },
    "provenance": "derived",
-   "derived": "the objective's own words ('the cave to the surface'): Surfskitter Cave (WorldZone 1311, child of Greyshore 1307, where the next step 8995 is). Its outer pad is the same unit, Creature2 26007 'Eldan Teleporter - Surface', with WorldLocation2 19336 on top, the arrival of the hub door wl19336-wl20473:out. QuestDirection 12's last entry (408, 19317) is the way into the vault from anywhere else, not this pad's far end; landing there sent players back in through the Star-Comm pad (production reports 531, bez-6d35)."
+   "derived": "the objective's own words ('the cave to the surface'): Surfskitter Cave (WorldZone 1311, child of Greyshore 1307, where the next step 8995 is). Its outer pad is the same unit, Creature2 26007 'Eldan Teleporter - Surface', with WorldLocation2 19336 on top, where the cave door (wl19336-wl20473:in) is entered. QuestDirection 12's last entry (408, 19317) is the way into the vault from anywhere else, not this pad's far end; landing there sent players back in through the Star-Comm pad (production reports 531, bez-6d35)."
   },
   {
    "objective": 8366,
@@ -52,7 +52,8 @@
     -2541.8,
     -952.0,
     -4963.4
-   ]
+   ],
+   "used_unit": 46980
   },
   {
    "objective": 5201,
@@ -64,6 +65,36 @@
    "provenance": "derived",
    "derived": "the quest's own completion text, 'Report to Deadeye Brightland (16622) at Tremor Ridge in Algoroc', links WorldLocation2 12354 (Tremor Ridge, world 51 zone 23), 0.2 m from Brightland's captured spawn; the controls' activate spell is 'Depart Northern Wilds - Yes/No CSI' (Spell4 32386) and has an Activate effect only, so nothing in the client data moves the player: without this entry the step completes and the player stays in the Northern Wilds (production reports 47, 53, 58, 59, 85, 89, 141, bez-ujtb).",
    "used_unit": 27196
+  },
+  {
+   "creature": 39962,
+   "quest": null,
+   "label": "Crimson Isle, the way out for anyone: the Ship Controls 'Exit to Deradune' (Last Resistance 5594's step 8366 moves a player on the quest)",
+   "to": {
+    "world_location": 20092
+   },
+   "provenance": "derived",
+   "derived": "the same landing as Last Resistance's step 8366 (WorldLocation2 20092, Bloodfire Village, the Deradune arrival of Spell4 39106 'Teleport to Deradune from Skymap'). The controls' activate spell (Spell4 41721) is Activate only. The client offers the controls only to a character with achievement 1730 (their prerequisiteIdAnimState 10053), so this serves a character who completed 5594, or dropped it, and is on Crimson Isle again: without it the controls asked and did nothing. A player on 5594 who has not completed it is moved by the step alone."
+  },
+  {
+   "creature": 46980,
+   "quest": null,
+   "label": "Levian Bay, the way out for anyone: the Navigation Controls aboard the Exile Transport Ship in Greyshore (A Daring Escape 5866's step 8999 moves a player on the quest)",
+   "to": {
+    "world_location": 24957
+   },
+   "provenance": "derived",
+   "derived": "the same landing as A Daring Escape's step 8999 (WorldLocation2 24957, Western Ellevar, the Ellevar arrival of Spell4 39105 'Teleport to Ellevar from Skymap'). The controls' activate spell (Spell4 45616) is Activate only. The client offers the controls only to a character with achievement 1523 (their prerequisiteIdAnimState 19674), so this serves a character who completed 5866, or dropped it, and is in Levian Bay again (the Ellevar console 45075 takes anyone there): before it the controls asked and did nothing (player report 1217). A player on 5866 who has not completed it is moved by the step alone."
+  },
+  {
+   "creature": 27196,
+   "quest": null,
+   "label": "Northern Wilds, the way out for anyone: the Ship Controls 'Depart Northern Wilds' in Camp Icefury (More Important Than Revenge 3963's step 5201 moves a player on the quest)",
+   "to": {
+    "world_location": 12354
+   },
+   "provenance": "derived",
+   "derived": "the same landing as More Important Than Revenge's step 5201 (WorldLocation2 12354, Tremor Ridge, linked by the quest's completion text). The controls' activate spell (Spell4 32386) is Activate only. The client offers the controls only to a character with achievement 1296 (their prerequisiteIdAnimState 12979), so this serves a character who completed 3963, or dropped it, and is in the Northern Wilds again. A player on 3963 who has not completed it is moved by the step alone."
   },
   {
    "creature": 32269,
@@ -89,10 +120,19 @@
    "creature": 37049,
    "quest": 6844,
    "label": "The Path to Celestion, the way back: the Portal from Everstar Grove beside the Celestion arrival (world 51; its activation, Spell4 44214, is a yes/no whose effects are Activate and a RavelSignal only)",
-   "to": null,
+   "to": {
+    "world_id": 990,
+    "zone_id": 2432,
+    "position": [
+     666.234,
+     -956.92,
+     -3300.236
+    ],
+    "yaw": -77.502
+   },
    "provenance": "guess",
-   "basis": "to is null, so the server skips the unit and the portal moves nobody: moving the player crashed the client (see unknown)",
-   "unknown": "with this entry moving the player to world 990, zone 2432, 666.234 -956.92 -3300.236, yaw -77.502 (WorldLocation2 38678), the client crashed soon after it arrived in Everstar Grove (in a client test, 2026-12-01). The landing spot is not the cause: a relog at that spot, and a teleport from Celestion to 13 m from it, both load. The trip differs from the working Portal to Celestion in one thing: the ServerSpellGo of Spell4 44214, sent just before the world change, lists a RavelSignal (signal 10785) that 33983 does not have (the two Spell4 rows are otherwise the same). Inferred, not confirmed in the client. Moving the player again needs a client test of a change that avoids that, for example the move after the cast's ServerSpellFinish, or the Go without the RavelSignal.",
+   "basis": "the landing spot of the trip (WorldLocation2 38678, derived below) is a guess by symmetry with the outbound portal's arrival; a retail recording of the trip would settle it. Draft, not client-tested: the Spell4 44214 cast leaves out its RavelSignal row (BezgelorWorld.Spell.SupportEffects), the one difference from the working Portal to Celestion (33983) that is suspected of the crash",
+   "unknown": "in a client test of release 1.1.1 (2026-12-01, sheet case M6) this entry moved the player to world 990, zone 2432, 666.234 -956.92 -3300.236, yaw -77.502, and the client crashed soon after it arrived in Everstar Grove. The landing spot is not the cause: a relog at that spot, and a teleport from Celestion to 13 m from it, both load. The trip differs from the working Portal to Celestion in one thing: the ServerSpellGo of Spell4 44214, sent just before the world change, lists a RavelSignal (signal 10785) that 33983 does not have. Inferred, not confirmed in the client. The draft removes that row from the Go of 44214 only; it has not been client-tested, and the entry stays out of 1.1.4 until one passes (a crash again: restore to null, see the PR).",
    "derived": "the portal (Creature2 37049, captured in Celestion at 882.1 -909.8 -3134.1, the same display group as the Portal to Celestion 32269) offers a yes/no prompt for the trip to Everstar Grove (ClientSideInteraction 796; Spell4 44214 is the transportation consoles' teleport to Everstar, also on the Northern Wilds ship controls 70172 and 70664) and leads back to the Portal to Celestion in Everstar Grove, the pair of the entry above. The landing spot is WorldLocation2 38678 (world 990, zone 2432 Everstar Passage, yaw from its facing), which no table uses: it stands 19.2 m out from 32269 and faces 21.5 degrees off straight away from it, as the unused WorldLocation2 24933 and 38008 stand 23.7 m out from 37049 facing 21.7 degrees off away from it, 5.9 m from the outbound portal's arrival in Celestion. The gate is the same quest as the way there (6844, in the log, achieved or done), so nobody arrives in Everstar Grove without a portal back. Player report after 1.1.0 (world 51, zone 2447)."
   },
   {
@@ -327,6 +367,16 @@
    "derived": "WorldLocation2 47590, the marker 8785's directions give for anywhere outside the caverns (QuestDirectionEntry 3606) and its receiver location, 0.7 m from the tunnel (Creature2 47912). The unit has no activate spell but an activation prompt, so the client uses it with ClientActivateUnit, which runs exit units for such a unit. No quest gate, so nobody is kept inside."
   },
   {
+   "creature": 69892,
+   "quest": null,
+   "label": "First Strike Mine, the way out: the 'Escape Tunnel' at the far end of the mine (Alpha Strike 3939), to Gallow Fields",
+   "to": {
+    "world_location": 49555
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 49555 (world 51, zone 322 Gallow Fields), which no table uses, stands 8.7 m from the tunnel's outside unit 'Escape Tunnel - Outside Micro' (Creature2 69891, at 3932.5 -1031.4 -3907.5, no activation), the pair of this inside unit 'Escape Tunnel - Inside Micro Activate' (69892): the tunnel's other end, by the mine's entrance. The inside unit's activate spell (Spell4 79052) is Activate only, so nothing in the client data moves the player (player reports 157, 1306, 1317: 'I click yes and nothing happens'). The client offers the tunnel only once Alpha Strike (3939) is achieved or completed (its prerequisiteIdAnimState 6948), so no quest gate here."
+  },
+  {
    "objective": 14597,
    "quest": 8003,
    "label": "Ikthian Expressway: 'Use the Teleporter to return to Nightwatch Enclave' (Halon Ring)",
@@ -427,6 +477,42 @@
    },
    "provenance": "derived",
    "derived": "the end of Spline2 20065, which nothing else uses (no TaxiRoute, no captured creature, no vehicle route): it starts 5 m from the hoverbike's spawn (6021, 1260.1 -948.0 -2344.8) and ends 13 m from the quest's receiver (WorldLocation2 23404, Grimveil Enclave, zone 1577) after 808 m, the ride of the quest's Taxi hoverbike (Creature2 60248, no spawn); the yaw is the spline's last heading (atan2(-dx, -dz) of its last two nodes). The ride itself is not flown: the player is moved to its end. Production report 830."
+  },
+  {
+   "creature": 45102,
+   "quest": null,
+   "label": "Tremor Ridge, the way back: the 'Ship Controls - Algoroc to Northern Wilds' aboard the ship from Camp Icefury (Algoroc, world 51)",
+   "to": {
+    "world_id": 426,
+    "zone_id": 648,
+    "position": [
+     4110.71,
+     -658.6249,
+     -5145.48
+    ],
+    "yaw": 18.2
+   },
+   "provenance": "guess",
+   "basis": "chosen by the project: no table names where the controls land. The Northern Wilds arrival of the New Player Experience (instances/new-player-experience.json, destinations), where every new Exile Human or Granok starts, by the console to the Everstar Grove (Creature2 70172). The other candidate is Camp Icefury's ships, where the trip out left (Ship Controls 27196, WorldLocation2 45401), inside the camp's fence (Creature2 16799), which stays shut until its panel is used.",
+   "derived": "the controls' activate spell (Spell4 44225) is a yes/no with an Activate effect only, so nothing in the client data moves the player; the client offers them to Exile characters (prerequisiteIdAnimState 19). Player reports 1199, 1258: the prompt asks to go to the Northern Wilds and nothing happens. No quest gate."
+  },
+  {
+   "creature": 45366,
+   "quest": null,
+   "label": "Bloodfire Village, the way back: the 'Transportation Console: Crimson Isle' (Deradune, world 22)",
+   "to": {
+    "world_id": 870,
+    "zone_id": 1236,
+    "position": [
+     -8261.398,
+     -995.471,
+     -242.3648
+    ],
+    "yaw": -126.9
+   },
+   "provenance": "guess",
+   "basis": "chosen by the project: no table names where the console lands. The Crimson Isle arrival of the New Player Experience (instances/new-player-experience.json, destinations), where every new Draken or Chua starts, by the console to Levian Bay (Creature2 70173). The other candidate is the Ship Controls the trip out left from (Creature2 39962, WorldLocation2 18014 on the dock), 1 km east of it.",
+   "derived": "the console's activate spell (Spell4 44419) is a yes/no with an Activate effect only, so nothing in the client data moves the player; the client offers it to Dominion characters (prerequisiteIdAnimState 18). Player reports 283, 1212: no way back to Crimson Isle. No quest gate."
   },
   {
    "objective": 8051,
@@ -607,28 +693,6 @@
    "rule": "unknown",
    "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
    "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 46010 in zone 4368, WorldLocation2 46290 in zone 4235, WorldLocation2 46288 in zone 122."
-  },
-  {
-   "objective": 21196,
-   "quest": 10491,
-   "label": "Just the Beginning: 'Take the Transport Ship in Thayd to Crimson Badlands or Northern Wastes'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: . Not movers for this step: Creature2 47459 (Thayd - Ship to Wilderrun - NPC Transport Terminal to Wilderrun - LM/KLW) is an instance portal (InstancePortal 160) the server knows no destination for; Creature2 51207 (Thayd - Ship to Malgrave - NPC Transport Terminal to Malgrave - RR/KLW) is an instance portal (InstancePortal 158) the server knows no destination for; Creature2 67480 (Thayd - Ship to Crimson Badlands - NPC Transport Terminal to Crimson Badlands - CM1) is an instance portal (InstancePortal 155) the server knows no destination for; Creature2 67487 (Thayd - Ship to Farside - NPC Transport Terminal to Farside - CM1) is an instance portal (InstancePortal 156) the server knows no destination for; Creature2 67488 (Thayd - Ship to Grimvault - NPC Transport Terminal to Grimvault - CM1) is an instance portal (InstancePortal 157) the server knows no destination for; Creature2 67489 (Thayd - Ship to Northern Wastes - NPC Transport Terminal to Northern Wastes - CM1) is an instance portal (InstancePortal 167) the server knows no destination for; Creature2 67490 (Thayd - Ship to Whitevale - NPC Transport Terminal to Whitevale - CM1) is an instance portal (InstancePortal 159) the server knows no destination for; Creature2 70681 (Thayd - Transport to Star-Comm Basin - STH) is an instance portal (InstancePortal 176) the server knows no destination for."
-  },
-  {
-   "objective": 21198,
-   "quest": 10492,
-   "label": "Just the Beginning: 'Take the Transport Ship in Illium to Crimson Badlands or Northern Wastes'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: . Not movers for this step: Creature2 47505 (Illium - Ship to Wilderrun - NPC Transport Terminal to Wilderrun - LM) is an instance portal (InstancePortal 166) the server knows no destination for; Creature2 67491 (Illium - Ship to Crimson Badlands - NPC Transport Terminal to Crimson Badlands - CM1) is an instance portal (InstancePortal 161) the server knows no destination for; Creature2 67501 (Illium - Ship to Northern Wastes - NPC Transport Terminal to Northern Wastes - CM1) is an instance portal (InstancePortal 168) the server knows no destination for; Creature2 70678 (Illium - Transport to Star-Comm Basin - Console) is an instance portal (InstancePortal 177) the server knows no destination for; Creature2 70783 (Illium - Ship to Arcterra - NPC Transport Terminal to Arcterra - KMS) is an instance portal (InstancePortal 225) the server knows no destination for."
   },
   {
    "creature": 24827,
@@ -1133,6 +1197,24 @@
     70993
    ],
    "world": 3404
+  },
+  {
+   "objective": 21196,
+   "quest": 10491,
+   "by": "unit",
+   "creatures": [
+    67480,
+    67489
+   ]
+  },
+  {
+   "objective": 21198,
+   "quest": 10492,
+   "by": "unit",
+   "creatures": [
+    67491,
+    67501
+   ]
   }
  ]
 }

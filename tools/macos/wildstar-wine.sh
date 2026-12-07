@@ -41,7 +41,22 @@ mkdir -p "$INSTALL_PARENT"
 if [ -L "$INSTALL_DIR" ]; then
   ln -sfn "$REAL_CLIENT" "$INSTALL_DIR"
 elif [ -e "$INSTALL_DIR" ]; then
-  echo "warning: $INSTALL_DIR is a real folder (a copy made by the retail launcher); remove it, then run again" >&2
+  # Never advise deleting it before knowing it is not the client: the client may live right there.
+  REAL_INSTALL=$(cd "$INSTALL_DIR" && pwd -P)
+  case "$REAL_CLIENT/" in
+    "$REAL_INSTALL/") ;; # the client itself is the install folder: nothing to link
+    "$REAL_INSTALL/"*)
+      echo "error: your client folder $REAL_CLIENT is inside $INSTALL_DIR; keep the client outside the install folder" >&2
+      exit 1 ;;
+    *)
+      case "$REAL_INSTALL/" in
+        "$REAL_CLIENT/"*)
+          echo "error: $INSTALL_DIR lies inside your client folder; use a prefix outside the client" >&2
+          exit 1 ;;
+        *)
+          echo "warning: $INSTALL_DIR is a real folder (a copy made by the retail launcher), not your client folder $REAL_CLIENT; rename it (for example add .old), then run again" >&2 ;;
+      esac ;;
+  esac
 else
   ln -s "$REAL_CLIENT" "$INSTALL_DIR"
 fi

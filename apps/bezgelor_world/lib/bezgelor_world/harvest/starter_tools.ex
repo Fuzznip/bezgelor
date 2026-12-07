@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Harvest.StarterTools do
   @moduledoc """
   The Novice gathering tool of a character who learns Mining, Survivalist or
-  Relic Hunter, so that `BezgelorWorld.Harvest.Tools` does not lock a new
-  gatherer out of every node.
+  Relic Hunter: the tool's gathering spell is retail's way to break a node
+  (gathering does not need it, `BezgelorWorld.Zone.Harvest`).
 
   What retail did (client data; `docs/research/2026-10-12-gathering-tools.md`):
   nothing at the trainer. The tradeskill's first mission, a type 5 quest of the
@@ -49,7 +49,6 @@ defmodule BezgelorWorld.Harvest.StarterTools do
   @spec grant(integer(), non_neg_integer()) :: [struct()]
   def grant(character_id, tradeskill_id) do
     with item_id when is_integer(item_id) <- novice_tool(tradeskill_id),
-         true <- Tools.required?(),
          false <- has_tool?(owned(character_id), tradeskill_id) do
       packets = BezgelorWorld.Quest.ItemRewards.handle(:item, character_id, item_id, 1)
 

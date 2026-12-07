@@ -30,6 +30,12 @@
   "instances"
  ],
  "records": {
+  "designed_live_events.json": {
+   "area": "Open world and spawns: Live events",
+   "sections": [
+    "events"
+   ]
+  },
   "creature_abilities.json": {
    "area": "Combat and classes: Creature abilities",
    "sections": [
@@ -82,6 +88,12 @@
    "area": "Quests: Starter item drops",
    "sections": [
     "drops"
+   ]
+  },
+  "designed_vendor_stock.json": {
+   "area": "Economy: Vendors",
+   "sections": [
+    "additions"
    ]
   },
   "designed_collect_drops.json": {
@@ -217,6 +229,11 @@
   }
  },
  "files": {
+  "designed_live_event_spawns.json": {
+   "area": "Open world and spawns: Live events",
+   "provenance": "derived",
+   "basis": "The units a live event puts in the open world, at WorldLocation2 rows the client's quest data names for them (each entry says which). Ids and positions only."
+  },
   "store_catalog.json": {
     "area": "Economy: Store catalog",
     "provenance": "reference",
@@ -246,6 +263,16 @@
    "area": "Open world and spawns: Respawn delays",
    "provenance": "reference",
    "basis": "Respawn delays reported by a contributor (quanticascience) as measured from retail packet captures. Accepted on the contributor's account: the captures and the script are not published and the values have not been checked by us. Ids and milliseconds only."
+  },
+  "jabbithole_positions.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "provenance": "reference",
+   "basis": "Where Jabbithole's users saw quest creatures the captures lack (the coordinates table of Jabbithole's database, its users' copy): the median of a creature's sightings in a world, kept when they all lie within 25 units; written by tools/ground_truth/jabbithole_positions.py."
+  },
+  "jabbithole_challenge_units.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "provenance": "reference",
+   "basis": "Where Jabbithole's users saw the objects challenges count (reward pane units) that the captures lack (the coordinates table of Jabbithole's database, its users' copy): every sighting within 300 units of the challenge's indicator, one per object; written by tools/ground_truth/jabbithole_challenge_units.py."
   },
   "loot/families.json": {
    "area": "Economy: Loot",
@@ -286,6 +313,11 @@
    "area": "Open world and spawns: Creature spawns",
    "provenance": "reference",
    "basis": "NexusForever world database (retail captures), converted by tools/spawn_importer/nexusforever_converter.py."
+  },
+  "scan_targets_reference.json": {
+   "area": "Quests and paths: Path missions",
+   "provenance": "reference",
+   "basis": "The creatures Jabbithole's database recorded for each Scientist scan mission (path_mission_creatures, from players' addons), matched to Creature2 by name and world; written by tools/ground_truth/jabbithole_scan_targets.py from the data reloaded users' copy of the database."
   },
   "entity_splines.json": {
    "area": "Open world and spawns: Creature spawns",
@@ -379,6 +411,7 @@
    "challenges.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "creature_affiliations.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "creature_auto_attacks.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "creature_display_attacks.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "creature_datacubes.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "creatures.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "creatures_part1.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",

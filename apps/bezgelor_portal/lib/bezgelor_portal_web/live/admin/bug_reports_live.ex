@@ -147,7 +147,7 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLive do
         <span :for={s <- @statuses} class={["badge", status_class(s)]}>{s}: {Map.get(@counts, s, 0)}</span>
       </div>
 
-      <form phx-change="filter" class="flex gap-2">
+      <form method="post" phx-change="filter" class="flex gap-2">
         <select name="status" class="select select-bordered select-sm">
           <option value="">Any status</option>
           <option :for={s <- @statuses} value={s} selected={@params["status"] == s}>{s}</option>

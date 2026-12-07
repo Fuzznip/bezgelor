@@ -98,8 +98,11 @@ reading of what each anchor is for is a guess unless an objective references it)
    anchors ring him at 16-20 m (WL28625-28628), the Channeler posts (guess). Data
    Altar at WL17904 (-95.9, -9.2, 157.3) (derived, objective 555). The front of
    the chamber must be cleared first (reference, [SL]). Door: Creature2 35180
-   "e312 - Stone wall - Blade-Wind Door" (derived), opened by the kill (guess:
-   placed on the east approach).
+   "e312 - Stone wall - Blade-Wind Door" (derived), opened by the kill. It has
+   no model: it is bound (ActivePropId) to the layout's boss wall on the
+   chamber's west side, prop 5485 at (-120.6, 5.8, 104.0), the way on (derived;
+   the four Stone Walls take the layout's four
+   PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one per boss room).
 3. **The ledge room** after Blade-Wind: a ledge reached by a bouncy pad, where
    Drift-Catcher patrols (reference, [SL]). Objective 559 "Reach hidden areas with
    the Launch Pads!" is anchored at WL20747 (-259.5, 0.3, 137.2) r80, Drift-Catcher
@@ -130,7 +133,12 @@ reading of what each anchor is for is a guess unless an objective references it)
    summoning). Stormtalon drops from an egg on the ceiling (reference, [ST]);
    WL12730, 8 m above the arena centre, is the likely perch (guess).
    Breeze-Binder's anchor is WL17903 (202.4, -29.9, 224.3) (derived, objective
-   556), 150 m east of the arena, consistent with a long ramp (guess).
+   556), 150 m east of the arena, consistent with a long ramp (guess). The
+   ramp's floor climbs north and back west to the layout's fourth boss wall,
+   prop 5507 at (102.3, 0.5, 305.3), the way into the arena; its door 36079
+   "e314 - Stone Wall - Stormtalon Door" stands open (derived; closed, nobody
+   could reach the summoning volume; whether retail shut it during the fight is
+   not known).
 
 Holo-Crypts (respawn points): Reloaded auto-activates the one between Invoker
 and Aethros when the Aethros fight starts and adds holo-crypts before the Invoker

@@ -357,7 +357,8 @@ defmodule BezgelorWorld.Inventory do
   # Bind on equip: an item of Item2 bind_flags 0x10 that is put on becomes soulbound for good.
   # Its row is `bound` (saved with the move) and the client is told (ServerItemFlags Soulbound),
   # so it asks to bind it once: it asked at every equip, as nothing set `bound` (player report,
-  # 2026-12-02). Bound items also load flagged (`NetworkItem.from_db/1`).
+  # 2026-12-02). Bound items also load flagged: `NetworkItem.from_db/1` puts Soulbound in the
+  # flags byte of the item record, the byte this message sets.
   defp bind_if_equipped(model, %{location: @equipped, stored: stored} = item) do
     # Worn, it may no longer go round the group that looted it.
     BezgelorWorld.Trade.GroupWindow.close(item.id)

@@ -99,6 +99,33 @@ defmodule BezgelorWorld.Path.MissionRulesTest do
       end
     end
 
+    # Their creatures are tagged "m430", "m432", ... in lower case, which was not read
+    # (reports 382, 482, 572 among others); 2513's are designed.
+    test "the holdouts that had no creatures have attackers in every wave" do
+      for mission <- [430, 432, 663, 666, 806, 2513] do
+        plan = PathData.holdout(mission)
+
+        for wave <- 0..(Holdout.wave_count(plan) - 1) do
+          assert Holdout.wave_creatures(plan, wave) != [], "holdout #{mission} wave #{wave} is empty"
+        end
+      end
+
+      assert 16_913 in Holdout.wave_creatures(PathData.holdout(432), 2)
+      # Defend the XAS Fuel Supply defends its fuel tank, which never attacks.
+      assert PathData.holdout(430).defend == [16_908]
+      # Death from Below!'s drill is no foe.
+      refute 22_414 in Holdout.wave_creatures(PathData.holdout(663), 0)
+    end
+
+    # The East Wall's only upper-case creature is the Exile militia beside the player; the
+    # attackers are tagged "m662" (report 572).
+    test "The East Wall sends the Dominion assault, not the militia" do
+      plan = PathData.holdout(662)
+      creatures = Enum.flat_map(0..2, &Holdout.wave_creatures(plan, &1))
+      assert 19_223 in creatures
+      refute 18_960 in creatures or 21_050 in creatures
+    end
+
     test "every starter holdout has a plan" do
       for episode <- [8, 226, 40, 256, 13, 253, 233, 15],
           m <-

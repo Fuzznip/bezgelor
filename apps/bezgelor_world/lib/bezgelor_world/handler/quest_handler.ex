@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     * `Abandon` - ClientQuestAbandon (0x035A)
     * `Complete` - ClientQuestComplete (0x035D)
     * `SetTracked` - ClientQuestSetTracked (0x0364)
+    * `SetIgnore` - ClientQuestSetIgnore (0x035E): the red X on a call, Hide and Unignore in the quest log
     * `CommunicatorAction` - ClientCommunicatorAction (0x0360), which
       NexusForever doesn't handle: the client offered a quest through a
       communicator call (Mentioned) or withdrew it
@@ -103,6 +104,21 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     def handle(payload, state) do
       QuestHandler.dispatch(ClientQuestSetTracked, payload, state, fn zone, guid, packet ->
         ZoneInstance.quest_track(zone, guid, packet.quest_id, packet.tracked)
+      end)
+    end
+  end
+
+  defmodule SetIgnore do
+    @moduledoc "ClientQuestSetIgnore (0x035E) -> QuestManager.QuestIgnore (`BezgelorWorld.Quest.QuestLog.set_ignored/3`)."
+    @behaviour BezgelorProtocol.Handler
+
+    alias BezgelorProtocol.Packets.World.ClientQuestSetIgnore
+    alias BezgelorWorld.Handler.QuestHandler
+
+    @impl true
+    def handle(payload, state) do
+      QuestHandler.dispatch(ClientQuestSetIgnore, payload, state, fn zone, guid, packet ->
+        ZoneInstance.quest_ignore(zone, guid, packet.quest_id, packet.ignore)
       end)
     end
   end

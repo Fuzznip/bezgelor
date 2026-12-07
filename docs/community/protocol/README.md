@@ -119,6 +119,12 @@ This reference covers message *payloads*. The framing around them is documented 
   `u32` length that counts itself (so payload = length − 4 bytes) followed by the data. Once decrypted,
   the data is again `u16 opcode` + payload bit stream. The client actually reads the length by peeking
   it and copying the whole length-prefixed buffer; the wire result is the same.
+- **Network messages:** ids 0x0000 (ping), 0x0001 (pong) and 0x0002 belong to the
+  client's network layer, not the game message table, and are not in this reference. They always
+  travel bare, never inside a wrapper, on the realm and the world connection. The ping and the pong
+  carry one byte, a number below 20; the server answers each ping at once with a pong carrying the
+  same number. The client sends its next ping only after that pong, at most every 500 ms, and
+  measures its round-trip time from it.
 - **Cipher:** a custom stream cipher keyed from the client build (auth/realm) or the session key
   (world). See NexusForever's `PacketEncryption` or Bezgelor's `BezgelorCrypto.PacketCrypt`.
 

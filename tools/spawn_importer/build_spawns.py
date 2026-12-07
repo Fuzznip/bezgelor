@@ -25,7 +25,13 @@ byte-for-byte from the committed SQL under tools/spawn_importer/nexusforever_sql
      a type other than NonPlayer (0), so each Simple (10), AiTurret (13) and
      SimpleCollidable (32) entity, which the creature merge already writes,
      came out a second time as an object (19,161 rows in 7397e7f, such as the
-     seven Firestorm Flingatrons 30840 of Point Firestorm).
+     seven Firestorm Flingatrons 30840 of Point Firestorm);
+  6. the node stats: each gathering node (HarvestUnit, entity type 5, of a
+     harvesting faction) gets
+     `stat_overrides` with its captured Health (stat 0) and Level (stat 10).
+     The legacy object import read neither. A few captures hold less health
+     than their neighbours of the same kind (a node being mined at the time);
+     they are kept as captured.
 
 Why `resource_spawns` is empty in the committed file, and stays empty here:
 commit 9055054c imported the 5,015 HarvestUnit (entity type 5) captures into
@@ -79,6 +85,11 @@ ZONE_WORLD_IDS = {
     "TheDefile": 2072, "WesternGrimvault": 1377, "Whitevale": 426,
     "Wilderrun": 1519,
 }
+
+# The entity_stats a gathering node keeps: Health (0) and Level (10). A node is a HarvestUnit of
+# a harvesting faction (mining, farming, tree, relic); quest objects of the same type keep theirs.
+NODE_STATS = (0, 10)
+NODE_FACTIONS = (876, 994, 995, 996)
 
 # The SQL under this directory was captured after the object import; its entities
 # are the converter's creature spawns now, so the legacy importer skips it.
@@ -230,6 +241,43 @@ def _active_props(sql_dir):
     return props
 
 
+def _node_stats(sql_dir):
+    """The captured health and level of each gathering node, {spawn_key: [stats, ...]} in file order."""
+    nodes = {}
+    for sql in sql_files(sql_dir):
+        entities, _, stats = SQLParser.parse_sql_file(sql)
+        by_entity = {}
+        for stat in stats:
+            if stat.stat_id in NODE_STATS:
+                by_entity.setdefault(stat.entity_id, []).append({"stat_id": stat.stat_id, "value": stat.value})
+        for entity in entities:
+            if entity.entity_type != EntityType.HARVEST_UNIT or entity.faction1 not in NODE_FACTIONS:
+                continue
+            key = add_active_props.spawn_key(
+                entity.world_id, entity.creature_id, entity.entity_type, entity.position)
+            nodes.setdefault(key, []).append(sorted(by_entity.get(entity.id, []), key=lambda s: s["stat_id"]))
+    return nodes
+
+
+def add_node_stats(data, nodes):
+    """Give each gathering node object spawn its captured `stat_overrides` (health and level)."""
+    seen = {}
+    for zone in data["zone_spawns"]:
+        for spawn in zone.get("object_spawns", []):
+            if spawn.get("entity_type") != EntityType.HARVEST_UNIT:
+                continue
+            key = add_active_props.spawn_key(
+                zone["world_id"], spawn["creature_id"], spawn["entity_type"], spawn["position"])
+            captures = nodes.get(key)
+            if not captures:
+                continue
+            i = seen.get(key, 0)
+            seen[key] = i + 1
+            stats = captures[min(i, len(captures) - 1)]
+            if stats:
+                spawn["stat_overrides"] = stats
+
+
 def _identity(spawn):
     """What makes two rows of one world the same unit: creature, position and rotation."""
     return (spawn.get("creature_id"), tuple(spawn.get("position", ())), tuple(spawn.get("rotation", ())))
@@ -292,6 +340,7 @@ def build(sql_dir, dropped=None):
     data = {"source": SOURCE, "zone_spawns": zone_spawns}
     add_active_props.patch(data, _active_props(sql_dir))
     (dropped if dropped is not None else {}).update(drop_duplicate_objects(data))
+    add_node_stats(data, _node_stats(sql_dir))
     return data
 
 

@@ -19,7 +19,14 @@ came from server scripts and spawn data. What this derives, and from what:
   description is tagged "M<mission id>" (derived: e.g. "Northern Wilds Holdout -
   M33 - Bruiser"); the number of waves is the event's PathSoldierEventWave rows
   (reference); the wave composition (3 + wave index creatures, rising
-  difficulty, the boss in the last wave) is a guess.
+  difficulty, the boss in the last wave) is a guess. Some descriptions write
+  the tag in lower case ("m432 - ...", "Soldier m663 Creature - ..."); those
+  are read only for a mission the upper-case tag gives no attacker, and then a
+  creature of difficulty 0 is an object (663's drill, a thing the event shows,
+  not a foe). Where every upper-case attacker is the mission faction's own NPC
+  (662 "The East Wall": the Exile militia), those are allies, not attackers, and
+  the lower-case tag is read too. A holdout with no tag at all gets creatures only from
+  DESIGNED_ATTACKERS (guess).
 * scan targets (Scan 2, ScanChecklist 14, FieldStudy 20, SpecimenSurvey 23):
   creatures tagged "M<mission id>" (derived); when none are tagged, creatures of
   the episode's world within 600 units of the mission location whose name holds
@@ -61,6 +68,15 @@ EVENT_TYPES = ["Holdout", "Defend", "Timed", "TimedDefend", "TowerDefense", "Wha
 OBJECT = re.compile(r"drop ?pod|burrow|invisible|invis caster|transport|drilldozer|collision|beam|ship|"
                     r"artifact|spawner|teleporter|flavor|control panel|amplifier|target -", re.I)
 DEFEND = re.compile(r"defend|protectee|defendant|injured survivor|tester koree|researcher", re.I)
+# Mission 430 "Defend the XAS Fuel Supply": its tagged "Fuel Tank" is the supply.
+LOWER_TAG_DEFEND = re.compile(r"fuel tank", re.I)
+# PathMission pathMissionFactionEnum -> that faction's own NPC faction
+# (Faction2 171 "Exile", 170 "Dominion NPC").
+OWN_NPCS = {1: 171, 2: 170}
+# Designed (guess): attackers for a holdout no Creature2 row is tagged for. 2513
+# "Distressed Wildlife" (Southern Grimvault, "unusually aggressive wildlife"):
+# wild animals captured within 150 units of its location.
+DESIGNED_ATTACKERS = {2513: [46551, 46556, 47457]}
 SCAN_RADIUS = 600.0
 SOLDIER_TYPES = {4: "Assassinate", 5: "Demolition", 6: "Rescue", 7: "SWAT"}
 SPELL_TAG = re.compile(r"(?<![A-Za-z0-9])M(\d{2,5})(?![0-9])")
@@ -94,9 +110,12 @@ def main(db_dir, out_dir):
             spawns[zone["world_id"]].append((s["creature_id"], s["position"]))
 
     tagged = collections.defaultdict(list)
+    lower_tagged = collections.defaultdict(list)
     for cid, row in c2.items():
         for mid in re.findall(r"\bM(\d{1,4})\b", row["description"] or ""):
             tagged[int(mid)].append(cid)
+        for mid in re.findall(r"\bm(\d{1,4})\b", row["description"] or ""):
+            lower_tagged[int(mid)].append(cid)
     beacons = collections.defaultdict(list)
     for cid, row in c2.items():
         if row.get("pathMissionIdSoldier"):
@@ -118,6 +137,23 @@ def main(db_dir, out_dir):
             defend = [c for c in tags if DEFEND.search(c2[c]["description"])]
             objects = [c for c in tags if OBJECT.search(c2[c]["description"]) and c not in defend]
             attackers = [c for c in tags if c not in defend and c not in objects]
+            creatures_provenance = "derived"
+            own = OWN_NPCS.get(m["pathMissionFactionEnum"])
+            if attackers and all(c2[c]["factionId"] == own for c in attackers):
+                objects += attackers
+                attackers = []
+            if not attackers:
+                more = [c for c in lower_tagged[mid] if c not in beacons[mid] and c not in tags]
+                supply = [c for c in more if LOWER_TAG_DEFEND.search(c2[c]["description"])]
+                things = [c for c in more if c not in supply
+                          and (OBJECT.search(c2[c]["description"]) or not c2[c]["creature2DifficultyId"]
+                               or c2[c]["factionId"] == own)]
+                defend += supply
+                objects += things
+                attackers = [c for c in more if c not in supply and c not in things]
+            if not attackers and mid in DESIGNED_ATTACKERS:
+                attackers = DESIGNED_ATTACKERS[mid]
+                creatures_provenance = "guess"
             boss = [c for c in attackers if re.search(r"boss", c2[c]["description"], re.I)]
             if not boss:
                 top = max((c2[c]["creature2DifficultyId"] for c in attackers), default=0)
@@ -143,7 +179,7 @@ def main(db_dir, out_dir):
                 "initial_spawn_time": e["initialSpawnTime"], "location": loc(m),
                 "beacons": beacons[mid], "defend": defend, "objects": objects, "boss": boss,
                 "waves": plan,
-                "field_provenance": {"beacons": "reference", "creatures": "derived", "wave_count": "reference",
+                "field_provenance": {"beacons": "reference", "creatures": creatures_provenance, "wave_count": "reference",
                                      "wave_composition": "guess"},
                 "provenance": "guess",
                 "basis": HOLDOUT_BASIS,

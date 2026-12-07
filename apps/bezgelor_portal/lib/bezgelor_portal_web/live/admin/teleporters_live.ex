@@ -52,7 +52,7 @@ defmodule BezgelorPortalWeb.Admin.TeleportersLive do
         </p>
       </div>
 
-      <form phx-change="filter">
+      <form method="post" phx-change="filter">
         <input
           type="text"
           name="filter"

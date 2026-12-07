@@ -3964,7 +3964,7 @@
    "name": "Dominion Rifleman{p:Dominion Riflemen}",
    "position": [
     5876.44,
-    -899.83,
+    -901.15,
     -2548.68
    ],
    "yaw": 0,
@@ -3976,7 +3976,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.32 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-57-2-6-0",
@@ -5570,7 +5575,7 @@
    "name": "Dominion Rocket Trooper",
    "position": [
     5879.35,
-    -899.83,
+    -901.07,
     -2549.28
    ],
    "yaw": 0,
@@ -5582,7 +5587,12 @@
    "variant": 2,
    "lane": "Kill",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.24 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-59-2-10-3",
@@ -6142,7 +6152,7 @@
    "name": "Dominion Rocket Trooper",
    "position": [
     5874.71,
-    -899.83,
+    -901.04,
     -2548.26
    ],
    "yaw": 0,
@@ -6154,7 +6164,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.21 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-60-2-5-0",
@@ -8210,7 +8225,7 @@
    "name": "Dominion Specialist",
    "position": [
     5876.44,
-    -899.83,
+    -901.15,
     -2548.68
    ],
    "yaw": 0,
@@ -8222,7 +8237,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.32 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-63-2-6-0",
@@ -8936,7 +8956,7 @@
    "name": "Dominion Rifleman{p:Dominion Riflemen}",
    "position": [
     5878.21,
-    -899.83,
+    -901.22,
     -2548.57
    ],
    "yaw": 0,
@@ -8948,7 +8968,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.39 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-64-2-7-0",
@@ -9816,7 +9841,7 @@
    "name": "Dominion Sniper",
    "position": [
     5876.44,
-    -899.83,
+    -901.15,
     -2548.68
    ],
    "yaw": 0,
@@ -9828,7 +9853,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.32 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-65-2-6-0",
@@ -9970,7 +10000,7 @@
    "name": "Dominion Saboteur",
    "position": [
     5875.74,
-    -899.83,
+    -901.11,
     -2549.59
    ],
    "yaw": 0,
@@ -9982,7 +10012,12 @@
    "variant": 2,
    "lane": "Kill",
    "faction1": 170,
-   "faction2": 170
+   "faction2": 170,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.28 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-65-2-10-2",
@@ -11247,7 +11282,7 @@
    "name": "Exile Rifleman{p:Exile Riflemen}",
    "position": [
     5874.71,
-    -899.83,
+    -901.04,
     -2548.26
    ],
    "yaw": 0,
@@ -11259,7 +11294,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.21 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-67-2-5-0",
@@ -11845,7 +11885,7 @@
    "name": "Exile Saboteur",
    "position": [
     5878.21,
-    -899.83,
+    -901.22,
     -2548.57
    ],
    "yaw": 0,
@@ -11857,7 +11897,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.39 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-68-2-7-0",
@@ -14375,7 +14420,7 @@
    "name": "Exile Saboteur",
    "position": [
     5876.44,
-    -899.83,
+    -901.15,
     -2548.68
    ],
    "yaw": 0,
@@ -14387,7 +14432,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.32 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-71-2-6-0",
@@ -15686,7 +15736,7 @@
    "name": "Exile Specialist",
    "position": [
     5874.71,
-    -899.83,
+    -901.04,
     -2548.26
    ],
    "yaw": 0,
@@ -15698,7 +15748,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.21 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-73-2-5-0",
@@ -18285,7 +18340,7 @@
    "name": "Exile Rifleman{p:Exile Riflemen}",
    "position": [
     5878.21,
-    -899.83,
+    -901.22,
     -2548.57
    ],
    "yaw": 0,
@@ -18297,7 +18352,12 @@
    "variant": 2,
    "lane": "mid",
    "faction1": 171,
-   "faction2": 171
+   "faction2": 171,
+   "height": {
+    "was": -899.83,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.39 m above the floor; the terrain height under it: 8 of 8 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "sg-76-2-7-0",

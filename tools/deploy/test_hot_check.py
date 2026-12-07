@@ -243,6 +243,13 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(r.verdict, hc.HOT)
         self.assertEqual(len(r.notes), 3)
 
+    def test_the_linux_installer_is_served_by_the_portal(self):
+        r = self.check({'tools/linux/bezgelor-linux.sh': '#!/usr/bin/env bash\n'})
+        self.assertEqual(r.verdict, hc.HOT)
+        self.assertEqual(len(r.notes), 1)
+        self.assertIn('BezgelorPortal.LinuxInstaller', r.notes[0][1])
+        self.assertEqual(r.ignored, [])
+
     def test_community_pages_are_rendered_files_and_load_no_module(self):
         r = self.check({'docs/community/why-elixir.md': 'x', 'docs/community/test-reports/r.md': 'y'})
         self.assertEqual(r.verdict, hc.HOT)

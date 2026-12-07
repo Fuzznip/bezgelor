@@ -35,6 +35,9 @@ defmodule BezgelorWorld.Why.QuestRefusal do
 
   def text(:accept, :already_in_progress, _quest_id, _snap), do: "You already have this quest."
 
+  def text(:accept, :work_order_unknown, _quest_id, _snap),
+    do: "This work order cannot be offered yet: we do not know which item it asks for."
+
   def text(:accept, :already_completed, _quest_id, _snap),
     do: "You have already finished this quest."
 

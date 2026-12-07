@@ -56,6 +56,15 @@ defmodule BezgelorPortalWeb do
     end
   end
 
+  # A page whose form holds a password: the framework does not log its events or their parameters.
+  def unlogged_live_view do
+    quote do
+      use Phoenix.LiveView, log: false
+
+      unquote(html_helpers())
+    end
+  end
+
   def live_component do
     quote do
       use Phoenix.LiveComponent

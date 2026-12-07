@@ -270,6 +270,46 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
     assert QuestLog.quest_state(log, @quest) == 1
   end
 
+  describe "set_ignored (ClientQuestSetIgnore: the red X on a call)" do
+    test "a Mentioned quest becomes Ignored, is saved, and the client is told" do
+      log = QuestLog.new([%{id: @quest, state: 5, flags: 0, objectives: [0, 0]}])
+      {:ok, log, events} = QuestLog.set_ignored(log, @quest, true)
+
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 7}] = sent(events)
+      assert [{:save, %{id: @quest, state: 7}}] = for({:save, _} = e <- events, do: e)
+      assert QuestLog.quest_state(log, @quest) == 7
+      assert %{inactive: [%{quest_id: @quest, state: 7}]} = QuestLog.init_packet(log)
+    end
+
+    test "a quest the player does not have (the client's Abandoned) can be hidden too" do
+      {:ok, log, events} = QuestLog.set_ignored(QuestLog.new(), @quest, true)
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 7}] = sent(events)
+      assert QuestLog.quest_state(log, @quest) == 7
+    end
+
+    test "Unignore makes it Mentioned again, so the call can be answered" do
+      log = QuestLog.new([%{id: @quest, state: 7, flags: 0, objectives: [0, 0]}])
+      {:ok, log, events} = QuestLog.set_ignored(log, @quest, false)
+
+      assert [%ServerQuestStateChange{quest_id: @quest, state: 5}] = sent(events)
+      assert {:ok, _, _} = QuestLog.accept(log, @quest, ctx(%{visible_creatures: MapSet.new()}))
+    end
+
+    test "nothing to do when the state is already the one asked for" do
+      ignored = QuestLog.new([%{id: @quest, state: 7, flags: 0, objectives: [0, 0]}])
+      assert {:ok, ^ignored, []} = QuestLog.set_ignored(ignored, @quest, true)
+      mentioned = QuestLog.new([%{id: @quest, state: 5, flags: 0, objectives: [0, 0]}])
+      assert {:ok, ^mentioned, []} = QuestLog.set_ignored(mentioned, @quest, false)
+    end
+
+    test "a quest in progress or Completed is left alone" do
+      assert {:error, :not_found} = QuestLog.set_ignored(accepted(), @quest, true)
+      done = QuestLog.new([%{id: @quest, state: 3, reset: nil}])
+      assert {:error, :not_found} = QuestLog.set_ignored(done, @quest, true)
+      assert {:error, :not_found} = QuestLog.set_ignored(QuestLog.new(), @quest, false)
+    end
+  end
+
   test "track toggles QuestStateFlags Tracked" do
     {:ok, log, [{:save, %{flags: 0}}]} = QuestLog.track(accepted(), @quest, false)
     {:ok, _log, [{:save, %{flags: 2}}]} = QuestLog.track(log, @quest, true)

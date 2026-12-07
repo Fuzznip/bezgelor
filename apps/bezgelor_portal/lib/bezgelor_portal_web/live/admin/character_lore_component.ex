@@ -134,7 +134,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterLoreComponent do
 
       <div>
         <h3 class="font-semibold mb-2">Datacubes, tales and journals</h3>
-        <form phx-change="search" phx-submit="search" phx-target={@myself} id="datacube-search">
+        <form method="post" phx-change="search" phx-submit="search" phx-target={@myself} id="datacube-search">
           <input
             type="text"
             name="query"
@@ -207,7 +207,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterLoreComponent do
 
       <div>
         <h3 class="font-semibold mb-2">Galactic Archive</h3>
-        <form phx-change="search_articles" phx-submit="search_articles" phx-target={@myself} id="article-search">
+        <form method="post" phx-change="search_articles" phx-submit="search_articles" phx-target={@myself} id="article-search">
           <input
             type="text"
             name="query"

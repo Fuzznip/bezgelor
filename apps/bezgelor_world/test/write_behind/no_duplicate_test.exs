@@ -533,7 +533,7 @@ defmodule BezgelorWorld.WriteBehind.NoDuplicateTest do
       p = player("Crafter", level: 10)
       c = %{id: cid(p), name: p.character.name, level: 10}
       {:ok, _} = Tradeskills.learn(c, 16, 0)
-      Tradeskills.enter_world(c.id)
+      Tradeskills.enter_world(c.id, 50)
 
       behind_slow_write(c.id, fn ->
         loot_item(c.id, @yellowbell, 5)

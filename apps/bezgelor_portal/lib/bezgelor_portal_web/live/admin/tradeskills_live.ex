@@ -97,7 +97,7 @@ defmodule BezgelorPortalWeb.Admin.TradeskillsLive do
         </div>
 
         <div :if={@tab == :schematics and @schematic == nil}>
-          <form phx-change="filter" id="schematic-filter" class="flex gap-2 mb-2">
+          <form method="post" phx-change="filter" id="schematic-filter" class="flex gap-2 mb-2">
             <select name="tradeskill" class="select select-sm">
               <option value="">All tradeskills</option>
               <option :for={t <- Data.tradeskills()} value={t.id} selected={@filter["tradeskill"] == to_string(t.id)}>

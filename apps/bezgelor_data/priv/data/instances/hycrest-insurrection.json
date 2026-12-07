@@ -5067,7 +5067,7 @@
    "name": "Arsenax Severus",
    "position": [
     -2399.26,
-    -904.26,
+    -906.62,
     -1779.57
    ],
    "yaw": 0.0,
@@ -5077,7 +5077,12 @@
    "encounter": "arsenax_ambush",
    "phase": 3,
    "faction1": 1452,
-   "faction2": 1452
+   "faction2": 1452,
+   "height": {
+    "was": -904.26,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.37 m above the floor; the terrain height under it: 4 of 4 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "hyc-groo",
@@ -5207,7 +5212,7 @@
    "name": "Twilo Pim",
    "position": [
     -2615.92,
-    -879.56,
+    -881.0,
     -1767.61
    ],
    "yaw": 0.0,
@@ -5217,7 +5222,12 @@
    "encounter": "twilo_pim",
    "phase": 5,
    "faction1": 1452,
-   "faction2": 1452
+   "faction2": 1452,
+   "height": {
+    "was": -879.56,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 1.44 m above the floor; the terrain height under it: 9 of 11 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   }
  ],
  "encounters": [

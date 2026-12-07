@@ -204,12 +204,13 @@
    "from_marker": 19336,
    "id": "wl19336-wl20473:in",
    "name": "The Elder Vault: in",
+   "one_way": "the Elder Vault hub pad, where this door lands, leads up to Star-Comm Station (wl19318-wl20473:out), so this door only leads in",
    "provenance": "derived",
    "quests": [
     5859,
     5959
    ],
-   "reverse": "wl19336-wl20473:out",
+   "reverse": null,
    "rule": "quest_direction",
    "to": {
     "arrival": [
@@ -231,53 +232,6 @@
     "zone_id": 2599
    },
    "to_marker": 20473
-  },
-  {
-   "basis": "QuestDirection 2, 5, 8 lists a door (WorldLocation2 19336, zone 1311 Surfskitter Cave) after the entries of The Elder Vault; WorldZone 1309 exits at WorldLocation2 20473 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker. A player arrives on the map marker of the pad.",
-   "from": {
-    "position": [
-     -2711.996,
-     -1327.246,
-     -5896.079
-    ],
-    "rotation": [
-     0.0,
-     0.0,
-     0.0
-    ],
-    "world_id": 1387,
-    "zone_id": 2599
-   },
-   "from_marker": 20473,
-   "id": "wl19336-wl20473:out",
-   "name": "The Elder Vault: out",
-   "provenance": "derived",
-   "quests": [
-    5859,
-    5959
-   ],
-   "reverse": "wl19336-wl20473:in",
-   "rule": "quest_direction",
-   "to": {
-    "arrival": [
-     -2229.484,
-     -978.953,
-     -5188.834
-    ],
-    "position": [
-     -2229.372,
-     -982.843,
-     -5188.853
-    ],
-    "rotation": [
-     -2.5739,
-     0.0,
-     0.0
-    ],
-    "world_id": 1387,
-    "zone_id": 1311
-   },
-   "to_marker": 19336
   },
   {
    "basis": "QuestDirection 3, 4, 5, 7, 557, 752, 754, 755, 756 lists a door (WorldLocation2 20560, zone 2601 The Elder Vault) after the entries of Security Hub Sigma; WorldZone 1310 exits at WorldLocation2 20474 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 2 units from the marker. The door marker stands on the captured pad unit Creature2 26007 \"Levian Bay - ACT I - Eldan Teleporter - Surface\", which makes it a door though no objective of these directions names a teleporter. A player arrives on its map marker.",
@@ -2606,7 +2560,6 @@
    "from_marker": 19318,
    "id": "wl19318-wl20473:in",
    "name": "The Elder Vault: in from Star-Comm Station",
-   "one_way": "the Elder Vault hub pad, where this pad lands, is already the inner end of the Surfskitter Cave door (wl19336-wl20473); which outside pad it led back to in retail is not in the data, so this pad only leads in",
    "provenance": "derived",
    "quests": [
     5859,
@@ -2617,7 +2570,7 @@
     8826,
     9260
    ],
-   "reverse": null,
+   "reverse": "wl19318-wl20473:out",
    "rule": "designed",
    "to": {
     "arrival": [
@@ -2639,6 +2592,61 @@
     "zone_id": 2599
    },
    "to_marker": 20473
+  },
+  {
+   "basis": "Retail captures: ServerChangeWorld 3460 -> 1387 lands on the Star-Comm Station pad at (-2690.8, -1027.7, -5877.9), beside its console; the Elder Vault pad below is the captured Creature2 26007 at (-2711.996, -1327.246, -5896.079). World 3460 may be the new player tutorial, so the capture shows where retail stood a player on that pad, not the trip up from the vault itself.",
+   "from": {
+    "arrival": [
+     -2712.117,
+     -1322.585,
+     -5896.122
+    ],
+    "position": [
+     -2711.996,
+     -1327.246,
+     -5896.079
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1387,
+    "zone_id": 2599
+   },
+   "from_marker": 20473,
+   "id": "wl19318-wl20473:out",
+   "name": "The Elder Vault: out to Star-Comm Station",
+   "provenance": "derived",
+   "quests": [
+    5859,
+    5860,
+    5865,
+    5868,
+    6789,
+    8826,
+    9260
+   ],
+   "reverse": "wl19318-wl20473:in",
+   "rule": "captured",
+   "to": {
+    "arrival": [
+     -2690.8,
+     -1027.7,
+     -5877.9
+    ],
+    "position": [
+     -2682.278,
+     -1031.744,
+     -5874.393
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1387
+   }
   }
  ]
 }

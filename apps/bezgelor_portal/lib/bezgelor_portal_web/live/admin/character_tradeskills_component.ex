@@ -103,16 +103,16 @@ defmodule BezgelorPortalWeb.Admin.CharacterTradeskillsComponent do
       </div>
 
       <div :if={@can_modify} class="flex flex-wrap gap-4" id="tradeskill-actions">
-        <form phx-submit="set_xp" phx-target={@myself} id="tradeskill-set-xp" class="flex gap-1">
+        <form method="post" phx-submit="set_xp" phx-target={@myself} id="tradeskill-set-xp" class="flex gap-1">
           <input name="tradeskill_id" placeholder="tradeskill id" class="input input-xs w-24" />
           <input name="xp" placeholder="xp" class="input input-xs w-24" />
           <button class="btn btn-xs">Set XP</button>
         </form>
-        <form phx-submit="teach" phx-target={@myself} id="tradeskill-teach" class="flex gap-1">
+        <form method="post" phx-submit="teach" phx-target={@myself} id="tradeskill-teach" class="flex gap-1">
           <input name="schematic_id" placeholder="schematic id" class="input input-xs w-28" />
           <button class="btn btn-xs">Teach</button>
         </form>
-        <form phx-submit="satchel" phx-target={@myself} id="tradeskill-satchel-set" class="flex gap-1">
+        <form method="post" phx-submit="satchel" phx-target={@myself} id="tradeskill-satchel-set" class="flex gap-1">
           <input name="item_id" placeholder="material item id" class="input input-xs w-32" />
           <input name="amount" placeholder="amount" class="input input-xs w-20" />
           <button class="btn btn-xs">Set satchel</button>

@@ -123,7 +123,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterProgressComponent do
         </div>
       </div>
 
-      <form phx-change="search" phx-submit="search" phx-target={@myself} id="achievement-search">
+      <form method="post" phx-change="search" phx-submit="search" phx-target={@myself} id="achievement-search">
         <input
           type="text"
           name="query"
@@ -263,7 +263,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterProgressComponent do
         </button>
       </p>
 
-      <form phx-change="search" phx-submit="search" phx-target={@myself} id="title-search">
+      <form method="post" phx-change="search" phx-submit="search" phx-target={@myself} id="title-search">
         <input
           type="text"
           name="query"
@@ -345,7 +345,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterProgressComponent do
 
     ~H"""
     <div class="space-y-4">
-      <form phx-change="search" phx-submit="search" phx-target={@myself} id="reputation-search">
+      <form method="post" phx-change="search" phx-submit="search" phx-target={@myself} id="reputation-search">
         <input
           type="text"
           name="query"
@@ -387,7 +387,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterProgressComponent do
               </td>
               <td class="font-mono text-xs">{round(r.amount)} ({round(r.min)} to {round(r.max)})</td>
               <td :if={@can_modify}>
-                <form phx-submit="adjust_reputation" phx-target={@myself} class="flex gap-1 items-center">
+                <form method="post" phx-submit="adjust_reputation" phx-target={@myself} class="flex gap-1 items-center">
                   <input type="hidden" name="faction_id" value={r.faction_id} />
                   <input
                     type="number"

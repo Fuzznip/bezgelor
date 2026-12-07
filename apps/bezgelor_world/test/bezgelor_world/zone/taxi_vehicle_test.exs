@@ -489,4 +489,62 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
 
     assert off < removed and removed < gone and gone < appears and appears < onto
   end
+
+  # The flight took movement control from the client (TaxiFlight.start/2's
+  # ServerMovementControlRemove, sent before these). Control handed back to the
+  # rider's own unit as the mount goes would make its client move that unit itself
+  # and ignore the server's SetPlatform onto the taxi: the taxi flies off empty with
+  # the camera, and the client puts the rider back where it stood when it lands.
+  test "a mounted player boarding is not given its own unit to move", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    Instance.cast_spell(zone, @rider, %{spell4_id: 2823})
+    collect_until(:rider, &rider_command?/1)
+    collect_for(:rider, 500)
+
+    {_taxi, getting_off} = board(zone, vehicle)
+    sent = getting_off ++ collect_until(:rider, &rider_command?/1)
+
+    own_control =
+      {:server_movement_control,
+       encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: @rider})}
+
+    refute own_control in sent, "control went back to the rider: #{inspect(ops(sent))}"
+  end
+
+  # The flight's ServerMovementControlRemove reached the mount, the unit the client moved
+  # then (it clears the "control granted" flag of its controlled unit only, WildStar64
+  # 0x14057a790). The mount's destroy makes the rider's own unit the controlled one again
+  # (0x1403d965e) with that flag still set from before the ride, and the client's check
+  # after each server command (0x1405b9140) then takes control of it by itself: the rider
+  # stays where it was, ignores the landing, and reports the start once it lands (vm1
+  # 2026-12-06 15:45:50, unit 536870970, 1666 m back to the Thayd pad). A second
+  # ServerMovementControlRemove, now for the rider's own unit, between the mount's
+  # destroy and the taxi's SetPlatform clears it.
+  test "a mounted player boarding has control taken again once the mount is gone", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    Instance.cast_spell(zone, @rider, %{spell4_id: 2823})
+    collect_until(:rider, &rider_command?/1)
+    collect_for(:rider, 500)
+    mount = info(zone, @rider).mount.guid
+
+    {_taxi, getting_off} = board(zone, vehicle)
+    sent = getting_off ++ collect_until(:rider, &rider_command?/1)
+
+    gone = Enum.find_index(sent, &destroy_of?(&1, mount))
+    taken = Enum.find_index(sent, &match?({:server_movement_control_remove, _}, &1))
+    onto = length(sent) - 1
+
+    assert is_integer(gone) and is_integer(taken),
+           "mount gone #{inspect(gone)}, control taken #{inspect(taken)}: #{inspect(ops(sent))}"
+
+    assert gone < taken and taken < onto
+  end
 end
