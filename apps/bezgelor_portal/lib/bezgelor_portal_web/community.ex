@@ -12,6 +12,7 @@ defmodule BezgelorPortalWeb.Community do
   """
 
   @repo_url "https://github.com/jrimmer/bezgelor"
+  @contact_email "help@bezgelor.com"
 
   @doc "The Discord invite URL, or `nil` when none is set."
   @spec discord_url() :: String.t() | nil
@@ -35,4 +36,10 @@ defmodule BezgelorPortalWeb.Community do
 
   @doc "The GitHub issue tracker."
   def issues_url, do: @repo_url <> "/issues"
+
+  @doc """
+  The email address for questions and worries about the privacy policy and terms, and for
+  copyright notices: private, unlike a GitHub issue.
+  """
+  def contact_email, do: @contact_email
 end

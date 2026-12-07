@@ -2,7 +2,7 @@
 
 This document tracks intentional differences between Bezgelor and the NexusForever C# implementation.
 
-**Last Updated:** 2025-12-12
+**Last Updated:** 2026-12-05
 
 ---
 
@@ -16,45 +16,47 @@ Bezgelor is a WildStar server emulator written in Elixir, ported from NexusForev
 
 ### Opcode Numbering
 
-Bezgelor uses the same opcode values as NexusForever for client compatibility. The complete mapping is in `apps/bezgelor_protocol/lib/bezgelor_protocol/opcode.ex`.
+The opcode values come from NexusForever. `apps/bezgelor_protocol/lib/bezgelor_protocol/opcode/table.ex` is
+generated from its `GameMessageOpcode` enum by `tools/gen_opcodes.py`.
+`apps/bezgelor_protocol/lib/bezgelor_protocol/opcode.ex` adds aliases and a few messages, found in the client, that
+the generated table lacks.
 
-| Server | Port | Key Opcodes |
-|--------|------|-------------|
-| Auth (STS) | 6600 | 0x0003-0x0077 |
-| Realm | 23115 | 0x0591-0x063D |
-| World | 24000 | 0x0008+ |
+| Server | Port | Protocol |
+|--------|------|----------|
+| Auth (STS) | 6600 | STS/1.0 text protocol; it does not use game opcodes |
+| Realm | 23115 | Game messages |
+| World | 24000 | Game messages |
 
 **Notable Opcodes:**
 
-| Opcode | Hex | Name | Purpose |
-|--------|-----|------|---------|
-| server_hello | 0x0003 | ServerHello | Initial server greeting |
-| client_encrypted | 0x0077 | ClientEncrypted | Encrypted packet wrapper |
-| client_hello_realm | 0x0008 | ClientHelloRealm | World server auth |
-| client_movement | 0x07F4 | ClientMovement | Player position updates |
+| Opcode | Hex | NexusForever name | Purpose |
+|--------|-----|-------------------|---------|
+| server_hello | 0x0003 | ServerHello | Initial server greeting (realm and world) |
+| client_hello_auth | 0x0592 | ClientHelloAuth | Realm server login |
+| client_hello_realm | 0x058F | ClientHelloRealm | World server login |
+| client_encrypted | 0x0244 | ClientEncrypted | Encrypted message wrapper (client to server) |
+| client_packed_world | 0x038C | ClientPackedWorld | Unencrypted message wrapper (client to server) |
+| server_auth_encrypted | 0x0076 | ServerAuthEncrypted | Encrypted message wrapper (realm server) |
+| server_realm_encrypted | 0x03DC | ServerRealmEncrypted | Encrypted message wrapper (world server) |
+| client_entity_command | 0x0637 | ClientEntityCommand | Player movement |
 
 ### Modified Packet Structures
 
-| Packet | Field | Bezgelor Difference | Reason |
-|--------|-------|---------------------|--------|
-| - | - | None currently | - |
+Where the client reads a message differently from the NexusForever model, Bezgelor follows the client and records the
+difference in the packet module. This table gives examples; it is not a complete list.
 
-**Note:** Packet structures aim to match NexusForever exactly. Any deviations discovered during testing should be documented here.
+| Packet | Field | Bezgelor | NexusForever | Recorded in |
+|--------|-------|----------|--------------|-------------|
+| ServerPathUnlockResult | unlocked path mask | 4 bits | 32 bits | `packets/world/server_path_unlock_result.ex` |
+| ServerHousingNeighbourUpdate | result | 3 bits | 7 bits | `packets/world/housing_packets.ex` |
 
 ### Handler Registration
 
 **NexusForever:** Handlers are discovered via reflection and registered at compile time.
 
-**Bezgelor:** Handlers are registered at runtime during application startup via `BezgelorWorld.HandlerRegistration.register_all/0`. This decouples the protocol layer from the world layer.
-
-```elixir
-# apps/bezgelor_world/lib/bezgelor_world/handler_registration.ex
-def register_all do
-  PacketRegistry.register(:client_chat, ChatHandler)
-  PacketRegistry.register(:client_cast_spell, SpellHandler)
-  # ...
-end
-```
+**Bezgelor:** Handlers are registered at runtime in `BezgelorProtocol.PacketRegistry`. The protocol application's own
+handlers are its defaults; the world application adds its handlers at startup with
+`BezgelorWorld.HandlerRegistration.register_all/0`. This decouples the protocol layer from the world layer.
 
 ---
 
@@ -76,7 +78,7 @@ Both implementations use WildStar's SRP6 variant with these parameters:
 |--------|--------------|----------|-------|
 | Language | C# BigInteger | Elixir :crypto | Functionally equivalent |
 | Byte ordering | Manual handling | :binary module | Elixir-native approach |
-| Session storage | In-memory | ETS table | Better concurrency |
+| Handshake state | In-memory | Held by the STS connection process | One process per connection |
 
 **Implementation:** `apps/bezgelor_crypto/lib/bezgelor_crypto/srp6.ex`
 
@@ -84,19 +86,14 @@ Both implementations use WildStar's SRP6 variant with these parameters:
 
 **NexusForever:** Session keys stored in session manager with no TTL.
 
-**Bezgelor:** Session keys stored in ETS with TTL (default 1 hour):
+**Bezgelor:** Tokens and session keys are stored on the account row in the database:
 
-```elixir
-# Session stored with expiration
-%{
-  account_id: account_id,
-  session_key: session_key,
-  created_at: System.system_time(:second),
-  expires_at: System.system_time(:second) + 3600
-}
-```
+* The STS server stores a game token. The realm server accepts it once, within 120 seconds by default
+  (`config :bezgelor_db, :game_token_ttl_seconds`).
+* The realm server issues a 16 byte session key and stores it with its creation time. The world server refuses a key
+  older than 30 minutes and clears it.
 
-Expired sessions are cleaned up automatically by `BezgelorAuth.SessionCleaner`.
+**Implementation:** `apps/bezgelor_db/lib/bezgelor_db/accounts.ex`
 
 ### Packet Encryption
 
@@ -107,7 +104,7 @@ The XOR-based packet cipher is implemented identically to NexusForever:
 | Key size | 1024-bit (128 bytes) |
 | Multiplier | 0xAA7F8EA9 |
 | Initial value | 0x718DA9074F2DEB91 |
-| Build hardcoded | 16042 |
+| Client build | 16042 (default of `config :bezgelor_crypto, :client_build`) |
 
 **Implementation:** `apps/bezgelor_crypto/lib/bezgelor_crypto/packet_crypt.ex`
 
@@ -117,13 +114,11 @@ The XOR-based packet cipher is implemented identically to NexusForever:
 
 ### Combat Calculations
 
-| Calculation | NexusForever | Bezgelor | Notes |
-|-------------|--------------|----------|-------|
-| Damage formula | Same | Same | Direct port |
-| Miss/hit/crit | Same | Same | Direct port |
-| Stat scaling | Same | Same | Direct port |
+Spell damage is ported from NexusForever's `DamageCalculator`, with deliberate differences in the rating formula,
+physical mitigation, critical severity and several defensive and offensive stats. Each is listed with its reason in the
+module documentation.
 
-**Implementation:** `apps/bezgelor_core/lib/bezgelor_core/combat.ex`
+**Implementation:** `apps/bezgelor_world/lib/bezgelor_world/spell/damage_calculator.ex`
 
 ### Entity Management
 
@@ -131,17 +126,16 @@ The XOR-based packet cipher is implemented identically to NexusForever:
 
 **Bezgelor:** Multi-process architecture:
 - One GenServer per zone instance
-- Per-zone creature managers for AI
+- The zone instance owns its creatures and their AI state
 - Spatial grid for O(k) range queries vs O(n)
 
 ### Buff Management
 
 **NexusForever:** Central buff manager.
 
-**Bezgelor:** Sharded buff management:
-- Buffs stored on Entity struct
-- BuffManager shards by entity GUID hash
-- Better horizontal scaling
+**Bezgelor:** No central buff manager:
+- Each unit's auras are held by its zone instance, for players and creatures alike
+- `BezgelorWorld.Spell.Auras` holds the shared rules as pure functions
 
 ---
 
@@ -170,7 +164,7 @@ The XOR-based packet cipher is implemented identically to NexusForever:
 |--------|--------------|----------|
 | ORM | Entity Framework | Ecto |
 | Queries | LINQ | Ecto.Query |
-| Transactions | Manual | Ecto.Multi |
+| Transactions | Manual | Repo.transaction |
 | Connection pooling | ADO.NET | DBConnection |
 
 ---

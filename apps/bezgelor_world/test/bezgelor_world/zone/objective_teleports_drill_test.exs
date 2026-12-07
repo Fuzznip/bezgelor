@@ -579,6 +579,26 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
             end
           end
 
+        # A transport ship or a return unit (transport_ships.json): clicked like an enter portal. The move itself
+        # is the connection's (portal_interact, tested in transport_ships_test); here the unit must be in reach,
+        # shown, and clickable, and its landing is the one the table gives (Instances.portal/1).
+        {:ok, %{direction: :travel}} ->
+          plan(c, index, %{
+            action: "portal_click",
+            world: world,
+            stand: stand,
+            creature_id: cid,
+            unit_at: unit_at,
+            reach: reach(cid),
+            into: nil
+          })
+
+          {_guid, shown_ids, _conn} = enter_at(zone_for(world), id, stand)
+
+          with :ok <- in_reach(cid, stand, unit_at), :ok <- shown(shown_ids, cid) do
+            :ok
+          end
+
         {:ok, other} ->
           {:error, "portal #{cid} is #{inspect(other)}"}
 

@@ -93,7 +93,9 @@ defmodule BezgelorWorld.Quest.Foes do
   (`Faction.units_hostile?/2`), unless it is a service NPC (a quest giver or receiver, a vendor):
   turning one would take it from everyone else's quests. Nor a captive or object the player frees
   or uses (`Faction.freed_by_use?/1`): a kill objective that names one, which is then no kill target,
-  reaches it by a stray group ("Securing the Area", 3797, and the Captive Exile Soldier 12537).
+  reaches it by a stray group ("Securing the Area", 3797, and the Captive Exile Soldier 12537). Nor a
+  unit a Soldier holdout asks the player to protect (`Faction.protected_defender?/1`): Northern
+  Wilds' Injured Survivors are named by a kill-or-use objective of 3928.
   """
   @spec turn?(map(), map()) :: boolean()
   def turn?(player, creature) do
@@ -102,6 +104,7 @@ defmodule BezgelorWorld.Quest.Foes do
       Map.put(creature, :type, :creature)
     ) and
       not Faction.service_npc?(creature) and
+      not Faction.protected_defender?(creature) and
       not Faction.freed_by_use?(Map.get(creature, :creature_id))
   end
 end

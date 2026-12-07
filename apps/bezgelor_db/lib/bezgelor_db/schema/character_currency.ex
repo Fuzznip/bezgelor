@@ -11,6 +11,7 @@ defmodule BezgelorDb.Schema.CharacterCurrency do
   - Crafting Vouchers: Tradeskill currency
   - War Coins: Warplot currency
   - Shade Silver: Shade's Eve event
+  - ColdCash: Winterfest
   - Protostar Promissory Notes: Protostar event
   """
 
@@ -30,7 +31,8 @@ defmodule BezgelorDb.Schema.CharacterCurrency do
     :crafting_vouchers,
     :war_coins,
     :shade_silver,
-    :protostar_promissory_notes
+    :protostar_promissory_notes,
+    :cold_cash
   ]
 
   @currency_info %{
@@ -42,7 +44,9 @@ defmodule BezgelorDb.Schema.CharacterCurrency do
     crafting_vouchers: %{name: "Crafting Vouchers", icon: "hero-wrench", max: nil},
     war_coins: %{name: "War Coins", icon: "hero-shield-exclamation", max: nil},
     shade_silver: %{name: "Shade Silver", icon: "hero-moon", max: nil},
-    protostar_promissory_notes: %{name: "Protostar Notes", icon: "hero-document-text", max: nil}
+    protostar_promissory_notes: %{name: "Protostar Notes", icon: "hero-document-text", max: nil},
+    # CurrencyType 9 capAmount
+    cold_cash: %{name: "ColdCash", icon: "hero-gift", max: 5_000}
   }
 
   schema "character_currencies" do
@@ -57,6 +61,7 @@ defmodule BezgelorDb.Schema.CharacterCurrency do
     field :war_coins, :integer, default: 0
     field :shade_silver, :integer, default: 0
     field :protostar_promissory_notes, :integer, default: 0
+    field :cold_cash, :integer, default: 0
 
     timestamps(type: :utc_datetime)
   end

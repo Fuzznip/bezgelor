@@ -54,7 +54,7 @@ defmodule BezgelorPortalWeb.Admin.UsersLive do
       <!-- Search Form -->
       <div class="card bg-base-100 shadow">
         <div class="card-body">
-          <form phx-submit="search" class="flex flex-wrap gap-4 items-end">
+          <form method="post" phx-submit="search" class="flex flex-wrap gap-4 items-end">
             <div class="form-control">
               <label class="label">
                 <span class="label-text">Search By</span>

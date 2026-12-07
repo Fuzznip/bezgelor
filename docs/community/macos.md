@@ -202,8 +202,9 @@ The game uses keyboard and mouse, as on a PC. Mac-specific settings:
 ## Troubleshooting
 
 * **The retail launcher appears, or a large copy starts.** The `/auth` start or the install-folder link is wrong.
-  Delete the real folder `Program Files (x86)/NCSOFT/WildStar` in the prefix, if there is one, and run the script
-  again.
+  If `Program Files (x86)/NCSOFT/WildStar` in the prefix is a real folder that is not your client folder (a copy),
+  rename it (for example add `.old`) and run the script again. If it is your client folder, leave it: the script
+  uses it as it is.
 * **The window closes after the user agreement.** See the 32-bit case in the [Linux client guide](linux-client.md).
   Check `<client>/NcPlatform.log` and `<client>/Errors/`, and include the last lines in your report.
 * **Black window or crash at start.** Try another graphics layer (DXVK, DXMT, D3DMetal), and report the result of

@@ -34,9 +34,22 @@ defmodule BezgelorAuth.Sts.Connection do
   @doc false
   def ranch_init({ref, transport, _opts}) do
     {:ok, socket} = :ranch.handshake(ref)
-    :ok = transport.setopts(socket, [{:active, :once}, {:packet, :raw}, :binary])
 
-    {:ok, {client_ip, client_port}} = :inet.peername(socket)
+    # A client that connects and closes at once (it gave up, or a port probe) leaves nothing to
+    # serve: setopts/peername return {:error, :einval}. Exit quietly instead of crashing, as the
+    # realm and world listeners do (BezgelorProtocol.Connection.ranch_init/1).
+    with :ok <- transport.setopts(socket, [{:active, :once}, {:packet, :raw}, :binary]),
+         {:ok, {client_ip, client_port}} <- :inet.peername(socket) do
+      start_session(socket, transport, client_ip, client_port)
+    else
+      {:error, reason} ->
+        Logger.debug("[STS] Connection closed before setup: #{inspect(reason)}")
+        transport.close(socket)
+        :ok
+    end
+  end
+
+  defp start_session(socket, transport, client_ip, client_port) do
     client_addr = "#{:inet.ntoa(client_ip)}:#{client_port}"
 
     Logger.info("[STS] New connection from #{client_addr}")

@@ -358,43 +358,121 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
   end
 
   describe "legal pages" do
+    # the template wraps its lines: compare the text with its tags and extra whitespace taken out
+    defp page_text(conn, path) do
+      html = conn |> get(path) |> html_response(200)
+      {html, html |> String.replace(~r/<[^>]*>/, "") |> String.replace(~r/\s+/, " ")}
+    end
+
     test "the privacy policy is a labelled draft covering what the server records", %{conn: conn} do
-      html = conn |> get("/privacy") |> html_response(200)
+      {html, text} = page_text(conn, "/privacy")
       assert html =~ ~s(id="draft-banner")
       assert html =~ "Draft, pending legal review"
+      assert text =~ "Draft of December 5, 2026."
 
       for phrase <- ["event stream", "Bug reports", "7 days", "30 days", "14 days", "trusted", "SRP6",
-                     "Mail", "friends", "anonymised", "None has been published so far", "There is no opt-out",
-                     "local storage", "under 13"] do
-        assert html =~ phrase, "privacy policy does not mention #{phrase}"
+                     "Mail", "friends", "None has been published so far", "local storage", "under 13",
+                     "whispers", "/c remember", "mail log", "Discord channel", "Server logs", "Backups",
+                     "YouTube"] do
+        assert text =~ phrase, "privacy policy does not mention #{phrase}"
       end
 
       # the public realm is open: no sentence waits for it to open
       refute html =~ "once that realm is open"
-      assert html =~ "will be published in anonymised form."
+      assert text =~ "will be published in anonymised form."
 
-      # theme is local storage, not a cookie; DMCA has a real way to reach us
+      # theme is local storage, not a cookie; DMCA has a real way to reach us: the contact address
       refute html =~ "Theme preferences"
       assert html =~ ~s(id="dmca")
-      assert html =~ "https://github.com/jrimmer/bezgelor/issues"
+      [_, dmca] = String.split(html, ~s(id="dmca"), parts: 2)
+      assert dmca =~ ~s(href="mailto:help@bezgelor.com")
+      refute dmca =~ "GitHub issue"
+      refute text =~ "a formal contact address will be added"
       assert html =~ ~s(id="cookies")
       refute html =~ "December 2024"
     end
 
+    test "the privacy policy says who runs it, on what basis, where, and what people can ask for", %{conn: conn} do
+      {html, text} = page_text(conn, "/privacy")
+
+      for phrase <- ["Kaihanga", "United States", "help@bezgelor.com", "legitimate interest",
+                     "needed to provide your account", "legal obligation", "see a copy", "correct", "erase",
+                     "restrict", "object", "portable", "data protection authority", "consent",
+                     "You need to give an email address and a password", "automatically"] do
+        assert text =~ phrase, "privacy policy does not mention #{phrase}"
+      end
+
+      for anchor <- ~w(contact gameplay-data open-data retention rights object sharing) do
+        assert html =~ ~s(id="#{anchor}"), "no ##{anchor}"
+      end
+    end
+
+    # the owner's decision of 2026-12-06: questions and worries about the legal pages go to one email
+    # address, not to a public GitHub issue
+    for path <- ~w(/privacy /terms) do
+      test "#{path} sends questions and worries to help@bezgelor.com, not to a GitHub issue", %{conn: conn} do
+        {html, text} = page_text(conn, unquote(path))
+        refute html =~ "privacy@bezgelor.com"
+        assert html =~ ~s(href="mailto:help@bezgelor.com")
+
+        [_, banner] = String.split(html, ~s(id="draft-banner"), parts: 2)
+        [banner | _] = String.split(banner, "</div>", parts: 2)
+        assert banner =~ ~s(href="mailto:help@bezgelor.com")
+        refute banner =~ "GitHub issue"
+        assert text =~ "If anything here worries you, write to help@bezgelor.com."
+      end
+    end
+
+    test "the privacy policy's contact section names the address and no GitHub issue", %{conn: conn} do
+      {html, text} = page_text(conn, "/privacy")
+      [_, contact] = String.split(html, ~s(id="contact"), parts: 2)
+      [contact | _] = String.split(contact, ~s(id="collect"), parts: 2)
+      assert contact =~ ~s(href="mailto:help@bezgelor.com")
+      refute contact =~ "GitHub issue"
+      assert text =~ "For anything about your data, or if anything worries you, write to help@bezgelor.com."
+    end
+
+    test "the terms' contact section names the address and no GitHub issue", %{conn: conn} do
+      {html, text} = page_text(conn, "/terms")
+      [_, contact] = String.split(html, "12. Contact", parts: 2)
+      assert contact =~ ~s(href="mailto:help@bezgelor.com")
+      refute contact =~ "GitHub issue"
+      assert text =~ "If you have questions about these terms, or anything worries you, write to help@bezgelor.com."
+    end
+
+    test "the privacy policy says what the Discord feed filter removes and what it cannot", %{conn: conn} do
+      {_html, text} = page_text(conn, "/privacy")
+
+      assert text =~
+               "email addresses, IP addresses, links, account and character ids, access tokens and your character's name"
+
+      assert text =~ "cannot recognise other people's names or other personal things you type"
+    end
+
+    test "the privacy policy no longer says what the server does not do", %{conn: conn} do
+      {_html, text} = page_text(conn, "/privacy")
+
+      for phrase <- ["never stored or sent", "There is no opt-out", "then anonymised", "public issue tracker",
+                     "staff member's IP address", "email addresses and IP addresses are not captured"] do
+        refute text =~ phrase, "privacy policy still says: #{phrase}"
+      end
+
+      assert text =~ "sends your password to the website over an encrypted connection"
+      assert text =~ "no automatic anonymisation or deletion"
+    end
+
     test "the privacy policy says what gameplay data is for, that it is not commercial, and what is not built", %{conn: conn} do
-      html = conn |> get("/privacy") |> html_response(200)
+      {html, text} = page_text(conn, "/privacy")
       assert html =~ ~s(id="gameplay-data")
 
       for phrase <- ["defect reports", "economy tracker", "detect cheating and abuse",
-                     "nothing to do with anything", "commercial", "not used for advertising",
-                     "It is not anonymous while we hold it", "tied to your account and characters",
-                     "Only what is shared or published outside the project is anonymised"] do
-        assert html =~ phrase, "privacy policy does not mention #{phrase}"
+                     "nothing to do with anything commercial", "not used for advertising",
+                     "It is not anonymous while we hold it", "tied to your account and characters"] do
+        assert text =~ phrase, "privacy policy does not mention #{phrase}"
       end
 
-      # the economy tracker is not finished: the page says so (it promises to say what is not running)
-      assert html =~ "being built"
-      assert html =~ "Draft of November 29, 2026."
+      # the economy tracker is not finished: the page says so
+      assert text =~ "being built"
     end
 
     test "the terms are a labelled draft covering resets, open data and age", %{conn: conn} do
@@ -409,12 +487,17 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       # the template wraps its lines: compare the text with its whitespace collapsed
       text = Regex.replace(~r/\s+/, html, " ")
       assert text =~ "tied to your account and characters (it is not anonymous inside the project)"
-      assert text =~ "only data that is anonymised first is shared or published outside the project"
       assert text =~ "to improve defect reporting"
       assert text =~ "the economy tracker"
       assert text =~ "detect cheating and abuse"
       assert text =~ "never for anything commercial"
       assert html =~ ~s(href="/privacy#gameplay-data")
+      # the terms point to the policy; they no longer ask for agreement to it or deny a right to object
+      refute text =~ "There is no opt-out"
+      refute text =~ "only data that is anonymised first is shared"
+      refute text =~ "agree to these terms and to the"
+      assert html =~ ~s(href="/privacy#object")
+      assert text =~ "Draft of December 5, 2026."
       assert html =~ "at least 13 years old, or the age of digital consent"
       refute html =~ "December 2024"
     end

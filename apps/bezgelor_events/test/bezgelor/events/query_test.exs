@@ -45,6 +45,34 @@ defmodule Bezgelor.Events.QueryTest do
     assert {"quest.completed", 5} in Query.type_counts(%{character_id: mine.id})
   end
 
+  test "unhandled client messages are ranked by connections", %{me: me, other: other} do
+    from = DateTime.add(DateTime.utc_now(), -3600, :second)
+
+    sent = fn opcode, account ->
+      write(:packet_unhandled, %{opcode: opcode, server: :world, account_id: account.id})
+    end
+
+    for account <- [me, other, other], do: sent.(:client_often, account)
+    sent.(:client_rare, me)
+
+    write(
+      :packet_unhandled,
+      %{opcode: :client_old, server: :world},
+      DateTime.add(from, -60, :second)
+    )
+
+    assert [
+             %{
+               opcode: "client_often",
+               server: "world",
+               connections: 3,
+               accounts: 2,
+               last_seen: %DateTime{}
+             },
+             %{opcode: "client_rare", connections: 1, accounts: 1}
+           ] = Query.unhandled_messages(from, DateTime.add(DateTime.utc_now(), 60, :second))
+  end
+
   test "CSV rows quote, neutralise formulas and never carry the raw IP" do
     write(:session_login, %{account_id: 4242, ip: "10.2.3.4", server: :auth})
     [row] = Query.list(%{account_id: 4242})

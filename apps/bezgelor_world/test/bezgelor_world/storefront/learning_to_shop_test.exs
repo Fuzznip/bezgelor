@@ -6,13 +6,17 @@ defmodule BezgelorWorld.Storefront.LearningToShopTest do
   """
   use BezgelorDb.DataCase
 
-  alias BezgelorDb.{AccountCurrencies, Quests}
+  alias BezgelorDb.{AccountCurrencies, Quests, Titles}
   alias BezgelorProtocol.Packets.World.ServerAccountCurrencyGrant
+  alias BezgelorWorld.Inventory
+  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog}
   alias BezgelorWorld.Rewards.Login
   alias BezgelorWorld.Storefront.LearningToShop
   alias BezgelorWorld.Zone.PlayerQuests
 
   @omnibits 6
+  # Item2 "Title: Smart Shopper" (AccountItem 875); objective 21267 asks for it.
+  @smart_shopper 86_245
 
   setup do
     {account, character} = account_with_character()
@@ -63,5 +67,63 @@ defmodule BezgelorWorld.Storefront.LearningToShopTest do
 
     assert Enum.any?(out, &match?({:player, :server_account_currency_grant, _}, &1))
     assert AccountCurrencies.balance(a.id, @omnibits) == 1
+  end
+
+  describe "a Smart Shopper title the character already has (report 1283)" do
+    # The player bought the title, abandoned the quest and took it again: the step never counted and
+    # the free OmniBit was spent. Accepting now counts what the character already has.
+
+    defp accept(a, c) do
+      info = %{
+        character: %{id: c.id, account_id: a.id, level: 3, race: 1, class: 1, faction_id: 167},
+        quests: QuestLog.new()
+      }
+
+      quest = LearningToShop.quest_id()
+      PlayerQuests.command(info, :gm_add, quest, QuestLog.force_accept(info.quests, quest))
+    end
+
+    defp title_step_done?(info) do
+      {:ok, info_q} = Info.get(LearningToShop.quest_id())
+      index = Enum.find_index(info_q.objectives, &(&1.id == 21_267))
+      QuestLog.objective_complete?(info.quests, LearningToShop.quest_id(), index)
+    end
+
+    test "the step names the store item" do
+      {:ok, info_q} = Info.get(LearningToShop.quest_id())
+      step = Enum.find(info_q.objectives, &(&1.id == 21_267))
+      assert ObjectiveRules.store_items(step) == [@smart_shopper]
+    end
+
+    test "the item in the bags counts when the quest is taken", %{account: a, character: c} do
+      {:ok, model} = Inventory.create(Inventory.load(c.id), @smart_shopper, 1)
+      {:ok, _} = Inventory.commit(model)
+
+      {info, _out} = accept(a, c)
+      assert title_step_done?(info)
+    end
+
+    test "the title already learned counts too", %{account: a, character: c} do
+      :ok =
+        Titles.save(c.id, %{title_id: smart_shopper_title(), time_remaining: 0, revoked: false})
+
+      {info, _out} = accept(a, c)
+      assert title_step_done?(info)
+    end
+
+    test "a character with neither still has to redeem it", %{account: a, character: c} do
+      {info, _out} = accept(a, c)
+      refute title_step_done?(info)
+    end
+  end
+
+  # The CharacterTitle the item teaches (its use spell's TitleGrant effect).
+  defp smart_shopper_title do
+    %{spell4IdOnActivate: spell} = BezgelorData.Store.get_item_special(@smart_shopper)
+
+    %{dataBits00: title} =
+      Enum.find(BezgelorData.Store.get_spell4_effects(spell), &(Map.get(&1, :effectType) == 0x42))
+
+    title
   end
 end

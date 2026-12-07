@@ -400,7 +400,7 @@ defmodule BezgelorPortalWeb.Admin.ChatLive do
     ~H"""
     <div class="card bg-base-100 shadow">
       <div class="card-body">
-        <form id="log-search" phx-submit="search" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+        <form method="post" id="log-search" phx-submit="search" class="grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
           <label class="form-control md:col-span-2">
             <span class="label-text">Text contains</span>
             <input type="text" name="text" value={@search["text"]} class="input input-bordered" />
@@ -474,7 +474,7 @@ defmodule BezgelorPortalWeb.Admin.ChatLive do
 
         <details class="mt-6">
           <summary class="cursor-pointer text-sm text-base-content/70">Erase a player's logged lines</summary>
-          <form id="delete-logs" phx-submit="delete_logs" class="flex gap-2 mt-2 items-end">
+          <form method="post" id="delete-logs" phx-submit="delete_logs" class="flex gap-2 mt-2 items-end">
             <label class="form-control">
               <span class="label-text">Character name</span>
               <input type="text" name="name" required class="input input-bordered input-sm" />
@@ -506,7 +506,7 @@ defmodule BezgelorPortalWeb.Admin.ChatLive do
             Its chat lines (say, yell, zone, party, whispers, channels) are refused by the server
             until the mute ends. It is told when and why. Commands still work.
           </p>
-          <form id="mute-form" phx-submit="mute" class="space-y-3 mt-2">
+          <form method="post" id="mute-form" phx-submit="mute" class="space-y-3 mt-2">
             <label class="form-control">
               <span class="label-text">Character name</span>
               <input type="text" name="name" value={@prefill} required class="input input-bordered" />
@@ -572,7 +572,7 @@ defmodule BezgelorPortalWeb.Admin.ChatLive do
           The player sees a whisper from "GM &lt;sign-as&gt;" and can't reply to it. It is logged
           and audited like any other action.
         </p>
-        <form id="whisper-form" phx-submit="gm_whisper" class="space-y-3 mt-2">
+        <form method="post" id="whisper-form" phx-submit="gm_whisper" class="space-y-3 mt-2">
           <label class="form-control">
             <span class="label-text">To (online character)</span>
             <input type="text" name="name" value={@prefill} list="online-characters" required class="input input-bordered" />
@@ -643,7 +643,7 @@ defmodule BezgelorPortalWeb.Admin.ChatLive do
           Sent to everyone online as a realm broadcast (the same as
           <a href="/admin/server" class="link">Server Operations</a>) and kept in the chat log.
         </p>
-        <form id="announce-form" phx-submit="announce" class="space-y-3 mt-2">
+        <form method="post" id="announce-form" phx-submit="announce" class="space-y-3 mt-2">
           <label class="form-control">
             <span class="label-text">Display</span>
             <select name="tier" class="select select-bordered">

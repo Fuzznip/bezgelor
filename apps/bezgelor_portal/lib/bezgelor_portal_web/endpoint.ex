@@ -41,6 +41,9 @@ defmodule BezgelorPortalWeb.Endpoint do
   plug Plug.RequestId
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
+  # Before the body is parsed.
+  plug BezgelorPortalWeb.Plugs.LiveViewPost
+
   plug Plug.Parsers,
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],

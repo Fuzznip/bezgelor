@@ -39,7 +39,8 @@ Usage:
     python3 -I tools/terrain/extract_terrain.py [--maps Eastern,Western] [--out DIR]
         [--patch $XDG_DATA_HOME/bezgelor/client/Patch] [--areas DIR] [--keep] [--zones-only]
 
-Without --maps: every map that has creature spawns in creature_spawns.json.
+Without --maps: every map that has creature spawns in creature_spawns.json, and the maps of the
+live events' own worlds (designed_live_events.json), whose spawns are in instance data.
 --areas reads already extracted files (DIR/Map/<Map>/*.area) instead of running
 the archive extractor ($XDG_DATA_HOME/bezgelor/re/tools/archive_extractor), which only
 reads the client archive.
@@ -198,8 +199,17 @@ def maps_with_spawns():
     rows = worlds if isinstance(worlds, list) else next(v for v in worlds.values() if isinstance(v, list))
     asset = {r['ID']: r['assetPath'].replace('\\', '/').split('/')[-1] for r in rows if r.get('assetPath')}
     spawns = json.load(open(os.path.join(DATA, 'creature_spawns.json')))
-    return sorted({asset[z['world_id']] for z in spawns['zone_spawns']
-                   if z['world_id'] in asset and z.get('creature_spawns')})
+    names = {asset[z['world_id']] for z in spawns['zone_spawns']
+             if z['world_id'] in asset and z.get('creature_spawns')}
+    return sorted(names | {asset[w] for w in event_worlds() if w in asset})
+
+
+def event_worlds():
+    """The worlds only a live event opens (apps/bezgelor_data/priv/data/designed_live_events.json)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..',
+                        'apps', 'bezgelor_data', 'priv', 'data', 'designed_live_events.json')
+    with open(path) as f:
+        return [w for e in json.load(f)['events'] for w in e.get('world_ids', [])]
 
 
 def extract(map_name, patch, work):

@@ -10,7 +10,11 @@ when a window opens), so each vendor's record comes from the best source there i
   2. archived Jabbithole vendor pages (2014-2017, game versions Drop 4 to live), which Jabbithole's contributors
      collected from the retail game, with thanks. A vendor with a page gets exactly that list, provenance
      `reference`, each item with the price the page showed (`retail_price_copper`);
-  3. inference: a list chosen from the vendor's type and item families (the rules below), provenance
+  3. Jabbithole's database (its users' copy, "data reloaded"), which holds the same lists for the vendors
+     with no archived page: `tools/ground_truth/jabbithole_dump_vendors.py` matches its vendors to ours by
+     name and world, and a vendor it matches gets that list, provenance `reference`, prices in credits as
+     recorded (`retail_price_copper`). For the vendors that also have a page it agrees with the page;
+  4. inference: a list chosen from the vendor's type and item families (the rules below), provenance
      `guess`. The list is filtered before it is written: client rows whose name starts with
      "Deprecated", "DEPRECATED", "zz", "TEST" or "[PH]", or that have no usable buy price
      (no client price and a calculated value of 0), are dropped, because nothing sold them at retail
@@ -18,7 +22,8 @@ when a window opens), so each vendor's record comes from the best source there i
 
 The `reference` records are rebuilt from the harvested page facts (tools/ground_truth/,
 `ground_truth/jabbithole_vendors.json`) where that file is present. A checkout without it keeps the
-`reference` records already in `vendor_stock.json`, so it can still regenerate the other layers.
+`reference` records already in `vendor_stock.json`, so it can still regenerate the other layers. The same holds
+for the database's records (`ground_truth/jabbithole_database_vendors.json`, not committed either).
 
 Item prices come from the client: `client_price` is the item's own Item2 price (Item2VendorPrice) where the
 client names a currency for it; every other price is computed by the server from the item's value
@@ -58,6 +63,8 @@ VENDORS_FILE = os.path.join(DATA_DIR, 'npc_vendors.json')
 STOCK_FILE = os.path.join(DATA_DIR, 'vendor_stock.json')
 ENTITY_VENDORS_FILE = os.path.join(DATA_DIR, 'entity_vendors.json')
 FACTS_FILE = os.path.join(DATA_DIR, 'ground_truth', 'jabbithole_vendors.json')
+DATABASE_FILE = os.path.join(DATA_DIR, 'ground_truth', 'jabbithole_database_vendors.json')
+DATABASE_BASIS = "Jabbithole's database"
 PRICES_FILE = extracted_table('Item2VendorPrice.json')
 TEXTS_FILE = extracted_table('texts.json')
 FAMILIES_FILE = extracted_table('Item2Family.json')
@@ -457,9 +464,38 @@ def archived_from_facts(vendors, facts, items_by_id):
 
 
 def archived_from_stock(document):
-    """The same, read back from the `reference` records of a committed vendor_stock.json."""
+    """The same, read back from the archived pages' `reference` records of a committed vendor_stock.json."""
     return {r['vendor_id']: (r['basis'], r['items'])
-            for r in document.get('vendor_stock', []) if r['provenance'] == 'reference'}
+            for r in document.get('vendor_stock', [])
+            if r['provenance'] == 'reference' and not r['basis'].startswith(DATABASE_BASIS)}
+
+
+def database_basis(rec, count):
+    return ('%s (its users\' copy, "data reloaded"): vendor "%s" (Jabbithole creature %d, %s, world %s, matched '
+            'by %s): the %d items it lists, in its order, with the prices it recorded in credits. Collected from the '
+            'retail game by Jabbithole\'s contributors.' % (
+                DATABASE_BASIS, rec['name'], rec['jabbithole_id'], rec['jabbithole_slug'],
+                rec['world'] if rec['world'] is not None else 'not named', rec['match'], count))
+
+
+def database_from_dump(vendors, records, items_by_id):
+    """vendor id -> (basis, items) for the vendors Jabbithole's database matched, and the count of unknown items."""
+    out, dropped = {}, 0
+    for vendor in vendors:
+        rec = records.get(str(vendor['creature_id']))
+        if not rec or not rec['items']:
+            continue
+        items, unknown = retail_record({'stock': {'value': rec['items']}}, items_by_id)
+        dropped += unknown
+        if items:
+            out[vendor['id']] = (database_basis(rec, len(items)), items)
+    return out, dropped
+
+
+def database_from_stock(document):
+    """The same, read back from the database's `reference` records of a committed vendor_stock.json."""
+    return {r['vendor_id']: (r['basis'], r['items']) for r in document.get('vendor_stock', [])
+            if r['provenance'] == 'reference' and r['basis'].startswith(DATABASE_BASIS)}
 
 
 def explicit_client_prices(rows):
@@ -478,10 +514,12 @@ def filter_guess_items(items, texts, client_prices, values):
 
 
 def build_stock(items, vendors, entity_vendors, archived, price_rows, texts, families, categories, types,
-                formula):
+                formula, database=None):
     """Every vendor's record: NexusForever's captured row (`derived`), else its archived page (`reference`),
-    else the list the rules choose (`guess`). `archived` maps a vendor id to that page's (basis, items).
+    else its list in Jabbithole's database (`reference`), else the list the rules choose (`guess`).
+    `archived` and `database` map a vendor id to that list's (basis, items).
     """
+    database = database or {}
     items_by_id = {i['id']: i for i in items}
     client_prices = explicit_client_prices(price_rows)
     values = ItemValue(families, categories, types, formula)
@@ -512,6 +550,11 @@ def build_stock(items, vendors, entity_vendors, archived, price_rows, texts, fam
             record['basis'], record['items'] = archived[vendor['id']]
             stock.append(record)
             continue
+        elif vendor['id'] in database:
+            record['provenance'] = 'reference'
+            record['basis'], record['items'] = database[vendor['id']]
+            stock.append(record)
+            continue
         else:
             rule = VENDOR_TYPE_RULES.get(vendor['vendor_type'], DEFAULT_RULE)
             candidate_items = []
@@ -530,7 +573,8 @@ def build_stock(items, vendors, entity_vendors, archived, price_rows, texts, fam
     for record in stock:
         by_prov[record['provenance']] += 1
         # Only an archived record cites a page.
-        assert record['provenance'] == 'reference' or 'http' not in json.dumps(record), record['vendor_id']
+        assert (record['provenance'] == 'reference' and not record['basis'].startswith(DATABASE_BASIS)) \
+            or 'http' not in json.dumps(record), record['vendor_id']
 
     return {
         'vendor_stock': stock,
@@ -544,6 +588,7 @@ def build_stock(items, vendors, entity_vendors, archived, price_rows, texts, fam
                 'NexusForever world database vendor rows (entity_vendors.json, one captured vendor)',
                 'archived Jabbithole vendor pages, 2014-2017, collected from the retail game by its contributors, '
                 'with thanks (reference)',
+                "Jabbithole's database, its users' copy, for the vendors with no archived page (reference)",
                 'inference from vendor type (guess)',
             ],
         },
@@ -574,8 +619,15 @@ def main():
         print('Retail items our Item2 table does not have (dropped): %d' % dropped)
     else:
         archived = archived_from_stock(load_json(STOCK_FILE))
+    if os.path.exists(DATABASE_FILE):
+        records = load_json(DATABASE_FILE).get('creatures', {})
+        database, dropped = database_from_dump(vendors, records, {i['id']: i for i in items})
+        print("Jabbithole database items our Item2 table does not have (dropped): %d" % dropped)
+    else:
+        database = database_from_stock(load_json(STOCK_FILE))
     stock_output = build_stock(
-        items, vendors, entity_vendors, archived, price_rows, texts, families, categories, types, formula)
+        items, vendors, entity_vendors, archived, price_rows, texts, families, categories, types, formula,
+        database)
 
     stock_text = json.dumps(stock_output, indent=2)
 

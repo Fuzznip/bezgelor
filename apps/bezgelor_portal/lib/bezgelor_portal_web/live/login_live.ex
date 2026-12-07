@@ -62,7 +62,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     ~H"""
     <h2 class="card-title text-2xl justify-center mb-6">Sign In</h2>
 
-    <.form for={@form} phx-submit="login" class="space-y-4">
+    <.form method="post" for={@form} phx-submit="login" class="space-y-4">
       <.input
         field={@form[:email]}
         type="email"
@@ -108,6 +108,7 @@ defmodule BezgelorPortalWeb.LoginLive do
     <div :if={@show_resend} id="resend-verification" class="mt-6 space-y-3">
       <h3 class="font-semibold">Send the verification email again</h3>
       <.form
+        method="post"
         for={@resend_form}
         id="resend-verification-form"
         phx-submit="resend_verification"
@@ -174,6 +175,9 @@ defmodule BezgelorPortalWeb.LoginLive do
 
       {:error, :invalid_credentials} ->
         {:noreply, assign(socket, error: "Invalid email or password.")}
+
+      {:error, :account_closed} ->
+        {:noreply, assign(socket, error: "This account is closed.")}
 
       {:error, :account_banned} ->
         {:noreply, assign(socket, error: "This account has been permanently banned.")}

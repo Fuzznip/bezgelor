@@ -122,7 +122,11 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
     end)
   end
 
+  # A Channeler that dies while he is not fighting (struck just before a wipe, killed after the reset,
+  # or its death signal arriving after the reset): it does not count; its post is filled again.
   @impl true
+  def on_signal(:channeler_down, _guid, %{state: %{phase: nil}} = ctx), do: {respawn_missing(ctx), state(ctx)}
+
   def on_signal(:channeler_down, _guid, ctx) do
     s = state(ctx)
     down = s.down + 1
@@ -191,15 +195,19 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
     end)
   end
 
+  # The live Channelers get their barrier back (one struck just before the wipe would otherwise stay
+  # open for the rest of its 8.5 s); empty posts are filled.
   defp reset_room(ctx) do
+    barriers = for c <- live_channelers(ctx), do: {:signal, {:creature, c.guid}, :reset, nil}
+    {despawn_wisps(ctx) ++ barriers ++ respawn_missing(ctx), Map.merge(state(ctx), %{down: 0, strike: nil})}
+  end
+
+  defp respawn_missing(ctx) do
     live = live_channelers(ctx)
     id = @channeler[Encounter.difficulty(ctx)] || @channeler["normal"]
 
-    respawn =
-      for post <- @posts, not Enum.any?(live, &(Context.distance(&1.position, post) < 3.0)),
-          do: {:spawn, id, post, %{tag: :channelers}}
-
-    {despawn_wisps(ctx) ++ respawn, Map.merge(state(ctx), %{down: 0, strike: nil})}
+    for post <- @posts, not Enum.any?(live, &(Context.distance(&1.position, post) < 3.0)),
+        do: {:spawn, id, post, %{tag: :channelers}}
   end
 
   defp despawn_wisps(ctx) do
@@ -234,6 +242,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
   @impl true
   def on_signal(:struck, _data, _ctx),
     do: [{:set_flags, :self, %{invulnerable: false}}, {:timer, :barrier, @vulnerable_ms}]
+
+  # Blade-Wind reset (a wipe): the barrier is back at once.
+  def on_signal(:reset, _data, _ctx), do: [{:cancel_timer, :barrier}, {:set_flags, :self, %{invulnerable: true}}]
 
   def on_signal(_name, _data, _ctx), do: :ok
 

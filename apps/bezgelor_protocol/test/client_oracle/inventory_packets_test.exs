@@ -123,6 +123,33 @@ defmodule BezgelorProtocol.ClientOracle.InventoryPacketsTest do
       assert :ok = ClientOracle.accepts?(:server_item_add, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_item_add, truncated(payload))
     end
+
+    # The client's unpack puts the item flags byte at struct offset 0x48 (its item construction,
+    # 0x140569d30, copies it to the byte ServerItemFlags sets) and the remaining time in ms at
+    # 0x50 (non-zero: the item expires that long from now). A bound item read back from the
+    # database must arrive Soulbound with no remaining time.
+    test "a bound stored item arrives Soulbound with no remaining time" do
+      stored = %{
+        id: 2,
+        item_id: 81359,
+        container_type: :bag,
+        slot: 3,
+        quantity: 1,
+        charges: 0,
+        durability: 100,
+        bound: true
+      }
+
+      payload = ClientOracle.encode(ServerItemAdd, ServerItemAdd.from_db(stored))
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+      {:ok, %{struct: hex}} = ClientOracle.unpack(:server_item_add, payload)
+      record = Base.decode16!(hex, case: :mixed)
+
+      <<_::binary-size(0x48), flags, _::binary>> = record
+      <<_::binary-size(0x50), time_left::little-32, _::binary>> = record
+      assert flags == 0x01
+      assert time_left == 0
+    end
   end
 end
 

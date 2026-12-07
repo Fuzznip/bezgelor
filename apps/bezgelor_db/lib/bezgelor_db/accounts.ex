@@ -153,7 +153,9 @@ defmodule BezgelorDb.Accounts do
 
     fresh =
       from(a in Account,
-        where: a.email == ^email and a.game_token == ^game_token and a.game_token_issued_at > ^cutoff,
+        where:
+          a.email == ^email and a.game_token == ^game_token and a.game_token_issued_at > ^cutoff and
+            is_nil(a.deleted_at),
         select: a
       )
 
@@ -243,9 +245,11 @@ defmodule BezgelorDb.Accounts do
   """
   @spec get_by_session_key(String.t(), String.t()) :: Account.t() | nil
   def get_by_session_key(email, session_key) when is_binary(email) and is_binary(session_key) do
-    Repo.get_by(Account,
-      email: String.downcase(email),
-      session_key: session_key
+    email = String.downcase(email)
+
+    Repo.one(
+      from a in Account,
+        where: a.email == ^email and a.session_key == ^session_key and is_nil(a.deleted_at)
     )
   end
 
@@ -322,7 +326,9 @@ defmodule BezgelorDb.Accounts do
     # Query with all three parameters atomically
     query =
       from a in Account,
-        where: a.email == ^String.downcase(email) and a.session_key == ^session_key and a.id == ^account_id
+        where:
+          a.email == ^String.downcase(email) and a.session_key == ^session_key and a.id == ^account_id and
+            is_nil(a.deleted_at)
 
     case Repo.one(query) do
       nil ->
@@ -780,8 +786,10 @@ defmodule BezgelorDb.Accounts do
   @doc """
   Soft delete an account.
 
-  Marks the account as deleted by setting `deleted_at` timestamp.
-  The account data will be anonymized after a retention period.
+  Marks the account as closed by setting the `deleted_at` timestamp. A closed account
+  cannot sign in on the website or in the game (`deleted?/1`), the login
+  values already issued to it are cleared, and its live game sessions are disconnected
+  (`[:bezgelor, :account, :closed]`, `BezgelorWorld.SuspensionKick`). Its data is kept.
 
   ## Parameters
 
@@ -796,10 +804,21 @@ defmodule BezgelorDb.Accounts do
   def soft_delete_account(account) do
     account
     |> Ecto.Changeset.change(%{
-      deleted_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      deleted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      game_token: nil,
+      game_token_issued_at: nil,
+      session_key: nil,
+      session_key_created_at: nil
     })
     |> Repo.update()
+    |> tap(&announce_closure/1)
   end
+
+  # As for a suspension: the database layer cannot call the world, so it says so by telemetry.
+  defp announce_closure({:ok, %Account{id: id}}),
+    do: :telemetry.execute([:bezgelor, :account, :closed], %{count: 1}, %{account_id: id})
+
+  defp announce_closure(_error), do: :ok
 
   @doc """
   Check if an account is deleted.

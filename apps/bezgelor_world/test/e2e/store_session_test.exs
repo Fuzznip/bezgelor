@@ -244,14 +244,16 @@ defmodule BezgelorWorld.E2E.StoreSessionTest do
     client = TestClient.clear(client)
 
     client = TestClient.send_packet(client, :client_daily_login_rewards_request, <<>>)
-    {client, _} = TestClient.expect(client, :server_account_item_add)
+    # day 1's reward (AccountItem 180, Item2 83615) goes into the claiming character's bags
+    {client, _} = TestClient.expect(client, :server_item_add)
     {client, update} = TestClient.expect(client, :server_daily_login_update)
     # login days 1, streak 1, 1 day claimed: nothing left for the client to count as waiting
     assert fields(update, [32, 32, 32]) == [1, 1, 1]
     {client, result} = TestClient.expect(client, :server_account_operation_result)
     assert fields(result, [32, 32]) == [16, 0]
 
-    assert [%{account_item_id: 180}] = AccountItems.list(ctx.account.id)
+    assert AccountItems.list(ctx.account.id) == []
+    assert Enum.any?(BezgelorDb.Inventory.get_items(ctx.character.id, :bag), &(&1.item_id == 83_615))
     TestClient.close(client)
   end
 

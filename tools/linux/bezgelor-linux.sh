@@ -501,6 +501,67 @@ find_client() {
 install_dir() { printf '%s/%s' "$PREFIX" "$INSTALL_REL"; }
 
 # ---------------------------------------------------------------------------------------------
+# Keeping the client safe. The installer never deletes a folder it did not create: a copy in the install
+# folder is moved aside, and uninstall removes only a prefix that carries PREFIX_MARKER (written when this
+# script created the prefix) and holds no client.
+
+PREFIX_MARKER=.bezgelor-prefix
+
+# real_path PATH: PATH with every link resolved (the parts that do not exist yet are kept as given).
+real_path() { readlink -m -- "$1" 2>/dev/null || readlink -f "$1" 2>/dev/null || printf '%s' "$1"; }
+
+# path_within A B: A is B or a folder inside B (both resolved).
+path_within() { [[ $1 == "$2" || $1 == "$2"/* ]]; }
+
+# check_prefix: dies when PREFIX is a folder the installer must never use as a Wine prefix: empty, /,
+# the home folder or a folder above it, or the client folder or a folder inside it.
+check_prefix() {
+  local p h c
+  [[ -n $PREFIX ]] || die "no Wine prefix folder is set."
+  p=$(real_path "$PREFIX")
+  h=$(real_path "$HOME")
+  [[ $p != / ]] || die "refusing to use / as the Wine prefix. Pass --prefix DIR (a folder of its own)."
+  if path_within "$h" "$p"; then
+    die "refusing to use $PREFIX as the Wine prefix: it is your home folder or a folder above it. Pass --prefix DIR (a folder of its own, for example ~/.local/share/bezgelor/prefix)."
+  fi
+  if [[ -n ${CLIENT_DIR:-} ]]; then
+    c=$(real_path "$CLIENT_DIR")
+    if path_within "$p" "$c"; then
+      die "refusing to use $PREFIX as the Wine prefix: it is your client folder or a folder inside it. Pass --prefix DIR (a folder outside the client)."
+    fi
+  fi
+}
+
+# make_prefix: creates the prefix folder when it does not exist, with the marker that lets uninstall
+# remove it later. A folder that already exists is left as it is (and never gets the marker).
+make_prefix() {
+  [[ ! -e $PREFIX && ! -L $PREFIX ]] || return 0
+  run mkdir -p "$PREFIX"
+  if [[ $DRY_RUN -eq 0 ]]; then
+    printf 'Created by bezgelor-linux.sh on %s. "bezgelor-launcher uninstall --remove-prefix" removes this folder.\n' \
+      "$(date '+%F %T')" >"$PREFIX/$PREFIX_MARKER"
+  fi
+}
+
+# client_in DIR: the first client folder inside DIR (links are not followed), or failure.
+client_in() {
+  local hit
+  hit=$(find "$1" -type f -name WildStar64.exe -path '*/Client64/WildStar64.exe' -print -quit 2>/dev/null) || true
+  [[ -n $hit ]] || return 1
+  dirname "$(dirname "$hit")"
+}
+
+# move_aside DIR: renames DIR to DIR.bezgelor-backup-<time> (same folder, so nothing is copied or lost)
+# and prints the new name.
+move_aside() {
+  local dest
+  dest="$1.bezgelor-backup-$(date '+%Y%m%d-%H%M%S')"
+  [[ ! -e $dest && ! -L $dest ]] || die "$dest already exists; nothing was moved."
+  run mv -- "$1" "$dest" >&2
+  printf '%s' "$dest"
+}
+
+# ---------------------------------------------------------------------------------------------
 # File times of the patch index. Patch/Patch.index lists the Client*.index files with size, SHA-1 and
 # last-write time. WildStar64.exe requires a listed file it uses to have that size and a time within 2 s of
 # the listed one (checked in the client); otherwise it opens the old patcher. Clients that went through a
@@ -759,12 +820,15 @@ client_cmdline() {
   printf '/auth %s /authNc %s /lang en /patcher %s /SettingsKey WildStar /realmDataCenterId 9' "$1" "$1" "$1"
 }
 
-# ensure_link: the install folder inside the prefix is a link to the client folder.
+# ensure_link: the install folder inside the prefix is a link to the client folder, or the client folder
+# itself. Returns 2 when the install folder is a real folder other than the client (a copy made by the
+# retail launcher) and 3 when it holds the client folder or lies inside it; neither is changed here.
 ensure_link() {
-  local dir parent real
+  local dir parent real target
   dir=$(install_dir)
   parent=$(dirname "$dir")
   real=$(cd "$CLIENT_DIR" && pwd -P)
+  make_prefix
   if [[ -L $dir ]]; then
     if [[ $(readlink -f "$dir") == "$real" ]]; then
       note "install folder link already in place"
@@ -772,6 +836,14 @@ ensure_link() {
     fi
     run ln -sfn "$real" "$dir"
   elif [[ -e $dir ]]; then
+    target=$(real_path "$dir")
+    if [[ $target == "$real" ]]; then
+      note "the client itself is the install folder; no link needed"
+      return 0
+    fi
+    if path_within "$real" "$target" || path_within "$target" "$real"; then
+      return 3
+    fi
     return 2
   else
     run mkdir -p "$parent"
@@ -926,6 +998,7 @@ cmd_install() {
   note "Client:   $CLIENT_DIR"
   [[ -f $CLIENT_DIR/Patch/ClientData.archive ]] || note "Warning: Patch/ClientData.archive is missing; the client folder looks incomplete."
   PREFIX=${own_prefix:-$PREFIX}
+  check_prefix
   note "Prefix:   $PREFIX"
 
   # 3. system packages
@@ -960,18 +1033,20 @@ cmd_install() {
       esac
     fi
   fi
-  local rc=0
+  local rc=0 dir backup
+  dir=$(install_dir)
   ensure_link || rc=$?
   if [[ $rc -eq 2 ]]; then
-    local dir
-    dir=$(install_dir)
-    note "$dir is a real folder (a copy of the client), not a link."
-    if confirm "Remove that copy so it can become a link to your client folder? Your client folder is not touched." y; then
-      run rm -rf -- "$dir"
+    note "$dir is a real folder (a copy of the client, not your client folder $CLIENT_DIR), not a link."
+    if confirm "Move that copy aside (renamed, nothing is deleted) so the install folder can become a link to your client folder?" y; then
+      backup=$(move_aside "$dir")
+      note "moved to $backup; delete it yourself once the game starts, if you do not need it."
       ensure_link
     else
       problem "the install folder is a copy; the launcher would copy the client again (about 14 GB)."
     fi
+  elif [[ $rc -eq 3 ]]; then
+    problem "$dir holds your client folder $CLIENT_DIR or lies inside it; nothing was moved. Keep the prefix and the client in separate folders: run the installer again with --prefix DIR."
   fi
   if [[ $DRY_RUN -eq 1 ]]; then
     note "+ write $STATE_DIR/wildstar-start.exe (starts WildStar64.exe with: $(client_cmdline "$SERVER"))"
@@ -1158,7 +1233,8 @@ warm_prefix() {
     return 0
   fi
   note "The first run downloads Proton-GE and the Steam Linux Runtime (about 700 MB). This takes a few minutes."
-  run mkdir -p "$PREFIX" "$LOG_DIR"
+  make_prefix
+  run mkdir -p "$LOG_DIR"
   with_progress "preparing Proton and the prefix" "$LOG_DIR/prefix-setup.log" \
     env WINEPREFIX="$PREFIX" GAMEID=umu-default PROTONPATH=GE-Proton "$umu" wineboot -u || problem "the Proton setup failed; see $LOG_DIR/prefix-setup.log. Check the network connection and run this installer again."
 }
@@ -1341,9 +1417,11 @@ cmd_play() {
     die "no 32-bit loader (ld-linux.so.2): the game is a 32-bit program and would close after the user agreement. Run: bezgelor-launcher doctor"
   fi
   local rc=0
-  mkdir -p "$PREFIX" "$LOG_DIR" "$STATE_DIR"
+  check_prefix
+  mkdir -p "$LOG_DIR" "$STATE_DIR"
   ensure_link || rc=$?
-  [[ $rc -ne 2 ]] || die "$(install_dir) is a copy of the client, not a link. Remove it and run the installer again: bezgelor-launcher doctor"
+  [[ $rc -ne 2 ]] || die "$(install_dir) is a copy of the client, not a link. Run the installer again (it moves the copy aside; nothing is deleted): bezgelor-linux.sh install"
+  [[ $rc -ne 3 ]] || die "$(install_dir) holds your client folder or lies inside it. Keep the prefix and the client in separate folders: bezgelor-linux.sh install --prefix DIR"
 
   local cmdline
   cmdline=$(client_cmdline "$SERVER")
@@ -1496,7 +1574,7 @@ doctor_umu() {
 }
 
 doctor_files() {
-  local dir real
+  local dir real client_real
   if [[ $CONFIG_PRESENT -eq 1 ]]; then
     result PASS "Configuration" "$CONF_FILE (server $SERVER)"
   else
@@ -1546,7 +1624,15 @@ doctor_files() {
       result PASS "Install folder link" "-> $real"
     fi
   elif [[ -e $dir ]]; then
-    result FAIL "Install folder link" "$INSTALL_REL is a real folder (a copy); the launcher would copy 14 GB" "remove it and run the installer again: rm -rf '$dir' && bezgelor-linux.sh install"
+    real=$(real_path "$dir")
+    client_real=$(real_path "$CLIENT_DIR")
+    if [[ $real == "$client_real" ]]; then
+      result PASS "Install folder" "the client itself is the install folder ($real)"
+    elif path_within "$real" "$client_real" || path_within "$client_real" "$real"; then
+      result FAIL "Install folder link" "$INSTALL_REL holds the client folder or lies inside it" "keep the prefix and the client in separate folders: bezgelor-linux.sh install --prefix DIR"
+    else
+      result FAIL "Install folder link" "$INSTALL_REL is a real folder (a copy); the launcher would copy 14 GB" "run the installer again; it moves the copy aside (nothing is deleted): bezgelor-linux.sh install"
+    fi
   else
     result FAIL "Install folder link" "missing; the client would not find its files" "run the installer again: bezgelor-linux.sh install"
   fi
@@ -1718,9 +1804,36 @@ Usage: bezgelor-launcher uninstall [--remove-prefix] [--yes] [--dry-run]
 
 Removes what install created: the launcher command, the application menu entry, the configuration and
 the starter program. The Wine prefix (several GB, with your game settings) is kept unless you answer yes
-or pass --remove-prefix. Your WildStar client folder is never removed. System packages and umu-launcher
-are left in place.
+or pass --remove-prefix, and only a prefix this installer created that holds no client is removed. Your
+WildStar client folder is never removed. System packages and umu-launcher are left in place.
 EOF
+}
+
+# prefix_keep_reason: why the prefix must not be removed (printed), or nothing when it may be: only a
+# prefix this script created (it carries PREFIX_MARKER) that is not /, the home folder or above it, and
+# that holds no client folder (the configured one or any other).
+prefix_keep_reason() {
+  local p h c found
+  p=$(real_path "$PREFIX")
+  h=$(real_path "$HOME")
+  if [[ -z $PREFIX || $p == / ]] || path_within "$h" "$p"; then
+    printf 'it is / or your home folder or a folder above it'
+    return 0
+  fi
+  if [[ ! -f $p/$PREFIX_MARKER || -L $p/$PREFIX_MARKER ]]; then
+    printf 'it was not created by this installer (no %s file in it); remove it yourself if you are sure nothing of yours is in it' "$PREFIX_MARKER"
+    return 0
+  fi
+  c=$(real_path "$CLIENT_DIR")
+  if path_within "$c" "$p"; then
+    printf 'your client folder %s is inside it' "$CLIENT_DIR"
+    return 0
+  fi
+  if found=$(client_in "$p"); then
+    printf 'it holds a WildStar client (%s); move that out first' "$found"
+    return 0
+  fi
+  return 1
 }
 
 cmd_uninstall() {
@@ -1757,9 +1870,14 @@ cmd_uninstall() {
       confirm "Also remove the Wine prefix $PREFIX (several GB)?" n && rm_prefix=1
     fi
     if [[ $rm_prefix -eq 1 ]]; then
-      [[ $PREFIX != / && $PREFIX != "$HOME" && -d $PREFIX/drive_c ]] || die "refusing to remove '$PREFIX'."
-      run rm -rf -- "$PREFIX"
-      note "$verb $PREFIX"
+      local why=""
+      why=$(prefix_keep_reason) || true
+      if [[ -n $why ]]; then
+        note "kept the prefix $PREFIX: $why"
+      else
+        run rm -rf -- "$(real_path "$PREFIX")"
+        note "$verb $PREFIX"
+      fi
     else
       note "kept the prefix: $PREFIX"
     fi

@@ -126,9 +126,14 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
       assert {:error, :done} = ScientistPlan.scan_plan(mission(3159), 100, units(53_082, 23))
     end
 
-    test "a mission whose data derives no target creature is a gap (778, Exile Whitevale)" do
-      assert PathData.scan_targets(778) == []
-      assert {:error, :no_targets} = ScientistPlan.scan_plan(mission(778), 0, %{})
+    test "a mission whose data derives no target creature, and none recorded, is a gap (184)" do
+      assert PathData.scan_targets(184) == []
+      assert {:error, :no_targets} = ScientistPlan.scan_plan(mission(184), 0, %{})
+    end
+
+    test "a mission the tables give no target takes the ones Jabbithole recorded (778, Exile Whitevale)" do
+      assert PathData.scan_reference(778) != []
+      assert PathData.scan_targets(778) == PathData.scan_reference(778)
     end
 
     test "the basis says when the targets are a guess" do

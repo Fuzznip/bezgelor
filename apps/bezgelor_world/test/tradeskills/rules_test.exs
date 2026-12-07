@@ -60,8 +60,8 @@ defmodule BezgelorWorld.Tradeskills.RulesTest do
     end
 
     test "granted tradeskills: cooking, farming, runecrafting, not fishing" do
-      assert Enum.map(Rules.missing_granted([]), & &1.tradeskill_id) == [2, 20, 22]
-      assert Rules.missing_granted([t(2), t(20), t(22)]) == []
+      assert Enum.map(Rules.missing_granted([], 50), & &1.tradeskill_id) == [2, 20, 22]
+      assert Rules.missing_granted([t(2), t(20), t(22)], 50) == []
     end
   end
 

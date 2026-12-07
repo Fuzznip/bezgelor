@@ -7,7 +7,8 @@ defmodule BezgelorWorld.Instances.Commands do
     * `/c instance join <worldId> <instanceId>` - into a given running instance
     * `/c instance leave` - out to your return location
     * `/c instance reset [all|<worldId>]` - reset your (as leader, your group's)
-      instances nobody is in (as `/resetinstances`)
+      instances nobody is in (as `/resetinstances`) and clear your saves to
+      those worlds, so the next enter makes a fresh instance; says what it did
     * `/c instance kill` - reset the instance you are in by force: everyone goes
       to their return location (GM reset)
     * `/c instance list` - running instances
@@ -65,24 +66,23 @@ defmodule BezgelorWorld.Instances.Commands do
 
   def run(["reset"], state), do: run(["reset", "all"], state)
 
+  # Chat only: the portal dialog's ServerInstanceResetResult/Failed would reach the
+  # client's InstanceSettings addon, which reads them through the dialog's window
+  # (nil when the dialog is not open: a Lua error).
   def run(["reset", scope], state) do
-    packets =
-      case scope do
-        "all" ->
-          Instances.reset(state, :all)
-
-        world ->
-          case Integer.parse(world) do
-            {world_id, ""} ->
-              state = put_in(state.session_data[:instance_portal], %{unit_id: 0, world_id: world_id})
-              Instances.reset(state, {:portal, 0})
-
-            _ ->
-              []
-          end
+    world_scope =
+      case {scope, Integer.parse(scope)} do
+        {"all", _} -> :all
+        {_, {world_id, ""}} when world_id > 0 -> world_id
+        _ -> nil
       end
 
-    {packets ++ system("Instance reset requested (#{scope})."), state}
+    if world_scope do
+      log(state, "reset #{scope}")
+      reply(state, reset_text(scope, Instances.gm_reset(state, world_scope)))
+    else
+      reply(state, @usage)
+    end
   end
 
   def run(["kill"], state) do
@@ -133,6 +133,25 @@ defmodule BezgelorWorld.Instances.Commands do
   end
 
   def run(_args, state), do: reply(state, @usage)
+
+  defp reset_text(scope, {:ok, %{reset: [], in_use: [], saves: []}}),
+    do: "Nothing to reset (#{scope}): no instance or save of yours."
+
+  defp reset_text(scope, {:ok, %{reset: reset, in_use: in_use, saves: saves}}) do
+    [
+      reset != [] && "Reset world #{Enum.join(reset, ", ")}.",
+      saves != [] && "Your save to world #{Enum.join(saves, ", ")} is cleared.",
+      in_use != [] && "World #{Enum.join(in_use, ", ")} not reset: in use (someone is in it or entering).",
+      (reset != [] or saves != []) && "The next enter makes a fresh instance."
+    ]
+    |> Enum.filter(& &1)
+    |> then(&Enum.join(["Instance reset (#{scope}):" | &1], " "))
+  end
+
+  defp reset_text(scope, {:error, :not_leader}),
+    do: "Instance reset (#{scope}) refused: your group's instances are its leader's to reset."
+
+  defp reset_text(scope, {:error, reason}), do: "Instance reset (#{scope}) failed: #{reason}."
 
   defp entered({packets, state}, world_id) do
     if state.session_data[:pending_teleport],

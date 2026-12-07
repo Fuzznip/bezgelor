@@ -107,6 +107,7 @@ database: that is later work, not part of this layout.
 | `PHX_HOST` | the production site | the testing site |
 | `RELEASE_NODE` | `bezgelor_production` | `bezgelor_testing` |
 | `STOREFRONT_JOKES` | unset (refused here anyway) | `1`: the joke "Play to Win" store section ([designed values](designed-values.md), "Joke store") |
+| `LIVE_EVENTS` | the holidays that are on, e.g. `winterfest` ([live events](live-events.md)); unset, none | the same, to try an event before its time |
 
 The client is given only an address for the login server, so as far as we know it always uses port 6600 (not
 verified against the client): two instances on one host need two IPv4 addresses (`AUTH_HOST`, `REALM_HOST`,

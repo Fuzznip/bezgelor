@@ -43,15 +43,22 @@ defmodule BezgelorData.VendorStockTest do
     assert "guess" in provenances
   end
 
-  test "only an archived record cites a page, and it names Jabbithole", %{doc: doc} do
+  test "only an archived record cites a page, and every reference names Jabbithole", %{doc: doc} do
     assert Enum.sort(Map.keys(doc)) == ["metadata", "vendor_stock"]
 
     for record <- doc["vendor_stock"] do
       if record["provenance"] == "reference" do
         assert record["basis"] =~ "Jabbithole", "vendor #{record["vendor_id"]}: credit"
 
-        assert record["basis"] =~ "https://web.archive.org/",
-               "vendor #{record["vendor_id"]}: page"
+        # An archived page cites its snapshot; a list from Jabbithole's database names the
+        # database's creature and how it was matched, and cites no URL.
+        if String.starts_with?(record["basis"], "Jabbithole's database") do
+          refute record["basis"] =~ "http", "vendor #{record["vendor_id"]}: no URL"
+          assert record["basis"] =~ ~r/matched by (world|name)/, "vendor #{record["vendor_id"]}"
+        else
+          assert record["basis"] =~ "https://web.archive.org/",
+                 "vendor #{record["vendor_id"]}: page"
+        end
       else
         refute Jason.encode!(record) =~ "http", "vendor #{record["vendor_id"]} cites a URL"
       end

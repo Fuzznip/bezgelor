@@ -154,6 +154,21 @@ defmodule BezgelorAuth.Sts.LoginIntegrationTest do
     end
   end
 
+  describe "closed account" do
+    test "is refused at LoginStart with 3002 and gets no game token", %{port: port, email: email, account: account} do
+      {:ok, _} = Accounts.soft_delete_account(account)
+      c = StsClient.connect(port)
+
+      {c, 403, body} =
+        StsClient.request(c, "/Auth/LoginStart", "<Request>\n<LoginName>#{email}</LoginName>\n</Request>\n")
+
+      assert body =~ ~s(code="3002")
+      refute body =~ "<KeyData>"
+      {_c, 401, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      assert game_token(account) == nil
+    end
+  end
+
   describe "with 2FA" do
     test "keypad, code, second LoginFinish, game token", %{port: port, email: email, account: account} do
       {secret, _} = enable_2fa(account)

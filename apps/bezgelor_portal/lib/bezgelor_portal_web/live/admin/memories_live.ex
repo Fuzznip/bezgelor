@@ -152,7 +152,7 @@ defmodule BezgelorPortalWeb.Admin.MemoriesLive do
       <div class="card bg-base-100 shadow" :if={@can_review}>
         <div class="card-body">
           <h2 class="card-title">Review</h2>
-          <form phx-submit="review" id="review-form" class="flex flex-col gap-2">
+          <form method="post" phx-submit="review" id="review-form" class="flex flex-col gap-2">
             <select name="status" class="select select-bordered select-sm w-48">
               <option :for={s <- @statuses} value={s} selected={@memory.status == s}>{s}</option>
             </select>
@@ -190,7 +190,7 @@ defmodule BezgelorPortalWeb.Admin.MemoriesLive do
         </div>
       </div>
 
-      <form phx-change="filter" class="flex gap-2">
+      <form method="post" phx-change="filter" class="flex gap-2">
         <select name="status" class="select select-bordered select-sm">
           <option value="">Any status</option>
           <option :for={s <- @statuses} value={s} selected={@params["status"] == s}>{s}</option>

@@ -50,7 +50,7 @@ defmodule BezgelorProtocol.Handler.PackedWorldHandler do
     # Parse inner packet (no decryption needed)
     case parse_inner_packet(inner_data) do
       {:ok, inner_opcode, inner_payload} ->
-        case lookup_handler(inner_opcode) do
+        case lookup_handler(inner_opcode, state) do
           {:ok, handler} ->
             # Log with same format as Connection - shows the actual opcode being handled
             Logger.debug("[World] Recv: #{Opcode.name(inner_opcode)} (#{byte_size(inner_payload)} bytes)")
@@ -90,10 +90,11 @@ defmodule BezgelorProtocol.Handler.PackedWorldHandler do
     end
   end
 
-  defp lookup_handler(opcode) do
+  defp lookup_handler(opcode, state) do
     case PacketRegistry.lookup(opcode) do
       nil ->
         Logger.warning("PackedWorldHandler: no handler for inner opcode #{opcode}")
+        BezgelorProtocol.PacketEvents.unhandled(state, opcode)
         {:error, {:no_handler, opcode}}
 
       handler ->

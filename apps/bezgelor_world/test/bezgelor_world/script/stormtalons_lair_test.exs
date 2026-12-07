@@ -9,8 +9,9 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   use BezgelorWorld.ScriptCase, async: false
 
   import BezgelorWorld.CombatCase, only: [cast: 4]
+  import Bitwise
 
-  alias BezgelorWorld.Script.{Encounter, Registry}
+  alias BezgelorWorld.Script.{Context, Encounter, Registry}
   alias BezgelorWorld.Scripts.StormtalonsLair
   alias BezgelorWorld.Scripts.StormtalonsLair.{Aethros, BladeWind}
 
@@ -142,6 +143,77 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert eventually(fn -> Instance.get_creature(zone, hd(alive(zone, 35_180)).entity.guid)[:door_open] end, 2_000)
     assert eventually(fn -> objective(zone, 556) == :active end, 2_000)
     assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
+  end
+
+  # The Stone Walls (35180, 40735, 36078, 36079) have no model (Creature2DisplayInfo 21780): each is a door unit
+  # that stands in for a wall the client draws itself, the four PRP_Walls_Generic_BossIndicator_Hexagon_001 props
+  # of the lair's layout (STR_Micro_Earthrender_000_DGN_Stormtalon, dressing 3, placed as prop 49347). Unbound,
+  # the client keeps every one of those walls shut whatever the unit says: Blade-Wind's way on never opened.
+  @walls %{
+    35_180 => {(5485 <<< 32) ||| 49_347, {-120.61, 5.82, 103.98}},
+    40_735 => {(5513 <<< 32) ||| 49_347, {-137.84, -21.11, 216.9}},
+    36_078 => {(5508 <<< 32) ||| 49_347, {26.25, -40.86, 177.72}},
+    36_079 => {(5507 <<< 32) ||| 49_347, {102.27, 0.54, 305.33}}
+  }
+
+  test "the Stone Walls stand on the map's boss walls; a one-hit kill of Blade-Wind opens his" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+
+    for {door, {prop, {x, y, z}}} <- @walls do
+      assert [unit] = alive(zone, door)
+      create = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(unit)
+      assert create.entity_type == BezgelorProtocol.Packets.World.ServerEntityCreate.door_type()
+      assert {door, create.active_prop_id} == {door, prop}
+      assert Context.distance(unit.entity.position, {x, y, z}) < 0.1
+    end
+
+    door_open? = fn id -> Instance.get_creature(zone, hd(alive(zone, id)).entity.guid)[:door_open] == true end
+    refute door_open?.(35_180)
+    assert door_open?.(40_735)
+    # The wall at the top of the ramp (prop 5507) is the way into Stormtalon's arena: shut, nobody could reach the
+    # volume that summons him (owner on vm1, build f2ddf45c61: "an invisible wall before the last boss").
+    assert door_open?.(36_079)
+
+    # `/c script damage 100` from full health: he dies before any phase.
+    bw = one!(zone, @blade_wind).entity.guid
+    {:ok, :killed, _} = kill(zone, bw, player)
+    assert eventually(fn -> door_open?.(35_180) end, 2_000)
+    refute door_open?.(36_078)
+  end
+
+  # A wipe in phase 2 with a Channeler struck just before it: the Channeler still dies after the reset
+  # (its 8.5 s barrier window outlives the wipe). The room must come back whole: four Channelers at
+  # their posts, all behind their barrier, and Blade-Wind's count of dead Channelers at 0.
+  test "a wipe in phase 2 resets the Channelers, even one that dies after the reset" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+    bw = one!(zone, @blade_wind).entity.guid
+
+    {:ok, :damaged, _} = damage(zone, bw, player, 1)
+    health_to(zone, bw, player, 59)
+    assert state_of(zone, bw).phase == 2
+
+    [first, second | _] = alive(zone, @channeler)
+    trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, first.entity.position])
+    assert eventually(fn -> not Map.get(flags(zone, first.entity.guid), :invulnerable, false) end, 1_000)
+    {:ok, :killed, _} = kill(zone, first.entity.guid, player)
+    assert eventually(fn -> state_of(zone, bw).down == 1 end, 2_000)
+
+    # The second is struck, then the group wipes, then the second dies.
+    trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, second.entity.position])
+    assert eventually(fn -> not Map.get(flags(zone, second.entity.guid), :invulnerable, false) end, 1_000)
+    trigger(zone, "Blade-Wind the Invoker", :on_evade, [])
+    assert eventually(fn -> state_of(zone, bw).phase == nil end, 2_000)
+    # Whichever lands first: the reset's barrier (the hit is refused) or the hit (it dies after the reset).
+    _ = kill(zone, second.entity.guid, player)
+    # A death signal from the fight that reaches him after the reset does not count.
+    trigger(zone, "Blade-Wind the Invoker", :on_signal, [:channeler_down, second.entity.guid])
+
+    assert eventually(fn -> length(alive(zone, @channeler)) == 4 end, 3_000)
+    assert eventually(fn -> state_of(zone, bw).down == 0 end, 2_000)
+    assert eventually(fn -> Enum.all?(alive(zone, @channeler), &flags(zone, &1.entity.guid)[:invulnerable]) end, 2_000)
+    assert alive(zone, @wisp) == []
   end
 
   test "tuning: the JSON's damage scale reaches the boss's spell unit (damage-dealt multipliers 141-143)" do

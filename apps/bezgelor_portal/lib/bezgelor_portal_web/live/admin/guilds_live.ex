@@ -80,7 +80,7 @@ defmodule BezgelorPortalWeb.Admin.GuildsLive do
 
       <div :if={"guilds.view" in @permissions} class="card bg-base-100 shadow">
         <div class="card-body">
-          <form id="guild-search" phx-submit="search" phx-change="search" class="flex flex-wrap gap-3 items-end">
+          <form method="post" id="guild-search" phx-submit="search" phx-change="search" class="flex flex-wrap gap-3 items-end">
             <label class="form-control">
               <span class="label-text text-xs">Name</span>
               <input type="text" name="q" value={@search["q"]} class="input input-bordered input-sm" placeholder="Search..." />

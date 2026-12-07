@@ -111,7 +111,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAppearanceComponent do
         <h3 class="font-semibold">Dyes (account) <span class="text-sm font-normal" id="dye-count">{length(@dyes)} of {@dye_count}</span></h3>
         <div :if={@can} class="flex gap-2 mt-1">
           <button id="unlock-all-dyes" class="btn btn-xs btn-outline" phx-click="unlock_dyes" phx-target={@myself}>Unlock all</button>
-          <form id="dye-form" phx-submit="unlock_dye" phx-target={@myself} class="flex gap-1">
+          <form method="post" id="dye-form" phx-submit="unlock_dye" phx-target={@myself} class="flex gap-1">
             <input type="number" name="entry_id" placeholder="dye entry id" class="input input-bordered input-xs w-32" />
             <button class="btn btn-xs btn-outline">Unlock</button>
           </form>
@@ -145,7 +145,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAppearanceComponent do
               phx-value-id={p.spell4_id} data-confirm="Make the character forget this pet?">Forget</button>
           </li>
         </ul>
-        <form :if={@can} id="pet-form" phx-submit="grant_pet" phx-target={@myself} class="flex gap-1 mt-2">
+        <form method="post" :if={@can} id="pet-form" phx-submit="grant_pet" phx-target={@myself} class="flex gap-1 mt-2">
           <input type="number" name="spell4_id" placeholder="pet spell (Spell4 id)" class="input input-bordered input-xs w-48" />
           <button class="btn btn-xs btn-outline">Teach</button>
         </form>
@@ -154,7 +154,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterAppearanceComponent do
       <div>
         <h3 class="font-semibold">Pet flair <span class="text-sm font-normal" id="flair-count">{length(@pets.flair)} of 336</span></h3>
         <p class="font-mono text-xs" id="flair-list">{Enum.join(@pets.flair, ", ")}</p>
-        <form :if={@can} id="flair-form" phx-submit="grant_flair" phx-target={@myself} class="flex gap-1 mt-2">
+        <form method="post" :if={@can} id="flair-form" phx-submit="grant_flair" phx-target={@myself} class="flex gap-1 mt-2">
           <input type="number" name="flair_id" placeholder="PetFlair id" class="input input-bordered input-xs w-40" />
           <button class="btn btn-xs btn-outline">Unlock</button>
         </form>

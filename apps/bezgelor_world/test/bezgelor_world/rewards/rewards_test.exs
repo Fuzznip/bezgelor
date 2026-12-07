@@ -7,7 +7,9 @@ defmodule BezgelorWorld.Rewards.RewardsTest do
 
   alias BezgelorDb.{AccountItems, DailyLogins, RewardTracks, Titles, TwoFactor}
   alias BezgelorDb.Entitlements, as: EntitlementsDb
+  alias BezgelorDb.Inventory, as: StoredInventory
   alias BezgelorProtocol.Packets.World
+  alias BezgelorWorld.Inventory
   alias BezgelorWorld.Account.{Currencies, EntitlementEffects, TwoStepReward}
   alias BezgelorWorld.Rewards.{DailyLogin, TrackRules, Tracks}
 
@@ -237,19 +239,66 @@ defmodule BezgelorWorld.Rewards.RewardsTest do
       assert client_waiting(next) == 1
     end
 
-    test "a claim hands over every waiting day to the account inventory, once", %{ctx: ctx} do
+    # Days 1 to 3 are AccountItems 180, 612 and 607: one item each (Item2 83615, 84949, 84958),
+    # flags 1, not multi-redeem. Day 10 is AccountItem 187 (Item2 53695), flags 3: multi-redeem.
+    defp bag_item_ids(character_id), do: character_id |> StoredInventory.get_items(:bag) |> Enum.map(& &1.item_id)
+
+    test "a claim puts every waiting day's reward in the claiming character's bags, once", %{ctx: ctx} do
       for d <- 0..2, do: DailyLogin.world_entry(ctx.account_id, ctx.character_id, Date.add(~D[2026-10-12], d))
+
+      {packets, effects} = DailyLogin.claim(ctx)
+
+      assert Enum.count(packets, &match?(%World.ServerItemAdd{}, &1)) == 3
+      refute Enum.any?(packets, &match?(%World.ServerAccountItemAdd{}, &1))
+      assert Enum.any?(packets, &match?(%World.ServerDailyLoginUpdate{login_days_total: 3, claimed_days: 3}, &1))
+      assert Enum.any?(packets, &match?(%World.ServerAccountOperationResult{operation: 16, result: 0}, &1))
+      assert :items_changed in effects
+      assert Enum.sort(bag_item_ids(ctx.character_id)) == [83_615, 84_949, 84_958]
+      assert AccountItems.list(ctx.account_id) == []
+
+      {again, _} = DailyLogin.claim(ctx)
+      assert Enum.any?(again, &match?(%World.ServerAccountOperationResult{operation: 16, result: 1}, &1))
+      assert length(bag_item_ids(ctx.character_id)) == 3
+    end
+
+    test "a multi-redeem milestone stays in the account inventory for any character to take", %{ctx: ctx} do
+      DailyLogins.set(ctx.account_id, %{total_days: 10, claimed_through: 9, last_login_on: Date.utc_today()})
+
+      {packets, _} = DailyLogin.claim(ctx)
+
+      assert Enum.count(packets, &match?(%World.ServerAccountItemAdd{}, &1)) == 1
+      assert Enum.map(AccountItems.list(ctx.account_id), & &1.account_item_id) == [187]
+      refute 53_695 in bag_item_ids(ctx.character_id)
+    end
+
+    test "a reward that does not fit the bags waits in the account inventory instead of being lost", %{ctx: ctx} do
+      full = fill_bags(Inventory.load(ctx.character_id))
+      {:ok, _} = Inventory.commit(full)
+      before = bag_item_ids(ctx.character_id)
+      DailyLogins.set(ctx.account_id, %{total_days: 3, claimed_through: 0, last_login_on: Date.utc_today()})
 
       {packets, _} = DailyLogin.claim(ctx)
 
       assert Enum.count(packets, &match?(%World.ServerAccountItemAdd{}, &1)) == 3
-      assert Enum.any?(packets, &match?(%World.ServerDailyLoginUpdate{login_days_total: 3, claimed_days: 3}, &1))
       assert Enum.any?(packets, &match?(%World.ServerAccountOperationResult{operation: 16, result: 0}, &1))
       assert Enum.map(AccountItems.list(ctx.account_id), & &1.account_item_id) == [180, 612, 607]
+      assert bag_item_ids(ctx.character_id) == before
+    end
 
-      {again, _} = DailyLogin.claim(ctx)
-      assert Enum.any?(again, &match?(%World.ServerAccountOperationResult{operation: 16, result: 1}, &1))
-      assert length(AccountItems.list(ctx.account_id)) == 3
+    test "without a character the rewards go to the account inventory", %{ctx: ctx} do
+      DailyLogins.set(ctx.account_id, %{total_days: 2, claimed_through: 0, last_login_on: Date.utc_today()})
+
+      {_packets, _} = DailyLogin.claim(%{ctx | character_id: nil})
+
+      assert Enum.map(AccountItems.list(ctx.account_id), & &1.account_item_id) == [180, 612]
+    end
+
+    # The Failed Craft filler (Item2 81889, one per slot) until no slot is free.
+    defp fill_bags(model) do
+      case Inventory.create(model, 81_889, 1) do
+        {:ok, model} -> fill_bags(model)
+        {:error, :item_inventory_full} -> model
+      end
     end
 
     test "nothing is given past day 365", %{ctx: ctx} do

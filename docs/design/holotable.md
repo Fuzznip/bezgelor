@@ -138,9 +138,10 @@ only added, so two proposals never collide in Git, and regenerating an instance 
 `kind` is `spawn` or `door` (`note` needs none). A spawn is named by its `id`; a door has none, so `was` names it
 by `creature_id` and `position`. `map_zone_id` is the level the change was made on. The fields are those of the
 instance files. Ids and numbers only:
-no client text is stored. `seen` is `reference` (seen in a recording or in the retail game, cited) or `guess`; it
-becomes the entry's `provenance`, and the video link, time and note become its `basis`. A `reference` change
-needs a video link or a note naming the source.
+no client text is stored. `seen` is `reference` (seen in a recording or in the retail game, cited), `derived`
+(worked out from data we hold, such as a corridor's centre line or a floor) or `guess`; it becomes the entry's
+`provenance`, and the video link, time and note become its `basis`. A `reference` change needs a video link or a
+note naming the source; a `derived` change needs a note saying what it was worked out from.
 
 ### Evidence that does not echo us
 

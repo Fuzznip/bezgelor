@@ -33,6 +33,7 @@ defmodule BezgelorWorld.Instances do
 
   alias BezgelorData.Store
   alias BezgelorWorld.Instances.{Manager, Rules}
+  alias BezgelorWorld.LiveEvents
 
   alias BezgelorProtocol.Packets.World.{
     ServerGenericError,
@@ -63,7 +64,9 @@ defmodule BezgelorWorld.Instances do
     not_in_group: 0x81,
     different_saved_instance: 0x82,
     in_use: 0x83,
-    wrong_level: 0x85
+    wrong_level: 0x85,
+    # A closed live event's world (BezgelorWorld.LiveEvents): the client's "instance not found".
+    event_closed: 0x58
   }
 
   @doc "InteractionType.InstancePortal."
@@ -141,6 +144,10 @@ defmodule BezgelorWorld.Instances do
     cond do
       not Rules.instanced?(world_id) ->
         {:ok, Map.merge(location, %{instance_id: @open_world, instance: nil})}
+
+      # A live event's own world while the event is off.
+      not LiveEvents.world_open?(world_id) ->
+        {:error, :event_closed}
 
       # A teleport within the instance the player is in (a spell, a GM
       # moving them): the same instance. An entrance asked for by the player (`!instance enter` again after
@@ -356,6 +363,9 @@ defmodule BezgelorWorld.Instances do
       end
 
     cond do
+      not LiveEvents.world_open?(spawn.world_id) ->
+        {:error, :event_closed}
+
       not match?(%{instance_world_id: w, instance_id: id} when w == spawn.world_id and is_integer(id), ret) ->
         {:error, :no_instance}
 
@@ -488,9 +498,16 @@ defmodule BezgelorWorld.Instances do
 
     known = BezgelorData.Instances.portals()[creature_id]
 
+    walk_in = is_nil(known) && BezgelorWorld.TransportShips.walk_in(creature_id)
+
     cond do
       is_nil(portal_id) and is_nil(known) ->
         {:error, :not_a_portal}
+
+      # A walk-in portal between two places of the open world (an exit row among them: Morek Throg's Lair Out).
+      walk_in ->
+        {:ok,
+         %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :travel, to: walk_in.to}}
 
       type in @portal_exits or match?(%{direction: :exit}, known) ->
         {:ok, %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :exit}}
@@ -508,7 +525,9 @@ defmodule BezgelorWorld.Instances do
          }}
 
       ship = BezgelorWorld.TransportShips.get(creature_id) ->
-        {:ok, %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :travel, to: ship.to}}
+        {:ok,
+         %{creature_id: creature_id, instance_portal_id: portal_id, type: type, direction: :travel, to: ship.to}
+         |> Map.merge(Map.take(ship, [:faction]))}
 
       true ->
         {:error, :unknown_destination}
@@ -542,11 +561,21 @@ defmodule BezgelorWorld.Instances do
 
   # A transport ship: to its place in the open world.
   defp use_portal(state, _unit_id, %{direction: :travel, to: to} = portal) do
-    Logger.info("[Portal] #{state.session_data[:character_name]} takes transport ship #{portal.creature_id}")
+    faction_id = get_in(state.session_data, [:character, Access.key(:faction_id)])
 
-    case BezgelorProtocol.Teleport.teleport_to(state, Map.put(to, :source, :portal)) do
-      {:ok, packets, state} -> {packets, state}
-      {:error, _why, packets, state} -> {packets, state}
+    if BezgelorWorld.TransportShips.allowed?(portal, faction_id) do
+      Logger.info("[Portal] #{state.session_data[:character_name]} takes transport ship #{portal.creature_id}")
+
+      case BezgelorProtocol.Teleport.teleport_to(state, Map.put(to, :source, :portal)) do
+        {:ok, packets, state} -> {packets, state}
+        {:error, _why, packets, state} -> {packets, state}
+      end
+    else
+      Logger.info(
+        "[Portal] #{state.session_data[:character_name]} (faction #{faction_id}) cannot use ship #{portal.creature_id}: other faction's"
+      )
+
+      {[], state}
     end
   end
 
@@ -646,9 +675,6 @@ defmodule BezgelorWorld.Instances do
   @spec reset(map(), :all | {:portal, non_neg_integer()}) :: list()
   def reset(state, scope) do
     session = state.session_data
-    cid = session[:character_id]
-    group_id = BezgelorWorld.Group.Manager.group_id(cid)
-    leader? = group_leader(group_id) in [nil, cid]
 
     world_scope =
       case scope do
@@ -656,7 +682,7 @@ defmodule BezgelorWorld.Instances do
         {:portal, unit_id} -> portal_world(session, unit_id)
       end
 
-    case world_scope && Manager.call({:reset, cid, group_id, leader?, world_scope}) do
+    case world_scope && reset_bound(session[:character_id], world_scope) do
       {:ok, results} ->
         ok? = Enum.all?(results, &(elem(&1, 1) == :reset))
         world = if is_integer(world_scope), do: world_scope, else: 0
@@ -669,6 +695,47 @@ defmodule BezgelorWorld.Instances do
       nil ->
         [encode(%BezgelorProtocol.Packets.World.ServerInstanceResetFailed{})]
     end
+  end
+
+  @doc """
+  The GM reset (`/c instance reset`): as `reset/2` (the player's or, as leader,
+  the group's instances nobody is in), and the character's saves to those
+  worlds go too, so the next entry makes a fresh instance. No client packets:
+  the portal dialog's reset result is for the dialog only (the client reads it
+  through the dialog's window). Returns `{:ok, %{reset: worlds, in_use: worlds,
+  saves: worlds}}` or `{:error, reason}` (`:not_leader`, `:unavailable`).
+  """
+  @spec gm_reset(map(), :all | non_neg_integer()) ::
+          {:ok, %{reset: [integer()], in_use: [integer()], saves: [integer()]}} | {:error, atom()}
+  def gm_reset(state, scope) do
+    cid = state.session_data[:character_id]
+
+    with {:ok, results} <- reset_bound(cid, scope) do
+      worlds = fn result -> for({w, ^result} <- results, uniq: true, do: w) |> Enum.sort() end
+      in_use = worlds.(:in_use)
+
+      saved =
+        for l <- safe_db(fn -> BezgelorDb.Instances.lockouts(cid) end) || [],
+            scope == :all or l.world_id == scope,
+            l.world_id not in in_use,
+            uniq: true,
+            do: l.world_id
+
+      saves =
+        for world_id <- Enum.sort(saved),
+            (safe_db(fn -> BezgelorDb.Instances.delete_lockout(cid, world_id) end) || 0) > 0,
+            do: world_id
+
+      if saves != [], do: Logger.info("[Instance] GM reset by #{cid}: saves to worlds #{inspect(saves)} cleared")
+      {:ok, %{reset: worlds.(:reset), in_use: in_use, saves: saves}}
+    end
+  end
+
+  # The player's (or, as its leader, the group's) bound instances in `scope`.
+  defp reset_bound(cid, scope) do
+    group_id = BezgelorWorld.Group.Manager.group_id(cid)
+    leader? = group_leader(group_id) in [nil, cid]
+    Manager.call({:reset, cid, group_id, leader?, scope})
   end
 
   defp portal_world(session, unit_id) do

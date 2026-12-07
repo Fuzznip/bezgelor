@@ -53,7 +53,7 @@ defmodule BezgelorPortalWeb.Admin.CharactersLive do
       <!-- Search Form -->
       <div class="card bg-base-100 shadow">
         <div class="card-body">
-          <form phx-submit="search" class="flex flex-wrap gap-4 items-end">
+          <form method="post" phx-submit="search" class="flex flex-wrap gap-4 items-end">
             <div class="form-control flex-1 min-w-[200px]">
               <label class="label">
                 <span class="label-text">Character Name</span>

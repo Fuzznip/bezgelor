@@ -92,6 +92,9 @@ def classify_path(path, target):
         return 'note', 'player help page rendered into the portal at compile time (its module is rebuilt)'
     if path.startswith('addons/'):
         return 'note', 'Field Kit add-on, read at compile time (its modules are rebuilt)'
+    if path == 'tools/linux/bezgelor-linux.sh':
+        return 'note', ('Linux installer served by the portal download, read at compile time '
+                        '(BezgelorPortal.LinuxInstaller is rebuilt)')
     return 'ignore', 'not part of the running server'
 
 

@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Quest.DesignedAreas do
   @moduledoc """
-  Designed places for EnterArea (22) objectives the client data cannot place (#400): no map marker
+  Designed places for EnterArea (22) objectives (and ActivateEntity ones that name nothing to use) the client
+  data cannot place (#400): no map marker
   (`worldLocationsIdIndicator`) and no QuestDirection location. Retail completed them inside a
   TriggerVolume2, a server table the client does not have; `apps/bezgelor_data/priv/data/designed_quest_areas.json`
   stands in for it, one record per objective, with the evidence in `basis`:
@@ -8,11 +9,17 @@ defmodule BezgelorWorld.Quest.DesignedAreas do
     * `world_locations` - WorldLocation2 ids; `Quest.Info` gives them to the objective as its map markers,
       so being inside one completes it like any marker (`ObjectiveRules.at_location?/3`);
     * `zones` - WorldZone ids; entering one of them (or a sub-zone, `PlayerQuests.zone_entered/4`)
-      completes the objective, for places the data names only as a zone.
+      completes the objective, for places the data names only as a zone;
+    * `columns` - the ground under a marker in the air: being within `radius` of WorldLocation2
+      `world_location` sideways, no higher than it and at most `depth` below, completes the objective
+      (`ObjectiveRules.at_location?/3`). The client's map shows the marker, so this is where it sends.
 
   A record with `"also": true` adds its places to an objective that has markers of its own (the
   objective completes at either): for a marker the player cannot reach, such as Spatial Anomaly's
   (5684) 75 m above the ground.
+
+  A record with `"replace": true` takes the place of the markers the objective has: The Final Showdown's
+  (3930) chamber and lair steps carry only the quest's marker in the mine, and completed there.
 
   The set is a designed value (docs/design/designed-values.md, "Quests"). A missing file means no designed areas.
   """
@@ -47,7 +54,12 @@ defmodule BezgelorWorld.Quest.DesignedAreas do
          quest_id: a["quest_id"],
          world_locations: a["world_locations"] || [],
          zones: a["zones"] || [],
+         columns:
+           for c <- a["columns"] || [] do
+             %{world_location: c["world_location"], radius: c["radius"], depth: c["depth"]}
+           end,
          also: a["also"] == true,
+         replace: a["replace"] == true,
          provenance: a["provenance"],
          basis: a["basis"]
        }}

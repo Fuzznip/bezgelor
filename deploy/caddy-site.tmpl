@@ -10,11 +10,20 @@
 	encode zstd gzip
 	reverse_proxy 127.0.0.1:@PORTAL_PORT@
 
+	# Access logs leave out query strings, in the address and in the headers that carry one.
 	log {
 		output file /var/log/caddy/@HOST@.log {
 			roll_size 50MiB
 			roll_keep 10
 			roll_keep_for 720h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp \?.* ""
+				request>headers>Referer regexp \?.* ""
+				resp_headers>Location regexp \?.* ""
+			}
 		}
 	}
 }

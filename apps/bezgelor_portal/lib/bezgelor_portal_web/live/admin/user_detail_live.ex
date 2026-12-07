@@ -318,7 +318,7 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
       <!-- Ban Modal -->
       <.modal :if={@show_ban_modal} id="ban-modal" show on_cancel={JS.push("hide_ban_modal")}>
         <:title>Ban / Suspend Account</:title>
-        <form phx-submit="ban_account" class="space-y-4">
+        <form method="post" phx-submit="ban_account" class="space-y-4">
           <div class="form-control">
             <label class="label">
               <span class="label-text">Reason</span>
