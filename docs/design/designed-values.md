@@ -9441,8 +9441,11 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   Opportunity ends (10 s, veteran 5 s), whatever his health, throws the group back (nobody is knocked down: they move again as
   soon as they land), and tethers above 33% of his health or disarms below it; the basic cast (76164) is not used.** Basis: guess (a tester's review
   of reference videos, 2026-12-05; the 33% is that tester's estimate), against [WG]'s order by cast (knockdown,
-  tether, disarm). The throw is 20 m further from him over 1.5 s (derived: ForcedMove rows 197103 and 197108), 3 m
-  high (guess), always away from him from where the player stands, and never nearer to him (a tester, 2026-12-06). No knockdown on landing (a tester's review of reference videos,
+  tether, disarm). The throw is 20 m further from him, 10 m high
+  (derived: the arc height, dataBits06, of the ForcedMove rows 197103 and 197108; a 3 m guess before it felt floaty),
+  over 1.4 s: the rows give 1.5 s and the throw timed in the reference footage is 1.5 s; ours, sent with his cast,
+  timed about 0.1 s longer than its flight (1.3 s for a 1.2 s flight with this arc), so the flight is shortened by that
+  (a tester's timings, 2026-12-06 and 2026-12-07); always away from him from where the player stands, and never nearer to him (a tester, 2026-12-06). No knockdown on landing (a tester's review of reference videos,
   2026-12-06). He stands still for the whole fight (a tester, 2026-12-06). Where:
   `extra.cycle` (`repeat_ms`, `later`, `pushback`), `stationary`. Status: guess.
 - **Invulnotron's arena: nobody is thrown, and no weapon lands, outside a rectangle about the Launcher's place in the

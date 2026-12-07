@@ -218,7 +218,7 @@ def invulnotron_script():
                     'fail_share': [1.0],
                     'later': {'above_pct': 33, 'above': '2', 'below': '3'},
                     'arena': {'center': [-24360.83, -28943.64], 'toward': [-24400.12, -28977.07], 'along_m': [-50.0, 55.0], 'half_width_m': 20.0},
-                    'pushback': {'by_m': 20.0, 'ms': 1500, 'height_m': 3.0},
+                    'pushback': {'by_m': 20.0, 'ms': 1400, 'height_m': 10.0},
                     'variants': {
                         '1': {'spell': nv(76101, 81673), 'cast_ms': nv(30000, 25000)},
                         '2': {'spell': nv(76109, 81673), 'cast_ms': nv(30000, 25000), 'pushback': True, 'hold': {'kind': 'anchor', 'aura': 76110, 'creature': 33916}},

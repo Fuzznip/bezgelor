@@ -546,7 +546,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> untouchable?(zone, guid) and armor_of(zone, guid) == 3 end, 13_000), "no second cast"
       # It opens with the pushback: the player, 4 m from him, is thrown further off, and is tethered (76110).
       assert 76_109 in casts(zone)
-      assert_action(zone, {:push, ^player, {24.0, _, _}, flight: %{ms: 1_500}})
+      assert_action(zone, {:push, ^player, {24.0, _, _}, flight: %{ms: 1_400, height: 10.0}})
       # When the player lands a Tether Anchor (33916) stands there, and he casts the tether (76110) at them from
       # it, as a proxy of his cast: the anchor is the unit the tether is measured from. They are not knocked
       # down (76102): they move again at once.

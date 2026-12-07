@@ -1991,8 +1991,8 @@
        },
        "pushback": {
         "by_m": 20.0,
-        "ms": 1500,
-        "height_m": 3.0
+        "ms": 1400,
+        "height_m": 10.0
        },
        "variants": {
         "1": {
