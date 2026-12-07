@@ -59,7 +59,9 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
-      `stationary` (never chases), `aggro_range` (units)
+      `stationary` (never chases), `aggro_range` (units), `turns_while_held` (`true`: keeps
+      turning to its target under a crowd control that stops it acting; every other creature
+      holds its facing then, a Moment of Opportunity included)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or

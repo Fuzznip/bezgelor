@@ -1097,6 +1097,14 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **A creature that cannot act does not turn (2026-12-07).** A creature told to face its target is turned by the
+  client for as long as nothing else is sent, so a stunned creature, or one in a Moment of Opportunity, kept
+  turning after a player who walked round it. Under any crowd control that stops it acting (Stun, Sleep,
+  Polymorph, Fear, Hold, Knockdown, Vulnerability, Disable, Subdue) it is sent the facing it has: the facing of
+  a cast it held, else toward its target at that moment. It faces its target again on its first tick free. A
+  scripted unit that should keep turning says `turns_while_held`. No retail source says what a held creature
+  did. Where: `Zone.CreatureCombat` (`freeze_facing/3`, `resume_facing/2`). Status: designed, not client-tested.
+
 - **Corpses never fight (2026-12-02).** Dead bodies spawned as creatures aggroed and fought back (a "Fallen
   Soldier" attacked a player; the Landing Site's Dead Crash Victims hit back and dropped loot). The client
   tables have no "drawn dead" field the server can read; the designers' names have: a corpse word (corpse,
