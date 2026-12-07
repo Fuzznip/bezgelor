@@ -8896,7 +8896,7 @@
        },
        {
         "at_ms": 19160,
-        "emote_id": 30
+        "stand_emote_id": 50
        }
       ],
       "still": true
