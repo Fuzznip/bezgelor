@@ -84,6 +84,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   # (their script's signal `opening`; Gromka: a tester on the client, 2026-12-07).
   @openings ["gromka"]
 
+  # The bosses that appear out of combat and wait for an ordinary pull: someone comes within their aggro range or strikes
+  # them. Neither the ready circle nor Phineas's line starts the fight (Iruki: a tester's review of reference videos,
+  # 2026-12-08, unlike the first two bosses).
+  @pulled ["iruki"]
+
   # The gather before boss n (index in @order): its objective and the place (`routes.transfers.positions`) of its
   # volume, the objective's WorldLocation2 (derived; counted within the ring, 8.5 m: the definition's `radii`). The first room's two, Gromka's and the
   # Review Zone's are the only ones at their places; which of the Seminar's three (4343, 4491, 4494) opens before
@@ -124,8 +129,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   @hits %{
     76_209 => @dodge,
     76_221 => @dodge,
-    76_269 => @meteor,
-    76_278 => @meteor,
+    # (Meteor Fire hurts only with 76532, the landed meteor's ground: the circle, 76269, takes the player it followed
+    # as it stops, with no damage, and the field 76278 carries 76532)
     76_532 => @meteor,
     76_999 => @shard,
     77_003 => @shard,
@@ -896,6 +901,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     first? = objective_status(ctx, objective) not in [:active, :succeeded]
     open = if first?, do: [{:public_event, :activate, @event, objective}], else: []
     waits? = first? and id in @openings
+    pulled? = id in @pulled
     # Each appears with its model's own birth sequence (the create flag UseDefaultBirthSequence), not at once.
     # Wrathbone appears where and as his scene has him (`rise/1`: `routes.scenes.wrathbone`, a tester's place for it).
     rise = rise(state(ctx))
@@ -908,6 +914,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       # when the line ends, or when someone strikes it or comes within its aggro range first.
       {:spawn, id, at, %{} = opts} when waits? ->
         [{:spawn, id, at, Map.merge(opts, %{birth: true})}, {:signal, {:creature_id, id}, :opening, nil}]
+
+      # A boss pulled as any creature is (`@pulled`) appears out of combat and waits.
+      {:spawn, id, at, %{} = opts} when pulled? ->
+        [{:spawn, id, at, Map.merge(opts, %{birth: true})}]
 
       # A boss appears already in combat, on the nearest living player: nobody has to pull it (a tester's review of
       # reference videos; Wrathbone, above, starts when his scene lets him go).

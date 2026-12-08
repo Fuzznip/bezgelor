@@ -10000,11 +10000,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   damage taken 0; MoO 76107 10 s, 76204 and 76303 5 s) and reference ([WG], [P0330]: 4 interrupts since 2016-03-30).
   The shield is a script flag, not the table's aura (the script cannot take an aura off a creature). Where:
   `Scripts.ProtogamesAcademy.Cycle`. Status: designed.
-- **A completed Shield and Destroy kills every player (Invulnotron, Gromka); for Iruki it hurts every player by 70%
-  of their health the first time and kills the second time, and the boss casts again 5 s (Iruki 6 s) later.** Basis:
-  Invulnotron and Gromka: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a wipe; [WG]: "wipes
-  the group"). Iruki: guess ([WG]; [P0330]: Invulnotron "will give players more than one chance before
-  eliminating them"), not yet brought in line with that review. Where: `extra.cycle.fail_share`. Status: guess.
+- **A completed Shield and Destroy kills every player (Invulnotron, Gromka, Iruki), and the boss casts again 5 s (Iruki
+  6 s) later if anyone is left.** Basis: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a
+  wipe; [WG]: "wipes the group"). Where: `extra.cycle.fail_share`. Status: guess.
 - **Invulnotron: the first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of
   Opportunity ends (10 s, veteran 5 s), whatever his health, throws the group back (nobody is knocked down: they move again as
   soon as they land), and tethers above 33% of his health or disarms below it; the basic cast (76164) is not used.** Basis: guess (a tester's review
@@ -10043,8 +10041,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   row at the boss's level) and that a script places the units instead of the crowd-control states themselves. Where:
   `Scripts.ProtogamesAcademy.Cycle` (`land/2`, `watch/1`), `extra.cycle.variants`. Status: guess.
 - **A Protogames Academy boss appears already in combat with the nearest living player** (Wrathbone when his scene
-  lets him go). Basis: guess (a tester's review of reference videos, 2026-12-05). Where:
-  `Scripts.ProtogamesAcademy` `spawn_boss/2`. Status: guess.
+  lets him go; Gromka when Phineas's line ends), **except Iruki Boldbeard, who appears out of combat and is pulled as any
+  creature is: someone comes within his aggro range or strikes him.** Basis: guess (a tester's review of reference
+  videos, 2026-12-05; Iruki 2026-12-08). Where: `Scripts.ProtogamesAcademy` `spawn_boss/2`, `@pulled`. Status: guess.
 - **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy,
   the first 1 s after she appears; she casts her Teleport (76206 / 76207) between the room's two ends and the next
   Shield and Destroy begins 1.5 s after it (the Teleport moves her 1.2 s in, its third SpellPhase); eight Fire Totems
@@ -10092,14 +10091,43 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   no table; a tester recalls the same places and directions every run and placed
   the eight on the client with `/c script mark`, 2026-12-07).
   Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
-- **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
-  38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a
-  10 m bubble; whoever is outside it when the cast ends loses all health; Meteor Fire is held back meanwhile.**
-  Basis: derived (the donut spells, the ring 10-135 m, the generator 68957 / anchor 67690), reference ([WG]:
-  "wiping everyone outside the bubble", "just follow the line from boss to safe bubble"), guess (distance, directions, 25%
-  steps). Where: `Scripts.ProtogamesAcademy.Iruki`. Status: guess.
-- **Meteor Fire: a unit on every player casts the 6 m circle (5 s cast; the retail circle follows the player for the first
-  fill).** Basis: derived (76268-76278), guess (cadence 20 s; no following telegraph in the client). Status: guess.
+- **Iruki: he does not move for the whole fight; Energy Bolt reaches 200 m.** Basis: guess (a tester's review of
+  reference videos, 2026-12-08), derived (Spell4 76263's range). Where: `stationary` of his encounter. Status: guess.
+- **Iruki: Energy Bolt only until 66% of his health; at 66% and again at 33% one set: Annihilate (10 s), then Meteor
+  Fire and Shield and Destroy together; after the interrupt, Energy Bolt only. Annihilate takes the place of the swing
+  due next (he holds it and casts when it was due), not the moment his health reaches the step. A set owed while one runs (his health
+  passed 33% during the first) begins when it is over.** Basis: guess (a tester's review of reference videos and their
+  recollection, 2026-12-05 and 2026-12-08: the order, the thresholds, 10 s both times by stopwatch); derived (76328 is
+  the 10 s donut row). Where: `Scripts.ProtogamesAcademy.Iruki`. Status: guess.
+  While Annihilate goes off he is also untargetable: no spell takes him as a target, so players see no hits on him
+  (guess: a tester's review of reference videos, 2026-12-08: their telegraphs stop taking him).
+  As Annihilate's cast starts, every Meteor Fire volley goes: the fields on the ground and any circle still following a
+  player, so their red never covers the safe zone (reference: a tester's review of reference videos, 2026-12-08).
+- **Annihilate's safe bubble: a Donut Anchor at one of two places, chosen at random: his ready circle (WL48842,
+  -24400.12, -974.67, -28977.07) and a place on the far side of him (-24323.63, -974.33, -28909.0), each about 51 m from
+  him; whoever is outside the 10 m hole when the cast ends loses all health; the cast's own rows take nobody.** Basis:
+  guess (the far place marked on the client by a tester with `/c script mark`, 2026-12-08; the ready circle stands in
+  for the near place until it is marked), derived (the ring 10-135 m, TelegraphDamage 14092). The cast spares every
+  player because its 9 m circle (TelegraphDamage 14157, subtype 1, apparently the hole's own marker) is counted as
+  ground it hurts by our telegraph test. He casts it at the anchor, as its rows have it (his immunity on their caster,
+  the ring and the summon on their target), and the client draws the cast's beam from his staff to the bubble (a
+  tester's review of reference videos, 2026-12-08: a yellow beam for the whole cast; the visual itself is the client's
+  and not read here). Where: `extra.annihilate`. Status: guess.
+- **Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m; a unit casts the 6 m circle at
+  each player 0.6 s after it appears, and the client draws it on the player and moves it with them (TelegraphDamage 14078
+  is placed by its `targetTypeFlags` 2 on the cast's primary target); its Go leaves 0x4 off the player's TargetInfo, so
+  the client plays none of the spell's target visuals on them (designed: a tester, 2026-12-08, saw the player flinch as
+  if hit when it began; the client's visual rows for 76269 have not been checked); at 5.5 s the unit goes, cutting the cast short,
+  and a field unit where the player stands casts 76271, sparing the players and Iruki (its proxied 76278 would put a
+  periodic 76532 on whoever stood in it, and it went with them: a tester, 2026-12-08); the meteor lands 2.75 s later, and the ground hurts whoever stands in it (76532, magic 1.3) every 1 s for 20 s.** Basis:
+  derived (76268: 5 targets, range 200 m; 76269: 6 m, 5 s cast; 76271: 20 s; 76278: 76532 every 1,000 ms); guess (a
+  tester's stopwatch, 2026-12-08: 5.5 s to follow, 2.75 s to land, 20 s on the ground; the first 0.6 s stands in for
+  his 0.7 s selection cast 76268, which he cannot cast while he casts Shield and Destroy); designed (cutting the
+  cast 0.1 s before it would complete, so its own chain does not land on the player and follow them; a tester,
+  2026-12-08: a unit moved after the player from the server lagged behind them). Each volley has its own units and timers: a field
+  burns its own 20 s and goes by itself, whatever the next volley does. The script casts the ground's damage: 76278 names 76532 in `dataBits01`, which the Proxy does not read.
+  Only 76532 loses Stay Off Target (4439): the circle takes the player it followed as it stops, with no damage. Where:
+  `extra.meteor_fire`. Status: guess.
 - **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); Bomb-O-Tron explodes after its
   own 20 s Explosion cast unless killed.** Basis: reference ([WG]: "interrupt armor 2", "only interruptable during
   Barrage"), derived (Explosion 76342). Status: designed.

@@ -161,7 +161,16 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert get_in(spec_for(@invulnotron).extra, ["cycle", "variants", "1", "cast_ms"]) == 30_000
       assert get_in(spec_for(@invulnotron_vet).extra, ["cycle", "variants", "1", "cast_ms"]) == 25_000
       assert get_in(spec_for(@gromka).extra, ["cycle", "variants", "1", "cast_ms"]) == 35_000
-      assert get_in(spec_for(@iruki).extra, ["annihilate", "donuts", "4", "cast_ms"]) == 10_000
+      # Annihilate, 10 s both times (veteran 20 s), at one of two places; Meteor Fire's 5.5 s follow, 2.75 s drop, 20 s field
+      assert %{"spell" => 76_328, "cast_ms" => 10_000, "spots" => [_, _]} = iruki_extra()["annihilate"]
+      assert %{"spell" => 82_235, "cast_ms" => 20_000} = spec_for(@iruki_vet).extra["annihilate"]
+
+      assert %{"spell" => 76_269, "damage_spell" => 76_532, "targets" => 5, "follow_ms" => 5_500, "drop_ms" => 2_750, "field_ms" => 20_000, "tick_ms" => 1_000} =
+               iruki_extra()["meteor_fire"]
+
+      # (the two places are about 51 m from where he stands, on either side of him)
+      iruki_at = Enum.find(doc()["spawns"], &(&1["id"] == "pa-iruki"))["position"]
+      for [x, _, z] <- iruki_extra()["annihilate"]["spots"], do: assert_in_delta(distance({x, 0.0, z}, {Enum.at(iruki_at, 0), 0.0, Enum.at(iruki_at, 2)}), 51.0, 1.0)
       assert get_in(spec_for(@wrathbone).extra, ["ground_and_pound", "armor"]) == 2
       assert get_in(spec_for(@wrathbone_vet).extra, ["ground_and_pound", "armor"]) == 5
 
@@ -193,12 +202,10 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert "Ice Spikes" in names(spec_for(@icebox_vet)) and "Ice Spikes" not in names(spec_for(@icebox))
       assert "Demon's Step" in names(spec_for(@gromka_vet)) and "Demon's Step" not in names(spec_for(@gromka))
       assert ability(@seek, "Barrage").spell4_id == 76_262 and ability(@seek_vet, "Barrage").spell4_id == 81_647
-      assert ability(@iruki_vet, "Meteor Fire") != nil and ability(@wrathbone_vet, "Ground and Pound").spell4_id == 82_381
+      assert spec_for(@iruki_vet).extra["meteor_fire"]["spell"] == 76_269 and ability(@wrathbone_vet, "Ground and Pound").spell4_id == 82_381
     end
 
-    # (from full health to 66% he only attacks; Annihilate and what follows it come at 66% and again at 33%: see the
-    # note on `:to_build` above the boss tests)
-    @tag :to_build
+    # (from full health to 66% he only attacks; Annihilate and what follows it come at 66% and again at 33%)
     test "Iruki's fight changes at 66% and at 33% of his health" do
       assert Enum.map(spec_for(@iruki).phases, & &1.health_below) == [100.0, 66.0, 33.0]
     end
@@ -486,7 +493,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   defp cast_spell({:cast, :self, spell, _, _}), do: spell
   defp cast_spell(_), do: nil
   defp aura_ids(zone, guid), do: for({_, a} <- Map.get(Instance.get_creature(zone, guid), :auras) || %{}, do: a.spell4_id)
-  defp casts_at_spawned(zone), do: for({_, {:cast, {:spawned, _}, spell, _}} <- actions(zone), do: spell)
+  defp casts_at_spawned(zone), do: for({_, cast} <- actions(zone), {:spawned, _} <- [elem_or(cast, 1)], match?({:cast, _, _, _}, cast) or match?({:cast, _, _, _, _}, cast), do: elem(cast, 2))
+  defp elem_or(tuple, i) when is_tuple(tuple) and tuple_size(tuple) > i, do: elem(tuple, i)
+  defp elem_or(_, _), do: nil
   # Gromka's totems' flame: each totem's one held cast (`repeat_ms`), and any other cast of it
   defp flames_held(zone), do: Enum.count(actions(zone), &match?({_, {:cast, guid, 76_209, nil, [repeat_ms: 500]}} when is_integer(guid), &1))
   defp flames_cast(zone), do: Enum.count(actions(zone), &match?({_, {:cast, _, 76_209, _}}, &1))
@@ -1183,10 +1192,50 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   # -- Iruki Boldbeard -----------------------------------------------------------------------------
 
   describe "Iruki Boldbeard" do
-    @tag :to_build
-    test "from full health to 66% he only attacks: no Shield and Destroy and no Annihilate" do
-      spec = quick(spec(@iruki, abilities: []))
-      {zone, player, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+    # Meteor Fire's timings shortened: the circle follows for 1.5 s, the meteor lands 0.5 s later, the ground hurts every
+    # 0.25 s for 2 s (the data's are 5.5 s, 2.75 s, 1 s and 20 s: asserted with the data above).
+    defp quick_meteor(spec) do
+      update_in(spec.extra["meteor_fire"], fn m ->
+        Map.merge(m, %{"cast_after_ms" => 50, "follow_ms" => 1_500, "drop_ms" => 500, "tick_ms" => 250, "field_ms" => 2_000})
+      end)
+    end
+
+    # (where he stands in the room: the two safe places are the room's own)
+    defp iruki_at do
+      [x, y, z] = Enum.find(doc()["spawns"], &(&1["id"] == "pa-iruki"))["position"]
+      {x / 1, y / 1, z / 1}
+    end
+
+    # (opts: `meteor:` more of Meteor Fire's values, `auto_attack:` his swings, off by default)
+    defp iruki_fight(opts \\ []) do
+      spec = @iruki |> spec(abilities: [], auto_attack: Keyword.get(opts, :auto_attack, false)) |> quick() |> quick_meteor()
+      spec = update_in(spec.extra["meteor_fire"], &Map.merge(&1, Keyword.get(opts, :meteor, %{})))
+      {x, y, z} = iruki_at()
+      fight(@iruki, spec, iruki_at(), {x + 4.0, y, z}) |> pull()
+    end
+
+    # To 66%, into the bubble, and Annihilate ends.
+    defp through_annihilate(zone, guid, player, pct \\ 65) do
+      health_pct(zone, guid, player, pct)
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no Annihilate at #{pct}%"
+      %{donut: %{position: bubble}} = state_of(zone, guid)
+      Instance.player_moved(zone, player, bubble, {0.0, 0.0, 0.0})
+      trigger(zone, script_name(zone, guid), :on_timer, [:annihilate_end, nil])
+      bubble
+    end
+
+    defp meteors(zone), do: Enum.count(spawned_ids(zone), &(&1 == 67_838))
+
+    defp flush_creature_spells do
+      receive do
+        {:creature_spell, _, _} -> flush_creature_spells()
+      after
+        0 -> :ok
+      end
+    end
+
+    test "from full health to 66% he only attacks: no Shield and Destroy, no Annihilate and no Meteor Fire" do
+      {zone, player, guid} = iruki_fight()
       Process.sleep(1_500)
       refute 76_300 in casts(zone), "Shield and Destroy at the pull"
       refute untouchable?(zone, guid)
@@ -1195,76 +1244,366 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       refute 76_300 in casts(zone), "Shield and Destroy above 66%"
       assert state_of(zone, guid).donut == nil
       assert armor_of(zone, guid) == -1
+      assert meteors(zone) == 0
     end
 
-    # (the safe spot is one of two fixed places in the room, chosen at random: they are not placed yet and not asserted)
-    @tag :to_build
-    test "at 66% Annihilate: he is untouchable, the safe bubble is 38 m from him, and whoever is outside it when the cast ends dies" do
+    test "at 66% Annihilate (10 s): he is untouchable, the safe bubble is one of the two places, and whoever is outside it when the cast ends dies" do
       capture_events()
-      spec = quick(spec(@iruki, abilities: []))
-      {zone, safe, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
-      outside = join(zone, id: 7_702, position: {0.0, 0.0, 0.0})
+      _ = capture_creature_spells()
+      {zone, safe, guid} = iruki_fight()
+      outside = join(zone, id: 7_702, position: iruki_at())
       health_pct(zone, guid, safe, 65)
       assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no Annihilate at 66%"
       assert untouchable?(zone, guid), "untouchable during Annihilate"
       assert 67_690 in spawned_ids(zone)
+      assert 76_328 in casts(zone), "not the 10 s Annihilate"
 
-      %{donut: %{position: bubble, radius: 10.0}} = state_of(zone, guid)
-      {bx, by, bz} = bubble
-      assert_in_delta :math.sqrt(bx * bx + bz * bz), 38.0, 0.5
+      %{donut: %{position: {bx, by, bz} = bubble, radius: 10.0}} = state_of(zone, guid)
+      assert Tuple.to_list(bubble) in iruki_extra()["annihilate"]["spots"]
       Instance.player_moved(zone, safe, {bx + 3.0, by, bz}, {0.0, 0.0, 0.0})
 
       trigger(zone, script_name(zone, guid), :on_timer, [:annihilate_end, nil])
       assert eventually(fn -> player_health(zone, outside) <= 0 end, 3_000), "the player outside is wiped"
       assert player_health(zone, safe) > 0
       assert_receive {:encounter_event, :mechanic, %{mechanic: "annihilate", outcome: "wiped_1"}}, 2_000
+      # (the cast's own rows take no player: the 9 m circle of the hole is drawn on the ground too, TelegraphDamage 14157;
+      # its target, the anchor, they do take)
+      {:messages, mailbox} = Process.info(self(), :messages)
+      hit_players? = fn
+        {:creature_spell, 76_328, hit} -> safe in hit or outside in hit
+        _ -> false
+      end
+
+      refute Enum.any?(mailbox, hit_players?), "Annihilate's cast hit a player"
       assert state_of(zone, guid).donut == nil
     end
 
-    @tag :to_build
-    test "as Annihilate ends Meteor Fire and a Shield and Destroy (15 s, armor 2) begin together; the circle follows its player; a cast that completes wipes the group" do
-      spec = quick(spec(@iruki, abilities: ["Meteor Fire"], first: 150, every: 60_000))
-      {zone, player, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
-      Process.sleep(1_000)
-      refute 76_269 in casts_at_spawned(zone), "Meteor Fire before the first Annihilate"
+    # (16 Annihilates: both places come up unless chance picks one sixteen times, 1 in 32,768)
+    # ServerSpellStart's caster, primary target and telegraphs (`{telegraph_id, position}`).
+    defp spell_start_units(data) do
+      alias BezgelorProtocol.PacketReader, as: R
+      r = R.new(data)
+      {:ok, _, r} = R.read_uint32(r)
+      {:ok, _, r} = R.read_bits(r, 18)
+      {:ok, _, r} = R.read_bits(r, 18)
+      {:ok, _, r} = R.read_bits(r, 18)
+      {:ok, caster, r} = R.read_uint32(r)
+      {:ok, _, r} = R.read_uint16(r)
+      {:ok, target, r} = R.read_uint32(r)
+      {_, r} = read_vec3(r)
+      {:ok, _, r} = R.read_float32(r)
+      {:ok, n, r} = R.read_bits(r, 8)
 
+      r =
+        Enum.reduce(List.duplicate(nil, n), r, fn _, r ->
+          {:ok, _, r} = R.read_uint32(r)
+          {:ok, _, r} = R.read_byte(r)
+          {_, r} = read_vec3(r)
+          {:ok, _, r} = R.read_float32(r)
+          {:ok, _, r} = R.read_float32(r)
+          r
+        end)
+
+      {:ok, m, r} = R.read_bits(r, 8)
+
+      {telegraphs, _} =
+        Enum.map_reduce(List.duplicate(nil, m), r, fn _, r ->
+          {:ok, id, r} = R.read_uint16(r)
+          {:ok, _, r} = R.read_uint32(r)
+          {:ok, _, r} = R.read_byte(r)
+          {at, r} = read_vec3(r)
+          {:ok, _, r} = R.read_float32(r)
+          {:ok, _, r} = R.read_float32(r)
+          {{id, at}, r}
+        end)
+
+      {caster, target, telegraphs}
+    end
+
+    defp read_vec3(r) do
+      {:ok, x, r} = BezgelorProtocol.PacketReader.read_float32(r)
+      {:ok, y, r} = BezgelorProtocol.PacketReader.read_float32(r)
+      {:ok, z, r} = BezgelorProtocol.PacketReader.read_float32(r)
+      {{x, y, z}, r}
+    end
+
+    # (a tester's review of reference videos, 2026-12-08: a yellow beam from the tip of his staff to the top of the bubble
+    # for the whole cast; derived: the Annihilate rows put his immunity on their caster and the ring and the summon on
+    # their target, so the client's design is his cast at the Donut Anchor)
+    # (a tester, 2026-12-08: during the cast players' hits still showed numbers and hit feedback on him; in the reference
+    # videos their telegraphs stop taking him)
+    test "while Annihilate goes off no spell takes him as a target; after it he can be hit again" do
+      {zone, player, guid} = iruki_fight()
+      attackable? = fn -> BezgelorWorld.Spell.Unit.attackable?(BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, guid))) end
+      assert attackable?.()
       health_pct(zone, guid, player, 65)
-      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no Annihilate at 66%"
-      %{donut: %{position: {bx, by, bz}}} = state_of(zone, guid)
-      Instance.player_moved(zone, player, {bx, by, bz}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000)
+      refute attackable?.(), "players' spells still take him during Annihilate"
+
+      %{donut: %{position: bubble}} = state_of(zone, guid)
+      Instance.player_moved(zone, player, bubble, {0.0, 0.0, 0.0})
       trigger(zone, script_name(zone, guid), :on_timer, [:annihilate_end, nil])
+      assert eventually(fn -> attackable?.() end, 2_000), "he stays out of reach of spells after Annihilate"
+    end
+
+    test "Annihilate is his own cast at the Donut Anchor in the bubble: the ring is drawn around the anchor" do
+      {zone, player, guid} = iruki_fight()
+      health_pct(zone, guid, player, 65)
+      data = await_spell_start(76_328)
+      %{donut: %{position: bubble}} = state_of(zone, guid)
+      [anchor] = creatures_of(zone, 67_690, bubble, 1.0)
+
+      {caster, target, telegraphs} = spell_start_units(data)
+      assert caster == guid, "the anchor casts Annihilate, not Iruki"
+      assert target == anchor.entity.guid
+      assert {_, ring_at} = List.keyfind(telegraphs, 14_092, 0), "no ring"
+      assert distance(ring_at, bubble) < 0.5, "the ring is not around the bubble"
+    end
+
+    test "both places are chosen" do
+      places =
+        for _ <- 1..16, into: MapSet.new() do
+          {zone, player, guid} = iruki_fight()
+          health_pct(zone, guid, player, 65)
+          assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000)
+          state_of(zone, guid).donut.position
+        end
+
+      assert MapSet.size(places) == 2
+    end
+
+    test "as Annihilate ends Shield and Destroy (15 s, armor 2) and Meteor Fire begin together; a cast that completes wipes the group" do
+      {zone, player, guid} = iruki_fight()
+      Process.sleep(500)
+      assert meteors(zone) == 0, "Meteor Fire before the first Annihilate"
+
+      through_annihilate(zone, guid, player)
 
       assert eventually(fn -> 76_300 in casts(zone) end, 4_000), "no Shield and Destroy after Annihilate"
       assert armor_of(zone, guid) == 2 and untouchable?(zone, guid)
-      assert eventually(fn -> 76_269 in casts_at_spawned(zone) end, 4_000), "no Meteor Fire with it"
-      assert 67_838 in spawned_ids(zone)
-      await_spell_start(76_269)
-
-      # The circle follows the player while it is cast (where it locks and the meteor that lands there are not asserted).
-      there = {bx + 12.0, by, bz}
-      Instance.player_moved(zone, player, there, {0.0, 0.0, 0.0})
-      assert eventually(fn -> creatures_of(zone, 67_838, there, 2.0) != [] end, 3_000), "the circle stayed where it was put"
+      assert meteors(zone) == 1, "no Meteor Fire with it"
 
       trigger(zone, script_name(zone, guid), :on_timer, [:cycle_end, nil])
       assert eventually(fn -> player_health(zone, player) <= 0 end, 3_000), "a completed Shield and Destroy did not kill"
     end
 
-    # (which of the four Annihilate casts, 19, 16, 13 or 10 s, each time uses is not known)
-    @tag :to_build
-    test "at 33% the set comes once more; the interrupt that gets through gives a Moment of Opportunity" do
-      spec = quick(spec(@iruki, abilities: []))
-      {zone, player, guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
-      health_pct(zone, guid, player, 65)
-      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no Annihilate at 66%"
+    test "Meteor Fire: the circle follows its player, stops, the meteor lands there and the ground hurts whoever stands in it until the field is gone" do
+      _ = capture_creature_spells()
+      {zone, player, guid} = iruki_fight()
+      {bx, by, bz} = through_annihilate(zone, guid, player)
+
+      # the circle is cast at the player (the client draws it on them and moves it with them)
+      tag = {:meteor, 1, player}
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, ^tag}, 76_269, ^player, [target_visuals: false]}}, &1)) end, 2_000), "the circle is not cast at the player"
+
+      # it stops where the player is (follow_ms 1.5 s): its caster goes, a field unit stands there and casts the landing
+      there = {bx + 12.0, by, bz}
+      Instance.player_moved(zone, player, there, {0.0, 0.0, 0.0})
+      assert eventually(fn -> state_of(zone, guid).meteors |> Map.values() |> Enum.all?(&(&1.at != nil)) end, 2_000), "the circle did not stop"
+      assert eventually(fn -> creatures_of(zone, 67_838, there, 1.0) != [] end, 1_000), "no field where the player stood"
+      assert Enum.any?(actions(zone), &match?({_, {:despawn, {:spawned, ^tag}}}, &1)), "the circle's caster stayed"
+      assert Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, {:field, 1, ^player}}, 76_271, {:spawned, {:field, 1, ^player}}, [spared: _]}}, &1))
+
+      # the player walks off and it stays
+      away = {bx + 30.0, by, bz}
+      Instance.player_moved(zone, player, away, {0.0, 0.0, 0.0})
+      Process.sleep(200)
+      assert creatures_of(zone, 67_838, there, 1.0) != []
+      assert creatures_of(zone, 67_838, away, 3.0) == []
+
+      # nobody in it: the meteor lands (drop_ms 0.5 s) and hurts nobody
+      Process.sleep(500)
+      refute_received {:creature_spell, 76_532, _}
+
+      # someone steps in while the ground burns: hurt every tick
+      Instance.player_moved(zone, player, there, {0.0, 0.0, 0.0})
+      assert_receive {:creature_spell, 76_532, [^player]}, 1_000
+      assert_receive {:creature_spell, 76_532, [^player]}, 1_000
+
+      # the field goes (field_ms 2 s) with its unit
+      assert eventually(fn -> creatures_of(zone, 67_838, there, 2.0) == [] end, 3_000), "the field stayed"
+      flush_creature_spells()
+      Process.sleep(600)
+      refute_received {:creature_spell, 76_532, _}
+    end
+
+    # (a tester, 2026-12-08: after one hit the ground kept hurting them as they ran away. The field unit's 76271 proxies
+    # 76278 2.5 s on, and 76278 put its periodic 76532 on every unit in the circle, which went with them.)
+    test "the ground hurts only who stands in it: standing in it as it lands, then leaving, nothing follows the player" do
+      _ = capture_creature_spells()
+      {zone, player, guid} = iruki_fight(meteor: %{"cast_after_ms" => 600, "follow_ms" => 5_500, "drop_ms" => 2_750, "tick_ms" => 1_000, "field_ms" => 8_000})
+      {bx, by, bz} = through_annihilate(zone, guid, player)
+      assert eventually(fn -> state_of(zone, guid).meteors |> Map.values() |> Enum.all?(&(&1.at != nil)) end, 7_000)
+
+      # in it as it lands and as the field unit's chain runs (76271 1.5 s, then 76278), then far away
+      Process.sleep(4_000)
+      Instance.player_moved(zone, player, {bx + 40.0, by, bz}, {0.0, 0.0, 0.0})
+      Process.sleep(200)
+      flush_creature_spells()
+      health = player_health(zone, player)
+      Process.sleep(3_000)
+
+      {:messages, msgs} = Process.info(self(), :messages)
+      chain = for {:creature_spell, id, hit} <- msgs, id in [76_271, 76_278, 76_532], player in hit, do: id
+      assert chain == [], "the player was hit away from the ground by #{inspect(chain)}"
+      assert player_health(zone, player) == health, "the player lost health away from the ground"
+    end
+
+    # (a tester, 2026-12-08: the shield stayed on him after the interrupt. 76300 proxies Shielded 76301; his Dispel 76302
+    # takes it, as Gromka's 76203 takes her 76202.)
+    test "an interrupt ends his shield: Shielded goes with his Dispel" do
+      {zone, player, guid} = iruki_fight()
+      through_annihilate(zone, guid, player)
+      assert eventually(fn -> 76_301 in aura_ids(zone, guid) end, 5_000), "Shielded"
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+      assert eventually(fn -> 76_301 not in aura_ids(zone, guid) end, 3_000), "Shielded outlasts the interrupt"
+      assert 76_302 in casts(zone), "his Dispel"
+    end
+
+    # (a tester, 2026-12-08: as Annihilate ended the player flinched as if hit, in the bubble, taking nothing. The circle
+    # 76269 names them as its target, and a TargetInfo with 0x4 plays the spell's target visuals, a wound among them, on
+    # its unit: `Caster.target_info_flags/3`. The circle's own drawing goes by the cast's primary target, not by 0x4.)
+    test "the circle is drawn on the player without playing a hit on them: their entry in its Go has no 0x4" do
+      {zone, player, guid} = iruki_fight(meteor: %{"follow_ms" => 3_000})
+      through_annihilate(zone, guid, player)
+      {:ok, cast_id, _} = BezgelorProtocol.PacketReader.read_uint32(BezgelorProtocol.PacketReader.new(await_spell_start(76_269)))
+      flags = await_go_flags(cast_id, player, 2_000)
+      assert flags != nil, "the player is not in the circle's Go"
+      assert Bitwise.band(flags, 0x2) != 0, "the player is not its primary target"
+      assert Bitwise.band(flags, 0x4) == 0, "the circle plays its target visuals on the player (flags #{flags})"
+    end
+
+    # A ServerSpellGo of cast `cast_id`: the TargetFlags of `unit`'s TargetInfo (nil when it has none).
+    defp await_go_flags(cast_id, unit, timeout) do
+      receive do
+        {:sent, :server_spell_go, <<^cast_id::little-32, _::binary>> = data, _} ->
+          alias BezgelorProtocol.PacketReader, as: R
+          r = R.new(data)
+          {:ok, _, r} = R.read_uint32(r)
+          {:ok, _, r} = R.read_bits(r, 1)
+          r = Enum.reduce(1..3, r, fn _, r -> elem(R.read_float32(r), 2) end)
+          {:ok, count, r} = R.read_bits(r, 8)
+
+          # (only the first TargetInfo: the circle's Go has the one, its player)
+          if count > 0 do
+            {:ok, id, r} = R.read_uint32(r)
+            {:ok, _ndx, r} = R.read_bits(r, 8)
+            {:ok, flags, _} = R.read_bits(r, 8)
+            if id == unit, do: flags
+          end
+      after
+        timeout -> nil
+      end
+    end
+
+    # (a tester's review of reference videos, 2026-12-08: Annihilate clears the meteors on the ground as its cast starts,
+    # so their red can never cover the safe zone)
+    test "Annihilate clears Meteor Fire's ground as its cast starts; the next Meteor Fire comes after it" do
+      # (the first field burns 30 s, longer than the whole second set here)
+      {zone, player, guid} = iruki_fight(meteor: %{"field_ms" => 30_000})
+      through_annihilate(zone, guid, player)
+      assert eventually(fn -> state_of(zone, guid).meteors != %{} and state_of(zone, guid).meteors |> Map.values() |> Enum.all?(&(&1.at != nil)) end, 3_000)
+      assert eventually(fn -> creatures_of(zone, 67_838, iruki_at(), 200.0) != [] end, 1_000), "the first field did not land"
+      assert eventually(fn -> 76_300 in casts(zone) end, 2_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+
+      health_pct(zone, guid, player, 32)
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no second Annihilate"
+      assert eventually(fn -> creatures_of(zone, 67_838, iruki_at(), 200.0) == [] end, 1_000), "the ground still burns as Annihilate starts"
+      assert state_of(zone, guid).meteors == %{}
+
+      %{donut: %{position: bubble}} = state_of(zone, guid)
+      Instance.player_moved(zone, player, bubble, {0.0, 0.0, 0.0})
       trigger(zone, script_name(zone, guid), :on_timer, [:annihilate_end, nil])
+      assert eventually(fn -> Enum.count(casts_at_spawned(zone), &(&1 == 76_269)) == 2 end, 2_000), "no second Meteor Fire"
+      assert eventually(fn -> state_of(zone, guid).meteors |> Map.values() |> Enum.all?(&(&1.volley == 2)) end, 2_000)
+    end
+
+    # (TelegraphDamage 14078 has neither 0x1000 nor 0x4000: the client places it by its targetTypeFlags, 2, on the cast's
+    # primary target: docs/research/2026-10-13-telegraph-rows.md. A unit moved after the player from the server lagged.)
+    test "the circle follows on the client: its cast names the player as its primary target, and nothing is moved after them" do
+      {zone, player, guid} = iruki_fight(meteor: %{"follow_ms" => 3_000})
+      {bx, by, bz} = through_annihilate(zone, guid, player)
+      data = await_spell_start(76_269)
+      {caster, target, _} = spell_start_units(data)
+      assert target == player, "the circle is drawn on #{target}, not the player"
+      refute caster == player
+
+      for n <- 1..10 do
+        Instance.player_moved(zone, player, {bx + 0.7 * n, by, bz}, {0.0, 0.0, 0.0})
+        Process.sleep(100)
+      end
+
+      refute Enum.any?(actions(zone), &match?({_, {:move_to, {:spawned, {:meteor, _, _}}, _, _}}, &1)), "a unit is moved after the player"
+    end
+
+    test "Annihilate takes the place of his next swing: it begins when that swing was due, and he does not swing then" do
+      {zone, player, guid} = iruki_fight(auto_attack: [76_263])
+      swings = fn -> Map.get(Instance.get_creature(zone, guid), :swing, 0) end
+      # just after a swing, so the next is a whole interval away
+      first = swings.()
+      assert eventually(fn -> swings.() > first end, 6_000), "he does not swing"
+      due = Instance.get_creature(zone, guid).next_attack_at
+      before = swings.()
+      health_pct(zone, guid, player, 65)
+
+      Process.sleep(100)
+      if due - System.monotonic_time(:millisecond) > 300, do: assert(state_of(zone, guid).donut == nil, "Annihilate began at once")
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no Annihilate"
+      assert System.monotonic_time(:millisecond) >= due - 300, "Annihilate began before his swing was due"
+      assert swings.() == before, "he swung as well"
+    end
+
+    test "after a set he only attacks: the interrupt that gets through gives a Moment of Opportunity, and no Meteor Fire or Annihilate follows until 33%" do
+      {zone, player, guid} = iruki_fight()
+      through_annihilate(zone, guid, player)
       assert eventually(fn -> 76_300 in casts(zone) end, 4_000), "no Shield and Destroy after Annihilate"
       assert Instance.get_creature(zone, guid).script_flags.moo_spell == 76_303
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
       refute untouchable?(zone, guid)
 
-      health_pct(zone, guid, player, 32)
-      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no second Annihilate at 33%"
+      assert eventually(fn -> state_of(zone, guid).meteors == %{} end, 4_000), "Meteor Fire did not end"
+      health_pct(zone, guid, player, 40)
+      Process.sleep(1_000)
+      assert state_of(zone, guid).volleys == 1, "a second Meteor Fire"
+      assert state_of(zone, guid).donut == nil
+      assert Enum.count(casts(zone), &(&1 == 76_300)) == 1, "a second Shield and Destroy"
+    end
+
+    test "at 33% the set comes once more, and after it he only attacks until he dies" do
+      {zone, player, guid} = iruki_fight()
+      through_annihilate(zone, guid, player)
+      assert eventually(fn -> 76_300 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+
+      through_annihilate(zone, guid, player, 32)
       assert untouchable?(zone, guid)
+      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 76_300)) == 2 end, 4_000), "no second Shield and Destroy"
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+
+      health_pct(zone, guid, player, 5)
+      Process.sleep(1_000)
+      assert state_of(zone, guid).donut == nil
+      assert Enum.count(casts(zone), &(&1 == 76_300)) == 2, "a third Shield and Destroy"
+    end
+
+    test "passing 33% during the first set: the second set begins when the first is over" do
+      {zone, player, guid} = iruki_fight()
+      through_annihilate(zone, guid, player)
+      assert eventually(fn -> 76_300 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_300]])
+      # (the same hit takes him from 65% to 20%: phases 2 and 3 are both reached)
+      health_pct(zone, guid, player, 20)
+      assert eventually(fn -> state_of(zone, guid).donut != nil end, 6_000), "no second Annihilate"
+    end
+
+    test "a wipe takes the meteors and the anchor away and the next pull starts from the beginning" do
+      {zone, player, guid} = iruki_fight()
+      through_annihilate(zone, guid, player)
+      assert eventually(fn -> meteors(zone) == 1 end, 2_000)
+      trigger(zone, script_name(zone, guid), :on_evade, [])
+      assert eventually(fn -> creatures_of(zone, 67_838, iruki_at(), 200.0) == [] end, 2_000), "the meteor stayed"
+      assert %{set: nil, sets: 0, meteors: %{}, donut: nil} = state_of(zone, guid)
     end
   end
 
@@ -2445,6 +2784,48 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "he stands and waits for a pull"
     end
 
+    # (unlike the first two bosses: a tester's review of reference videos, 2026-12-08)
+    test "Iruki appears out of combat and waits for a pull: not the ready circle, not his line, only coming near him or striking him" do
+      # (with his own script, as the dungeon has it)
+      zone = dungeon_zone(0, [{:creature, [@iruki], Iruki, spec_for(@iruki)}])
+      [x, y, z] = Enum.find(doc()["spawns"], &(&1["id"] == "pa-iruki"))["position"]
+      [cx, cy, cz] = doc()["routes"]["transfers"]["positions"]["iruki"]
+      player = join(zone, position: {cx / 1, cy / 1, cz / 1})
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 2}, nil])
+      boss = eventually(fn -> List.first(creatures_of(zone, @iruki, {x / 1, y / 1, z / 1}, 5.0)) end, 3_000)
+      assert boss, "Iruki did not appear: #{inspect(script_errors(zone), limit: 3)}"
+      refute Enum.any?(actions(zone), &match?({_, {:spawn, @iruki, _, %{aggro: true}}}, &1)), "he was pulled at once"
+      refute Enum.any?(actions(zone), &match?({_, {:signal, {:creature_id, @iruki}, :opening, _}}, &1)), "he waits for a line"
+      assert eventually(fn -> status_of(zone, 4495) == :active end, 2_000), "his objective did not open"
+
+      # the group waits at the ready circle, 51 m off: nothing happens
+      Process.sleep(1_500)
+      refute Instance.get_creature(zone, boss.entity.guid).ai.state == :combat, "he attacked the group at the ready circle"
+
+      # someone walks up to him: the fight begins
+      Instance.player_moved(zone, player, {x + 6.0, y / 1, z / 1}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "coming near him did not pull him"
+    end
+
+    # (a tester's review of reference videos, 2026-12-08; Energy Bolt, his only attack, reaches 200 m: Spell4 76263)
+    test "Iruki does not move for the whole fight: he shoots a player who walks away from where he stands" do
+      zone = dungeon_zone(0, [{:creature, [@iruki], Iruki, spec_for(@iruki)}])
+      [x, y, z] = Enum.find(doc()["spawns"], &(&1["id"] == "pa-iruki"))["position"]
+      home = {x / 1, y / 1, z / 1}
+      player = join(zone, position: {x + 6.0, y / 1, z / 1})
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 2}, nil])
+      boss = eventually(fn -> List.first(creatures_of(zone, @iruki, home, 5.0)) end, 3_000)
+      assert boss, "Iruki did not appear: #{inspect(script_errors(zone), limit: 3)}"
+      assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000)
+
+      Instance.player_moved(zone, player, {x + 40.0, y / 1, z / 1}, {0.0, 0.0, 0.0})
+      Process.sleep(2_500)
+      c = Instance.get_creature(zone, boss.entity.guid)
+      assert distance(BezgelorWorld.Zone.CreatureCombat.current_position(c, System.monotonic_time(:millisecond)), home) < 0.5, "he walked after the player"
+      assert c.ai.state == :combat, "he gave up the player 40 m off"
+      assert spec_for(@iruki).stationary
+    end
+
     @tag :to_build
     test "the throw back to the first platform is a clean arc, with no step to the side" do
       zone = dungeon_zone(0, [{:creature, [Launcher.creature_id()], Launcher, nil}])
@@ -2490,6 +2871,12 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       player = join(zone, position: {0.0, 0.0, 0.0})
       trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, 76_209, [player]])
       assert eventually(fn -> lost?(zone, 4438) end, 3_000), "Dodge This kept when a Flamethrower hit"
+
+      # Stay Off Target: Meteor Fire's circle (76269) takes the player it followed as it stops, with no damage; only
+      # the meteor's ground (76532) loses it
+      for spell <- [76_269, 76_271, 76_278], do: trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, spell, [player]])
+      Process.sleep(300)
+      refute lost?(zone, 4439), "Stay Off Target lost to Meteor Fire's circle"
     end
 
     test "Scrapyard Cleanup: more than six Melee Mechs at once lose 4934 on veteran" do

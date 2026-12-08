@@ -4348,7 +4348,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.Iruki",
-    "basis": "derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (cadence, thresholds, where the bubble is, what a failed interrupt does); Spell4 \"e4495 - Iruki -...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; then Meteor Fire (a circle that follows each player, then stays and fills a second time); Shield and Destroy 15 s, interrupt armor 2; the objective says. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/iruki-boldbeard-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts, Meteor Fire's chain) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (the order and thresholds, the safe places, the timings: a tester's review of reference videos, 2026-12-08); Spell4 \"e4495 - Iruki -...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; Meteor Fire follows each player, then stays and lands; Shield and Destroy 15 s, interrupt armor 2. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/iruki-boldbeard-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -4360,6 +4360,7 @@
       }
      },
      "leash_range": 120.0,
+     "stationary": true,
      "auto_attack": {
       "normal": [
        76263
@@ -4402,56 +4403,23 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "Annihilate (donut 1, 19 s) after the interrupt of Shield and Destroy; Meteor Fire between (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
-       "provenance": "reference"
+       "basis": "Energy Bolt only, no mechanics, until 66% (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)",
+       "provenance": "guess"
       },
       {
        "id": 2,
-       "health_below": 75,
-       "basis": "derived (four donut casts, 76292 / 76324 / 76326 / 76328: 19, 16, 13, 10 s) / guess (75%); Donut 2: 16 s",
+       "health_below": 66,
+       "basis": "Annihilate, then Meteor Fire and Shield and Destroy together (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08; the order agrees with https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
        "provenance": "guess"
       },
       {
        "id": 3,
-       "health_below": 50,
-       "basis": "derived (donut casts) / guess (50%); Donut 3: 13 s",
-       "provenance": "guess"
-      },
-      {
-       "id": 4,
-       "health_below": 25,
-       "basis": "derived (donut casts) / guess (25%); Donut 4: 10 s (the guide)",
+       "health_below": 33,
+       "basis": "the same set once more, then Energy Bolt only until he dies (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)",
        "provenance": "guess"
       }
      ],
-     "abilities": [
-      {
-       "name": "Meteor Fire",
-       "spell4_id": 76269,
-       "first_ms": 9000,
-       "every_ms": 20000,
-       "jitter_ms": 1500,
-       "target": "all_players",
-       "phases": [
-        1,
-        2,
-        3,
-        4
-       ],
-       "hazard": {
-        "creature": 67838,
-        "linger_ms": 5400,
-        "level": {
-         "normal": 10,
-         "veteran": 50
-        },
-        "faction": 691,
-        "damage_scale": 0.08
-       },
-       "basis": "derived (spell: a 6 m circle, 5 s cast; the field stays and fills a second time) / reference (every player is targeted, spread out and step out) / guess (cadence); Spell4 76268 / 76269 / 76278 \"e4495 - Iruki - Tracking\"; veteran 82274-82277; a unit on each player casts the circle (the client has no following telegraph)",
-       "provenance": "guess"
-      }
-     ],
+     "abilities": [],
      "extra": {
       "cycle": {
        "armor": 2,
@@ -4459,41 +4427,11 @@
        "gap_ms": 4000,
        "retry_ms": 6000,
        "fail_share": [
-        0.7,
         1.0
        ],
+       "dispel": 76302,
        "variants": {
         "1": {
-         "spell": {
-          "normal": 76300,
-          "veteran": 82272
-         },
-         "cast_ms": {
-          "normal": 15000,
-          "veteran": 8000
-         }
-        },
-        "2": {
-         "spell": {
-          "normal": 76300,
-          "veteran": 82272
-         },
-         "cast_ms": {
-          "normal": 15000,
-          "veteran": 8000
-         }
-        },
-        "3": {
-         "spell": {
-          "normal": 76300,
-          "veteran": 82272
-         },
-         "cast_ms": {
-          "normal": 15000,
-          "veteran": 8000
-         }
-        },
-        "4": {
          "spell": {
           "normal": 76300,
           "veteran": 82272
@@ -4507,58 +4445,49 @@
       },
       "annihilate": {
        "anchor": 67690,
-       "distance": 38.0,
        "radius": 10.0,
-       "donuts": {
-        "1": {
-         "spell": {
-          "normal": 76292,
-          "veteran": 82235
-         },
-         "cast_ms": {
-          "normal": 19000,
-          "veteran": 20000
-         }
-        },
-        "2": {
-         "spell": {
-          "normal": 76324,
-          "veteran": 82235
-         },
-         "cast_ms": {
-          "normal": 16000,
-          "veteran": 20000
-         }
-        },
-        "3": {
-         "spell": {
-          "normal": 76326,
-          "veteran": 82235
-         },
-         "cast_ms": {
-          "normal": 13000,
-          "veteran": 20000
-         }
-        },
-        "4": {
-         "spell": {
-          "normal": 76328,
-          "veteran": 82235
-         },
-         "cast_ms": {
-          "normal": 10000,
-          "veteran": 20000
-         }
-        }
+       "spell": {
+        "normal": 76328,
+        "veteran": 82235
        },
-       "angles": [
-        0,
-        120,
-        240,
-        60
+       "cast_ms": {
+        "normal": 10000,
+        "veteran": 20000
+       },
+       "spots": [
+        [
+         -24400.12,
+         -974.67,
+         -28977.07
+        ],
+        [
+         -24323.63,
+         -974.33,
+         -28909.0
+        ]
        ]
       },
-      "basis": "the bubble is the 10 m hole of the ring telegraph (76292: ring 10-135 m) around a Donut Anchor (Creature2 67690) 38 m from him in a different direction each time (guess); whoever is outside the hole when the cast ends loses all health (the guide); a failed Shield and Destroy hurts 70% then kills (guess)"
+      "basis": "Annihilate: the ring telegraph (76328: ring 10-135 m, 10 s) around a Donut Anchor (Creature2 67690) at one of two places chosen at random, each about 51 m from him: his ready circle (WL48842, a stand-in until the near place is marked) and the far place a tester marked on the client with /c script mark (2026-12-08); whoever is outside the 10 m hole when the cast ends loses all health (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). 10 s both times (guess: tester's stopwatch; derived: 76328 is the 10 s donut row). Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m (derived: 76268 selects 5 targets, range 200 m); a unit casts the 6 m circle (76269, 5 s) at each player, and it stops 5.5 s after the start (guess: tester's stopwatch; the first 0.6 s stands in for the boss's 0.7 s selection cast 76268, which he cannot cast while he casts Shield and Destroy); the meteor lands 2.75 s later (guess: tester's stopwatch; no client value) and the ground hurts whoever stands in it with 76532 every 1 s for 20 s (derived: 76271 lasts 20 s, 76278 proxies 76532 every 1,000 ms; tester: 20 s). The circle is cast at the player: TelegraphDamage 14078 has no 0x1000 or 0x4000, so the client places it on the cast's primary target and moves it with them (derived: docs/research/2026-10-13-telegraph-rows.md); a unit moved after the player from the server lagged (a tester, 2026-12-08). At 5.5 s its caster goes, 0.1 s before the 5 s cast that began at 0.6 s would complete (designed: its own chain would land on the player and follow them), and a field unit where the player stands casts 76271 on itself. A set begins on his auto-attack's beat: Annihilate takes the place of his next swing (guess: a tester's review of reference videos, 2026-12-08). A completed Shield and Destroy wipes the group (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08). Veteran is not reviewed: it runs the normal Meteor Fire. He does not move for the whole fight (guess: a tester's review of reference videos, 2026-12-08): Energy Bolt, his only attack, reaches 200 m (derived: Spell4 76263). On an interrupt he casts Dispel 76302 on himself, which takes Shielded 76301, the aura 76300 and 82272 proxy (derived: Spell4Effects, the same pair as Gromka's 76202 and 76203).",
+      "meteor_fire": {
+       "creature": 67838,
+       "spell": 76269,
+       "field_spell": 76271,
+       "damage_spell": 76532,
+       "targets": 5,
+       "range": 200.0,
+       "radius": 6.0,
+       "cast_after_ms": 600,
+       "follow_ms": 5500,
+       "drop_ms": 2750,
+       "field_ms": 20000,
+       "tick_ms": 1000,
+       "level": {
+        "normal": 10,
+        "veteran": 50
+       },
+       "faction": 691,
+       "damage_scale": 0.08
+      }
      }
     },
     "provenance": "guess"
