@@ -92,14 +92,23 @@ defmodule BezgelorWorld.TalkingHeadsZoneTest do
     refute {7439, 0} in lines, "her opening line again as she falls"
   end
 
+  test "Protogames Academy's data: line 7446 plays when Icebox Mk. 2 falls, on either difficulty, and at no other moment" do
+    plays = fn event -> Enum.flat_map(TalkingHeads.matching(TalkingHeads.for_world(@protogames_academy), event), fn t -> TalkingHeads.resolve(TalkingHeads.spec(t), &hd/1) end) end
+    for id <- [67_757, 71_205], do: assert(plays.({:unit_death, id}) == [{:message, 7446}], "creature #{id}")
+    refute {:message, 7446} in plays.({:objective, 4346, :active}), "7446 as Wrathbone's assessment opens"
+    assert Enum.count(TalkingHeads.for_world(@protogames_academy), &(&1["play"]["messages"] == [7446])) == 1
+  end
+
   # "Our contestants have overcome every challenge, but will they finally meet their match with this one foe?" is said
-  # after Icebox Mk. 2, so it introduces Super-Invulnotron and not Wrathbone (a tester's review of reference videos;
-  # not built: the data plays it when Wrathbone's objective opens).
-  @tag :to_build
-  test "Protogames Academy: Phineas's line 7446 follows Icebox Mk. 2's fall" do
+  # after Icebox Mk. 2, so it introduces Super-Invulnotron and not Wrathbone (a tester's review of reference videos,
+  # 2026-12-05); it was played as Wrathbone's objective opened.
+  test "Protogames Academy: Phineas's line 7446 follows Icebox Mk. 2's fall, not the opening of Wrathbone's assessment" do
     zone = start(@protogames_academy)
     player = enter(zone, connection(), position: {-24_330.0, -974.0, -28_917.0}, character: [level: 10])
     collect_packets(500)
+
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4346, :active, 0])
+    refute {7446, 0} in messages(collect_packets(1_000)), "7446 as Wrathbone's assessment opens"
 
     {:ok, guid} = Instance.spawn_creature(zone, 1, {-24_335.0, -974.0, -28_917.0})
 

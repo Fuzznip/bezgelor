@@ -120,6 +120,23 @@
    "instance": "protogames-academy",
    "on": "unit_death",
    "creature_ids": [
+    67757,
+    71205
+   ],
+   "play": {
+    "messages": [
+     7446
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Icebox Mk. 2 is down: \"will they finally meet their match with this one foe?\" introduces Super-Invulnotron, the next assessment (a tester's review of reference videos, 2026-12-05; it was played as Wrathbone's objective opened). Lines: 7446 \"Our contestants have overcome every challenge, but will they finally meet their match with\". Source: CommunicatorMessages / LocalizedText (client tables)."
+  },
+  {
+   "id": "protogames-academy-9",
+   "world_id": 3173,
+   "instance": "protogames-academy",
+   "on": "unit_death",
+   "creature_ids": [
     68096,
     71209
    ],
@@ -130,21 +147,6 @@
    },
    "provenance": "guess",
    "basis": "Super-Invulnotron, the last test of the Intermediate Survival Seminar, is down. Lines: 7447 \"You passed this last test with flying colors, contestants! Well done!\". Source: CommunicatorMessages / LocalizedText (client tables)."
-  },
-  {
-   "id": "protogames-academy-9",
-   "world_id": 3173,
-   "instance": "protogames-academy",
-   "on": "objective",
-   "objective_id": 4346,
-   "status": "active",
-   "play": {
-    "messages": [
-     7446
-    ]
-   },
-   "provenance": "derived",
-   "basis": "Wrathbone's final review begins (\"will they finally meet their match with this next foe?\"). Lines: 7446 \"Our contestants have overcome every challenge, but will they finally meet their match with\". Source: CommunicatorMessages / LocalizedText (client tables)."
   },
   {
    "id": "protogames-academy-10",

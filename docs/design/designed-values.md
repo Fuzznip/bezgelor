@@ -10643,10 +10643,29 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); Bomb-O-Tron explodes after its
   own 20 s Explosion cast unless killed.** Basis: reference ([WG]: "interrupt armor 2", "only interruptable during
   Barrage"), derived (Explosion 76342). Status: designed.
-- **Icebox Mk. 2: interrupt armor 2 throughout, a Frost Machine at the pull (a second below 50%), Melee Mech probes
-  (two per wave) that detonate after 25 s; the machine re-aims every 14 s instead of spinning.** Basis: derived (spells,
-  creatures), reference (the objective texts and challenges 4518, 4934), guess (everything else; [WG] has no text for him).
-  Status: guess.
+- **Icebox Mk. 2: melee swings and Blast (76460, a 25 m line, cast at his target) every 8 s, the first 5 s after the
+  pull; interrupt armor that cannot be broken (-1) for the whole fight.** Basis: guess (a tester's review of reference
+  videos, 2026-12-05 and 2026-12-08: melee, a line on its own short cooldown, nothing to interrupt); derived (76460's
+  3 m range: it is cast at whom he fights); designed (the 8 s and 5 s: no source gives a cooldown, the client row has
+  none). Where: `encounters.icebox` (`abilities`, `interrupt_armor`). Status: designed, to tune.
+- **Icebox Mk. 2's Frost Machine: one, appearing at 90% of his health; it casts Frost Blast at once and again 10 s after
+  each cast ends, until he dies; each cast faces one of four directions (yaw 0, 90, 180, 270 degrees: the world's axes),
+  chosen at random but never the last one's, and that quadrant is the safe one; three Melee Mechs come out of it, 4 m
+  from it, as each cast begins. It cannot be attacked and attacks nobody.** Basis: guess (a tester's review of reference
+  videos, 2026-12-05 and 2026-12-08: about 90%, one machine, the 270 degree attack with one safe cardinal quadrant, the
+  10 s cast and the 10 s gap, never the same quadrant twice, three mechs per cast); derived (Frost Blast is the normal row
+  79253, a 10 s cast; its TelegraphDamage 14208 is a Pie, shape 5, 90 m and 90 degrees, which by NexusForever's hit test,
+  ours too, takes everything within 90 m except the 90 degree wedge the caster faces: the 270 degree attack; as the cast
+  ends it proxies the Frost Blast Aura 76576, the same Pie and an 8 m circle, tech 2 every second for 10 s, on whoever
+  stands there; the rows 79255 / 79256, "Frost Blast - 180 / 270", are marked [UNUSED] and draw rings, not wedges, so they
+  are not used). The 90 is the tester's estimate. The machine's place, the middle of the arena (WorldLocation2 50174 of
+  objective 4498, where he also appears), and the quadrants along the world's axes are ours: no table orients them; a
+  tester places them with `/c script mark`. That it cannot be attacked, and the mechs' 4 m, are ours. Where:
+  `encounters.icebox.script.encounter.extra.frost_machine`, `Scripts.ProtogamesAcademy.Icebox`. Status: guess, to place
+  on the client.
+- **Icebox Mk. 2's Melee Mechs detonate (81891, an 18 m circle) 25 s after they appear, unless killed.** Basis: derived
+  (the spell, "Melee Mech - Self Explosion"), guess (the timer; the tester's review does not mention it). Where: the
+  `melee-mech` kit. Status: guess, unconfirmed.
 - **Super-Invulnotron: shielded from the first wave; each wave brings an Energized Generator and three Botherbots; destroying the
   generator shatters the shield (the Moment of Opportunity 77002 for 10 s); the next wave 14 s later.** Basis: derived (the
   spells 77001, 77002, 77139, 78985, the "3 Bots" waves), guess (how they fit together: no source describes the fight). Where:

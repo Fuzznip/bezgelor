@@ -55,10 +55,11 @@ CURATED = [
      "Seek-N-Slaughter's assessment begins: moving (the filling circle on a player) while managing threat."),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67668, 71203]}, {'messages': [7443]}, 'guess',
      'Seek-N-Slaughter is down: "additional enemies" are its Bomb-O-Tron adds.'),
+    (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67757, 71205]}, {'messages': [7446]}, 'guess',
+     'Icebox Mk. 2 is down: "will they finally meet their match with this one foe?" introduces Super-Invulnotron, the next '
+     'assessment (a tester\'s review of reference videos, 2026-12-05; it was played as Wrathbone\'s objective opened).'),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [68096, 71209]}, {'messages': [7447]}, 'guess',
      'Super-Invulnotron, the last test of the Intermediate Survival Seminar, is down.'),
-    (3173, 'protogames-academy', {'on': 'objective', 'objective_id': 4346, 'status': 'active'}, {'messages': [7446]}, 'derived',
-     "Wrathbone's final review begins (\"will they finally meet their match with this next foe?\")."),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67944, 71226]}, {'messages': [7448]}, 'derived',
      'Wrathbone is down: "You passed your final review" (the Mandatory Review Zone).'),
 

@@ -472,11 +472,14 @@ def bomb_kit():
                note='Creature2 67724 / 71204 "e4497 - Seek-N-Slaughter - Bomb"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off')
 
 
+# Icebox Mk. 2's Frost Machine: why each value of `extra.frost_machine` is what it is.
+ICEBOX_EXTRA_BASIS = "one Frost Machine (Creature2 67738 / 71207) appears at about 90% of his health (phase 2) and casts Frost Blast until he dies; each cast leaves one cardinal quadrant safe and hits the other three; three Melee Mechs (Creature2 68242 / 71208) come out of it as each cast begins; the next cast starts 10 s after the last one ends, toward a quadrant chosen at random but never the last one (a tester's review of reference videos, 2026-12-05 and 2026-12-08). Frost Blast is the client's normal row 79253 (derived: \"Frost Blast - Base - Normal\", a 10 s cast; veteran 79254, 5 s) whose telegraph TelegraphDamage 14208 is a Pie (shape 5, 90 m, 90 degrees), which takes everything within 90 m but the 90 degree wedge the caster faces (NexusForever's hit test for the shape, ours too): a 270 degree attack whose safe quadrant is the way the machine faces; as the cast ends it proxies the Frost Blast Aura 76576 (the same Pie and an 8 m circle, tech 2 every 1 s for 10 s) on whoever stands there. The rows 79255 / 79256 (\"Frost Blast - 180 / 270\", proxies 76593 / 76594, damage 77408) are marked [UNUSED] and their telegraphs are rings (65-90 m, 21.5-35 m, 36.5-50 m), not wedges, so they are not used (derived). at: the middle of the arena, WorldLocation2 50174 (r 48.7) of objective 4498, where he also appears (guess: the tester did not place it; the four quadrants then split the arena; place it with /c script mark). safe_yaw_degrees: the machine faces along the world axes, yaw 0 / 90 / 180 / 270 degrees (yaw 0 faces -Z) (guess: \"cardinal\"; nothing in the data orients the room's quadrants). The machine cannot be attacked and attacks nobody (guess: it casts until he dies). The mechs stand 4 m from it (guess)."
+
+
 def icebox_script():
-    machine = [spawn(nv(67738, 71207), count=1, radius=22.0, tag='machines', faction=233, attack=True)]
-    mechs = [spawn(nv(68242, 71208), count=2, radius=12.0, tag='mechs', faction=233, attack=True)]
     return {
-        'label': 'derived (spells, telegraphs, Frost Machine, probes) / reference (health, Frost Machine, probes, challenges) / guess (cadence, thresholds, the sweep)',
+        'module': 'ProtogamesAcademy.Icebox',
+        'label': 'derived (spells, telegraphs, Frost Machine, Melee Mechs) / reference (health, challenges) / guess (the fight as a tester read it from reference videos, 2026-12-05 and 2026-12-08; the Blast cadence, the 90% step, where the machine stands and how its quadrants lie are ours)',
         'basis': ('Spell4 "e4498 - Icebox Mk. 2 - ..." rows (derived). The walkthrough ' + WG + ' stops after Seek-N-Slaughter (its Icebox text is a copy of the Barrage text, interrupt armor 2). Client objective texts: "Defeat the '
                   'Icebox Mk. 2" and the challenge "without anyone being hit by the Frost Machine" (4518), "never more than 6 Melee Mechs" (4934). The archived Jabbithole page calls the boss Borerbot. '
                   + tuning_basis('icebox')),
@@ -484,39 +487,40 @@ def icebox_script():
             'tuning': tuning('icebox'),
             'leash_range': 80.0,
             'auto_attack': [76533, 76534],
-            'interrupt_armor': 2,
+            'interrupt_armor': -1,
             'interrupt_armor_recharge': False,
-            'on_aggro': [SIGNAL_MAP('boss_engaged', 'icebox')] + machine,
+            'on_aggro': [SIGNAL_MAP('boss_engaged', 'icebox')],
             'on_reset': [SIGNAL_MAP('boss_reset', 'icebox')] + [{'despawn': t} for t in ('machines', 'mechs')],
             'on_death': [SIGNAL_MAP('boss_down', 'icebox')] + [{'despawn': t} for t in ('machines', 'mechs')],
             'phases': [
-                ph(1, 100, 'reference', 'one Frost Machine and the Melee Mech probes'),
-                ph(2, 50, 'guess', 'a second Frost Machine and faster probes (no source gives thresholds for him)', on_enter=machine),
+                ph(1, 100, 'guess', "from the pull: melee swings and Blast only (a tester's review of reference videos, 2026-12-05)"),
+                ph(2, 90, 'guess', "the Frost Machine activates at about 90% of his health and casts until he dies; one machine, never a second (a tester's review of reference videos, 2026-12-05 and 2026-12-08; the 90 is the tester's estimate)"),
             ],
             'abilities': [
-                ab('Blast', nv(76460, 81788), 7000, 14000, 'random_player',
-                   'derived (spell 76460: a 3 m x 25 m line; veteran 81788 Hypercooled Plasma Blast: a 25 m 35 degree cone with forced move) / guess (cadence)',
-                   'Spell4 76460 / 81788 "e4498 - Icebox Mk. 2 - Blast"', jitter=1500),
-                ab('Melee Mech Probes', None, 12000, 26000, 'self',
-                   'derived (Creature2 68242 / 71208 "Probe") / reference (challenge 4934: never more than 6 present) / guess (two per wave, cadence)',
-                   'The probes are spawned by the script; each detonates (Detonate 81891, 18 m circle) 25 s after it appears', phases=[1], jitter=2000, actions=mechs),
-                ab('Melee Mech Probes', None, 8000, 18000, 'self', 'derived (as above) / guess (faster in phase 2)', 'as above', phases=[2], jitter=2000, actions=mechs),
+                ab('Blast', nv(76460, 81788), 5000, 8000, 'target',
+                   "derived (spell 76460: a 3 m x 25 m line in front of him, range 3 m, so cast at whom he fights; veteran 81788 Hypercooled Plasma Blast: a 25 m 35 degree cone with forced move) / guess (a line on its own short cooldown: a tester's review of reference videos, 2026-12-05) / designed (the cooldown, 8 s, and the first 5 s after the pull: no source gives one)",
+                   'Spell4 76460 / 81788 "e4498 - Icebox Mk. 2 - Blast"', jitter=1000),
                 ab('Ice Spikes', 81722, 15000, 36000, 'self',
                    'derived (spell: four rings of 15 m width up to 65 m, 20 s cast, dmg magic 2) / guess (cadence)', 'Spell4 81722 "e4498 - Icebox Mk. 2 - Frost Machine - Ice Spikes"', jitter=2000, difficulty=V),
             ],
-            'extra': {'blast_ms': 5500,
-                      'basis': 'the Frost Machines (Creature2 67738 / 71207) cast Frost Blast (79253: a 10 s cast with a quarter pie and the aura 76576) at a random player every 14 s; the machine\'s spin (76577-76586 proxies) is not built'},
+            # (Scripts.ProtogamesAcademy.Icebox; the basis in the data says why each value)
+            'extra': {
+                'frost_machine': {
+                    'creature': nv(67738, 71207), 'phase': 2, 'at': [-19777.14, -946.84, -29457.42], 'faction': 233,
+                    'spell': nv(79253, 79254), 'cast_ms': nv(10000, 5000), 'gap_ms': 10000, 'safe_yaw_degrees': [0, 90, 180, 270],
+                    'mechs': {'creature': nv(68242, 71208), 'count': 3, 'radius': 4.0, 'faction': 233},
+                },
+                'basis': ICEBOX_EXTRA_BASIS,
+            },
         },
     }
 
 
 def machine_kit():
-    return kit('frost-machine', 'Frost Machine', nv(67738, 71207),
-               [('Frost Blast', nv(79253, 79254), 3000, 14000, 'random_player',
-                 'derived (spell 79253: a quarter pie of 90 m and a 8 m circle, 10 s cast, then the aura 76576; veteran 79254: 5 s cast) / reference (challenge 4518: nobody hit) / guess (cadence; the machine does not spin, it re-aims)')],
+    return kit('frost-machine', 'Frost Machine', nv(67738, 71207), [],
                tuning={N: {'health': 40000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 320000}},
-               stationary=True, auto=False,
-               note='Creature2 67738 / 71207 "e4498 - Icebox Mk. 2 - Frost Machine" (Group Superior): stationary and killable (guess); health a guess')
+               stationary=True, auto=False, invulnerable=True, untargetable=True,
+               note="Creature2 67738 / 71207 \"e4498 - Icebox Mk. 2 - Frost Machine\" (Group Superior): stationary, invulnerable, untargetable and passive; it casts Frost Blast when Icebox Mk. 2's script (Scripts.ProtogamesAcademy.Icebox) tells it to, until he dies (guess: a tester's review of reference videos, 2026-12-08); health a guess")
 
 
 def mech_kit():
