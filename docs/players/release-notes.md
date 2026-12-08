@@ -5,6 +5,22 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-09: Protogames Academy: Gromka the Flamewitch
+
+### ⬆️ Improvements
+
+- Protogames Academy: Gromka the Flamewitch now fights in three stages. At 66% and 33% health she teleports across her room and starts a new Shield and Destroy. Interrupt it in time, or the group is defeated. (Community contribution)
+- Protogames Academy: Gromka's Fire Totems stand in fixed places and sweep their flames around the room; in her last stage six of them remain and hold still. In her second and third stages, Flame Waves cross the room in rows. (Community contribution)
+- Protogames Academy: when you first reach Gromka, Phineas announces her assessment and her totems light as he speaks. She attacks once he has finished, or sooner if someone strikes her or comes too close. (Community contribution)
+- Protogames Academy: the Dodge This challenge now fails when anyone is hit by a Flamethrower or a Flame Wave. (Community contribution)
+
+### 🔧 Fixes
+
+- Protogames Academy: Gromka no longer attacks players from across her room, before her first cast or after she teleports; she strikes only those beside her. (Community contribution)
+- Protogames Academy: Gromka faces the middle of her room while she casts Shield and Destroy, instead of turning to follow players. (Community contribution)
+- Protogames Academy: the Fire Totems' flames no longer flicker as they turn. (Community contribution)
+- Protogames Academy: Phineas's opening lines for Gromka and the later bosses now play, and his line when Gromka falls plays only once. (Community contribution)
+
 ## 2026-12-08: 1.1.5: Fall damage, Protogames Academy and Stormtalon's Lair bosses, Crafting Voucher turn-ins, lighter busy zones, and community fixes
 
 ### ✨ New Features
