@@ -125,6 +125,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       length of one mechanic.
     * `hazard.damage_scale` (Skullcano): the damage scale of the hazard creature, so
       that the boss's attack from a unit on the player is tuned like the boss's own.
+    * `hazard.cast_at: "player"` (Protogames Academy): the hazard casts at the player it was aimed at, not at
+      itself, so a telegraph the client places on the cast's primary target is drawn on the player and goes where
+      they go (Seek-N-Slaughter's Homing Missile). One target only: the first the ability picks.
 
   `parse_encounter/1` turns a JSON block (string keys) into the spec map the
   runner uses; it also accepts the same shape with atom keys, so an encounter
@@ -470,7 +473,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       linger_ms: get(h, :linger_ms, 3_000),
       level: get(h, :level),
       faction: get(h, :faction),
-      damage_scale: get(h, :damage_scale)
+      damage_scale: get(h, :damage_scale),
+      cast_at: if(to_string(get(h, :cast_at, "")) == "player", do: :player, else: :self)
     }
   end
 

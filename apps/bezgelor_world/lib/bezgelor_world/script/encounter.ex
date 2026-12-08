@@ -42,7 +42,8 @@ defmodule BezgelorWorld.Script.Encounter do
 
   An ability with a `hazard` (see `EncounterSpec`) is cast by a creature
   spawned on the chosen player's position (timer `{:hazard, tag}` despawns it),
-  because a spell's telegraph is placed where its caster stands.
+  because a spell's telegraph is placed where its caster stands; with
+  `cast_at: "player"` the creature casts at that player instead.
 
   ## Game events (F12)
 
@@ -379,8 +380,12 @@ defmodule BezgelorWorld.Script.Encounter do
   defp cast_actions(%{hazard: hazard} = ability, ctx) do
     targets = ability.target |> resolve_target(ctx) |> List.wrap()
 
-    positions =
-      for guid <- targets, is_integer(guid), %{position: position} <- [Context.player(ctx, guid)], do: position
+    aimed =
+      for guid <- targets, is_integer(guid), %{position: position} <- [Context.player(ctx, guid)], do: {guid, position}
+
+    # (a hazard that casts at its player: one, the first picked)
+    aimed = if Map.get(hazard, :cast_at) == :player, do: Enum.take(aimed, 1), else: aimed
+    positions = for {_guid, position} <- aimed, do: position
 
     if positions == [] do
       # Nobody to aim at: nothing explodes.
@@ -394,6 +399,8 @@ defmodule BezgelorWorld.Script.Encounter do
           if(hazard.faction, do: [faction: hazard.faction], else: [])
 
       spawns = for position <- positions, do: {:spawn, hazard.creature, position, opts}
+      # (on itself, or at its player: a telegraph the client places on the cast's primary target goes with them)
+      at = if Map.get(hazard, :cast_at) == :player, do: elem(hd(aimed), 0), else: {:spawned, tag}
 
       spawns ++
         [
@@ -403,7 +410,7 @@ defmodule BezgelorWorld.Script.Encounter do
         ] ++
           hazard_scale(hazard, tag) ++
           [
-            {:cast, {:spawned, tag}, ability.spell4_id, {:spawned, tag}},
+            {:cast, {:spawned, tag}, ability.spell4_id, at},
             {:timer, {:hazard, tag}, hazard.linger_ms}
           ] ++ extra(ability, List.first(targets), ctx)
     end

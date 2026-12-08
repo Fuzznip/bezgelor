@@ -1662,6 +1662,85 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       {:ok, :damaged, _} = damage(zone2, bomb, player2, 1)
       assert eventually(fn -> 76_342 in casts(zone2) end, 4_000), "the fuse is the 20 s Explosion cast"
     end
+
+    # (the tester's checklist, 2026-12-05: "spawns in combat after the intro and line 7444", the words of Gromka's line)
+    test "the first time he appears he waits out Phineas's line, then attacks; one who pulls him first is not attacked anew" do
+      spec = spec(@seek, abilities: [])
+      assert spec_for(@seek).extra["opening_ms"] == 6_500
+      # (the player 40 m off, out of his aggro range)
+      {zone, player, guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {40.0, 0.0, 0.0})
+
+      # (the map script's signal as he first appears)
+      trigger(zone, script_name(zone, guid), :on_signal, [:opening, nil])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, :opening, 6_500}}, &1)) end, 1_000)
+      refute Instance.get_creature(zone, guid).ai.target_guid, "he attacks before the line ends"
+
+      # The line is over: he attacks the nearest player, and the fight is on.
+      trigger(zone, script_name(zone, guid), :on_timer, [:opening, nil])
+      assert eventually(fn -> Instance.get_creature(zone, guid).ai.target_guid == player end, 2_000), "he does not attack when the line ends"
+      assert eventually(fn -> state_of(zone, guid).engaged_at != nil end, 2_000), "the fight did not begin"
+
+      # Pulled already: the end of the line changes nothing.
+      settles = Enum.count(actions(zone), &match?({_, {:settle, :self}}, &1))
+      trigger(zone, script_name(zone, guid), :on_timer, [:opening, nil])
+      Process.sleep(100)
+      assert Enum.count(actions(zone), &match?({_, {:settle, :self}}, &1)) == settles
+      assert script_errors(zone) == []
+    end
+
+    test "one phase; he swings in melee (Punch, Bash: 5 m) and his armor is unbreakable but for Barrage" do
+      s = spec_for(@seek)
+      assert [%{id: 1}] = s.phases
+      assert s.auto_attack == [76_176, 76_177]
+      assert s.interrupt_armor == -1 and s.interrupt_armor_recharge == false
+      assert ability(@seek, "Barrage").spell4_id == 76_262
+    end
+
+    # (TelegraphDamage 14093 has neither 0x1000 nor 0x4000: the client places it by its targetTypeFlags, 2, on the cast's
+    # primary target, as Iruki's Meteor Fire circle. Cast at the unit's own place, the circle stayed where the player was.)
+    test "Homing Missile: the circle is cast at one player and goes with them; when it fills it hurts who stands within 5 m of them, not the group they left" do
+      _ = capture_creature_spells()
+      spec = spec(@seek, abilities: ["Homing Missile"], first: 150, every: 60_000)
+      {zone, carrier, guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      # (the carrier alone within the boss's 40 m of picks at first; the group comes after)
+      data = await_spell_start(76_282)
+      {caster, target, _} = spell_start_units(data)
+      assert target == carrier, "the circle is drawn on #{target}, not the player"
+      refute caster == guid, "the boss casts it himself"
+      assert Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, _}, 76_282, ^carrier}}, &1))
+
+      # the group stands where the circle began; the carrier walks out of it
+      group = join(zone, id: 7_711, position: {4.0, 0.0, 1.0})
+      buddy = join(zone, id: 7_712, position: {22.0, 0.0, 1.0})
+      for n <- 1..6, do: (Instance.player_moved(zone, carrier, {4.0 + 3.0 * n, 0.0, 0.0}, {0.0, 0.0, 0.0}); Process.sleep(100))
+
+      assert_receive {:creature_spell, 76_304, hit}, 10_000
+      assert carrier in hit, "the missile missed its carrier"
+      assert buddy in hit, "nobody beside the carrier was hit"
+      refute group in hit, "the group the carrier left was hit"
+      refute Enum.any?(actions(zone), &match?({_, {:move_to, {:spawned, _}, _, _}}, &1)), "a unit is moved after the player"
+    end
+
+    test "a Bomb-O-Tron's fuse runs from the moment it appears, nobody near it; it explodes after 20 s unless it is killed" do
+      _ = capture_creature_spells()
+      spec = spec(@seek, abilities: ["Spawn Battlebot"], first: 150, every: 60_000)
+      bomb_spec = spec_for(67_724)
+      # (the player 60 m off: no bomb is pulled; the boss stands still)
+      {zone, player, guid} = fight(@seek, spec, {0.0, 0.0, 0.0}, {60.0, 0.0, 0.0}, extra: [{:creature, [67_724], Encounter, bomb_spec}]) |> pull()
+      assert eventually(fn -> length(creatures_of(zone, 67_724, {0.0, 0.0, 0.0}, 30.0)) == 1 end, 3_000), "a Bomb-O-Tron"
+      started = System.monotonic_time(:millisecond)
+      trigger(zone, script_name(zone, guid), :on_timer, [{:ability, 0}, nil])
+      assert eventually(fn -> length(creatures_of(zone, 67_724, {0.0, 0.0, 0.0}, 30.0)) == 2 end, 3_000), "a second Bomb-O-Tron"
+      assert eventually(fn -> Enum.count(casts(zone), &(&1 == 76_342)) == 2 end, 2_000), "the fuse waits for a pull"
+      [first, _second] = creatures_of(zone, 67_724, {0.0, 0.0, 0.0}, 30.0) |> Enum.sort_by(& &1.entity.guid)
+
+      # the first is killed; the second goes off 20 s after it appeared, and hits the player 60 m off
+      {:ok, _, _} = damage(zone, first.entity.guid, player, 1_000_000)
+      assert_receive {:creature_spell, 76_342, hit}, 22_000
+      assert player in hit
+      assert System.monotonic_time(:millisecond) - started >= 19_000, "it went off before its 20 s"
+      refute_receive {:creature_spell, 76_342, _}, 1_500
+    end
   end
 
   # -- Icebox Mk. 2 --------------------------------------------------------------------------------
@@ -2906,6 +2985,50 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       # someone walks up to him: the fight begins
       Instance.player_moved(zone, player, {x + 6.0, y / 1, z / 1}, {0.0, 0.0, 0.0})
       assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "coming near him did not pull him"
+    end
+
+    # (the tester's checklist, 2026-12-05: "spawns in combat after the intro and line 7444"; section 13: on a wipe the
+    # boss goes, the adds and hazards his own script made go, and his ready circle opens again)
+    test "Seek-N-Slaughter appears with his line and attacks when it ends; a wipe takes him, his Bomb-O-Trons and missile away and his ready circle opens again" do
+      spec = spec(@seek, abilities: ["Homing Missile", "Spawn Battlebot"], first: 150, every: 60_000, stagger: 300)
+      zone = dungeon_zone(0, [{:creature, [@seek], SeekNSlaughter, spec}, {:creature, [67_724], Encounter, spec_for(67_724)}])
+      [x, y, z] = Enum.find(doc()["spawns"], &(&1["id"] == "pa-seek-n-slaughter"))["position"]
+      home = {x / 1, y / 1, z / 1}
+      [cx, cy, cz] = doc()["routes"]["transfers"]["positions"]["seminar"]
+      circle = {cx / 1, cy / 1, cz / 1}
+      _player = join(zone, position: circle)
+      did? = fn fun -> Enum.any?(actions(zone), fn {_, a} -> fun.(a) end) end
+
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 3}, nil])
+      boss = eventually(fn -> List.first(creatures_of(zone, @seek, home, 5.0)) end, 3_000)
+      assert boss, "he did not appear: #{inspect(script_errors(zone), limit: 3)}"
+      # His assessment opens as he appears (Phineas's line 7444 with it, played as 4497 opens); he waits for it to end.
+      assert eventually(fn -> status_of(zone, 4497) == :active end, 2_000), "his objective did not open"
+      assert did?.(&match?({:signal, {:creature_id, @seek}, :opening, nil}, &1))
+      refute did?.(&match?({:spawn, @seek, _, %{aggro: true}}, &1)), "he was pulled at once"
+      refute Instance.get_creature(zone, boss.entity.guid).ai.target_guid, "he attacks before the line ends"
+
+      # The line is over: he attacks, a missile is on the player and a Bomb-O-Tron appears.
+      trigger(zone, script_name(zone, boss.entity.guid), :on_timer, [:opening, nil])
+      assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "he does not attack when the line ends"
+      assert eventually(fn -> creatures_of(zone, 67_724, home, 30.0) != [] end, 3_000), "no Bomb-O-Tron"
+      assert eventually(fn -> creatures_of(zone, 56_572, circle, 200.0) != [] end, 3_000), "no missile"
+
+      # A wipe: his script resets first (the zone's order), then the map hears of it.
+      trigger(zone, script_name(zone, boss.entity.guid), :on_evade, [])
+      trigger(zone, "ProtogamesAcademy", :on_unit_evade, [%{creature_id: @seek}])
+      assert eventually(fn -> creatures_of(zone, @seek, home, 400.0) == [] end, 3_000), "he stays after a wipe"
+      assert eventually(fn -> creatures_of(zone, 67_724, home, 400.0) == [] end, 3_000), "a Bomb-O-Tron stays after a wipe"
+      assert eventually(fn -> creatures_of(zone, 56_572, home, 400.0) == [] end, 3_000), "the missile stays after a wipe"
+      assert eventually(fn -> creatures_of(zone, 70_003, circle, 4.0) != [] end, 2_000), "no ready circle after a wipe"
+
+      # Everybody in it: he appears again, in combat at once (his line played the first time).
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:regather, 3}, nil])
+      assert eventually(fn -> did?.(&match?({:timer, {:appear, 3}, 500}, &1)) end, 2_000)
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 3}, nil])
+      assert eventually(fn -> did?.(&match?({:spawn, @seek, _, %{aggro: true}}, &1)) end, 3_000), "he waits for a line again"
+      assert Enum.count(actions(zone), &match?({_, {:signal, {:creature_id, @seek}, :opening, _}}, &1)) == 1
+      assert script_errors(zone) == []
     end
 
     # (a tester's review of reference videos, 2026-12-08; Energy Bolt, his only attack, reaches 200 m: Spell4 76263)

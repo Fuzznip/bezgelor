@@ -428,7 +428,7 @@ def iruki_script():
 
 
 def seek_script():
-    bombs = [spawn(nv(67724, 71204), count=nv(1, 2), radius=10.0, tag='bombs', faction=233)]
+    bombs = [spawn(nv(67724, 71204), count=nv(1, 2), radius=10.0, tag='bombs', faction=233, attack=True)]
     return {
         'module': 'ProtogamesAcademy.SeekNSlaughter',
         'label': 'derived (spells, telegraphs, interrupt armor of Barrage, Bomb-O-Tron) / reference (health, Barrage, the circle, Bomb-O-Tron) / guess (cadence, interrupt armor outside Barrage)',
@@ -450,14 +450,16 @@ def seek_script():
                    'Spell4 76262 / 81647 "e4497 - Seek-N-Slaughter - Barrage"; the module opens 2 interrupt armor for the cast only', jitter=1500),
                 ab('Homing Missile', nv(76282, 81702), 6000, 15000, 'random_player',
                    'derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle) / guess (cadence)',
-                   'Spell4 76282 / 76287 / 76304 "e4497 - Seek-N-Slaughter - Missile"; a unit on the player casts the circle', jitter=1500, hazard=hz(nv(6500, 4000))),
+                   'Spell4 76282 / 76287 / 76304 "e4497 - Seek-N-Slaughter - Missile"; a unit casts the circle at the player (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000, so the client places it by its targetTypeFlags 2 on the cast\'s primary target), so it goes where they go and its chain hurts whoever stands within 5 m of them when it fills: the player carries it out of the group (tester\'s checklist, 2026-12-05)',
+                   jitter=1500, hazard={**hz(nv(6500, 4000)), 'cast_at': 'player'}),
                 ab('Spawn Battlebot', None, 14000, 32000, 'self',
                    'derived (Spell4 76345 "Spawn Battlebot": summon c67724 Bomb-O-Tron) / reference (a Bomb-O-Tron spawns during the fight) / guess (cadence, one on normal and two on veteran)',
                    'The bombs are spawned by the script (Creature2 67724 / 71204); each explodes 20 s later unless killed (the kit below)', jitter=2000, actions=bombs),
             ],
             'extra': {
                 'barrage_armor': 2, 'barrage_ms': nv(8200, 5400),
-                'basis': 'interrupt armor 2 only while Barrage is cast (reference: "Interrupt Armor: 2", "only interruptable during Barrage"); the rest of the time none can be broken (infinite), like Octog\'s Shred (Skullcano)',
+                'opening_ms': 6500,
+                'basis': 'interrupt armor 2 only while Barrage is cast (reference: "Interrupt Armor: 2", "only interruptable during Barrage"); the rest of the time none can be broken (infinite), like Octog\'s Shred (Skullcano); the first time he appears he waits for Phineas\'s line as his assessment opens to end (CommunicatorMessages 7444, "Let\'s see how well these contestants manage threat when asked to move around. Watch your step, folks!", played as his objective 4497 opens) before he attacks the nearest player, unless someone strikes him or comes within his aggro range first (the tester\'s checklist, 2026-12-05: "spawns in combat after the intro and line 7444", the same words as Gromka\'s); opening_ms is a guess: Gromka\'s 8 s for her 127-character line, scaled to this line\'s 101 characters',
             },
         },
     }

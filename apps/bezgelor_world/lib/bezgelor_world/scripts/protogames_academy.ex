@@ -81,8 +81,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
   ]
 
   # The bosses that, the first time they appear, wait for Phineas's line as their assessment opens before they attack
-  # (their script's signal `opening`; Gromka: a tester on the client, 2026-12-07).
-  @openings ["gromka"]
+  # (their script's signal `opening`; Gromka: a tester on the client, 2026-12-07; Seek-N-Slaughter: the tester's
+  # checklist, 2026-12-05, "spawns in combat after the intro and line 7444", as for Gromka).
+  @openings ["gromka", "seek_n_slaughter"]
 
   # The bosses that appear out of combat and wait for an ordinary pull: someone comes within their aggro range or strikes
   # them. Neither the ready circle nor Phineas's line starts the fight (Iruki: a tester's review of reference videos,

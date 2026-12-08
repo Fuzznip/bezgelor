@@ -10553,7 +10553,7 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   row at the boss's level) and that a script places the units instead of the crowd-control states themselves. Where:
   `Scripts.ProtogamesAcademy.Cycle` (`land/2`, `watch/1`), `extra.cycle.variants`. Status: guess.
 - **A Protogames Academy boss appears already in combat with the nearest living player** (Wrathbone when his scene
-  lets him go; Gromka when Phineas's line ends), **except Iruki Boldbeard, who appears out of combat and is pulled as any
+  lets him go; Gromka and Seek-N-Slaughter when Phineas's line ends), **except Iruki Boldbeard, who appears out of combat and is pulled as any
   creature is: someone comes within his aggro range or strikes him.** Basis: guess (a tester's review of reference
   videos, 2026-12-05; Iruki 2026-12-08). Where: `Scripts.ProtogamesAcademy` `spawn_boss/2`, `@pulled`. Status: guess.
 - **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy,
@@ -10640,9 +10640,23 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   burns its own 20 s and goes by itself, whatever the next volley does. The script casts the ground's damage: 76278 names 76532 in `dataBits01`, which the Proxy does not read.
   Only 76532 loses Stay Off Target (4439): the circle takes the player it followed as it stops, with no damage. Where:
   `extra.meteor_fire`. Status: guess.
-- **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); Bomb-O-Tron explodes after its
-  own 20 s Explosion cast unless killed.** Basis: reference ([WG]: "interrupt armor 2", "only interruptable during
-  Barrage"), derived (Explosion 76342). Status: designed.
+- **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); a Bomb-O-Tron appears
+  attacking, so its 20 s Explosion cast runs from the moment it appears whoever is near, and it explodes unless killed.**
+  Basis: reference ([WG]: "interrupt armor 2", "only interruptable during Barrage"), derived (Explosion 76342), guess
+  (that the fuse starts as it appears: the tester's checklist, 2026-12-05, "explode after 20 s unless killed"; before,
+  a bomb nobody came near never lit). Where: `extra.barrage_*`, the Spawn Battlebot spawn's `attack`. Status: designed.
+- **Seek-N-Slaughter's Homing Missile: a unit casts the 5 m circle (76282) at one player, so the client draws it on them
+  and it goes where they go; when it fills, its chain (76287, 76304) hurts whoever stands within 5 m of them.** Basis:
+  derived (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000: the client places it by its `targetTypeFlags`
+  2 on the cast's primary target, as Iruki's Meteor Fire circle), guess (the tester's checklist, 2026-12-05: "a filling
+  circle on one player, to be carried out of the group"; the cadence, 6 s then every 15 s, is ours). Where:
+  `hazard.cast_at` of the ability. Status: guess.
+- **Seek-N-Slaughter: the first time he appears he waits 6.5 s (`opening_ms`) for Phineas's line 7444 as his assessment
+  opens, then attacks the nearest player, unless someone strikes him or comes within his aggro range first; after a
+  wipe he appears in combat.** Basis: guess (the tester's checklist, 2026-12-05: "spawns in combat after the intro and
+  line 7444", the same words as Gromka's, built the same way; the 6.5 s is Gromka's 8 s for her 127-character line
+  scaled to this line's 101 characters: no table gives a voice-over's length). Where: `Scripts.ProtogamesAcademy`
+  `@openings`, `extra.opening_ms`. Status: guess, to time on a client.
 - **Icebox Mk. 2: interrupt armor 2 throughout, a Frost Machine at the pull (a second below 50%), Melee Mech probes
   (two per wave) that detonate after 25 s; the machine re-aims every 14 s instead of spinning.** Basis: derived (spells,
   creatures), reference (the objective texts and challenges 4518, 4934), guess (everything else; [WG] has no text for him).
