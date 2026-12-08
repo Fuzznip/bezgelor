@@ -68,6 +68,17 @@ defmodule BezgelorWorld.DeathRulesTest do
       assert Death.check(:exit_instance, d, 1_000, p) == {:error, :not_offered}
       assert Death.check(nil, d, 1_000, p) == {:error, :unknown_option}
     end
+
+    test "check: an instance's Holo-Crypt is refused while a member of the group fights; the open world's is not" do
+      d = %{options: 0x22, countdown_until: 0, caster_request: nil, place: :instance}
+      p = %{cooldown_left_ms: 0, credits: 0, cost: 0, group_in_combat?: true}
+      assert Death.check(:holocrypt, d, 1, p) == {:error, :group_in_combat}
+      assert Death.check(:exit_instance, d, 1, p) == :ok
+      assert Death.check(:holocrypt, d, 1, %{p | group_in_combat?: false}) == :ok
+      assert Death.check(:holocrypt, %{d | options: 0x03, place: :open}, 1, p) == :ok
+      assert Death.refusal_text(:group_in_combat) =~ "group is in combat"
+      assert Death.refusal_text(:countdown) == nil
+    end
   end
 
   describe "Holo-Crypt places" do

@@ -42,8 +42,9 @@ defmodule BezgelorWorld.Zone.DeathHooks do
     ServerResurrectionUpdate
   }
 
-  alias BezgelorCore.Entity
+  alias BezgelorCore.{Entity, EntityId}
   alias BezgelorWorld.{Death, HoloCrypt, Stuck}
+  alias BezgelorWorld.Group.Manager, as: GroupManager
   alias BezgelorWorld.Ability.Wallet
   alias BezgelorWorld.Zone.PublicEvents
 
@@ -60,6 +61,9 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   # How far a player may stand from the corpse to resurrect it (the spells'
   # range is checked by the cast; this only stops a request across the map).
   @rez_reach 40.0
+
+  # How often an auto-release held back by the group's fight asks again.
+  @force_retry_ms 5_000
 
   @type revive :: (map(), non_neg_integer(), atom(), float() -> map())
 
@@ -143,7 +147,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
         option = if is_atom(rez_type), do: rez_type, else: Death.option(rez_type)
         cooldown_left = cooldown_left(info.character, record.place)
         credits = if option == :wake_here, do: credits(info.character), else: 0
-        p = %{cooldown_left_ms: cooldown_left, credits: credits, cost: record.cost}
+        p = %{cooldown_left_ms: cooldown_left, credits: credits, cost: record.cost, group_in_combat?: group_in_combat?(state, guid, info)}
 
         case Death.check(option, record, now(), p) do
           :ok -> take(state, guid, info, record, option, revive)
@@ -158,6 +162,16 @@ defmodule BezgelorWorld.Zone.DeathHooks do
         state
     end
   end
+
+  # Is a member of the player's group in combat in this zone instance (not the player itself)?
+  defp group_in_combat?(state, guid, %{character: %{id: cid}}) when is_integer(cid) do
+    Enum.any?(GroupManager.members(cid), fn member ->
+      member_guid = EntityId.player(member)
+      member_guid != guid and MapSet.member?(state.players_in_combat, member_guid)
+    end)
+  end
+
+  defp group_in_combat?(_state, _guid, _info), do: false
 
   # A battleground's Wake Here is its respawn: the open world's cooldown does not apply there.
   defp cooldown_left(_character, :pvp), do: 0
@@ -285,6 +299,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
     :telemetry.execute([:bezgelor, :death, :refused], %{count: 1}, %{option: option, reason: reason})
     # The client closed its dialog when the button was pressed: open it again.
     send_show(state, guid, record, cooldown_left)
+    if text = Death.refusal_text(reason), do: BezgelorWorld.Zone.CommandHooks.say(state, guid, text)
     state
   end
 
@@ -295,9 +310,15 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   def info(state, {:force, guid, token}, revive) do
     with %{token: ^token} = record <- record(state, guid),
          %{ghost: %{}} = info <- state.player_info[guid] do
-      Logger.info("[Death] #{character_name(info)}: auto-release to a Holo-Crypt")
-      :telemetry.execute([:bezgelor, :death, :auto_release], %{count: 1}, %{world_id: state.zone_id})
-      holocrypt(state, guid, info, record, revive, :forced)
+      if Death.group_fighting?(record, %{group_in_combat?: group_in_combat?(state, guid, info)}) do
+        # The group still fights: the auto-release waits for the fight, and asks again.
+        Process.send_after(self(), {:death, {:force, guid, token}}, @force_retry_ms)
+        state
+      else
+        Logger.info("[Death] #{character_name(info)}: auto-release to a Holo-Crypt")
+        :telemetry.execute([:bezgelor, :death, :auto_release], %{count: 1}, %{world_id: state.zone_id})
+        holocrypt(state, guid, info, record, revive, :forced)
+      end
     else
       _ -> state
     end

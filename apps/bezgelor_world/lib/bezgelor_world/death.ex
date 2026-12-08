@@ -222,8 +222,13 @@ defmodule BezgelorWorld.Death do
   Can the player take `option` now? `d` is the death record
   (`BezgelorWorld.Zone.DeathHooks`): `options` (the mask offered),
   `countdown_until`, `caster_request`; `now` monotonic ms; `cooldown_left_ms`
-  of Wake Here; `credits` the player has, `cost` of Wake Here. Returns `:ok` or
-  `{:error, reason}`.
+  of Wake Here; `credits` the player has, `cost` of Wake Here;
+  `group_in_combat?`, whether a member of the player's group in the same
+  instance is fighting. Returns `:ok` or `{:error, reason}`.
+
+  An instance's Holo-Crypt is refused while a member of the group fights
+  there (designed, docs/design/designed-values.md "Death: the dialog"): a
+  player who died does not walk back into the fight it died in.
   """
   @spec check(option() | nil, map(), integer(), map()) :: :ok | {:error, atom()}
   def check(nil, _d, _now, _p), do: {:error, :unknown_option}
@@ -236,9 +241,19 @@ defmodule BezgelorWorld.Death do
       option == :wake_here_token and p.cooldown_left_ms <= 0 -> {:error, :not_cooling_down}
       option == :wake_here and p.credits < p.cost -> {:error, :insufficient_credits}
       option == :caster and d[:caster_request] == nil -> {:error, :no_request}
+      option == :holocrypt and group_fighting?(d, p) -> {:error, :group_in_combat}
       true -> :ok
     end
   end
+
+  @doc "Is the Holo-Crypt of death record `d` closed because the group fights (`p` as for `check/4`)?"
+  @spec group_fighting?(map(), map()) :: boolean()
+  def group_fighting?(d, p), do: d[:place] == :instance and p[:group_in_combat?] == true
+
+  @doc "The chat line for a refused choice the dialog cannot explain, or nil."
+  @spec refusal_text(atom()) :: String.t() | nil
+  def refusal_text(:group_in_combat), do: "You cannot wake at the Holo-Crypt while a member of your group is in combat."
+  def refusal_text(_reason), do: nil
 
   @doc "Milliseconds left until `ready_at` (a DateTime or nil) at `now` (a DateTime)."
   @spec cooldown_left_ms(DateTime.t() | nil, DateTime.t()) :: non_neg_integer()

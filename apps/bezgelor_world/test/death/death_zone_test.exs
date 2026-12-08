@@ -283,6 +283,53 @@ defmodule BezgelorWorld.DeathZoneTest do
       Instance.resurrect(zone, guid, Death.flag(:holocrypt))
       assert_receive {:teleport_to, %{source: :holocrypt, world_id: @protogames_academy}}, 2_000
     end
+
+    test "the Holo-Crypt is refused while a member of the group fights in the instance, also to the auto-release" do
+      alias BezgelorWorld.Group.Manager
+
+      rules(:gentle, %{countdown_ms: 0, force_rez_ms: 300})
+      start = {-24_400.0, -974.0, -28_977.0}
+
+      zone =
+        start_zone(
+          world_id: @protogames_academy,
+          instance_id: 800_000 + System.unique_integer([:positive]),
+          instance: %{kind: :dungeon, difficulty: 0, owner: {:solo, 1}}
+        )
+
+      [dead_id, fighter_id] = [9_450_001, 9_450_002]
+      dead = enter(zone, connection(), id: dead_id, position: start, character: [level: 10])
+      fighter = enter(zone, connection(), id: fighter_id, position: start, character: [level: 10])
+      Manager.sync()
+      {:ok, group} = Manager.form_group([dead_id, fighter_id], dead_id)
+
+      on_exit(fn ->
+        for cid <- [dead_id, fighter_id] do
+          Manager.leave_group(cid, group)
+          Manager.player_offline(cid)
+        end
+
+        Manager.sync()
+      end)
+
+      # The other member fights a creature of the instance.
+      {:ok, creature} = Instance.spawn_creature(zone, 1, {-24_410.0, -974.0, -28_977.0})
+      damage(zone, creature, fighter, 1)
+      collect_packets(300)
+
+      die(zone, dead)
+      Instance.resurrect(zone, dead, Death.flag(:holocrypt))
+      assert await_dead_show().flags == Death.flag(:holocrypt) + Death.flag(:exit_instance)
+      # The auto-release (300 ms) waits for the fight too.
+      refute_receive {:teleport_to, _}, 600
+      assert health(zone, dead) == 0
+
+      # The fight over, the Holo-Crypt opens.
+      damage(zone, creature, fighter, 10_000_000)
+      collect_packets(300)
+      Instance.resurrect(zone, dead, Death.flag(:holocrypt))
+      assert_receive {:teleport_to, %{source: :holocrypt, world_id: @protogames_academy}}, 2_000
+    end
   end
 
   describe "another player's resurrection" do

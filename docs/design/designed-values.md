@@ -1938,6 +1938,11 @@ docs/research/2026-10-14-death-and-flavour.md.
   "If you are in the open world, you can either revive at a nearby holo-crypt or pay a fine to
   revive here"; NexusForever offers Wake Here everywhere — `Death.options/3`, `Death.place/1` —
   derived (open world), guess (instances), NF deviation
+- `An instance's Holo-Crypt is refused while a member of the player's group is in combat in that
+  instance; the dialog comes back with a chat line that says why, and the auto-release waits for the
+  fight (it asks again every 5 s). Exit Instance stays open` — a player who died does not walk back
+  into the fight it died in; no source says whether retail held the Holo-Crypt back —
+  `Death.check/4`, `Zone.DeathHooks.resurrect/4`, `Zone.DeathHooks.info/3` — designed
 - `Wake Here stays in the dialog while it cools down (the button shows the time left)` — Death.lua
   shows the Wake Here frame when bWakeHere is set and disables it while fWakeHereCooldown > 0;
   NexusForever leaves the flag out instead — `Death.options/3` — derived, NF deviation
