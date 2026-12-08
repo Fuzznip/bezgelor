@@ -111,6 +111,24 @@ defmodule BezgelorWorld.Spell.RepeatCastTest do
     refute Enum.any?(second, &match?({:damage, 0x2000_0001, _, _}, &1))
   end
 
+  # (`hold_facing: true`, a script's: Gromka's Shield and Destroy, 76201, a cast on herself with no telegraph, holds
+  # the facing she has instead of turning after the players; a tester on the client, 2026-12-07)
+  test "a cast with hold_facing holds its caster's facing though it has no telegraph" do
+    unit = %{@totem | rotation: {1.25, 0.0, 0.0}}
+    request = %{spell4_id: 76_201, target_id: unit.guid, user_initiated: false}
+    {_caster, plain} = Caster.cast(Caster.new(), request, unit, 0)
+    refute Enum.any?(plain, &match?({:hold_facing, _}, &1))
+
+    {_caster, held} = Caster.cast(Caster.new(), Map.put(request, :hold_facing, true), unit, 0)
+    assert {:hold_facing, 1.25} in held
+
+    # (a point: it turns to look at it, Gromka at the middle of her room wherever her Teleport left her)
+    {_caster, toward} = Caster.cast(Caster.new(), Map.put(request, :hold_facing, {10.0, 0.0, 0.0}), unit, 0)
+    assert [{:hold_facing, yaw}] = for({:hold_facing, _} = a <- toward, do: a)
+    assert_in_delta yaw, Telegraph.angle_to(@pos, {10.0, 0.0, 0.0}), 0.0001
+    refute_in_delta yaw, 1.25, 0.1
+  end
+
   test "without repeat_ms the cast runs once" do
     {caster, started} = Caster.cast(Caster.new(), %{spell4_id: @flamethrower, target_id: 0, user_initiated: false}, @totem, 0)
     [id] = for {:schedule, _, id} <- started, do: id

@@ -2836,21 +2836,6 @@
      ],
      "abilities": [
       {
-       "name": "Firebolt Volley",
-       "spell4_id": 76199,
-       "first_ms": 3000,
-       "every_ms": 5500,
-       "jitter_ms": 500,
-       "target": "target",
-       "phases": [
-        1,
-        2,
-        3
-       ],
-       "basis": "derived (spell: 0.725 s cast) / guess (cadence); Spell4 76199 \"e4496 - Gromka - Auto-Attack #1\": her ranged filler between casts",
-       "provenance": "guess"
-      },
-      {
        "name": "Demon's Step",
        "spell4_id": 82164,
        "first_ms": 12000,
@@ -2917,7 +2902,12 @@
          }
         }
        },
-       "dispel": 76203
+       "dispel": 76203,
+       "face": [
+        -24462.77,
+        -974.41,
+        -28831.55
+       ]
       },
       "stages": {
        "1": {
@@ -2937,7 +2927,7 @@
            -974.61,
            -28841.04
           ],
-          "yaw": -1.647,
+          "yaw": -1.822,
           "spin": "left"
          },
          {
@@ -3079,7 +3069,7 @@
         "veteran": 1.5
        },
        "ms": {
-        "normal": 21000,
+        "normal": 29000,
         "veteran": 60000
        }
       },
@@ -3186,7 +3176,7 @@
       },
       "opening_ms": 8000,
       "attack_range": 5.0,
-      "basis": "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); on normal they turn 0.3202 of a turn in 21 s (a tester's marking on the client, 2026-12-07: the top left totem, which turns from the pull, at 2.012 rad, 115 degrees, past its first facing 20 s into her first cast bar, which begins 1 s after the pull; 8.5% slower than the 3 turns in 180 s of the ForcedMove rows' dataBits08 and dataBits03 read as turns in ms); on veteran 1.5 turns in 60 s, that reading (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-07); eight totems stand in fixed places, two at each side of the room's bottom, middle and top and two on its axis between, each facing as placed and turning anticlockwise from above but the two on the right of the middle and of the top as seen from the bottom end, which turn clockwise (a tester's placing on the client with /c script mark, 2026-12-07); in stage 3 the same but for the bottom left and middle right ones, six (a tester's review of reference videos, 2026-12-07), each facing as a tester marked it on the client but the top right one, which faces as in stage 1 (2026-12-07); the bottom right one faces at the start of stage 1 as its stage 3 mark too (a tester, 2026-12-07: it stood too far anticlockwise); the Flame Waves come in stages 2 and 3 from the moment she begins her Teleport until the stage's Shield and Destroy ends: seven rows across the room, 15.4 m apart along it and starting on alternate sides 34.6 m from its axis, each send a wave every 3.8 s straight across (20% more often than the 4.75 s first read off the reference videos: a tester on the client, 2026-12-07) (a tester's review of reference videos and the row places measured on the client, 2026-12-07: the first row's start at -24479.53, -972.9, -28882.72, the last's at -24411.18, -972.91, -28820.69; 4.5 to 5 s between the waves of a row, at most three in a row at once, none crossing another; the same in stage 3, though https://wildstar.fandom.com/wiki/Patch_09/29/2015 has them slightly less often, guess); a wave walks at the speed of Flame Wave (Move) 76222, 100 m in 15 s (derived), for 12.75 s, 85 m, to the far wall (a tester: 12.5 to 13 s), and is gone; it stands on the floor, at a height between those of her two Teleport anchors, as the field reaches 0.5 m up and down (TelegraphDamage 14068; derived); health thresholds 66% and 33% (guess); the first time she appears she waits for Phineas's line as her assessment opens to end (CommunicatorMessages 7439, \"... there's a new challenge: Don't stand in the red!\", played as her objective 4496 opens) before she attacks the nearest player, unless someone strikes her or comes within her aggro range first (a tester on the client, 2026-12-07; opening_ms, the line's 8 s, is a guess: no table gives a voice-over's length); her swings (76199, 76200) reach 5 m, not their Spell4's max range of 200 m, a nominal one: with it she struck players across her room whom she does not chase (a tester on the client, 2026-12-07; the 5 m, the reach of a creature's melee swing, is a guess)"
+      "basis": "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); on normal they turn 0.3202 of a turn in 29 s (a tester's marking on the client, 2026-12-07: the top left totem, which turns from the pull, at 2.012 rad, 115 degrees, past its first facing 20 s into her first cast bar, 29 s after the totems light as her opening line begins (the line's 8 s, then her cast 1 s after the pull); 34% slower than the 3 turns in 180 s of the ForcedMove rows' dataBits08 and dataBits03 read as turns in ms); on veteran 1.5 turns in 60 s, that reading (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-07); eight totems stand in fixed places, two at each side of the room's bottom, middle and top and two on its axis between, each facing as placed and turning anticlockwise from above but the two on the right of the middle and of the top as seen from the bottom end, which turn clockwise (a tester's placing on the client with /c script mark, 2026-12-07); in stage 3 the same but for the bottom left and middle right ones, six (a tester's review of reference videos, 2026-12-07), each facing as a tester marked it on the client but the top right one, which faces as in stage 1 (2026-12-07); the bottom right one faces at the start of stage 1 10 degrees clockwise of its stage 3 mark (a tester, 2026-12-07: it stood too far anticlockwise, and at the mark its flame came a little too close to the ready circle); the Flame Waves come in stages 2 and 3 from the moment she begins her Teleport until the stage's Shield and Destroy ends: seven rows across the room, 15.4 m apart along it and starting on alternate sides 34.6 m from its axis, each send a wave every 3.8 s straight across (20% more often than the 4.75 s first read off the reference videos: a tester on the client, 2026-12-07) (a tester's review of reference videos and the row places measured on the client, 2026-12-07: the first row's start at -24479.53, -972.9, -28882.72, the last's at -24411.18, -972.91, -28820.69; 4.5 to 5 s between the waves of a row, at most three in a row at once, none crossing another; the same in stage 3, though https://wildstar.fandom.com/wiki/Patch_09/29/2015 has them slightly less often, guess); a wave walks at the speed of Flame Wave (Move) 76222, 100 m in 15 s (derived), for 12.75 s, 85 m, to the far wall (a tester: 12.5 to 13 s), and is gone; it stands on the floor, at a height between those of her two Teleport anchors, as the field reaches 0.5 m up and down (TelegraphDamage 14068; derived); health thresholds 66% and 33% (guess); the first time she appears she waits for Phineas's line as her assessment opens to end (CommunicatorMessages 7439, \"... there's a new challenge: Don't stand in the red!\", played as her objective 4496 opens) before she attacks the nearest player, unless someone strikes her or comes within her aggro range first, her totems lit and turning from the line's start (a tester on the client, 2026-12-07; opening_ms, the line's 8 s, is a guess: no table gives a voice-over's length); for each Shield and Destroy she turns to the middle of her room and holds that facing, wherever her Teleport left her (cycle face: the middle wave row's midpoint, on the room's axis, derived from the measured rows; a tester on the client, 2026-12-08); her swings (76199, 76200) reach 5 m, not their Spell4's max range of 200 m, a nominal one: with it she struck players across her room whom she does not chase (a tester on the client, 2026-12-07; the 5 m, the reach of a creature's melee swing, is a guess)"
      }
     },
     "provenance": "guess"

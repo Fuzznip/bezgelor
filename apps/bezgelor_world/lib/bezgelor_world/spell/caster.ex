@@ -2604,8 +2604,16 @@ defmodule BezgelorWorld.Spell.Caster do
     # current heading (0x140546e60 -> 0x14054b1b0 -> 0x1405b42d0), so the turn goes out first and
     # holds; without it the client drew it along whatever way it saw the creature face, while the
     # hit was tested along the yaw sent. A turret is not turned: the client aims it itself
-    # (`Zone.CreatureCombat` `unturned/2`).
-    hold = if start_telegraphs != [], do: [{:hold_facing, yaw(unit)}], else: []
+    # (`Zone.CreatureCombat` `unturned/2`). A script's cast with `hold_facing: true` holds its facing so too, with no
+    # telegraph: the Protogames Academy's Shield and Destroy, which Gromka turned after the players through (a tester
+    # on the client, 2026-12-07). `hold_facing: {x, y, z}` turns it to look at that point first: Gromka faces the middle
+    # of her room for each one, wherever her Teleport left her (a tester on the client, 2026-12-08).
+    hold =
+      case Map.get(request, :hold_facing) do
+        {x, _, _} = at when is_number(x) -> [{:hold_facing, BezgelorCore.Telegraph.angle_to(unit.position, at)}]
+        true -> [{:hold_facing, yaw(unit)}]
+        _ -> if start_telegraphs != [], do: [{:hold_facing, yaw(unit)}], else: []
+      end
 
     if start_telegraphs != [],
       do: log_telegraph_start(unit, cast_id, spell4, request, start_telegraphs)

@@ -1000,7 +1000,12 @@ Within each area the most gameplay-relevant entries come first.
   during a cast is not settled. Where: `spell/caster.ex` `start/6` (`{:hold_facing, yaw}`),
   `zone/creature_combat.ex` `hold_facing/2`, `zone/instance.ex` `aim_creature_cast/4`.
   Status: designed (client test: confirmed for the NPE Legionnaires and the Dominion lane's
-  turrets, which the instance data spawns as entity type 0).
+  turrets, which the instance data spawns as entity type 0). A script's cast with `hold_facing: true`
+  holds so too without a telegraph: the Protogames Academy's Shield and Destroy (`Cycle`), which
+  Gromka turned after the players through (a tester on the client, 2026-12-07). With `hold_facing: {x, y, z}`
+  (the cycle's `face`) it turns to the point first: Gromka faces the middle of her room for each cast, where the
+  middle row of Flame Waves crosses the room's axis, wherever her Teleport left her (a tester on the client,
+  2026-12-08; the point is derived from the measured wave rows).
 - **A creature's ability with a cast bar holds its facing too, telegraph or not (2026-12-07).** An
   unscripted creature's ability (`Zone.CreatureAbilityRotation`) with a cast bar turns it toward its
   target as the cast starts (SetRotation) and holds that facing for the bar; it faces its target again
@@ -10048,12 +10053,13 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   held on (`repeat_ms`: its damage every 0.5 s in the one cast, its cone placed where the totem then faces; cast again
   every 0.5 s, the client drew the cone afresh each time, a flicker, a tester 2026-12-07), the script turning each
   totem a step every 0.5 s,
-  0.3202 of a turn in 21 s on normal (a tester's marking on the client, 2026-12-07: the top left totem 115 degrees past
-  its first facing 20 s into her first cast bar, 21 s after the pull; the ForcedMove rows read as turns in ms give 3
-  in 180 s, 8.5% faster); the first time she appears she waits 8 s (`opening_ms`) for Phineas's line as her
+  0.3202 of a turn in 29 s on normal (a tester's marking on the client, 2026-12-07: the top left totem 115 degrees past
+  its first facing 20 s into her first cast bar, 29 s after the totems light as her opening line begins; the
+  ForcedMove rows read as turns in ms give 3 in 180 s, 51% faster); the first time she appears she waits 8 s (`opening_ms`) for Phineas's line as her
   assessment opens (CommunicatorMessages 7439, "... Don't stand in the red!", played as her objective 4496 opens)
   before she attacks the nearest player, unless someone strikes her or comes within her aggro range first (a tester
-  on the client, 2026-12-07; the 8 s is a guess: no table gives a voice-over's length); her swings (76199, 76200)
+  on the client, 2026-12-07; the 8 s is a guess: no table gives a voice-over's length), her totems lit and turning
+  from the line's start (a tester on the client, 2026-12-07); her swings (76199, 76200)
   reach 5 m (`attack_range`, guess: a melee swing's reach), not their Spell4's nominal 200 m, with which she struck
   players across her room and 1.5 in 60 s on veteran (those rows), each anticlockwise from above but the two on the right of the middle and of
   the top as seen from the bottom end, which turn clockwise; in the last stage six of them stand, not the bottom left

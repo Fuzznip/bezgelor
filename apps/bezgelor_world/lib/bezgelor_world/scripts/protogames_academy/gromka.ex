@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
   The Flamethrower is a held cone (its damage row ticks every 0.5 s until removed) whose proxy is Random
   Spin (76210), a 50 / 50 choice of Spin Left (76211) and Spin Right (76212): ForcedMove rows of no
   distance that turn the totem `turns` times round in `ms` (veteran 1.5 in 60 s: dataBits08 and dataBits03,
-  our reading; normal 0.3202 in 21 s, as a tester measured it on the client, against those rows' 3 in 180 s). Here the script turns each totem a step every 0.5 s
+  our reading; normal 0.3202 in 29 s, as a tester measured it on the client, against those rows' 3 in 180 s). Here the script turns each totem a step every 0.5 s
   (`{:turn, ...}`). Each totem casts the cone once and holds it on (`repeat_ms:`: its damage every 0.5 s in the
   one cast, placed where the totem then faces), so the client draws the cone once and does not redraw it.
 
@@ -36,7 +36,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
 
   The first time she appears (the map script's signal `opening`) she does not attack at once: she waits out Phineas's
   line as her assessment opens (CommunicatorMessages 7439, played as her objective opens) for `extra.opening_ms`, then
-  attacks the nearest player, unless someone struck her or came within her aggro range before.
+  attacks the nearest player, unless someone struck her or came within her aggro range before. Her totems light and turn
+  as the line begins.
 
   Signals to the map script: `boss_engaged` / `boss_reset` / `boss_down`, `shield_failed`.
   """
@@ -104,13 +105,14 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
     s = state(ctx)
     totems = for guid <- Context.spawned(ctx, "totems"), match?(%{alive?: true}, Context.creature(ctx, guid)), do: guid
 
-    if s.phase == nil or totems == [] do
+    # (before the fight, only while Phineas opens it: `on_signal(:opening, ...)`)
+    if (s.phase == nil and not Map.get(s, :opening, false)) or totems == [] do
       :ok
     else
       lit = Map.get(s, :lit, MapSet.new())
       light = for guid <- totems, guid not in lit, do: {:cast, guid, @flamethrower, nil, repeat_ms: @tick_ms}
       s = Map.put(s, :lit, MapSet.new(totems))
-      step = if stage(ctx, s.phase)["spin"], do: step(ctx), else: 0.0
+      step = if stage(ctx, s.phase || 1)["spin"], do: step(ctx), else: 0.0
 
       if step == 0.0 do
         {light, s}
@@ -141,7 +143,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
 
   @impl true
   # (the map script, as she appears for the first time: she waits for Phineas's line, a tester on the client, 2026-12-07)
-  def on_signal(:opening, _data, ctx), do: [{:timer, :opening, args(ctx).extra["opening_ms"] || 0}]
+  # The totems light and turn as the line begins (a tester on the client, 2026-12-07).
+  def on_signal(:opening, _data, ctx) do
+    {[{:timer, :opening, args(ctx).extra["opening_ms"] || 0}, {:cancel_timer, :flame}, {:timer, :flame, 0}], Map.put(state(ctx), :opening, true)}
+  end
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
@@ -164,7 +169,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
     home = if home? and state(ctx).spot != "top", do: teleport(ctx, "top"), else: []
 
     # (a wipe takes the totems away too, until the next pull: a tester on the client, 2026-12-07)
-    {actions ++ clear() ++ [{:auto_attack, :self, false}] ++ home, Map.merge(s, %{spot: "top", spins: %{}, standing: nil})}
+    {actions ++ clear() ++ [{:auto_attack, :self, false}] ++ home, Map.merge(s, %{spot: "top", spins: %{}, standing: nil, opening: false})}
   end
 
   # The first stage's totems, there from her spawn (unlit until the pull; a tester on the client, 2026-12-07), or

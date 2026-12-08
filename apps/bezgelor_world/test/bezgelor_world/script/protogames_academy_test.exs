@@ -481,7 +481,10 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     end
   end
 
-  defp casts(zone), do: for({_, {:cast, :self, spell, _}} <- actions(zone), do: spell)
+  defp casts(zone), do: actions(zone) |> Enum.map(fn {_, a} -> cast_spell(a) end) |> Enum.reject(&is_nil/1)
+  defp cast_spell({:cast, :self, spell, _}), do: spell
+  defp cast_spell({:cast, :self, spell, _, _}), do: spell
+  defp cast_spell(_), do: nil
   defp aura_ids(zone, guid), do: for({_, a} <- Map.get(Instance.get_creature(zone, guid), :auras) || %{}, do: a.spell4_id)
   defp casts_at_spawned(zone), do: for({_, {:cast, {:spawned, _}, spell, _}} <- actions(zone), do: spell)
   # Gromka's totems' flame: each totem's one held cast (`repeat_ms`), and any other cast of it
@@ -564,8 +567,10 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
       refute Enum.any?(entity_commands(), &face_unit?(&1, guid, player))
 
-      # Control: the same pull without the flag turns him to the player (the check can see a turn).
-      {_zone, player, guid} = fight(@invulnotron, %{spec | fixed_facing: false}, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      # Control: the same pull without the flag turns him to the player (the check can see a turn); his cast later,
+      # as a Shield and Destroy holds the facing it begins with (`hold_facing`).
+      control = %{spec | fixed_facing: false} |> update_in([Access.key(:extra), "cycle"], &Map.put(&1, "first_ms", 60_000))
+      {_zone, player, guid} = fight(@invulnotron, control, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> Enum.any?(entity_commands(), &face_unit?(&1, guid, player)) end, 4_000)
     end
 
@@ -824,6 +829,12 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       {zone, _player, guid} = fight(@gromka, spec, @gromka_top, {-24_439.7, -974.09, -28_801.1}) |> pull()
       assert eventually(fn -> 76_201 in casts(zone) end, 4_000), "Shield and Destroy: #{inspect(casts(zone))}"
       assert armor_of(zone, guid) == 3
+      # (she keeps the facing she has through the cast, not turning after the players: a tester on the client, 2026-12-07)
+      assert eventually(fn -> is_number(Map.get(Instance.get_creature(zone, guid), :facing_held)) end, 2_000), "she turns during her cast"
+      # ... and that facing looks at the middle of her room, wherever she stands (a tester on the client, 2026-12-08)
+      [fx, fy, fz] = spec.extra["cycle"]["face"]
+      her = Instance.get_creature(zone, guid)
+      assert_in_delta her.facing_held, BezgelorCore.Telegraph.angle_to(her.entity.position, {fx, fy, fz}), 0.001
       assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) != [] end, 3_000), "no totems"
       assert eventually(fn -> flames_held(zone) == 8 end, 3_000), "the totems' flame"
       await_spell_start(76_209)
@@ -840,10 +851,11 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       end
 
       # The rate a tester measured on the client (2026-12-07): the top left totem 2.012 rad round 20 s into her first
-      # cast bar, which begins 1 s after the pull.
+      # cast bar, 29 s after the totems light as her opening line begins (its 8 s, then her cast 1 s after the pull).
+      assert spec.extra["opening_ms"] == 8_000
       spin = spec.extra["spin"]
       [turns, ms] = for k <- ["turns", "ms"], do: if(is_map(spin[k]), do: spin[k]["normal"], else: spin[k])
-      assert_in_delta 2 * :math.pi() * turns * 21_000 / ms, 2.012, 0.001
+      assert_in_delta 2 * :math.pi() * turns * 29_000 / ms, 2.012, 0.001
 
       # A totem never stops turning: it faces another way a second later, and again a second after that.
       yaws = fn -> for c <- creatures_of(zone, 67_609, @gromka_top, 150.0), into: %{}, do: {c.entity.guid, elem(c.entity.rotation, 0)} end
@@ -855,6 +867,26 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       for {totem, yaw} <- first, do: assert(second[totem] != yaw and third[totem] != second[totem], "a totem stands still")
       # ... in the one cast each, held on as it turns (cast again each tick, the client drew the cone afresh, a flicker)
       assert flames_held(zone) == 8 and flames_cast(zone) == 0, "the flame was cast again"
+    end
+
+    # (her data's abilities as they are, not stripped: a Firebolt Volley, her swing 76199 cast on a timer, struck players
+    # across her room before her first cast and after her Teleport; a tester on the client, 2026-12-08)
+    test "she never swings at a player out of her reach: not before her first cast, not after an interrupt, not across her teleport" do
+      top = {-24_424.6, -974.09, -28_788.1}
+      bottom = {-24_513.94, -974.71, -28_865.23}
+      spec = quick(spec(@gromka, auto_attack: [76_199, 76_200]))
+      refute Enum.any?(spec_for(@gromka).abilities, &(&1.spell4_id in [76_199, 76_200])), "an ability casts her swing"
+
+      # (the player 20 m from her, beyond her 5 m swings)
+      {zone, player, guid} = fight(@gromka, spec, top, {-24_439.7, -974.09, -28_801.1}) |> pull()
+      swings = fn -> Enum.count(casts(zone), &(&1 in [76_199, 76_200])) end
+      assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+      Process.sleep(1_000)
+      health_pct(zone, guid, player, 65)
+      assert eventually(fn -> Context.distance(Instance.get_creature(zone, guid).entity.position, bottom) < 1.0 end, 3_000)
+      Process.sleep(2_000)
+      assert swings.() == 0, "she swung: #{inspect(casts(zone))}"
     end
 
     test "the first stage's totems stand from her spawn, unlit; her first cast lights them, not new ones" do
@@ -878,7 +910,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> flames_held(zone) == 16 end, 1_000), "the new totems are not lit"
     end
 
-    test "the first time she appears she waits out Phineas's line, then attacks; one who pulls her first is not attacked anew; her swings reach 5 m" do
+    test "the first time she appears her totems light and she waits out Phineas's line, then attacks; one who pulls her first is not attacked anew; her swings reach 5 m" do
       spec = quick(spec(@gromka, abilities: []))
       # (the player 40 m off, out of her aggro range)
       {zone, player, guid} = fight(@gromka, spec, @gromka_top, {-24_464.6, -974.09, -28_788.1})
@@ -888,12 +920,15 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       trigger(zone, script_name(zone, guid), :on_signal, [:opening, nil])
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, :opening, 8_000}}, &1)) end, 1_000)
       refute Instance.get_creature(zone, guid).ai.target_guid, "she attacks before the line ends"
-      refute flames_held(zone) > 0
+      # (her totems light and turn as the line begins, before the fight)
+      assert eventually(fn -> flames_held(zone) == 8 end, 1_000), "the totems wait for the pull"
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:turn, _, _, 500}}, &1)) end, 1_000), "the totems do not turn"
 
       # The line is over: she attacks the nearest player, and the fight is on (the totems lit).
       trigger(zone, script_name(zone, guid), :on_timer, [:opening, nil])
       assert eventually(fn -> Instance.get_creature(zone, guid).ai.target_guid == player end, 2_000), "she does not attack when the line ends"
-      assert eventually(fn -> flames_held(zone) == 8 end, 2_000)
+      assert eventually(fn -> state_of(zone, guid).engaged_at != nil end, 2_000), "the fight did not begin"
+      assert flames_held(zone) == 8, "the totems were lit again at the pull"
 
       # Pulled already: the end of the line changes nothing.
       settles = Enum.count(actions(zone), &match?({_, {:settle, :self}}, &1))
@@ -924,6 +959,12 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert_action(zone, {:despawn, {:spawned, "totems"}})
       before = length(Enum.filter(casts(zone), &(&1 == 76_201)))
       assert eventually(fn -> length(Enum.filter(casts(zone), &(&1 == 76_201))) > before end, 5_000), "the second Shield and Destroy"
+      # (she casts it facing the middle of her room, not the way she looked before her Teleport: a tester on the client,
+      # 2026-12-08)
+      [fx, fy, fz] = spec.extra["cycle"]["face"]
+      middle = BezgelorCore.Telegraph.angle_to(bottom, {fx, fy, fz})
+      assert eventually(fn -> match?(%{facing_held: yaw} when abs(yaw - middle) < 0.001, Instance.get_creature(zone, guid)) end, 2_000),
+             "she faces #{inspect(Map.get(Instance.get_creature(zone, guid), :facing_held))}, not the middle #{middle}"
       assert creatures_of(zone, 67_609, top, 150.0) == [], "no totems in stage 2"
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
