@@ -588,6 +588,22 @@ defmodule BezgelorWorld.PublicEvent do
 
   def activate(e, _objective_id, _now, _max), do: {e, []}
 
+  @doc """
+  An objective succeeds whatever it counts (a tester starting an instance at a later boss,
+  `BezgelorWorld.Instances.BossStart`): from active or inactive, without being activated first, so
+  the units an objective brings when it opens do not appear. What follows a success follows: the
+  event's phases, the next step of the sequence, the event's end.
+  """
+  @spec succeed(t(), non_neg_integer(), integer()) :: {t(), out()}
+  def succeed(%__MODULE__{status: :active} = e, objective_id, now) do
+    case e.objectives[objective_id] do
+      %{status: status} when status in [:active, :inactive] -> then_status({e, []}, objective_id, :succeeded, now)
+      _ -> {e, []}
+    end
+  end
+
+  def succeed(e, _objective_id, _now), do: {e, []}
+
   @doc "A script fails an objective (\"don't get hit\": an optional medal lost)."
   @spec fail(t(), non_neg_integer(), integer()) :: {t(), out()}
   def fail(%__MODULE__{status: :active} = e, objective_id, now) do

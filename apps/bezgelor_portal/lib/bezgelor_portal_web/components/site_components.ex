@@ -55,9 +55,82 @@ defmodule BezgelorPortalWeb.SiteComponents do
   end
 
   @doc """
+  The release box on the home page (`id="release-note"`): the current release's version tag and its
+  headline, the title of its entry in the release notes (`release_headline/1`), both linking to that
+  release on the release notes page. When the entry has no title, or no release has a number, the box
+  keeps the fixed text it had before (the tag only when there is a release).
+  """
+  attr :release, :map,
+    default: nil,
+    doc: "`current_release/1`, or nil when no release has a number"
+
+  def release_note(assigns) do
+    title = assigns.release && Map.get(assigns.release, :title)
+    headline = release_headline(title)
+
+    assigns =
+      assign(assigns,
+        headline: headline,
+        full_title: if(headline && headline != String.trim(title), do: title)
+      )
+
+    ~H"""
+    <div id="release-note" class="dispatch">
+      <a :if={@release} href={@release.href} class="hud tag">Release {@release.version}</a>
+      <%= if @headline do %>
+        <p class="release-headline">
+          <a href={@release.href} title={@full_title}>{@headline}</a>
+        </p>
+      <% else %>
+        <p>
+          Every level and instance is open to play. The
+          <a href="/community/docs/roadmap">roadmap</a>
+          says how well each part is tested. To report a problem, type <.game_command>/c bug</.game_command> in the game.
+          <a href="/news">Development news</a>
+        </p>
+      <% end %>
+    </div>
+    """
+  end
+
+  @headline_max 140
+
+  @doc """
+  A release title as the home page shows it: whole when it is #{@headline_max} characters or fewer;
+  longer, cut at the last word boundary that leaves room for an ellipsis, without a dangling comma
+  or colon, then "…". Nil for no title or a blank one.
+  """
+  @spec release_headline(String.t() | nil) :: String.t() | nil
+  def release_headline(nil), do: nil
+
+  def release_headline(title) do
+    title = String.trim(title)
+
+    cond do
+      title == "" ->
+        nil
+
+      String.length(title) <= @headline_max ->
+        title
+
+      true ->
+        head = String.slice(title, 0, @headline_max)
+
+        cut =
+          case Regex.run(~r/^(.*\S)\s/u, head) do
+            [_, words] -> words
+            nil -> String.slice(title, 0, @headline_max - 1)
+          end
+
+        String.replace(cut, ~r/[\s,;:]+$/u, "") <> "…"
+    end
+  end
+
+  @doc """
   The newest release that has a version number in the release notes the server ships
-  (`BezgelorWorld.BugReport.ReleaseNotes`), as `%{version, date, date_label, href}`, the link going
-  to that release on the release notes page; nil when none has a number.
+  (`BezgelorWorld.BugReport.ReleaseNotes`), as `%{version, date, date_label, href, title}`, the link
+  going to that release on the release notes page and the title being its entry's (the headline on
+  the home page); nil when none has a number.
   """
   @spec current_release([map()]) :: map() | nil
   def current_release(entries \\ BezgelorWorld.BugReport.ReleaseNotes.entries()) do
@@ -70,7 +143,8 @@ defmodule BezgelorPortalWeb.SiteComponents do
           version: entry.version,
           date: entry.date,
           date_label: release_date(entry.date),
-          href: "/community/release-notes#release-#{entry.date}"
+          href: "/community/release-notes#release-#{entry.date}",
+          title: Map.get(entry, :title)
         }
     end
   end

@@ -24,6 +24,14 @@ defmodule BezgelorPortalWeb.Admin.MetricsData do
   @spec tick_p95([map()]) :: [map()]
   def tick_p95(history), do: per_zone(history, & &1.p95_ms)
 
+  @doc """
+  Tick lateness p95 in ms (how long after its due time a tick started: its
+  wait in the zone's mailbox), one series per zone instance; a sample from
+  before lateness was recorded is a gap.
+  """
+  @spec tick_lateness_p95([map()]) :: [map()]
+  def tick_lateness_p95(history), do: per_zone(history, &Map.get(&1, :lateness_p95_ms))
+
   @doc "Players per zone instance."
   @spec zone_players([map()]) :: [map()]
   def zone_players(history), do: per_zone(history, & &1.players)

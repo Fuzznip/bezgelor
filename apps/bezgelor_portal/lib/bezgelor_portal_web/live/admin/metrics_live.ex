@@ -96,6 +96,16 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
         floor: settings[:zone_tick_p95_ms]
       },
       %{
+        id: "tick-lateness",
+        title: "Zone tick lateness p95 (ms)",
+        note:
+          "How long after its due time a tick started (its wait in the zone's mailbox). " <>
+            "Alert above #{settings[:zone_tick_lateness_p95_ms]} ms",
+        series: MetricsData.tick_lateness_p95(history),
+        threshold: settings[:zone_tick_lateness_p95_ms],
+        floor: settings[:zone_tick_lateness_p95_ms]
+      },
+      %{
         id: "online",
         title: "Players online",
         series: MetricsData.online(history) ++ MetricsData.zone_players(history)
@@ -223,6 +233,8 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
                   <th class="text-right">p95</th>
                   <th class="text-right">Max</th>
                   <th class="text-right">Last</th>
+                  <th class="text-right" title="How long after its due time a tick started (p95)">Late p95</th>
+                  <th class="text-right">Late max</th>
                   <th class="text-right">Since tick</th>
                 </tr>
               </thead>
@@ -238,6 +250,13 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
                   </td>
                   <td class="text-right">{MetricsData.short(z.max_ms)} ms</td>
                   <td class="text-right">{MetricsData.short(z.last_ms)} ms</td>
+                  <td class={[
+                    "text-right lateness-p95",
+                    Map.get(z, :lateness_p95_ms, 0) > @settings[:zone_tick_lateness_p95_ms] && "text-error font-semibold"
+                  ]}>
+                    {MetricsData.short(Map.get(z, :lateness_p95_ms))} ms
+                  </td>
+                  <td class="text-right lateness-max">{MetricsData.short(Map.get(z, :lateness_max_ms))} ms</td>
                   <td class="text-right">{z.age_ms} ms</td>
                 </tr>
               </tbody>

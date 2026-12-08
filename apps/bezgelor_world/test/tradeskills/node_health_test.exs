@@ -49,6 +49,31 @@ defmodule BezgelorWorld.Tradeskills.NodeHealthTest do
     assert packet.properties == [{7, 1540.0, 1540.0}]
   end
 
+  # Retest case A1 round 3 ("No target frame"): the log says whether the client selected the node
+  # (ClientEntitySelect reached the zone) or never did.
+  test "selecting a gathering node is logged; selecting anything else is not", ctx do
+    {x, y, z} = @position
+    spawn_def = %{entity_type: 5, creature_id: @iron_node, position: [x, y, z], display_info: 27_356}
+    send(ctx.pid, {:harvest_respawn, spawn_def})
+    [node] = Instance.creatures_in_range(ctx.zone, @position, 5.0)
+    guid = node.entity.guid
+
+    previous = Logger.level()
+    Logger.configure(level: :info)
+    on_exit(fn -> Logger.configure(level: previous) end)
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        Instance.set_target(ctx.zone, 77, guid)
+        Instance.set_target(ctx.zone, 77, 0)
+        Instance.set_target(ctx.zone, 77, guid + 999_999)
+        Instance.creatures_in_range(ctx.zone, @position, 5.0)
+      end)
+
+    assert log =~ "[Harvest] 77 selected node #{guid}"
+    assert length(Regex.scan(~r/selected node/, log)) == 1
+  end
+
   # Retest case A1: the iron node by Algoroc's mine in world 22, spawned from the zone's own
   # definitions, is sent with its captured health, its maximum and its level.
   test "a zone's iron node, from its own spawn definitions, is sent with health and level", ctx do

@@ -4,7 +4,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Aethros do
   `stormtalons-lair.json` plus the Air Shift / Tempest cycle. Research:
   `docs/dungeons/stormtalons-lair.md`.
 
-    * **75% and 25%** (reference [AE]): Air Shift (Spell4 26621): he can't be
+    * **75% and 35%** (reference [AE] for 75%; 35% from retail combat logs,
+      wildstarlogs.com, where four kills show the Gusts at 34-38%, the
+      guides said 25%): Air Shift (Spell4 26621): he can't be
       hurt and stops fighting; 3 Gusts of Aethros (17316 / 34707; reference [AE],
       4 per [GS]) attack the group. The Swift Sweeper challenges watch them (map
       script).
@@ -15,7 +17,7 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Aethros do
       (reference [AE], [DU]). Interrupted: a Moment of Opportunity (the
       combat rules' MoO) and the fight goes on. Completed: the group is wiped
       (reference: "a wipe if it completes").
-    * **After the second Tempest** (from 25%): two Aethros Twisters (31592 /
+    * **After the second Tempest** (from 35%): two Aethros Twisters (31592 /
       34712) sweep the side lanes until he dies (reference [AE]; the lanes are
       the anchor grid's rows at z 183 and 246, guess) and he teleports around
       the room (Air Shift - Teleport Random 70570, derived).

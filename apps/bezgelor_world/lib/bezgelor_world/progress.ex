@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Progress do
       {:group_joined}
       {:emote, creature_id, emote_id}         an emote aimed at a creature
       {:title_grant, title_id}                quest, path, spell or achievement reward
+      {:achievement_advance, id, amount}      a spell's AchievementAdvance effect hit the player
       {:reputation_gain, faction_id, amount, source}
       {:public_event, event_id, reward_tier}  a public event completed (tier 0-3)
       {:challenge, challenge_id, tiers, first_gold?}  a challenge completed

@@ -443,7 +443,13 @@ defmodule BezgelorWorld.Sweep.Audit do
         _ -> []
       end
 
-    Enum.reject([target_group: creditable_members(o.target_group, q.factions), vendor: buys], fn {_k, ids} -> ids == [] end)
+    # With no TargetGroup, the creatures its text names (`ObjectiveRules.virtual_collect_text_units/1`).
+    named =
+      o
+      |> BezgelorWorld.Quest.ObjectiveRules.virtual_collect_text_units()
+      |> Enum.filter(&(Scope.spawned?(&1) and creditable?(&1, q.factions)))
+
+    Enum.reject([target_group: creditable_members(o.target_group, q.factions), named: named, vendor: buys], fn {_k, ids} -> ids == [] end)
   end
 
   # The TargetGroup's spawned members a player of the quest's factions can earn the item from: used (an

@@ -67,6 +67,9 @@ defmodule BezgelorWorld.Loot.Commands do
     case kill_target(zone, guid, account_id) do
       :ok -> "Your target was killed; its loot drops as on any kill."
       {:error, :no_target} -> "Target a creature first, then type /c loot pinata kill."
+      {:error, reason} when reason in [:invulnerable, :evading, :creature_dead] ->
+        BezgelorWorld.Script.Commands.refusal_text(reason)
+
       {:error, other} -> "Could not kill the target: #{inspect(other)}"
     end
   end
@@ -102,8 +105,8 @@ defmodule BezgelorWorld.Loot.Commands do
     Logger.info("[Loot] GM pinata kill by #{guid}", account_id: account_id)
 
     case Instance.scripts(zone, {:damage_target, guid, 100.0}) do
-      {:ok, _health} -> :ok
-      {:error, :no_target} -> {:error, :no_target}
+      {:ok, _left, _lost} -> :ok
+      {:error, reason} when reason in [:no_target, :invulnerable, :evading, :creature_dead] -> {:error, reason}
       # Anything else is passed on whole, as the chat reply has always shown it.
       other -> {:error, other}
     end

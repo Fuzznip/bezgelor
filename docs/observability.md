@@ -100,10 +100,10 @@ counts are `%{count: n}`; durations are native time units (convert with
 
 | Event | Measurements | Metadata | Emitted by |
 |---|---|---|---|
-| `[:bezgelor, :zone, :tick, :start / :stop / :exception]` | span (`duration`) | `zone_id`, `instance_id`; stop: `players`, `creatures`, `queue_len` | `Zone.Instance` (250 ms tick) via `Telemetry.Observe.zone_tick/2` |
+| `[:bezgelor, :zone, :tick, :start / :stop / :exception]` | span (`duration`) | `zone_id`, `instance_id`; stop: `players`, `creatures`, `queue_len`, `lateness_us` (how long after its due time the tick started; `nil` when unknown) | `Zone.Instance` (250 ms tick) via `Telemetry.Observe.zone_tick/3` |
 | `[:bezgelor, :zone, :creature_tick, :start / :stop / :exception]` | span (`duration`) | `zone_id`; stop: `casts` | `Observe.creature_tick/2` around `Zone.Creatures.tick/4` |
 | `[:bezgelor, :packet, :encode]` | `duration`, `bytes` (1 packet in 64) | `opcode` | `Connection`, via `BezgelorProtocol.PacketStats` |
-| `[:bezgelor, :zone, :population]` | `players`, `creatures`, `queue_len`, `tick_p50_ms`, `tick_p95_ms`, `tick_max_ms` | `zone_id`, `instance_id` | poller, 10 s |
+| `[:bezgelor, :zone, :population]` | `players`, `creatures`, `queue_len`, `tick_p50_ms`, `tick_p95_ms`, `tick_max_ms`, `lateness_p95_ms`, `lateness_max_ms` | `zone_id`, `instance_id` | poller, 10 s |
 | `[:bezgelor, :world, :online]` | `players`, `zones` | | poller |
 | `[:bezgelor, :connection, :queues]` | `count`, `total`, `max` (mailbox lengths of connections) | | poller |
 | `[:bezgelor, :packet, :totals]` | `packets`, `bytes` | | poller |
@@ -193,7 +193,7 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
 {"status":"ok","build":"3f9c1a2b7e","uptime_seconds":1234,
  "listeners":{"auth":{"status":"up","port":6600},"realm":{"status":"up","port":23115},"world":{"status":"up","port":24000}},
  "database":{"status":"up","latency_ms":2},
- "zones":{"count":4,"players":2,"tick_p95_ms":3.1,"tick_lag_ms":12,"stalled":[]},
+ "zones":{"count":4,"players":2,"tick_p95_ms":3.1,"tick_lag_ms":12,"lateness_p95_ms":0.9,"stalled":[]},
  "write_behind":{"queued":3,"oldest_ms":180,"lag_p95_ms":240,"lag_max_ms":610,"retried":0,"dropped":0},
  "alerts":[]}
 ```
@@ -203,6 +203,12 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
 else `ok`. A server switched off with `start_server: false` shows `disabled`.
 `build` is the short git commit the server runs from (`BEZGELOR_BUILD` overrides it; in a release the commit of its `release_info.json`; after a hot deploy the deployed commit; `unknown` when none is available).
 `tick_lag_ms` is how far past its 250 ms schedule the most overdue zone is.
+`lateness_p95_ms` is the worst zone's tick lateness p95: a tick message carries the
+time it is due, and its lateness is how long after that it started (its wait in the
+zone's mailbox behind casts, loot and movement). `tick_p95_ms` is execution time only,
+so a busy mailbox shows here, not there. `/api/v1/zones` gives each zone instance its
+own `tick_p95_ms`, `lateness_p95_ms`, `lateness_max_ms` and `queue_len` (read from the
+metrics store, not from the zone).
 `write_behind` is saving player progress (`BezgelorDb.WriteBehind.Stats`): jobs
 queued now, the age of the oldest, the p95 and worst lag (queued to committed)
 of the last 5 minutes, and retries and dropped writes since the server started.
@@ -219,6 +225,9 @@ Rules run every 10 s (`BezgelorWorld.Telemetry.Alerts`):
 | Rule | Fires when | Default |
 |---|---|---|
 | `zone_tick_p95` | a zone's tick p95 over its last 256 ticks (at least 20) is above the threshold | 125 ms |
+| `zone_tick_lateness` | a zone's tick lateness p95 over its last 256 ticks (at least 20) is above the threshold | 50 ms (`zone_tick_lateness_p95_ms`) |
+| `zone_tick_missed` | a zone's worst tick lateness over its last 256 ticks (at least 20) is above the threshold: a whole tick missed | 250 ms (`zone_tick_lateness_max_ms`) |
+| `zone_queue` | a zone's message queue at its last tick is over the raise threshold; once raised it clears only under the clear threshold | 100 / 50 (`zone_queue_len`, `zone_queue_clear_len`) |
 | `zone_stalled` | a zone has not ticked for | 5 s |
 | `script_errors` | script hook errors in the last minute exceed | 5 per minute |
 | `events_dropped`, `events_lost` | the event stream dropped events (buffer full) or its sink lost a batch since the last check | any |

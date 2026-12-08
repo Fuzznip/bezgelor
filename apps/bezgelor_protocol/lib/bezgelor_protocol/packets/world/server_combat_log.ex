@@ -33,6 +33,9 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
       5 Target_InterruptArmorReduced, 6 Target_InterruptArmorBlocked, 7 Stacking_DoesNotStack,
       9 DiminishingReturns_TriggerCap; the server sends 10 on a removal), the state's
       CCStateDiminishingReturns id (14 bits), cast data. Read by the client at 0x14009f170.
+    * `{:falling_damage, %{caster_id, damage}}` - CombatLogFallingDamage (type 8):
+      the unit that fell and the damage (uint32 each, NexusForever; the client's
+      struct 0x14007a040, 64 bits).
     * `{:durability_loss, %{unit_id, amount}}` - CombatLogDurabilityLoss (type
       29): unit id (uint32) and an amount (float). The client's combat log shows
       "Your equipped items suffer a minor durability loss" when it is the
@@ -56,6 +59,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   @type_mount 25
   @type_delay_death 10
   @type_durability_loss 29
+  @type_falling_damage 8
 
   defstruct [:entry]
 
@@ -73,6 +77,14 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
      |> PacketWriter.write_bits(@type_deflect, 6)
      |> write_bool(Map.get(d, :multi_hit, false))
      |> write_cast_data(d.cast_data)}
+  end
+
+  def write(%__MODULE__{entry: {:falling_damage, d}}, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(@type_falling_damage, 6)
+     |> PacketWriter.write_uint32(d.caster_id)
+     |> PacketWriter.write_uint32(d.damage)}
   end
 
   def write(%__MODULE__{entry: {:immune, d}}, writer) do

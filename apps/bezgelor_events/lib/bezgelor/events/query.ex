@@ -371,7 +371,8 @@ defmodule Bezgelor.Events.Query do
       SELECT date_trunc('#{b}', minute) AS at, scope_key AS zone, field,
              sum(sum) / nullif(sum(count), 0) AS avg, max(max) AS max
       FROM event_rollups
-      WHERE type = 'zone.population' AND field IN ('tick_p95_ms', 'tick_max_ms', 'players')
+      WHERE type = 'zone.population'
+        AND field IN ('tick_p95_ms', 'tick_max_ms', 'lateness_p95_ms', 'lateness_max_ms', 'players')
         AND minute >= $1 AND minute < $2
       GROUP BY 1, 2, 3 ORDER BY 1, 2
       """,

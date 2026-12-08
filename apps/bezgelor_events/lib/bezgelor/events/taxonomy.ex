@@ -146,7 +146,7 @@ defmodule Bezgelor.Events.Taxonomy do
      doc:
        "A creature died to players. The actor is the killing blow's player (if any); `participant_character_ids` are every credited character (threat list and group). `level`, `faction`, `group_id`."},
     {:combat_death, "combat.death", :combat, :event,
-     doc: "A player died. `killer_type` (creature, player, environment, script), `killer_id`."},
+     doc: "A player died. `killer_type` (creature, player, environment, falling, script), `killer_id`."},
     {:combat_resurrected, "combat.resurrected", :combat, :event,
      doc: "A dead player came back. `method` (here, holocrypt, spell, gm)."},
     {:combat_heal_aggro, "combat.heal_aggro", :combat, :event,
@@ -531,9 +531,19 @@ defmodule Bezgelor.Events.Taxonomy do
      rollup: [
        kind: :gauge,
        scopes: [:zone],
-       fields: [:players, :creatures, :queue_len, :tick_p50_ms, :tick_p95_ms, :tick_max_ms]
+       fields: [
+         :players,
+         :creatures,
+         :queue_len,
+         :tick_p50_ms,
+         :tick_p95_ms,
+         :tick_max_ms,
+         :lateness_p95_ms,
+         :lateness_max_ms
+       ]
      ],
-     doc: "Per zone instance, sampled every 10 s by F9's poller."},
+     doc:
+       "Per zone instance, sampled every 10 s by F9's poller. `lateness_*`: how long after its due time a tick started (its wait in the zone's mailbox)."},
     {:world_online, "world.online", :system, :rollup,
      visibility: :admin,
      rollup: [kind: :gauge, scopes: [:global], fields: [:players, :zones]],

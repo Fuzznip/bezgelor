@@ -19,7 +19,7 @@ defmodule BezgelorProtocol.Packets.World.ClientGroup do
   | 0x044A | ClientGroupSendReadyCheck | group_id u64, message |
   | 0x0432 | ClientGroupMarkUnit | marker u32, unit_id u32 |
   | 0x045F | ClientQuestShare | quest_id 15 bits |
-  | 0x045E | ClientQuestShareResult | quest_id 15 bits, accept 1 bit |
+  | 0x045E | ClientQuestShareResult | quest_id 15 bits (the client sends 0), accept 1 bit |
 
   An identity is realm 14 bits + character id uint64; only the id is returned.
   """

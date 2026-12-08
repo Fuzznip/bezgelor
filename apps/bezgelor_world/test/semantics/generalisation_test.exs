@@ -188,13 +188,17 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   end
 
   # The caster (target flag 0x01), the primary target (0x02) and a unit in a
-  # telegraph (0x04): hostile creatures, then friendly players.
+  # telegraph (0x04): a player casting at hostile creatures, then at friendly players; then a
+  # creature casting at players, for the rows a creature's own spell runs on itself (DespawnUnit
+  # on the caster: a mine that went off, "Despawn Self").
   defp scenarios do
-    caster = spell_unit(@caster_guid, :player, 166)
+    player = spell_unit(@caster_guid, :player, 166)
+    creature = spell_unit(@caster_guid, :creature, @hostile_faction)
 
-    for {primary, other} <- [
-          {spell_unit(2, :creature, @hostile_faction), spell_unit(3, :creature, @hostile_faction)},
-          {spell_unit(4, :player, 166, %{health: 10_000}), spell_unit(5, :player, 166, %{health: 10_000})}
+    for {caster, primary, other} <- [
+          {player, spell_unit(2, :creature, @hostile_faction), spell_unit(3, :creature, @hostile_faction)},
+          {player, spell_unit(4, :player, 166, %{health: 10_000}), spell_unit(5, :player, 166, %{health: 10_000})},
+          {creature, spell_unit(6, :player, 166, %{health: 10_000}), spell_unit(7, :player, 166, %{health: 10_000})}
         ] do
       {caster, [%{flags: 0x01, unit: caster, effects: []}, %{flags: 0x02, unit: primary, effects: []}, %{flags: 0x04, unit: other, effects: []}]}
     end

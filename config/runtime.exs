@@ -103,6 +103,34 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value -> raise "CREATURE_ABILITIES is not true or false: #{inspect(value)}"
 end
 
+# CREATURE_TURN: how a creature's client turns it to the player it fights
+# (BezgelorWorld.Zone.CreatureTurn): snap (at once, the default) or sweep (through the headings
+# between, over half a second). Unset keeps config/config.exs's value; `/c creature turn sweep|snap`
+# switches a running server.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_TURN", ""))) do
+  value when value in [false, ""] -> :ok
+  "sweep" -> config :bezgelor_world, creature_face_blend: true
+  "snap" -> config :bezgelor_world, creature_face_blend: false
+  value -> raise "CREATURE_TURN is not sweep or snap: #{inspect(value)}"
+end
+
+# CREATURE_TETHER_ANCHORS: true (the default) places a creature's tether anchor object
+# (BezgelorWorld.Zone.TetherAnchors); false is the stopgap of 1.1.5 (no creature casts such a tether).
+# Unset keeps config/config.exs's value; `/c creature tether anchors|stopgap` switches a running server.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_TETHER_ANCHORS", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(1 true on yes) -> config :bezgelor_world, creature_tether_anchors: true
+  value when value in ~w(0 false off no) -> config :bezgelor_world, creature_tether_anchors: false
+  value -> raise "CREATURE_TETHER_ANCHORS is not true or false: #{inspect(value)}"
+end
+
+# FALL_DAMAGE: off, log or on (the default) (BezgelorWorld.Zone.FallDamage).
+case config_env() != :test && String.downcase(String.trim(System.get_env("FALL_DAMAGE", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(off log on) -> config :bezgelor_world, fall_damage: String.to_atom(value)
+  value -> raise "FALL_DAMAGE is not off, log or on: #{inspect(value)}"
+end
+
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
 # the game's 30 seconds; 0 lets a testing server switch characters at once.
 case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do

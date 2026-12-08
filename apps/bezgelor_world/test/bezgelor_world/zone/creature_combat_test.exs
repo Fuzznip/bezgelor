@@ -675,4 +675,230 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
                nil
     end
   end
+
+  # Player report (Discord, a veteran player, the Northern Wilds Landing Site's yetis): "When I
+  # stun the Yeti or when Yeti is casting a move, it still auto faces me where I move." A creature
+  # that takes a player on is sent SetRotationFaceUnit, and the client keeps turning it to that
+  # player by itself until a SetRotation ends it (`CreatureCombat.hold_facing/2`). A creature
+  # held by crowd control was sent nothing, so the client went on turning it while it lay
+  # stunned; nor was one casting a spell with a cast bar and no telegraph (the Landing Site's
+  # Yeti Snowstalker 51126: Freeze Breath 47146, a 3 s cast). These drive `CreatureCombat`
+  # directly, with this test process as the creature's only viewer.
+  describe "facing while held" do
+    alias BezgelorWorld.Test.SpellPacketDecode
+    alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
+
+    @target 10
+    @origin {0.0, 0.0, 0.0}
+    # CCState: Stun 0, Sleep 1, Root 2, Hold 7, Knockdown 8.
+    @stun 0
+    @root 2
+    # Yeti Snowstalker of the Landing Site (quest 3479 "From the Wreckage", 3480 "Reporting for
+    # Duty": target group 1463) and its Freeze Breath (3 s cast bar, no telegraph).
+    @landing_yeti 51_126
+    @freeze_breath 47_146
+
+    defp yeti(opts \\ []) do
+      guid = 0x4000_0000 + System.unique_integer([:positive])
+      CreatureViewers.add(guid, self())
+      on_exit(fn -> CreatureViewers.remove(guid, self()) end)
+
+      c =
+        %{
+          entity: %Entity{
+            guid: guid,
+            type: :creature,
+            creature_id: Keyword.get(opts, :creature_id, @snowstalker),
+            level: 3,
+            health: 100_000,
+            max_health: 100_000,
+            position: @origin,
+            rotation: {0.0, 0.0, 0.0}
+          },
+          ai: AI.enter_combat(AI.new(@origin, wander_enabled: false), @target),
+          spawn_def: %{faction1: 171, faction2: 171, entity_type: Keyword.get(opts, :entity_type, 0)},
+          spawn_position: @origin
+        }
+        |> CreatureCombat.entered_combat(@origin)
+
+      flush_facing(guid)
+      {guid, %Creatures{creatures: %{guid => c}, world_id: 0}}
+    end
+
+    defp target_at(position),
+      do: %{
+        @target => %{
+          position: position,
+          hit_radius: 1.0,
+          faction: 166,
+          alive?: true,
+          level: 3,
+          connection: nil,
+          unseen: MapSet.new()
+        }
+      }
+
+    defp cc_aura(cc, duration),
+      do: %{
+        effect_unique_id: System.unique_integer([:positive]),
+        effect_id: 1,
+        spell4_id: 58_591,
+        type: 17,
+        cc_state: cc,
+        caster_guid: @target,
+        cast_id: System.unique_integer([:positive]),
+        duration: duration
+      }
+
+    # One combat tick of the creature in `cs`.
+    defp tick(cs, guid, players, now) do
+      {c, _casts} = CreatureCombat.tick(cs.creatures[guid], players, now)
+      %{cs | creatures: Map.put(cs.creatures, guid, c)}
+    end
+
+    # The turns sent for `guid` so far: {:set_rotation, yaw} and {:face_unit, unit}, in order.
+    defp flush_facing(guid) do
+      receive do
+        {:"$gen_cast", {:send_packet, :server_entity_command, data}} ->
+          case SpellPacketDecode.entity_command(data) do
+            %{guid: ^guid, commands: commands} ->
+              Enum.filter(commands, &(match?({:set_rotation, _}, &1) or match?({:face_unit, _}, &1))) ++
+                flush_facing(guid)
+
+            _ ->
+              flush_facing(guid)
+          end
+
+        {:"$gen_cast", {:send_packet, _op, _data}} ->
+          flush_facing(guid)
+      after
+        0 -> []
+      end
+    end
+
+    # The player walks round the creature, 2 m off, one step a tick.
+    defp circle(cs, guid, now) do
+      [{-2.0, 0.0, 0.0}, {0.0, 0.0, -2.0}, {2.0, 0.0, 0.0}]
+      |> Enum.with_index(1)
+      |> Enum.reduce(cs, fn {at, i}, cs -> tick(cs, guid, target_at(at), now + 250 * i) end)
+    end
+
+    for {name, cc} <- [stun: 0, sleep: 1, hold: 7, knockdown: 8] do
+      test "#{name}: the creature stops turning to its target, and faces it again once it ends" do
+        now = System.monotonic_time(:millisecond)
+        {guid, cs} = yeti()
+
+        # In reach: it faces its target (SetRotationFaceUnit), and the client turns it from then on.
+        cs = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now)
+        assert {:face_unit, @target} in flush_facing(guid)
+        cs = tick(cs, guid, target_at({0.0, 0.0, 2.0}), now + 250)
+        assert flush_facing(guid) == []
+
+        # Crowd control lands: one SetRotation, at the heading it had (toward where the target
+        # last stood, from where it stopped: it kept pace with the player), ends the client's
+        # turning.
+        cs = Creatures.apply_aura(cs, guid, cc_aura(unquote(cc), 3_000), now + 300)
+        assert [{:set_rotation, yaw}] = flush_facing(guid)
+        at = cs.creatures[guid].entity.position
+        assert_in_delta yaw, BezgelorCore.Telegraph.angle_to(at, {0.0, 0.0, 2.0}), 0.01
+
+        # Held: nothing turns it while the player walks round it.
+        cs = circle(cs, guid, now + 300)
+        assert CreatureCombat.incapacitated?(cs.creatures[guid], now + 1_100)
+        assert flush_facing(guid) == [], "turned while held"
+
+        # It ends: it faces its target again, once.
+        cs = Creatures.expire_auras(cs, now + 3_400)
+        refute CreatureCombat.incapacitated?(cs.creatures[guid], now + 3_400)
+        cs = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now + 3_400)
+        assert flush_facing(guid) == [{:face_unit, @target}]
+        _ = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now + 3_650)
+        assert flush_facing(guid) == []
+      end
+    end
+
+    test "a chasing creature that is stunned stops and holds its heading" do
+      now = System.monotonic_time(:millisecond)
+      {guid, cs} = yeti()
+
+      cs = tick(cs, guid, target_at({0.0, 0.0, 12.0}), now)
+      assert Map.get(cs.creatures[guid], :move) != nil, "not chasing"
+      flush_facing(guid)
+
+      cs = Creatures.apply_aura(cs, guid, cc_aura(@stun, 3_000), now + 250)
+      assert Map.get(cs.creatures[guid], :move) == nil
+      assert [{:set_rotation, yaw}] = flush_facing(guid)
+      assert_in_delta yaw, BezgelorCore.Telegraph.angle_to(@origin, {0.0, 0.0, 12.0}), 0.01
+
+      _ = circle(cs, guid, now + 250)
+      assert flush_facing(guid) == []
+    end
+
+    # Root (CCState 2) stops a creature moving, not turning: no retail source says a rooted
+    # creature stops turning, and a rooted player can still turn (inference). It keeps facing
+    # its target, as before.
+    test "a root does not stop it turning" do
+      now = System.monotonic_time(:millisecond)
+      {guid, cs} = yeti()
+
+      cs = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now)
+      assert {:face_unit, @target} in flush_facing(guid)
+
+      cs = Creatures.apply_aura(cs, guid, cc_aura(@root, 3_000), now + 250)
+      cs = circle(cs, guid, now + 250)
+      cs = Creatures.expire_auras(cs, now + 3_400)
+      _ = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now + 3_400)
+
+      refute Enum.any?(flush_facing(guid), &match?({:set_rotation, _}, &1)), "a root froze its facing"
+    end
+
+    test "a turret is never sent a turn, held or not" do
+      now = System.monotonic_time(:millisecond)
+      {guid, cs} = yeti(entity_type: 13)
+
+      cs = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now)
+      cs = Creatures.apply_aura(cs, guid, cc_aura(@stun, 3_000), now + 250)
+      cs = Creatures.expire_auras(cs, now + 3_400)
+      _ = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now + 3_400)
+
+      assert flush_facing(guid) == []
+    end
+
+    # Freeze Breath (47146): a 3 s cast bar, no telegraph, the Landing Site yeti's own ability
+    # (creature_abilities.json, captured). Only a telegraphed cast held its facing
+    # (`Spell.Caster`'s `{:hold_facing, yaw}`); this one let the client keep turning the yeti to
+    # the player who walked round it. It stands for the cast facing where it started, and faces
+    # its target again once the cast has gone off.
+    test "a cast with a cast bar and no telegraph holds its facing until it is done" do
+      Application.put_env(:bezgelor_world, :creature_abilities, true)
+      on_exit(fn -> Application.put_env(:bezgelor_world, :creature_abilities, false) end)
+
+      assert [] = BezgelorData.Store.get_spell4_telegraphs(@freeze_breath)
+      assert @freeze_breath in BezgelorData.CreatureAbilities.spell_ids(@landing_yeti)
+
+      now = System.monotonic_time(:millisecond)
+      {guid, cs} = yeti(creature_id: @landing_yeti)
+      # Its Freeze Breath has come up; nothing else has.
+      cs = put_in(cs.creatures[guid][:ability_ready], %{@freeze_breath => now})
+
+      {c, casts} = CreatureCombat.tick(cs.creatures[guid], target_at({0.0, 0.0, 2.0}), now)
+      assert [{^guid, %{spell4_id: @freeze_breath}}] = casts
+      assert c.casting_until > now
+      cs = %{cs | creatures: Map.put(cs.creatures, guid, c)}
+
+      # The last turn it is sent is a SetRotation toward the target as the cast starts.
+      assert {:set_rotation, yaw} = List.last(flush_facing(guid))
+      assert_in_delta yaw, BezgelorCore.Telegraph.angle_to(@origin, {0.0, 0.0, 2.0}), 0.01
+
+      # The player walks round it during the cast bar: nothing turns it.
+      cs = circle(cs, guid, now)
+      assert flush_facing(guid) == [], "turned during its cast"
+
+      # The cast went off and finished: it faces its target again.
+      done = c.casting_until
+      cs = update_in(cs.creatures[guid], &(&1 |> CreatureCombat.cast_done(done) |> CreatureCombat.cast_finished(done)))
+      _ = tick(cs, guid, target_at({2.0, 0.0, 0.0}), done + 1_000)
+      assert {:face_unit, @target} in flush_facing(guid)
+    end
+  end
 end

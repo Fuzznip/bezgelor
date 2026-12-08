@@ -9,7 +9,10 @@ defmodule BezgelorWorld.Telemetry.Store do
   - **counters**: monotonic totals of the gameplay events (`counter_names/0`).
   - **zones**: the latest stop event of each zone's tick (players, creatures,
     message queue length, last tick duration) and a ring of the last 256 tick
-    durations per zone, from which p50/p95/max are computed.
+    durations per zone, from which p50/p95/max are computed; beside it a ring
+    of the last 256 tick latenesses (how long after its due time a tick
+    started), from which the lateness p95/max are computed. A tick whose
+    lateness is unknown adds no lateness sample.
   - **history**: a ring buffer of samples, one every `:metrics_sample_ms`
     (default 5 s, `config :bezgelor_world, :metrics_sample_ms`), 360 of them
     (30 minutes). A sample holds the cumulative counters, the per-zone tick
@@ -93,8 +96,10 @@ defmodule BezgelorWorld.Telemetry.Store do
   @doc """
   Per-zone tick statistics from the ring, as a list of maps with `zone_id`,
   `instance_id`, `players`, `creatures`, `queue_len`, `ticks` (total),
-  `samples` (in the ring), `last_ms`, `p50_ms`, `p95_ms`, `max_ms` and
-  `age_ms` (since the last tick; a healthy zone is under 250).
+  `samples` (in the ring), `last_ms`, `p50_ms`, `p95_ms`, `max_ms`,
+  `age_ms` (since the last tick; a healthy zone is under 250), and the tick
+  lateness: `lateness_samples`, `lateness_p95_ms`, `lateness_max_ms` (0.0
+  with no samples).
   """
   @spec zone_stats() :: [map()]
   def zone_stats do
@@ -105,6 +110,8 @@ defmodule BezgelorWorld.Telemetry.Store do
     |> Enum.map(fn {{zone_id, instance_id} = key, z} ->
       durations = ring_durations(key, z.ticks)
       {p50, p95, max} = percentiles(durations)
+      late = ring_values(key, late_count(key), &{:late, &1})
+      {_, late_p95, late_max} = percentiles(late)
 
       %{
         zone_id: zone_id,
@@ -118,7 +125,10 @@ defmodule BezgelorWorld.Telemetry.Store do
         p50_ms: p50 / 1000,
         p95_ms: p95 / 1000,
         max_ms: max / 1000,
-        age_ms: now - z.updated_ms
+        age_ms: now - z.updated_ms,
+        lateness_samples: length(late),
+        lateness_p95_ms: late_p95 / 1000,
+        lateness_max_ms: late_max / 1000
       }
     end)
     |> Enum.sort_by(&{&1.zone_id, &1.instance_id})
@@ -193,6 +203,15 @@ defmodule BezgelorWorld.Telemetry.Store do
     us = System.convert_time_unit(duration, :native, :microsecond)
     ticks = :ets.update_counter(@ring, {key, :n}, 1, {{key, :n}, 0})
     :ets.insert(@ring, {{key, rem(ticks - 1, @ring_size)}, us})
+
+    case Map.get(meta, :lateness_us) do
+      late when is_integer(late) ->
+        n = :ets.update_counter(@ring, {key, :late_n}, 1, {{key, :late_n}, 0})
+        :ets.insert(@ring, {{key, {:late, rem(n - 1, @ring_size)}}, max(late, 0)})
+
+      _unknown ->
+        :ok
+    end
 
     :ets.insert(
       @zones,
@@ -325,14 +344,26 @@ defmodule BezgelorWorld.Telemetry.Store do
     :ok
   end
 
-  defp ring_durations(key, ticks) do
-    for slot <- 0..(min(ticks, @ring_size) - 1)//1, [us] <- [safe_lookup_ring(key, slot)], do: us
+  defp ring_durations(key, ticks), do: ring_values(key, ticks, & &1)
+
+  # The ring entries of `key` (slot -> ring key by `slot_key`), at most @ring_size.
+  # The lateness entries `{key, {:late, slot}}` and counter `{key, :late_n}` match
+  # `{{key, :_}, :_}`, so pruning a zone removes them with its durations.
+  defp ring_values(key, count, slot_key) do
+    for slot <- 0..(min(count, @ring_size) - 1)//1, [us] <- [safe_lookup_ring(key, slot_key.(slot))], do: us
   end
 
   defp safe_lookup_ring(key, slot) do
     case :ets.lookup(@ring, {key, slot}) do
       [{_, us}] -> [us]
       [] -> []
+    end
+  end
+
+  defp late_count(key) do
+    case :ets.lookup(@ring, {key, :late_n}) do
+      [{_, n}] -> n
+      [] -> 0
     end
   end
 

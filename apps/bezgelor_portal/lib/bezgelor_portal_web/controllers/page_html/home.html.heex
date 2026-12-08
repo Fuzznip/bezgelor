@@ -23,16 +23,8 @@
           </div>
         </div>
 
-        <!-- Release: one plain note; the header carries the live server status -->
-        <div id="release-note" class="dispatch">
-          <a :if={@release} href={@release.href} class="hud tag">Release {@release.version}</a>
-          <p>
-            Every level and instance is open to play. The
-            <a href="/community/docs/roadmap">roadmap</a>
-            says how well each part is tested. To report a problem, type <SiteComponents.game_command>/c bug</SiteComponents.game_command> in the game.
-            <a href="/news">Development news</a>
-          </p>
-        </div>
+        <!-- Release: its version and headline from the release notes; the header carries the live server status -->
+        <SiteComponents.release_note release={@release} />
       </div>
     </div>
   </section>

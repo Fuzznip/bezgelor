@@ -187,8 +187,10 @@ defmodule BezgelorWorld.Zone.EventHooks do
     end
   end
 
-  # Who dealt a blow: a player (character id), a creature (creature id), or nothing known.
+  # Who dealt a blow: a player (character id), a creature (creature id), a fall
+  # (Zone.FallDamage), or nothing known.
   defp source(_state, nil), do: {:environment, nil}
+  defp source(_state, :falling), do: {:falling, nil}
 
   defp source(state, guid) do
     case character_id(state, guid) do

@@ -196,11 +196,20 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
   # the activation starts the player's cast (ServerSpellStart opens the window),
   # nothing moves until the client answers; "no" fails the cast, "yes" departs. A yes/no
   # window starts as it opens, so the client's first answer is 3 (started), then 0 or 1.
+  #
+  # The terminal's own ServerSpellStart is waited for, not the first one to arrive: each
+  # `enter` here has its own fake connection, and one that is still putting the packets of
+  # the fight before through the client's parser goes on delivering them after the player
+  # has moved on (on a loaded machine, more than 100 ms apart). The Dominion run took the
+  # level-up and combat starts of its lane fight (410, 77398 the level 2 visual of a
+  # player by then level 3, 5649, 53865) for the terminal's.
+  @terminal_spells [34_680, 34_681, 37_270, 50_279]
+
   defp depart(zone, guid, terminal) do
     collect_packets(100)
     Instance.activate_unit(zone, guid, terminal)
-    {cast_id, spell4_id} = spell_start(await_packet(:server_spell_start))
-    assert spell4_id in [34_680, 34_681, 37_270, 50_279]
+    {cast_id, spell4_id} = spell_start(await_spell_start(@terminal_spells, 3_000))
+    assert spell4_id in @terminal_spells
     refute_received {:teleport_to, _}
 
     Instance.client_side_interaction(zone, guid, cast_id, 3)
@@ -210,7 +219,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     refute_received {:teleport_to, _}
 
     Instance.activate_unit(zone, guid, terminal)
-    {cast_id, _} = spell_start(await_packet(:server_spell_start))
+    {cast_id, _} = spell_start(await_spell_start(@terminal_spells, 3_000))
     Instance.client_side_interaction(zone, guid, cast_id, 3)
     Instance.client_side_interaction(zone, guid, cast_id, 1)
     await_packet(:server_spell_go)

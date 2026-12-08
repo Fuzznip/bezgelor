@@ -99,8 +99,9 @@ defmodule BezgelorWorld.Script.Commands do
     case Float.parse(pct) do
       {p, ""} when p > 0 and p <= 100 ->
         case Instance.scripts(zone, {:damage_target, guid, p}) do
-          {:ok, health} -> "Your target took #{p}% of its health (#{health} left)."
+          {:ok, left, lost} -> "Your target took #{lost}% of its health (#{left} left)."
           {:error, :no_target} -> "Target a creature first."
+          {:error, reason} -> refusal_text(reason)
         end
 
       _ ->
@@ -121,6 +122,13 @@ defmodule BezgelorWorld.Script.Commands do
   end
 
   def run(_args, _zone, _guid), do: @usage
+
+  @doc "What to tell a GM whose damage a target refused (`Zone.Creatures.refusal/1`)."
+  @spec refusal_text(atom()) :: String.t()
+  def refusal_text(:invulnerable), do: "Your target is invulnerable right now, nothing happened."
+  def refusal_text(:evading), do: "Your target is evading right now, nothing happened."
+  def refusal_text(:creature_dead), do: "Your target is already dead."
+  def refusal_text(other), do: "Your target took no damage: #{inspect(other)}."
 
   @doc """
   `/c scene <words>`: the words go to the zone's map scripts as the signal `"scene"` (`%{args: words}`, with the

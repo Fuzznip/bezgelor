@@ -148,6 +148,30 @@ defmodule BezgelorWorld.Spell.Unit do
     |> Map.merge(extra)
   end
 
+  @doc """
+  The fields of a creature's unit (`from_creature/1`) that an idle creature's aggro scan reads
+  (`Zone.CreatureCombat.aggro_target/3`), with the same values, and none of the rest: building the
+  whole unit works out every property of the creature's level (`CreatureProperties.properties/2`), a few
+  hundred microseconds, once per creature near a player on every idle tick. `hit_radius` is the
+  creature's `hit_radius/1` when the caller already knows it.
+  """
+  @spec aggro_fields(map(), float() | nil) :: map()
+  def aggro_fields(%{entity: entity} = creature_state, hit_radius \\ nil) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    {faction, _} = ServerEntityCreate.creature_factions(creature_state)
+    ai = Map.get(creature_state, :ai)
+
+    %{
+      entity_type: spawn_def[:entity_type] || @entity_type_non_player,
+      hit_radius: hit_radius || hit_radius(entity.creature_id),
+      scene_prop?: spawn_def[:scene_prop] == true,
+      corpse?: spawn_def[:corpse] == true,
+      faction: faction,
+      level: entity.level || 1,
+      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead)
+    }
+  end
+
   @doc "A creature's unit from its CreatureManager state."
   @spec from_creature(map()) :: map()
   def from_creature(%{entity: entity} = creature_state) do
@@ -204,6 +228,11 @@ defmodule BezgelorWorld.Spell.Unit do
       # A creature script's opt-in: its spells' delayed Proxy effects land after their delay (Spell.Caster).
       delay_proxies:
         get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
+      # The difficulty of the encounter it belongs to (0 normal, 1 veteran; nil outside one): Prerequisite type 143.
+      difficulty: get_in(creature_state, [Access.key(:script_flags, %{}), :difficulty]),
+      # Counters an encounter script keeps on it (`{:set_flags, who, %{counters: %{id => n}}}`),
+      # read by Prerequisite type 76.
+      script_counters: get_in(creature_state, [Access.key(:script_flags, %{}), :counters]) || %{},
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).

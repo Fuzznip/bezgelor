@@ -35,6 +35,11 @@ client tables and the retail captures do hold is both ends of each door:
   * Rule `way_out_direction` (guess): a step that names a teleporter, and the way out of the zone it leads into, the
     entry a direction lists first for that zone when its target stands outside: the step's marker and that entry are
     a pad pair (Beryl Forest, Exo-Lab 22).
+  * Rule `mutual_directions` (derived): two floors whose directions send a player on each to a captured pad on it,
+    each the way to the other floor (the Bio-Mech AH47 Complex's Level One, Level Two and Recombination Chamber;
+    reports 1342 and 1086).
+  * Rule `lab_in_zone` (derived): rule 1's door for a lab that is a child zone of the zone outside it, where the
+    door marker stands on a captured pad (Exo-Lab 22 under Scarhide Camp, Crimson Isle; report 130).
 
 Where a player lands (the `arrival` of a record's `to` end) is not the pad end itself: a captured
 pad unit stands at the foot of the pad, about 4.7 units under the pad's top where the map marker
@@ -298,6 +303,101 @@ def main():
             'interior': interior, 'quests': set().union(*(direction_quests.get(d, set()) for d in dids)),
             'directions': set(dids), 'door_pad': on_pad(door_wl['worldId'], pos3(door_wl))}
 
+    # ---- rule 6: two floors whose directions point at each other's pad ---------------------------
+    # A direction's first entry is the zone its target is in; each later entry tells a player in another zone where
+    # to go next. Where the directions to a place on one floor send a player on the other floor to a captured pad on
+    # that floor, and the directions to a place on the other floor send a player on the first floor to a captured pad
+    # on the first, the two pads are each other's far end. The Bio-Mech AH47 Complex (Ellevar): the directions to
+    # the consoles on Level Two (QuestDirection 143-145, "Language of the Gods", 6885) send a player on Level One
+    # (WorldZone 406) to WorldLocation2 25082, and the directions to the consoles on Level One (140-142) send a player
+    # on Level Two (407) to 25083; both stand on captured pads (reports 1342, 1086: the teleporter to the fourth
+    # console did nothing). Rule 1 reads a direction as innermost first, which these sibling floors are not, and the
+    # floors are not labs, so it pairs nothing here. A floor pair only, one pad each way, and only both ways.
+    # A pad that is the way to more than one floor is the first hop of a longer trip, so a pair starts from a pad the
+    # directions name for one floor only: Level Two's 25083 (only ever the way to Level One) pairs with Level One's
+    # 25082, though 25082 is also the first hop to the Recombination Chamber (331) beyond Level Two; Level Two's
+    # 25084 (only the way to the chamber) pairs with the chamber's 25464. The pads there are captured as objects
+    # (`object_spawns`), as the rule `enter_zone_pads` below reads them.
+    floor_pads = collections.defaultdict(list)
+    for z in spawns:
+        for s in z['creature_spawns'] + (z.get('object_spawns') or []):
+            if s['creature_id'] in pad_like and s.get('position'):
+                floor_pads[z['world_id']].append(s['position'])
+
+    def on_floor_pad(world, pos):
+        return any(math.hypot(p[0] - pos[0], p[2] - pos[2]) <= ON_PAD and abs(p[1] - pos[1]) <= PAD_RISE
+                   for p in floor_pads[world])
+
+    floor_doors = collections.defaultdict(lambda: collections.defaultdict(set))   # (from zone, to zone) -> wl -> dirs
+    for did in sorted(qd):
+        es = entries(did)
+        if not es or not es[0]['worldZoneId']:
+            continue
+        target = es[0]['worldZoneId']
+        for e in es[1:]:
+            za, door_wl = e['worldZoneId'], wl.get(e['worldLocation2Id'])
+            if not za or related(za, target) or door_wl is None or door_wl['worldId'] not in open_worlds:
+                continue
+            if za not in ancestors(door_wl['worldZoneId']) or not on_floor_pad(door_wl['worldId'], pos3(door_wl)):
+                continue
+            floor_doors[(za, target)][door_wl['ID']].add(did)
+    used = {d for key in pairs for d in key}
+    serves = collections.defaultdict(set)    # pad -> the floors it is the way to
+    for (za, zb), doors in floor_doors.items():
+        for d in doors:
+            serves[d].add(zb)
+    for (zb, za), back in sorted(floor_doors.items()):
+        doors = floor_doors.get((za, zb))
+        if not doors or len(doors) != 1 or len(back) != 1:
+            continue
+        (x_id, x_dids), = doors.items()
+        (y_id, y_dids), = back.items()
+        if len(serves[y_id]) != 1:
+            continue
+        x_wl, y_wl = wl[x_id], wl[y_id]
+        if x_id in used or y_id in used or x_wl['worldId'] != y_wl['worldId'] or \
+                math.dist(pos3(x_wl), pos3(y_wl)) < MIN_SEPARATION:
+            continue
+        pairs[(y_id, x_id)] = {
+            'rule': 'mutual_directions', 'world': x_wl['worldId'], 'door_wl': x_wl, 'exit_wl': y_wl, 'interior': zb,
+            'from_zone': za, 'quests': set().union(*(direction_quests.get(d, set()) for d in x_dids | y_dids)),
+            'directions': x_dids | y_dids, 'out_directions': x_dids, 'back_directions': y_dids}
+        used |= {x_id, y_id}
+
+    # ---- rule 7: a lab inside the zone its door stands in ------------------------------------------
+    # Rule 1 leaves out a door whose lab is a child zone of the zone outside it (`related`). Where a direction lists
+    # the lab (or a zone inside it) and then the zone around it, and the second entry's marker stands on a captured
+    # pad, that pad is the lab's door and the lab's exit marker (WorldZone.worldLocation2IdExit) the pad inside, as
+    # in rule 1. Exo-Lab 22 under Scarhide Camp (Crimson Isle, report 130: the Eldan Teleporter did nothing): the
+    # directions 2401 and 2402 to places in the lab (1244) send a player on Crimson Isle (622) to WorldLocation2
+    # 19281, on the captured "Crimson Isle - ACT II - Eldan Teleporter - Surface" pad, and the lab's exit marker
+    # 20393 is 54 units below. Only labs (the zone's name), only a door on a pad, and not a pad another rule pairs.
+    nested = collections.defaultdict(set)    # (exit wl, door wl, lab zone) -> directions
+    for did in sorted(qd):
+        es = entries(did)
+        for a, b in zip(es, es[1:]):
+            za, zb = a['worldZoneId'], b['worldZoneId']
+            door_wl = wl.get(b['worldLocation2Id'])
+            if not za or not zb or za == zb or zb not in ancestors(za) or door_wl is None:
+                continue
+            lab = next((z for z in ancestors(za) if z != zb and zb in ancestors(z) and LAB_ZONE.search(zone_name(z))
+                        and wz[z]['worldLocation2IdExit'] in wl), None)
+            if lab is None or door_wl['worldId'] not in open_worlds or not on_floor_pad(door_wl['worldId'], pos3(door_wl)):
+                continue
+            exit_wl = wl[wz[lab]['worldLocation2IdExit']]
+            if exit_wl['worldId'] != door_wl['worldId'] or math.dist(pos3(door_wl), pos3(exit_wl)) < MIN_SEPARATION:
+                continue
+            if lab in ancestors(door_wl['worldZoneId']):
+                continue    # the marker is inside the lab: not its door
+            nested[(exit_wl['ID'], door_wl['ID'], lab)].add(did)
+    for (exit_id, door_id, lab), dids in sorted(nested.items()):
+        if exit_id in used or door_id in used:
+            continue
+        pairs[(exit_id, door_id)] = {
+            'rule': 'lab_in_zone', 'world': wl[door_id]['worldId'], 'door_wl': wl[door_id], 'exit_wl': wl[exit_id],
+            'interior': lab, 'quests': set().union(*(direction_quests.get(d, set()) for d in dids)), 'directions': dids}
+        used |= {exit_id, door_id}
+
     # ---- rule 5: a quest's pad controller ------------------------------------------------------
     # An EnterZone objective whose map marker stands on a captured "Teleport Pad Controller" unit (a quest's
     # invisible unit at the pad, Creature2 described "Q<quest> - Teleport Pad Controller") is a door into the
@@ -375,6 +475,17 @@ def main():
                      % (p['objective'], re.sub(r'<[^>]+>', '', text(objectives[p['objective']]['localizedTextIdFull'])).strip(),
                         p['interior'], lab, door_id, door_wl['worldZoneId'], zone_name(door_wl['worldZoneId']) or '?',
                         p['controller'], c2[p['controller']]['description'], p['interior'], exit_id))
+        if p['rule'] == 'mutual_directions':
+            basis = ('QuestDirection %s (places in WorldZone %d %s) send a player in WorldZone %d %s to WorldLocation2 %d, and '
+                     'QuestDirection %s (places in WorldZone %d) send a player in WorldZone %d to WorldLocation2 %d: each pad is '
+                     'the way to the other floor, so each is the other\'s far end (rule mutual_directions); %s.'
+                     % (', '.join(str(d) for d in sorted(p['out_directions'])), p['interior'], lab, p['from_zone'],
+                        zone_name(p['from_zone']) or '?', door_id,
+                        ', '.join(str(d) for d in sorted(p['back_directions'])), p['from_zone'], p['interior'], exit_id,
+                        snapped))
+        if p['rule'] == 'lab_in_zone':
+            basis += (' The lab is a child zone of the zone its door stands in, which rule 1 leaves out; the door marker '
+                      'stands on a captured pad (rule lab_in_zone).')
         if p.get('door_pad'):
             basis += (' The door marker stands on the captured pad unit Creature2 %d "%s", which makes it a door though no '
                       'objective of these directions names a teleporter.' % (p['door_pad'], c2[p['door_pad']]['description']))

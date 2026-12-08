@@ -19,6 +19,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
           "despawn_on_reset": true,        // a wipe despawns it (world bosses)
           "auto_attack": true,             // or false, or [spell4 ids] replacing its swings
           "stationary": false,             // never chases (casts at range)
+          "fixed_facing": false,           // never turns to its target (faces one way all fight)
           "aggressive": false,             // opens fire on players its faction is at peace with
           "passives": [spell4 ids],        // cast on itself on spawn and after each reset
           "interrupt_armor": 2,
@@ -115,6 +116,10 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       on each) and `cast` (a Spell4 it casts on itself when it appears).
     * ability `while_casting` (Protogames Academy): the ability fires even while the boss is in the middle of a
       cast (the meteors that fall during Wrathbone's 30 s Meteor Storm); without it a busy boss waits.
+    * `"interrupt_armor_recharge": false` (Protogames Academy): armor that an interrupt took does not come back
+      on the timer or when a crowd control ends; it stays taken until the script sets the armor again or the boss
+      resets. The script flag `armor_recharge` (`{"flags": {"armor_recharge": false}}`) does the same for the
+      length of one mechanic.
     * `hazard.damage_scale` (Skullcano): the damage scale of the hazard creature, so
       that the boss's attack from a unit on the player is tuned like the boss's own.
 
@@ -356,7 +361,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       despawn_on_reset: get(enc, :despawn_on_reset, false),
       auto_attack: get(enc, :auto_attack, true),
       stationary: get(enc, :stationary, false),
+      fixed_facing: get(enc, :fixed_facing, false) == true,
       interrupt_armor: get(enc, :interrupt_armor),
+      interrupt_armor_recharge: get(enc, :interrupt_armor_recharge, true) != false,
       moo_spell: get(enc, :moo_spell),
       events: get(enc, :events, true) != false,
       on_spawn: actions(get(enc, :on_spawn, [])),

@@ -167,6 +167,16 @@
    "derived": "WorldLocation2 9306, the map marker of 5616's 'Use Access Code 5440 to enter the Poxbrew Enclave through the Wishing Well' (zone 1230), 4 m from the ladder (Creature2 24936). Its activate spell (Spell4 31722) is Activate only. No quest gate, so nobody is kept inside."
   },
   {
+   "creature": 33186,
+   "quest": null,
+   "label": "The Poxbrew Enclave, the way out of the cave: 'Black Hoods Sewer Exit' at the cave's far end (WorldZone 666, beside WorldLocation2 33019)",
+   "to": {
+    "world_location": 9306
+   },
+   "provenance": "derived",
+   "derived": "the Enclave's own way out: the unit's activate text (293748) is 'Exiting the Poxbrew Enclave', the same as the Enclave's exit unit 34097, and its activate spell is the same Activate-only Spell4 31722, so nothing moved the player and players were stuck in the cave (production reports 1495, 1508). No client table names where the sewer comes out; the standing rule for a way out with no recorded destination is to return the player where they left from, which for the Enclave is the Wishing Well they came in by (WorldLocation2 9306, the destination of 34097). No quest gate."
+  },
+  {
    "creature": 28137,
    "quest": null,
    "label": "The Ground Beneath Your Feet (6331): the mound 'Malignant Burrow' (Malignant Burrow Entrance) in the Noxious Glade",

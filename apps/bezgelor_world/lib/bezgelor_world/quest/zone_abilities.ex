@@ -19,6 +19,10 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   Roundup", the only way an Exile can do that step (the one Rowsdower the client lets be used is
   Dominion-only). Its own Activate effect uses the Rowsdower it is cast at, so that unit is the
   cast's (`Zone.Instance.spell_cast_hooks/4`).
+
+  Links no rule of the tool finds are designed here (`@designed`) and added to the file's: "Feed
+  Famished Farmers at the Bingberry Distillery" (Vital Harvest 6215, QuestObjective 9447) with
+  Spell4 32541 "bingberry toss".
   """
 
   require Logger
@@ -26,6 +30,17 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   @file_name "quest_zone_abilities.json"
   # A link whose objective unit wears no ring (none so far): the reach the first version used.
   @default_radius 25.0
+
+  # Links no client-table rule finds, our choice (docs/design/designed-values.md, "Quest abilities"):
+  # objective id => {spell4 id, reach in metres}. A file link for the same objective wins.
+  #
+  # "Feed Famished Farmers at the Bingberry Distillery" (Vital Harvest 6215, 9447: ActivateEntity,
+  # data 0, TargetGroup 3279 = Famished Farmer 27490, 27491) names units with nothing to press.
+  # Spell4 32541 "Q6215 - bingberry toss" (a player tooltip, granted by no table, effects a
+  # RavelSignal and type 107, so the tool's zone rule does not take it) has the two farmers as its
+  # cast group (TargetGroup 3059); the tool's cast-group rule takes SucceedCSI objectives only.
+  # Reach: the spell's targetMaxRange, 5 m.
+  @designed %{9_447 => {32_541, 5.0}}
 
   @doc "`%{objective_id => spell4_id}` for every linked objective."
   @spec all() :: %{non_neg_integer() => non_neg_integer()}
@@ -82,13 +97,27 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   defp load do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
 
-    with {:ok, body} <- File.read(path),
-         {:ok, json} <- Jason.decode(body) do
-      parse(json)
-    else
-      error ->
-        Logger.warning("[Quest] No zone abilities (#{path}): #{inspect(error)}")
-        parse(nil)
-    end
+    parsed =
+      with {:ok, body} <- File.read(path),
+           {:ok, json} <- Jason.decode(body) do
+        parse(json)
+      else
+        error ->
+          Logger.warning("[Quest] No zone abilities (#{path}): #{inspect(error)}")
+          parse(nil)
+      end
+
+    with_designed(parsed)
+  end
+
+  @doc false
+  def with_designed(%{links: links, radii: radii} = data) do
+    designed = Map.drop(@designed, Map.keys(links))
+
+    %{
+      data
+      | links: Map.merge(links, Map.new(designed, fn {o, {spell, _}} -> {o, spell} end)),
+        radii: Map.merge(Map.new(designed, fn {_, {spell, r}} -> {spell, r} end), radii)
+    }
   end
 end

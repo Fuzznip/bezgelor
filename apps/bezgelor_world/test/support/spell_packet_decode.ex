@@ -107,42 +107,50 @@ defmodule BezgelorWorld.Test.SpellPacketDecode do
   @doc """
   ServerEntityCommand: `%{guid, commands}`, the commands in order as `{:set_rotation, yaw}`,
   `{:face_unit, unit_id}`, `{:set_position, position}` or the command id of any other (the reading
-  stops at the first command it does not know the size of).
+  stops at the first command it does not know the size of). With `blend: true` a face-unit
+  command keeps its blend bit, `{:face_unit, unit_id, blend}` (0 or 1), and the map has the
+  header's command `count`.
   """
-  def entity_command(bin) do
+  def entity_command(bin, opts \\ []) do
+    blend? = Keyword.get(opts, :blend, false)
     r = PacketReader.new(bin)
     {:ok, guid, r} = PacketReader.read_uint32(r)
     {:ok, _time, r} = PacketReader.read_uint32(r)
     {:ok, _reset, r} = PacketReader.read_bits(r, 1)
     {:ok, _server_controlled, r} = PacketReader.read_bits(r, 1)
     {:ok, count, r} = PacketReader.read_bits(r, 5)
-    %{guid: guid, commands: commands(r, count)}
+    commands = commands(r, count, blend?)
+
+    if blend?,
+      do: %{guid: guid, count: count, commands: commands},
+      else: %{guid: guid, commands: commands}
   end
 
-  defp commands(_r, 0), do: []
+  defp commands(_r, 0, _blend?), do: []
 
-  defp commands(r, n) do
+  defp commands(r, n, blend?) do
     {:ok, id, r} = PacketReader.read_bits(r, 5)
 
     case id do
       14 ->
         {{yaw, _, _}, r} = position(r)
         {:ok, _blend, r} = PacketReader.read_bits(r, 1)
-        [{:set_rotation, yaw} | commands(r, n - 1)]
+        [{:set_rotation, yaw} | commands(r, n - 1, blend?)]
 
       18 ->
         {:ok, unit, r} = PacketReader.read_uint32(r)
-        {:ok, _blend, r} = PacketReader.read_bits(r, 1)
-        [{:face_unit, unit} | commands(r, n - 1)]
+        {:ok, blend, r} = PacketReader.read_bits(r, 1)
+        face = if blend?, do: {:face_unit, unit, blend}, else: {:face_unit, unit}
+        [face | commands(r, n - 1, blend?)]
 
       2 ->
         {at, r} = position(r)
         {:ok, _blend, r} = PacketReader.read_bits(r, 1)
-        [{:set_position, at} | commands(r, n - 1)]
+        [{:set_position, at} | commands(r, n - 1, blend?)]
 
       id when id in [13, 26, 10, 29, 21] ->
         {:ok, _flag, r} = PacketReader.read_bits(r, 1)
-        [id | commands(r, n - 1)]
+        [id | commands(r, n - 1, blend?)]
 
       other ->
         [other]

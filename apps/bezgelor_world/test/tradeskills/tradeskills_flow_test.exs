@@ -229,8 +229,9 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
     end
 
     test "start, miss, base output with hot/cold", %{character: c, cid: cid} do
-      assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 1098, discovery_x: +0.0}]} =
-               Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      # The bag messages of the materials taken, then the craft
+      assert {:ok, start} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      assert %P.ServerCraftingCurrentCraft{schematic_id: 1098, discovery_x: +0.0} = List.last(start)
 
       # The variant got this character's coordinate
       assert %{discovery_x: x} = Enum.find(Db.list_schematics(cid), &(&1.schematic_id == 1099))
@@ -244,6 +245,132 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       assert count(cid, 18_520) == 3
       assert count(cid, 14_266) == 2
       assert Db.crafting_state(cid).current_craft == nil
+    end
+
+    # Retail takes the materials when the craft starts (the client's texts 729059 and 581643: spent
+    # when a craft begins, lost on an abandon). The client fires UpdateInventory at once for the first bag
+    # change after a quiet 200 ms and defers any further one by up to 200 ms (WildStar64 0x1400a8020,
+    # the GameMgr+0xe88 throttle armed by the item handlers). A completion that changes the bag more than
+    # once therefore redraws CraftingGrid after ServerCraftingFinish has cleared the craft, and the grid
+    # shows its Preview banner (or the missing-ingredients panel) over the Crafting Result.
+    test "the materials go at the start; the completion changes the bag once, before the finish", %{character: c, cid: cid} do
+      assert {:ok, start} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      encodes!(start)
+      assert count(cid, 14_266) == 2
+      assert count(cid, 15_482) == 2
+
+      assert {:ok, packets} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      encodes!(packets)
+      {before_finish, [%P.ServerCraftingFinish{pass: true}]} = Enum.split(packets, -1)
+
+      bag =
+        Enum.filter(before_finish, fn p ->
+          match?(%BezgelorProtocol.Packets.World.ServerItemAdd{}, p) or
+            match?(%BezgelorProtocol.Packets.World.ServerItemDelete{}, p) or
+            match?(%BezgelorProtocol.Packets.World.ServerItemStackCountUpdate{}, p)
+        end)
+
+      assert [%BezgelorProtocol.Packets.World.ServerItemAdd{item_id: 18_520}] = bag
+      assert count(cid, 18_520) == 3
+      assert count(cid, 14_266) == 2
+    end
+
+    test "the start takes the catalyst too; the completion takes nothing more", %{character: c, cid: cid} do
+      # 24441: an item that is TradeskillCatalyst 2
+      catalyst = 24_441
+      give(cid, catalyst, 1)
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: catalyst})
+      assert count(cid, catalyst) == 0
+      assert %{"paid" => true, "materials" => [_ | _]} = Db.crafting_state(cid).current_craft
+      {:ok, _} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      assert count(cid, 14_266) == 2
+      assert count(cid, 15_482) == 2
+      assert count(cid, catalyst) == 0
+    end
+
+    test "a talent's free-material roll is made at the start and named in the finish", %{character: c, cid: cid} do
+      # Type 11: a chance (here certain) that a craft costs nothing of a material type (0 = every material)
+      mods = [%{bonus_id: 1, type: 11, tradeskill_id: @cooking, item_type_id: 0, material_type_id: 0, value: 1.0, int: 0}]
+      ctx = Map.merge(ctx(c), %{modifiers: mods, rand: fn -> 0.0 end})
+
+      {:ok, _} = Crafting.start(ctx, %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      assert %{"returned" => [_ | _] = returned} = Db.crafting_state(cid).current_craft
+      for item <- returned, do: assert(count(cid, item) == 4)
+      {:ok, packets} = Crafting.complete(ctx, :grid, %{schematic_id: 1098, station_unit_id: 1})
+      assert %P.ServerCraftingFinish{materials_returned: finish_returned} = List.last(packets)
+      assert Enum.sort(finish_returned) == Enum.sort(returned)
+      for item <- returned, do: assert(count(cid, item) == 4)
+    end
+
+    test "a second Start while a craft runs: the same recipe resumes it, another is refused, nothing more is taken", %{character: c, cid: cid} do
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 1098}]} =
+               Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+
+      assert count(cid, 14_266) == 2
+      {:ok, _} = Tradeskills.teach_schematic(cid, 1100, :admin)
+      assert {:error, :craft_in_progress} = Crafting.start(ctx(c), %{schematic_id: 1100, station_unit_id: 1, catalyst_item_id: 0})
+      assert %{"schematic_id" => 1098} = Db.crafting_state(cid).current_craft
+    end
+
+    test "after a relog the started craft resumes and completes from the spent materials", %{character: c, cid: cid} do
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      # The rest of the materials leave the bag (sold, say): the craft was paid for at the start
+      {:ok, _} = cid |> Inventory.load() |> Inventory.remove_count(14_266, 2, :admin) |> Inventory.commit()
+      assert [%P.ServerCraftingCurrentCraft{schematic_id: 1098}] = Crafting.resume(cid)
+      assert {:ok, packets} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      assert %P.ServerCraftingFinish{pass: true} = List.last(packets)
+      assert count(cid, 18_520) == 3
+    end
+
+    test "abandoning a started craft loses its materials", %{character: c, cid: cid} do
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 0}]} = Crafting.abandon(ctx(c))
+      assert Db.crafting_state(cid).current_craft == nil
+      assert count(cid, 14_266) == 2
+      assert count(cid, 15_482) == 2
+    end
+
+    test "a refused completion of a paid craft keeps it: the client gets the craft back", %{character: c, cid: cid} do
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      away = Map.put(ctx(c), :station_check, fn _, _, _ -> false end)
+      assert {:error, :no_station} = Crafting.complete(away, :grid, %{schematic_id: 1098, station_unit_id: 1})
+
+      assert [%P.ServerCraftingFinish{pass: false, schematic_id: 1098}, %P.ServerCraftingCurrentCraft{schematic_id: 1098}] =
+               Crafting.refused_completion(cid, 1098, :no_station)
+
+      assert %{"schematic_id" => 1098, "paid" => true} = Db.crafting_state(cid).current_craft
+      assert {:ok, _} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      assert count(cid, 18_520) == 3
+    end
+
+    test "full bags at completion: refused, the craft is kept, it completes once there is room", %{character: c, cid: cid} do
+      {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
+      # The two material stacks are left at 2 each (no slot frees); fill the rest of the 16 slots
+      for _ <- 1..14, do: give(cid, 1, 1)
+      assert {:error, :item_inventory_full} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+
+      assert [%BezgelorProtocol.Packets.World.ServerItemError{error_code: :item_inventory_full}, %P.ServerCraftingFinish{pass: false}, %P.ServerCraftingCurrentCraft{}] =
+               Crafting.refused_completion(cid, 1098, :item_inventory_full)
+
+      assert %{"paid" => true} = Db.crafting_state(cid).current_craft
+    end
+
+    test "an unpaid craft stored before this change still takes its materials at completion", %{character: c, cid: cid} do
+      Db.put_current_craft(cid, %{
+        "schematic_id" => 1098,
+        "station_unit_id" => 1,
+        "kind" => "grid",
+        "x" => 0.0,
+        "y" => 0.0,
+        "additives" => [],
+        "catalyst_item_id" => 0
+      })
+
+      assert {:ok, _} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
+      assert count(cid, 14_266) == 2
+      assert count(cid, 18_520) == 3
+      assert [%P.ServerCraftingFinish{pass: false}] = Crafting.refused_completion(cid, 1098, :no_craft)
     end
 
     test "landing on the variant's coordinate discovers and crafts it", %{character: c, cid: cid} do
@@ -311,12 +438,12 @@ defmodule BezgelorWorld.Tradeskills.FlowTest do
       end
     end
 
-    test "abandon forgets the craft and takes nothing", %{character: c, cid: cid} do
+    test "abandon forgets the craft; what the start took stays taken", %{character: c, cid: cid} do
       {:ok, _} = Crafting.start(ctx(c), %{schematic_id: 1098, station_unit_id: 1, catalyst_item_id: 0})
       assert [%P.ServerCraftingCurrentCraft{schematic_id: 1098}] = Crafting.resume(cid)
       assert {:ok, [%P.ServerCraftingCurrentCraft{schematic_id: 0}]} = Crafting.abandon(ctx(c))
       assert Crafting.resume(cid) == []
-      assert count(cid, 14_266) == 4
+      assert count(cid, 14_266) == 2
       assert {:error, :no_craft} = Crafting.complete(ctx(c), :grid, %{schematic_id: 1098, station_unit_id: 1})
     end
 

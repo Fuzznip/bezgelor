@@ -1579,6 +1579,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {Map.delete(info, :reward_source), out}
   end
 
+  # RewardProperty 1 (experience).
+  @reward_property_xp 1
+
+  # The XP bonus of the player's RewardPropertyModifier auras, those of its entitlement buffs left
+  # out (they are in `xp_bonus`).
+  defp aura_xp_bonus(info) do
+    entitlement = Map.get(info, :entitlement_buffs, [])
+
+    for %{reward_bonus: {@reward_property_xp, bonus}, spell4_id: spell} <-
+          Map.values(Map.get(info, :auras) || %{}),
+        spell not in entitlement,
+        reduce: 0.0 do
+      acc -> acc + bonus
+    end
+  end
+
   # ExpReason.Cheat: GM grants are not boosted.
   @xp_reason_cheat 1
 
@@ -1587,11 +1603,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def grant_xp(info, amount, reason) do
     # The XP bonus of an entitlement buff (2-Step Verification: +5%), except for GM grants
     # (reason 1, Cheat).
+    # and the XP bonus of its RewardPropertyModifier auras (the Settler's Experience Stations).
     amount =
       if reason == @xp_reason_cheat,
         do: amount,
         else:
-          BezgelorWorld.Account.EntitlementEffects.apply_xp(amount, Map.get(info, :xp_bonus, 0.0))
+          BezgelorWorld.Account.EntitlementEffects.apply_xp(
+            amount,
+            Map.get(info, :xp_bonus, 0.0) + aura_xp_bonus(info)
+          )
 
     character = info.character
     level = Map.get(character, :level) || 1

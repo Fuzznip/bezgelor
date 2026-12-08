@@ -92,6 +92,9 @@ defmodule BezgelorWorld.Script.CastHooksTest do
     assert eventually(fn -> completions(events(zone, guid)) == 1 end, 4_000)
     done = events(zone, guid)
     assert hits(done) == @phases
+    # No targets: a creature's self-cast with no telegraph takes AoE targets round it only
+    # for the spells Spell.Caster opts in (Blade-Wind's Shock); the rule for every such
+    # spell waits for a survey (1.1.6).
     assert List.last(done) == {:completed, @power_surge, []}
     assert Enum.count(done, &match?({:interrupted, _}, &1)) == 0
 

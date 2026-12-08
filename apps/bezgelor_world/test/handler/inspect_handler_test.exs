@@ -83,7 +83,7 @@ defmodule BezgelorWorld.Handler.InspectHandlerTest do
       session_data: %{character_id: -1, world_id: world_id, instance_id: 1, entity_guid: 1}
     }
 
-    {:ok, guid: guid, state: state}
+    {:ok, guid: guid, state: state, character_id: character.id}
   end
 
   defp sink, do: spawn_link(fn -> Process.sleep(:infinity) end)
@@ -112,6 +112,20 @@ defmodule BezgelorWorld.Handler.InspectHandlerTest do
     assert count == 2
     # Equipped (location 0): the chest piece in slot 0 comes first.
     assert first == {@chest, 0, 0}
+  end
+
+  # The client averages EffectiveItemLevel over these items for Unit:GetEffectiveItemLevel; with 0
+  # on every item each inspected player read item level 0.
+  test "each inspected item carries its item level (Item2 PowerLevel)", %{guid: guid, character_id: id} do
+    levels =
+      for item <- InspectHandler.response(guid, id).items,
+          into: %{},
+          do: {item.item_id, item.effective_item_level}
+
+    {:ok, %{power_level: chest}} = BezgelorData.Store.get(:items, @chest)
+    {:ok, %{power_level: weapon}} = BezgelorData.Store.get(:items, @weapon)
+    assert chest > 0 and weapon > 0
+    assert levels == %{@chest => chest, @weapon => weapon}
   end
 
   test "a unit that is no player here gets no answer", %{state: state} do

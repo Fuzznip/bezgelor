@@ -54,7 +54,11 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
       Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another
-      creature cast it at `who`.
+      creature cast it at `who`; `{:apply_aura, who, spell4_id, caster, opts}` with
+      `parent:` a spell the caster is casting (the cast is sent as that spell's proxy,
+      its root and parent), `origin:` a unit the cast comes from (a Tether it lands
+      is anchored on that unit, `BezgelorWorld.Spell.Tether`) and `subdue_at:` the point
+      where a Subdue it lands drops the player's weapon (`BezgelorWorld.Zone.SubdueHooks`)
     * `{:move_to, who, {x, y, z}}`, `{:move_to, who, position, speed}` - walk
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);
@@ -71,7 +75,11 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
-      `stationary` (never chases), `aggro_range` (units)
+      `stationary` (never chases), `aggro_range` (units), `armor_recharge`
+      (`false`: interrupt armor that was taken does not come back),
+      `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
+      turning to its target under a crowd control that stops it acting; every other creature
+      holds its facing then, a Moment of Opportunity included)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or
@@ -170,7 +178,8 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:lua_event, who, event_id, args}` - a LuaEvent for the client's UI
       (`LuaEvent.tbl`; `ServerQuestLuaEvent`); `args` is a list of ints, bools or
       `{type, value}`
-    * `{:remove_aura, who, spell4_id}` - take an aura off a player
+    * `{:remove_aura, who, spell4_id}` - take an aura off a player, or off the script's own
+      creature (`:self`)
     * `{:award, player, achievement_id}` - award a scripted achievement (Achievement type 12,
       which nothing in the event stream completes) to the players of `player`; one already
       completed is left as it is; `{:award, player, achievement_id, bit}` sets one row (`bit`, 0-31)

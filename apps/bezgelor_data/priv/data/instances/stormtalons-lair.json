@@ -5596,12 +5596,12 @@
        "spell4_id": 39074,
        "target": "target",
        "first_ms": 6000,
-       "every_ms": 18000,
+       "every_ms": 25000,
        "jitter_ms": 2000,
        "phases": [
         3
        ],
-       "basis": "[BW]: replaces Thunder Cross after the last Channeler; cadence guess",
+       "basis": "[BW]: the first cast 6 s into phase 3 is a guess (the log does not show when phase 3 began). Replaces Thunder Cross after the last Channeler. Cadence: retail combat logs (wildstarlogs.com reports FNjgpCqrVL47RzX9 fight 20: hits at 165, 191, 217, 241 s, so about every 25 s)",
        "provenance": "guess"
       }
      ],
@@ -5616,6 +5616,14 @@
        "on_enter": [
         {
          "cast": 26633,
+         "target": "self"
+        },
+        {
+         "signal": "self",
+         "name": "channel_phase"
+        },
+        {
+         "cast": 40598,
          "target": "self"
         },
         {
@@ -5670,7 +5678,7 @@
     },
     {
      "phase": "gusts",
-     "trigger": "health <= 75% and <= 25%",
+     "trigger": "health <= 75% and <= 35%",
      "rotation": [
       "Air Shift (26621, 2 s): he vanishes",
       "3 Gusts of Aethros (17316 N / 34707 V); veteran Gusts cast Static Shock (63141) and drop Static Field pools (63142, summons 56577)"
@@ -5729,7 +5737,7 @@
      "count": "guess: 2-4, one lane per side wall"
     }
    ],
-   "implementation": "Creature script on 17166: thresholds 75% and 25% -> cast 26621, hide (or swap to the non-combat unit 32937), spawn 3 gusts; on last gust death -> cast 45341 (pull) then start the Tempest channel at the back of the room; Twisters patrol the side walls during Tempest and after the second one. Challenges 2381/2487 (Swift Sweeper, gusts dead within 15 s) and 844 (nobody caught by a tornado) are script objectives.",
+   "implementation": "Creature script on 17166: thresholds 75% and 35% -> cast 26621, hide (or swap to the non-combat unit 32937), spawn 3 gusts; on last gust death -> cast 45341 (pull) then start the Tempest channel at the back of the room; Twisters patrol the side walls during Tempest and after the second one. Challenges 2381/2487 (Swift Sweeper, gusts dead within 15 s) and 844 (nobody caught by a tornado) are script objectives.",
    "abilities": [
     {
      "name": "Air Shift",
@@ -6254,7 +6262,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "Spells, Tempest cast times (30 s normal, 15 s veteran) and the pull target WorldLocation2 28443 are derived. Air Shift at 75% and 25%, 3 Gusts, Tempest interrupt armor 2 / 3, the twisters after the second Tempest: reference (https://wildstaronline-archive.fandom.com/wiki/Aethros, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/). Health: normal 137,300 (https://wildstar.fandom.com/wiki/Aethros), veteran 1M ([AE]). Cadences guess; tuned with the encounter simulator.",
+    "basis": "Spells, Tempest cast times (30 s normal, 15 s veteran) and the pull target WorldLocation2 28443 are derived. Air Shift at 75% and 35% (the second from retail combat logs: wildstarlogs.com, four kills, the Gusts arrive at 34-38%; the guides said 25%), 3 Gusts, Tempest interrupt armor 2 / 3, the twisters after the second Tempest: reference (https://wildstaronline-archive.fandom.com/wiki/Aethros, https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/). Health: normal 137,300 (https://wildstar.fandom.com/wiki/Aethros), veteran 1M ([AE]). Cadences guess; tuned with the encounter simulator.",
     "module": "StormtalonsLair.Aethros",
     "encounter": {
      "leash_range": 140.0,
@@ -6274,16 +6282,15 @@
        "name": "Thunderbolt",
        "spell4_id": 39730,
        "target": "random_player",
-       "first_ms": 5000,
-       "every_ms": 12000,
-       "jitter_ms": 2000,
+       "first_ms": 10000,
+       "every_ms": 32000,
+       "jitter_ms": 3000,
        "phases": [
-        1,
         3,
         5
        ],
-       "provenance": "guess",
-       "basis": "no published value, extrapolated (name=Thunderbolt, spell4_id=39730, target=random_player, first_ms=5000, every_ms=12000, jitter_ms=2000)"
+       "provenance": "reference",
+       "basis": "retail combat logs (wildstarlogs.com, four Aethros kills): none before the first Gust phase, the first about 10 s after each Gust phase ends, then about every 30-35 s"
       },
       {
        "name": "Torrent",
@@ -6334,7 +6341,7 @@
       },
       {
        "id": 4,
-       "health_below": 25,
+       "health_below": 35,
        "on_enter": [
         {
          "signal": "self",
@@ -6384,7 +6391,7 @@
     },
     {
      "phase": "static_wave",
-     "trigger": "twice above 50%; ~87% and ~61% on veteran (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
+     "trigger": "on a timer: first at ~14 s, then every ~35 s for the whole fight (retail combat logs, wildstarlogs.com, four kills); the guides' ~87% and ~61% on veteran (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/) are where the first two fell",
      "rotation": [
       "walks to the centre",
       "Thunder Call (39633): knockback, stun (77340) and knockdown (77339)",
@@ -7222,7 +7229,7 @@
    ],
    "sources": [],
    "script": {
-    "basis": "Spells, Static Wave's 10 s cast and closing ring, interrupt armor 3 / 5 (Spell4 40016) and Static Charge's removal by Lightning Storm are derived. Static Wave at 87% and 61% and the Eye of the Storm at 50% (veteran 55/30/5%): reference (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstaronline-archive.fandom.com/wiki/Stormtalon); the normal-mode thresholds are taken from the veteran guide (guess). Health: normal 170,500 (https://wildstar.fandom.com/wiki/Stormtalon; 225,000 per Jabbithole), veteran 1.1M ([ST]). Cadences guess; tuned with the encounter simulator.",
+    "basis": "Spells, Static Wave's 10 s cast and closing ring, interrupt armor 3 / 5 (Spell4 40016) and Static Charge's removal by Lightning Storm are derived. Static Wave every ~35 s from ~14 s (retail combat logs, wildstarlogs.com) and the Eye of the Storm at 50% (veteran 55/30/5%): reference (https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/, https://wildstaronline-archive.fandom.com/wiki/Stormtalon); the normal-mode thresholds are taken from the veteran guide (guess). Health: normal 170,500 (https://wildstar.fandom.com/wiki/Stormtalon; 225,000 per Jabbithole), veteran 1.1M ([ST]). Cadences guess; tuned with the encounter simulator.",
     "module": "StormtalonsLair.Stormtalon",
     "encounter": {
      "leash_range": 60.0,
@@ -7246,9 +7253,7 @@
        "every_ms": 10000,
        "jitter_ms": 2000,
        "phases": [
-        1,
-        2,
-        3
+        1
        ],
        "basis": "[ST]: on random players",
        "provenance": "guess"
@@ -7263,24 +7268,30 @@
        "jitter_ms": 1000,
        "phases": [
         1,
-        2,
-        3,
-        4
+        2
        ],
        "basis": "[ST]: stacks to 5, then Lightning Storm",
        "provenance": "guess"
       },
       {
-       "name": "Lightning Rod",
-       "spell4_id": 39793,
-       "target": "random_other",
-       "first_ms": 4000,
-       "every_ms": 22000,
+       "name": "Thunder Call / Static Wave",
+       "spell4_id": null,
+       "target": "self",
+       "first_ms": 14000,
+       "every_ms": 35000,
+       "jitter_ms": 2000,
        "phases": [
-        4
+        1,
+        2
        ],
-       "basis": "[ST] Eye of the Storm; the rod lasts 15 s (Spell4 39796, derived)",
-       "provenance": "guess"
+       "actions": [
+        {
+         "signal": "self",
+         "name": "static_wave"
+        }
+       ],
+       "basis": "Retail combat logs (wildstarlogs.com, four kills): Thunder Call first at 13.1-14.8 s, then every 33-39 s for the whole fight, at whatever health (86/79/82%, then 50-53%, then 18-24%); the module casts it and Static Wave. In the Eye of the Storm a Lightning Rod follows each one 4-7 s later (the module); there the call is the Eye's Thunder Call 39800 with no Static Wave ('Static Wave is replaced by Eye of the Storm', https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
+       "provenance": "reference"
       }
      ],
      "phases": [
@@ -7290,26 +7301,6 @@
       },
       {
        "id": 2,
-       "health_below": 87,
-       "on_enter": [
-        {
-         "signal": "self",
-         "name": "static_wave"
-        }
-       ]
-      },
-      {
-       "id": 3,
-       "health_below": 61,
-       "on_enter": [
-        {
-         "signal": "self",
-         "name": "static_wave"
-        }
-       ]
-      },
-      {
-       "id": 4,
        "health_below": 50,
        "on_enter": [
         {

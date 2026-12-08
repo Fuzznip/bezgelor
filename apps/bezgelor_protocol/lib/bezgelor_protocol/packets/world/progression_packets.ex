@@ -157,3 +157,47 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmFirstAchievement do
      |> PacketWriter.write_wide_string(p.name)}
   end
 end
+
+defmodule BezgelorProtocol.Packets.World.ServerReputationOverrideAdd do
+  @moduledoc """
+  ServerReputationOverrideAdd (0x08D7), to the player: while it holds, the client reads its standing
+  with `faction_id` (Faction2) as `value` instead of its reputation (the faction table's callback
+  0x1403cac00 looks the overrides up first), without changing the reputation it holds. A spell's
+  ReputationModify aura sends it (`Spell.AuraEffects`). `unit_id` must be the player's own unit
+  (NexusForever: the client ignores any other).
+  """
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  defstruct unit_id: 0, faction_id: 0, value: 0.0
+
+  @impl true
+  def opcode, do: :server_reputation_override_add
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    {:ok,
+     writer
+     |> PacketWriter.write_uint32(p.unit_id)
+     |> PacketWriter.write_bits(p.faction_id, 14)
+     |> PacketWriter.write_float32_bits(p.value * 1.0)}
+  end
+end
+
+defmodule BezgelorProtocol.Packets.World.ServerReputationOverrideRemove do
+  @moduledoc "ServerReputationOverrideRemove (0x0885), to the player: the override of `faction_id` ends."
+  @behaviour BezgelorProtocol.Packet.Writable
+
+  alias BezgelorProtocol.PacketWriter
+
+  defstruct unit_id: 0, faction_id: 0
+
+  @impl true
+  def opcode, do: :server_reputation_override_remove
+
+  @impl true
+  def write(%__MODULE__{} = p, writer) do
+    {:ok, writer |> PacketWriter.write_uint32(p.unit_id) |> PacketWriter.write_bits(p.faction_id, 14)}
+  end
+end

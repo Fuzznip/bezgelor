@@ -151,9 +151,12 @@ defmodule BezgelorWorld.Script.Encounter do
   defp setup_actions(spec), do: setup_actions(spec, setup_flags(spec))
 
   defp setup_flags(spec) do
-    %{stationary: spec.stationary}
+    # (`difficulty`: 0 normal, 1 veteran, for the Difficulty prerequisite of its own spells' rows: Spell.Prerequisite)
+    %{stationary: spec.stationary, difficulty: if(Map.get(spec, :difficulty) == "veteran", do: 1, else: 0)}
     |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
     |> then(&if(Map.get(spec, :aggressive), do: Map.put(&1, :aggressive, true), else: &1))
+    |> then(&if(Map.get(spec, :fixed_facing), do: Map.put(&1, :fixed_facing, true), else: &1))
+    |> then(&if(Map.get(spec, :interrupt_armor_recharge) == false, do: Map.put(&1, :armor_recharge, false), else: &1))
     |> then(&if((range = EncounterSpec.cast_range(spec)) > 0, do: Map.put(&1, :cast_range, range), else: &1))
     |> then(&if(range = EncounterSpec.engage_range(spec), do: Map.put(&1, :engage_range, range), else: &1))
   end

@@ -3277,6 +3277,21 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objective 540 (type 6, Main) of event 145 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex",
+     "match": "@gathers [{4490",
+     "ids": [
+      4490,
+      4493,
+      4492,
+      4491,
+      4494,
+      4343,
+      4345
+     ],
+     "issue": "#820",
+     "reason": "Protogames Academy's ready circles (PR 820): the script opens the gather objective before each boss and spawns the boss when the event counts every member inside (8.5 m, the definition's radii: designed). Which of the Seminar's three gathers (4491, 4494, 4343) goes with which of its bosses is a guess (docs/design/designed-values.md)."
     }
    ],
    "next_experiment": "Find what places the trigger volume in the client (objectId resolves as a TargetGroup in 204 of 243 rows; the TargetGroup may name volume creatures).",
@@ -5015,6 +5030,16 @@
      ],
      "issue": "#242",
      "reason": "A dungeon or expedition script names objective 329 (type 19, Main) of event 148 by id and advances, activates, fails or reads it by hand; the data (type, count, TargetGroup) gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex",
+     "match": "=> 4501, \"",
+     "ids": [
+      4501,
+      4500
+     ],
+     "issue": "#820",
+     "reason": "Protogames Academy's teleporters (PR 820): the script activates the turnstile objective when the teleporter appears and completes it when nobody is left on its side; the teleporter unit (62475, Ultimate Protogames') is a stand-in (guess, docs/design/designed-values.md)."
     }
    ],
    "next_experiment": "Decide what increments it (a trigger volume entered once per player?).",

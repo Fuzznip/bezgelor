@@ -168,7 +168,7 @@ defmodule BezgelorWorld.Zone.Loot do
     state = put_loot(state, %{l | tags: Map.delete(l.tags, creature.guid)})
     state = %{state | zone_creatures: Creatures.update(state.zone_creatures, creature.guid, &Map.delete(&1, :tag))}
     config = Config.get()
-    profile = Profile.for_creature(creature_id, creature.level || 1, config)
+    profile = creature_id |> Profile.for_creature(creature.level || 1, config) |> instance_add(state)
 
     if Profile.lootable?(profile) do
       parties = parties(state, profile, tag, Enum.uniq([killer | guids]), creature.position, config)
@@ -183,6 +183,38 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   def killed(state, _killer, _guids, _creature), do: state
+
+  # Designed: inside an instance, boss loot is its bosses'. A creature whose Creature2Difficulty is Prime for a
+  # group or a raid (the `:group_boss` / `:raid_boss` tiers) that the instance does not name as a boss (an
+  # encounter's boss, its `defeated_by`, or a spawn with `role` "boss" or "miniboss") is an add a script brought,
+  # and drops as the trash of its group size: Wrathbone's Flamelings (Creature2 67977, difficulty 12 like
+  # Wrathbone; the veteran's 71229 is a group Fodder, 7) each dropped a boss's guaranteed gear.
+  # docs/design/designed-values.md ("Loot").
+  @add_tiers %{group_boss: :group_trash, raid_boss: :raid_trash}
+
+  defp instance_add(%Profile{tier: tier, creature_id: id} = profile, state) when is_map_key(@add_tiers, tier) do
+    case BezgelorData.Instances.for_world(Map.get(state, :zone_id)) do
+      %{"kind" => kind} = doc when kind != "world_boss" ->
+        bosses = instance_bosses(doc)
+        if bosses == MapSet.new() or MapSet.member?(bosses, id), do: profile, else: %{profile | tier: @add_tiers[tier]}
+
+      _ ->
+        profile
+    end
+  end
+
+  defp instance_add(profile, _state), do: profile
+
+  defp instance_bosses(doc) do
+    named =
+      for %{"role" => role, "creature_id" => c} <- doc["spawns"] || [],
+          role in ["boss", "miniboss"],
+          id <- if(is_map(c), do: Map.values(c), else: [c]),
+          is_integer(id),
+          do: id
+
+    doc |> BezgelorData.Instances.encounter_creatures() |> Map.keys() |> Enum.concat(named) |> MapSet.new()
+  end
 
   # The looting parties: `%{members: [guid], group_id, settings}`.
   defp parties(state, profile, tag, contributors, position, config) do

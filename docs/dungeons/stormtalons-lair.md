@@ -306,10 +306,12 @@ player is within range.
 
 1. **100-75%**: Swing/Swipe autos (70404/70405, derived); **Thunderbolt** (39730,
    three 4.25 m x 4.5 m lines at 0/120/240 degrees, 2 s knockdown, derived) on a
-   random player; **Torrent** (36028 -> 36042: a 6.5 m circle under every player,
+   random player, only after a Gust phase (10 s after it ends, then about every 32 s; retail
+   combat logs, wildstarlogs.com); **Torrent** (36028 -> 36042: a 6.5 m circle under every player,
    coefficients 3 normal / 5 veteran, derived; about 20k on veteran, one dodge
    clears it, reference [DU]).
-2. **Air Shift at 75% and 25%**: he vanishes ("Aethros starts to dissipate!") and
+2. **Air Shift at 75% and 35%** (35% from retail combat logs on wildstarlogs.com:
+   in four kills the Gusts arrive at 34-38%; the guides said 25%): he vanishes ("Aethros starts to dissipate!") and
    **3 Gusts of Aethros** (17316 / 34707) appear (reference, [AE]; 4 per [GS]).
    Gust HP 60,759 normal ([JH]), 160k veteran ([DU]). Veteran Gusts have infinite
    interrupt armor, cannot be taunted, and cast **Static Field**: a lingering
@@ -340,7 +342,7 @@ Reloaded: his Lightning Strike gets a distinct telegraph; on normal the
 Tempest-phase bolt rate is lower, Gust damage down about 10% and his auto-attack
 about 20% (reference, [RL]).
 
-**Implementation (F3).** Creature script on 17166: thresholds 75% and 25% cast
+**Implementation (F3).** Creature script on 17166: thresholds 75% and 35% cast
 Air Shift (26621), hide the boss and spawn 3 Gusts; when they die, cast 45341
 (pull), move him to the back and start Tempest; Twisters patrol the side-wall
 lanes (guess: the anchor grid rows at z 183 and z 246 are the lanes). Challenges
@@ -399,7 +401,9 @@ objectives.
      derived; +5% after Reloaded, was 10%, reference [RL]): at 5 stacks he casts
      **Lightning Storm** (39825 -> 39826: 3 m pools for 10 s, derived), which
      removes the stacks (derived: SpellForceRemove 39613) (reference, [ST]).
-3. **Static Wave, twice above 50%** (~87% and ~61% on veteran, reference [DU]):
+3. **Static Wave every ~35 s** (retail combat logs on wildstarlogs.com, four
+   kills: first at 13-15 s, then every 33-39 s for the whole fight; [DU]'s ~87% and
+   ~61% on veteran are where the first two fell):
    he walks to the centre and casts **Thunder Call** (39633: knockback, then stun
    77340 2.5 s and knockdown 77339 1.5 s, derived); **Static Wave** (39681) is a
    10 s channel whose ring closes from 63-70 m to 0-70 m in 1 s steps (derived,
@@ -415,10 +419,14 @@ objectives.
    snared 15 s; 39796 is a 15 s ring from 14 m to 100 m around the target, so
    anyone more than 14 m away takes damage; 39891 strikes the target every second
    from 6 to 13 s; veteran disorients the target, 63801) (derived spells; the
-   mapping to the guide's name is a guess from shape and duration).
+   mapping to the guide's name is a guess from shape and duration). "Static Wave
+   is replaced by Eye of the Storm" ([DU]): in the Eye the timed call is the Eye's
+   own **Thunder Call** (39800: damage and a 1.5 s knockdown, no wave, derived),
+   each followed by a Lightning Rod 5 s later (retail combat logs: 4-7 s).
 
 **Implementation (F3).** Creature script on 17163: on aggro start the Static
-Charge cycle; health triggers for the two Static Waves and the Eye of the Storm.
+Charge cycle; a timer for Thunder Call (Static Wave outside the Eye, the Eye's call in
+it) and a health trigger for the Eye of the Storm.
 During Static Wave apply 40016 and break the channel when interrupt armor reaches
 zero (requires F2 interrupt armor). Challenge 2382 "Lightning Reflexes" (nobody
 hit by Lightning Strike) is a script objective.
@@ -664,8 +672,8 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 | Encounter | Level | Built | Not built (issues) |
 |---|---|---|---|
 | Blade-Wind the Invoker | 3 | Lightning Strike on a player, Thunder Cross (IA 2), barrier at 60%, strikes breaking Channeler barriers, Static Wisp rings, phase 3 with Electrostatic Pulse, Stormchaser | veteran Channeler Shockwave 63233 |
-| Aethros | 3 | Thunderbolt, Torrent, Air Shift at 75/25% with 3 Gusts, Tempest (IA 2 / 3) with the pull, wipe on completion, Twisters, teleports, Swift Sweeper, Tornado Chasing | the bolts walking out during Tempest; his move to the back of the room |
-| Stormtalon | 3 | summoning in the arena, Swipe/Chomp, Lightning Strike, Static Charge and Lightning Storm, two Static Waves (IA 2 / 4) with the explosion, Eye of the Storm with Lightning Rod, Lightning Reflexes | the veteran rotating wave 63124; the egg drop |
+| Aethros | 3 | Thunderbolt, Torrent, Air Shift at 75/35% with 3 Gusts, Tempest (IA 2 / 3) with the pull, wipe on completion, Twisters, teleports, Swift Sweeper, Tornado Chasing | the bolts walking out during Tempest; his move to the back of the room |
+| Stormtalon | 3 | summoning in the arena, Swipe/Chomp, Lightning Strike, Static Charge and Lightning Storm, Static Wave every ~35 s (IA 2 / 4) with the explosion, Eye of the Storm with its own Thunder Call and Lightning Rod, Lightning Reflexes | the veteran rotating wave 63124; the egg drop |
 | Breeze-Binder, Drift-Catcher | 2 (data only) | kits on timers, one per run, IA 1, tuning | Gust Convergence adds (summon effect), Drift-Catcher's patrol and Storm Shield |
 | Trash | 1 | research packs, hostile, no respawn | the intro rush's AI (the zealots are neutral, 587), patrols |
 
@@ -674,14 +682,15 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 | Value | Chosen | Label |
 |---|---|---|
 | Blade-Wind phase 2 | 60% | reference ([BW]) |
-| Thunder Cross / Lightning Strike / Electrostatic Pulse cadence | 30 s (first 15 s) / 8 s / 18 s | guess (simulator) |
+| Thunder Cross / Lightning Strike / Electrostatic Pulse cadence | 30 s (first 15 s) / 8 s / 25 s (first 6 s into phase 3) | guess (simulator) / guess / reference (retail combat logs, wildstarlogs.com), first cast guess |
 | Channeler barrier down after a strike | 8.5 s, strike radius 5 m + 1 | derived (63171, TD1829) + guess |
 | Static Wisp rings | 2 at 24 m, 5 at 32 m, 1 at 6 m, 1 at 14 m | reference counts, guess radii |
 | Aethros Gusts / Tempest | 3 / 30 s normal, 15 s veteran, IA 2 / 3 | reference / derived / reference |
-| Thunderbolt / Torrent cadence | 12 s / 16 s | guess |
-| Stormtalon Static Wave / Eye thresholds | 87%, 61% / 50% | reference ([DU] veteran) used for normal: guess |
+| Thunderbolt cadence | 10 s after each Gust phase, then 32 s (none before the first Gusts) | reference (retail combat logs, wildstarlogs.com, four kills) |
+| Torrent cadence | 16 s | guess |
+| Stormtalon Static Wave / Eye | every ~35 s from ~14 s / 50% | reference (retail combat logs) / reference ([DU] veteran) used for normal: guess |
 | Static Wave interrupt armor | 2 normal, 4 veteran (client 3 / 5 read as interrupts needed) | reference |
-| Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 22 s | guess |
+| Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 5 s after each Thunder Call in the Eye | guess / guess / reference (retail combat logs: 4-7 s) |
 | Boss health (normal) | Blade-Wind 117,600 (reference); Aethros 220,000, Stormtalon 650,000, minibosses 260,000 (reference 137,300 / 170,500 / 128,375) | reference / designed (simulator, unlimited-resource bots) |
 | Boss damage scale (normal) | 0.08; Aethros 0.05 | designed (simulator) |
 | Channeler health (normal) | 24,000 | designed (simulator) |

@@ -272,6 +272,10 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
         until(fn -> state_of(zone, ae, aethros).stage == :gusts end, "Air Shift")
         leader = Enum.reduce(wait_alive(zone, [17_316], 3), leader, fn g, l -> damage(l, g.entity.guid, 100) end)
         until(fn -> state_of(zone, ae, aethros).stage == :tempest end, "Tempest")
+        # Tempest pulls the group to him: the server carries the leader's unit (control taken, the
+        # position, control given back) and ignores its movement until the client acknowledges the
+        # control, as the game client does at once (`TestClient` answers when it reads the message).
+        {leader, _} = TestClient.expect(leader, :server_movement_control, 10_000)
         trigger(zone, ae, aethros, :on_interrupted, [[39_682]])
         until(fn -> state_of(zone, ae, aethros).stage == :fight end, "Tempest broken")
         leader
@@ -290,6 +294,8 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
     leader =
       Enum.reduce([14, 26], leader, fn pct, leader ->
         leader = damage(leader, st, pct)
+        # Static Wave comes on a timer (every ~35 s), not at a health: its turn here.
+        trigger(zone, st, stormtalon, :on_signal, ["static_wave", nil])
         until(fn -> state_of(zone, st, stormtalon).wave end, "Static Wave")
         Process.sleep(3_000)
         trigger(zone, st, stormtalon, :on_interrupted, [[39_681]])

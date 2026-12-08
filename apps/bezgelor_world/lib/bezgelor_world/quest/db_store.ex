@@ -24,10 +24,6 @@ defmodule BezgelorWorld.Quest.DbStore do
   @db_states %{1 => :accepted, 2 => :complete, 4 => :failed, 5 => :mentioned, 7 => :ignored}
   @states Map.new(@db_states, fn {k, v} -> {v, k} end)
 
-  # NexusForever CurrencyType -> CharacterCurrency field
-  # CurrencyType ids: 1 Credits, 5 Prestige (PvP matches), 7 Glory, 9 ColdCash (Winterfest quests)
-  @currency_fields %{1 => :gold, 5 => :prestige, 7 => :glory, 9 => :cold_cash}
-
   @doc "Writes can be undone together: a turn-in runs in one database transaction."
   def transactional?, do: true
 
@@ -171,17 +167,20 @@ defmodule BezgelorWorld.Quest.DbStore do
     end
   end
 
+  # Every CurrencyType with a CharacterCurrency column (`BezgelorDb.Inventory.currency_field/1`: 1 Credits,
+  # 2 Renown, 3 Elder Gems, 4 Crafting Vouchers, 5 Prestige, 6 Shade's Eve silver, 7 Glory, 9 ColdCash). The
+  # work orders pay Crafting Vouchers, which this store once refused, undoing the whole turn-in.
   @impl true
   def add_currency(character_id, currency_type, amount) do
-    case Map.fetch(@currency_fields, currency_type) do
-      {:ok, field} ->
+    case BezgelorDb.Inventory.currency_field(currency_type) do
+      nil ->
+        {:error, {:unsupported_currency, currency_type}}
+
+      field ->
         case Characters.add_currency(character_id, field, amount) do
           {:ok, currency} -> {:ok, Map.fetch!(currency, field)}
           error -> error
         end
-
-      :error ->
-        {:error, {:unsupported_currency, currency_type}}
     end
   rescue
     error -> {:error, Exception.message(error)}

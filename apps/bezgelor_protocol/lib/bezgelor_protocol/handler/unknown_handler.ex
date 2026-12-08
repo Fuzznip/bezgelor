@@ -84,11 +84,27 @@ defmodule BezgelorProtocol.Handler.Unknown0x0269Handler do
 end
 
 defmodule BezgelorProtocol.Handler.Unknown0x00FBHandler do
-  @moduledoc "Handler for unknown opcode 0x00FB"
+  @moduledoc """
+  Handler for unknown opcode 0x00FB: one float32 (docs/community/protocol). On vm1 the
+  client sent it once after each teleport drop of 16 m or more (case F1, 2026-12-07),
+  about when it landed: possibly its own report of a fall. Logged at info with the value,
+  so a retry can set it against the drop.
+  """
   @behaviour BezgelorProtocol.Handler
   require Logger
 
   @impl true
+  def handle(<<value::little-float-32, _::binary>>, state) do
+    position = Map.get(state.session_data[:entity] || %{}, :position)
+
+    Logger.info(
+      "[Fall] client 0x00FB #{Float.round(value, 3)} from player #{inspect(state.session_data[:entity_guid])} " <>
+        "at #{inspect(position)}"
+    )
+
+    {:ok, state}
+  end
+
   def handle(payload, state) do
     Logger.debug("[Unknown:0x00FB] Received #{byte_size(payload)} bytes")
     {:ok, state}

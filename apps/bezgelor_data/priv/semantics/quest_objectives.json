@@ -688,6 +688,16 @@
      ],
      "issue": "bez-bchk",
      "reason": "Designed credit units, our choice and not retail evidence (docs/design/designed-values.md, Quests): a kill of the Webwood Cocoon 32512 counts for 12584 (Out For Lunch); using the Lightreach mailbox, taxi kiosk and transmat terminal (47108, 33199, 34955) counts for 16585, 16586 and 16587 (The Amenities of Lightreach 9165, bez-fgs0)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
+     "match": "@designed",
+     "ids": [
+      9447,
+      32541
+     ],
+     "issue": "#826",
+     "reason": "Designed link, our choice and not retail evidence (docs/design/designed-values.md, Vital Harvest): ActivateEntity objective 9447 (Vital Harvest 6215, TargetGroup 3279, the Famished Farmers with nothing to press) is done by casting Spell4 32541 \"Q6215 - bingberry toss\" within its 5 m targetMaxRange; no table grants the spell. A tool rule that links a granted-by-nothing spell to the objective whose units are its cast group would remove the entry."
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",

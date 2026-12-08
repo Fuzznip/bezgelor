@@ -51,6 +51,48 @@ defmodule BezgelorApiTest do
       assert is_list(body["zones"])
       assert is_integer(body["count"])
     end
+
+    test "each zone carries its tick p95, lateness p95 and max, and queue length from the metrics store" do
+      zone_id = System.unique_integer([:positive])
+      {:ok, _} = BezgelorWorld.Zone.InstanceSupervisor.start_instance(zone_id, 1, %{id: zone_id, name: "Api Zone"})
+      on_exit(fn -> BezgelorWorld.Zone.InstanceSupervisor.stop_instance(zone_id, 1) end)
+
+      # Wait for the zone's own first tick, then add known ones.
+      deadline = System.monotonic_time(:millisecond) + 2_000
+
+      wait = fn wait ->
+        cond do
+          Enum.any?(BezgelorWorld.Telemetry.Store.zone_stats(), &(&1.zone_id == zone_id)) -> :ok
+          System.monotonic_time(:millisecond) > deadline -> flunk("the zone never ticked")
+          true -> Process.sleep(20) && wait.(wait)
+        end
+      end
+
+      wait.(wait)
+
+      body =
+        :get
+        |> conn("/api/v1/zones")
+        |> Router.call(@opts)
+        |> Map.fetch!(:resp_body)
+        |> Jason.decode!()
+
+      zone = Enum.find(body["zones"], &(&1["zone_id"] == zone_id))
+      assert is_number(zone["tick_p95_ms"])
+      assert is_number(zone["lateness_p95_ms"])
+      assert is_number(zone["lateness_max_ms"])
+      assert is_integer(zone["queue_len"])
+
+      detail =
+        :get
+        |> conn("/api/v1/zones/#{zone_id}")
+        |> Router.call(@opts)
+        |> Map.fetch!(:resp_body)
+        |> Jason.decode!()
+
+      assert [instance] = detail["instances"]
+      assert is_number(instance["lateness_p95_ms"])
+    end
   end
 
   describe "GET /api/v1/zones/:id" do

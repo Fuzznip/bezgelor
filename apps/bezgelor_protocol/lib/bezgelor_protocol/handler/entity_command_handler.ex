@@ -85,6 +85,15 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
           )
         end
 
+        # Keyframed movement (a fall's packets ran 95-334 bytes on vm1): which commands came,
+        # and whether a SetPosition was among them (the fall detector reads only SetPosition).
+        if Enum.any?(packet.commands, &match?({:other, id} when id in [3, 9, 12, 15, 25], &1)) do
+          Logger.debug(
+            "[EntityCommand] keyframed: #{inspect(Enum.map(packet.commands, fn {:other, id} -> id; {tag, _} -> tag end))} " <>
+              "position #{inspect(ClientEntityCommand.position(packet))}"
+          )
+        end
+
         # On a lift the client's positions are relative to it: the server works with the
         # zone's (the others are sent what the client sent).
         {state, packet, ridden?} = on_platform(packet, state)

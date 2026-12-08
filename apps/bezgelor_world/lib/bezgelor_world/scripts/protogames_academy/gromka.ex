@@ -53,7 +53,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
 
   def on_timer(:stage_go, _data, ctx), do: stage_go(ctx)
   def on_timer(:cycle_end, _data, ctx), do: Cycle.finish(ctx)
-  def on_timer(:cycle_release, _data, ctx), do: Cycle.release(ctx)
 
   # The totems turn towards a player: a short burst of Flamethrowers.
   def on_timer(:aim, _data, ctx) do

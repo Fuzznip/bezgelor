@@ -409,6 +409,8 @@ defmodule BezgelorWorld.Zone.PvpHooks do
     |> Enum.map(&elem(&1, 0))
   end
 
+  # PvpDeathReason: 0 KilledByPlayer, 2 Falling. A death with no killing player, a fall
+  # (Zone.FallDamage, attacker :falling) among them, is shown as Falling.
   defp notify_kill(state, victim, killer, victim_team) do
     packet = %W.ServerMatchingPvpKillNotification{
       killer: identity(state, killer),

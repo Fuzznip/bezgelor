@@ -1,5 +1,5 @@
 defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
-  use ExUnit.Case, async: true
+  use ExUnit.Case, async: false
   @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
@@ -24,7 +24,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
   end
 
   # Read up to the initial movement commands and return their ids.
-  defp command_ids(packet) do
+  defp command_ids(packet), do: Enum.map(commands(packet), &elem(&1, 0))
+
+  # The initial movement commands as `{id, [values]}`.
+  defp commands(packet) do
     {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
     r = PacketReader.new(PacketWriter.to_binary(writer))
 
@@ -62,8 +65,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
             29 -> [1]
           end
 
-        {r, _} = bits(r, widths)
-        {id, r}
+        {r, values} = bits(r, widths)
+        {{id, Enum.reverse(values)}, r}
       end)
 
     ids
@@ -84,6 +87,35 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
       # Platform, Position, VelocityDefaults, MoveDefaults, Rotation, Scale,
       # StateDefault (26, not SetState(0) which leaves units floating), ModeDefault
       assert command_ids(packet) == [1, 2, 10, 13, 14, 22, 26, 29]
+    end
+
+    # Iruki Boldbeard (67663): Creature2 flags 0x1886 (0x1000 hover), an Eeklu model with only
+    # hover animations (Default_Hover_Death, no Default_Death).
+    test "a hover creature (Creature2 flag 0x1000) is created in hover mode: SetMode 2, not ModeDefault" do
+      state = Map.put(creature_state(), :creature_row, %{flags: 0x1886, creature2ArcheTypeId: 17})
+      packet = ServerEntityCreate.from_creature(state)
+
+      assert command_ids(packet) == [1, 2, 10, 13, 14, 22, 26, 27]
+      assert List.last(commands(packet)) == {27, [2]}
+    end
+
+    test "objects and swimmers with flag 0x1000, and ground creatures, keep ModeDefault" do
+      for row <- [
+            %{flags: 0x1000, creature2ArcheTypeId: 29},
+            %{flags: 0x1200, creature2ArcheTypeId: 17},
+            %{flags: 0x4886, creature2ArcheTypeId: 17}
+          ] do
+        packet = ServerEntityCreate.from_creature(Map.put(creature_state(), :creature_row, row))
+        assert List.last(command_ids(packet)) == 29, inspect(row)
+      end
+    end
+
+    test "the hover mode can be turned off (:hover_creature_mode false)" do
+      Application.put_env(:bezgelor_world, :hover_creature_mode, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :hover_creature_mode) end)
+
+      state = Map.put(creature_state(), :creature_row, %{flags: 0x1886, creature2ArcheTypeId: 17})
+      assert List.last(command_ids(ServerEntityCreate.from_creature(state))) == 29
     end
 
     test "the explicit initial commands (players) are unchanged" do

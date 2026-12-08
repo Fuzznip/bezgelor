@@ -118,6 +118,11 @@ defmodule BezgelorWorld.Telemetry do
       ),
       last_value("bezgelor.zone.population.tick_p95_ms", tags: [:zone_id, :instance_id]),
       last_value("bezgelor.zone.population.tick_max_ms", tags: [:zone_id, :instance_id]),
+      last_value("bezgelor.zone.population.lateness_p95_ms",
+        tags: [:zone_id, :instance_id],
+        description: "How late the zone's ticks start (p95 of the last 256)"
+      ),
+      last_value("bezgelor.zone.population.lateness_max_ms", tags: [:zone_id, :instance_id]),
       last_value("bezgelor.world.online.players", description: "Players online"),
       last_value("bezgelor.world.online.zones", description: "Running zone instances"),
       last_value("bezgelor.connection.queues.max", description: "Longest connection send queue"),

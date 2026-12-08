@@ -53,6 +53,22 @@ defmodule BezgelorPortalWeb.Admin.MetricsLiveTest do
     assert has_element?(view, "#chart-tick-p95 line[stroke-dasharray]")
   end
 
+  test "shows a zone's tick lateness in its row and charts it", %{conn: conn} do
+    for ms <- [3, 4, 5, 6, 50], do: tick(8_802, 2, %{lateness_us: ms * 1_000})
+    Store.sample_now()
+    Process.sleep(5)
+    tick(8_802, 2, %{lateness_us: 180_000})
+    Store.sample_now()
+
+    {:ok, view, html} = live(conn, ~p"/admin/metrics")
+
+    assert html =~ "Zone tick lateness p95"
+    assert has_element?(view, "#zones-table th", "Late p95")
+    assert has_element?(view, "#zone-8802-1 .lateness-p95", "180 ms")
+    assert has_element?(view, "#zone-8802-1 .lateness-max", "180 ms")
+    assert has_element?(view, "#chart-tick-lateness polyline")
+  end
+
   test "the counters table lists totals and the page refreshes on the poll", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/admin/metrics")
     refute has_element?(view, "#counter-kills", "7")

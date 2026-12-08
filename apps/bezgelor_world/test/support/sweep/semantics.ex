@@ -140,7 +140,8 @@ defmodule BezgelorWorld.Sweep.Semantics do
 
   defp event_route(o, ctx) do
     candidates =
-      ([o.data] ++ Map.get(ctx.members, o.data, []) ++ Map.get(ctx.members, Map.get(o, :target_group, 0), []))
+      ([o.data] ++ Map.get(ctx.members, o.data, []) ++ Map.get(ctx.members, Map.get(o, :target_group, 0), []) ++
+         ObjectiveRules.virtual_collect_text_units(o))
       |> Enum.reject(&(&1 == 0))
       |> Enum.uniq()
 

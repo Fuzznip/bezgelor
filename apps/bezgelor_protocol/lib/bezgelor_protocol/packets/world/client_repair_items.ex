@@ -5,16 +5,18 @@ defmodule BezgelorProtocol.Packets.World.ClientRepairItems do
   the guild-funded `Guild:RepairItemVendor` / `Guild:RepairAllItemsVendor`).
   NexusForever has no name for it.
 
-  Layout from the client's pack function (WildStar64 `0x140088e60`): three
-  uint64, filled by the senders `0x1403c28f0` (one item) and `0x1403c2a20`
-  (all):
+  Three uint64 (the client's pack function, WildStar64 `0x140088e60`), in
+  the order captured from the live client (2026-12-06):
 
-    * `guild_id`: 0 for a repair paid by the player (the guild's id for a
-      guild repair);
-    * `item_guid`: the item to repair, 0 to repair everything;
-    * `price`: a number the client computes (its meaning isn't settled; the
-      sender reads a currency cap and the item's missing durability); the
-      server charges its own price and only logs this.
+    * `item_guid`: the item to repair, 0 to repair everything
+      (`RepairItemVendor` on the chest piece sent `41 01 00..` with its
+      inventory id 321 here, and zeros after);
+    * `guild_id`: 0 for a repair paid by the player, the guild's id for a
+      guild repair (`Guild:RepairAllItemsVendor` for guild 8 sent `08 00..`
+      here, with the price all ones);
+    * `price`: a number the client computes (`RepairAllItemsVendor` sent the
+      player's credits, one item sent 0); the server charges its own price
+      and only logs this.
   """
   @behaviour BezgelorProtocol.Packet.Readable
 
@@ -27,8 +29,8 @@ defmodule BezgelorProtocol.Packets.World.ClientRepairItems do
 
   @impl true
   def read(reader) do
-    with {:ok, guild_id, reader} <- PacketReader.read_uint64(reader),
-         {:ok, item_guid, reader} <- PacketReader.read_uint64(reader),
+    with {:ok, item_guid, reader} <- PacketReader.read_uint64(reader),
+         {:ok, guild_id, reader} <- PacketReader.read_uint64(reader),
          {:ok, price, reader} <- PacketReader.read_uint64(reader) do
       {:ok, %__MODULE__{guild_id: guild_id, item_guid: item_guid, price: price}, reader}
     end

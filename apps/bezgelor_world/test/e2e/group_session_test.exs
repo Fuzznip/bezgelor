@@ -201,11 +201,8 @@ defmodule BezgelorWorld.E2E.GroupSessionTest do
     {b, shared} = TestClient.expect(b, :server_quest_shared)
     assert <<^alpha_guid::little-32, _::bits>> = shared
 
-    share_result =
-      PacketWriter.new()
-      |> PacketWriter.write_bits(3480, 15)
-      |> PacketWriter.write_bits(1, 1)
-      |> PacketWriter.to_binary()
+    # The real client's accept, captured 2026-12-06: QuestId 0, Result 1.
+    share_result = <<0x00, 0x80>>
 
     b = TestClient.send_packet(b, :client_quest_share_result, share_result)
     {b, _} = TestClient.expect(b, :server_quest_state_change)

@@ -40,6 +40,8 @@ defmodule BezgelorWorld.TelemetryTest do
             bezgelor.zone.creature_tick.stop.duration
             bezgelor.zone.population.players
             bezgelor.zone.population.queue_len
+            bezgelor.zone.population.lateness_p95_ms
+            bezgelor.zone.population.lateness_max_ms
             bezgelor.connection.queues.max
             bezgelor_db.repo.query.total_time
             bezgelor.packet.encode.duration
@@ -109,6 +111,34 @@ defmodule BezgelorWorld.TelemetryTest do
       assert is_integer(queue_len)
     end
 
+    test "zone_tick/3 reports the tick's lateness; zone_tick/2 reports it unknown" do
+      state = %{zone_id: 7, instance_id: 2}
+
+      assert {:noreply, ^state} = Observe.zone_tick(state, 1_234, fn -> {:noreply, state} end)
+      assert_received {:event, [:bezgelor, :zone, :tick, :stop], _, %{zone_id: 7, lateness_us: 1_234}}
+
+      assert {:noreply, ^state} = Observe.zone_tick(state, fn -> {:noreply, state} end)
+      assert_received {:event, [:bezgelor, :zone, :tick, :stop], _, %{zone_id: 7, lateness_us: nil}}
+    end
+
+    test "a zone's tick carries its due time; lateness is the start minus the due time; the old message still ticks" do
+      zone_id = System.unique_integer([:positive])
+      {:ok, pid} = InstanceSupervisor.start_instance(zone_id, 1, %{id: zone_id, name: "Lateness Zone"})
+      on_exit(fn -> InstanceSupervisor.stop_instance(zone_id, 1) end)
+
+      # The zone's own ticks know when they were due.
+      assert_receive {:event, [:bezgelor, :zone, :tick, :stop], _, %{zone_id: ^zone_id, lateness_us: own}}, 2_000
+      assert is_integer(own) and own >= 0
+
+      # A tick that was due 80 ms ago is at least 80 ms late.
+      send(pid, {:creature_tick, 1_000, System.monotonic_time(:microsecond) - 80_000})
+      assert receive_lateness(zone_id, &(is_integer(&1) and &1 >= 80_000))
+
+      # The old form (no due time) still runs a tick; its lateness is unknown.
+      send(pid, {:creature_tick, 1_001})
+      assert receive_lateness(zone_id, &is_nil/1)
+    end
+
     test "zone_tick/2 emits an exception event and re-raises" do
       state = %{zone_id: 1, instance_id: 1}
 
@@ -142,7 +172,75 @@ defmodule BezgelorWorld.TelemetryTest do
     end
   end
 
+  # Waits up to 2 s for a stop event of `zone_id` whose lateness satisfies `ok?`.
+  defp receive_lateness(zone_id, ok?) do
+    receive do
+      {:event, [:bezgelor, :zone, :tick, :stop], _, %{zone_id: ^zone_id, lateness_us: late}} ->
+        if ok?.(late), do: true, else: receive_lateness(zone_id, ok?)
+    after
+      2_000 -> false
+    end
+  end
+
   describe "Store" do
+    test "records tick lateness and computes its p95 and max; ticks without it leave it out" do
+      for ms <- 1..100 do
+        :telemetry.execute(
+          [:bezgelor, :zone, :tick, :stop],
+          %{duration: System.convert_time_unit(2, :millisecond, :native)},
+          %{zone_id: 19, instance_id: 1, lateness_us: ms * 1_000}
+        )
+      end
+
+      # The old message form: no lateness. It counts as a tick, not as a lateness sample.
+      :telemetry.execute(
+        [:bezgelor, :zone, :tick, :stop],
+        %{duration: System.convert_time_unit(2, :millisecond, :native)},
+        %{zone_id: 19, instance_id: 1, lateness_us: nil}
+      )
+
+      assert [z] = Enum.filter(Store.zone_stats(), &(&1.zone_id == 19))
+      assert z.ticks == 101
+      assert z.lateness_samples == 100
+      assert_in_delta z.lateness_p95_ms, 95.0, 0.01
+      assert_in_delta z.lateness_max_ms, 100.0, 0.01
+
+      :telemetry.execute(
+        [:bezgelor, :zone, :tick, :stop],
+        %{duration: 1},
+        %{zone_id: 20, instance_id: 1}
+      )
+
+      assert [%{lateness_samples: 0, lateness_p95_ms: +0.0, lateness_max_ms: +0.0}] =
+               Enum.filter(Store.zone_stats(), &(&1.zone_id == 20))
+    end
+
+    test "the poller's zone.population carries the lateness p95 and max, and the rollup keeps them" do
+      id = "tel-pop-#{System.unique_integer([:positive])}"
+      test = self()
+
+      :telemetry.attach(id, [:bezgelor, :zone, :population], fn _, m, meta, _ -> send(test, {:pop, m, meta}) end, nil)
+      on_exit(fn -> :telemetry.detach(id) end)
+
+      for ms <- [10, 20, 30] do
+        :telemetry.execute(
+          [:bezgelor, :zone, :tick, :stop],
+          %{duration: 1},
+          %{zone_id: 21, instance_id: 1, lateness_us: ms * 1_000}
+        )
+      end
+
+      BezgelorWorld.Telemetry.Poller.zones()
+
+      assert_receive {:pop, %{lateness_p95_ms: p95, lateness_max_ms: max}, %{world_id: 21}}
+      assert_in_delta p95, 30.0, 0.01
+      assert_in_delta max, 30.0, 0.01
+
+      fields = Bezgelor.Events.Taxonomy.fetch(:zone_population).rollup.fields
+      assert :lateness_p95_ms in fields
+      assert :lateness_max_ms in fields
+    end
+
     test "records zone ticks and computes percentiles from the ring" do
       for ms <- 1..100 do
         :telemetry.execute(
@@ -303,6 +401,67 @@ defmodule BezgelorWorld.TelemetryTest do
       assert alert.message =~ "zone 1/1"
       assert alert.message =~ "140.0 ms"
       assert alert.threshold == 100
+    end
+
+    test "the lateness and queue rules have designed defaults" do
+      s = Alerts.settings()
+      assert s[:zone_tick_lateness_p95_ms] == 50
+      assert s[:zone_tick_lateness_max_ms] == 250
+      assert s[:zone_queue_len] == 100
+      assert s[:zone_queue_clear_len] == 50
+    end
+
+    @lateness_settings @settings ++
+                         [
+                           zone_tick_lateness_p95_ms: 50,
+                           zone_tick_lateness_max_ms: 250,
+                           zone_queue_len: 100,
+                           zone_queue_clear_len: 50
+                         ]
+
+    test "a late tick p95 raises a warning; at or under the threshold it clears" do
+      late = zone(lateness_p95_ms: 80.0, lateness_max_ms: 120.0, lateness_samples: 100)
+
+      assert [%{rule: :zone_tick_lateness, severity: :warning, id: {:zone_tick_lateness, 1, 1}} = alert] =
+               Alerts.evaluate([late], [], @lateness_settings)
+
+      assert alert.message =~ "zone 1/1"
+      assert alert.message =~ "80.0 ms"
+      assert alert.threshold == 50
+
+      assert Alerts.evaluate([%{late | lateness_p95_ms: 50.0}], [], @lateness_settings) == []
+      assert Alerts.evaluate([%{late | lateness_p95_ms: 10.0}], [], @lateness_settings) == []
+      # Too few lateness samples (a zone that only ever got the old message) raise nothing.
+      assert Alerts.evaluate([%{late | lateness_samples: 5}], [], @lateness_settings) == []
+    end
+
+    test "a tick that started a whole period late raises a warning" do
+      missed = zone(lateness_p95_ms: 10.0, lateness_max_ms: 310.0, lateness_samples: 100)
+
+      assert [%{rule: :zone_tick_missed, severity: :warning, id: {:zone_tick_missed, 1, 1}} = alert] =
+               Alerts.evaluate([missed], [], @lateness_settings)
+
+      assert alert.message =~ "310.0 ms"
+      assert alert.threshold == 250
+      assert Alerts.evaluate([%{missed | lateness_max_ms: 250.0}], [], @lateness_settings) == []
+    end
+
+    test "a long zone message queue raises over 100 and clears under 50 (hysteresis)" do
+      assert [%{rule: :zone_queue, severity: :warning, id: {:zone_queue, 1, 1} = id} = alert] =
+               Alerts.evaluate([zone(queue_len: 296)], [], @lateness_settings)
+
+      assert alert.message =~ "296"
+      assert alert.threshold == 100
+
+      # Not active yet: at or under 100 does not raise.
+      assert Alerts.evaluate([zone(queue_len: 100)], [], @lateness_settings) == []
+      assert Alerts.evaluate([zone(queue_len: 70)], [], @lateness_settings) == []
+
+      # Active: it keeps firing down to 50, and clears under 50.
+      active = MapSet.new([id])
+      assert [%{rule: :zone_queue}] = Alerts.evaluate([zone(queue_len: 70)], [], @lateness_settings, active)
+      assert [%{rule: :zone_queue}] = Alerts.evaluate([zone(queue_len: 50)], [], @lateness_settings, active)
+      assert Alerts.evaluate([zone(queue_len: 49)], [], @lateness_settings, active) == []
     end
 
     test "too few tick samples do not raise" do

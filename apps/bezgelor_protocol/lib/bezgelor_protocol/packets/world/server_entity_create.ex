@@ -70,6 +70,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @behaviour BezgelorProtocol.Packet.Writable
   @compile {:no_warn_undefined, [BezgelorWorld.Guild.Manager]}
 
+  import Bitwise, only: [&&&: 2]
+
   alias BezgelorProtocol.PacketWriter
   alias BezgelorDb.Inventory
 
@@ -307,7 +309,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             # Initial movement commands: :explicit (zero velocity/move, state 0,
             # mode Walk) or :client_defaults (NexusForever's commands for a fresh
             # entity: the client derives velocity, move, state and mode itself)
-            initial_commands: :explicit
+            initial_commands: :explicit,
+            # The movement mode the create sets (SetMode) in place of ModeDefault: 2 (hover) for a
+            # hover creature (`creature_mode/2`); nil leaves ModeDefault, which the client makes 0
+            mode: nil
 
   @type stat :: {stat_id :: non_neg_integer(), stat_type :: 0 | 1, value :: number()}
   @type property :: {property_id :: non_neg_integer(), base_value :: float(), value :: float()}
@@ -345,7 +350,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
           outfit_info: non_neg_integer(),
           position: {float(), float(), float()},
           rotation: {float(), float(), float()},
-          initial_commands: :explicit | :client_defaults
+          initial_commands: :explicit | :client_defaults,
+          mode: non_neg_integer() | nil
         }
 
   @impl true
@@ -734,8 +740,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     end)
     # Strafe = false
     |> write_command(@cmd_set_state_default, &PacketWriter.write_bits(&1, 0, 1))
-    # Unused bit
-    |> write_command(@cmd_set_mode_default, &PacketWriter.write_bits(&1, 0, 1))
+    |> write_initial_mode(packet)
   end
 
   # Explicit zero velocity/move, state 0 and mode Walk (what NexusForever's
@@ -783,11 +788,19 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     |> write_command(@cmd_set_state, fn w ->
       PacketWriter.write_bits(w, 0, 32)
     end)
-    # SetMode (27) - ModeType = 0 (Ground)
+    # SetMode (27) - ModeType = 0 (Ground), or the packet's mode
     |> write_command(@cmd_set_mode, fn w ->
-      PacketWriter.write_bits(w, 0, 32)
+      PacketWriter.write_bits(w, packet.mode || 0, 32)
     end)
   end
+
+  # ModeDefault (an unused bit): the client's mode default is always 0, ground (its
+  # evaluator 0x1407832f0 writes 0). A hover creature gets SetMode 2 instead (`creature_mode/2`).
+  defp write_initial_mode(writer, %{mode: mode}) when is_integer(mode),
+    do: write_command(writer, @cmd_set_mode, &PacketWriter.write_bits(&1, mode, 32))
+
+  defp write_initial_mode(writer, _packet),
+    do: write_command(writer, @cmd_set_mode_default, &PacketWriter.write_bits(&1, 0, 1))
 
   defp write_command(writer, command_id, write_model_fn) do
     writer
@@ -1296,12 +1309,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
       active_prop_id: spawn_def[:active_prop_id] || 0,
       unit_name_id: if(BezgelorData.UnitNameGroups.member?(creature_id), do: creature_id, else: 0),
-      owner_id: get_in(spawn_def, [:pet, :owner]) || 0,
+      # (a pet's owner, or the unit a spawn belongs to: a Subdue's Disarmed Weapon, Zone.SubdueHooks)
+      owner_id: get_in(spawn_def, [:pet, :owner]) || spawn_def[:owner] || 0,
       create_flags: creature_create_flags(spawn_def),
       stats: stats,
       properties: properties,
       time: BezgelorCore.EntityClock.now(),
-      visible_items: [],
+      # (`{slot, display_id, colour_set_id, dye_data}`: a Disarmed Weapon shows its player's weapon)
+      visible_items: spawn_def[:visible_items] || [],
       faction1: faction,
       faction2: faction2,
       display_info: display_info,
@@ -1310,8 +1325,54 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       rotation: rotation,
       # `keep_height` (a scene prop, BezgelorWorld.Zone.SceneProps): the explicit state 0,
       # without the Walk bit 0x100 the client lowers a unit onto the terrain with.
-      initial_commands: if(spawn_def[:keep_height], do: :explicit, else: :client_defaults)
+      initial_commands: if(spawn_def[:keep_height], do: :explicit, else: :client_defaults),
+      mode: creature_mode(creature_state, creature_id)
     }
+  end
+
+  @mode_hover 2
+  @flag_hover 0x1000
+  @flag_swimmer 0x200
+  @object_archetype 29
+
+  @doc """
+  The movement mode a creature is created in: 2 (hover) when its Creature2 `flags` carry 0x1000
+  (hover) and it is neither an object (archetype 29) nor a swimmer (0x200), else nil (ModeDefault,
+  which the client makes 0, ground).
+
+  The client picks a unit's animations by its mode (unit +0x1088: ModelSequenceByMode; the death in
+  0x14046e5f0: 2 Default_Hover_Death 621, 0 Default_Death 165). A hover model such as the Eeklu
+  (Iruki Boldbeard) has only the hover set: in mode 0 its death resolves to Default_Stand and the
+  corpse stays standing. Retail's mode for these units is not captured: designed
+  (docs/design/designed-values.md, "Hover creatures"); `config :bezgelor_world,
+  :hover_creature_mode, false` turns it off. The row is `creature_state[:creature_row]` when given,
+  else the Creature2 row.
+  """
+  @spec creature_mode(map(), non_neg_integer()) :: non_neg_integer() | nil
+  def creature_mode(creature_state, creature_id) do
+    row = Map.get(creature_state, :creature_row) || creature_row(creature_id)
+
+    if Application.get_env(:bezgelor_world, :hover_creature_mode, true) and hover_row?(row),
+      do: @mode_hover
+  end
+
+  defp hover_row?(%{} = row) do
+    flags = Map.get(row, :flags) || 0
+
+    (flags &&& @flag_hover) != 0 and (flags &&& @flag_swimmer) == 0 and
+      Map.get(row, :creature2ArcheTypeId) != @object_archetype
+  end
+
+  defp hover_row?(_row), do: false
+
+  defp creature_row(creature_id) do
+    case BezgelorData.Store.get_creature_full(creature_id) do
+      {:ok, row} -> row
+      _ -> nil
+    end
+  rescue
+    # (the creature table not loaded)
+    ArgumentError -> nil
   end
 
   @doc """

@@ -527,6 +527,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["creature", "attack", id] ->
         creature_attack(id, state)
 
+      # How creatures turn to their target on this server: sweep or snap (BezgelorWorld.Zone.CreatureTurn).
+      ["creature", "turn" | args] ->
+        {Enum.flat_map(BezgelorWorld.Zone.CreatureTurn.run(args, state.session_data), &system/1), state}
+
+      # Whether a creature's tether places its anchor object (BezgelorWorld.Zone.TetherAnchors).
+      ["creature", "tether" | args] ->
+        {Enum.flat_map(BezgelorWorld.Zone.TetherAnchors.run(args, state.session_data), &system/1), state}
+
       ["path" | args] ->
         path(args, state)
 
@@ -539,6 +547,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             state.session_data[:entity_guid]
           )
         )
+
+      # Live events (holidays) on and off (BezgelorWorld.LiveEvents.Commands).
+      ["holiday" | args] ->
+        reply(state, BezgelorWorld.LiveEvents.Commands.run(args, state.session_data))
 
       ["place" | args] ->
         reply(
@@ -555,10 +567,6 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           nil -> {[], state}
           text -> reply(state, text)
         end
-
-      # Live events (holidays) on and off (BezgelorWorld.LiveEvents.Commands).
-      ["holiday" | args] ->
-        reply(state, BezgelorWorld.LiveEvents.Commands.run(args, state.session_data))
 
       ["event" | args] ->
         reply(
@@ -646,7 +654,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c tradeskill [info]|learn <id> [dropId]|xp <id> <xp>|schematic <id>|satchel <itemId> <count>|" <>
             "points <id> <n>|cooldown|vouchers <n>|salvage <itemId> | " <>
             "/c events debug on|off [hours]|debug <name> on|off [hours]|debug global on|off|status | " <>
-            "/c creature attack <spell4Id> (0 restores it)"
+            "/c creature attack <spell4Id> (0 restores it) | /c creature turn [sweep|snap]"
         )
 
       [] ->

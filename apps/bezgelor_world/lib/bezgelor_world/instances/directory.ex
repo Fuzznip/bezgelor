@@ -117,8 +117,9 @@ defmodule BezgelorWorld.Instances.Directory do
       bound && alive?(dir, {req.world_id, bound}) ->
         join(dir, {req.world_id, bound}, req.character_id, now)
 
+      # (`defeated`: a tester's new instance with its first bosses left out, `Instances.BossStart`)
       true ->
-        create(dir, req, owner, binding, nil, [], now)
+        create(dir, req, owner, binding, nil, Map.get(req, :defeated) || [], now)
     end
   end
 

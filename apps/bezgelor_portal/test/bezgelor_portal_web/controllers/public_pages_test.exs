@@ -45,15 +45,16 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       end
     end
 
-    test "the home page says plainly what the release opens and links the roadmap; no status boxes elsewhere", %{conn: conn} do
+    test "the home page's release box shows the release's headline, not fixed text; no status boxes elsewhere", %{conn: conn} do
       html = conn |> get("/") |> html_response(200)
       [_, note] = String.split(html, ~s(id="release-note"), parts: 2)
-      [note | _] = String.split(note, "</p>", parts: 2)
-      # the current release from the release notes, not a fixed label
-      assert note =~ "Release #{SiteComponents.current_release().version}<"
-      assert note =~ "Every level and instance is open to play."
-      assert note =~ ~s(href="/community/docs/roadmap")
-      assert note =~ "says how well each part is tested."
+      [note | _] = String.split(note, "</div>", parts: 2)
+      # the current release and its headline from the release notes, not a fixed label or text
+      current = SiteComponents.current_release()
+      assert note =~ "Release #{current.version}<"
+      headline = current.title |> SiteComponents.release_headline() |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string()
+      assert note =~ headline
+      refute note =~ "Every level and instance is open to play."
       refute html =~ ~s(id="work-in-progress")
       refute html =~ "Work in progress"
       refute html =~ "in active development"

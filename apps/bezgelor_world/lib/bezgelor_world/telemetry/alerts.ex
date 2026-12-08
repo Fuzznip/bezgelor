@@ -7,6 +7,9 @@ defmodule BezgelorWorld.Telemetry.Alerts do
   | Rule | Fires when | Default |
   |---|---|---|
   | `:zone_tick_p95` | a zone's tick p95 over its last 256 ticks exceeds the threshold (needs `zone_tick_min_samples` ticks) | 125 ms, half the 250 ms tick |
+  | `:zone_tick_lateness` | a zone's tick lateness p95 (how long after its due time a tick started: its wait in the mailbox) over its last 256 ticks exceeds the threshold (needs `zone_tick_min_samples` lateness samples) | 50 ms, a fifth of the tick |
+  | `:zone_tick_missed` | a zone's worst tick lateness over its last 256 ticks exceeds the threshold: a whole tick missed | 250 ms, one tick |
+  | `:zone_queue` | a zone's message queue at its last tick exceeds `zone_queue_len`; once raised it stays up until the queue is under `zone_queue_clear_len` (hysteresis, so a queue hovering at the threshold raises once) | 100, clears under 50 |
   | `:zone_stalled` | a zone that was ticking has not ticked for `zone_stalled_ms` | 5 s |
   | `:script_errors` | zone script hook errors in the last minute exceed the threshold | 5 per minute |
 
@@ -24,7 +27,13 @@ defmodule BezgelorWorld.Telemetry.Alerts do
   per episode, not every check.
 
   Thresholds: `config :bezgelor_world, :alerts, zone_tick_p95_ms: 100,
-  script_errors_per_min: 10, ...`. `evaluate/3` is pure and unit-tested.
+  script_errors_per_min: 10, ...`. `evaluate/4` is pure and unit-tested.
+
+  The lateness and queue thresholds are designed values (docs/design/designed-values.md,
+  2026-12-07), from production zone 51/1: on 1.1.3 its queue passed 100 in 1 of 2,640
+  minutes (p99 41, max 127), on 1.1.4 in 68 of 628, with ticks of 210 to 240 ms against
+  the 250 ms period. Lateness had never been measured: recheck its two values after a
+  day of data.
   """
 
   use GenServer
@@ -40,6 +49,10 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     check_ms: 10_000,
     zone_tick_p95_ms: 125,
     zone_tick_min_samples: 20,
+    zone_tick_lateness_p95_ms: 50,
+    zone_tick_lateness_max_ms: 250,
+    zone_queue_len: 100,
+    zone_queue_clear_len: 50,
     zone_stalled_ms: 5_000,
     script_errors_per_min: 5,
     write_behind_lag_ms: 5_000,
@@ -71,55 +84,120 @@ defmodule BezgelorWorld.Telemetry.Alerts do
 
   @doc """
   The pure rule evaluation: zone statistics (`Store.zone_stats/0`), sample
-  history (`Store.history/1`) and settings in, the alerts that fire out.
+  history (`Store.history/1`), settings and the ids of the alerts active now
+  (for the rules with a separate clear threshold) in, the alerts that fire out.
+  A setting missing from `settings` takes its default.
   """
-  @spec evaluate([map()], [map()], keyword()) :: [map()]
-  def evaluate(zones, history, settings) do
-    zone_alerts(zones, settings) ++ script_alerts(history, settings)
+  @spec evaluate([map()], [map()], keyword(), MapSet.t()) :: [map()]
+  def evaluate(zones, history, settings, active \\ MapSet.new()) do
+    settings = Keyword.merge(@defaults, settings)
+    zone_alerts(zones, settings, active) ++ script_alerts(history, settings)
   end
 
-  defp zone_alerts(zones, settings) do
+  defp zone_alerts(zones, settings, active) do
+    Enum.flat_map(zones, &(zone_tick_alerts(&1, settings) ++ zone_wait_alerts(&1, settings, active)))
+  end
+
+  # How late the ticks start and how long the mailbox is: the wait the tick's
+  # own duration does not show.
+  defp zone_wait_alerts(z, settings, active) do
+    name = "zone #{z.zone_id}/#{z.instance_id}"
+    min_samples = Keyword.fetch!(settings, :zone_tick_min_samples)
+    late_p95 = Keyword.fetch!(settings, :zone_tick_lateness_p95_ms)
+    late_max = Keyword.fetch!(settings, :zone_tick_lateness_max_ms)
+    queue_raise = Keyword.fetch!(settings, :zone_queue_len)
+    queue_clear = Keyword.fetch!(settings, :zone_queue_clear_len)
+    samples = Map.get(z, :lateness_samples, 0)
+    p95 = Map.get(z, :lateness_p95_ms, 0.0)
+    max = Map.get(z, :lateness_max_ms, 0.0)
+    queue = Map.get(z, :queue_len, 0)
+    queue_id = {:zone_queue, z.zone_id, z.instance_id}
+
+    late =
+      if samples >= min_samples and p95 > late_p95,
+        do: [
+          %{
+            id: {:zone_tick_lateness, z.zone_id, z.instance_id},
+            rule: :zone_tick_lateness,
+            severity: :warning,
+            message: "#{name}: tick lateness p95 #{fmt(p95)} ms exceeds #{late_p95} ms (max #{fmt(max)} ms)",
+            value: p95,
+            threshold: late_p95
+          }
+        ],
+        else: []
+
+    missed =
+      if samples >= min_samples and max > late_max,
+        do: [
+          %{
+            id: {:zone_tick_missed, z.zone_id, z.instance_id},
+            rule: :zone_tick_missed,
+            severity: :warning,
+            message: "#{name}: a tick started #{fmt(max)} ms late, over #{late_max} ms (a whole tick missed)",
+            value: max,
+            threshold: late_max
+          }
+        ],
+        else: []
+
+    queued =
+      if queue > queue_raise or (MapSet.member?(active, queue_id) and queue >= queue_clear),
+        do: [
+          %{
+            id: queue_id,
+            rule: :zone_queue,
+            severity: :warning,
+            message: "#{name}: message queue #{queue} exceeds #{queue_raise} (clears under #{queue_clear})",
+            value: queue,
+            threshold: queue_raise
+          }
+        ],
+        else: []
+
+    late ++ missed ++ queued
+  end
+
+  defp zone_tick_alerts(z, settings) do
     p95 = Keyword.fetch!(settings, :zone_tick_p95_ms)
     min_samples = Keyword.fetch!(settings, :zone_tick_min_samples)
     stalled = Keyword.fetch!(settings, :zone_stalled_ms)
 
-    Enum.flat_map(zones, fn z ->
-      name = "zone #{z.zone_id}/#{z.instance_id}"
+    name = "zone #{z.zone_id}/#{z.instance_id}"
 
-      slow =
-        if z.samples >= min_samples and z.p95_ms > p95 do
-          [
-            %{
-              id: {:zone_tick_p95, z.zone_id, z.instance_id},
-              rule: :zone_tick_p95,
-              severity: :warning,
-              message: "#{name}: tick p95 #{fmt(z.p95_ms)} ms exceeds #{p95} ms (max #{fmt(z.max_ms)} ms)",
-              value: z.p95_ms,
-              threshold: p95
-            }
-          ]
-        else
-          []
-        end
+    slow =
+      if z.samples >= min_samples and z.p95_ms > p95 do
+        [
+          %{
+            id: {:zone_tick_p95, z.zone_id, z.instance_id},
+            rule: :zone_tick_p95,
+            severity: :warning,
+            message: "#{name}: tick p95 #{fmt(z.p95_ms)} ms exceeds #{p95} ms (max #{fmt(z.max_ms)} ms)",
+            value: z.p95_ms,
+            threshold: p95
+          }
+        ]
+      else
+        []
+      end
 
-      stuck =
-        if z.age_ms > stalled do
-          [
-            %{
-              id: {:zone_stalled, z.zone_id, z.instance_id},
-              rule: :zone_stalled,
-              severity: :critical,
-              message: "#{name}: no tick for #{div(round(z.age_ms), 1000)} s",
-              value: z.age_ms,
-              threshold: stalled
-            }
-          ]
-        else
-          []
-        end
+    stuck =
+      if z.age_ms > stalled do
+        [
+          %{
+            id: {:zone_stalled, z.zone_id, z.instance_id},
+            rule: :zone_stalled,
+            severity: :critical,
+            message: "#{name}: no tick for #{div(round(z.age_ms), 1000)} s",
+            value: z.age_ms,
+            threshold: stalled
+          }
+        ]
+      else
+        []
+      end
 
-      slow ++ stuck
-    end)
+    slow ++ stuck
   end
 
   defp script_alerts(history, settings) do
@@ -275,7 +353,12 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     stream = Events.stats()
 
     firing =
-      (evaluate(Enum.filter(Store.zone_stats(), &Store.zone_running?/1), Store.history(14), settings()) ++
+      (evaluate(
+         Enum.filter(Store.zone_stats(), &Store.zone_running?/1),
+         Store.history(14),
+         settings(),
+         MapSet.new(Map.keys(state.active))
+       ) ++
          stream_alerts(state.stream, stream) ++ abuse() ++ write_behind())
       |> Map.new(&{&1.id, &1})
 

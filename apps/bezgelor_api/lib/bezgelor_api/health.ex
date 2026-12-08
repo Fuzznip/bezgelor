@@ -140,7 +140,7 @@ defmodule BezgelorApi.Health do
       fn -> BezgelorDb.Repo.query("SELECT 1", [], timeout: @db_timeout) end
   end
 
-  @doc "Zone instances: count, players, slowest tick p95 and worst tick lag, stalled instances."
+  @doc "Zone instances: count, players, slowest tick p95, worst tick lag and lateness p95, stalled instances."
   @spec zones() :: map()
   def zones do
     stats = Enum.filter(Store.zone_stats(), &Store.zone_running?/1)
@@ -154,6 +154,7 @@ defmodule BezgelorApi.Health do
         stats
         |> Enum.map(&max(&1.age_ms - @tick_ms, 0))
         |> Enum.max(fn -> 0 end),
+      lateness_p95_ms: stats |> Enum.map(& &1.lateness_p95_ms) |> Enum.max(fn -> 0.0 end) |> Float.round(2),
       stalled:
         for(z <- stats, z.age_ms > stalled_after, do: "#{z.zone_id}/#{z.instance_id}")
     }

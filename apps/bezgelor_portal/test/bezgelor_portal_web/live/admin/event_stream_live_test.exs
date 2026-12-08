@@ -101,8 +101,10 @@ defmodule BezgelorPortalWeb.Admin.EventStreamLiveTest do
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "world.online", :global, "", "players"}, 1, 3.0, 3.0, 3.0}]))
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "combat.cast", :global, "", "count"}, 12, 0}]))
       :ok = Postgres.write_rollups(Rollups.rows([{{minute, "zone.population", :zone, "22/1", "tick_p95_ms"}, 6, 30.0, 4.0, 9.5}]))
+      :ok = Postgres.write_rollups(Rollups.rows([{{minute, "zone.population", :zone, "51/1", "lateness_p95_ms"}, 6, 300.0, 10.0, 140.0}]))
 
       {:ok, view, html} = live(conn, ~p"/admin/insights")
+      assert has_element?(view, "#lateness", "51/1")
       assert html =~ "Insights"
       assert has_element?(view, "#quest-funnel", "4242")
       assert has_element?(view, "#zone-activity", "22")

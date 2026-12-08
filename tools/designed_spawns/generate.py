@@ -116,7 +116,10 @@ _zone_family = lambda zid: None   # set in main() once the zone tables are read
 # 8873 "Straining to be Heard" (Dominion, level 28, Illium; the audit for levels 26-30): Illium is a capital, not a
 # levelling zone, so a quest above UNGATED_LEVEL was never placed; its receiver 61415 had no spawn although its objective
 # markers (WorldLocation2 40027) are in world 22.
-EXTRA_QUESTS = {8873: 22}
+# 9645 "Rock 'Em Shock 'Em" (Exile, level 10, a Shade's Eve quest in Thayd; player reports 1181, 1272, 1402): its
+# Quest2 zone (WorldZone 1) is no levelling zone, so it was never in scope; its giver and receiver, the Game Facilitator
+# 65383, stood in no world, and its receiver location (WorldLocation2 47258) is in world 51.
+EXTRA_QUESTS = {8873: 22, 9645: 51}
 # Objectives at or below BAND_1_1_LEVEL with no map marker whose unit stands at the first location of the
 # objective's QuestDirection (the client's direction arrow), as above the band, instead of guessed round the quest
 # giver. Each is named after a review, since the rule for the whole band would move ten more 1.1 placements
@@ -139,6 +142,8 @@ PLACED_REPEATABLES = {
     # and an objective marker (WorldLocation2 19297).
     5837: 'Whitevale level 26 daily (Exile): three delivery objects 26429, 26667, 26668, objective marker 19297',
     9105: 'Whitevale level 26 daily (Dominion): the same objects, objective marker 19297',
+    # Production, 2026-12-06: 46 characters held it, none ever handed it in; nobody stood at the hand-in.
+    9645: "Rock 'Em Shock 'Em, Thayd level 10 (Shade's Eve): giver and receiver Game Facilitator 65383 at the receiver location 47258",
 }
 
 
@@ -167,6 +172,29 @@ ON_GROUND = 1.0                  # a marker this close to the terrain stands on 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
 TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
+
+
+def encounter_bosses():
+    """The Creature2 ids an instance names as a boss: its encounters' bosses (both difficulties, and `defeated_by`)
+    and its spawns with `role` "boss". The instance spawns them in its own map. A dungeon quest's objective to defeat
+    or activate one ("Wrathbone Must Fall", 9798: Wrathbone 67944, the last boss of Protogames Academy; quest 6837's
+    Rage Logic 32326 / 69099) has no map marker, and a guess round the quest giver put the boss in the open world
+    beside the recruiter (production reports 1077 and 1783), where he dropped the dungeon's loot. One rule, for every
+    objective role: such a boss is never guessed into the open world, and a kill of one is not listed unplaced."""
+    ids = set()
+    for f in sorted(os.listdir(DATA + 'instances')):
+        if not f.endswith('.json'):
+            continue
+        inst = json.load(open(DATA + 'instances/' + f))
+        for e in inst.get('encounters', []) or []:
+            c = e.get('creature_id')
+            ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+            ids.update(v for v in (e.get('defeated_by') or []) if isinstance(v, int))
+        for sp in inst.get('spawns', []) or []:
+            if isinstance(sp, dict) and sp.get('role') == 'boss':
+                c = sp.get('creature_id')
+                ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+    return ids
 
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
 # carry it (in all 97,188 captured creature and object spawns each creation type is one
@@ -296,6 +324,7 @@ def main():
                     captured_creatures[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
+    bosses = encounter_bosses()
 
     # How many live units the world data already has (captured live spawns), per creature:
     # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
@@ -738,13 +767,6 @@ def main():
                     elif not ids or any(i in spawned_ids[world] for i in ids):
                         continue
                     mk = target_markers(o, role, ids, {world})
-                    # A boss an instance definition places (Wrathbone of the Protogames Academy, quest
-                    # 9798 from Algoroc) is not invented beside the quest giver: the objective is done
-                    # in the instance, and a boss in the open world drops the dungeon's loot there.
-                    if not mk and role == 'kill':
-                        ids = [i for i in ids if i not in instance_bosses]
-                        if not ids:
-                            continue
                     # Without a marker here the creatures are only invented when they
                     # exist nowhere (a guess beside the quest giver); with one, when
                     # they are missing from this world.
@@ -753,7 +775,10 @@ def main():
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
-                        ids = [i for i in ids if not placed[(world, i)]]
+                        # An instance's boss (`encounter_bosses`) is spawned by the instance, never guessed into this world.
+                        ids = [i for i in ids if not placed[(world, i)] and i not in bosses]
+                        if not ids:
+                            continue
                     if not mk and q['conLevel'] > UNGATED_LEVEL and markers(o):
                         # The objective's markers are in another world: its units stand there (`place_missing_creatures`),
                         # or are listed unplaced when that world has no spawns (Farside, Arcterra); never round a giver here.
@@ -863,17 +888,9 @@ def main():
     # An instance with a spawn file of its own (instances/*.json: the Exile arkship, the New
     # Player Experience) is placed there, by hand; a designed spawn would stand beside it.
     instance_worlds = set()
-    # The bosses those files place (`role` "boss"; `creature_id` is a number or one per difficulty):
-    # a kill objective without a marker never puts one in the open world (`one_pass`).
-    instance_bosses = set()
     for f in sorted(os.listdir(DATA + 'instances')):
         if f.endswith('.json'):
-            inst = json.load(open(DATA + 'instances/' + f))
-            instance_worlds.add(inst.get('world_id'))
-            for sp in inst.get('spawns', []):
-                if isinstance(sp, dict) and sp.get('role') == 'boss':
-                    cid = sp.get('creature_id')
-                    instance_bosses.update(cid.values() if isinstance(cid, dict) else [cid])
+            instance_worlds.add(json.load(open(DATA + 'instances/' + f)).get('world_id'))
     spawn_worlds -= instance_worlds
     unplaced = []
 
@@ -1048,7 +1065,7 @@ def main():
                     mk = freed_from_markers(q, o)
                 if not mk:
                     for cid in ids:
-                        if role == 'kill' and cid in instance_bosses:
+                        if role == 'kill' and cid in bosses:
                             continue  # stands in its instance
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
                     continue

@@ -461,6 +461,10 @@
 .site .dispatch .tag:hover { background: var(--ink); }
 .site .dispatch p { min-width: 0; margin: 0; }
 .site .dispatch a:not(.tag) { color: var(--eldan); }
+/* The release's headline (its title in the release notes): wraps, and a long word never widens the box. */
+.site .dispatch .release-headline { font-size: 1.02rem; line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
+.site .dispatch .release-headline a { color: var(--ink); text-decoration: none; }
+.site .dispatch .release-headline a:hover { color: var(--eldan); text-decoration: underline; }
 @media (max-width: 1099px) {
   .site .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .site .site-hero .dispatch { grid-column: 1; grid-row: auto; }
@@ -500,6 +504,14 @@
     border-left: 0;
     border-top: 1px solid var(--rule);
     padding: 14px 0 0;
+  }
+  /* At most three lines of headline on a phone; the server already cuts a title over 140 characters. */
+  .site .dispatch .release-headline {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
   }
 }
 

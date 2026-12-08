@@ -34,6 +34,16 @@ defmodule BezgelorPortalWeb.Admin.MetricsDataTest do
            ] = MetricsData.tick_p95(history)
   end
 
+  test "tick_lateness_p95 has a series per zone; a sample without lateness is a gap" do
+    history = [
+      sample(0, zones: [zone(1, 10.0)]),
+      sample(5_000, zones: [Map.put(zone(1, 20.0), :lateness_p95_ms, 140.0)]),
+      sample(10_000, zones: [Map.put(zone(1, 20.0), :lateness_p95_ms, 12.5)])
+    ]
+
+    assert [%{label: "Zone 1/1", values: [nil, 140.0, 12.5], last: 12.5}] = MetricsData.tick_lateness_p95(history)
+  end
+
   test "rate turns cumulative counters into per-minute deltas" do
     history = [
       sample(0, counters: %{kills: 0}),

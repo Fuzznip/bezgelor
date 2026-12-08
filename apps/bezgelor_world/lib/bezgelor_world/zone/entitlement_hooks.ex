@@ -26,7 +26,9 @@ defmodule BezgelorWorld.Zone.EntitlementHooks do
           send(self(), {:spec_auras, guid, [], spells})
         end
 
-        put_in(state.player_info[guid], Map.put(info, :xp_bonus, bonus))
+        # The buffs' RewardPropertyModifier is in `xp_bonus`: its aura is not counted again.
+        info = info |> Map.put(:xp_bonus, bonus) |> Map.put(:entitlement_buffs, spells)
+        put_in(state.player_info[guid], info)
 
       _ ->
         state

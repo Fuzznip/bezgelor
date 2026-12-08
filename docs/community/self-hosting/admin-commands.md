@@ -192,6 +192,8 @@ From NexusForever's character commands.
 | `/c death revive` | `characters.revive` | Wake up where you lie, at full health, free |
 | `/c death cooldown` | `characters.revive` | End your Wake Here cooldown |
 | `/c death mode <gentle or retail>` | `world.death_rules` | Switch the whole server to the gentle or the retail death values, until it restarts |
+| `/c death fall` | `world.death_rules` | Fall damage's mode on this server: `on` (the default: falls take health, a long one kills, and each is written to the server log; a tester who dies of a fall comes back with `/c death revive`), `log` (each fall is written to the server log with what it would cost, nothing is taken) or `off` |
+| `/c death fall <off, log or on>` | `world.death_rules` | Switch fall damage on this server until it restarts; `FALL_DAMAGE=off`, `log` or `on` in the server's environment sets it at the start. A test world on its own node switches alone |
 
 ### Mounts
 
@@ -364,6 +366,7 @@ From NexusForever's path commands, with mission completion and the path mission 
 | `/c instance leave` | `instances.enter` | Out to your return location |
 | `/c instance reset [all or worldId]` | `instances.reset_lockouts` | Reset your instances (as leader, your group's) that nobody is in, as `/resetinstances` does |
 | `/c instance kill` | `instances.close` | Reset the instance you are in by force: everyone inside goes to their return location |
+| `/c instance boss <n> [worldId] [veteran]` | `instances.close` | A testing aid for any dungeon, adventure, expedition or raid: opens a new instance of the world you are in (or of `worldId`) at its boss `n`, counted in the order of the instance's encounters. The bosses before it are left out, the instance's scripts and event count them as defeated (doors, objectives, the next rooms), and you stand where the boss does, so a boss that is there from the start fights at once. The instance of that world you were in is reset, and anyone else inside goes to their return location. In Protogames Academy you stand a little short of the boss's ready circle, and `/c script signal goto <n>` does the same in an instance nobody has started |
 | `/c instance list` | `instances.view` | The running instances |
 | `/c instance info` | `instances.view` | Where you are and your lockouts |
 
@@ -490,6 +493,7 @@ From NexusForever's script commands (`reload`), with testing aids added.
 | `/c place show`, `here`, `set <x> <y> <z> [yaw]`, `nudge <x or y or z or yaw> <by>`, `near [metres]`, `pick [unit]`, `list`, `forget` | `world.scripts` | Put your target (a console, a button, a prop) where you stand or at a position, turn it (yaw in degrees), and list what was placed in this world; `near` lists the creatures around you with their unit ids and `pick <unit>` places that unit instead of your target, for a unit that cannot be selected (`pick` alone returns to the target); placings last as long as the unit and are written to a file for the instance data |
 | `/c scene <words>` | `world.scripts` | Play, pause, wind and change a staged scene of your zone while you watch it (Protogames Academy's welcome): `play [ms]`, `pause`, `seek <ms>`, `step <ms>`, `rate <x>`, `stop`, `show`, `set <path> <value>`, `nudge <path> <delta>`, `shift <from> <to> <delta> [u1,p,end]`, `here <u1.key2> pos\|look`, `addkey <u1> <ms>`, `delkey <u1.key2>`, `addev <u1\|p> <ms> <spell4\|v<visual>>`, `delev <u1.ev0>`, `try <u1\|p> <spell4\|v<visual>>`, `clear [spell4]`, `reset`, `dump`. Paths: `u<N>.key<I>.at\|x\|y\|z\|lx\|ly\|lz`, `u<N>.ev<J>`, `p.ev<J>`, `...ev<J>.spell`, `end_ms` |
 | `/c creature attack <spell4Id>` | `world.creatures` | Your target attacks with this spell from now on; 0 gives it back its own |
+| `/c creature turn [sweep or snap]` | `world.creatures` | How creatures turn to the player they fight on this server, until it restarts: `snap` at once (the default), `sweep` through the headings between over half a second (`CREATURE_TURN` sets it at the start); with no word, shows it |
 | `/c loot pinata [copper]` | `loot.pinata` | A cash pinata (10 copper if not said) at your feet, for you alone, sent as a kill's drop |
 | `/c loot pinata <mode> [copper]` | `loot.pinata` | The same, narrowed down for a crash hunt: `nodisplay`, `unit`, `notify` or `faction` |
 | `/c loot pinata kill` | `loot.pinata` | Kill your target with GM damage, so it drops its loot as on any kill |

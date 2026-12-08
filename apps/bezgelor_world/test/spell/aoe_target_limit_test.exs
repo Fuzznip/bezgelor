@@ -372,4 +372,23 @@ defmodule BezgelorWorld.Spell.AoeTargetLimitTest do
              "spell #{id}: not the units of rule #{selection}"
     end
   end
+
+  test "a creature's cast on itself with no telegraph or point takes its AoE targets round it" do
+    # Blade-Wind's Shock (40599): Static Field proxies it on him every 4 s; 360 degrees, 50 m, 5
+    # targets, and its damage tier by his script counter 13638 (Prerequisite type 76).
+    shock = 40_599
+    assert Store.get_spell4_telegraphs(shock) == []
+    boss = creature(0x4000_0001, @pos, @hostile)
+    players = for n <- 1..6, do: player(0x2000_0000 + n, 1, at(n * 6.0, n * 50.0))
+
+    damaged = fn caster ->
+      for {:damage, guid, _, _} <- execute(shock, caster, players), uniq: true, do: guid
+    end
+
+    hit = damaged.(Map.put(boss, :script_counters, %{13_638 => 4}))
+    assert length(hit) == 5
+    assert Enum.all?(hit, &(&1 in Enum.map(Enum.take(players, 5), fn p -> p.guid end)))
+    # No counter: none of its four tiers is met.
+    assert damaged.(boss) == []
+  end
 end

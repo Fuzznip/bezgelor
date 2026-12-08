@@ -1,6 +1,7 @@
 defmodule BezgelorDb.Collections do
   @moduledoc """
-  A character's mounts and vanity pets (type "mount" / "pet"): the Spell4 ids
+  A character's mounts, vanity pets and taught spells (type "mount" / "pet" /
+  "spell"): the Spell4 ids
   of the spells that summon them (NexusForever stores them as character spells;
   the client builds its mount and pet lists from the character's spell book).
 
@@ -27,6 +28,18 @@ defmodule BezgelorDb.Collections do
 
   @spec remove_character_mount(integer(), integer()) :: non_neg_integer()
   def remove_character_mount(character_id, mount_id), do: remove(character_id, "mount", mount_id)
+
+  @doc """
+  The Spell4 ids a spell's AddSpell effect taught the character (type "spell"): the Riding Skill
+  passives of the Advanced and Expert Riding Licenses (75441, 75442), the transmat coordinates.
+  """
+  @spec get_character_spells(integer()) :: [integer()]
+  def get_character_spells(character_id), do: list(character_id, "spell")
+
+  @spec learn_character_spell(integer(), integer(), String.t()) ::
+          {:ok, CharacterCollection.t()} | {:error, term()}
+  def learn_character_spell(character_id, spell4_id, source),
+    do: unlock(character_id, "spell", spell4_id, source)
 
   @spec get_character_pets(integer()) :: [integer()]
   def get_character_pets(character_id), do: list(character_id, "pet")

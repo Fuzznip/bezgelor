@@ -303,6 +303,65 @@ defmodule BezgelorWorld.TeleportersTest do
       assert {%{id: "wl25080-wl25081:out"}, _} = Teleporters.step(pads, door.to.position, state)
     end
 
+    # Reports 1342 ("Language of the Gods", 6885: "Teleporter to the 4th Console is not working") and 1086 ("An Eerie
+    # Eldan Glow", 6881): inside the complex, the pad on Level One (under WorldLocation2 25082) did nothing, so nobody
+    # could reach Level Two. The client's directions to the Level Two consoles send a player on Level One to 25082,
+    # and the directions to the Level One consoles send a player on Level Two to 25083: the two pads are a pair.
+    test "the pad on Level One of the Bio-Mech AH47 Complex carries a player to Level Two and back" do
+      pads = Teleporters.for_world(22)
+      door = Teleporters.get("wl25082-wl25083:in")
+      assert door, "no pad from WorldLocation2 25082 (Level One) to 25083 (Level Two)"
+      assert door.rule == "mutual_directions" and door.provenance == "derived"
+      assert 6885 in door.quests and 6881 in door.quests
+
+      assert 407 in zone_chain(door.to.world_zone),
+             "the arrival is not on Level Two (WorldZone 407)"
+
+      {:ok, level_one} = BezgelorProtocol.Teleport.world_location(25_082)
+      {:ok, level_two} = BezgelorProtocol.Teleport.world_location(25_083)
+      assert close?(door.to.position, level_two.position, 0.01)
+
+      # where the player stood when filing report 1342, 22 m from the pad, then onto the pad's marker
+      {nil, state} = Teleporters.step(pads, {-2959.0, -854.4, -2317.9}, nil)
+      assert {%{id: "wl25082-wl25083:in"}, _} = Teleporters.step(pads, level_one.position, state)
+
+      # the pad on Level Two leads back down, once the player has walked off the arrival spot
+      back = Teleporters.get(door.reverse)
+      assert back.to_marker == 25_082
+      {nil, state} = Teleporters.step(pads, door.to.position, nil)
+      {nil, state} = Teleporters.step(pads, offset(door.to.position, 10.0), state)
+      assert {%{id: "wl25082-wl25083:out"}, _} = Teleporters.step(pads, door.to.position, state)
+    end
+
+    # Report 130: the Eldan Teleporter in Scarhide Camp (Crimson Isle, Creature2 25886 "Crimson Isle - ACT II - Eldan
+    # Teleporter - Surface", under WorldLocation2 19281) did nothing. The client's directions to places in Exo-Lab 22
+    # (2401, 2402) send a player on Crimson Isle to 19281; the lab's exit marker 20393 is 54 units below. The lab is a
+    # child zone of the isle, which the rule for lab doors left out.
+    test "the Eldan Teleporter in Scarhide Camp carries a player into Exo-Lab 22 and back" do
+      pads = Teleporters.for_world(870)
+      door = Teleporters.get("wl19281-wl20393:in")
+      assert door, "no pad from WorldLocation2 19281 (Scarhide Camp) to 20393 (Exo-Lab 22)"
+      assert door.rule == "lab_in_zone" and door.provenance == "derived"
+
+      assert 1244 in zone_chain(door.to.world_zone),
+             "the arrival is not in Exo-Lab 22 (WorldZone 1244)"
+
+      {:ok, inside} = BezgelorProtocol.Teleport.world_location(20_393)
+      assert close?(door.to.position, inside.position, 0.01)
+
+      # walking onto the pad, to where the player stood when filing report 130
+      {nil, state} = Teleporters.step(pads, {-7038.9, -992.5, -1022.4}, nil)
+
+      assert {%{id: "wl19281-wl20393:in"}, _} =
+               Teleporters.step(pads, {-7048.9, -992.5, -1022.4}, state)
+
+      back = Teleporters.get(door.reverse)
+      assert back.to_marker == 19_281
+      {nil, state} = Teleporters.step(pads, door.to.position, nil)
+      {nil, state} = Teleporters.step(pads, offset(door.to.position, 12.0), state)
+      assert {%{id: "wl19281-wl20393:out"}, _} = Teleporters.step(pads, door.to.position, state)
+    end
+
     test "a quest names its doors" do
       assert [%{name: "Exo-Lab 79 - Entrance: in"} | _] =
                Teleporters.for_quest(5693) |> Enum.filter(&(&1.name =~ "in"))

@@ -84,6 +84,7 @@ defmodule BezgelorApi.HealthTest do
     assert body["zones"]["count"] >= 1
     assert is_number(body["zones"]["tick_p95_ms"])
     assert is_number(body["zones"]["tick_lag_ms"])
+    assert is_number(body["zones"]["lateness_p95_ms"])
     assert body["zones"]["stalled"] == []
   end
 

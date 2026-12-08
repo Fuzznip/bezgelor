@@ -160,9 +160,13 @@ defmodule BezgelorWorld.Zone.Traps do
     |> Enum.reduce(state, fn {guid, _trap}, state -> remove(state, guid) end)
   end
 
-  # The trap's Creature2 CreationTypeEnum, when the creature pipeline spawns that kind (Tether
-  # Mine's 26850: 0, a NonPlayer unit), else NonPlayer.
-  defp entity_type(creature_id) do
+  @doc """
+  The entity type a Creature2 is placed as: its CreationTypeEnum, when the creature pipeline spawns
+  that kind (Tether Mine's 26850: 0, a NonPlayer unit), else NonPlayer. Also a tether's anchor
+  unit's (`Zone.TetherAnchors`).
+  """
+  @spec entity_type(non_neg_integer()) :: non_neg_integer()
+  def entity_type(creature_id) do
     type =
       case BezgelorData.get_creature(creature_id) do
         {:ok, c} -> Map.get(c, :creation_type, 0) || 0

@@ -882,14 +882,37 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       {:signal_maps, name, data} ->
         {:ok, fire_type(state, :map, :on_signal, [name, data], effect)}
 
+      # A tester starts the instance at boss `n`: its events count what comes before (`Instances.BossStart`).
+      # Its map scripts hear that each boss before it fell, in order; then the events count what is left.
+      {:boss_start, n} ->
+        difficulty = BezgelorWorld.Instances.Rules.difficulty_name(get_in(state, [:zone_data, :instance, :difficulty]) || 0)
+
+        state =
+          Enum.reduce(BezgelorWorld.Instances.BossStart.fallen(state.zone_id, n, difficulty), state, fn boss, state ->
+            fire_type(state, :map, :on_unit_death, [boss, nil], effect)
+          end)
+
+        {count, state} = BezgelorWorld.Instances.BossStart.complete_before(state, n, effect)
+        {{:ok, count}, state}
+
       {:cinematic, guid, module} ->
         {:ok, play_cinematic(state, guid, module)}
 
+      # The real outcome: `{:ok, health_left, lost_pct}` (what was truly taken, as a share of the maximum),
+      # or `{:error, :no_target | :invulnerable | :evading | :creature_dead}` when the hit is refused
+      # (`Creatures.refusal/1`), so the GM's reply does not claim damage that was not dealt.
       {:damage_target, guid, pct} ->
         with target when is_integer(target) <- get_in(state.player_info, [guid, :target]),
-             %{entity: %{max_health: max}} when is_integer(max) <- creature(state, target) do
-          state = effect.(state, {:damage, target, max(round(max * pct / 100), 1), guid})
-          {{:ok, (creature(state, target) || %{entity: %{health: 0}}).entity.health}, state}
+             %{entity: %{max_health: max, health: before}} = c when is_integer(max) <- creature(state, target) do
+          case Creatures.refusal(c) do
+            nil ->
+              state = effect.(state, {:damage, target, max(round(max * pct / 100), 1), guid})
+              left = (creature(state, target) || %{entity: %{health: 0}}).entity.health
+              {{:ok, left, Float.round(max((before || 0) - left, 0) * 100 / max, 1)}, state}
+
+            reason ->
+              {{:error, reason}, state}
+          end
         else
           _ -> {{:error, :no_target}, state}
         end
@@ -1129,16 +1152,21 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
-  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster}, effect) do
+  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster}, effect),
+    do: apply_action(state, key, {:apply_aura, who, spell4_id, caster, []}, effect)
+
+  defp apply_action(state, key, {:apply_aura, who, spell4_id, caster, opts}, effect) do
     case one(state, key, caster) do
       nil ->
         state
 
       caster_guid ->
+        extra = aura_cast_extra(state, key, Map.new(opts))
+
         Enum.reduce(
           units(state, key, who),
           state,
-          &creature_cast(&2, caster_guid, spell4_id, &1, effect)
+          &creature_cast(&2, caster_guid, spell4_id, &1, effect, extra)
         )
     end
   end
@@ -1637,7 +1665,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
-  # Take an aura off players: `{:remove_aura, who, spell4_id}`.
   # A spell's visuals alone on players, each casting it on itself with no effect row run: `{:visual, who, spell4_id}`.
   defp apply_action(state, key, {:visual, who, spell4_id}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
@@ -1747,9 +1774,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  # Take an aura off players: `{:remove_aura, who, spell4_id}`; off a creature only when its own
+  # script names itself (`:self`: a Channeler's barrier a strike broke, Blade-Wind's Static
+  # Field). Other creatures a script names keep their auras, as before.
   defp apply_action(state, key, {:remove_aura, who, spell4_id}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
-      if Map.has_key?(state.player_info, guid),
+      if who == :self or Map.has_key?(state.player_info, guid),
         do: effect.(state, {:remove_aura, guid, spell4_id}),
         else: state
     end)
@@ -1982,10 +2012,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         )
         # A creature spawned as it stood in a capture (an expedition's rooms):
         # its entity type, display and outfit.
-        |> then(&Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth])))
-        # A door standing in for a prop of the client's map (its ActivePropId): the client draws the prop open
-        # or shut as the unit says; without it the prop keeps its own (shut) state.
-        |> then(&if(is_integer(opts[:active_prop_id]) and opts[:active_prop_id] > 0, do: Map.put(&1, :active_prop_id, opts[:active_prop_id]), else: &1))
+        # `active_prop_id`: the prop of the client's own map the unit stands for (a door's gate,
+        # ServerEntityCreate's WorldPlacement type 1); the client draws and animates that prop as the unit.
+        |> then(
+          &Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id]))
+        )
         |> then(
           &if(
             l =
@@ -2135,7 +2166,36 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   # A creature casts: it faces the target (the telegraphs are placed facing
   # it) and stands for the cast time and channel.
-  defp creature_cast(state, guid, spell4_id, target_guid, effect) do
+  # What `{:apply_aura, who, spell, caster, opts}` adds to the cast: the spell it is a proxy of
+  # (`parent:`), the unit it comes from (`origin:`, `%{guid, position}`) and where a Subdue drops the
+  # weapon (`subdue_at:`).
+  defp aura_cast_extra(state, key, opts) do
+    parent =
+      case opts[:parent] do
+        id when is_integer(id) and id > 0 -> %{parent_spell4_id: id, root_spell4_id: id}
+        _ -> %{}
+      end
+
+    origin =
+      with ref when ref != nil <- opts[:origin],
+           guid when is_integer(guid) <- one(state, key, ref),
+           {_, _, _} = position <- unit_position(state, guid) do
+        %{origin_unit: %{guid: guid, position: position}}
+      else
+        _ -> %{}
+      end
+
+    # (`subdue_at:` where a Subdue the cast lands drops the weapon, Zone.SubdueHooks)
+    at =
+      case opts[:subdue_at] do
+        {_, _, _} = at -> %{subdue_at: at}
+        _ -> %{}
+      end
+
+    parent |> Map.merge(origin) |> Map.merge(at)
+  end
+
+  defp creature_cast(state, guid, spell4_id, target_guid, effect, extra \\ %{}) do
     case creature(state, guid) do
       %{ai: %{state: ai_state}} = c when ai_state != :dead ->
         now = now()
@@ -2170,6 +2230,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
         request =
           %{spell4_id: spell4_id, target_id: target_guid || 0, user_initiated: false}
+          |> Map.merge(extra)
           |> then(
             &if(target_position, do: Map.put(&1, :target_position, target_position), else: &1)
           )

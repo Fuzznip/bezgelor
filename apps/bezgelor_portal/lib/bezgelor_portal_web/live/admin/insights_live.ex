@@ -47,13 +47,19 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
       for r <- combat, r.type == type, do: {label.(r.at), Map.fetch!(r, key)}
     end
 
-    perf =
-      Query.performance(from, to, bucket)
-      |> Enum.filter(&(&1.field == "tick_p95_ms"))
+    performance = Query.performance(from, to, bucket)
+
+    # The worst value of a zone.population field per zone instance, top 15.
+    worst = fn field ->
+      performance
+      |> Enum.filter(&(&1.field == field))
       |> Enum.group_by(& &1.zone)
       |> Enum.map(fn {zone, rows} -> {zone, rows |> Enum.map(&StreamCharts.num(&1.max)) |> Enum.max(fn -> 0 end)} end)
       |> Enum.sort_by(&(-elem(&1, 1)))
       |> Enum.take(15)
+    end
+
+    perf = worst.("tick_p95_ms")
 
     economy = Query.economy(from, to)
 
@@ -63,6 +69,7 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
       casts: series.("combat.cast", :count),
       damage: series.("combat.damage_dealt", :sum),
       perf: perf,
+      lateness: worst.("lateness_p95_ms"),
       funnel: Query.quest_funnel(from, to, 20),
       sources: for(e <- economy, e.direction == "source", do: {"#{e.reason} (#{e.currency_id})", e.total}),
       sinks: for(e <- economy, e.direction == "sink", do: {"#{e.reason} (#{e.currency_id})", e.total}),
@@ -117,6 +124,12 @@ defmodule BezgelorPortalWeb.Admin.InsightsLive do
         <StreamCharts.line id="casts" title="Spell casts" points={@casts} />
         <StreamCharts.line id="damage" title="Damage dealt by players" points={@damage} />
         <StreamCharts.bars id="performance" title="Worst zone tick p95 (ms) by zone instance" rows={@perf} unit=" ms" />
+        <StreamCharts.bars
+          id="lateness"
+          title="Worst zone tick lateness p95 (ms) by zone instance"
+          rows={@lateness}
+          unit=" ms"
+        />
         <StreamCharts.bars id="economy-sources" title="Currency sources" rows={@sources} />
         <StreamCharts.bars id="economy-sinks" title="Currency sinks" rows={@sinks} />
       </div>

@@ -550,4 +550,60 @@ defmodule BezgelorWorld.Zone.MountTest do
 
     CreatureViewers.remove(guid, rider)
   end
+
+  describe "riding licences (AddSpell and Disembark)" do
+    # Advanced Riding License (item 49296): AddSpell 75441 (Riding Skill 2, a MountSpeedMultiplier
+    # modifier), then Disembark.
+    @advanced_licence 60_333
+    @riding_skill_2 75_441
+
+    test "the Riding Skill passive is one of the riding spells once learned" do
+      alias BezgelorWorld.Zone.Mounts
+
+      refute @riding_skill_2 in Mounts.riding_spells()
+      assert @riding_skill_2 in Mounts.riding_spells([@riding_skill_2])
+      auras = Mounts.speed_auras(%{}, [@riding_skill_2])
+      assert Enum.any?(auras, &(&1.spell4_id == @riding_skill_2))
+      # A taught spell that is not about mount speed is not cast on the pilot.
+      refute 70_864 in Mounts.riding_spells([70_864])
+    end
+
+    test "using the licence while riding takes the pilot off the mount", %{zone: zone} do
+      enter(zone, connection(:rider), @rider, 81)
+      mount_up(zone)
+      assert %{} = mount_of(zone, @rider)
+
+      licence = %{spell4_id: @advanced_licence, target_id: @rider, user_initiated: false}
+      Instance.cast_spell(zone, @rider, licence)
+      collect_until(:rider, :server_vehicle_passenger_remove)
+      assert mount_of(zone, @rider) == nil
+    end
+
+    test "the licence teaches the character Riding Skill 2 for good, and the next ride is faster",
+         %{zone: zone} do
+      {_account, character} = account_with_character()
+      guid = EntityId.player(character.id)
+      enter(zone, connection(:rider), guid, character.id)
+
+      licence = %{spell4_id: @advanced_licence, target_id: guid, user_initiated: false}
+      Instance.cast_spell(zone, guid, licence)
+      learned = fn -> BezgelorDb.Collections.get_character_spells(character.id) end
+      assert BezgelorWorld.TestHelpers.wait_until(fn -> learned.() == [@riding_skill_2] end)
+
+      Instance.cast_spell(zone, guid, %{spell4_id: @equivar})
+
+      speed =
+        Stream.repeatedly(fn -> collect_until(:rider, &mount_speed?/1) |> List.last() end)
+        |> Enum.find_value(fn {:server_entity_properties_update, <<_::32, _n, entries::binary>>} ->
+          values =
+            for <<property, _base::little-float-32, value::little-float-32 <- entries>>,
+              into: %{},
+              do: {property, value}
+
+          if values[191] && values[191] > 1.5, do: values[191]
+        end)
+
+      assert speed > 1.5
+    end
+  end
 end

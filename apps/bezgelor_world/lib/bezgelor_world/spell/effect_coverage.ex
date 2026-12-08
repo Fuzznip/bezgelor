@@ -25,9 +25,13 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
   # UnlockPetFlair, UnlockVanityPet, SummonVanityPet (the last seven were
   # missing here, so telemetry and the portal counted their 1,181 rows as
   # unhandled; the semantic registry's generalisation test found it),
-  # GiveAugmentPowerToPlayer, DistributedDamage (a Damage its targets share).
+  # GiveAugmentPowerToPlayer, DistributedDamage (a Damage its targets share),
+  # Resurrect (the caster offers it to the dead players it hits: it was missing here
+  # too, its 20 rows counted as unhandled), AchievementAdvance, GiveItemToPlayer,
+  # AddSpell, Disembark, PathXpModify and PetCastSpell (the zone has the pets cast).
   @core [0x01, 0x07, 0x08, 0x1A, 0x2A, 0x41, 0x8B, 0x24, 0x7D, 0x05, 0x14, 0x4E, 0x7F, 0x26] ++
-          [0x16, 0x74, 0x42, 0x6E, 0x7B, 0x88, 0x89, 0x80, 0x21]
+          [0x16, 0x74, 0x42, 0x6E, 0x7B, 0x88, 0x89, 0x80, 0x21, 0x10, 0x5C, 0x2B, 0x39, 0x84] ++
+          [0x5D, 0x6F]
   @fluff 0x11
 
   @doc "Create the counters table. Called from `BezgelorWorld.Application.start/2`."
@@ -172,7 +176,9 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
 
             first ++ [bits.(1)]
 
-          type when type in [0x13, 0x19, 0x5E, 0x6F] -> [bits.(0)]
+          type when type in [0x13, 0x19, 0x5E] -> [bits.(0)]
+          # PetCastSpell: the pet's summon spell and the spell the pet casts.
+          0x6F -> [bits.(0), bits.(1)]
           0x60 -> for i <- [0, 2, 4, 6, 8], do: bits.(i)
           0x0E -> [bits.(1)]
           _ -> []

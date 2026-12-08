@@ -9,7 +9,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
     * **Static Charge** (39613 normal / 63127 veteran) stacks on him with each
       cast; at 5 he casts Lightning Storm (39825 -> pools 39826) at a player and
       the stacks go (derived: 39825 SpellForceRemove 39613; reference [ST]).
-    * **Static Wave, twice above 50%** (thresholds in the JSON, from [DU]): Thunder
+    * **Static Wave every ~35 s from ~14 s, the whole fight** (a timer in the
+      JSON, from retail combat logs on wildstarlogs.com; the guides' 87% / 61%
+      are where the first two fell): Thunder
       Call (39633: knockback, stun, knockdown), then Static Wave (39681, a 10 s
       cast whose ring closes in, derived) with interrupt armor 2 normal / 4
       veteran: 3 / 5 interrupts (reference [ST], [DU]; Spell4 40016 "Sets
@@ -20,7 +22,11 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
     * **Eye of the Storm at 50%** ([ST]; 55/30/5% veteran per [DU]): he stops
       auto-attacking; Lightning Rod (39793) marks a player: everyone more than
       14 m from them takes damage (39796, ring 14-100 m around the target,
-      derived) while strikes chase the rod (39891).
+      derived) while strikes chase the rod (39891). A rod follows the Eye's
+      own Thunder Call and each Thunder Call after it by 5 s (retail combat
+      logs: 4-7 s). In the Eye the timed call is the Eye's Thunder Call
+      (39800: damage and a 1.5 s knockdown, no wave, derived), not 39633 and
+      Static Wave: "Static Wave is replaced by Eye of the Storm" ([DU]).
     * Outside Static Wave his interrupt armor is infinite (reference [ST]).
 
   Script state for the simulator: `rod_target` (the player the Lightning Rod
@@ -43,6 +49,7 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
   @lightning_storm 39_825
   @lightning_rod 39_793
   @rod_ms 15_000
+  @rod_after_call_ms 5_000
   @stacks_for_storm 5
 
   @impl true
@@ -52,20 +59,35 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
     end)
   end
 
-  # Phase entries from the JSON: "static_wave" (twice), "eye_of_the_storm".
+  # From the JSON: "static_wave" (the Thunder Call timer), "eye_of_the_storm" (50%).
   @impl true
   def on_signal("static_wave", _data, ctx) do
-    Logger.info("[Script] Stormtalon: Static Wave", zone_id: ctx.world_id)
-    # Thunder Call proxies Static Wave itself (Spell4 39633 -> 39681, derived):
-    # the window opens when it executes (on_spell_hit), or after
-    # @thunder_call_ms if it didn't (then the wave is cast directly).
-    {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}], %{state(ctx) | wave: :calling}}
+    s = state(ctx)
+
+    cond do
+      s.wave != false ->
+        :ok
+
+      # In the Eye, Static Wave is replaced ([DU]): the call is the Eye's own Thunder
+      # Call (39800: damage, 1.5 s knockdown, no wave; derived), then a Lightning Rod.
+      s.eye ->
+        Logger.info("[Script] Stormtalon: Thunder Call (Eye of the Storm)", zone_id: ctx.world_id)
+        [{:cast, :self, @thunder_call_eye, :self}, {:timer, :rod, @rod_after_call_ms}]
+
+      true ->
+        Logger.info("[Script] Stormtalon: Static Wave", zone_id: ctx.world_id)
+        # Thunder Call proxies Static Wave itself (Spell4 39633 -> 39681, derived):
+        # the window opens when it executes (on_spell_hit), or after
+        # @thunder_call_ms if it didn't (then the wave is cast directly).
+        {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}], %{s | wave: :calling}}
+    end
   end
 
   def on_signal("eye_of_the_storm", _data, ctx) do
     Logger.info("[Script] Stormtalon: Eye of the Storm", zone_id: ctx.world_id)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Stormtalon", mechanic: "eye_of_the_storm", outcome: "started"})
-    {[{:auto_attack, :self, false}, {:cast, :self, @thunder_call_eye, :self}], %{state(ctx) | eye: true}}
+    {[{:auto_attack, :self, false}, {:cast, :self, @thunder_call_eye, :self}, {:timer, :rod, @rod_after_call_ms}],
+     %{state(ctx) | eye: true}}
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
@@ -91,6 +113,12 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
     else
       :ok
     end
+  end
+
+  def on_timer(:rod, _data, ctx) do
+    if state(ctx).eye,
+      do: [{:cast, :self, @lightning_rod, Encounter.resolve_target(:random_other, ctx)}],
+      else: :ok
   end
 
   def on_timer(:rod_over, _data, ctx), do: {[], %{state(ctx) | rod_target: nil}}

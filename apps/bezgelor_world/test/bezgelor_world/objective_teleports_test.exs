@@ -189,6 +189,25 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     end
   end
 
+  # Reports 1495 and 1508: the "Black Hoods Sewer Exit" (Creature2 33186) at the far end of the Poxbrew Enclave's
+  # cave did nothing when clicked, and players were stuck in the cave. Its activate spell (Spell4 31722) is Activate
+  # only, as is the Enclave's other exit (34097), and both say "Exiting the Poxbrew Enclave": it leads out the way
+  # the Enclave does, to the Wishing Well the player came in by.
+  test "the Black Hoods Sewer Exit takes anyone out of the Poxbrew Enclave, to the Wishing Well" do
+    {:ok, well} = BezgelorData.Store.get_world_location(9306)
+
+    assert %{quest: nil, to: to} = sewer = ObjectiveTeleports.exit_unit(33_186, nil)
+    assert to.world_id == 22
+    assert to.position == {well.position0, well.position1, well.position2}
+
+    # the same way out as the Enclave's own exit, for a player on a quest too
+    assert ObjectiveTeleports.exit_unit(34_097, nil).to == to
+    assert ObjectiveTeleports.exit_unit(33_186, log([{5616, [1]}])) == sewer
+
+    # out of the cave: the arrival is on the surface, more than 100 m above the exit
+    assert elem(to.position, 1) - -1016.051 > 100.0
+  end
+
   test "every entry of the table with a destination loads; a known gap (to: null) does not" do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
@@ -208,8 +227,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # anyone (the Ship Controls of Crimson Isle 39962 and Camp Icefury 27196, Levian Bay's Navigation Controls
     # 46980, First Strike Mine's Escape Tunnel 69892), the consoles back to the starting zones (Tremor
     # Ridge's 45102, Bloodfire Village's 45366), and the portal back from Celestion (37049, not yet tried in the
-    # client). (The capital ships to Whitevale are transport ships now, transport_ships.json.)
-    assert length(entries) == 53
+    # client). (The capital ships to Whitevale are transport ships now, transport_ships.json.) Plus the
+    # Poxbrew Enclave's Black Hoods Sewer Exit (33186, reports 1495 and 1508).
+    assert length(entries) == 54
+    assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))
     refute Enum.any?(entries, &(&1.objective == 11_518))

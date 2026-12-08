@@ -77,6 +77,21 @@
    "creature_id": 67845,
    "instance_portal_id": 170,
    "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Protogames Academy (portal)",
+   "world_id": 3173,
+   "creature_id": 69790,
+   "instance_portal_id": 188,
+   "position": [
+    -15755.38,
+    -905.09,
+    -29626.15
+   ],
+   "yaw": 87.0,
+   "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m from the Phineas gather point WL48850 where the map script puts the group for Wrathbone (the place derived, its use as the exit a guess). It stood on WL48850 itself: every player arrived inside it, and in retest D2 on vm1 (2026-12-06) the owner could not use it. Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -1335,6 +1350,46 @@
    "phase": 7,
    "faction1": 1322,
    "faction2": 1322
+  },
+  {
+   "id": "pa-exit-start",
+   "creature_id": {
+    "normal": 69790
+   },
+   "name": "Exit Protogames Academy",
+   "position": [
+    -24413.3,
+    -974.35,
+    -28990.21
+   ],
+   "yaw": 228.3,
+   "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
+   "role": "portal",
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "pa-exit",
+   "creature_id": {
+    "normal": 69790
+   },
+   "name": "Exit Protogames Academy",
+   "position": [
+    -15755.38,
+    -905.09,
+    -29626.15
+   ],
+   "yaw": 87.0,
+   "role": "portal",
+   "basis": "Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; in retest D2 the owner could not use it; the place derived, its use as the exit a guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
+   "provenance": "guess",
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219
   }
  ],
  "encounters": [
@@ -1885,6 +1940,8 @@
        "health": 394800
       }
      },
+     "stationary": true,
+     "fixed_facing": true,
      "leash_range": 120.0,
      "auto_attack": {
       "normal": true,
@@ -1894,6 +1951,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76107,
      "on_aggro": [
       {
@@ -1926,25 +1984,7 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "Shield and Destroy (knockdown): the first cast starts a few seconds after the pull (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
-       "provenance": "reference"
-      },
-      {
-       "id": 2,
-       "health_below": 75,
-       "basis": "guess (the order is the guide's, the thresholds ours); The second cast (tether): pushed back and tethered at the start of the cast (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
-       "provenance": "guess"
-      },
-      {
-       "id": 3,
-       "health_below": 50,
-       "basis": "guess (the order is the guide's, the thresholds ours); The third cast (subdue): pushed back and disarmed (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
-       "provenance": "guess"
-      },
-      {
-       "id": 4,
-       "health_below": 25,
-       "basis": "Basic casts for the rest of the fight (Spell4 76164 \"IA Cycle - Basic (Cast)\"; the guide describes three variants)",
+       "basis": "One phase: his casts follow each other by time, not by health (a tester's review of reference videos, 2026-12-05); which later cast he uses is chosen by his health when it begins (extra.cycle.later)",
        "provenance": "guess"
       }
      ],
@@ -1985,13 +2025,40 @@
      "extra": {
       "cycle": {
        "armor": 3,
-       "first_ms": 4000,
-       "gap_ms": 4000,
+       "first_ms": 1000,
+       "repeat_ms": {
+        "normal": 10000,
+        "veteran": 5000
+       },
        "retry_ms": 5000,
        "fail_share": [
-        0.6,
         1.0
        ],
+       "later": {
+        "above_pct": 33,
+        "above": "2",
+        "below": "3"
+       },
+       "arena": {
+        "center": [
+         -24360.83,
+         -28943.64
+        ],
+        "toward": [
+         -24400.12,
+         -28977.07
+        ],
+        "along_m": [
+         -50.0,
+         55.0
+        ],
+        "half_width_m": 20.0
+       },
+       "pushback": {
+        "by_m": 20.0,
+        "ms": 1400,
+        "height_m": 10.0
+       },
        "variants": {
         "1": {
          "spell": {
@@ -2012,8 +2079,12 @@
           "normal": 30000,
           "veteran": 25000
          },
-         "start_aura": 76110,
-         "for_ms": 4000
+         "pushback": true,
+         "hold": {
+          "kind": "anchor",
+          "aura": 76110,
+          "creature": 33916
+         }
         },
         "3": {
          "spell": {
@@ -2024,22 +2095,16 @@
           "normal": 30000,
           "veteran": 25000
          },
-         "start_aura": 76112,
-         "for_ms": 5000
-        },
-        "4": {
-         "spell": {
-          "normal": 76164,
-          "veteran": 81673
-         },
-         "cast_ms": {
-          "normal": 30000,
-          "veteran": 25000
+         "pushback": true,
+         "hold": {
+          "kind": "weapon",
+          "aura": 76112,
+          "away_m": 16.0
          }
         }
        }
       },
-      "basis": "armor 3: Shielded 76103 (derived); first cast 4 s after the pull and 4 s between a Moment of Opportunity and the next cast (guess); a failed cast hurts every player by 60% of their health the first time and kills on the second (guess from https://wildstar.fandom.com/wiki/Patch_03/30/2016); the tether is released after 4 s and the disarm after 5 s (guess: the client's \"destroy your tether\" and \"collect your weapon\" actions are not modelled)"
+      "basis": "armor 3: Shielded 76103 (derived). The first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of Opportunity ends (10 s, veteran 5 s: Spell4 76107), throws the group back, and tethers above a third of his health (Tether 76110) or disarms below it (Subdue 76112); a cast that completes kills everyone; the basic cast 76164 is not used (guess: a tester's review of reference videos, 2026-12-05; the third is that tester's estimate). The tether and the Subdue last until removed (derived: Spell4Effects 197107 and 197112, flag 2). The tether is measured from a Tether Anchor, Creature2 33916, and the weapon is a Disarmed Weapon, Creature2 60075 (derived: GameFormula 646 and 608 name them); destroying the anchor ends the tether and walking to within 2 m of the weapon, which lies 16 m away in any direction, ends the Subdue (guess: https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/, pick the weapon up \"by following the white line\"). The throw: 20 m further from him over 1.5 s (derived: ForcedMove rows 197103 and 197108, 20.0 and 1500), 3 m high (guess); always away from him, from where the player stands, and never nearer to him (a tester, 2026-12-06); the players are not knocked down and move again as soon as they land, so the Knockdown 76102 of the encounter's spells is not used (a tester's review of reference videos, 2026-12-06). Nobody and no weapon lands outside the arena: a rectangle about the Launcher's place in the middle of the platform, its long axis towards the ready circle, from 50 m behind the middle to 55 m in front of it and 20 m to either side (guess: where a tester stood on the platform, 2026-12-06, and where the ground rose; the fence itself is not measured). He stands still for the whole fight (a tester, 2026-12-06)"
      }
     },
     "provenance": "guess"
@@ -2703,6 +2768,7 @@
      ],
      "stationary": true,
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76204,
      "on_aggro": [
       {
@@ -4149,6 +4215,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 76303,
      "on_aggro": [
       {
@@ -4836,6 +4903,7 @@
       ]
      },
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",
@@ -5527,6 +5595,7 @@
       76534
      ],
      "interrupt_armor": 2,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",
@@ -6155,6 +6224,7 @@
       77034
      ],
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "moo_spell": 77002,
      "on_aggro": [
       {
@@ -7555,6 +7625,7 @@
       76741
      ],
      "interrupt_armor": -1,
+     "interrupt_armor_recharge": false,
      "on_aggro": [
       {
        "signal": "map",
@@ -8513,7 +8584,7 @@
      "review": 230.0
     },
     "provenance": "guess",
-    "basis": "The group walks into a teleporter to reach the Intermediate Survival Seminar and the Mandatory Review Zone (a tester's review of recordings of the live dungeon, 2026-12-05; guess: no recording is cited). `from`: where the teleporter to each place stands, the WorldLocation2 of its turnstile objective (derived: objective 4501 \"Go to the next event!\" at WL48842 for the Seminar, 4500 at WL48846 for the Review Zone). Guess: the unit. The objectives' target groups name creatures of other zones (TargetGroup 7936: 20727, 7939: 52619) and the Academy has no teleporter of its own in Creature2, so the teleporter of its sister dungeon stands in: Creature2 62475 \"[UP] Protogames Teleporter\". Guess: `radius_m` 3 m, the pad a player has to stand on; that it appears the moment the boss falls, stays until nobody is left on its side and carries each player with the loading screen. It is created as its Creature2 row says: CreationTypeEnum 20, which the retail captures carry as entity type 32, SimpleCollidable (reference: `tools/designed_spawns/generate.py`), so that it has a body a player can step onto, and faction 219 (derived) `yaw_degrees`: how each is turned, placed on the client by a tester (guess)."
+    "basis": "The group walks into a teleporter to reach the Intermediate Survival Seminar and the Mandatory Review Zone (a tester's review of recordings of the live dungeon, 2026-12-05; guess: no recording is cited). `from`: where the teleporter to each place stands, the WorldLocation2 of its turnstile objective (derived: objective 4501 at WL48842 for the Seminar, 4500 at WL48846 for the Review Zone). Guess: the unit. The objectives' target groups name creatures of other zones (TargetGroup 7936: 20727, 7939: 52619) and the Academy has no teleporter of its own in Creature2, so the teleporter of its sister dungeon stands in: Creature2 62475 \"[UP] Protogames Teleporter\". Guess: `radius_m` 3 m, the pad a player has to stand on; that it appears the moment the boss falls, stays until nobody is left on its side and carries each player with the loading screen. It is created as its Creature2 row says: CreationTypeEnum 20, which the retail captures carry as entity type 32, SimpleCollidable (reference: `tools/designed_spawns/generate.py`), so that it has a body a player can step onto, and faction 219 (derived) `yaw_degrees`: how each is turned, placed on the client by a tester (guess)."
    },
    "provenance": "guess",
    "basis": "Between assessments the group goes on to the next one: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2). Inside the first room the Launcher throws the players over (`launcher`) and the ready circle of the next boss opens at the last landing (guess). To the Seminar and the Review Zone the group took a teleporter (objectives 4500 / 4501); the target groups of those objectives name creatures of other zones (TargetGroup 7939: 52619, 7936: 20727), so the teleporter is in no table: a stand-in appears where the boss's ready circle was the moment he falls and carries each player who walks into it, with the client's loading screen (`teleporter`; guess) `arrive`: where a player who takes the teleporter to an area is put down when that is not its gather volume. The Review Zone: WL48294, the zone's other anchor, 137 m behind the gather volume of objective 4345 and facing the same way (derived position; guess: that it is the arrival point; a tester on the client: the group arrives further back than the gather volume). The Seminar's point (`positions.seminar`: the ready circle; the teleporter stays at the anchor) is 1.4 m below WL48846: a tester on the client found the anchor 1.4 m above the floor there. The Seminar: WL48292, 19 m from its gather volume (derived position; a tester on the client placed the arrival at -19819.95, -945.21, -29494.92, 0.3 m from this anchor). `start`: WL48285, the first room's arrival anchor beside its gather volume (derived position); after the Start Button and Phineas's welcome (`intro`) the group is carried there from the saucer of zone 4509, 5 km away, and Invulnotron appears when everybody stands in the gather volume of objective 4490 (a player's recollection of the live dungeon)."
@@ -8899,7 +8970,7 @@
        },
        {
         "at_ms": 19160,
-        "emote_id": 30
+        "stand_emote_id": 50
        }
       ],
       "still": true

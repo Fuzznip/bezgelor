@@ -18,7 +18,7 @@ defmodule BezgelorDb.Schema.CharacterCollection do
     collection
     |> cast(attrs, [:character_id, :collectible_type, :collectible_id, :unlock_source])
     |> validate_required([:character_id, :collectible_type, :collectible_id])
-    |> validate_inclusion(:collectible_type, ["mount", "pet"])
+    |> validate_inclusion(:collectible_type, ["mount", "pet", "spell"])
     |> foreign_key_constraint(:character_id)
     |> unique_constraint([:character_id, :collectible_type, :collectible_id])
   end

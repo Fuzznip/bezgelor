@@ -15,8 +15,14 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
       derived): the group kills them one by one. Each death adds a ring of Static
       Wisps (counts reference; radii and speeds guess). A strike that hits no
       Channeler loses the Stormchaser challenge (2380).
+    * **Phase 2 also**: Static Field (Spell4 40598, derived: a proxy of Shock
+      40599 every 4 s) on him until phase 3. Shock's damage rows are tiers (x0.2
+      to x0.8) gated by Prerequisite type 76 on counter 13638 = 1..4; retail
+      combat logs (wildstarlogs.com) show its damage stepping down as each
+      Channeler dies, so he keeps 13638 = the Channelers alive (hypothesis).
     * **Phase 3** (the last Channeler dead): a second disarm, a threat reset and
-      Electrostatic Pulse instead of Thunder Cross; his barrier is down.
+      Electrostatic Pulse instead of Thunder Cross; his barrier and Static Field
+      are down.
     * **A wipe** resets him: the wisps go, dead Channelers come back.
 
   Signals: `:channeler_down` (a Channeler's script). Telemetry and events:
@@ -30,6 +36,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
 
   @lightning_strike 38_751
   @static_discharge 26_633
+  @static_field 40_598
+  # Prerequisite type 76's counter for Shock's damage tier: the Channelers alive.
+  @alive_counter 13_638
   @channelers [17_173, 34_702]
   @wisp %{"normal" => 36_598, "veteran" => 67_379}
   @channeler %{"normal" => 17_173, "veteran" => 34_702}
@@ -133,7 +142,7 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
     {count, radius, speed} = Enum.at(@rings, min(down, length(@rings)) - 1)
     Logger.info("[Script] Blade-Wind: Channeler #{down} of 4 down, #{count} Static Wisp(s)", zone_id: ctx.world_id)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Blade-Wind the Invoker", mechanic: "channeler_down", outcome: "#{down}"})
-    wisps = wisp_ring(ctx, down, count, radius, speed)
+    wisps = [alive_counter(max(4 - down, 0)) | wisp_ring(ctx, down, count, radius, speed)]
     ctx = %{ctx | state: %{s | down: down}}
 
     if down >= 4 or live_channelers(ctx) == [],
@@ -141,13 +150,24 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.BladeWind do
       else: {wisps, ctx.state}
   end
 
+  # Phase 2 begins (the JSON's on_enter): the Channelers raise their barrier aura (now,
+  # with the group there: a buff reaches a client only with the cast's ServerSpellGo,
+  # so one cast at spawn is never seen).
+  def on_signal("channel_phase", _data, ctx) do
+    live = live_channelers(ctx)
+    [alive_counter(length(live)) | for(c <- live, do: {:signal, {:creature, c.guid}, :barrier_up, nil})]
+  end
+
   def on_signal(name, data, ctx), do: super(name, data, ctx)
+
+  defp alive_counter(n), do: {:set_flags, :self, %{counters: %{@alive_counter => n}}}
 
   # The last Channeler: phase 3 (the runner's), a disarm, a threat reset, his barrier down.
   defp phase_three(ctx) do
     Encounter.chain(Encounter.on_signal(:phase, 3, ctx), ctx, fn _ctx ->
       [
         {:set_flags, :self, %{invulnerable: false}},
+        {:remove_aura, :self, @static_field},
         {:cast, :self, @static_discharge, :self},
         {:threat_reset, :self}
       ]
@@ -222,11 +242,21 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
   derived) until one of his Lightning Strikes lands on them (`:struck`, from
   `StormtalonsLair.BladeWind`), which drops the barrier for 8.5 s (Spell4
   63171, derived). Their deaths tell Blade-Wind.
+
+  The barrier and the opening are auras as well as the `invulnerable` flag, so
+  players see them: Sonic Barrier 26613 (an absorb) from the start of phase 2
+  (cast then, not at spawn, so the group's clients get it); when
+  struck, what the strike's proxy on the NPC does (63331: SpellForceRemove
+  26613, then Vulnerability 63171, "Static Barrier - MOO", for 8.5 s, derived);
+  the barrier goes back up when the opening ends. 63331 itself is not cast: its
+  effects carry a prerequisite of type 143, which the server does not read.
   """
   use BezgelorWorld.Script, creature: [17_173, 34_702]
 
   @blade_wind [17_160, 33_405]
   @vulnerable_ms 8_500
+  @sonic_barrier 26_613
+  @vulnerability 63_171
 
   # Normal health: designed (the client's formula gives 59,493, Jabbithole's
   # launch value 70,956; 24,000 from the encounter simulator of 2026-10-13: the
@@ -241,17 +271,30 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
 
   @impl true
   def on_signal(:struck, _data, _ctx),
-    do: [{:set_flags, :self, %{invulnerable: false}}, {:timer, :barrier, @vulnerable_ms}]
+    do: [
+          {:set_flags, :self, %{invulnerable: false}},
+          {:remove_aura, :self, @sonic_barrier},
+          {:apply_aura, :self, @vulnerability},
+          {:timer, :barrier, @vulnerable_ms}
+        ]
 
-  # Blade-Wind reset (a wipe): the barrier is back at once.
-  def on_signal(:reset, _data, _ctx), do: [{:cancel_timer, :barrier}, {:set_flags, :self, %{invulnerable: true}}]
+  def on_signal(:barrier_up, _data, _ctx), do: [{:apply_aura, :self, @sonic_barrier}]
+
+  # Blade-Wind reset (a wipe): the barrier is back at once, its aura with it, and the opening's goes.
+  def on_signal(:reset, _data, _ctx),
+    do: [
+          {:cancel_timer, :barrier},
+          {:set_flags, :self, %{invulnerable: true}},
+          {:remove_aura, :self, @vulnerability},
+          {:apply_aura, :self, @sonic_barrier}
+        ]
 
   def on_signal(_name, _data, _ctx), do: :ok
 
   @impl true
   def on_timer(:barrier, _data, ctx) do
     case owner(ctx) do
-      %{alive?: true} -> [{:set_flags, :self, %{invulnerable: true}}]
+      %{alive?: true} -> [{:set_flags, :self, %{invulnerable: true}}, {:apply_aura, :self, @sonic_barrier}]
       _ -> :ok
     end
   end

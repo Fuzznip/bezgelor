@@ -186,6 +186,94 @@
    "to_marker": 16051
   },
   {
+   "basis": "QuestDirection 2401, 2402 lists a door (WorldLocation2 19281, zone 1325 Scarhide Camp) after the entries of Exo-Lab 22; WorldZone 1244 exits at WorldLocation2 20393 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker. The lab is a child zone of the zone its door stands in, which rule 1 leaves out; the door marker stands on a captured pad (rule lab_in_zone). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -7048.574,
+     -997.197,
+     -1021.181
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 870,
+    "zone_id": 1325
+   },
+   "from_marker": 19281,
+   "id": "wl19281-wl20393:in",
+   "name": "Exo-Lab 22: in",
+   "provenance": "derived",
+   "quests": [],
+   "reverse": "wl19281-wl20393:out",
+   "rule": "lab_in_zone",
+   "to": {
+    "arrival": [
+     -7079.404,
+     -1045.612,
+     -1037.987
+    ],
+    "position": [
+     -7079.404,
+     -1045.612,
+     -1037.987
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 870,
+    "zone_id": 1244
+   },
+   "to_marker": 20393
+  },
+  {
+   "basis": "QuestDirection 2401, 2402 lists a door (WorldLocation2 19281, zone 1325 Scarhide Camp) after the entries of Exo-Lab 22; WorldZone 1244 exits at WorldLocation2 20393 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker. The lab is a child zone of the zone its door stands in, which rule 1 leaves out; the door marker stands on a captured pad (rule lab_in_zone). A player arrives on the map marker of the pad.",
+   "from": {
+    "position": [
+     -7079.404,
+     -1045.612,
+     -1037.987
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 870,
+    "zone_id": 1244
+   },
+   "from_marker": 20393,
+   "id": "wl19281-wl20393:out",
+   "name": "Exo-Lab 22: out",
+   "provenance": "derived",
+   "quests": [],
+   "reverse": "wl19281-wl20393:in",
+   "rule": "lab_in_zone",
+   "to": {
+    "arrival": [
+     -7048.476,
+     -992.536,
+     -1021.546
+    ],
+    "position": [
+     -7048.574,
+     -997.197,
+     -1021.181
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 870,
+    "zone_id": 1325
+   },
+   "to_marker": 19281
+  },
+  {
    "basis": "QuestDirection 2, 5, 8 lists a door (WorldLocation2 19336, zone 1311 Surfskitter Cave) after the entries of The Elder Vault; WorldZone 1309 exits at WorldLocation2 20473 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker. A player arrives on the map marker of the pad.",
    "from": {
     "position": [
@@ -990,6 +1078,210 @@
    "to_marker": 24937
   },
   {
+   "basis": "QuestDirection 111, 113, 125, 126, 127, 128, 129, 130, 135, 143, 144, 145, 787 (places in WorldZone 407 Bio-Mech Complex AH47 Level Two) send a player in WorldZone 406 Bio-Mech Complex AH47 Level One to WorldLocation2 25082, and QuestDirection 109, 110, 123, 124, 140, 141, 142, 187 (places in WorldZone 406) send a player in WorldZone 407 to WorldLocation2 25083: each pad is the way to the other floor, so each is the other's far end (rule mutual_directions); both ends are the map markers (no captured pad unit within 30). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -2937.33,
+     -850.638,
+     -2315.631
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1698
+   },
+   "from_marker": 25082,
+   "id": "wl25082-wl25083:in",
+   "name": "Bio-Mech Complex AH47 Level Two: in",
+   "provenance": "derived",
+   "quests": [
+    6879,
+    6880,
+    6881,
+    6882,
+    6885,
+    7047
+   ],
+   "reverse": "wl25082-wl25083:out",
+   "rule": "mutual_directions",
+   "to": {
+    "arrival": [
+     -3106.99,
+     -936.301,
+     -2398.164
+    ],
+    "position": [
+     -3106.99,
+     -936.301,
+     -2398.164
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1700
+   },
+   "to_marker": 25083
+  },
+  {
+   "basis": "QuestDirection 111, 113, 125, 126, 127, 128, 129, 130, 135, 143, 144, 145, 787 (places in WorldZone 407 Bio-Mech Complex AH47 Level Two) send a player in WorldZone 406 Bio-Mech Complex AH47 Level One to WorldLocation2 25082, and QuestDirection 109, 110, 123, 124, 140, 141, 142, 187 (places in WorldZone 406) send a player in WorldZone 407 to WorldLocation2 25083: each pad is the way to the other floor, so each is the other's far end (rule mutual_directions); both ends are the map markers (no captured pad unit within 30). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -3106.99,
+     -936.301,
+     -2398.164
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1700
+   },
+   "from_marker": 25083,
+   "id": "wl25082-wl25083:out",
+   "name": "Bio-Mech Complex AH47 Level Two: out",
+   "provenance": "derived",
+   "quests": [
+    6879,
+    6880,
+    6881,
+    6882,
+    6885,
+    7047
+   ],
+   "reverse": "wl25082-wl25083:in",
+   "rule": "mutual_directions",
+   "to": {
+    "arrival": [
+     -2937.33,
+     -850.638,
+     -2315.631
+    ],
+    "position": [
+     -2937.33,
+     -850.638,
+     -2315.631
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1698
+   },
+   "to_marker": 25082
+  },
+  {
+   "basis": "QuestDirection 111, 113, 125, 126, 127, 128, 129, 134, 135, 143, 144, 145, 787 (places in WorldZone 407 Bio-Mech Complex AH47 Level Two) send a player in WorldZone 331 Recombination Chamber to WorldLocation2 25464, and QuestDirection 131, 132, 133 (places in WorldZone 331) send a player in WorldZone 407 to WorldLocation2 25084: each pad is the way to the other floor, so each is the other's far end (rule mutual_directions); both ends are the map markers (no captured pad unit within 30). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -2974.388,
+     -1077.656,
+     -2413.536
+    ],
+    "rotation": [
+     -0.0242,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 331
+   },
+   "from_marker": 25464,
+   "id": "wl25464-wl25084:in",
+   "name": "Bio-Mech Complex AH47 Level Two: in",
+   "provenance": "derived",
+   "quests": [
+    6881,
+    6882,
+    6884,
+    6885,
+    7031,
+    7047
+   ],
+   "reverse": "wl25464-wl25084:out",
+   "rule": "mutual_directions",
+   "to": {
+    "arrival": [
+     -2809.517,
+     -955.54,
+     -2343.479
+    ],
+    "position": [
+     -2809.517,
+     -955.54,
+     -2343.479
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1702
+   },
+   "to_marker": 25084
+  },
+  {
+   "basis": "QuestDirection 111, 113, 125, 126, 127, 128, 129, 134, 135, 143, 144, 145, 787 (places in WorldZone 407 Bio-Mech Complex AH47 Level Two) send a player in WorldZone 331 Recombination Chamber to WorldLocation2 25464, and QuestDirection 131, 132, 133 (places in WorldZone 331) send a player in WorldZone 407 to WorldLocation2 25084: each pad is the way to the other floor, so each is the other's far end (rule mutual_directions); both ends are the map markers (no captured pad unit within 30). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -2809.517,
+     -955.54,
+     -2343.479
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 1702
+   },
+   "from_marker": 25084,
+   "id": "wl25464-wl25084:out",
+   "name": "Bio-Mech Complex AH47 Level Two: out",
+   "provenance": "derived",
+   "quests": [
+    6881,
+    6882,
+    6884,
+    6885,
+    7031,
+    7047
+   ],
+   "reverse": "wl25464-wl25084:in",
+   "rule": "mutual_directions",
+   "to": {
+    "arrival": [
+     -2974.388,
+     -1077.656,
+     -2413.536
+    ],
+    "position": [
+     -2974.388,
+     -1077.656,
+     -2413.536
+    ],
+    "rotation": [
+     -0.0242,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 331
+   },
+   "to_marker": 25464
+  },
+  {
    "basis": "QuestObjective 12714 \"Enter the Augmentation Chamber inside Camp Viridian\" (EnterZone 376 Augmentation Chamber) has its map marker WorldLocation2 25326 (zone 1710 Camp Viridian) on the captured unit Creature2 33001 \"Q6969 - Teleport Pad Controller - Celestion T2E2 (Quest Flavor)\": the pad outside; WorldZone 376 exits at WorldLocation2 26540 (the pad inside); both ends are the map markers. No table names the trip; the pad and the exit marker are the client's own. A player arrives on its map marker.",
    "from": {
     "position": [
@@ -1734,7 +2026,7 @@
    "to_marker": 42417
   },
   {
-   "basis": "Creature2 46681 \"Eldan Teleporter - DOMINION OUTSIDE - MalgravePCPE\" and 46682 \"Eldan Teleporter - DOMINION INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 46681 \"Eldan Teleporter - DOMINION OUTSIDE - MalgravePCPE\" and 46682 \"Eldan Teleporter - DOMINION INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      1684.63,
@@ -1776,7 +2068,7 @@
    }
   },
   {
-   "basis": "Creature2 46681 \"Eldan Teleporter - DOMINION OUTSIDE - MalgravePCPE\" and 46682 \"Eldan Teleporter - DOMINION INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 46681 \"Eldan Teleporter - DOMINION OUTSIDE - MalgravePCPE\" and 46682 \"Eldan Teleporter - DOMINION INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      1672.258,
@@ -1818,7 +2110,7 @@
    }
   },
   {
-   "basis": "Creature2 46680 \"Eldan Teleporter - Exile OUTSIDE - MalgravePCPE\" and 46683 \"Eldan Teleporter - EXILE INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 46680 \"Eldan Teleporter - Exile OUTSIDE - MalgravePCPE\" and 46683 \"Eldan Teleporter - EXILE INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      1928.906,
@@ -1860,7 +2152,7 @@
    }
   },
   {
-   "basis": "Creature2 46680 \"Eldan Teleporter - Exile OUTSIDE - MalgravePCPE\" and 46683 \"Eldan Teleporter - EXILE INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 46680 \"Eldan Teleporter - Exile OUTSIDE - MalgravePCPE\" and 46683 \"Eldan Teleporter - EXILE INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      1983.174,
@@ -1902,7 +2194,7 @@
    }
   },
   {
-   "basis": "Creature2 33453 \"Teleporter - Outside - Q6911 - Ellevar T2E2 - KLW\" and 33454 \"Teleporter - Inside - Q6911 - Ellevar T2E2 - KLW\" differ in one word (outside / inside); one captured spawn each in world 22 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 33453 \"Teleporter - Outside - Q6911 - Ellevar T2E2 - KLW\" and 33454 \"Teleporter - Inside - Q6911 - Ellevar T2E2 - KLW\" differ in one word (outside / inside); one captured spawn each in world 22 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      -3083.399,
@@ -1944,7 +2236,7 @@
    }
   },
   {
-   "basis": "Creature2 33453 \"Teleporter - Outside - Q6911 - Ellevar T2E2 - KLW\" and 33454 \"Teleporter - Inside - Q6911 - Ellevar T2E2 - KLW\" differ in one word (outside / inside); one captured spawn each in world 22 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 10 pads).",
+   "basis": "Creature2 33453 \"Teleporter - Outside - Q6911 - Ellevar T2E2 - KLW\" and 33454 \"Teleporter - Inside - Q6911 - Ellevar T2E2 - KLW\" differ in one word (outside / inside); one captured spawn each in world 22 (NexusForever world database). The pairing by name is a guess; the retail script is not available. A player arrives 4.66 above the captured pad unit (the median height of a pad's marker above its unit, 11 pads).",
    "from": {
     "position": [
      -3096.973,

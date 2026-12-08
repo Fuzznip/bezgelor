@@ -11,6 +11,10 @@ defmodule BezgelorWorld.Instances.Commands do
       those worlds, so the next enter makes a fresh instance; says what it did
     * `/c instance kill` - reset the instance you are in by force: everyone goes
       to their return location (GM reset)
+    * `/c instance boss <n> [worldId] [veteran]` - a new instance of the world you are in (or `worldId`) at
+      its boss `n` (the `n`th of the instance data's encounters): the bosses before it left out and counted as
+      fallen (scripts and event objectives), you where it stands; the instance of it you were in is reset (a testing
+      aid: `BezgelorWorld.Instances.BossStart`)
     * `/c instance list` - running instances
     * `/c instance info` - the instance you are in, your lockouts
 
@@ -20,12 +24,13 @@ defmodule BezgelorWorld.Instances.Commands do
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Instances
-  alias BezgelorWorld.Instances.Rules
+  alias BezgelorWorld.Instances.{BossStart, Rules}
+  alias BezgelorWorld.Zone.Instance, as: Zone
 
   require Logger
 
   @usage "Usage: /c instance enter <worldId> [normal|veteran] [prime] | join <worldId> <instanceId> | leave | " <>
-           "reset [all|<worldId>] | kill | list | info"
+           "reset [all|<worldId>] | kill | boss <n> [worldId] [veteran] | list | info"
 
   @doc "Run `/c instance <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
@@ -100,6 +105,57 @@ defmodule BezgelorWorld.Instances.Commands do
     end
   end
 
+  # A tester starts over at a boss (`Instances.BossStart`): a new instance (`fresh`) without the bosses before it, the
+  # tester put where that boss stands, the instance's scripts and events (or the script that runs it, `"goto"`) told
+  # that those bosses fell, and the instance the tester came from reset (they have left it by then; anybody else inside is sent
+  # out).
+  def run(["boss", n | rest], state) do
+    here =
+      case state.session_data[:zone_key] do
+        {world_id, instance_id} = key when instance_id != 1 -> if Rules.instanced?(world_id), do: key
+        _ -> nil
+      end
+
+    world_id = Enum.find_value(rest, &int/1) || (here && elem(here, 0))
+    difficulty = if "veteran" in rest, do: 1, else: 0
+
+    with {n, ""} <- Integer.parse(n),
+         true <- is_integer(world_id) || {:error, "You are not in an instance: /c instance boss <n> <worldId> [veteran]"},
+         true <- Rules.instanced?(world_id) || {:error, "World #{world_id} is not an instanced world."},
+         {:ok, plan} <- BossStart.plan(world_id, n, Rules.difficulty_name(difficulty)) do
+      old = if here && elem(here, 0) == world_id, do: here
+      opts = %{difficulty: difficulty, fresh: true, bypass_limit: true, defeated: plan.defeated}
+      opts = if plan.at, do: Map.put(opts, :at, plan.at), else: opts
+      log(state, "boss #{n} of #{world_id} (#{plan.encounter}, difficulty #{difficulty})")
+      {packets, state} = Instances.teleport_in(state, world_id, opts)
+
+      case state.session_data[:pending_teleport] do
+        %{location: %{world_id: ^world_id, instance_id: instance_id}} when {world_id, instance_id} != old ->
+          if old, do: Instances.force_reset(old, lockouts: true)
+          zone = {world_id, instance_id}
+
+          counted =
+            if plan.script do
+              :ok = Zone.scripts(zone, {:signal_maps, "goto", %{boss: n}})
+              "its script has moved the run there"
+            else
+              {:ok, count} = Zone.scripts(zone, {:boss_start, n})
+              "#{length(plan.defeated)} bosses before it counted as fallen, #{count} more objectives counted"
+            end
+
+          where = if plan.at, do: "", else: " The data has no place for this boss: you are at the entrance."
+          {packets ++ system("A new instance (#{world_id}/#{instance_id}) at boss #{n}, #{plan.name}: #{counted}.#{where}"), state}
+
+        _ ->
+          hint = if dead?(state), do: " You are dead: /c death revive first.", else: ""
+          {packets ++ system("Could not enter world #{world_id}." <> hint), state}
+      end
+    else
+      {:error, text} -> reply(state, text)
+      _ -> reply(state, "Usage: /c instance boss <n> [worldId] [veteran]")
+    end
+  end
+
   def run(["list"], state) do
     lines =
       for i <- Instances.list() do
@@ -152,6 +208,12 @@ defmodule BezgelorWorld.Instances.Commands do
     do: "Instance reset (#{scope}) refused: your group's instances are its leader's to reset."
 
   defp reset_text(scope, {:error, reason}), do: "Instance reset (#{scope}) failed: #{reason}."
+
+  # (as `BezgelorProtocol.Teleport` tells a player who controls its ghost)
+  defp dead?(state) do
+    session = state.session_data
+    session[:control_guid] != nil and session[:control_guid] != session[:mount_guid]
+  end
 
   defp entered({packets, state}, world_id) do
     if state.session_data[:pending_teleport],

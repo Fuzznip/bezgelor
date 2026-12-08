@@ -5,14 +5,19 @@ defmodule BezgelorApi.Controllers.ZoneController do
 
   import Plug.Conn
 
+  alias BezgelorWorld.Telemetry.Store
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @doc """
   GET /api/v1/zones
 
-  Returns list of active zone instances.
+  Returns list of active zone instances, each with its tick numbers from the
+  metrics store: `tick_p95_ms`, `lateness_p95_ms`, `lateness_max_ms` (how late
+  its ticks start), `queue_len` (`nil` before its first tick).
   """
   def index(conn) do
+    ticks = tick_stats()
+
     instances =
       InstanceSupervisor.list_instances()
       |> Enum.map(fn {zone_id, instance_id, pid} ->
@@ -26,6 +31,7 @@ defmodule BezgelorApi.Controllers.ZoneController do
           creature_count: info.creature_count,
           total_entities: info.total_entities
         }
+        |> Map.merge(tick_fields(ticks, zone_id, instance_id))
       end)
 
     json(conn, 200, %{zones: instances, count: length(instances)})
@@ -73,6 +79,8 @@ defmodule BezgelorApi.Controllers.ZoneController do
   end
 
   defp get_zone_instances(zone_id) do
+    ticks = tick_stats()
+
     InstanceSupervisor.list_instances_for_zone(zone_id)
     |> Enum.map(fn {instance_id, pid} ->
       info = Instance.info(pid)
@@ -83,7 +91,28 @@ defmodule BezgelorApi.Controllers.ZoneController do
         creature_count: info.creature_count,
         total_entities: info.total_entities
       }
+      |> Map.merge(tick_fields(ticks, zone_id, instance_id))
     end)
+  end
+
+  # Tick numbers from the metrics store (ETS; no call into the zone): the tick
+  # p95 (execution time), how late the ticks start (their wait in the zone's
+  # mailbox) and the zone's message queue at its last tick.
+  defp tick_stats, do: Map.new(Store.zone_stats(), &{{&1.zone_id, &1.instance_id}, &1})
+
+  defp tick_fields(ticks, zone_id, instance_id) do
+    case Map.get(ticks, {zone_id, instance_id}) do
+      nil ->
+        %{tick_p95_ms: nil, lateness_p95_ms: nil, lateness_max_ms: nil, queue_len: nil}
+
+      z ->
+        %{
+          tick_p95_ms: z.p95_ms,
+          lateness_p95_ms: z.lateness_p95_ms,
+          lateness_max_ms: z.lateness_max_ms,
+          queue_len: z.queue_len
+        }
+    end
   end
 
   defp parse_id(id) when is_binary(id) do

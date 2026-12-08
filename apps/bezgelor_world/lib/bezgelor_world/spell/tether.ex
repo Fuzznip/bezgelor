@@ -92,6 +92,44 @@ defmodule BezgelorWorld.Spell.Tether do
 
   def anchored(aura, _origin), do: aura
 
+  @doc """
+  The anchor unit a Tether of Spell4 `spell4_id` names, or 0: the Creature2 in `dataInt00` of the
+  CCStateAdditionalData row (`dataBits07`) of its Tether CCStateSet. Loftite Lob's (53275) row 146
+  names the Loftite Tether (51942); Tether Mine's (38861) row 193 names none.
+  """
+  @spec anchor_creature(non_neg_integer()) :: non_neg_integer()
+  def anchor_creature(spell4_id) do
+    spell4_id
+    |> Store.get_spell4_effects()
+    |> Enum.find_value(0, fn effect ->
+      with 0x04 <- Map.get(effect, :effectType),
+           @cc_tether <- Map.get(effect, :dataBits00),
+           %{dataInt00: unit} when is_integer(unit) and unit > 0 <-
+             Store.cc_state_additional_data(Map.get(effect, :dataBits07)) do
+        unit
+      else
+        _ -> nil
+      end
+    end)
+  end
+
+  @doc """
+  `aura` marked for its anchor unit to be placed (`tether.place`, the Creature2), when `place?`
+  (an unscripted creature's ability, `Zone.CreatureAbilityRotation`), its tether is still anchored
+  on its caster (no unit the cast comes from) and its spell names an anchor unit
+  (`anchor_creature/1`). The zone places the unit and anchors the tether on it
+  (`Zone.TetherAnchors`).
+  """
+  @spec to_place(map(), boolean()) :: map()
+  def to_place(%{tether: %{anchor_id: anchor} = tether, caster_guid: anchor} = aura, true) do
+    case anchor_creature(aura.spell4_id) do
+      0 -> aura
+      creature -> %{aura | tether: Map.put(tether, :place, creature)}
+    end
+  end
+
+  def to_place(aura, _place?), do: aura
+
   @doc "The tether of the first live Tether aura among `auras` (a unit's aura map), or nil."
   @spec active(map(), integer()) :: t() | nil
   def active(auras, now) do

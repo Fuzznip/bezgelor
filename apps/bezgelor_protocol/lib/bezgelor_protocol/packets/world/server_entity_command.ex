@@ -85,8 +85,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   @cmd_set_move 11
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
-  @cmd_set_rotation_keys 15
   @cmd_set_rotation_spline 16
+  @cmd_set_rotation_keys 15
   @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24

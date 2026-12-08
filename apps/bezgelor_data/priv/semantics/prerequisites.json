@@ -2580,7 +2580,9 @@
    "tests": []
   },
   "143": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -2613,11 +2615,11 @@
      "statement": "The condition tests what the failure text names ('Difficulty requirement not met'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Difficulty requirement not met'.",
+   "meaning": "The difficulty of the content the unit is in equals `value`: 0 normal, 1 veteran. Read from the row pairs it gates (Spell4 76107: Vulnerability 10 s under value 0, 5 s under value 1). The server knows it for an encounter's boss only.",
    "name": "Difficulty",
    "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
    "special_cases": [],
-   "status": "hypothesis",
+   "status": "probable",
    "tests": []
   },
   "144": {
@@ -3823,7 +3825,8 @@
   },
   "177": {
    "consumers": [
-    "BezgelorData.Abilities.slot_unlock/1 (reads value0 directly)"
+    "BezgelorData.Abilities.slot_unlock/1 (reads value0 directly)",
+    "BezgelorWorld.Spell.Prerequisite"
    ],
    "evidence": [
     {
@@ -3857,7 +3860,7 @@
      "statement": "The condition tests what the failure text names ('True level requirement not met'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "LAS slot unlock: `value` is the level a slot opens at.",
+   "meaning": "The unit's own (unscaled) level compared with `value` ('True level requirement not met'): the level a LAS slot opens at, and prerequisite 27883 (>= 30) that gates the knock-downs and roots of 59 creature telegraphs on the caster's level.",
    "name": "TrueLevel",
    "next_experiment": "Read the client's case 177 and route slot unlocks through the evaluator.",
    "special_cases": [
@@ -3870,7 +3873,9 @@
     }
    ],
    "status": "probable",
-   "tests": []
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "178": {
    "consumers": [],
@@ -9028,7 +9033,17 @@
    "meaning": "Probably what the client's failure text says: 'Incorrect creature'.",
    "name": "IsCreature",
    "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
-   "special_cases": [],
+   "special_cases": [
+    {
+     "ids": [
+      36882
+     ],
+     "issue": "#864",
+     "match": "@checked_is_creature",
+     "reason": "Prerequisite 36882 (68096 or 71209, Super-Invulnotron) is checked: it gates Electrical Field 78985's Proxy row, Pillar Explosion 76981, which despawns the Energized Generator; unchecked, any unit in the 8 m field set it off (bot run D3, vm1 r32c). Type 38 stays out of the handled types (919 prerequisites named by 982 damage, proxy and aura rows); checking the type everywhere would remove the entry.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    }
+   ],
    "status": "hypothesis",
    "tests": []
   },
@@ -10583,7 +10598,9 @@
    "tests": []
   },
   "76": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -10606,13 +10623,29 @@
      "source": "Prerequisite.tbl"
     }
    ],
-   "hypotheses": [],
-   "meaning": "Unknown (generic failure text 'Requirements not met'). The client always fails it: a server-side condition.",
+   "hypotheses": [
+    {
+     "confidence": "medium",
+     "counter_evidence": [
+      "the client returns 0 for it",
+      "objectIds name no client table row (13638 is in none of the tables that also hold 13165-13169 and 14616)"
+     ],
+     "evidence": [
+      "Blade-Wind's Shock 40599 has four damage rows (x0.2, 0.4, 0.6, 0.8) gated by caster prerequisites 16021-16024: type 76, objectId 13638, Equal, values 1-4 (the x0.8 row on 4)",
+      "retail combat logs (wildstarlogs.com, report NXPbdCDTfMjy4pt7 fight 2): Shock's average hit steps down from about 16.5k to 14.5k, 10.6k and 6k at the first tick after each Thundercall Channeler dies (Static Wisps appear at 54.6 s; steps at 58, 74 and 94 s), so 13638 counts the Channelers alive",
+      "other users are encounter mechanics too (Melting Pot PE331 mixing, Gloomclaw's vulnerability), with small objectIds and small values"
+     ],
+     "statement": "A counter an encounter script keeps on the unit: objectId names it, value is compared with it (our reading; the counters are server state)"
+    }
+   ],
+   "meaning": "A server-side counter an encounter script keeps on the unit (objectId the counter, value compared with it); the client always fails it. Read only where a script set the counter (Blade-Wind's 13638, the Channelers alive); elsewhere unhandled.",
    "name": "Unknown76",
-   "next_experiment": "Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.",
+   "next_experiment": "Find what sets the Melting Pot (13165-13169) and Gloomclaw (14616) counters, and whether any row needs a counter on a player.",
    "special_cases": [],
-   "status": "unknown",
-   "tests": []
+   "status": "hypothesis",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_script_counter_test.exs"
+   ]
   },
   "77": {
    "consumers": [

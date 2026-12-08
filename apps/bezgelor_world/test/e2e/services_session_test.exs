@@ -177,8 +177,9 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     TestClient.send_packet(client, :client_item_move, payload)
   end
 
+  # ClientRepairItems as the client sends it: item guid, guild id (0: the player pays), price.
   defp repair(client, item_guid) do
-    payload = <<0::little-64, item_guid::little-64, 0::little-64>>
+    payload = <<item_guid::little-64, 0::little-64, 0::little-64>>
     TestClient.send_packet(client, :client_repair_items, payload)
   end
 

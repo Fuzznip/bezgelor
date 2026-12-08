@@ -1,0 +1,117 @@
+defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
+  @moduledoc """
+  An instance's boss loot is its bosses'. Wrathbone's Flamelings (Creature2 67977, the swarm of Protogames
+  Academy's last boss on normal) carry Creature2Difficulty 12, Prime for a group of five, the same row as
+  Wrathbone (67944), and no model, so the loot profile made each of them a group boss: every Flameling of every
+  swarm dropped a boss's guaranteed gear (PR 820's known problem: "Wrathbone's adds each drop his loot. A group
+  can kill the adds, wipe and repeat"). Through a real zone of world 3173 and the database.
+  """
+  use ExUnit.Case, async: false
+
+  import BezgelorWorld.MailFixtures, only: [player: 2]
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorWorld.Loot.{DropLog, Settings}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @moduletag :database
+
+  @world 3173
+  @wrathbone 67_944
+  @flameling 67_977
+  @position {-15_808.7, -900.04, -29_596.8}
+
+  setup do
+    BezgelorDb.DataCase.checkout_sandbox(%{async: false})
+    Settings.reset()
+    DropLog.clear()
+
+    # A group boss drops one blue for sure; group trash drops nothing (so any item is boss loot).
+    nothing = %{junk: 0.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
+
+    Application.put_env(:bezgelor_world, :loot, %{
+      tiers: %{
+        group_boss: Map.merge(nothing, %{gear_guaranteed: 1, gear_weights: [{4, 1}]}),
+        group_elite: nothing,
+        group_trash: nothing
+      }
+    })
+
+    instance_id = 970_000 + System.unique_integer([:positive])
+    {:ok, pid} = InstanceSupervisor.start_instance(@world, instance_id, %{id: @world, name: "Protogames Academy"})
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :loot)
+      Settings.reset()
+      InstanceSupervisor.stop_instance(@world, instance_id)
+    end)
+
+    {:ok, zone: {@world, instance_id}, pid: pid}
+  end
+
+  defp spawn_creature(zone, creature_id) do
+    {:ok, guid} = Instance.spawn_creature(zone, 1, @position)
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        entity =
+          %{c.entity | creature_id: creature_id, health: 30, max_health: 30, level: 10, faction: 1322}
+          |> Map.put(:properties, %{33 => 0.0, 101 => 0.0, 58 => 0.0, 164 => 0.0})
+
+        c
+        |> Map.put(:entity, entity)
+        |> Map.put(:spawn_def, %{faction1: 1322, faction2: 1322, entity_type: 0})
+      end)
+
+    guid
+  end
+
+  defp join(zone, p) do
+    c = p.character
+    test = self()
+    conn = spawn_link(fn -> Stream.repeatedly(fn -> receive do: (m -> send(test, {:sent, m})) end) |> Stream.run() end)
+
+    entity = %Entity{
+      guid: EntityId.player(c.id),
+      type: :player,
+      name: c.name,
+      level: 10,
+      position: @position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 600,
+      max_health: 600
+    }
+
+    character = %{
+      id: c.id,
+      name: c.name,
+      class: c.class,
+      race: 1,
+      level: 10,
+      total_xp: 0,
+      faction_id: 167,
+      active_path: 0,
+      world_id: @world,
+      world_zone_id: 0,
+      title: 0
+    }
+
+    :ok = Instance.enter(zone, entity, character, conn)
+    entity.guid
+  end
+
+  defp items(pid, creature_guid),
+    do: Instance.loot_list(pid).drops |> Enum.filter(&(&1.drop.kind == :item and &1.owner == creature_guid))
+
+  test "a Flameling of Wrathbone's swarm drops no boss loot; Wrathbone does", ctx do
+    me = join(ctx.zone, player("Swarmed", level: 10))
+
+    flameling = spawn_creature(ctx.zone, @flameling)
+    {:ok, :killed, _} = Instance.damage_creature(ctx.zone, flameling, me, 100)
+    assert items(ctx.pid, flameling) == [], "a Flameling dropped boss loot: #{inspect(items(ctx.pid, flameling))}"
+
+    boss = spawn_creature(ctx.zone, @wrathbone)
+    {:ok, :killed, _} = Instance.damage_creature(ctx.zone, boss, me, 100)
+    assert [%{drop: %{quality: 4}}] = items(ctx.pid, boss)
+  end
+end

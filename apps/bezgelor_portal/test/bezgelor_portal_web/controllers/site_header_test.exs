@@ -71,7 +71,8 @@ defmodule BezgelorPortalWeb.SiteHeaderTest do
                version: "1.1.1",
                date: "2026-12-01",
                date_label: "1 December 2026",
-               href: "/community/release-notes#release-2026-12-01"
+               href: "/community/release-notes#release-2026-12-01",
+               title: "x"
              }
 
       assert SiteComponents.current_release([%{date: "2026-12-05", version: nil}]) == nil

@@ -8,8 +8,10 @@ defmodule BezgelorWorld.Telemetry.Poller do
   Events:
 
   - `[:bezgelor, :zone, :population]` per zone instance: `players`,
-    `creatures`, `queue_len`, `tick_p50_ms`, `tick_p95_ms`, `tick_max_ms`;
-    metadata `zone_id`, `instance_id`.
+    `creatures`, `queue_len`, `tick_p50_ms`, `tick_p95_ms`, `tick_max_ms`,
+    `lateness_p95_ms`, `lateness_max_ms` (how late the ticks started: the
+    tick message's wait in the zone's mailbox); metadata `zone_id`,
+    `instance_id`.
   - `[:bezgelor, :world, :online]`: `players` (sessions), `zones`.
   - `[:bezgelor, :connection, :queues]`: `count`, `total`, `max` (mailbox
     lengths of the world connections, their send queues).
@@ -43,7 +45,9 @@ defmodule BezgelorWorld.Telemetry.Poller do
         queue_len: z.queue_len,
         tick_p50_ms: z.p50_ms,
         tick_p95_ms: z.p95_ms,
-        tick_max_ms: z.max_ms
+        tick_max_ms: z.max_ms,
+        lateness_p95_ms: z.lateness_p95_ms,
+        lateness_max_ms: z.lateness_max_ms
       })
     end
 

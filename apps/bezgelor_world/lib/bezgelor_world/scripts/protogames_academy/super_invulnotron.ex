@@ -87,11 +87,26 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
 end
 
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Generator do
-  @moduledoc "An Energized Generator (68062), Super-Invulnotron's pillar: its destruction shatters his shield (`Scripts.ProtogamesAcademy.SuperInvulnotron`)."
+  @moduledoc """
+  An Energized Generator (68062), Super-Invulnotron's pillar: its destruction shatters his shield
+  (`Scripts.ProtogamesAcademy.SuperInvulnotron`).
+
+  So does its Pillar Explosion (76981): the Electrical Field (78985) proxies it only onto Super-Invulnotron
+  (target prerequisite 36882, `Spell.Prerequisite`), and it removes his Super ProtoShield aura and despawns the
+  pillar. The shield here is a script flag, so the explosion tells him too; without it the pillar would go and
+  the shield stay until a wipe.
+  """
   use BezgelorWorld.Script, creature: 68_062
 
   @boss [68_096, 71_209]
+  @pillar_explosion 76_981
 
   @impl true
-  def on_death(_killer, _ctx), do: for(id <- @boss, do: {:signal, {:creature_id, id}, :generator_down, nil})
+  def on_death(_killer, _ctx), do: generator_down()
+
+  @impl true
+  def on_spell_hit(@pillar_explosion, _hit, _ctx), do: generator_down()
+  def on_spell_hit(_spell4_id, _hit, _ctx), do: :ok
+
+  defp generator_down, do: for(id <- @boss, do: {:signal, {:creature_id, id}, :generator_down, nil})
 end

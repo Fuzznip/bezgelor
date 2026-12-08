@@ -330,6 +330,79 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert eventually(fn -> shown.() == [] end, 10_000),
              "the Life-Overseer defeated: #{inspect(shown.())}"
     end
+
+    # Retest A27 (1.1.4): "a huge green hologram with 5 copies on top of each other", then one that never appeared and one
+    # that never vanished. The ambush objective 4425 reports `active` again on every kill it counts, and each report
+    # started the projection once more.
+    test "each projection stands once: the ambush's kills, one at a time, do not stack copies of it" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_702)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 69_061) > 0 end, 10_000)
+
+      ambushers = fn ->
+        for id <- [67_999, 68_000],
+            c <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 100_000.0),
+            c.ai.state != :dead,
+            do: c
+      end
+
+      assert length(ambushers.()) == 8
+
+      for n <- 1..7 do
+        [c | _] = ambushers.()
+        damage(zone, c.entity.guid, player_guid(), 100_000_000)
+        assert eventually(fn -> length(ambushers.()) == 8 - n end, 5_000)
+        assert eventually(fn -> objective(zone, @event, 4425).count == n end, 5_000)
+
+        assert count_of(zone, 69_061) == 1,
+               "after #{n} of the eight ambushers: #{count_of(zone, 69_061)} copies of the ambush projection"
+      end
+
+      [last] = ambushers.()
+      damage(zone, last.entity.guid, player_guid(), 100_000_000)
+      await_status(zone, @event, 4425, :succeeded)
+
+      assert eventually(fn -> count_of(zone, 69_058) == 1 end, 10_000)
+
+      assert count_of(zone, 69_061) == 1,
+             "the ambush projection: #{count_of(zone, 69_061)} copies"
+
+      assert count_of(zone, 69_058) == 1,
+             "the Incubation Complex projection: #{count_of(zone, 69_058)} copies"
+
+      move(zone, player, wl(48_711))
+      await_status(zone, @event, 4426, :succeeded)
+
+      assert eventually(fn -> count_of(zone, 69_061) + count_of(zone, 69_058) == 0 end, 10_000),
+             "at the airlock: #{count_of(zone, 69_061)} + #{count_of(zone, 69_058)} still stand"
+
+      assert script_errors(zone) == []
+    end
+
+    test "the event's end takes a standing projection away (a failed or reset run leaves none behind)" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_703)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 69_061) == 1 end, 10_000)
+
+      assert :ok = activity(zone, {:stop, @event, :failure})
+
+      assert eventually(fn -> count_of(zone, 69_061) == 0 end, 10_000),
+             "after the event failed: #{count_of(zone, 69_061)} ambush projections still stand"
+    end
   end
 
   describe "Level 2: what else the mission does" do

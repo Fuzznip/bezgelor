@@ -2909,7 +2909,11 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@round_caster_spells",
+         "ids": [40599], "issue": "#837",
+         "reason": "Blade-Wind's Shock 40599 (Static Field 40598's proxy on him, no Spell4Telegraph row, AoE constraints 360 degrees, 50 m, 5 targets) takes its telegraph-flag targets round the casting creature. The same rule for every creature self-cast with no telegraph and no point (6,780 Spell4 rows, 629 in our creature data) is held back to 1.1.6 for a survey (PR 837 split); widening the list or a table rule would remove the entry."}
+      ],
       "next_experiment": "Settle the per-row armor pierce (dataBits04) and the server's final rounding in a client session: a Warrior ability with 'Pierces 20% Armor' against an armored creature.",
       "columns": {
         "dataBits00": {
@@ -7627,7 +7631,7 @@
     },
     "37": {
       "name": "ReputationModify",
-      "meaning": "Changes the player's reputation with Faction2 dataBits00 (all 70 values name one). Not implemented.",
+      "meaning": "Changes the player's reputation with Faction2 dataBits00 (all 70 values name one) by the float dataBits01: with dataBits02 1 a lasting gain (\"Add Reputation - Gallow\" +100), otherwise a standing that stands in for the reputation while the row lasts (ServerReputationOverrideAdd: \"Canimid No Aggro\" +32000 for 15 minutes).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -14927,7 +14931,7 @@
     },
     "111": {
       "name": "PetCastSpell",
-      "meaning": "Makes the caster's pet cast Spell4 dataBits00 (191 of 191 values name one). Not dispatched; the closure follows it.",
+      "meaning": "The caster's pets of the summon spell dataBits00 (the Spell4 whose SummonPet made them: Artillerybot 42814, Repair Bot 42810) cast Spell4 dataBits01 (\"Engineer - Artillery Bot - Player Cast - Barrage\" 35123: the bot casts its target finder 49502). The zone has the pets cast it (`Zone.Instance`, `{:pet_cast, ...}`); the closure follows both.",
       "status": "probable",
       "hypotheses": [],
       "evidence": [

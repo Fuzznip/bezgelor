@@ -48,6 +48,8 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     salvage: 0x05,
     vendor: 0x07,
     quest: 0x08,
+    # SpellEffect: an item a spell gives (Spell4Effects GiveItemToPlayer)
+    spell: 0x09,
     path_reward: 0x0B,
     # ResourceConversion: out of the supply satchel; MaterialBagConversion: into it
     satchel: 0x0E,
@@ -192,6 +194,19 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   end
 
   @doc """
+  The item's level (Item2 PowerLevel), sent as EffectiveItemLevel. The client averages it over an inspected
+  player's equipped items for `Unit:GetEffectiveItemLevel` (its ServerInspectPlayerResponse handler,
+  WildStar64 `0x1403deff0`); with 0 every inspected player reads 0.
+  """
+  @spec item_level(term()) :: non_neg_integer()
+  def item_level(item_id) do
+    case BezgelorData.Store.get(:items, item_id) do
+      {:ok, %{power_level: n}} when is_integer(n) and n > 0 -> n
+      _ -> 0
+    end
+  end
+
+  @doc """
   Item map for `write_item/2` from a stored inventory item (`BezgelorDb.Schema.InventoryItem`):
   the guid is its database id, the bag index its slot (EquippedItem index for
   equipped items, flat index otherwise).
@@ -205,6 +220,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       bag_index: item.slot,
       stack_count: item.quantity,
       charges: item.charges || default_charges(item.item_id),
+      effective_item_level: item_level(item.item_id),
       durability: item.durability,
       # ItemFlags: Soulbound for a bound item, so the client doesn't ask again to bind an
       # item it already bound (bind on equip, BezgelorWorld.Inventory).

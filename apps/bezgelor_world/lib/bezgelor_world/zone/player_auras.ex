@@ -11,6 +11,11 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     * `:stealth` - `:entered` / `:left` (procs 217 / 218, creatures lose
       the player);
     * `:interrupt_armor` - the new total when it changed (Stat 21 went out);
+    * `:reputation_overrides` - `{set, removed}` when a ReputationModify aura changed them: the
+      overrides now in force that are new or changed (`%{faction => amount}`) and the factions
+      that have none any more (`reputation_overrides/1`);
+    * `:faction` - `{:set, faction}` or `:restored` when a FactionSet aura changed the player's
+      faction (`faction/1`);
     * `:absorb_gone` - an absorb shield's aura went (clear the pool);
     * `:cc` - CC states that landed (interrupt the player's cast);
     * `:events` - the raw `Spell.Auras` events.
@@ -171,6 +176,44 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     {info, packets ++ stealth ++ armor, changes}
   end
 
+  @doc """
+  The Faction2 a FactionSet aura gives the player (the newest such aura's), or nil: the player is
+  of its character's faction.
+  """
+  @spec faction(map()) :: non_neg_integer() | nil
+  def faction(info), do: info |> auras() |> faction_of()
+
+  @doc """
+  The reputation a player's ReputationModify auras stand in for, `%{faction => amount}` (the newest
+  aura of a faction wins): its client reads them first (ServerReputationOverrideAdd), and so does
+  the zone (`with_overrides/2`).
+  """
+  @spec reputation_overrides(map()) :: %{non_neg_integer() => float()}
+  def reputation_overrides(info), do: info |> auras() |> overrides_of()
+
+  @doc "A player's reputation (`Faction2 id -> amount`) as its ReputationModify auras make it."
+  @spec with_overrides(map(), map()) :: map()
+  def with_overrides(reputation, info), do: Map.merge(reputation || %{}, reputation_overrides(info))
+
+  defp overrides_of(auras) do
+    auras
+    |> Map.values()
+    |> Enum.filter(&match?({_, _}, Map.get(&1, :reputation_override)))
+    |> Enum.sort_by(&Map.get(&1, :effect_unique_id, 0))
+    |> Map.new(& &1.reputation_override)
+  end
+
+  defp faction_of(auras) do
+    auras
+    |> Map.values()
+    |> Enum.filter(&is_integer(Map.get(&1, :faction_set)))
+    |> Enum.max_by(&Map.get(&1, :effect_unique_id, 0), fn -> nil end)
+    |> case do
+      nil -> nil
+      aura -> aura.faction_set
+    end
+  end
+
   @doc "ServerUnitStealth (0x08F5) for a unit, to everyone who sees it."
   @spec stealth_packet(non_neg_integer(), boolean()) :: {:to_all, atom(), binary()}
   def stealth_packet(guid, stealthed?) do
@@ -201,8 +244,26 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     armor_before = Auras.interrupt_armor(before)
     armor_after = Auras.interrupt_armor(after_auras)
 
+    faction =
+      case {faction_of(before), faction_of(after_auras)} do
+        {same, same} -> nil
+        {_, nil} -> :restored
+        {_, set} -> {:set, set}
+      end
+
+    {old_overrides, new_overrides} = {overrides_of(before), overrides_of(after_auras)}
+
+    overrides =
+      if old_overrides == new_overrides,
+        do: nil,
+        else:
+          {Map.reject(new_overrides, fn {f, v} -> Map.get(old_overrides, f) == v end),
+           Map.keys(old_overrides) -- Map.keys(new_overrides)}
+
     %{events: events, properties: properties}
     |> put_if(stealth != nil, :stealth, stealth)
+    |> put_if(overrides != nil, :reputation_overrides, overrides)
+    |> put_if(faction != nil, :faction, faction)
     |> put_if(armor_before != armor_after, :interrupt_armor, armor_after)
     # (A re-cast shield replaces the old aura but keeps its new pool.)
     |> put_if(
