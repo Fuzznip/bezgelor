@@ -13,7 +13,7 @@ Of the **25,752** pieces of generated data on this page, **3,736** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,103 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,913 | 34.6% |
 
-Besides the data, 2,015 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 554 of them are guesses or still to be tuned.
+Besides the data, 2,014 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 553 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -114,14 +114,14 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Quests, paths and progression](#quests-paths-and-progression) | 162 | 275 | 329 | 43.0% | 31 / 191 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 298 | 1,904 | 170 | 7.2% | 33 / 162 |
-| [Instances and bosses](#instances-and-bosses) | 569 | 10,372 | 6,749 | 38.2% | 38 / 211 |
+| [Instances and bosses](#instances-and-bosses) | 569 | 10,372 | 6,749 | 38.2% | 37 / 210 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 422 | 25 | 1,527 | 77.4% | 22 / 192 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 79 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 327 / 709 |
-| **All** | 3,736 | 13,103 | 8,913 | 34.6% | 554 / 2,015 |
+| **All** | 3,736 | 13,103 | 8,913 | 34.6% | 553 / 2,014 |
 
 ## Combat and classes
 
@@ -5977,11 +5977,11 @@ Bosses that stand in the open world for a group to fight. 730 records in 2 files
 
 ### Instances and bosses: chosen in code
 
-211 entries in the [designed-values register](../design/designed-values.md): 38 guess or to tune, 142 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
+210 entries in the [designed-values register](../design/designed-values.md): 37 guess or to tune, 142 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
-| Combat Training Room (#103) | 20 | 6 | 11 | 0 | 3 |
+| Combat Training Room (#103) | 19 | 5 | 11 | 0 | 3 |
 | Encounter simulator | 27 | 1 | 26 | 0 | 0 |
 | Instanced maps (F4) and world entry (F7) | 28 | 2 | 15 | 4 | 7 |
 | Instances, dungeons and raids | 33 | 14 | 13 | 0 | 6 |
@@ -5997,7 +5997,6 @@ The guesses and the values still to tune:
 | Combat Training Room (#103) | The teleporters take the player straight in, with no game mode dialog, | designed (the dialog and the group rule are guesses) |
 | Combat Training Room (#103) | Morek Throg's Lair In and Out (14032, 17855) take a trigger 1.5 m round their centre | designed (guess) |
 | Combat Training Room (#103) | Stormtalon's Lair Out (23701) stands on the portal the client draws by the start, and is used 2.5 m round the floor 8.4 m below its swirl, as well as within ... | derived (unit, place), guess (floor), designed (radii); not tried in the client |
-| Combat Training Room (#103) | Protogames Academy's Review Zone exit (69790) stands at WorldLocation2 49041, 13.5 m from where the group lands for Wrathbone, not on that spot | derived (place), guess (its use); not tried in the client |
 | Combat Training Room (#103) | Each room holds as many units of an objective's TargetGroup as the objective's count | designed, provenance guess on every unit |
 | Combat Training Room (#103) | The way out is the teleporter the player arrives on. | derived (the place, the model in the map) / guess (70970 as the trigger, unseen); |
 | Encounter simulator | Kill target for Kraggar: 20 bots kill him within 10 minutes with most of the group alive; 5-15 minutes is the range guessed for a world boss balanced for 20 | guess |

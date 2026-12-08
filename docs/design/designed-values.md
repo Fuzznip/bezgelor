@@ -4434,16 +4434,6 @@ script.
   so the trigger is put 8.4 m below the swirl here (with the 8 m standing band the two triggers cover a floor
   from 5.3 to 29.7). Where: `instances/stormtalons-lair.json` (exit_portal 23701, spawn stl-out-portal).
   Status: derived (unit, place), guess (floor), designed (radii); not tried in the client.
-- **Protogames Academy's Review Zone exit (69790) stands at WorldLocation2 49041, 13.5 m from where the group
-  lands for Wrathbone, not on that spot** (2026-12-06, retest D2 on vm1: every boss down, "I couldn't leave via
-  the portal after dropping wrathbone"). The exit stood on WL48850, the very place the map script teleports the
-  group to, so every player arrived inside the portal; the log of that run has no click on it at all (no
-  `[Portal]`, `[Reach]` or `[Instance] ... leaves` line after the clear), while the start's exit, 18.6 m from where
-  players arrive, was clicked 86 times on production. Derived: WL49041 is a marker on the Review Zone's floor
-  (zone 4508, y -905.09; the landing is at -904.84) that nothing in the client's data references. Guess: that it
-  is the exit's place, and that standing inside the unit is why the client offered no click (no capture of the
-  room; retail's exit there is not known). Where: `instances/protogames-academy.json` (exit_portal 69790, spawn
-  pa-exit). Status: derived (place), guess (its use); not tried in the client.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
