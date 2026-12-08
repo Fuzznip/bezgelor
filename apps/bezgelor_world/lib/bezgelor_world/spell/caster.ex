@@ -3988,7 +3988,7 @@ defmodule BezgelorWorld.Spell.Caster do
               :erlang.map_get(:durationTime, effect) > 0 do
     {targets, actions, proxies} = acc
 
-    if can_damage?(t.unit, caster_unit) do
+    if can_damage?(t.unit, caster_unit) and not Map.get(t.unit, :invulnerable?, false) do
       info = %{entry: effect, effect_unique_id: effect_id, time_remaining: effect.durationTime}
       targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
 
@@ -4178,6 +4178,12 @@ defmodule BezgelorWorld.Spell.Caster do
         end
     end
   end
+
+  # A unit a script made `invulnerable` (a boss behind its shield) takes the hit but no damage: it is dropped here, so
+  # no number shows (the zone refused it after the Go had shown one: a tester on the client, 2026-12-08). The spell's
+  # other effects, an interrupt among them, still land.
+  defp damage_target(%{invulnerable?: true}, _caster_unit, _effect, _spell4, info, _opts),
+    do: {Map.put(info, :dropped, true), []}
 
   # A gathering node takes damage only from a player who may gather it (Zone.Harvest): a refused
   # hit lands nothing and shows no number, and the zone tells the player why.
