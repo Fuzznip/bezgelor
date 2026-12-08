@@ -652,11 +652,8 @@ def spawn_entry(sid, creature, name, pos, yaw, basis, source='guess', **extra):
     return s
 
 
-# The exit portals that stand from the start (v1.1.4's places; the owner's decision of 2026-12-07 restored them after
-# PR 820 dropped them): one beside the first room's start (WL49006), one on the Review Zone floor (WL49041). The
-# end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel add to them.
-STANDING_EXITS = [{"id": "pa-exit-start", "creature_id": {"normal": 69790}, "name": "Exit Protogames Academy", "position": [-24413.3, -974.35, -28990.21], "yaw": 228.3, "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "role": "portal", "entity_type": 14, "display_info": 22237, "faction1": 219, "faction2": 219, "provenance": "guess"}, {"id": "pa-exit", "creature_id": {"normal": 69790}, "name": "Exit Protogames Academy", "position": [-15755.38, -905.09, -29626.15], "yaw": 87.0, "role": "portal", "basis": "Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; in retest D2 the owner could not use it; the place derived, its use as the exit a guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "provenance": "guess", "entity_type": 14, "display_info": 22237, "faction1": 219, "faction2": 219}]
-ENTRANCES = [{"kind": "exit_portal", "label": "Leave Protogames Academy (portal)", "world_id": 3173, "creature_id": 69790, "instance_portal_id": 188, "position": [-15755.38, -905.09, -29626.15], "yaw": 87.0, "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m from the Phineas gather point WL48850 where the map script puts the group for Wrathbone (the place derived, its use as the exit a guess). It stood on WL48850 itself: every player arrived inside it, and in retest D2 on vm1 (2026-12-06) the owner could not use it. Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "provenance": "guess"}]
+# (no exit portal in the last room: a tester on the client, 2026-12-05; the way out is the Exit Panel of the saucer)
+ENTRANCES = []
 # The gate of Wrathbone's arena: the Door unit 68396 on the map prop it stands for (see the entry's basis).
 DOORS = [{'creature_id': 68396, 'position': [-15746.06, -904.84, -29646.59], 'yaw': 1.8783, 'active_prop_id': 6589041, 'provenance': 'guess', 'basis': 'Creature2 68396 "[UPJ] e4346 - Room 3 - Gate [DNT]" (CreationTypeEnum 4, a Door; an invisible display: derived) is created on the map prop 6589041, PRP_Trap_DrakkenPitBone_Brown_Door_001 (the map\'s PROp records: position, rotation and id, derived), as its ActivePropId, so the client plays the prop\'s open and closed states for the door\'s. Guess: that this is the prop the gate unit stands for (of the nine props of this model in the Review Zone it is the one that stands across the way from the arrival anchor WL48294 to the gather volume of objective 4345, 17 m before it and at its height; no capture of this world exists). A tester on the client: the gate stands open when the group arrives. Designed: it shuts when the ready circle is filled and stays shut from then on, for as long as the instance lasts (a tester on the client; the Review Zone\'s Holo-Crypt stands inside it).'}]
 
@@ -713,11 +710,12 @@ def main():
                           % (why, PHASES[s['id']]))
             s['provenance'] = 'guess'
             spawns.append(s)
-        elif s['id'] in ('pa-exit-start', 'pa-exit'):
-            continue  # written again below, from STANDING_EXITS
+        elif s['id'] == 'pa-exit-start':
+            continue  # dropped: the Exit Panel in the saucer and the players' own ways out replace it
+        elif s['id'] == 'pa-exit':
+            continue  # dropped: no exit portal stands in the last room (a tester on the client, 2026-12-05)
         else:
             spawns.append(s)
-    spawns += [dict(x) for x in STANDING_EXITS]
     for s in spawns:
         ids = s['creature_id']
         first = (ids.get(N) or ids.get(V)) if isinstance(ids, dict) else ids

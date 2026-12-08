@@ -77,21 +77,6 @@
    "creature_id": 67845,
    "instance_portal_id": 170,
    "provenance": "guess"
-  },
-  {
-   "kind": "exit_portal",
-   "label": "Leave Protogames Academy (portal)",
-   "world_id": 3173,
-   "creature_id": 69790,
-   "instance_portal_id": 188,
-   "position": [
-    -15755.38,
-    -905.09,
-    -29626.15
-   ],
-   "yaw": 87.0,
-   "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m from the Phineas gather point WL48850 where the map script puts the group for Wrathbone (the place derived, its use as the exit a guess). It stood on WL48850 itself: every player arrived inside it, and in retest D2 on vm1 (2026-12-06) the owner could not use it. Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
-   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -1350,46 +1335,6 @@
    "phase": 7,
    "faction1": 1322,
    "faction2": 1322
-  },
-  {
-   "id": "pa-exit-start",
-   "creature_id": {
-    "normal": 69790
-   },
-   "name": "Exit Protogames Academy",
-   "position": [
-    -24413.3,
-    -974.35,
-    -28990.21
-   ],
-   "yaw": 228.3,
-   "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
-   "role": "portal",
-   "entity_type": 14,
-   "display_info": 22237,
-   "faction1": 219,
-   "faction2": 219,
-   "provenance": "guess"
-  },
-  {
-   "id": "pa-exit",
-   "creature_id": {
-    "normal": 69790
-   },
-   "name": "Exit Protogames Academy",
-   "position": [
-    -15755.38,
-    -905.09,
-    -29626.15
-   ],
-   "yaw": 87.0,
-   "role": "portal",
-   "basis": "Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; in retest D2 the owner could not use it; the place derived, its use as the exit a guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).",
-   "provenance": "guess",
-   "entity_type": 14,
-   "display_info": 22237,
-   "faction1": 219,
-   "faction2": 219
   }
  ],
  "encounters": [

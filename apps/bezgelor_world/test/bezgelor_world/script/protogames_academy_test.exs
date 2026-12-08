@@ -224,16 +224,15 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     test "Level 1: the exits, the start, no lockout, one boss per phase and the loot tier of a group boss" do
       kinds = Enum.map(doc()["entrances"], & &1["kind"])
       assert "start" in kinds and "open_world_portal" in kinds
-      # (the exit portals stand from the start, v1.1.4's two: the owner's decision of 2026-12-07; the saucer's Exit Panel and
-      # the end-of-run exit add to them)
-      assert "exit_portal" in kinds
+      # (no exit portal in the last room: the way out is the Exit Panel of the saucer and the players' own)
+      refute "exit_portal" in kinds
       assert doc()["lockout"]["period"] == "none"
       assert {:ok, %{direction: :enter, world_id: 3173}} = BezgelorWorld.Instances.portal(67_845)
       assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(69_790)
 
-      for id <- ["pa-exit", "pa-exit-start"] do
-        assert %{creature_id: 69_790, entity_type: 14, phase: 0} = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == id)), "#{id} does not stand from the start"
-      end
+      refute Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit")), "an exit portal unit in the last room"
+      # (the way out before the first pull is the Exit Panel in the saucer, not a portal in the first room)
+      refute Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit-start"))
 
       for id <- @bosses, do: assert(%{tier: :group_boss} = BezgelorWorld.Loot.Profile.for_creature(id, 10), "creature #{id}")
 
@@ -269,9 +268,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       exit = doc()["routes"]["transfers"]["exit"]
       assert %{"creature_id" => 69_790, "entity_type" => 14, "position" => [ex, ey, ez]} = exit
       exit = %{position: {ex / 1, ey / 1, ez / 1}}
-      # (a standing exit, v1.1.4's `pa-exit`, is elsewhere on the floor: not at this one's place)
-      standing = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit"))
-      assert distance(standing.position, exit.position) > 10.0
+      refute Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit")), "the exit stands from the start"
 
       d = distance(exit.position, landing)
       assert d >= 6.0, "the exit stands #{Float.round(d, 2)} m from the Review Zone landing: players arrive inside it"
@@ -1937,11 +1934,10 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       # (derived: WL50167, the anchor 2.86 m above the gather point of objective 4345)
       assert exit["position"] == [-15_760.67, -901.98, -29_638.55]
       at = {-15_760.67, -901.98, -29_638.55}
-      # (within 5 m: the standing exit of the Review Zone, v1.1.4's, is 13.8 m away)
-      assert creatures_of(zone, 69_790, at, 5.0) == [], "an exit portal before the end"
+      assert creatures_of(zone, 69_790, at, 50.0) == [], "an exit portal before the end"
       boss_down(zone, "super_invulnotron")
       Process.sleep(300)
-      assert creatures_of(zone, 69_790, at, 5.0) == []
+      assert creatures_of(zone, 69_790, at, 50.0) == []
       boss_down(zone, "wrathbone")
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:spawn, 69_790, ^at, [tag: :exit, yaw: yaw, entity_type: 14, faction: 219]}} when abs(yaw - 2.4016) < 0.001, &1)) end, 3_000),
              "no exit portal: #{inspect(script_errors(zone), limit: 3)}"
