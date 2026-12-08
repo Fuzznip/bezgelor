@@ -15,6 +15,10 @@ defmodule BezgelorWorld.Script.Commands do
     * `/c script damage <percent>` - your target loses that share of its
       maximum health, dealt by you (health phases, kill credit)
     * `/c script where` - your position as the server has it
+    * `/c script mark [label]` - note where you stand and how you face in a list of the world (`marks` shows
+      it, `mark clear` empties it); for sending many positions at once (`mark/3`)
+    * `/c script marks show [creature id]` - a creature (your target's kind, unless one is named) stands on each
+      mark of the world, facing as it was marked, in your zone; `marks hide` takes them away
     * `/c scene <words>` - play, stop, wind and change a staged scene of your zone (`scene/3`)
     * `/c place <words>` - put your target (a console, a button, a prop) somewhere and note where (`place/3`)
 
@@ -35,7 +39,7 @@ defmodule BezgelorWorld.Script.Commands do
   }
 
   @usage "Usage: /c script list | errors | reload | signal <name> [boss] | cinematic <" <>
-           Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent> | where"
+           Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent> | where | mark [label] | marks [show [creature id] | hide] | mark clear"
 
   @doc "Cinematic names for `/c script cinematic` (and the portal)."
   def cinematics, do: @cinematics
@@ -121,6 +125,41 @@ defmodule BezgelorWorld.Script.Commands do
     end
   end
 
+  def run(["marks"], zone, _guid) do
+    case marks(zone) do
+      [] -> "No marks in this world yet."
+      marks -> "#{length(marks)} marks: " <> Enum.map_join(marks, " | ", &"#{&1["label"]}: #{Enum.join(&1["at"], ", ")}")
+    end
+  end
+
+  def run(["marks", "show" | creature], zone, guid) when length(creature) <= 1 do
+    id = with [text] <- creature, {id, ""} <- Integer.parse(text), do: id, else: (_ -> nil)
+    places = for %{"at" => [x, y, z]} = mark <- marks(zone), do: {{x / 1, y / 1, z / 1}, (mark["yaw"] || 0.0) / 1}
+
+    cond do
+      creature != [] and id == nil -> @usage
+      places == [] -> "No marks in this world yet."
+      true ->
+        case Instance.scripts(zone, {:marks_show, guid, id, places}) do
+          {:ok, count} -> "Showing #{count} of #{length(places)} marks (/c script marks hide takes them away)."
+          _ -> "Target a creature to stand on the marks, or name one: /c script marks show <creature id>."
+        end
+    end
+  end
+
+  def run(["marks", "hide"], zone, _guid) do
+    {:ok, count} = Instance.scripts(zone, :marks_hide)
+    "#{count} shown marks taken away."
+  end
+
+  def run(["mark", "clear"], zone, _guid) do
+    Instance.scripts(zone, :marks_hide)
+    File.rm(marks_path(zone))
+    "The list of marks is empty."
+  end
+
+  def run(["mark" | label], zone, guid), do: mark(Enum.join(label, " "), zone, guid)
+
   def run(_args, _zone, _guid), do: @usage
 
   @doc "What to tell a GM whose damage a target refused (`Zone.Creatures.refusal/1`)."
@@ -129,6 +168,39 @@ defmodule BezgelorWorld.Script.Commands do
   def refusal_text(:evading), do: "Your target is evading right now, nothing happened."
   def refusal_text(:creature_dead), do: "Your target is already dead."
   def refusal_text(other), do: "Your target took no damage: #{inspect(other)}."
+
+  # `/c script mark [label]`: where the GM stands and how they face goes to the end of the world's list of marks,
+  # `.tmp/places/marks-world-<id>.json` beside the placed units (`places_path/1`): `label` (the words given, else
+  # the mark's number), `at` ([x, y, z], as a script's place has it), `yaw` (radians, as a spawn takes it) and
+  # `yaw_degrees`. A macro of the client with the command on a key marks a spot with one press.
+  defp mark(label, zone, guid) do
+    case Instance.get_entity(zone, guid) do
+      {:ok, %{position: {x, y, z}} = me} ->
+        marks = marks(zone)
+        yaw = elem(Map.get(me, :rotation) || {0.0, 0.0, 0.0}, 0) / 1
+        at = Enum.map([x, y, z], &Float.round(&1 / 1, 2))
+        label = if label == "", do: to_string(length(marks) + 1), else: label
+
+        entry = %{
+          "label" => label,
+          "at" => at,
+          "yaw" => Float.round(yaw, 3),
+          "yaw_degrees" => Float.round(:math.fmod(yaw * 180 / :math.pi() + 360, 360), 1)
+        }
+
+        File.write(marks_path(zone), Jason.encode!(marks ++ [entry], pretty: true))
+        "Mark #{label} (#{length(marks) + 1}) at #{Enum.join(at, ", ")}, yaw #{entry["yaw_degrees"]}."
+
+      _ ->
+        "No position for you in this zone."
+    end
+  end
+
+  defp marks(zone) do
+    with {:ok, text} <- File.read(marks_path(zone)), {:ok, marks} when is_list(marks) <- Jason.decode(text), do: marks, else: (_ -> [])
+  end
+
+  defp marks_path(zone), do: Path.join(Path.dirname(places_path(zone)), "marks-" <> Path.basename(places_path(zone)))
 
   @doc """
   `/c scene <words>`: the words go to the zone's map scripts as the signal `"scene"` (`%{args: words}`, with the

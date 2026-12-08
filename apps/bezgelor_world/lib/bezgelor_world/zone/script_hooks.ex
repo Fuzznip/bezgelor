@@ -973,9 +973,40 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           _ -> {{:error, :no_target}, state}
         end
 
+      # `/c script marks show`: a creature of `creature_id` (nil: the GM's target's) stands on each mark, facing as
+      # it was marked, in place of those shown before; `marks hide` takes them away.
+      {:marks_show, guid, creature_id, marks} ->
+        target = get_in(state.player_info, [guid, :target])
+
+        case creature_id || with(%{entity: %{creature_id: id}} <- creature(state, target), do: id) do
+          id when is_integer(id) ->
+            state = marks_hide(state, effect)
+            before = MapSet.new(Map.keys(state.zone_creatures.creatures))
+
+            state =
+              Enum.reduce(marks, state, fn {position, yaw}, state ->
+                spawn(state, :marks, id, position, %{yaw: yaw}, effect)
+              end)
+
+            shown = for unit <- Map.keys(state.zone_creatures.creatures), not MapSet.member?(before, unit), do: unit
+            {{:ok, length(shown)}, Map.put(state, :mark_units, shown)}
+
+          _ ->
+            {{:error, :no_creature}, state}
+        end
+
+      :marks_hide ->
+        {{:ok, length(Map.get(state, :mark_units) || [])}, marks_hide(state, effect)}
+
       _ ->
         {{:error, :bad_request}, state}
     end
+  end
+
+  defp marks_hide(state, effect) do
+    (Map.get(state, :mark_units) || [])
+    |> Enum.reduce(state, &despawn(&2, &1, effect))
+    |> Map.put(:mark_units, [])
   end
 
   # -- loading and firing ----------------------------------------------------------------
@@ -1132,11 +1163,15 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, key, {:despawn, who}, effect),
     do: Enum.reduce(units(state, key, who), state, &despawn(&2, &1, effect))
 
-  defp apply_action(state, key, {:cast, who, spell4_id, target}, effect) do
+  defp apply_action(state, key, {:cast, who, spell4_id, target}, effect),
+    do: apply_action(state, key, {:cast, who, spell4_id, target, []}, effect)
+
+  defp apply_action(state, key, {:cast, who, spell4_id, target, opts}, effect) do
     target_guid = one(state, key, target)
+    extra = Map.new(Keyword.take(opts, [:spared, :flat, :repeat_ms]))
 
     Enum.reduce(units(state, key, who), state, fn guid, state ->
-      creature_cast(state, guid, spell4_id, target_guid, effect)
+      creature_cast(state, guid, spell4_id, target_guid, effect, extra)
     end)
   end
 

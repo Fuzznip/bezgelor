@@ -10042,21 +10042,49 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   `Scripts.ProtogamesAcademy` `spawn_boss/2`. Status: guess.
 - **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy,
   the first 1 s after she appears; she casts her Teleport (76206 / 76207) between the room's two ends and the next
-  Shield and Destroy begins 1.5 s after it (the Teleport moves her 1.2 s in, its third SpellPhase); three Fire Totems
-  stand on a 10 m circle about her and hold their Flamethrower on, the script casting it again every 0.5 s and turning
-  each totem a step at the same time, 3 turns in 180 s (veteran 1.5 in 60 s), each the way Random Spin picks (50 / 50);
-  in the last stage the totems hold still; the Flame Waves are two units that start 40 m to either side of the room's axis
-  and walk to the mirror point in 10 s, casting the field every 0.5 s, a pair 8 s into the Shield and Destroy of stages 2
-  and 3 and again every 22 s (stage 3: 30 s) while it runs. The totems and waves belong to the cast: an interrupt that
+  Shield and Destroy begins 1.5 s after it (the Teleport moves her 1.2 s in, its third SpellPhase); eight Fire Totems
+  stand in fixed places (two at each side of the room's bottom, middle and top, two on its axis between) from her spawn
+  (a wipe takes them, and the next pull brings them back) and from the pull hold their Flamethrower on, each one cast
+  held on (`repeat_ms`: its damage every 0.5 s in the one cast, its cone placed where the totem then faces; cast again
+  every 0.5 s, the client drew the cone afresh each time, a flicker, a tester 2026-12-07), the script turning each
+  totem a step every 0.5 s,
+  0.3202 of a turn in 21 s on normal (a tester's marking on the client, 2026-12-07: the top left totem 115 degrees past
+  its first facing 20 s into her first cast bar, 21 s after the pull; the ForcedMove rows read as turns in ms give 3
+  in 180 s, 8.5% faster); the first time she appears she waits 8 s (`opening_ms`) for Phineas's line as her
+  assessment opens (CommunicatorMessages 7439, "... Don't stand in the red!", played as her objective 4496 opens)
+  before she attacks the nearest player, unless someone strikes her or comes within her aggro range first (a tester
+  on the client, 2026-12-07; the 8 s is a guess: no table gives a voice-over's length); her swings (76199, 76200)
+  reach 5 m (`attack_range`, guess: a melee swing's reach), not their Spell4's nominal 200 m, with which she struck
+  players across her room and 1.5 in 60 s on veteran (those rows), each anticlockwise from above but the two on the right of the middle and of
+  the top as seen from the bottom end, which turn clockwise; in the last stage six of them stand, not the bottom left
+  and middle right ones, and hold still (a tester's review of reference videos, 2026-12-07), each facing as a tester
+  marked it on the client but the top right one, which faces as in stage 1; the Flame Waves come in stages 2 and 3 from the moment she begins her
+  Teleport until the stage's Shield and Destroy ends (her auto-attack stops when the teleport begins: it has no cast
+  bar to hold her, and she swung across the room as she went, a tester 2026-12-07): seven rows, 15.4 m apart along the room and starting on
+  alternate sides 34.6 m from its axis, each send a wave every 3.8 s (20% more often than the 4.75 s first read off the
+  reference videos, a tester on the client 2026-12-07); a wave is a field unit (a Simple entity) that
+  walks straight across at 6.67 m/s for 12.75 s, 85 m, to the far wall, and is gone; it looks every 0.1 s and casts
+  the field when a player is inside it it has not burned in the last 0.5 s, sparing those it has (each player burns
+  at most once every 0.5 s, the field's tickTime, and nobody slips through the band between two looks; the band is
+  10 m across and 2 m deep, TelegraphDamage 14068's param00 and param02 read as whole sizes, as the client draws it:
+  a player between two rows' waves is not burned, a tester 2026-12-07), and a player counts as inside within their
+  1 m hit radius of its edge (with 0.5 m, a player a step inside was missed); the
+  wave does not follow the floor, so it finds the players on the ground its box covers within 3 m up or down
+  (a dip or rise of the floor, not another level) and burns exactly them, its telegraph measuring no height;
+  it stands on the floor (between the heights of her two Teleport anchors) and takes the instance's difficulty for
+  the field's rows. The totems and waves belong to the cast: an interrupt that
   gets through takes them away and ends the shield with her Dispel 76203. She does not auto-attack before her first
   interrupt. Her Teleport to the bottom lands at (-24513.94, -974.71, -28865.23), 4.5 m from WorldLocation 48385, and
   places her there at once (an unblended SetPosition). The totems are untargetable.** Basis: reference for the stages
   ([WG], [P0303], [P0929]: no rotation in the last stage), derived for the anchors, spells, phase times, the Dispel and
   the turn (Spin Left 76211 / Spin Right 76212: dataBits08 turns in dataBits03 ms, our reading of dataBits08), tester
-  for "the totems turn all the time" (2026-12-06), for the bottom spot, the untargetable totems, no opening swing and
-  the interrupt taking the totems and waves away (2026-12-07), guess for the rest (the totems' count and places, the
-  wave cadence and the width of the room are in no table; a tester recalls the same places and directions every run,
-  to be placed from a video).
+  for "the totems turn all the time" (2026-12-06), for the bottom spot, the untargetable totems, no opening swing,
+  the interrupt taking the totems and waves away and the rows of waves (2026-12-07: the first and last row's starts
+  measured on the client, 4.5 to 5 s between the waves of a row, at most three in a row, none crossing another, the
+  first with the start of her Teleport, 12.5 to 13 s to the far wall), derived for the speed (Flame Wave (Move)
+  76222: 100 m in 15 s), guess for the rest (the totems' count and places and the wave cadence are in
+  no table; a tester recalls the same places and directions every run and placed
+  the eight on the client with `/c script mark`, 2026-12-07).
   Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
 - **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
   38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a

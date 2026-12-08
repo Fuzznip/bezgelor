@@ -50,7 +50,9 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:cast, who, spell4_id, target}` - the creature casts a spell through
       the spell pipeline (`target`: a unit id, `:target`, `:self`, or a
       reference); it faces the target, and stands still for the cast time and
-      channel (no auto-attack, no chase)
+      channel (no auto-attack, no chase). `{:cast, who, spell4_id, target, opts}` with `spared:` (unit ids
+      its telegraphs do not take) and `flat: true` (its telegraphs measure only the ground they cover, not height)
+      and `repeat_ms:` (its last execution runs again every `repeat_ms` until the unit goes: one cast held on)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
       Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another
@@ -77,7 +79,8 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
-      `stationary` (never chases), `aggro_range` (units), `armor_recharge`
+      `stationary` (never chases), `aggro_range` (units), `attack_range` (units: the most its swings reach,
+      whatever their spells' range), `armor_recharge`
       (`false`: interrupt armor that was taken does not come back),
       `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
       turning to its target under a crowd control that stops it acting; every other creature

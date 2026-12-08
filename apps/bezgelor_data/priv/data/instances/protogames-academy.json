@@ -2750,7 +2750,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.Gromka",
-    "basis": "derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves, no rotation in the last stage) / guess (cadence, stage thresholds); Spell4 \"e4496 - Gromka - ...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Shield and Destroy (35 s, interrupt armor 3, a 5 s Moment of Opportunity); the fight starts with Fire Totems spinning cones, then she teleports to the other end with red Flame Waves crossing the room, then both at once. https://wildstar.fandom.com/wiki/Patch_03/03/2015 and https://wildstar.fandom.com/wiki/Patch_09/29/2015: totems no longer rotate in the final phase and Flame Waves come slightly less often. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/gromka-the-flamewitch-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves) / guess (cadence, stage thresholds); Spell4 \"e4496 - Gromka - ...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Shield and Destroy (35 s, interrupt armor 3, a 5 s Moment of Opportunity); the fight starts with Fire Totems spinning cones, then she teleports to the other end with red Flame Waves crossing the room, then both at once. https://wildstar.fandom.com/wiki/Patch_03/03/2015 and https://wildstar.fandom.com/wiki/Patch_09/29/2015: totems no longer rotate in the final phase and Flame Waves come slightly less often. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/gromka-the-flamewitch-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -2830,7 +2830,7 @@
       {
        "id": 3,
        "health_below": 33,
-       "basis": "reference (the stage) / guess (33%); She teleports back; totems and waves together; the totems no longer rotate (https://wildstar.fandom.com/wiki/Patch_09/29/2015)",
+       "basis": "reference (the stage) / guess (33%); She teleports back; six of the totems and the waves together; the totems no longer rotate (https://wildstar.fandom.com/wiki/Patch_09/29/2015; six: a tester's review of reference videos, 2026-12-07)",
        "provenance": "guess"
       }
      ],
@@ -2921,24 +2921,150 @@
       },
       "stages": {
        "1": {
-        "totems": 3,
+        "totems": [
+         {
+          "at": [
+           -24488.69,
+           -974.63,
+           -28873.34
+          ],
+          "yaw": 0.63,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24515.18,
+           -974.61,
+           -28841.04
+          ],
+          "yaw": -1.647,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24485.51,
+           -974.07,
+           -28840.95
+          ],
+          "yaw": -2.961,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24450.41,
+           -974.14,
+           -28843.45
+          ],
+          "yaw": -2.593,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24481.98,
+           -974.46,
+           -28811.28
+          ],
+          "yaw": -2.654,
+          "spin": "right"
+         },
+         {
+          "at": [
+           -24446.32,
+           -974.71,
+           -28783.54
+          ],
+          "yaw": 1.005,
+          "spin": "right"
+         },
+         {
+          "at": [
+           -24448.4,
+           -974.31,
+           -28811.46
+          ],
+          "yaw": -0.282,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24418.82,
+           -974.71,
+           -28808.88
+          ],
+          "yaw": -0.731,
+          "spin": "left"
+         }
+        ],
         "spin": true,
         "spot": "top"
        },
        "2": {
         "totems": 0,
         "waves": {
-         "first_ms": 8000,
-         "every_ms": 22000
+         "every_ms": 3800
         },
         "spot": "bottom"
        },
        "3": {
-        "totems": 3,
+        "totems": [
+         {
+          "at": [
+           -24515.18,
+           -974.61,
+           -28841.04
+          ],
+          "yaw": -1.647,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24485.51,
+           -974.07,
+           -28840.95
+          ],
+          "yaw": -3.134,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24450.41,
+           -974.14,
+           -28843.45
+          ],
+          "yaw": 3.124,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24446.32,
+           -974.71,
+           -28783.54
+          ],
+          "yaw": 1.005,
+          "spin": "right"
+         },
+         {
+          "at": [
+           -24448.4,
+           -974.31,
+           -28811.46
+          ],
+          "yaw": -0.628,
+          "spin": "left"
+         },
+         {
+          "at": [
+           -24418.82,
+           -974.71,
+           -28808.88
+          ],
+          "yaw": -1.975,
+          "spin": "left"
+         }
+        ],
         "spin": false,
         "waves": {
-         "first_ms": 8000,
-         "every_ms": 30000
+         "every_ms": 3800
         },
         "spot": "top"
        }
@@ -2949,27 +3075,101 @@
       },
       "spin": {
        "turns": {
-        "normal": 3.0,
+        "normal": 0.3202,
         "veteran": 1.5
        },
        "ms": {
-        "normal": 180000,
+        "normal": 21000,
         "veteran": 60000
        }
       },
       "wave": {
        "creature": 67620,
-       "at": [
-        [
-         -24486.13,
-         -974.4,
-         -28788.39
-        ],
-        [
-         -24433.83,
-         -974.4,
-         -28848.93
-        ]
+       "rows": [
+        {
+         "at": [
+          -24480.27,
+          -974.66,
+          -28881.86
+         ],
+         "to": [
+          -24535.83,
+          -974.66,
+          -28817.54
+         ]
+        },
+        {
+         "at": [
+          -24513.82,
+          -974.58,
+          -28819.49
+         ],
+         "to": [
+          -24458.26,
+          -974.58,
+          -28883.81
+         ]
+        },
+        {
+         "at": [
+          -24456.99,
+          -974.49,
+          -28861.76
+         ],
+         "to": [
+          -24512.55,
+          -974.49,
+          -28797.44
+         ]
+        },
+        {
+         "at": [
+          -24490.55,
+          -974.41,
+          -28799.39
+         ],
+         "to": [
+          -24434.99,
+          -974.41,
+          -28863.71
+         ]
+        },
+        {
+         "at": [
+          -24433.72,
+          -974.32,
+          -28841.65
+         ],
+         "to": [
+          -24489.28,
+          -974.32,
+          -28777.33
+         ]
+        },
+        {
+         "at": [
+          -24467.27,
+          -974.24,
+          -28779.28
+         ],
+         "to": [
+          -24411.71,
+          -974.24,
+          -28843.6
+         ]
+        },
+        {
+         "at": [
+          -24410.44,
+          -974.15,
+          -28821.55
+         ],
+         "to": [
+          -24466.0,
+          -974.15,
+          -28757.23
+         ]
+        }
        ],
        "level": {
         "normal": 10,
@@ -2984,7 +3184,9 @@
         -28865.23
        ]
       },
-      "basis": "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); the rate is dataBits08 turns in dataBits03 ms of those ForcedMove rows, 3 in 180 s on normal and 1.5 in 60 s on veteran (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015); the totems' places and directions are to be placed by hand from a video (a list of places in a stage's totems); the Flame Waves come during the Shield and Destroy of stages 2 and 3, a pair from the two sides 8 s into the cast and again every 22 s (stage 3: 30 s, slightly less often: https://wildstar.fandom.com/wiki/Patch_09/29/2015) (guess: cadence); health thresholds 66% and 33% (guess)"
+      "opening_ms": 8000,
+      "attack_range": 5.0,
+      "basis": "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); on normal they turn 0.3202 of a turn in 21 s (a tester's marking on the client, 2026-12-07: the top left totem, which turns from the pull, at 2.012 rad, 115 degrees, past its first facing 20 s into her first cast bar, which begins 1 s after the pull; 8.5% slower than the 3 turns in 180 s of the ForcedMove rows' dataBits08 and dataBits03 read as turns in ms); on veteran 1.5 turns in 60 s, that reading (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-07); eight totems stand in fixed places, two at each side of the room's bottom, middle and top and two on its axis between, each facing as placed and turning anticlockwise from above but the two on the right of the middle and of the top as seen from the bottom end, which turn clockwise (a tester's placing on the client with /c script mark, 2026-12-07); in stage 3 the same but for the bottom left and middle right ones, six (a tester's review of reference videos, 2026-12-07), each facing as a tester marked it on the client but the top right one, which faces as in stage 1 (2026-12-07); the bottom right one faces at the start of stage 1 as its stage 3 mark too (a tester, 2026-12-07: it stood too far anticlockwise); the Flame Waves come in stages 2 and 3 from the moment she begins her Teleport until the stage's Shield and Destroy ends: seven rows across the room, 15.4 m apart along it and starting on alternate sides 34.6 m from its axis, each send a wave every 3.8 s straight across (20% more often than the 4.75 s first read off the reference videos: a tester on the client, 2026-12-07) (a tester's review of reference videos and the row places measured on the client, 2026-12-07: the first row's start at -24479.53, -972.9, -28882.72, the last's at -24411.18, -972.91, -28820.69; 4.5 to 5 s between the waves of a row, at most three in a row at once, none crossing another; the same in stage 3, though https://wildstar.fandom.com/wiki/Patch_09/29/2015 has them slightly less often, guess); a wave walks at the speed of Flame Wave (Move) 76222, 100 m in 15 s (derived), for 12.75 s, 85 m, to the far wall (a tester: 12.5 to 13 s), and is gone; it stands on the floor, at a height between those of her two Teleport anchors, as the field reaches 0.5 m up and down (TelegraphDamage 14068; derived); health thresholds 66% and 33% (guess); the first time she appears she waits for Phineas's line as her assessment opens to end (CommunicatorMessages 7439, \"... there's a new challenge: Don't stand in the red!\", played as her objective 4496 opens) before she attacks the nearest player, unless someone strikes her or comes within her aggro range first (a tester on the client, 2026-12-07; opening_ms, the line's 8 s, is a guess: no table gives a voice-over's length); her swings (76199, 76200) reach 5 m, not their Spell4's max range of 200 m, a nominal one: with it she struck players across her room whom she does not chase (a tester on the client, 2026-12-07; the 5 m, the reach of a creature's melee swing, is a guess)"
      }
     },
     "provenance": "guess"
@@ -8332,7 +8534,7 @@
     -28825.2
    ],
    "provenance": "guess",
-   "basis": "The middle of Gromka's room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived). The Flame Waves start 40 m to each side of the axis and walk to the mirror point (guess: the width of the room is in no table)"
+   "basis": "The middle of Gromka's room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived)"
   },
   "holocrypts": {
    "creature_id": 36495,

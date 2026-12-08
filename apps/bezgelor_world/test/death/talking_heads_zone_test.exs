@@ -69,6 +69,29 @@ defmodule BezgelorWorld.TalkingHeadsZoneTest do
     assert {7438, 0} in lines
   end
 
+  test "Protogames Academy: Phineas opens Gromka's assessment (7439) and comments once when she falls (7440)" do
+    zone = start(@protogames_academy)
+    player = enter(zone, connection(), position: {-24_424.6, -974.09, -28_808.1}, character: [level: 10])
+    collect_packets(500)
+
+    # (her objective opens as she appears: the map script's activation)
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4496, :active, 0])
+    assert {7439, 0} in messages(collect_packets(1_000))
+
+    {:ok, guid} = Instance.spawn_creature(zone, 1, {-24_424.6, -974.09, -28_788.1})
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        %{c | entity: %{c.entity | creature_id: 67_594, level: 10}, ai: AI.new(c.entity.position, wander_enabled: false)}
+      end)
+
+    damage(zone, guid, player, 10_000_000)
+    damage(zone, guid, player, 10_000_000)
+    lines = messages(collect_packets(1_500))
+    assert Enum.count(lines, &(&1 == {7440, 0})) == 1, "#{inspect(lines)}"
+    refute {7439, 0} in lines, "her opening line again as she falls"
+  end
+
   # "Our contestants have overcome every challenge, but will they finally meet their match with this one foe?" is said
   # after Icebox Mk. 2, so it introduces Super-Invulnotron and not Wrathbone (a tester's review of reference videos;
   # not built: the data plays it when Wrathbone's objective opens).

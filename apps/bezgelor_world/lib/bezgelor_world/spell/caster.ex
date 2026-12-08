@@ -1319,7 +1319,7 @@ defmodule BezgelorWorld.Spell.Caster do
     steps = Map.get(cast, :steps, [%{at: 0, phase: -1}])
     index = Map.get(cast, :step, 0)
     step = Enum.at(steps, index)
-    last? = index >= length(steps) - 1
+    last? = index >= length(steps) - 1 and not repeats?(cast)
 
     cond do
       index == 0 and target_gone?(cast, unit, world) ->
@@ -1348,6 +1348,10 @@ defmodule BezgelorWorld.Spell.Caster do
         )
     end
   end
+
+  # A cast whose last execution runs again every `repeat_ms` (`start/6`).
+  defp repeats?(%{repeat_ms: ms}) when is_integer(ms) and ms > 0, do: true
+  defp repeats?(_cast), do: false
 
   # The unit the cast was aimed at is no longer in the world (it despawned, left or was removed
   # while the cast went off): the cast fails with TargetUnknown and none of its effects run, not
@@ -1399,7 +1403,7 @@ defmodule BezgelorWorld.Spell.Caster do
         pending =
           if last?,
             do: Map.delete(caster.pending, cast_id),
-            else: Map.put(caster.pending, cast_id, %{cast | step: index + 1})
+            else: Map.put(caster.pending, cast_id, %{cast | step: min(index + 1, length(steps) - 1)})
 
         caster = %{caster | pending: pending}
 
@@ -1418,8 +1422,12 @@ defmodule BezgelorWorld.Spell.Caster do
         # Player telegraphs are placed at execution, at the caster's current
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs);
         # a creature's were placed when its cast started.
+        # A repeating cast's are placed again at each execution, where its caster now faces: a Fire Totem turns
+        # while it holds its cone on (`repeat_ms`).
         telegraphs =
-          Map.get(cast, :telegraphs) || telegraphs(spell4, unit, Map.get(cast, :ground_position))
+          if repeats?(cast),
+            do: telegraphs(spell4, unit, Map.get(cast, :ground_position)),
+            else: Map.get(cast, :telegraphs) || telegraphs(spell4, unit, Map.get(cast, :ground_position))
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
         # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
@@ -1599,6 +1607,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {caster, next} =
           cond do
+            not last? and index >= length(steps) - 1 ->
+              {caster, [{:schedule, cast.repeat_ms, cast_id}]}
+
             not last? ->
               {caster, [{:schedule, max(Enum.at(steps, index + 1).at - step.at, 0), cast_id}]}
 
@@ -2503,6 +2514,16 @@ defmodule BezgelorWorld.Spell.Caster do
       # Where a Subdue it lands drops the player's weapon (`{x, y, z}`), when the cast says
       # (a script's); else the zone places it (Zone.SubdueHooks).
       subdue_at: Map.get(request, :subdue_at),
+      # Units its telegraphs do not take (a script's: Gromka's Flame Waves spare a player they burned less than a
+      # tick ago, so each wave burns each player at most once a tick however often it looks).
+      spared: Map.get(request, :spared, []),
+      # Its telegraphs measure only the ground they cover, not height (a script's: a Flame Wave, an unit that does
+      # not follow the floor, burns whoever its script found on the ground under it, dips included).
+      flat: Map.get(request, :flat, false),
+      # Its last execution runs again every `repeat_ms` until the cast is dropped, in place of its
+      # ServerSpellFinish (a script's: a still Fire Totem holds its Flamethrower, an endless spell whose damage
+      # ticks every 0.5 s, on as one cast; cast again each tick, the client drew its cone afresh each time).
+      repeat_ms: Map.get(request, :repeat_ms),
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
@@ -2929,7 +2950,8 @@ defmodule BezgelorWorld.Spell.Caster do
           candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
           candidate.guid != unit.guid,
           not FieldUnit.field_unit?(candidate),
-          Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
+          candidate.guid not in Map.get(cast, :spared, []),
+          Telegraph.inside?(t, flat_position(cast, t, candidate.position), Map.get(candidate, :hit_radius, 1.0)),
           do: {t, candidate.guid, target(@target_telegraph, candidate)}
 
     # A unit inside two different hit areas is selected twice, as in NexusForever.
@@ -3102,6 +3124,10 @@ defmodule BezgelorWorld.Spell.Caster do
       end
     end
   end
+
+  # A `flat` cast measures a unit as if it stood at the telegraph's own height.
+  defp flat_position(%{flat: true}, %{position: {_, y, _}}, {x, _, z}), do: {x, y, z}
+  defp flat_position(_cast, _t, position), do: position
 
   # Where the caster stood and faced, and the nearest unit it could have hurt within
   # the search radius of the execution's shapes, with its distance and its angle off

@@ -80,6 +80,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     {"wrathbone", 4346}
   ]
 
+  # The bosses that, the first time they appear, wait for Phineas's line as their assessment opens before they attack
+  # (their script's signal `opening`; Gromka: a tester on the client, 2026-12-07).
+  @openings ["gromka"]
+
   # The gather before boss n (index in @order): its objective and the place (`routes.transfers.positions`) of its
   # volume, the objective's WorldLocation2 (derived; counted within the ring, 8.5 m: the definition's `radii`). The first room's two, Gromka's and the
   # Review Zone's are the only ones at their places; which of the Seminar's three (4343, 4491, 4494) opens before
@@ -884,8 +888,14 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
   defp spawn_boss(index, ctx) do
     difficulty = if state(ctx).difficulty == 1, do: :veteran, else: :normal
-    {id, _} = Enum.at(@order, index)
+    {id, objective} = Enum.at(@order, index)
     Logger.info("[Dungeon] Protogames Academy: #{id} appears", zone_id: @world)
+    # The boss's assessment opens as it first appears: its objective, and with it Phineas's line for it (the
+    # talking heads of `talking_heads.json` that play as an objective opens; nothing opened it before, and they were
+    # never heard: a tester on the client, 2026-12-07). A boss in `@openings` then waits for the line to end.
+    first? = objective_status(ctx, objective) not in [:active, :succeeded]
+    open = if first?, do: [{:public_event, :activate, @event, objective}], else: []
+    waits? = first? and id in @openings
     # Each appears with its model's own birth sequence (the create flag UseDefaultBirthSequence), not at once.
     # Wrathbone appears where and as his scene has him (`rise/1`: `routes.scenes.wrathbone`, a tester's place for it).
     rise = rise(state(ctx))
@@ -894,6 +904,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       {:spawn, id, _at, %{} = opts} when id in @wrathbone_ids and rise != nil ->
         [{:spawn, id, elem(rise, 0), Map.merge(opts, %{birth: true, yaw: elem(rise, 1)})}] ++ rising(id, state(ctx))
 
+      # A boss that waits for its line appears out of combat and is told to (its script's `opening`): it attacks
+      # when the line ends, or when someone strikes it or comes within its aggro range first.
+      {:spawn, id, at, %{} = opts} when waits? ->
+        [{:spawn, id, at, Map.merge(opts, %{birth: true})}, {:signal, {:creature_id, id}, :opening, nil}]
+
       # A boss appears already in combat, on the nearest living player: nobody has to pull it (a tester's review of
       # reference videos; Wrathbone, above, starts when his scene lets him go).
       {:spawn, id, at, %{} = opts} ->
@@ -901,7 +916,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
       other ->
         [other]
-    end)
+    end) ++ open
   end
 
   # Wrathbone gets up as his scene has it (`routes.scenes.wrathbone`, its first unit's track): until its last key he
@@ -1318,50 +1333,134 @@ end
 
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.FlameWave do
   @moduledoc """
-  A Flame Wave (Creature2 67620 "Flame Wave - Invis Unit"), Gromka's red band that crosses the room:
-  it walks from where it appeared to the mirror point across the room's middle
-  (`routes.gromka_room` of the data) in 10 s (the Flame Wave channel, Spell4 76222) and casts the field
-  (76221: a 10 m x 2 m square, damage every 0.5 s in the tables) every half second on the way.
+  A Flame Wave (Creature2 67620 "Flame Wave - Invis Unit"), one of the red bands that cross Gromka's room. It is
+  the positional unit of the field's base (Spell4Base 52401 `creature2IdPositionalAoe`), a field unit the client
+  knows as a Simple entity (CreationTypeEnum 10, `Spell.FieldUnit`), so Gromka spawns it as one, facing across
+  the room (`Scripts.ProtogamesAcademy.Gromka`: her rows of waves).
+
+  It walks straight ahead at the speed of Flame Wave (Move) (Spell4 76222: a ForcedMove forward of 100 m in 15 s,
+  dataBits01 and dataBits03) for 12.75 s, 85 m, to the far wall of the room (a tester: 12.5 to 13 s), and is gone.
+
+  The field (76221: TelegraphDamage 14068, a box 10 m across and 2 m along its way, its middle 1.5 m behind the unit
+  (zPositionOffset -1.5), 0.5 m up and down) deals its damage every 0.5 s (its tickTime). Checked only then, a band
+  that moves 3.3 m between two checks let a player running into it through untouched (a tester, 2026-12-07: "very
+  inconsistent"). So the wave looks every 0.1 s and casts the field the moment a player is inside it who it has not
+  burned in the last 0.5 s, sparing (`spared:`) every player it burned more recently: each player is burned on their
+  own clock, at most once every 0.5 s, and nobody gets lucky between two looks (designed: a player would need to
+  move 40 m/s against the band to skip its 4 m).
+
+  The unit does not follow the floor (no terrain for the room; a unit in retail would stand on it), and the field's
+  box reaches only 0.5 m up and down, so a player in a dip of the floor was under it (a tester, 2026-12-07). The wave
+  therefore finds the players itself, on the ground the box covers and within 3 m up or down of it (designed: a dip
+  or a rise of the floor, not another level of the room), and the cast burns exactly them (`flat: true`, sparing
+  every other player).
+
+  The field is also cast every 0.5 s whoever is inside, sparing every player: the cast is what the client draws, so
+  without it the band showed only when it burned someone (a tester, 2026-12-07).
+  The field's rows are gated on the difficulty (Prerequisite 14409 / 14893), which it takes from the instance.
   """
   use BezgelorWorld.Script, creature: 67_620
 
-  alias BezgelorData.Instances
+  alias BezgelorWorld.Script.Context
 
   @field 76_221
-  @cross_ms 10_000
+  @cross_ms 12_750
+  # (m/s: 100 m in 15 s)
+  @speed 100 / 15
+  @look_ms 100
   @tick_ms 500
+  # (the field's box, TelegraphDamage 14068: half across, half along, its middle ahead of the unit (behind it: zPositionOffset), up and down; and a
+  # player's reach into it)
+  # (param00 10 and param02 2 are the band's whole width and depth, as the client draws it: a player between two
+  # waves of the rows beside one another, 15.4 m apart, stands outside both (a tester, 2026-12-07). The server's
+  # box test reads them as half-sizes, 20 m by 4 m, so the wave, not the cast, decides who is inside.)
+  @half_across 5.0
+  @half_along 1.0
+  @ahead -1.5
+  # (up and down: the floor under the wave, its dips and rises; the box's own 0.5 m is measured from a floor the unit
+  # does not follow)
+  @height 3.0
+  # (the player's whole hit radius, 1 m, past the drawn edge: with half of it, 0.5 m, a player a step inside the band
+  # was not burned, a tester 2026-12-07; designed)
+  @reach 1.0
+
+  @doc "Where a wave at `position` facing `yaw` ends its walk: `@speed` for `@cross_ms` straight ahead."
+  def destination({x, y, z}, yaw) do
+    run = @speed * @cross_ms / 1000
+    {x - :math.sin(yaw) * run, y, z - :math.cos(yaw) * run}
+  end
 
   @impl true
   def on_load(ctx) do
-    with %{position: {x, y, z}} <- owner(ctx),
-         %{"routes" => %{"gromka_room" => %{"center" => [cx, _, cz]}}} <- Instances.for_world(3173) do
-      destination = {2 * cx - x, y, 2 * cz - z}
-      {dx, _, dz} = destination
-      distance = :math.sqrt(:math.pow(x - dx, 2) + :math.pow(z - dz, 2))
+    case owner(ctx) do
+      %{position: {_, _, _} = position} = unit ->
+        yaw = elem(unit[:rotation] || {0.0, 0.0, 0.0}, 0)
+        difficulty = (Context.instance(ctx) || %{})[:difficulty] || 0
 
-      {[
-         {:set_flags, :self, %{invulnerable: true, passive: true, stationary: false}},
-         {:auto_attack, :self, false},
-         {:move_to, :self, destination, max(distance / (@cross_ms / 1000), 1.0)},
-         {:timer, :sweep, @tick_ms}
-       ], %{ticks: 0}}
-    else
-      _ -> {[{:despawn, :self}], %{ticks: 0}}
+        {[
+           {:set_flags, :self, %{invulnerable: true, passive: true, stationary: false, untargetable: true, difficulty: difficulty}},
+           {:auto_attack, :self, false},
+           {:move_to, :self, destination(position, yaw), @speed},
+           {:timer, :sweep, @look_ms}
+         ], %{ticks: 0, burned: %{}}}
+
+      _ ->
+        {[{:despawn, :self}], %{ticks: 0, burned: %{}}}
     end
   end
 
   @impl true
   def on_timer(:sweep, _data, ctx) do
-    ticks = state(ctx).ticks + 1
+    s = state(ctx)
+    ticks = s.ticks + 1
 
-    if ticks * @tick_ms >= @cross_ms do
-      {[{:despawn, :self}], %{ticks: ticks}}
+    if ticks * @look_ms > @cross_ms do
+      {[{:despawn, :self}], %{s | ticks: ticks}}
     else
-      {[{:cast, :self, @field, :self}, {:timer, :sweep, @tick_ms}], %{ticks: ticks}}
+      now = System.monotonic_time(:millisecond)
+      cooling = for {guid, at} <- s.burned, now - at < @tick_ms, do: guid
+      due = inside(ctx) -- cooling
+
+      everyone = for %{guid: guid} <- Context.players(ctx), do: guid
+      # (monotonic time can be negative: nothing shown yet is its own case)
+      shown? = case Map.get(s, :shown_at), do: (nil -> true; at -> now - at >= @tick_ms)
+
+      cond do
+        due != [] ->
+          {[{:cast, :self, @field, :self, spared: everyone -- due, flat: true}, {:timer, :sweep, @look_ms}],
+           s |> Map.merge(%{ticks: ticks, burned: Map.merge(s.burned, Map.new(due, &{&1, now}))}) |> Map.put(:shown_at, now)}
+
+        # (drawn for everyone to see, burning nobody)
+        shown? ->
+          {[{:cast, :self, @field, :self, spared: everyone}, {:timer, :sweep, @look_ms}], s |> Map.put(:ticks, ticks) |> Map.put(:shown_at, now)}
+
+        true ->
+          {[{:timer, :sweep, @look_ms}], %{s | ticks: ticks}}
+      end
     end
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # The living players inside the field's box where the wave stands now.
+  defp inside(ctx) do
+    case owner(ctx) do
+      %{position: {x, y, z}} = unit ->
+        yaw = elem(unit[:rotation] || {0.0, 0.0, 0.0}, 0)
+        {fx, fz} = {-:math.sin(yaw), -:math.cos(yaw)}
+        {cx, cz} = {x + fx * @ahead, z + fz * @ahead}
+
+        for %{alive?: true, position: {px, py, pz}, guid: guid} <- Context.players(ctx),
+            abs(py - y) < @height,
+            along = (px - cx) * fx + (pz - cz) * fz,
+            across = (px - cx) * fz - (pz - cz) * fx,
+            abs(along) <= @half_along + @reach and abs(across) <= @half_across + @reach,
+            do: guid
+
+      _ ->
+        []
+    end
+  end
 end
 
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Shrapnel do

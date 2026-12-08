@@ -484,6 +484,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   defp casts(zone), do: for({_, {:cast, :self, spell, _}} <- actions(zone), do: spell)
   defp aura_ids(zone, guid), do: for({_, a} <- Map.get(Instance.get_creature(zone, guid), :auras) || %{}, do: a.spell4_id)
   defp casts_at_spawned(zone), do: for({_, {:cast, {:spawned, _}, spell, _}} <- actions(zone), do: spell)
+  # Gromka's totems' flame: each totem's one held cast (`repeat_ms`), and any other cast of it
+  defp flames_held(zone), do: Enum.count(actions(zone), &match?({_, {:cast, guid, 76_209, nil, [repeat_ms: 500]}} when is_integer(guid), &1))
+  defp flames_cast(zone), do: Enum.count(actions(zone), &match?({_, {:cast, _, 76_209, _}}, &1))
   # (one id per creature a spawn action makes: a count, or a list of places)
   defp spawned_ids(zone) do
     for {_, {:spawn, id, where, opts}} <- actions(zone), _ <- 1..if(is_list(where), do: length(where), else: Keyword.get(opts, :count, 1)), do: id
@@ -787,27 +790,117 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     end
   end
 
+  # -- /c script marks show ---------------------------------------------------------------------------
+
+  describe "shown marks" do
+    test "a creature stands on each mark, facing as marked, until they are hidden" do
+      zone = start_zone(scripts: [])
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      marks = [{{10.0, 0.0, 5.0}, 0.63}, {{-8.0, 0.0, 12.0}, -1.47}]
+      assert {:ok, 2} = Instance.scripts(zone, {:marks_show, player, 67_609, marks})
+
+      for {at, yaw} <- marks do
+        assert [c] = creatures_of(zone, 67_609, at, 0.5)
+        assert_in_delta elem(c.entity.rotation, 0), yaw, 0.001
+      end
+
+      # (shown again: the same two, not four)
+      assert {:ok, 2} = Instance.scripts(zone, {:marks_show, player, 67_609, marks})
+      assert length(creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 50.0)) == 2
+      assert {:error, :no_creature} = Instance.scripts(zone, {:marks_show, player, nil, marks})
+      assert {:ok, 2} = Instance.scripts(zone, :marks_hide)
+      assert creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 50.0) == []
+    end
+  end
+
   # -- Gromka --------------------------------------------------------------------------------------
 
   describe "Gromka the Flamewitch" do
-    # (how many totems there are, where each stands and which way it turns is placed by hand: not asserted)
+    # (the totems stand in her room, where a tester placed them: a fight with totems is fought there)
+    @gromka_top {-24_424.6, -974.09, -28_788.1}
+
     test "stage 1: the Fire Totems hold their flame on and sweep it round all the time; a Shield and Destroy of 35 s with 3 points of armor" do
       spec = quick(spec(@gromka, abilities: []))
-      {zone, _player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
+      {zone, _player, guid} = fight(@gromka, spec, @gromka_top, {-24_439.7, -974.09, -28_801.1}) |> pull()
       assert eventually(fn -> 76_201 in casts(zone) end, 4_000), "Shield and Destroy: #{inspect(casts(zone))}"
       assert armor_of(zone, guid) == 3
-      assert eventually(fn -> creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) != [] end, 3_000), "no totems"
-      assert eventually(fn -> 76_209 in casts_at_spawned(zone) end, 8_000), "the totems' flame"
+      assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) != [] end, 3_000), "no totems"
+      assert eventually(fn -> flames_held(zone) == 8 end, 3_000), "the totems' flame"
       await_spell_start(76_209)
 
+      # Eight of them, each where it was placed and turning its own way: all anticlockwise from above (left) but two.
+      places = spec.extra["stages"]["1"]["totems"]
+      assert length(places) == 8 and length(creatures_of(zone, 67_609, @gromka_top, 150.0)) == 8
+      assert Enum.count(places, &(&1["spin"] == "right")) == 2
+      spins = state_of(zone, guid).spins
+
+      for c <- creatures_of(zone, 67_609, @gromka_top, 150.0) do
+        place = Enum.min_by(places, fn %{"at" => [x, y, z]} -> Context.distance(c.entity.position, {x, y, z}) end)
+        assert spins[c.entity.guid] == if(place["spin"] == "left", do: 1, else: -1)
+      end
+
+      # The rate a tester measured on the client (2026-12-07): the top left totem 2.012 rad round 20 s into her first
+      # cast bar, which begins 1 s after the pull.
+      spin = spec.extra["spin"]
+      [turns, ms] = for k <- ["turns", "ms"], do: if(is_map(spin[k]), do: spin[k]["normal"], else: spin[k])
+      assert_in_delta 2 * :math.pi() * turns * 21_000 / ms, 2.012, 0.001
+
       # A totem never stops turning: it faces another way a second later, and again a second after that.
-      yaws = fn -> for c <- creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0), into: %{}, do: {c.entity.guid, elem(c.entity.rotation, 0)} end
+      yaws = fn -> for c <- creatures_of(zone, 67_609, @gromka_top, 150.0), into: %{}, do: {c.entity.guid, elem(c.entity.rotation, 0)} end
       first = yaws.()
       Process.sleep(1_000)
       second = yaws.()
       Process.sleep(1_000)
       third = yaws.()
       for {totem, yaw} <- first, do: assert(second[totem] != yaw and third[totem] != second[totem], "a totem stands still")
+      # ... in the one cast each, held on as it turns (cast again each tick, the client drew the cone afresh, a flicker)
+      assert flames_held(zone) == 8 and flames_cast(zone) == 0, "the flame was cast again"
+    end
+
+    test "the first stage's totems stand from her spawn, unlit; her first cast lights them, not new ones" do
+      spec = quick(spec(@gromka, abilities: []))
+      {zone, player, guid} = fight(@gromka, spec, @gromka_top, {-24_439.7, -974.09, -28_801.1})
+      assert eventually(fn -> length(creatures_of(zone, 67_609, @gromka_top, 150.0)) == 8 end, 3_000), "no totems at her spawn"
+      standing = MapSet.new(creatures_of(zone, 67_609, @gromka_top, 150.0), & &1.entity.guid)
+      refute flames_held(zone) > 0, "lit before the pull"
+
+      pull({zone, player, guid})
+      # (lit at the pull, before her first cast)
+      assert eventually(fn -> flames_held(zone) == 8 end, 500), "the totems are not lit at the pull"
+      assert MapSet.new(creatures_of(zone, 67_609, @gromka_top, 150.0), & &1.entity.guid) == standing, "the totems were made again"
+
+      # A wipe takes them away; the next pull brings them back, lit at once.
+      trigger(zone, script_name(zone, guid), :on_evade, [])
+      assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) == [] end, 2_000), "the totems stay after a wipe"
+      refute Map.get(state_of(zone, guid), :standing)
+      trigger(zone, script_name(zone, guid), :on_enter_combat, [player])
+      assert eventually(fn -> length(creatures_of(zone, 67_609, @gromka_top, 150.0)) == 8 end, 2_000), "no totems at the next pull"
+      assert eventually(fn -> flames_held(zone) == 16 end, 1_000), "the new totems are not lit"
+    end
+
+    test "the first time she appears she waits out Phineas's line, then attacks; one who pulls her first is not attacked anew; her swings reach 5 m" do
+      spec = quick(spec(@gromka, abilities: []))
+      # (the player 40 m off, out of her aggro range)
+      {zone, player, guid} = fight(@gromka, spec, @gromka_top, {-24_464.6, -974.09, -28_788.1})
+      assert Instance.get_creature(zone, guid).script_flags.attack_range == 5.0, "her swings reach their Spell4's 200 m"
+
+      # (the map script's signal as she first appears)
+      trigger(zone, script_name(zone, guid), :on_signal, [:opening, nil])
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:timer, :opening, 8_000}}, &1)) end, 1_000)
+      refute Instance.get_creature(zone, guid).ai.target_guid, "she attacks before the line ends"
+      refute flames_held(zone) > 0
+
+      # The line is over: she attacks the nearest player, and the fight is on (the totems lit).
+      trigger(zone, script_name(zone, guid), :on_timer, [:opening, nil])
+      assert eventually(fn -> Instance.get_creature(zone, guid).ai.target_guid == player end, 2_000), "she does not attack when the line ends"
+      assert eventually(fn -> flames_held(zone) == 8 end, 2_000)
+
+      # Pulled already: the end of the line changes nothing.
+      settles = Enum.count(actions(zone), &match?({_, {:settle, :self}}, &1))
+      trigger(zone, script_name(zone, guid), :on_timer, [:opening, nil])
+      Process.sleep(100)
+      assert Enum.count(actions(zone), &match?({_, {:settle, :self}}, &1)) == settles
+      assert script_errors(zone) == []
     end
 
     test "below 66% she teleports to the far end, the totems go and a new Shield and Destroy begins; below 33% she is back and the totems return" do
@@ -838,6 +931,32 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert state_of(zone, guid).phase == 3
       assert eventually(fn -> at?.(top) end, 5_000), "she did not return"
       assert eventually(fn -> creatures_of(zone, 67_609, top, 60.0) != [] end, 5_000), "the totems return in the last stage"
+
+      # Six of the eight: not the bottom left one nor the middle right one; and they hold still (patch 2015-09-29).
+      totems = creatures_of(zone, 67_609, top, 150.0)
+      assert length(totems) == 6
+
+      for %{"at" => [x, y, z]} <- Enum.map([0, 4], &Enum.at(spec.extra["stages"]["1"]["totems"], &1)),
+          do: refute(Enum.any?(totems, &(Context.distance(&1.entity.position, {x, y, z}) < 1.0)), "a totem stands at #{inspect({x, y, z})}")
+
+      yaws = fn -> for c <- creatures_of(zone, 67_609, top, 150.0), into: %{}, do: {c.entity.guid, elem(c.entity.rotation, 0)} end
+      # Their flame is one cast held on (its damage every 0.5 s in it), not cast again each tick: the client drew
+      # the cone afresh at each cast, a flicker.
+      # (the eight of the first stage, and these six)
+      assert eventually(fn -> flames_held(zone) == 14 end, 3_000), "the totems' flame"
+      first = yaws.()
+      Process.sleep(1_500)
+      assert yaws.() == first, "a totem turns in the last stage"
+
+      # ... each facing as a tester marked it on the client (2026-12-07), the top right one as in stage 1.
+      marked = [{1, -1.647}, {2, -3.134}, {3, 3.124}, {5, 1.005}, {6, -0.628}, {7, -1.975}]
+
+      for {i, yaw} <- marked do
+        %{"at" => [x, y, z]} = Enum.at(spec.extra["stages"]["1"]["totems"], i)
+        totem = Enum.find(totems, &(Context.distance(&1.entity.position, {x, y, z}) < 1.0))
+        assert totem && abs(elem(totem.entity.rotation, 0) - yaw) < 0.01, "totem #{i} faces #{inspect(totem && totem.entity.rotation)}, not #{yaw}"
+      end
+      assert flames_held(zone) == 14 and flames_cast(zone) == 0, "the flame was cast again"
     end
 
     test "a Shield and Destroy that completes wipes the group" do
@@ -849,6 +968,106 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> player_health(zone, player) <= 0 end, 3_000), "the first completed cast did not kill"
     end
 
+    for speed <- [8.0, 25.0] do
+      test "a player who runs into a wave at #{speed} m/s is burned: the wave looks every 0.1 s, so nobody slips through its 4 m band" do
+        speed = unquote(speed)
+        top = {-24_424.6, -974.09, -28_788.1}
+        spec = quick(spec(@gromka, abilities: []))
+        # (one row: the player meets a single wave, none from the rows beside it)
+        %{"at" => [ax, ay, az], "to" => [tx, _, tz]} = row = Enum.at(spec.extra["wave"]["rows"], 5)
+        spec = put_in(spec.extra["wave"]["rows"], [row])
+        {dx, dz} = {(tx - ax) / 85.0, (tz - az) / 85.0}
+        # (the player starts at the lane's far end and runs back towards the wave)
+        start = {ax + dx * 80.0, ay, az + dz * 80.0}
+        extra = [{:creature, [67_620], FlameWave, nil}]
+        {zone, player, guid} = fight(@gromka, spec, top, start, extra: extra) |> pull()
+        assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+        trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+        health_pct(zone, guid, player, 65)
+        before = player_health(zone, player)
+        t0 = System.monotonic_time(:millisecond)
+
+        # (the run ends 2 m short of the row's start, before the next wave appears there)
+        burned =
+          Enum.reduce_while(1..200, false, fn _, _ ->
+            Process.sleep(50)
+            run = speed * (System.monotonic_time(:millisecond) - t0) / 1000
+
+            cond do
+              player_health(zone, player) < before -> {:halt, true}
+              run >= 78.0 -> {:halt, (Process.sleep(300) && player_health(zone, player) < before)}
+              true ->
+                :ok = Instance.update_entity(zone, player, &%{&1 | position: {ax + dx * (80.0 - run), ay, az + dz * (80.0 - run)}})
+                {:cont, false}
+            end
+          end)
+
+        assert burned, "the player ran through the wave unburned"
+      end
+    end
+
+    for {drop, burns?} <- [{-1.5, true}, {5.0, false}] do
+      test "a player #{drop} m from a wave's height in its lane is #{if burns?, do: "burned (a dip of the floor)", else: "not burned (another level)"}" do
+        {drop, burns?} = {unquote(drop), unquote(burns?)}
+        top = {-24_424.6, -974.09, -28_788.1}
+        spec = quick(spec(@gromka, abilities: []))
+        %{"at" => [ax, ay, az], "to" => [tx, _, tz]} = row = Enum.at(spec.extra["wave"]["rows"], 5)
+        spec = put_in(spec.extra["wave"]["rows"], [row])
+        # (standing still 20 m into the lane)
+        {dx, dz} = {(tx - ax) / 85.0, (tz - az) / 85.0}
+        spot = {ax + dx * 20.0, ay + drop, az + dz * 20.0}
+        extra = [{:creature, [67_620], FlameWave, nil}]
+        {zone, player, guid} = fight(@gromka, spec, top, spot, extra: extra) |> pull()
+        assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+        trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+        health_pct(zone, guid, player, 65)
+        before = player_health(zone, player)
+
+        # (the wave reaches 20 m in 3 s and is past by 4 s)
+        if burns? do
+          assert eventually(fn -> player_health(zone, player) < before end, 5_000), "not burned in a dip"
+        else
+          # (still drawn: the field is cast for the client every 0.5 s, burning nobody)
+          assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, 76_221, :self, _}}, &1)) end, 1_500), "the wave was not drawn"
+          Process.sleep(4_500)
+          assert player_health(zone, player) == before, "burned on another level"
+        end
+      end
+    end
+
+    test "a player standing between two rows, as their waves pass one another, is not burned: the band is 10 m across" do
+      top = {-24_424.6, -974.09, -28_788.1}
+      spec = quick(spec(@gromka, abilities: []))
+      [r4, r5] = rows = Enum.slice(spec.extra["wave"]["rows"], 4, 2)
+      spec = put_in(spec.extra["wave"]["rows"], rows)
+      mid = fn %{"at" => [ax, ay, az], "to" => [tx, _, tz]} -> {(ax + tx) / 2, ay, (az + tz) / 2} end
+      {{x4, y4, z4}, {x5, y5, z5}} = {mid.(r4), mid.(r5)}
+      # (halfway between the two lanes, 7.7 m from each)
+      spot = {(x4 + x5) / 2, (y4 + y5) / 2, (z4 + z5) / 2}
+      extra = [{:creature, [67_620], FlameWave, nil}]
+      {zone, player, guid} = fight(@gromka, spec, top, spot, extra: extra) |> pull()
+      assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+      health_pct(zone, guid, player, 65)
+      before = player_health(zone, player)
+      # (both waves reach the middle of the room at 6.4 s and are past it by 8 s)
+      Process.sleep(8_500)
+      assert player_health(zone, player) == before, "burned between the waves"
+    end
+
+    test "she does not swing as she teleports: her attacks stop when the teleport begins, and come back with the next interrupt" do
+      top = {-24_424.6, -974.09, -28_788.1}
+      spec = quick(spec(@gromka, abilities: [], auto_attack: [76_199, 76_200]))
+      {zone, player, guid} = fight(@gromka, spec, top, {-24_439.7, -974.09, -28_801.1}) |> pull()
+      assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
+      attacks = fn -> for {_, {:auto_attack, :self, a}} <- actions(zone), do: a end
+      assert List.last(attacks.()) == [76_199, 76_200]
+      health_pct(zone, guid, player, 65)
+      assert eventually(fn -> 76_206 in casts(zone) end, 2_000), "no teleport"
+      assert List.last(attacks.()) == false, "she can swing as she teleports"
+    end
+
     test "the Fire Totems cannot be attacked: no spell takes one as a target (a cast at her is not spent on one)" do
       assert Enum.any?(spec_for(67_609).on_spawn, &match?({:set_flags, :self, %{untargetable: true, invulnerable: true}}, &1)),
              inspect(spec_for(67_609).on_spawn)
@@ -858,33 +1077,61 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
     test "she opens with the cast, not a swing; an interrupt ends the shield, takes the cast's totems away and lets her attack" do
       spec = quick(spec(@gromka, abilities: [], auto_attack: [76_199, 76_200]))
-      {zone, _player, guid} = fight(@gromka, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}) |> pull()
+      {zone, _player, guid} = fight(@gromka, spec, @gromka_top, {-24_439.7, -974.09, -28_801.1}) |> pull()
       assert_action(zone, {:auto_attack, :self, false})
       assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
-      assert eventually(fn -> creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) != [] end, 3_000), "no totems"
+      assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) != [] end, 3_000), "no totems"
       assert eventually(fn -> 76_202 in aura_ids(zone, guid) end, 3_000), "Shielded"
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
       assert eventually(fn -> 76_202 not in aura_ids(zone, guid) end, 3_000), "Shielded outlasts the interrupt"
       assert 76_203 in casts(zone), "her Dispel"
-      assert eventually(fn -> creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 60.0) == [] end, 3_000), "the totems stay"
+      assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) == [] end, 3_000), "the totems stay"
       assert_action(zone, {:auto_attack, :self, [76_199, 76_200]})
     end
 
-    test "the Flame Waves come during the stage's Shield and Destroy: two units cross the room, each to the mirror point of where it began, casting the field on the way; an interrupt takes them away" do
+    test "the Flame Waves come from the moment she begins her teleport: seven rows each send a wave every 3.8 s straight across the room to the far wall, and one that reaches a player burns; an interrupt takes them away" do
       top = {-24_424.6, -974.09, -28_788.1}
       spec = quick(spec(@gromka, abilities: []))
-      spec = put_in(spec.extra["stages"]["2"]["waves"], %{"first_ms" => 150, "every_ms" => 60_000})
+      rows = spec.extra["wave"]["rows"]
+      assert length(rows) == 7
+      assert spec.extra["stages"]["2"]["waves"] == %{"every_ms" => 3_800}
       extra = [{:creature, [67_620], FlameWave, nil}]
-      {zone, player, guid} = fight(@gromka, spec, top, {-24_439.7, -974.09, -28_801.1}, extra: extra) |> pull()
+      # (the player stands in the sixth row's lane, halfway across, on the floor there)
+      %{"at" => [ax, ay, az], "to" => [tx, _, tz]} = Enum.at(rows, 5)
+      lane = {(ax + tx) / 2, ay, (az + tz) / 2}
+      {zone, player, guid} = fight(@gromka, spec, top, lane, extra: extra) |> pull()
       assert eventually(fn -> 76_201 in casts(zone) end, 4_000)
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
       refute 67_620 in spawned_ids(zone), "waves in stage 1"
       health_pct(zone, guid, player, 65)
+      before = player_health(zone, player)
 
-      assert eventually(fn -> length(Enum.filter(spawned_ids(zone), &(&1 == 67_620))) == 2 end, 5_000), "two waves"
-      assert eventually(fn -> Enum.count(actions(zone), &match?({_, {:move_to, :self, _, speed}} when is_float(speed) and speed > 1.0 and speed < 20.0, &1)) >= 2 end, 3_000)
-      assert eventually(fn -> 76_221 in casts(zone) end, 3_000), "the field"
+      # The first wave of every row with her Teleport, before the stage's Shield and Destroy begins.
+      waves = fn -> creatures_of(zone, 67_620, top, 250.0) end
+      assert eventually(fn -> length(waves.()) == 7 end, 1_000), "a wave from every row as she teleports"
+      refute Enum.count(casts(zone), &(&1 == 76_201)) > 1, "the waves waited for the cast"
+      # (field units, as the field's base names them: Simple entities, each facing across the room)
+      for {_, {:spawn, 67_620, _at, opts}} <- actions(zone), do: assert(opts[:entity_type] == 10 and is_float(opts[:yaw]), inspect(opts))
+      Process.sleep(3_000)
+      assert length(waves.()) == 7, "the next waves came too soon"
+      assert eventually(fn -> length(waves.()) == 14 end, 3_000), "the next wave of every row"
+
+      # Each walks straight across in its row's lane (85 m in 12.75 s): never off the line from its start to its end.
+      off_lane = fn {px, _, pz} ->
+        Enum.all?(rows, fn %{"at" => [ax, _, az], "to" => [tx, _, tz]} ->
+          {dx, dz} = {tx - ax, tz - az}
+          t = max(0.0, min(1.0, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz)))
+          :math.sqrt(:math.pow(px - (ax + t * dx), 2) + :math.pow(pz - (az + t * dz), 2)) > 1.0
+        end)
+      end
+
+      for w <- waves.(), do: refute(off_lane.(BezgelorWorld.Zone.CreatureCombat.current_position(w, System.monotonic_time(:millisecond))), "a wave left its lane")
+      ends = for %{"to" => [x, y, z]} <- rows, do: {x, y, z}
+      for {_, {:move_to, :self, to, speed}} <- actions(zone), speed > 6.0 and speed < 7.0, do: assert(Enum.any?(ends, &(Context.distance(&1, to) < 0.5)), inspect(to))
+      for %{"at" => [ax, _, az], "to" => [tx, _, tz]} <- rows, do: assert_in_delta(:math.sqrt(:math.pow(tx - ax, 2) + :math.pow(tz - az, 2)), 85.0, 0.1)
+
+      assert eventually(fn -> player_health(zone, player) < before end, 8_000), "the wave did not burn the player in its lane"
       assert state_of(zone, guid).phase == 2
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_201]])
@@ -1740,6 +1987,14 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert creatures_of(zone, 70_003, {-24_504.89, -974.75, -28_857.48}, 3.0) == [], "the ring goes"
       assert [boss] = creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0)
       assert boss.entity.level == 10
+
+      # Her assessment opens as she appears (and Phineas's line with it, played as 4496 opens); she does not attack
+      # until the line is over (`opening_ms`), nobody being near her.
+      assert eventually(fn -> status_of(zone, 4496) == :active end, 2_000), "her objective did not open"
+      assert Enum.any?(actions(zone), &match?({_, {:signal, {:creature_id, @gromka}, :opening, nil}}, &1))
+      refute Enum.any?(actions(zone), &match?({_, {:spawn, @gromka, _, %{aggro: true}}}, &1)), "she was pulled at once"
+      refute boss.ai.target_guid, "she attacks before the line ends"
+
       assert script_errors(zone) == []
     end
 
@@ -2180,6 +2435,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       Instance.scripts(zone, {:signal_maps, "shield_failed", %{"boss" => "invulnotron"}})
       assert eventually(fn -> lost?(zone, 4437) end, 3_000)
 
+      # (Dodge This: her Flame Wave, then her totems' Flamethrower in a fresh run)
       for {spell, objective} <- [{76_221, 4438}, {76_532, 4439}, {77_006, 4487}, {76_342, 4517}, {76_576, 4518}, {77_081, 4519}] do
         refute lost?(zone, objective)
         # a hit on nobody does not count
@@ -2188,6 +2444,11 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
         trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, spell, [player]])
         assert eventually(fn -> lost?(zone, objective) end, 3_000), "#{objective} lost by spell #{spell}"
       end
+
+      zone = dungeon_zone()
+      player = join(zone, position: {0.0, 0.0, 0.0})
+      trigger(zone, "ProtogamesAcademy", :on_creature_spell, [%{guid: 1}, 76_209, [player]])
+      assert eventually(fn -> lost?(zone, 4438) end, 3_000), "Dodge This kept when a Flamethrower hit"
     end
 
     test "Scrapyard Cleanup: more than six Melee Mechs at once lose 4934 on veteran" do

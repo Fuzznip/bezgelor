@@ -811,6 +811,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         target = Map.fetch!(players, target_guid)
         c = c |> resume_facing(target_guid) |> retarget(target_guid, target) |> release_facing(target_guid, now)
         profile = profile(c)
+        profile = %{profile | range: attack_range(c, profile)}
         reach = profile.range + profile.hit_radius + target.hit_radius
 
         cc = cc_states(c, now)
@@ -1345,6 +1346,16 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
        [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
+    end
+  end
+
+  # The range (m) of the attacks a creature swings with now, capped by its script's `attack_range` flag: a boss
+  # whose swing's Spell4 reaches 200 m, a nominal range, swung across her room at players she does not chase
+  # (Gromka, a tester on the client, 2026-12-07).
+  defp attack_range(c, profile) do
+    case get_in(c, [Access.key(:script_flags, %{}), :attack_range]) do
+      cap when is_number(cap) -> min(profile.range, cap / 1)
+      _ -> profile.range
     end
   end
 
