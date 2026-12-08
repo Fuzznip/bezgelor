@@ -1572,6 +1572,9 @@ defmodule BezgelorWorld.Spell.Caster do
                 activate_root: Map.get(cast, :activate_root) || cast_id
               })
               |> Map.merge(parent)
+              # The units a script's cast spares, its proxies spare too (Iruki's Meteor Fire field: 76271 proxies 76278,
+              # whose periodic 76532 would otherwise go with whoever stood in it).
+              |> Map.merge(if(Map.get(cast, :spared, []) != [], do: %{spared: cast.spared}, else: %{}))
               |> with_target_position(unit, world)
               |> with_ground_position(cast, unit)
               |> with_drawn_telegraphs(cast, unit)
@@ -1591,7 +1594,8 @@ defmodule BezgelorWorld.Spell.Caster do
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
-            target_infos: target_infos(targets, spell4, unit.guid, Map.get(cast, :go_shift, 0)),
+            target_infos:
+              target_infos(targets, spell4, unit.guid, Map.get(cast, :go_shift, 0), Map.get(cast, :target_visuals, true)),
             initial_positions: [initial_position(unit)],
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
@@ -2517,6 +2521,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # Units its telegraphs do not take (a script's: Gromka's Flame Waves spare a player they burned less than a
       # tick ago, so each wave burns each player at most once a tick however often it looks).
       spared: Map.get(request, :spared, []),
+      # false: its Go plays no target visuals on the units it lands on (a script's marker cast at a player,
+      # `target_infos/5`).
+      target_visuals: Map.get(request, :target_visuals, true),
       # Its telegraphs measure only the ground they cover, not height (a script's: a Flame Wave, an unit that does
       # not follow the floor, burns whoever its script found on the ground under it, dips included).
       flat: Map.get(request, :flat, false),
@@ -4671,7 +4678,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # was dropped (deflected) are left out; proxy effects aren't listed. After a
   # player's early Go (`go_shift`), a hit or heal the client times carries the
   # shift as its DelayTime, so the client shows the number when the server lands it.
-  defp target_infos(targets, spell4, caster_guid, go_shift) do
+  defp target_infos(targets, spell4, caster_guid, go_shift, visuals?) do
     self_target? = self_target?(spell4)
 
     targets
@@ -4684,7 +4691,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
       %{
         unit_id: t.unit.guid,
-        target_flags: target_info_flags(t, caster_guid, self_target?),
+        target_flags: quiet(target_info_flags(t, caster_guid, self_target?), t.unit.guid != caster_guid and not visuals?),
         instance_count: 1,
         combat_result: target_combat_result(t.effects),
         effects:
@@ -4752,6 +4759,10 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp self_target?(_spell4), do: false
+
+  # A script's cast with `target_visuals: false`: 0x4 off another unit's entry, so its target visuals don't play there.
+  defp quiet(flags, true), do: Bitwise.band(flags, Bitwise.bnot(@target_telegraph))
+  defp quiet(flags, false), do: flags
 
   # A TargetInfo's CombatResult: Critical (1) when a hit on the unit was critical, else Hit.
   # The client plays a spell's critical target visuals (Default_Wound_Critical) for a critical

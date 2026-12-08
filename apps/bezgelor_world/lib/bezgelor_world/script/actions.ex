@@ -54,7 +54,9 @@ defmodule BezgelorWorld.Script.Actions do
       its telegraphs do not take) and `flat: true` (its telegraphs measure only the ground they cover, not height)
       and `repeat_ms:` (its last execution runs again every `repeat_ms` until the unit goes: one cast held on)
       and `hold_facing: true` (it keeps the facing it has until the cast is done, as for a telegraphed cast) or
-      `hold_facing: {x, y, z}` (it turns to look at the point and holds that)
+      `hold_facing: {x, y, z}` (it turns to look at the point and holds that) and `target_visuals: false` (its Go leaves
+      0x4 off the other units' TargetInfos, so the client plays no hit reaction or impact of it on them: a marker cast
+      at a player, Iruki's Meteor Fire circle)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
       Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another

@@ -1168,7 +1168,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp apply_action(state, key, {:cast, who, spell4_id, target, opts}, effect) do
     target_guid = one(state, key, target)
-    extra = Map.new(Keyword.take(opts, [:spared, :flat, :repeat_ms, :hold_facing]))
+    extra = Map.new(Keyword.take(opts, [:spared, :flat, :repeat_ms, :hold_facing, :target_visuals]))
 
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       creature_cast(state, guid, spell4_id, target_guid, effect, extra)
