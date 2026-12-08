@@ -783,6 +783,40 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
       |> Enum.reduce(cs, fn {at, i}, cs -> tick(cs, guid, target_at(at), now + 250 * i) end)
     end
 
+    # The commands sent for `guid` so far, all of them.
+    defp flush_commands(guid) do
+      receive do
+        {:"$gen_cast", {:send_packet, :server_entity_command, data}} ->
+          case SpellPacketDecode.entity_command(data) do
+            %{guid: ^guid, commands: commands} -> commands ++ flush_commands(guid)
+            _ -> flush_commands(guid)
+          end
+
+        {:"$gen_cast", {:send_packet, _op, _data}} ->
+          flush_commands(guid)
+      after
+        0 -> []
+      end
+    end
+
+    # (a tester on the client, 2026-12-08: Invulnotron, Gromka and Iruki played their death turned toward the
+    # world's origin: SetRotationDefaults faces a unit along its movement, and a stopped one has none)
+    test "a creature dies facing the way it faced: a SetRotation to its heading, not SetRotationDefaults" do
+      now = System.monotonic_time(:millisecond)
+      {guid, cs} = yeti()
+      cs = tick(cs, guid, target_at({2.0, 0.0, 0.0}), now)
+      cs = tick(cs, guid, target_at({0.0, 0.0, 2.0}), now + 250)
+      flush_commands(guid)
+      cs = update_in(cs.creatures[guid], &Map.merge(&1, %{template: %{respawn_time: 60_000}, respawn_timer: nil}))
+
+      {{:ok, :killed, _}, cs} = Creatures.damage(cs, guid, @target, 1_000_000, now + 300)
+      commands = flush_commands(guid)
+      refute 21 in commands, "SetRotationDefaults turns the corpse: #{inspect(commands)}"
+      assert [{:set_rotation, yaw}] = for({:set_rotation, _} = c <- commands, do: c), inspect(commands)
+      at = cs.creatures[guid].entity.position
+      assert_in_delta yaw, BezgelorCore.Telegraph.angle_to(at, {0.0, 0.0, 2.0}), 0.01
+    end
+
     for {name, cc} <- [stun: 0, sleep: 1, hold: 7, knockdown: 8] do
       test "#{name}: the creature stops turning to its target, and faces it again once it ends" do
         now = System.monotonic_time(:millisecond)

@@ -735,13 +735,15 @@ defmodule BezgelorWorld.Zone.Creatures do
           fall_corpse(creature_state, world_id, died_at, landing, fall_ms)
 
         :stay ->
-          # Stop it, and stop it turning to face its target (a corpse would keep
-          # following the player round).
+          # Stop it, and stop it turning to face its target (a corpse would keep following the player round): it
+          # keeps the rotation it last had alive. Not SetRotationDefaults, which faces a unit along its movement: a
+          # stopped one has none, and the client turned the corpse toward the world's origin (a tester on the
+          # client, 2026-12-08: Invulnotron, Gromka and Iruki).
           if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
             broadcast_entity_commands(
               guid,
               CreatureMovement.stop_commands(died_at) ++
-                [%{type: :set_rotation_defaults, blend: false}]
+                CreatureMovement.face_commands(CreatureCombat.death_rotation(creature_state, died_at), false)
             )
           end
 
@@ -785,12 +787,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A flyer's corpse comes down to the terrain (Zone.CorpseFall); returns where it lands.
-  defp fall_corpse(%{entity: entity}, world_id, died_at, landing, fall_ms) do
+  defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms) do
     drop = elem(died_at, 1) - elem(landing, 1)
 
     broadcast_entity_commands(
       entity.guid,
-      CorpseFall.commands(died_at, landing, fall_ms, entity.rotation || {0.0, 0.0, 0.0})
+      CorpseFall.commands(died_at, landing, fall_ms, CreatureCombat.death_rotation(creature_state, died_at))
     )
 
     Logger.debug(

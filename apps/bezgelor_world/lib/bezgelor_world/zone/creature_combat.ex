@@ -514,6 +514,37 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  @doc """
+  The rotation a creature has as it dies at `position`: the one it last had alive, as its client drew it. A held
+  facing (a cast's, a crowd control's) is that rotation; a creature that faced its target (SetRotationFaceUnit, the
+  client turning it) faced where the target last stood; otherwise the rotation it was last given. Pitch and roll
+  are kept.
+  """
+  @spec death_rotation(map(), {number(), number(), number()}) :: {float(), number(), number()}
+  def death_rotation(c, position) do
+    {_, pitch, roll} =
+      case get_in(c, [:entity, Access.key(:rotation)]) do
+        {_, _, _} = rotation -> rotation
+        _ -> {0.0, 0.0, 0.0}
+      end
+
+    yaw =
+      case {Map.get(c, :facing_held), Map.get(c, :cc_facing)} do
+        {yaw, _} when is_number(yaw) -> yaw / 1
+        {_, yaw} when is_number(yaw) -> yaw / 1
+        _ -> if fixed_facing?(c), do: own_yaw(c), else: heading(c, position)
+      end
+
+    {yaw, pitch, roll}
+  end
+
+  defp own_yaw(c) do
+    case get_in(c, [:entity, Access.key(:rotation)]) do
+      {yaw, _, _} when is_number(yaw) -> yaw / 1
+      _ -> 0.0
+    end
+  end
+
   # The way the client has been turning the creature: toward where its target last stood
   # (`track_target/4`), else the rotation it was last given.
   defp heading(c, position) do
