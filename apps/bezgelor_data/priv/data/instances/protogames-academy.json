@@ -4980,12 +4980,12 @@
         "normal": 76262,
         "veteran": 81647
        },
-       "first_ms": 9000,
-       "every_ms": 22000,
-       "jitter_ms": 1500,
+       "first_ms": 15000,
+       "every_ms": null,
+       "jitter_ms": 0,
        "target": "target",
-       "basis": "derived (spell 76262: 8 s cast; veteran 81647 Shredding Barrage: a 4 m x 30 m line, 4.5 s channel) / reference (interrupt armor 2, aimed at the tank) / guess (cadence); Spell4 76262 / 81647 \"e4497 - Seek-N-Slaughter - Barrage\"; the module opens 2 interrupt armor for the cast only",
-       "provenance": "guess"
+       "basis": "derived (spell 76262: 8 s cast; veteran 81647 Shredding Barrage: a 4 m x 30 m line, 4.5 s channel) / reference (interrupt armor 2, aimed at the tank; cadence: the tester's reference videos, 2026-12-09, the first 15 s into the fight, the next 25 s after the cast finishes or from the moment his Moment of Opportunity starts); Spell4 76262 / 81647 \"e4497 - Seek-N-Slaughter - Barrage\"; the module opens 2 interrupt armor for the cast only and schedules the next one (extra.barrage_every_ms)",
+       "provenance": "reference"
       },
       {
        "name": "Homing Missile",
@@ -4993,10 +4993,11 @@
         "normal": 76282,
         "veteran": 81702
        },
-       "first_ms": 6000,
-       "every_ms": 15000,
-       "jitter_ms": 1500,
+       "first_ms": 10000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
        "target": "random_player",
+       "target_range": "spell",
        "hazard": {
         "creature": 56572,
         "linger_ms": {
@@ -5011,15 +5012,15 @@
         "damage_scale": 0.08,
         "cast_at": "player"
        },
-       "basis": "derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle) / guess (cadence); Spell4 76282 / 76287 / 76304 \"e4497 - Seek-N-Slaughter - Missile\"; a unit casts the circle at the player (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000, so the client places it by its targetTypeFlags 2 on the cast's primary target), so it goes where they go and its chain hurts whoever stands within 5 m of them when it fills: the player carries it out of the group (tester's checklist, 2026-12-05)",
-       "provenance": "guess"
+       "basis": "derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle, anyone alive in the group within the spell's 60 m maxRange (target_range: spell; the tester, 2026-12-09); cadence: the tester's reference videos, 2026-12-09, the first 10 s into the fight, then every 25 s); Spell4 76282 / 76287 / 76304 \"e4497 - Seek-N-Slaughter - Missile\"; a unit casts the circle at the player (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000, so the client places it by its targetTypeFlags 2 on the cast's primary target), so it goes where they go and its chain hurts whoever stands within 5 m of them when it fills: the player carries it out of the group (tester's checklist, 2026-12-05)",
+       "provenance": "reference"
       },
       {
        "name": "Spawn Battlebot",
        "spell4_id": null,
-       "first_ms": 14000,
-       "every_ms": 32000,
-       "jitter_ms": 2000,
+       "first_ms": 3600000,
+       "every_ms": null,
+       "jitter_ms": 0,
        "target": "self",
        "actions": [
         {
@@ -5032,27 +5033,32 @@
           "normal": 10,
           "veteran": 50
          },
-         "count": {
-          "normal": 1,
-          "veteran": 2
-         },
-         "radius": 10.0,
+         "at": [
+          -19777.14,
+          -946.84,
+          -29457.42
+         ],
          "faction": 233,
          "attack": true
         }
        ],
-       "basis": "derived (Spell4 76345 \"Spawn Battlebot\": summon c67724 Bomb-O-Tron) / reference (a Bomb-O-Tron spawns during the fight) / guess (cadence, one on normal and two on veteran); The bombs are spawned by the script (Creature2 67724 / 71204); each explodes 20 s later unless killed (the kit below)",
-       "provenance": "guess"
+       "basis": "derived (Spell4 76345 \"Spawn Battlebot\": summon c67724 Bomb-O-Tron, one) / reference (the tester's reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: \"on top of where the boss initially spawns\"); The bombs are spawned by the script (Creature2 67724 / 71204); its first_ms is an hour: it never starts by itself, the module starts it at each threshold of extra.bomb_at_health; each bomb explodes 20 s later unless killed (the kit below)",
+       "provenance": "reference"
       }
      ],
      "extra": {
       "barrage_armor": 2,
+      "barrage_every_ms": 25000,
+      "bomb_at_health": [
+       75,
+       50,
+       25
+      ],
       "barrage_ms": {
        "normal": 8200,
        "veteran": 5400
       },
-      "opening_ms": 6500,
-      "basis": "interrupt armor 2 only while Barrage is cast (reference: \"Interrupt Armor: 2\", \"only interruptable during Barrage\"); the rest of the time none can be broken (infinite), like Octog's Shred (Skullcano); the first time he appears he waits for Phineas's line as his assessment opens to end (CommunicatorMessages 7444, \"Let's see how well these contestants manage threat when asked to move around. Watch your step, folks!\", played as his objective 4497 opens) before he attacks the nearest player, unless someone strikes him or comes within his aggro range first (the tester's checklist, 2026-12-05: \"spawns in combat after the intro and line 7444\", the same words as Gromka's); opening_ms is a guess: Gromka's 8 s for her 127-character line, scaled to this line's 101 characters"
+      "basis": "interrupt armor 2 only while Barrage is cast (reference: \"Interrupt Armor: 2\", \"only interruptable during Barrage\"); barrage_every_ms: the next Barrage 25 s after the cast finishes or from the moment his Moment of Opportunity starts (the tester's reference videos, 2026-12-09); the rest of the time none can be broken (infinite), like Octog's Shred (Skullcano); bomb_at_health: the health percentages at which he puts down a Bomb-O-Tron in place of a swing (the tester's reference videos, 2026-12-09); he appears out of combat, every time, and waits for an ordinary pull (the tester's reference videos, 2026-12-09)"
      }
     },
     "provenance": "guess"
@@ -8072,13 +8078,18 @@
     "normal": 67724,
     "veteran": 71204
    },
-   "basis": "Creature2 67724 / 71204 \"e4497 - Seek-N-Slaughter - Bomb\"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off",
+   "basis": "Creature2 67724 / 71204 \"e4497 - Seek-N-Slaughter - Bomb\"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off; killed, it fades away at once with no death animation and leaves no body (on_death despawn: the tester's reference videos, 2026-12-09)",
    "script": {
     "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
     "encounter": {
      "leash_range": 60.0,
      "auto_attack": false,
      "events": false,
+     "on_death": [
+      {
+       "despawn": "self"
+      }
+     ],
      "abilities": [
       {
        "name": "Explosion",
@@ -8090,7 +8101,8 @@
        "every_ms": null,
        "jitter_ms": 0,
        "target": "self",
-       "basis": "derived (spell 76342: a 200 m circle, 20 s cast, 0.75 tech, knockdown 2 s, despawns it; veteran 81665) / reference (explodes unless killed) / guess (that the fuse starts at once; veteran: the table's Short Fuse channel is 180 s and its Explosion has no cast); Spell4 {\"normal\":76342,\"veteran\":81665}; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "draw_telegraphs": false,
+       "basis": "derived (spell 76342: a 200 m circle, 20 s cast, 0.75 tech, knockdown 2 s, despawns it; veteran 81665) / reference (explodes unless killed) / guess (that the fuse starts at once; veteran: the table's Short Fuse channel is 180 s and its Explosion has no cast); its circle is not drawn, only the cast bar shows (draw_telegraphs: TelegraphDamage 14112 has telegraphDamageFlags 0x4000, so the client draws it only at a TelegraphPositions entry the server sends; the tester's reference videos, 2026-12-09: no circle on the ground, players go to the bomb to kill it); Spell4 {\"normal\":76342,\"veteran\":81665}; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
        "provenance": "guess"
       }
      ],

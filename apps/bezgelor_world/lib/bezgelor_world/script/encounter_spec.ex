@@ -119,6 +119,12 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       on each) and `cast` (a Spell4 it casts on itself when it appears).
     * ability `while_casting` (Protogames Academy): the ability fires even while the boss is in the middle of a
       cast (the meteors that fall during Wrathbone's 30 s Meteor Storm); without it a busy boss waits.
+    * ability `"target_range": "spell"` (Protogames Academy): a random (or nearest, farthest) player is picked
+      within the ability's own Spell4 maxRange instead of the default 40 m (a number sets it
+      outright): Seek-N-Slaughter's Homing Missile reaches anyone in his room.
+    * ability `"draw_telegraphs": false` (Protogames Academy): the cast names no TelegraphPositions, so the client
+      draws none of its rows that it places only there (telegraphDamageFlags 0x4000); its cast bar shows and its
+      telegraphs still select whom it hits (a Bomb-O-Tron's Explosion: players run to the bomb to kill it).
     * `"interrupt_armor_recharge": false` (Protogames Academy): armor that an interrupt took does not come back
       on the timer or when a crowd control ends; it stays taken until the script sets the armor again or the boss
       resets. The script flag `armor_recharge` (`{"flags": {"armor_recharge": false}}`) does the same for the
@@ -457,10 +463,16 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       hazard: hazard(get(a, :hazard)),
       burst: burst(get(a, :burst)),
       while_casting: get(a, :while_casting, false) == true,
+      draw_telegraphs: get(a, :draw_telegraphs, true) != false,
+      target_range: target_range(get(a, :target_range)),
       actions: actions(get(a, :actions, [])),
       label: get(a, :provenance)
     }
   end
+
+  defp target_range("spell"), do: :spell
+  defp target_range(r) when is_number(r), do: r / 1
+  defp target_range(_), do: nil
 
   defp burst(nil), do: nil
   defp burst(b), do: %{count: get(b, :count, 1), every_ms: get(b, :every_ms, 1_000)}

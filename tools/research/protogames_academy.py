@@ -63,8 +63,10 @@ def nv(normal, veteran):
 
 
 def ab(name, spell, first, every, target, label, basis, phases=None, jitter=0, hazard=None, burst=None,
-       actions=None, difficulty=None, while_casting=False):
+       actions=None, difficulty=None, while_casting=False, target_range=None):
     a = {'name': name, 'spell4_id': spell, 'first_ms': first, 'every_ms': every, 'jitter_ms': jitter, 'target': target}
+    if target_range is not None:
+        a['target_range'] = target_range
     if phases:
         a['phases'] = phases
     if hazard:
@@ -428,7 +430,8 @@ def iruki_script():
 
 
 def seek_script():
-    bombs = [spawn(nv(67724, 71204), count=nv(1, 2), radius=10.0, tag='bombs', faction=233, attack=True)]
+    # (the middle of the room, his spawn point: WorldLocation 50174, the arena anchor of objective 4497)
+    bombs = [spawn(nv(67724, 71204), tag='bombs', faction=233, attack=True, at=[-19777.14, -946.84, -29457.42])]
     return {
         'module': 'ProtogamesAcademy.SeekNSlaughter',
         'label': 'derived (spells, telegraphs, interrupt armor of Barrage, Bomb-O-Tron) / reference (health, Barrage, the circle, Bomb-O-Tron) / guess (cadence, interrupt armor outside Barrage)',
@@ -445,33 +448,49 @@ def seek_script():
             'on_death': [SIGNAL_MAP('boss_down', 'seek_n_slaughter'), {'despawn': 'bombs'}],
             'phases': [ph(1, 100, 'reference', 'one phase: tank and spank with Barrage, the circle and the bombs (' + WG + ')')],
             'abilities': [
-                ab('Barrage', nv(76262, 81647), 9000, 22000, 'target',
-                   'derived (spell 76262: 8 s cast; veteran 81647 Shredding Barrage: a 4 m x 30 m line, 4.5 s channel) / reference (interrupt armor 2, aimed at the tank) / guess (cadence)',
-                   'Spell4 76262 / 81647 "e4497 - Seek-N-Slaughter - Barrage"; the module opens 2 interrupt armor for the cast only', jitter=1500),
-                ab('Homing Missile', nv(76282, 81702), 6000, 15000, 'random_player',
-                   'derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle) / guess (cadence)',
+                ab('Barrage', nv(76262, 81647), 15000, None, 'target',
+                   'derived (spell 76262: 8 s cast; veteran 81647 Shredding Barrage: a 4 m x 30 m line, 4.5 s channel) / reference (interrupt armor 2, aimed at the tank; cadence: the tester\'s reference videos, 2026-12-09, the first 15 s into the fight, the next 25 s after the cast finishes or from the moment his Moment of Opportunity starts)',
+                   'Spell4 76262 / 81647 "e4497 - Seek-N-Slaughter - Barrage"; the module opens 2 interrupt armor for the cast only and schedules the next one (extra.barrage_every_ms)'),
+                ab('Homing Missile', nv(76282, 81702), 10000, 25000, 'random_player',
+                   'derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle, anyone alive in the group within the spell\'s 60 m maxRange (target_range: spell; the tester, 2026-12-09); cadence: the tester\'s reference videos, 2026-12-09, the first 10 s into the fight, then every 25 s)',
                    'Spell4 76282 / 76287 / 76304 "e4497 - Seek-N-Slaughter - Missile"; a unit casts the circle at the player (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000, so the client places it by its targetTypeFlags 2 on the cast\'s primary target), so it goes where they go and its chain hurts whoever stands within 5 m of them when it fills: the player carries it out of the group (tester\'s checklist, 2026-12-05)',
-                   jitter=1500, hazard={**hz(nv(6500, 4000)), 'cast_at': 'player'}),
-                ab('Spawn Battlebot', None, 14000, 32000, 'self',
-                   'derived (Spell4 76345 "Spawn Battlebot": summon c67724 Bomb-O-Tron) / reference (a Bomb-O-Tron spawns during the fight) / guess (cadence, one on normal and two on veteran)',
-                   'The bombs are spawned by the script (Creature2 67724 / 71204); each explodes 20 s later unless killed (the kit below)', jitter=2000, actions=bombs),
+                   hazard={**hz(nv(6500, 4000)), 'cast_at': 'player'}, target_range='spell'),
+                ab('Spawn Battlebot', None, 3600000, None, 'self',
+                   'derived (Spell4 76345 "Spawn Battlebot": summon c67724 Bomb-O-Tron, one) / reference (the tester\'s reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: "on top of where the boss initially spawns")',
+                   'The bombs are spawned by the script (Creature2 67724 / 71204); its first_ms is an hour: it never starts by itself, the module starts it at each threshold of extra.bomb_at_health; each bomb explodes 20 s later unless killed (the kit below)', actions=bombs),
             ],
             'extra': {
-                'barrage_armor': 2, 'barrage_ms': nv(8200, 5400),
-                'opening_ms': 6500,
-                'basis': 'interrupt armor 2 only while Barrage is cast (reference: "Interrupt Armor: 2", "only interruptable during Barrage"); the rest of the time none can be broken (infinite), like Octog\'s Shred (Skullcano); the first time he appears he waits for Phineas\'s line as his assessment opens to end (CommunicatorMessages 7444, "Let\'s see how well these contestants manage threat when asked to move around. Watch your step, folks!", played as his objective 4497 opens) before he attacks the nearest player, unless someone strikes him or comes within his aggro range first (the tester\'s checklist, 2026-12-05: "spawns in combat after the intro and line 7444", the same words as Gromka\'s); opening_ms is a guess: Gromka\'s 8 s for her 127-character line, scaled to this line\'s 101 characters',
+                'barrage_armor': 2, 'barrage_every_ms': 25000, 'barrage_ms': nv(8200, 5400), 'bomb_at_health': [75, 50, 25],
+                'basis': 'interrupt armor 2 only while Barrage is cast (reference: "Interrupt Armor: 2", "only interruptable during Barrage"); barrage_every_ms: the next Barrage 25 s after the cast finishes or from the moment his Moment of Opportunity starts (the tester\'s reference videos, 2026-12-09); the rest of the time none can be broken (infinite), like Octog\'s Shred (Skullcano); bomb_at_health: the health percentages at which he puts down a Bomb-O-Tron in place of a swing (the tester\'s reference videos, 2026-12-09); he appears out of combat, every time, and waits for an ordinary pull (the tester\'s reference videos, 2026-12-09)',
             },
         },
     }
 
 
 def bomb_kit():
+    k = bomb_kit_rows()
+    # Killed, it fades away at once with no death animation and leaves no body (the tester's reference videos, 2026-12-09).
+    enc = k['script']['encounter']
+    k['script']['encounter'] = {**{key: v for key, v in enc.items() if key != 'abilities'}, 'on_death': [{'despawn': 'self'}], 'abilities': enc['abilities']}
+    # Its circle is not drawn, only the cast bar shows: TelegraphDamage 14112 has telegraphDamageFlags 0x4000, so the
+    # client draws it only at a TelegraphPositions entry the server sends (the tester's reference videos, 2026-12-09).
+    explosion = k['script']['encounter']['abilities'][0]
+    k['script']['encounter']['abilities'][0] = {
+        **{key: v for key, v in explosion.items() if key not in ('label', 'basis')},
+        'draw_telegraphs': False,
+        'label': explosion['label'] + '; its circle is not drawn, only the cast bar shows (draw_telegraphs: TelegraphDamage 14112 has telegraphDamageFlags 0x4000, so the client draws it only at a TelegraphPositions entry the server sends; the tester\'s reference videos, 2026-12-09: no circle on the ground, players go to the bomb to kill it)',
+        'basis': explosion['basis'],
+    }
+    return k
+
+
+def bomb_kit_rows():
     return kit('bomb-o-tron', 'Bomb-O-Tron', nv(67724, 71204),
                [('Explosion', nv(76342, 81665), 200, None, 'self',
                  'derived (spell 76342: a 200 m circle, 20 s cast, 0.75 tech, knockdown 2 s, despawns it; veteran 81665) / reference (explodes unless killed) / guess (that the fuse starts at once; veteran: the table\'s Short Fuse channel is 180 s and its Explosion has no cast)')],
                tuning={N: {'health': 5000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 60000}},
                stationary=True, auto=False,
-               note='Creature2 67724 / 71204 "e4497 - Seek-N-Slaughter - Bomb"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off')
+               note='Creature2 67724 / 71204 "e4497 - Seek-N-Slaughter - Bomb"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off; killed, it fades away at once with no death animation and leaves no body (on_death despawn: the tester\'s reference videos, 2026-12-09)')
 
 
 def icebox_script():

@@ -2538,6 +2538,10 @@ defmodule BezgelorWorld.Spell.Caster do
       # false: its Go plays no target visuals on the units it lands on (a script's marker cast at a player,
       # `target_infos/5`).
       target_visuals: Map.get(request, :target_visuals, true),
+      # false: its Start and Go name no TelegraphPositions, so the client draws none of the rows it places only
+      # there (telegraphDamageFlags 0x4000); the telegraphs still select its targets (a script's: a Bomb-O-Tron's
+      # Explosion, which players run towards, not away from).
+      draw_telegraphs: Map.get(request, :draw_telegraphs, true),
       # Its telegraphs measure only the ground they cover, not height (a script's: a Flame Wave, an unit that does
       # not follow the floor, burns whoever its script found on the ground under it, dips included).
       flat: Map.get(request, :flat, false),
@@ -2591,7 +2595,11 @@ defmodule BezgelorWorld.Spell.Caster do
         field_position: ground || unit.position,
         yaw: yaw(unit),
         initial_positions: [start_initial_position(unit)],
-        telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
+        telegraph_positions:
+          if(Map.get(request, :draw_telegraphs, true) == false,
+            do: [],
+            else: Enum.map(start_telegraphs, &telegraph_position(&1, unit))
+          ),
         user_initiated_spell_cast: user_initiated?(request),
         use_creature_overrides: activation?(request)
       })
@@ -5166,11 +5174,19 @@ defmodule BezgelorWorld.Spell.Caster do
   # report, 2026-12-01: one telegraph stood where the cast began while the one doing the damage,
   # placed at each pulse from where the player then was, followed them). Creatures', and players'
   # other casts, keep them. `config :bezgelor_world, player_channel_go_telegraphs: true` restores them.
+  # A cast with `draw_telegraphs: false` lists none either.
   defp go_telegraph_positions(telegraphs, cast, unit) do
-    if Map.get(unit, :type) == :player and Map.get(cast, :kind) == :channel and
-         Application.get_env(:bezgelor_world, :player_channel_go_telegraphs, false) != true,
-       do: [],
-       else: Enum.map(telegraphs, &telegraph_position(&1, unit))
+    cond do
+      Map.get(cast, :draw_telegraphs, true) == false ->
+        []
+
+      Map.get(unit, :type) == :player and Map.get(cast, :kind) == :channel and
+          Application.get_env(:bezgelor_world, :player_channel_go_telegraphs, false) != true ->
+        []
+
+      true ->
+        Enum.map(telegraphs, &telegraph_position(&1, unit))
+    end
   end
 
   # Yaw is the first rotation component (as the client sends it in SetRotation).
