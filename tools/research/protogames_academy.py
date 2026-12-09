@@ -529,13 +529,16 @@ def mech_kit():
 
 
 def super_script():
-    bots = [spawn(nv(68101, 71213), count=3, radius=14.0, tag='bots', faction=1322, attack=True)]
+    # (the fight from a tester's review of reference videos, 2026-12-08: no shield from the pull; at 66% and 33% the
+    # shield, one pillar at a random spot of the room and three Botherbots that stay; the tank brings him to the pillar)
     return {
         'module': 'ProtogamesAcademy.SuperInvulnotron',
-        'label': 'derived (spells, shield, Moment of Opportunity, Botherbots, generator) / reference (health, challenges) / guess (how the generator breaks the shield, cadence, thresholds)',
-        'basis': ('Spell4 "e4499 - Super-Invulnotron - ..." rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 77139, Tower Signal 78985, 3 Bots 79077 / 77136 / 77137, Smash and Pound, Blast). '
+        'label': 'derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester\'s review of reference videos, 2026-12-08; the room) / designed (the pillar\'s distance from him, the Botherbots\' speed)',
+        'basis': ('Spell4 "e4499 - Super-Invulnotron - ..." rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 76981 / 77139, Tower Signal 78985, Botherbot Smashy 77081 and Force Move 77084). '
                   'No walkthrough covers him (' + WG + ' stops earlier); the objective texts say "Defeat the Super-Invulnotron" and the challenge "without anyone being hit by Botherbots" (4519); veteran 4935 wants five Botherbots destroyed. '
-                  'How the pillar\'s explosion reaches the shield is not in any source we found: the shield breaks when an Energized Generator is destroyed (guess). ' + tuning_basis('super_invulnotron')),
+                  'From a tester\'s review of reference videos (2026-12-08): he appears in combat when his ready circle fills; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 66% and at 33% he takes his Super ProtoShield, one Energized Generator pillar appears at a random spot of the room away from him and three Botherbots come, which stay; '
+                  'the tank brings him to the pillar, which explodes on him (Electrical Field 78985\'s proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; he stays unshielded until the next health step; '
+                  'the Botherbots attack nobody and run about the room bouncing off its walls with a damaging circle about them. ' + tuning_basis('super_invulnotron')),
         'encounter': {
             'tuning': tuning('super_invulnotron'),
             'leash_range': 90.0,
@@ -546,35 +549,41 @@ def super_script():
             'on_aggro': [SIGNAL_MAP('boss_engaged', 'super_invulnotron')],
             'on_reset': [SIGNAL_MAP('boss_reset', 'super_invulnotron')] + [{'despawn': t} for t in ('bots', 'generators')],
             'on_death': [SIGNAL_MAP('boss_down', 'super_invulnotron')] + [{'despawn': t} for t in ('bots', 'generators')],
-            'phases': [ph(1, 100, 'guess', 'one phase: shield, generator, Moment of Opportunity, again')],
+            'phases': [ph(1, 100, 'guess', "his frontal cones only, no shield, until 66% (guess: a tester's review of reference videos, 2026-12-08)"),
+                       ph(2, 66, 'guess', "the first Super ProtoShield, its pillar and three Botherbots (guess: a tester's review of reference videos, 2026-12-08)"),
+                       ph(3, 33, 'guess', "the second shield, its pillar and three more Botherbots (guess: a tester's review of reference videos, 2026-12-08)")],
             'abilities': [
-                ab('Smash and Pound', 77057, 8000, 16000, 'target', 'derived (spell: 3 s cast, tech 1.5) / guess (cadence)', 'Spell4 77057 "e4499 - Super-Invulnotron - Smash and Pound"', jitter=1500),
-                ab('Blast', 77044, 12000, 14000, 'random_player', 'derived (spell: a 4 m x 40 m line) / guess (cadence)', 'Spell4 77044 "e4499 - Super-Invulnotron - Blast"', jitter=1500),
+                # (not on normal: a tester's review of reference videos, 2026-12-08; veteran not reviewed)
+                ab('Smash and Pound', 77057, 8000, 16000, 'target', 'derived (spell: 3 s cast, tech 1.5) / guess (cadence)', 'Spell4 77057 "e4499 - Super-Invulnotron - Smash and Pound"', jitter=1500, difficulty=V),
+                ab('Blast', 77044, 12000, 14000, 'random_player', 'derived (spell: a 4 m x 40 m line) / guess (cadence)', 'Spell4 77044 "e4499 - Super-Invulnotron - Blast"', jitter=1500, difficulty=V),
                 ab('Kinetic Lance', 81943, 16000, 22000, 'random_player', 'derived (spell: a 6 m x 80 m line, 4.5 s cast, slow, then 82212 tech 3.5 and forced move) / guess (cadence)',
                    'Spell4 81943 / 82212 "e4499 - Super-Invulnotron - Kinetic Lance"', jitter=2000, difficulty=V),
             ],
             'extra': {
-                'shield_spell': 77001, 'bots': bots, 'generator': 68062, 'generator_radius': 14.0, 'cycle_ms': 14000, 'first_ms': 3000,
-                'basis': 'Super ProtoShield 77001 (immune) is up from the pull; a wave of three Botherbots and an Energized Generator (Creature2 68062) come with it; destroying the generator shatters the shield (its Pillar Explosion 77139 hurts him and opens the 10 s Moment of Opportunity 77002; 14 s later the shield and the next wave return) (guess)',
+                'shield_spell': 77001, 'generator': 68062, 'generator_faction': 1230,
+                'pillar': {'min_m': 20.0, 'edge_m': 8.0},
+                'bots': {'creature': nv(68101, 71213), 'count': 3, 'faction': 1322, 'speed': 5.0, 'edge_m': 1.5},
+                # (the Seminar as a circle about WL50174, the arena of objectives 4497-4499: guess that the walls stand there)
+                'room': {'center': [-19777.14, -29457.42], 'radius_m': 48.7, 'y': -946.84},
+                'basis': 'see protogames-academy.json: the pillar 20 m at least from him and 8 m from the walls, Botherbots at 5 m/s turning 1.5 m short of a wall (designed); the room a guess',
             },
         },
     }
 
 
 def botherbot_kit():
-    return kit('botherbot', 'Botherbot', nv(68101, 71213),
-               [('Smashy', 77081, 3000, 7000, 'random_player', 'derived (spell: two 6 m circles, 2 s cast, damage over time) / reference (challenge 4519: nobody hit) / guess (cadence)'),
-                ('Bothersome Blade', 81965, 5000, 9000, 'target', 'derived (spell: phys 1.5; veteran) / guess (cadence)')],
+    # (it attacks nobody: Scripts.ProtogamesAcademy.Botherbot holds Smashy on and his script steers it)
+    return kit('botherbot', 'Botherbot', nv(68101, 71213), [],
                tuning={N: {'health': 6000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 50000}},
                auto=False, note='Creature2 68101 / 71213 "e4499 - Super-Invulnotron - Botherbot"; health a guess; veteran challenge 4935 wants five destroyed')
 
 
 def generator_kit():
-    return kit('energized-generator', 'Energized Generator', {N: 68062},
-               [('Electrical Field', 78985, 2000, 8000, 'self', 'derived (spell 78985 "Tower - Signal": an 8 m circle, then Electro Pulse 76981) / guess (cadence)')],
+    # (it holds Electrical Field 78985 on: Scripts.ProtogamesAcademy.Generator; players do not destroy it)
+    return kit('energized-generator', 'Energized Generator', {N: 68062}, [],
                tuning={N: {'health': 12000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 100000}},
                stationary=True, auto=False,
-               note='Creature2 68062 "e4499 - Super-Invulnotron - Generator" (Group Superior): its death breaks the boss\'s shield; health a guess')
+               note='Creature2 68062 "e4499 - Super-Invulnotron - Generator" (Group Superior): the pillar that breaks the boss\'s shield when he is brought to it; players do not destroy it (a tester\'s review of reference videos, 2026-12-08)')
 
 
 def wrathbone_script():

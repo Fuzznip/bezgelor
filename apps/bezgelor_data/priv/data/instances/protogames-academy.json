@@ -6235,7 +6235,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.SuperInvulnotron",
-    "basis": "derived (spells, shield, Moment of Opportunity, Botherbots, generator) / reference (health, challenges) / guess (how the generator breaks the shield, cadence, thresholds); Spell4 \"e4499 - Super-Invulnotron - ...\" rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 77139, Tower Signal 78985, 3 Bots 79077 / 77136 / 77137, Smash and Pound, Blast). No walkthrough covers him (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops earlier); the objective texts say \"Defeat the Super-Invulnotron\" and the challenge \"without anyone being hit by Botherbots\" (4519); veteran 4935 wants five Botherbots destroyed. How the pillar's explosion reaches the shield is not in any source we found: the shield breaks when an Energized Generator is destroyed (guess). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester's review of reference videos, 2026-12-08; the room) / designed (the pillar's distance from him, the Botherbots' speed); Spell4 \"e4499 - Super-Invulnotron - ...\" rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 76981 / 77139, Tower Signal 78985, Botherbot Smashy 77081 and Force Move 77084). No walkthrough covers him (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops earlier); the objective texts say \"Defeat the Super-Invulnotron\" and the challenge \"without anyone being hit by Botherbots\" (4519); veteran 4935 wants five Botherbots destroyed. From a tester's review of reference videos (2026-12-08): he appears in combat when his ready circle fills; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 66% and at 33% he takes his Super ProtoShield, one Energized Generator pillar appears at a random spot of the room away from him and three Botherbots come, which stay; the tank brings him to the pillar, which explodes on him (Electrical Field 78985's proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; he stays unshielded until the next health step; the Botherbots attack nobody and run about the room bouncing off its walls with a damaging circle about them. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -6297,7 +6297,19 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "one phase: shield, generator, Moment of Opportunity, again",
+       "basis": "his frontal cones only, no shield, until 66% (guess: a tester's review of reference videos, 2026-12-08)",
+       "provenance": "guess"
+      },
+      {
+       "id": 2,
+       "health_below": 66,
+       "basis": "the first Super ProtoShield, its pillar and three Botherbots (guess: a tester's review of reference videos, 2026-12-08)",
+       "provenance": "guess"
+      },
+      {
+       "id": 3,
+       "health_below": 33,
+       "basis": "the second shield, its pillar and three more Botherbots (guess: a tester's review of reference videos, 2026-12-08)",
        "provenance": "guess"
       }
      ],
@@ -6309,8 +6321,9 @@
        "every_ms": 16000,
        "jitter_ms": 1500,
        "target": "target",
-       "basis": "derived (spell: 3 s cast, tech 1.5) / guess (cadence); Spell4 77057 \"e4499 - Super-Invulnotron - Smash and Pound\"",
-       "provenance": "guess"
+       "basis": "derived (spell: 3 s cast, tech 1.5) / guess (cadence); Spell4 77057 \"e4499 - Super-Invulnotron - Smash and Pound\"; not on normal (a tester's review of reference videos, 2026-12-08: no attack but his frontal cones); veteran not reviewed",
+       "provenance": "guess",
+       "difficulty": "veteran"
       },
       {
        "name": "Blast",
@@ -6319,8 +6332,9 @@
        "every_ms": 14000,
        "jitter_ms": 1500,
        "target": "random_player",
-       "basis": "derived (spell: a 4 m x 40 m line) / guess (cadence); Spell4 77044 \"e4499 - Super-Invulnotron - Blast\"",
-       "provenance": "guess"
+       "basis": "derived (spell: a 4 m x 40 m line) / guess (cadence); Spell4 77044 \"e4499 - Super-Invulnotron - Blast\"; not on normal (a tester's review of reference videos, 2026-12-08: no attack but his frontal cones); veteran not reviewed",
+       "provenance": "guess",
+       "difficulty": "veteran"
       },
       {
        "name": "Kinetic Lance",
@@ -6336,28 +6350,31 @@
      ],
      "extra": {
       "shield_spell": 77001,
-      "bots": [
-       {
-        "spawn": {
-         "normal": 68101,
-         "veteran": 71213
-        },
-        "tag": "bots",
-        "level": {
-         "normal": 10,
-         "veteran": 50
-        },
-        "count": 3,
-        "radius": 14.0,
-        "faction": 1322,
-        "attack": true
-       }
-      ],
       "generator": 68062,
-      "generator_radius": 14.0,
-      "cycle_ms": 14000,
-      "first_ms": 3000,
-      "basis": "Super ProtoShield 77001 (immune) is up from the pull; a wave of three Botherbots and an Energized Generator (Creature2 68062) come with it; destroying the generator shatters the shield (its Pillar Explosion 77139 hurts him and opens the 10 s Moment of Opportunity 77002; 14 s later the shield and the next wave return) (guess)"
+      "generator_faction": 1230,
+      "pillar": {
+       "min_m": 20.0,
+       "edge_m": 8.0
+      },
+      "bots": {
+       "creature": {
+        "normal": 68101,
+        "veteran": 71213
+       },
+       "count": 3,
+       "faction": 1322,
+       "speed": 5.0,
+       "edge_m": 1.5
+      },
+      "room": {
+       "center": [
+        -19777.14,
+        -29457.42
+       ],
+       "radius_m": 48.7,
+       "y": -946.84
+      },
+      "basis": "Super ProtoShield 77001 (no damage, derived) at 66% and 33% (phases 2 and 3), each time one Energized Generator (Creature2 68062) at a random spot of the room and three Botherbots (Creature2 68101 / 71213), which stay (guess: a tester's review of reference videos, 2026-12-08). pillar.min_m: it stands at least 20 m from him, so it never stands on him and the tank must bring him to it (designed: the tester left the distance open; 2.5 times the field's 8 m); pillar.edge_m: 8 m from the walls, its whole field inside the room (designed). bots.speed: 5 m/s, slower than a running player, so a Botherbot can be stepped around (designed); bots.edge_m: a Botherbot turns 1.5 m short of a wall, its body (designed); bots.count 3 (guess: a tester); faction 1322, the boss's (derived: Creature2 68101). room: the floor of the Seminar as a circle about WL50174, the arena of objectives 4497-4499, with its radius 48.7 m and the boss's floor height (derived: WorldLocation2 50174); that the walls stand at that circle is a guess: no table gives them, and a tester can mark the walls' corners with /c script mark and put them in room.points"
      }
     },
     "provenance": "guess"
@@ -8236,33 +8253,12 @@
    },
    "basis": "Creature2 68101 / 71213 \"e4499 - Super-Invulnotron - Botherbot\"; health a guess; veteran challenge 4935 wants five destroyed",
    "script": {
-    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "basis": "derived (spells) / guess (health); it attacks nobody: it holds Smashy 77081 on as it appears (a 2 s cast, then an endless 6 m circle about it that hurts every 250 ms) and runs about the room, steered by Super-Invulnotron's script (Scripts.ProtogamesAcademy.Botherbot; a tester's review of reference videos, 2026-12-08); on normal it takes no damage and no spell takes it as a target (guess)",
     "encounter": {
      "leash_range": 60.0,
      "auto_attack": false,
      "events": false,
-     "abilities": [
-      {
-       "name": "Smashy",
-       "spell4_id": 77081,
-       "first_ms": 3000,
-       "every_ms": 7000,
-       "jitter_ms": 1000,
-       "target": "random_player",
-       "basis": "derived (spell: two 6 m circles, 2 s cast, damage over time) / reference (challenge 4519: nobody hit) / guess (cadence); Spell4 77081; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
-       "provenance": "guess"
-      },
-      {
-       "name": "Bothersome Blade",
-       "spell4_id": 81965,
-       "first_ms": 5000,
-       "every_ms": 9000,
-       "jitter_ms": 1000,
-       "target": "target",
-       "basis": "derived (spell: phys 1.5; veteran) / guess (cadence); Spell4 81965; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
-       "provenance": "guess"
-      }
-     ],
+     "abilities": [],
      "phases": [
       {
        "id": 1,
@@ -8292,25 +8288,14 @@
    "creature_id": {
     "normal": 68062
    },
-   "basis": "Creature2 68062 \"e4499 - Super-Invulnotron - Generator\" (Group Superior): its death breaks the boss's shield; health a guess",
+   "basis": "Creature2 68062 \"e4499 - Super-Invulnotron - Generator\" (Group Superior): the pillar that breaks the boss's shield when he is brought to it; players do not destroy it (a tester's review of reference videos, 2026-12-08)",
    "script": {
-    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "basis": "derived (spells) / guess (health); it holds Electrical Field 78985 on from the moment it appears (Scripts.ProtogamesAcademy.Generator); it takes no damage and no spell takes it as a target (a tester's review of reference videos, 2026-12-08: players do not destroy it)",
     "encounter": {
      "leash_range": 60.0,
      "auto_attack": false,
      "events": false,
-     "abilities": [
-      {
-       "name": "Electrical Field",
-       "spell4_id": 78985,
-       "first_ms": 2000,
-       "every_ms": 8000,
-       "jitter_ms": 1000,
-       "target": "self",
-       "basis": "derived (spell 78985 \"Tower - Signal\": an 8 m circle, then Electro Pulse 76981) / guess (cadence); Spell4 78985; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
-       "provenance": "guess"
-      }
-     ],
+     "abilities": [],
      "phases": [
       {
        "id": 1,

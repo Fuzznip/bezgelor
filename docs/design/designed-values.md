@@ -7238,8 +7238,7 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `The Sim-Turrets (73494 Exile lane, 74862 Dominion lane): aggro range 30 m (their Charging telegraph's length), a charge 1 s after aggro and every 10 s (8 s cast, 2 s pause), interrupt armor 0` — no capture of the turrets' cadence or armor; one interrupt per turret matches "Interrupt the Sim-Turret ... then destroy it" — `new-player-experience.json` (`turret_exile_lane`, `turret_dominion_lane`), `tools/research/npe/gen_npe.py` — guess
 - `The NPE swordsmen (Virtual Legionnaire 73492 in the Exile lane, Virtual Elite Exile 73473 in the Dominion lane): Rapid Slash (85438) 3 s into the fight and every 12 s, Sonic Blade (85439) 9 s in and every 16 s, no interrupt armor (the zone's generic Moment of Opportunity when an interrupt lands), swinging between casts` — Creature2 lists no spells, armor or Moment of Opportunity for them; the objective "Kill ... using what you learned about your abilities and interrupts" (21317) wants the long casts interruptible; one cast ends before the next begins — `new-player-experience.json` (`legionnaire`, `elite_exile`), `tools/research/npe/gen_npe.py` — guess
 - `A stationary creature (one that never moves: a script's stationary flag or an AI turret) disengages beyond its max cast range: the most its abilities reach (each Spell4 max range or telegraph length, the greater, 30 m for the Sim-Turrets' Charging line) or its aggro range, whichever is more, plus hit radii; with no target in range it drops its threat, stops its casts (the cast bar is ended, nothing lands) and leaves combat where it stands, keeping its passives. A player who has hit it within the threat timeout (10 s) is kept at any range` — retail's leash for fixed turrets and bosses is not in the data; without it a turret that engaged once kept firing at a player 100 m away; without the hit rule a stationary unit shot from beyond its reach evaded and healed to full on the next tick (Super-Invulnotron's Energized Generator, production 2026-12-07: 87 resets, never destroyed) — `Zone.CreatureCombat.in_cast_range/6`, `Zone.CreatureCombat.hit/3`, `Script.EncounterSpec.cast_range/1`, `Telegraph.reach/1` — designed
-- `Super-Invulnotron's Energized Generator pulses its Electrical Field (78985) every 8 s from 2 s after it appears, whether it is in combat or not` — the pillar is the players' (faction 1230: Beloved towards 165, Reviled towards 164, client Faction2Relationship 2404 / 2408), so players cannot hurt it and only bringing him into its 8 m field (Pillar Explosion, prerequisite 36882) breaks his shield, as a tester's review of retail videos also has it (PR 863's spec test). The encounter data's field ran only in combat, and only his cleaves engaged it, for one tick each (production 3173/4, 2026-12-08: 73 engage/reset pairs, never a field); retail's cadence is not known (the data's 8 s is ours) — `Scripts.ProtogamesAcademy.Generator` (`on_timer(:pulse)`) — designed
-- `Super-Invulnotron's shield safety net: while shielded he checks every 2 s (shield_watch_ms) whether an Energized Generator of his wave still stands; once none does and the shield has been up 10 s (shield_safety_ms), the shield breaks as if the generator had died (Moment of Opportunity, the next wave 14 s later). While a generator stands the shield never ends by time` — how retail ended the Super ProtoShield is in no source we have (the generator's death is our guess, its Pillar Explosion on him the data's); with only those two ways out, a generator that leaves otherwise (a DespawnUnit, as on vm1 r32c, or a spawn that never came) left him shielded until a wipe. Not a timer the group can wait out: it only acts when no generator is left to destroy — `Scripts.ProtogamesAcademy.SuperInvulnotron` (`on_timer(:shield_watch)`) — designed
+- `Super-Invulnotron's shield safety net: while shielded he checks every 2 s (shield_watch_ms) whether his Energized Generator pillar still stands; once none does and the shield has been up 10 s (shield_safety_ms), the shield breaks as if the pillar had gone off on him (Moment of Opportunity; he is then unshielded until the next health step). While a pillar stands the shield never ends by time` — how retail ended the Super ProtoShield is in no source we have beyond the pillar's Pillar Explosion on him (the data's); with only that way out, a pillar that leaves otherwise (a DespawnUnit, as on vm1 r32c, or a spawn that never came) would leave him shielded until a wipe. Not a timer the group can wait out: it only acts when no pillar is left — `Scripts.ProtogamesAcademy.SuperInvulnotron` (`on_timer(:shield_watch)`) — designed
 - `Encounter targets random_player, nearest and farthest search live players within 40 units of the boss` — a typical boss room radius; falls back to its target — `Script.EncounterSpec:@random_player_range` — designed, to tune per encounter
 - `Encounter default leash range 60 units (when the spec gives none)` — larger than the 40 of ordinary creatures, about a world boss's anchor radius (Kraggar 44.2) — `Script.EncounterSpec:@default_leash` — designed
 - `Damage that crosses several health phases at once enters the deepest one` (100% -> 20% goes straight to phase 4) — a burst shouldn't replay skipped phases' openers — `Script.Encounter.on_damaged/3` — designed
@@ -10647,10 +10646,38 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   (two per wave) that detonate after 25 s; the machine re-aims every 14 s instead of spinning.** Basis: derived (spells,
   creatures), reference (the objective texts and challenges 4518, 4934), guess (everything else; [WG] has no text for him).
   Status: guess.
-- **Super-Invulnotron: shielded from the first wave; each wave brings an Energized Generator and three Botherbots; destroying the
-  generator shatters the shield (the Moment of Opportunity 77002 for 10 s); the next wave 14 s later.** Basis: derived (the
-  spells 77001, 77002, 77139, 78985, the "3 Bots" waves), guess (how they fit together: no source describes the fight). Where:
+- **Super-Invulnotron: his frontal cones (Smash 77033, Swipe 77034) only, no shield from the pull; at 66% and again at 33%
+  of his health his Super ProtoShield (77001), one Energized Generator pillar at a random spot of the room and three
+  Botherbots, which stay (six after the second shield); the tank brings him to the pillar, whose Electrical Field sets off
+  Pillar Explosion on him alone, which breaks the shield (the Moment of Opportunity 77002, 10 s) and takes the pillar away;
+  he stays unshielded until the next step. Players do not destroy the pillar: it takes no damage and no spell takes it as
+  a target. Smash and Pound, Blast and Kinetic Lance are veteran's only.** Basis: guess (a tester's review of reference
+  videos, 2026-12-08), derived (77001, 77002, 78985 and 76981 with its target prerequisite 36882: only on him). Where:
   `Scripts.ProtogamesAcademy.SuperInvulnotron`, `.Generator`. Status: guess.
+- **Super-Invulnotron's pillar stands at least 20 m from him and 8 m from the room's walls.** Basis: designed (the tester
+  left the distance open; 20 m is 2.5 times the field's 8 m, so it never stands on him and the tank must bring him
+  there; 8 m keeps the whole field inside the room). Where: `extra.pillar.min_m`, `extra.pillar.edge_m`. Status: designed.
+- **The Seminar, for Super-Invulnotron's pillar and Botherbots, is a circle of 48.7 m about WL50174 at its floor height.**
+  Basis: derived (WorldLocation2 50174, the arena of objectives 4497-4499, radius 48.7), guess (that the walls stand
+  there: no table gives them; the arrival point, Holo-Crypt and role holograms stand 57-70 m from that middle, on the
+  entrance side). A tester can mark the walls' corners with `/c script mark` and put them in `extra.room.points`
+  (`BezgelorCore.Arena` takes a polygon). Where: `extra.room`. Status: guess.
+- **Botherbots run straight at 5 m/s, turn 1.5 m short of a wall and leave it mirrored (the angle out is the angle in),
+  each starting in a random direction from a random spot of the room once Smashy's 2 s cast has filled its circle; on
+  normal they take no damage and no spell takes them as a target.** Basis: guess (a tester's review of reference videos,
+  2026-12-08: they run about the room bouncing off the walls and attack nobody); designed (the speed, slower than a
+  running player so they can be stepped around; the 1.5 m; mirrored turns; random starts); guess (that normal's cannot
+  be destroyed: veteran's challenge 4935 wants five destroyed, so veteran's still can). The run is not in the spells:
+  their "[DNT] Forced Move" (77084) has one row, a Proxy of Smashy onto the bot (derived). Where: `extra.bots`,
+  `Scripts.ProtogamesAcademy.Botherbot`, `BezgelorCore.Arena`. Status: guess.
+- **A Botherbot's circle: Smashy (77081) cast once as it appears and held on, its damage every 250 ms on whoever is in the
+  6 m circle where the bot then is.** Basis: derived (Smashy: a 2 s cast whose circle TelegraphDamage 14244 ramps in over
+  the cast, then an endless spell, duration 0xFFFFFFFF, whose circle 14243 has no end time and sits on the caster,
+  targetTypeFlags 1, and whose Damage row, tech 0.15, has tickTime 250; veteran adds Bothersome Blade 81965 every 2 s,
+  prerequisite 14893). Where: `Scripts.ProtogamesAcademy.Botherbot` (`repeat_ms`). Status: derived.
+- **The pillar's Electrical Field (78985) is held on from the moment it appears and looks who stands in it every 0.5 s.**
+  Basis: derived (an endless spell), designed (the 0.5 s). Where: `Scripts.ProtogamesAcademy.Generator`. Status:
+  designed.
 - **Wrathbone: transitions at 66% (Elemental Swarm, 33 s) and 33% (Meteor Storm, 30 s; veteran Elemental Storm), untouchable
   while they last, he runs to where he spawned; the swarm (6 Flamelings, veteran 10) ends with the last Flameling and the
   survivors detonate; the last phase at 12% is Inevitable Destruction (an 18 s cast, a bomb on every player, Growing Weary
