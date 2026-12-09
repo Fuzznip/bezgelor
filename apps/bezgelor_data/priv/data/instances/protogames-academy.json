@@ -7705,7 +7705,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.Wrathbone",
-    "basis": "derived (spells, telegraphs, Flamelings, Ground and Pound interrupt armor, Inevitable Destruction) / reference (health, phase transitions, Magma Rock, the leap) / guess (thresholds, cadence, shard movement, bombs); Spell4 \"e4346 - Room 3 -...\" rows (derived). https://wildstar.fandom.com/wiki/Patch_09/29/2015. Client texts: \"Defeat Wrathbone\" with the challenges \"without anyone being hit by Magma Rock or Magma Shard\" (4487) and, on veteran, \"after killing 15 Flamelings within 10 seconds\" (4936). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, Flamelings, Ground and Pound interrupt armor, Inevitable Destruction) / reference (health, phase transitions, Magma Rock, the leap) / guess (the enrage step, cadence, the room's edge, the fireball rings); Spell4 \"e4346 - Room 3 -...\" rows (derived). https://wildstar.fandom.com/wiki/Patch_09/29/2015. Client texts: \"Defeat Wrathbone\" with the challenges \"without anyone being hit by Magma Rock or Magma Shard\" (4487) and, on veteran, \"after killing 15 Flamelings within 10 seconds\" (4936). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -7750,7 +7750,7 @@
        "despawn": "shards"
       },
       {
-       "despawn": "bombs"
+       "despawn": "fireballs"
       }
      ],
      "on_death": [
@@ -7771,7 +7771,7 @@
        "despawn": "shards"
       },
       {
-       "despawn": "bombs"
+       "despawn": "fireballs"
       }
      ],
      "phases": [
@@ -7783,138 +7783,32 @@
       },
       {
        "id": "S1",
-       "health_below": 66,
-       "basis": "reference (Elemental Swarm 76982 / 82201: a 33 s cast that shields him and brings Flamelings) / guess (66%); Transition: he leaps to the middle (https://wildstar.fandom.com/wiki/Patch_09/29/2015), is untouchable while the Flamelings live (33 s at most) and they detonate if they live when it ends (Spell4 76781)",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": true
-         }
-        },
-        {
-         "cast": {
-          "normal": 76982,
-          "veteran": 82201
-         },
-         "target": "self"
-        },
-        {
-         "signal": {
-          "normal": 67944,
-          "veteran": 71226
-         },
-         "name": "leap",
-         "data": {}
-        },
-        {
-         "spawn": {
-          "normal": 67977,
-          "veteran": 71229
-         },
-         "tag": "flamelings",
-         "level": {
-          "normal": 10,
-          "veteran": 50
-         },
-         "count": {
-          "normal": 6,
-          "veteran": 10
-         },
-         "radius": 14.0,
-         "faction": 1322,
-         "attack": true
-        },
-        {
-         "set_phase_after": 33000,
-         "phase": "P2"
-        }
-       ],
+       "health_below": 0.0,
+       "basis": "reference (Meteor Storm 76975 / 82201: a 30 s cast that shields him and disarms the players) / guess (66%: `extra.transitions.storm`); Transition: he leaps to his spawn point facing the room's middle (https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-08), and meteors fall while it lasts. The module enters it",
        "provenance": "guess"
       },
       {
        "id": "P2",
        "health_below": 0.0,
-       "basis": "After the Flamelings: the same attacks, faster",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": false
-         }
-        },
-        {
-         "signal": {
-          "normal": 67977,
-          "veteran": 71229
-         },
-         "name": "detonate",
-         "data": {}
-        },
-        {
-         "threat_reset": true
-        }
-       ],
+       "basis": "After the meteors: the same attacks",
        "provenance": "reference"
       },
       {
        "id": "S2",
-       "health_below": 33,
-       "basis": "reference (Meteor Storm 76975 / Elemental Storm 82213: a 30-33 s cast) / guess (33%); Transition: the middle again, untouchable for 30 s while meteors fall (veteran: the Flamelings and rocks too)",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": true
-         }
-        },
-        {
-         "cast": {
-          "normal": 76975,
-          "veteran": 82213
-         },
-         "target": "self"
-        },
-        {
-         "signal": {
-          "normal": 67944,
-          "veteran": 71226
-         },
-         "name": "leap",
-         "data": {}
-        },
-        {
-         "set_phase_after": 30000,
-         "phase": "P3"
-        }
-       ],
+       "health_below": 0.0,
+       "basis": "reference (Elemental Swarm 76982 / 82213: a 33 s cast that shields him and brings Flamelings) / guess (33%: `extra.transitions.swarm`); Transition: the leap again; the Flamelings must die before it ends or they detonate (Spell4 76781). The module enters it",
        "provenance": "guess"
       },
       {
        "id": "P3",
        "health_below": 0.0,
-       "basis": "After the meteors: the same attacks, faster still",
-       "on_enter": [
-        {
-         "flags": {
-          "invulnerable": false
-         }
-        },
-        {
-         "signal": {
-          "normal": 67977,
-          "veteran": 71229
-         },
-         "name": "detonate",
-         "data": {}
-        },
-        {
-         "threat_reset": true
-        }
-       ],
+       "basis": "After the Flamelings: the same attacks",
        "provenance": "reference"
       },
       {
        "id": "F",
-       "health_below": 12,
-       "basis": "derived (Inevitable Destruction 76991: an 18 s cast that summons bombs, Growing Weary 83872 after) / guess (12%); The last phase: Inevitable Destruction",
+       "health_below": 0.0,
+       "basis": "derived (Inevitable Destruction 76991: one 18 s cast) / guess (10%: `extra.destruction`); The hard enrage. The module enters it",
        "provenance": "guess"
       }
      ],
@@ -7929,10 +7823,10 @@
        "phases": [
         "P1",
         "P2",
-        "P3",
-        "F"
+        "P3"
        ],
-       "basis": "derived (spell: two 40 m 35 degree cones and two 6 m circles, 3.4 s cast) / guess (cadence); Spell4 76762 \"e4346 - Room 3 - Boss - Breath\"",
+       "tracks_target": true,
+       "basis": "derived (spell: two 40 m 35 degree cones and two 6 m circles, 3.4 s cast) / reference (it aims at the tank and follows them: a tester) / guess (cadence); Spell4 76762 \"e4346 - Room 3 - Boss - Breath\"; `tracks_target`: he turns with the tank through the cast and the cones are placed where they stand when it goes off",
        "provenance": "guess"
       },
       {
@@ -7947,17 +7841,7 @@
         "P2",
         "P3"
        ],
-       "hazard": {
-        "creature": 68086,
-        "linger_ms": 5400,
-        "level": {
-         "normal": 10,
-         "veteran": 50
-        },
-        "faction": 691,
-        "damage_scale": 0.08
-       },
-       "basis": "derived (spell: a 5 m circle, 5 s cast; it lands for 77003 and throws eight Magma Shards 77006) / reference (challenge 4487: nobody hit by Magma Rock or Magma Shard) / guess (cadence); Spell4 76998 / 76999 / 77000 / 77003 \"e4346 - Room 3 - Boss - Rock\"; a unit on the player casts the circle; the eight shards are Creature2 68095 units that fly outward (Scripts.ProtogamesAcademy.Shrapnel)",
+       "basis": "derived (spell 76999: a 5 m circle on the player, its telegraph 2.5 s; the landing 77000, 77003 0.45 s on, and eight Magma Shards 77006) / reference (challenge 4487: nobody hit by Magma Rock or Magma Shard) / guess (cadence); Spell4 76998 / 76999 / 77000 / 77003 \"e4346 - Room 3 - Boss - Rock\"; the module has a unit on the player cast the circle, the landing where it stops, and eight shards (Creature2 68095, Scripts.ProtogamesAcademy.Shrapnel) fly straight out",
        "provenance": "guess"
       },
       {
@@ -7975,7 +7859,8 @@
         "P2",
         "P3"
        ],
-       "basis": "derived (spell 76742: a 30 s channel, phys 0.75; veteran 82381: 15 s, phys 1; interrupt armor 2, veteran 5: Spell4 81837) / reference (Ground and Pound can be interrupted) / guess (cadence); Spell4 76742 / 82381 \"e4346 - Room 3 - Boss - Channel\"; the module opens the interrupt armor for the channel only",
+       "around_m": 40.0,
+       "basis": "derived (spell 76742: a 30 s channel, phys 0.75; veteran 82381: 15 s, phys 1; interrupt armor 2, veteran 5: Spell4 81837) / reference (Ground and Pound can be interrupted) / guess (cadence); Spell4 76742 / 82381 \"e4346 - Room 3 - Boss - Channel\"; the module opens the interrupt armor for the channel only; `around_m`: each slam hurts every player within 40 m of him (the room; guess: the spell has no telegraph and no AoE constraints, and a tester saw every slam hurt the whole party)",
        "provenance": "guess"
       },
       {
@@ -7986,7 +7871,7 @@
        "jitter_ms": 300,
        "target": "random_player",
        "phases": [
-        "S2"
+        "S1"
        ],
        "hazard": {
         "creature": 68025,
@@ -7999,20 +7884,7 @@
         "damage_scale": 0.08
        },
        "while_casting": true,
-       "basis": "derived (spell: a 5 m circle, 1.5 s cast, phys 0.75; veteran 81726) / reference (the Dance transition) / guess (cadence); Spell4 76820 / 81726 \"e4346 - Room 3 - Meteor Add - Meteor\"; a unit on the player casts it",
-       "provenance": "guess"
-      },
-      {
-       "name": "Inevitable Destruction",
-       "spell4_id": 76991,
-       "first_ms": 4000,
-       "every_ms": 40000,
-       "jitter_ms": 0,
-       "target": "self",
-       "phases": [
-        "F"
-       ],
-       "basis": "derived (spell: an 18 s cast that summons Summoned Bombs 68079 at the players and detonates them, then Growing Weary 83872) / guess (cadence); Spell4 76991 / 76992 / 76994 / 76995 \"e4346 - Room 3 - Boss - Burn Down\"; the module places a bomb on each player and detonates them with the cast",
+       "basis": "derived (spell: a 5 m circle, 1.5 s cast, phys 0.75; veteran 81726) / reference (Meteor Storm, the 66% transition: a tester's review of reference videos, 2026-12-08) / guess (cadence; on the players); Spell4 76820 / 81726 \"e4346 - Room 3 - Meteor Add - Meteor\"; a unit on the player casts it",
        "provenance": "guess"
       }
      ],
@@ -8027,26 +7899,92 @@
         "veteran": 15000
        }
       },
-      "swarm_ms": 33000,
-      "storm_ms": {
-       "normal": 30000,
-       "veteran": 33000
+      "room": {
+       "center": [
+        -15808.7,
+        -900.04,
+        -29596.8
+       ],
+       "radius": 37.2,
+       "margin_m": 2.0
       },
-      "leap_speed": 60.0,
+      "transitions": {
+       "storm": {
+        "health_below": 66,
+        "phase": "S1",
+        "after": "P2",
+        "spell": {
+         "normal": 76975,
+         "veteran": 82201
+        },
+        "cast_ms": {
+         "normal": 30000,
+         "veteran": 33000
+        }
+       },
+       "swarm": {
+        "health_below": 33,
+        "phase": "S2",
+        "after": "P3",
+        "spell": {
+         "normal": 76982,
+         "veteran": 82213
+        },
+        "cast_ms": 33000
+       },
+       "leap_spell": 76806,
+       "leap_ms": 1000,
+       "leap_height": 15.0
+      },
+      "disarm": {
+       "aura": 76112,
+       "away_m": 16.0
+      },
+      "swarm": {
+       "creature": {
+        "normal": 67977,
+        "veteran": 71229
+       },
+       "count": {
+        "normal": 6,
+        "veteran": 10
+       },
+       "radius": 14.0,
+       "faction": 1322,
+       "level": {
+        "normal": 10,
+        "veteran": 50
+       }
+      },
+      "magma_rock": {
+       "spell": 76999,
+       "landing_spell": 77000,
+       "creature": 68086,
+       "cast_after_ms": 600,
+       "follow_ms": 2500,
+       "land_ms": 450,
+       "linger_ms": 400,
+       "level": {
+        "normal": 10,
+        "veteran": 50
+       },
+       "damage_scale": 0.08
+      },
       "shards": {
        "count": 8,
-       "creature": 68095,
-       "distance": 24.0,
-       "speed": 4.0,
-       "spell": 77004
+       "creature": 68095
       },
-      "burn_down": {
-       "bomb": 68079,
+      "destruction": {
+       "health_below": 10,
+       "phase": "F",
+       "spell": 76991,
        "cast_ms": 18000,
-       "detonate": 76994,
-       "weary": 83872
+       "creature": 68079,
+       "rings": 12,
+       "ring_ms": 1500,
+       "spacing_m": 10.0
       },
-      "basis": "Ground and Pound's interrupt armor is only up during the channel (81837 \"IA [DNT]\": 2 normal, 5 veteran); the shards fly outward at 4 m/s for 6 s from a Magma Rock and cast their 2 m circles (guess: the retail units moved 10 s along eight angles, 77005-77031); one bomb per player falls at the start of Inevitable Destruction and goes off when the cast ends (guess)"
+      "basis": "Ground and Pound's interrupt armor is only up during the channel (81837 \"IA [DNT]\": 2 normal, 5 veteran). The room: the volume of objective 4346 (WorldLocation2 50175: its centre and 37.2 m radius, derived); that it is the room's middle and its edge is a guess. Transitions: Meteor Storm at 66% and Elemental Swarm at 33% (a tester's review of reference videos, 2026-12-08: the order; the steps a guess); the leap is Spell4 76806 (1 s cast, derived), its 15 m arc our reading of its ForcedMove (dataBits06 15.0, derived reading); the disarm is Subdue 76112, which 76975 proxies (derived), at its start (a tester's review of reference videos, 2026-12-08), its weapon 16 m away as Invulnotron's (guess). Magma Rock: the circle follows for 2.5 s (TelegraphDamage 14202 telegraphTimeEndMs, derived), the landing hurts 0.45 s on (77000 delayTime, derived); the shards fly 30 m in 3 s (77005-77031, derived). Inevitable Destruction: one cast at 10% (guess: ours, a tester asks for a health step); twelve rings of Summoned Bombs (68079, 76992 summons it) from the edge inward, one every 1.5 s (76991's twelve summon phases 1.5 s apart, derived), a bomb every 10 m of a ring (guess); everyone dies when it completes (76994: 200%, derived; a tester's review of reference videos, 2026-12-08)"
      }
     },
     "provenance": "guess"

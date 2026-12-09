@@ -872,6 +872,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         in_reach? = distance(position, target.position) <= reach and level?(profile, position, target.position)
 
         cond do
+          # A script carries it through a motion (`script_pose/4`: Wrathbone's leap home): nothing of its own,
+          # no stop, no swing, no chase, until it arrives.
+          posed?(c, now) ->
+            {touch(c, target_guid, now), []}
+
           # A script's cast in progress (a boss ability): stand, face the
           # target, no swings, no chase (NF: NPCs stand still to cast).
           # And a moment after it, holding the cast's facing (`cast_done/2`).
@@ -1382,6 +1387,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp reach_share, do: if(chase_reach?(), do: @radius_share, else: 1.0)
 
   defp attack_ready?(c, now), do: now >= (Map.get(c, :next_attack_at) || now)
+
+  # In the middle of a script's motion (`script_pose/4`).
+  defp posed?(c, now), do: match?(%{posed: true, arrives_at: at} when at > now, Map.get(c, :move))
 
   # Busy with a scripted cast (or held by a script) until `casting_until`.
   defp casting?(c, now) do
@@ -1927,7 +1935,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     c
     |> carried_mark(opts)
-    |> Map.put(:move, if(travel == [], do: nil, else: %{from: from, to: to, started_at: now, arrives_at: now + ms}))
+    # (`posed`: a creature in combat is not stopped on its way, `posed?/2`)
+    |> Map.put(:move, if(travel == [], do: nil, else: %{from: from, to: to, started_at: now, arrives_at: now + ms, posed: true}))
     |> then(&%{&1 | entity: %{&1.entity | position: to, rotation: final}})
   end
 

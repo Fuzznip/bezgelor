@@ -133,7 +133,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     # (Meteor Fire hurts only with 76532, the landed meteor's ground: the circle, 76269, takes the player it followed
     # as it stops, with no damage, and the field 76278 carries 76532)
     76_532 => @meteor,
-    76_999 => @shard,
+    # (Magma Rock hurts with 77003, its landing: the circle, 76999, follows its player and is cut off before it
+    # completes, with no damage)
     77_003 => @shard,
     77_006 => @shard,
     76_342 => @defuse,
@@ -1518,42 +1519,39 @@ end
 
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Shrapnel do
   @moduledoc """
-  A Magma Shard (Creature2 68095 "Rock Shrapnel"), thrown by Wrathbone's Magma Rock: it flies outward from
-  the nearest rock (Creature2 68086) for 6 s and casts the 2 m circle of Spell4 77004 (whose damage is Magma
-  Shard 77006) every 1.5 s. The retail units moved along eight fixed angles for 10 s (77005-77031).
+  A Magma Shard (Creature2 68095 "Rock Shrapnel"), thrown by Wrathbone's Magma Rock: Wrathbone's script spawns eight
+  where a rock lands, facing 45 degrees apart, and each flies straight ahead along its own facing. Their flight is
+  the Move Angle spells' (77005-77031: a ForcedMove of 30 m in 3 s, dataBits01 and dataBits03; derived); then it is
+  gone. On the way it casts the 2 m circle of Spell4 77004 every 0.5 s (its tickTime), whose damage is Magma Shard
+  77006.
   """
   use BezgelorWorld.Script, creature: 68_095
 
-  alias BezgelorWorld.Script.Context
-
   @circle 77_004
-  @speed 4.0
-  @fly_ms 6_000
-  @tick_ms 1_500
+  # (30 m in 3 s)
+  @run_m 30.0
+  @fly_ms 3_000
+  @tick_ms 500
+
+  @doc "Where a shard at `position` facing `yaw` ends its flight: `@run_m` straight ahead."
+  def destination({x, y, z}, yaw), do: {x - :math.sin(yaw) * @run_m, y, z - :math.cos(yaw) * @run_m}
 
   @impl true
   def on_load(ctx) do
-    with %{position: {x, y, z}} <- owner(ctx) do
-      {cx, _cy, cz} =
-        case ctx |> Context.creatures(68_086) |> Enum.filter(& &1.alive?) |> Enum.min_by(&Context.distance(&1.position, {x, y, z}), fn -> nil end) do
-          %{position: center} -> center
-          nil -> {x, y, z}
-        end
+    case owner(ctx) do
+      %{position: {_, _, _} = position} = unit ->
+        yaw = elem(unit[:rotation] || {0.0, 0.0, 0.0}, 0)
 
-      {dx, dz} = {x - cx, z - cz}
-      length = max(:math.sqrt(dx * dx + dz * dz), 0.001)
-      distance = @speed * @fly_ms / 1000
-      destination = {x + dx / length * distance, y, z + dz / length * distance}
+        {[
+           {:set_flags, :self, %{invulnerable: true, passive: true, untargetable: true}},
+           {:auto_attack, :self, false},
+           {:move_to, :self, destination(position, yaw), @run_m * 1000 / @fly_ms},
+           {:cast, :self, @circle, :self},
+           {:timer, :tick, @tick_ms}
+         ], %{ms: 0}}
 
-      {[
-         {:set_flags, :self, %{invulnerable: true, passive: true}},
-         {:auto_attack, :self, false},
-         {:move_to, :self, destination, @speed},
-         {:cast, :self, @circle, :self},
-         {:timer, :tick, @tick_ms}
-       ], %{ms: 0}}
-    else
-      _ -> :ok
+      _ ->
+        :ok
     end
   end
 

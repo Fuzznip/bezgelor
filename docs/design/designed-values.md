@@ -11740,15 +11740,48 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **The pillar's Electrical Field (78985) is held on from the moment it appears and looks who stands in it every 0.5 s.**
   Basis: derived (an endless spell), designed (the 0.5 s). Where: `Scripts.ProtogamesAcademy.Generator`. Status:
   designed.
-- **Wrathbone: transitions at 66% (Elemental Swarm, 33 s) and 33% (Meteor Storm, 30 s; veteran Elemental Storm), untouchable
-  while they last, he runs to where he spawned; the swarm (6 Flamelings, veteran 10) ends with the last Flameling and the
-  survivors detonate; the last phase at 12% is Inevitable Destruction (an 18 s cast, a bomb on every player, Growing Weary
-  after).** Basis: derived (the spells and creatures), reference ([P0929]: the leap to the middle after each transition),
-  guess (thresholds, counts, bombs). Where: `Scripts.ProtogamesAcademy.Wrathbone`, `.Flameling`. Status: guess.
-- **Ground and Pound: interrupt armor 2 (veteran 5) only during the channel (30 s, veteran 15 s).** Basis: derived (Spell4
-  81837 "Ground and Pound IA"). Status: designed.
-- **Magma Shards: eight units at 4 m/s outward for 6 s, a 2 m circle every 1.5 s (the retail units moved along eight angles
-  for 10 s).** Basis: derived (77004-77031), guess (speed, length). Where: `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
+- **Wrathbone's room is a circle: the volume of his objective (2026-12-08).** Centre (-15808.7, -900.04, -29596.8),
+  radius 37.2 m: WorldLocation2 50175, the location of objective 4346. The script takes it as the middle of the room
+  (he faces it in each transition) and its edge (where Inevitable Destruction's fireballs begin, and inside which a
+  disarmed weapon falls, 2 m in from the edge). Basis: derived (the location); guess (that the objective's volume is
+  the room: no data gives the walls). Where: `extra.room`. Status: guess.
+- **Wrathbone's transitions: Meteor Storm at 66%, Elemental Swarm at 33% (2026-12-08).** At each step his channel stops,
+  he is invulnerable, casts Leap (76806, 1 s) and is carried home along an arc 15 m high, turns to the middle of the room
+  and casts the transition holding that facing; when the cast ends the shield goes. Meteor Storm (76975, 30 s; veteran
+  82201): every living player is disarmed as it begins (Subdue 76112, the weapon 16 m away in any direction, inside the
+  room), and Meteor Strike falls on players every 2.2 s while it lasts. Elemental Swarm (76982, 33 s; veteran 82213): six
+  Flamelings (veteran ten) appear 14 m around him; when the last is killed the cast stops and the shield goes; those
+  alive when it completes detonate. A step reached during a transition begins when it ends. Basis: a tester's review of
+  reference videos, 2026-12-08 (the order, the leap to his spawn point facing the middle, the disarm at the start);
+  [P0929] (the leap after each transition); derived (the spells' casts, Subdue among 76975's proxies, the Flameling
+  summon of 76982, the leap's 1 s cast); derived reading (the arc's height: dataBits06 15.0 of the leap's ForcedMove);
+  guess (the 66% and 33% steps, the weapon's 16 m as Invulnotron's, the meteors' cadence and that they fall on players,
+  the Flamelings' count and ring). Where: `extra.transitions`, `extra.disarm`, `extra.swarm`,
+  `Scripts.ProtogamesAcademy.Wrathbone`, `.Flameling`. Status: guess.
+- **Wrathbone's Inevitable Destruction: one cast at 10% (2026-12-08).** After both transitions, when his health reaches
+  10% he casts Inevitable Destruction (76991, 18 s) once. While it runs a ring of Summoned Bombs (68079) appears every
+  1.5 s, twelve rings from the room's edge (37.2 m) inward, each ring 1/12 of the radius nearer the middle, a bomb every
+  10 m of its round (alternate rings turned half a step); nothing hurts. When the cast completes every living player
+  dies, and the bombs go 1.5 s later. A hard enrage: the group must take his last 10% (about 13,000 health on normal) in
+  18 s, about 730 damage a second. Basis: a tester (one cast, rings from the edge, nothing hurts until it completes,
+  everyone dies, a health step); derived (the 18 s cast, its twelve summon phases 1.5 s apart, 76992 summoning 68079,
+  76994's 200%); guess (10%, the rings' spacing, the count per ring). Where: `extra.destruction`. Status: guess.
+- **Ground and Pound: interrupt armor 2 (veteran 5) only during the channel (30 s, veteran 15 s); each slam hurts every
+  player within 40 m.** Basis: derived (Spell4 81837 "Ground and Pound IA"; 76742's damage row, 0.75, whose targets
+  have no telegraph and no AoE constraints); a tester (every slam hurts the whole party); guess (40 m, so the whole room).
+  Where: the ability's `around_m`. Status: designed.
+- **Flame Breath follows the tank (2026-12-08).** He keeps turning to his target through the 3.4 s cast, and the cones
+  and circles are placed when it goes off, toward where the target then stands. Basis: a tester (it aims at the tank and
+  follows as the tank moves). Where: the ability's `tracks_target`. Status: designed.
+- **Magma Rock and its shards (2026-12-08).** A unit (68086) on a random player casts the 5 m circle (76999) at them 0.6 s
+  after the ability fires; the client draws it on the player. 2.5 s on it stops where the player stands: the unit goes,
+  a rock unit there casts the landing (77000, its own 5 m circle), the rock lands 0.45 s later (77003), and eight Magma
+  Shards (68095) fly straight out from the spot, 45 degrees apart, 30 m in 3 s, casting their 2 m circle (77004) every
+  0.5 s, then go. Shard Shirker (4487) is lost by a hit of 77003 or 77006, not by the circle, which is cut off before it
+  completes. Basis: derived (14202's 2.5 s end, 77000's 0.45 s delay, the Move Angle spells' 30 m in 3 s, 77004's 0.5 s
+  tickTime); a tester (a second short circle marks the spot, eight shards evenly spaced, each straight out); guess (the
+  0.6 s before the circle, the shards gone when their flight ends, cadence). Where: `extra.magma_rock`,
+  `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
 - **The gauntlet: seven bosses one at a time; the ready circle of bosses 5 and 6 opens the moment the one before falls
   (a tester on the client, 2026-12-05; it was 20 s), without a transfer; to the Seminar and the Review Zone the group takes a teleporter (below) and the ready circle opens 6 s after the
   last player has gone.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345),
@@ -11822,8 +11855,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **The gate of Wrathbone's arena is a door on the map's own gate prop (2026-12-05).** Creature2 68396 ("Room 3 - Gate", a Door
   with an invisible display) is created with the map prop 6589041 (PRP_Trap_DrakkenPitBone_Brown_Door_001, at -15746.06,
   -904.84, -29646.59) as its ActivePropId, so the client plays the prop's open and closed states for the door's. It is open
-  from the start, shuts when the last ready circle is first filled and never opens again in that instance (a tester on the
-  client; the Review Zone's Holo-Crypt stands inside it). Basis: derived (the creature row; the prop's id, position and rotation from the map's PROp records);
+  from the start and shuts when the last ready circle is filled (a tester on the client). A wipe on Wrathbone opens it
+  again, and it shuts when the group fills the circle once more; after his death it stays shut (guess, 2026-12-08: the dead
+  wake outside the arena). Basis: derived (the creature row; the prop's id, position and rotation from the map's PROp records);
   guess (that this is the gate's prop: of nine props of this model in the zone it is the one across the way from the arrival
   anchor to the gather volume, 17 m before it and at its height; this world has no capture); a tester on the client (the gate
   stands open on arrival); designed (when it shuts and opens). Where: `doors` of the instance data, `Scripts.ProtogamesAcademy`.
@@ -11852,7 +11886,8 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   the last arena opens, and the boss's ready circle is there again. The fight starts anew when every player in the
   instance is alive and within 8.5 m of the circle (looked at once a second; the event's gather objective is done and
   counts no more), 0.5 s after. Only the boss appears: Phineas's scene of that circle plays once per run. From a
-  tester's account of the live dungeon; what a boss's own script left in the room (adds, hazards) is not yet removed.
+  tester's account of the live dungeon. Wrathbone's script also removes what it made (his rocks, shards, Flamelings,
+  meteors and bombs) and ends the players' Subdue (2026-12-08).
   Where: `Scripts.ProtogamesAcademy.on_unit_evade/2`. Status: designed.
 - **Wrathbone gets up, then fights (2026-12-05).** The boss follows the first unit's track of the Academy's
   `wrathbone` scene from the moment he appears: until its last key he attacks nobody, takes no damage and stands where

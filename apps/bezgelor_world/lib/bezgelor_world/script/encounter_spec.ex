@@ -126,6 +126,11 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * ability `"draw_telegraphs": false` (Protogames Academy): the cast names no TelegraphPositions, so the client
       draws none of its rows that it places only there (telegraphDamageFlags 0x4000); its cast bar shows and its
       telegraphs still select whom it hits (a Bomb-O-Tron's Explosion: players run to the bomb to kill it).
+    * ability `tracks_target` (Protogames Academy): the boss keeps turning to its target through the cast and the
+      spell's telegraphs are placed again when it goes off, toward where the target then stands (the cast's `track`:
+      Wrathbone's Flame Breath follows the tank); without it a telegraphed cast holds the facing it began with.
+    * ability `around_m` (Protogames Academy): a spell with no telegraph and no AoE constraints of its own hits every
+      foe within that many metres of the boss (the cast's `around`: Wrathbone's Ground and Pound hurts the party).
     * `"interrupt_armor_recharge": false` (Protogames Academy): armor that an interrupt took does not come back
       on the timer or when a crowd control ends; it stays taken until the script sets the armor again or the boss
       resets. The script flag `armor_recharge` (`{"flags": {"armor_recharge": false}}`) does the same for the
@@ -467,6 +472,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       while_casting: get(a, :while_casting, false) == true,
       draw_telegraphs: get(a, :draw_telegraphs, true) != false,
       target_range: target_range(get(a, :target_range)),
+      tracks_target: get(a, :tracks_target, false) == true,
+      around_m: get(a, :around_m),
       actions: actions(get(a, :actions, [])),
       label: get(a, :provenance)
     }

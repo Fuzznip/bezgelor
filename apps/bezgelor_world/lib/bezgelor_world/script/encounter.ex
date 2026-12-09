@@ -375,12 +375,15 @@ defmodule BezgelorWorld.Script.Encounter do
     target = resolve_target(ability.target, ctx, pick_range(ability))
     # A spell with a veteran row of its own (Thunder Cross 38786 / 63231).
     spell = if ability[:veteran_spell4_id] && difficulty(ctx) == "veteran", do: ability.veteran_spell4_id, else: ability.spell4_id
-    cast_target = if is_list(target), do: :target, else: target
+    at = if is_list(target), do: :target, else: target
+    # (an ability that follows its target through the cast, `tracks_target`; one that hurts round the boss, `around_m`;
+    # one whose telegraphs the client is not to draw, `draw_telegraphs: false`)
+    opts =
+      if(Map.get(ability, :tracks_target, false), do: [track: true], else: []) ++
+        if(is_number(r = Map.get(ability, :around_m)), do: [around: r / 1], else: []) ++
+        if(Map.get(ability, :draw_telegraphs, true), do: [], else: [draw_telegraphs: false])
 
-    cast =
-      if Map.get(ability, :draw_telegraphs, true),
-        do: {:cast, :self, spell, cast_target},
-        else: {:cast, :self, spell, cast_target, draw_telegraphs: false}
+    cast = if opts == [], do: {:cast, :self, spell, at}, else: {:cast, :self, spell, at, opts}
 
     [cast] ++ extra(ability, target, ctx)
   end
