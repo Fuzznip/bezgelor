@@ -109,6 +109,16 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @still_ms 400
   # A target moving faster than this (units/s, horizontally) is "moving".
   @moving_speed 1.0
+  # A target in mid-air (a jump, a double jump) is chased at its footing, not where it hangs
+  # (`track_footing/4`). A step that rises more than @footing_slope m for each metre along the
+  # ground, and @footing_step more, leaves the ground; the footing stays at the height it left
+  # until the target comes back down to it, stands level (two steps of less than @footing_level
+  # up or down) or has been off the ground for @footing_ms. Designed
+  # (docs/design/designed-values.md, Combat: creatures).
+  @footing_slope 0.5
+  @footing_step 0.25
+  @footing_level 0.1
+  @footing_ms 1_500
   @default_run_speed 7.0
   # An attack of this range or less is a swing: it needs the attacker beside the target, not
   # above or below it (`level?/3`), whatever the 3-D distance says (designed).
@@ -1172,6 +1182,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Academy). And it never takes a leg away from its target: with the aim already within
   # `stop_distance` it stands where it is.
   defp chase(c, position, target, velocity, stop_distance, profile, now) do
+    target = Map.put(target, :position, footing(c, target.position))
+
     if chase_reach?(),
       do: chase_reach(c, position, target, velocity, stop_distance, profile, now),
       else: chase_legacy(c, position, target, velocity, stop_distance, profile, now)
@@ -1359,7 +1371,55 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           {{0.0, 0.0, 0.0}, now, position}
       end
 
-    {Map.put(c, :target_seen, {target_guid, last, changed_at, velocity}), velocity}
+    c |> Map.put(:target_seen, {target_guid, last, changed_at, velocity}) |> track_footing(target_guid, position, velocity, now)
+  end
+
+  # The height the target stands at, and its velocity with the vertical speed of that height for
+  # its own: a chase and a keep-pace lead it up and down a slope, and not up and down a jump.
+  # Before, the jump's own rise (and fall), led by @lead_ms, put the end of a creature's leg
+  # metres above (and under) the ground, and creatures rose and sank after a player who kited
+  # away jumping. The footing's speed is no more than a walkable slope's (@footing_slope), so a
+  # landing on a ledge is not led into the air either.
+  defp track_footing(c, target_guid, {_, y, _} = position, {vx, _vy, vz} = velocity, now) do
+    footing =
+      case Map.get(c, :target_footing) do
+        %{guid: ^target_guid, last: last, at: at} = f when position != last and now > at -> step_footing(f, position, now)
+        %{guid: ^target_guid} = f -> f
+        _ -> %{guid: target_guid, y: y, last: position, at: now, rise: 0.0, airborne: nil, vy: 0.0}
+      end
+
+    vy = if velocity == {0.0, 0.0, 0.0}, do: 0.0, else: footing.vy
+    {Map.put(c, :target_footing, footing), {vx, vy, vz}}
+  end
+
+  defp step_footing(f, {_, y, _} = position, now) do
+    {_, last_y, _} = f.last
+    rise = y - last_y
+    along = ground_distance(f.last, position)
+
+    airborne =
+      cond do
+        f.airborne == nil and rise > @footing_slope * along + @footing_step -> now
+        f.airborne == nil -> nil
+        y <= f.y + @footing_step -> nil
+        abs(rise) < @footing_level and abs(f.rise) < @footing_level -> nil
+        now - f.airborne > @footing_ms -> nil
+        true -> f.airborne
+      end
+
+    footing_y = if airborne, do: min(f.y, y), else: y
+    dt = (now - f.at) / 1000
+    cap = @footing_slope * along / dt
+    vy = ((footing_y - f.y) / dt) |> min(cap) |> max(-cap)
+    %{f | y: footing_y, last: position, at: now, rise: rise, airborne: airborne, vy: vy}
+  end
+
+  # Where the target stands (`track_footing/4`): its position at its footing's height.
+  defp footing(c, {x, y, z}) do
+    case Map.get(c, :target_footing) do
+      %{y: footing_y} -> {x, min(y, footing_y), z}
+      _ -> {x, y, z}
+    end
   end
 
   # Did this tick see the target somewhere new (`track_target/4`)?

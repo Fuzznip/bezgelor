@@ -1484,6 +1484,16 @@ Within each area the most gameplay-relevant entries come first.
   line, for flyers, for tethered creatures, and on maps with no terrain file. A point is never lowered. Evade,
   wander and patrol legs are not changed. Basis: the terrain heights are the client's; the tolerances are chosen.
   Where: `Zone.ChaseTerrain`. Status: designed.
+- **A jumping target is chased at its footing** (2026-12-09). A chase and a keep-pace aim at the height the target
+  stands at, and are led up and down by that height's vertical speed, not the target's own. A step of the target
+  that rises more than 0.5 m for each metre along the ground, and 0.25 m more, leaves the ground; its footing stays
+  at the height it left until it comes back down to within 0.25 m of it, stands level (two steps of less than 0.1 m
+  up or down) or has been off the ground for 1.5 s. The footing's vertical speed is at most that of a 0.5 slope at
+  the target's own speed along the ground. Basis: the jump's rise and fall, led by 500 ms, ended creature legs
+  metres above and under the ground, and creatures rose and sank after a player who kited away jumping (playtest;
+  `test/combat/chase_standoff_test.exs`, "a target that jumps"). The client's own movement state is not read: no
+  capture yet shows which of its flags marks a jump. Steps steeper than 0.5 (some stairs) count as leaving the ground
+  and are followed after 1.5 s. Where: `Zone.CreatureCombat.track_footing/4`. Status: designed.
 - **Reach counts half of each hit radius:** a creature's reach is its
   attack's range plus half its own hit radius and half its target's. Basis:
   the telegraph hit test counts the halves (NexusForever `Telegraph`:

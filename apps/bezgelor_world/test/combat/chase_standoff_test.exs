@@ -255,4 +255,74 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
              "the snared creature kept pace: gap #{snared.gap} m vs free #{free.gap} m"
     end
   end
+
+  describe "a target that jumps" do
+    # Fight a player at `path.(t) = {x, y}` (on the x axis), sampling the creature's height every
+    # 50 ms between ticks as a client draws it, and the end of each leg it is given.
+    defp fight_heights(c, path, ms) do
+      c = %{c | ai: AI.enter_combat(c.ai, @player)} |> CreatureCombat.entered_combat({0.0, 0.0, 0.0})
+
+      {steps, _c} =
+        Enum.flat_map_reduce(0..div(ms, @tick_ms), c, fn n, c ->
+          now = 1_000_000 + n * @tick_ms
+          {px, py} = path.(n * @tick_ms / 1000)
+          {c, _casts} = CreatureCombat.tick(c, %{@player => player_at({px / 1, py / 1, 0.0})}, now)
+          leg_end = with %{to: {_, y, _}} <- Map.get(c, :move), do: y
+
+          drawn =
+            for dt <- 0..(@tick_ms - 50)//50 do
+              {cx, cy, _} = CreatureCombat.current_position(c, now + dt)
+              %{t: (n * @tick_ms + dt) / 1000, x: cx, y: cy, leg_end: leg_end, player: {px, py}}
+            end
+
+          {drawn, c}
+        end)
+
+      steps
+    end
+
+    # A jump every 1.25 s, 2 m high, 0.75 s in the air.
+    defp hop(t) do
+      phase = :math.fmod(t, 1.25)
+      if phase < 0.75, do: 2.0 * (1.0 - :math.pow(phase / 0.375 - 1.0, 2)), else: 0.0
+    end
+
+    test "it stays on the ground under a player who kites away jumping" do
+      steps = creature() |> fight_heights(fn t -> {6.0 + @run * t, hop(t)} end, 5_000)
+
+
+      assert List.last(steps).x > 20.0, "the creature did not follow the player"
+
+      for s <- steps do
+        assert abs(s.y) < 0.01, "at #{s.t} s the creature was #{s.y} m off the ground (player at #{inspect(s.player)})"
+        assert s.leg_end == nil or abs(s.leg_end) < 0.01, "at #{s.t} s its leg ended #{s.leg_end} m off the ground"
+      end
+    end
+
+    test "it stays on the ground under a player who jumps in place" do
+      steps = creature() |> fight_heights(fn t -> {20.0, hop(t)} end, 5_000)
+
+      for s <- steps do
+        assert abs(s.y) < 0.01, "at #{s.t} s the creature was #{s.y} m off the ground"
+        assert s.leg_end == nil or abs(s.leg_end) < 0.01, "at #{s.t} s its leg ended #{s.leg_end} m off the ground"
+      end
+    end
+
+    test "it follows a player who jumps up onto a ledge" do
+      # A 2 m ledge from x 15: the player jumps up onto it (a rise no slope makes) and runs on along it.
+      path = fn t -> x = 6.0 + @run * t; {x, if(x >= 15.0, do: 2.0, else: 0.0)} end
+
+      final = creature() |> fight_heights(path, 5_000) |> List.last()
+      assert final.x > 15.0
+      assert abs(final.y - 2.0) < 0.5, "the creature at x #{final.x} is at #{final.y} m, the ledge at 2 m"
+    end
+
+    test "it still climbs after a player who runs up a slope" do
+      # 1 m up for every 4 along.
+      steps = creature() |> fight_heights(fn t -> x = 6.0 + @run * t; {x, x / 4} end, 4_000)
+
+      final = List.last(steps)
+      assert abs(final.y - final.x / 4) < 1.0, "the creature at x #{final.x} is at #{final.y} m, the slope at #{final.x / 4} m"
+    end
+  end
 end
