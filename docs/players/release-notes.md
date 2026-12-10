@@ -5,6 +5,16 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-10: Seek-N-Slaughter in Protogames Academy
+
+### ⬆️ Improvements
+
+- Protogames Academy: Seek-N-Slaughter has been reworked. He waits to be pulled, also after a wipe. (Community contribution)
+- Seek-N-Slaughter's Homing Missile comes 10 seconds into the fight and every 25 seconds after, and can pick anyone in the group within his room. (Community contribution)
+- Seek-N-Slaughter's Barrage comes 15 seconds into the fight, then 25 seconds after each one ends or is interrupted. (Community contribution)
+- Seek-N-Slaughter sends out a Bomb-O-Tron in the middle of the room at 75, 50 and 25 percent health. Taking him past more than one of these at once sends out only one bomb. (Community contribution)
+- A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed. (Community contribution)
+
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 
 ### ✨ New Features
