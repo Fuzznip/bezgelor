@@ -26,6 +26,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorData.Instances
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
   alias BezgelorWorld.Script.{Context, Encounter, Registry}
@@ -1765,24 +1766,33 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
     # (the tester's reference videos, 2026-12-09: in place of a swing, at 75%, 50% and 25% of his health; not on a timer.
     # The tester, 2026-12-09: "going straight from 75 to 25 in one MoO should only spawn one bomb", like a phase skip)
-    test "he puts down a Bomb-O-Tron at 75%, 50% and 25% of his health; thresholds passed in one hit give one bomb" do
+    # (the tester, 2026-12-09: each bomb comes with the warning "Destroy the Bomb-O-Tron before it detonates!",
+    # LocalizedText 634999, shown to the whole group as an Urgent story panel)
+    test "he puts down a Bomb-O-Tron at 75%, 50% and 25% of his health; thresholds passed in one hit give one bomb; each comes with its warning" do
       assert spec_for(@seek).extra["bomb_at_health"] == [75, 50, 25]
       spec = spec(@seek, abilities: ["Spawn Battlebot"], first: 3_600_000, every: nil)
       {zone, player, guid} = fight(@seek, spec, @seek_home, seek_at(4.0)) |> pull()
       bombs = fn -> length(creatures_of(zone, 67_724, @seek_home, 1.0)) end
 
+      warnings = fn ->
+        Enum.count(actions(zone), &match?({_, {:packet, :players, %ServerStoryPanelCustomShow{text_id: 634_999, panel_type: 6, duration_ms: 5_000}}}, &1))
+      end
+
       health_pct(zone, guid, player, 80)
       Process.sleep(500)
       assert bombs.() == 0, "a bomb before 75%"
+      assert warnings.() == 0, "a warning before 75%"
 
       health_pct(zone, guid, player, 74)
       assert eventually(fn -> bombs.() == 1 end, 2_000), "no bomb at 75%"
+      assert warnings.() == 1, "no warning with the bomb"
 
       # one hit past 50% and 25%: one bomb, the other threshold is skipped
       health_pct(zone, guid, player, 20)
       assert eventually(fn -> bombs.() == 2 end, 2_000), "no bomb after 50% and 25%"
       Process.sleep(500)
       assert bombs.() == 2, "a bomb for each threshold of one hit"
+      assert warnings.() == 2, "one warning per bomb"
       assert script_errors(zone) == []
     end
 

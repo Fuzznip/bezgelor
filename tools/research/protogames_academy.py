@@ -431,7 +431,7 @@ def iruki_script():
 
 def seek_script():
     # (the middle of the room, his spawn point: WorldLocation 50174, the arena anchor of objective 4497)
-    bombs = [spawn(nv(67724, 71204), tag='bombs', faction=233, attack=True, at=[-19777.14, -946.84, -29457.42])]
+    bombs = [spawn(nv(67724, 71204), tag='bombs', faction=233, attack=True, at=[-19777.14, -946.84, -29457.42]), {'story_panel': 634999}]
     return {
         'module': 'ProtogamesAcademy.SeekNSlaughter',
         'label': 'derived (spells, telegraphs, interrupt armor of Barrage, Bomb-O-Tron) / reference (health, Barrage, the circle, Bomb-O-Tron) / guess (cadence, interrupt armor outside Barrage)',
@@ -456,7 +456,7 @@ def seek_script():
                    'Spell4 76282 / 76287 / 76304 "e4497 - Seek-N-Slaughter - Missile"; a unit casts the circle at the player (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000, so the client places it by its targetTypeFlags 2 on the cast\'s primary target), so it goes where they go and its chain hurts whoever stands within 5 m of them when it fills: the player carries it out of the group (tester\'s checklist, 2026-12-05)',
                    hazard={**hz(nv(6500, 4000)), 'cast_at': 'player'}, target_range='spell'),
                 ab('Spawn Battlebot', None, 3600000, None, 'self',
-                   'derived (Spell4 76345 "Spawn Battlebot": summon c67724 Bomb-O-Tron, one) / reference (the tester\'s reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: "on top of where the boss initially spawns")',
+                   'derived (Spell4 76345 "Spawn Battlebot": summon c67724 Bomb-O-Tron, one) / reference (the tester\'s reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: "on top of where the boss initially spawns") / reference (the tester, 2026-12-09: each time a bomb appears the warning "Destroy the $(creature=67724) before it detonates!", LocalizedText 634999) / guess (how it shows: an Urgent story panel for 5 s, as a dungeon boss\'s warning in StoryPanel 2073; no StoryPanel row carries this line, so it is sent as a custom panel)',
                    'The bombs are spawned by the script (Creature2 67724 / 71204); its first_ms is an hour: it never starts by itself, the module starts it at each threshold of extra.bomb_at_health; each bomb explodes 20 s later unless killed (the kit below)', actions=bombs),
             ],
             'extra': {

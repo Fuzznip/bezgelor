@@ -10654,6 +10654,12 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   the boss initially spawns"), guess (the bomb comes at once rather than at his next swing). Where: `extra.bomb_at_health`,
   the spawn's `at`,
   `Scripts.ProtogamesAcademy.SeekNSlaughter` `on_damaged/3`. Status: designed.
+- **Each Bomb-O-Tron comes with the warning "Destroy the Bomb-O-Tron before it detonates!" (LocalizedText 634999) in
+  the Urgent story panel, the centre-screen warning, for 5 s, to everyone in the instance.** Basis: reference (the
+  tester, 2026-12-09: the warning shows whenever a bomb appears), guess (how and for how long: no StoryPanel row carries
+  this line, so it goes as a custom panel; Urgent and 5 s as a dungeon boss's warning row, StoryPanel 2073 "King
+  Honeygrave summons swarms ..."). Where: the `story_panel` action of Spawn Battlebot in `protogames-academy.json`
+  (`Script.EncounterSpec`, ServerStoryPanelCustomShow). Status: guess.
 - **A Bomb-O-Tron's Explosion shows its 20 s cast bar but no circle on the ground.** Basis: derived (TelegraphDamage
   14112, a 200 m circle, has telegraphDamageFlags 0x4000: the client draws it only at a TelegraphPositions entry the
   server sends), reference (a tester's review of reference videos, 2026-12-09: no circle; the group goes to the bomb to

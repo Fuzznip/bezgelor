@@ -5040,9 +5040,12 @@
          ],
          "faction": 233,
          "attack": true
+        },
+        {
+         "story_panel": 634999
         }
        ],
-       "basis": "derived (Spell4 76345 \"Spawn Battlebot\": summon c67724 Bomb-O-Tron, one) / reference (the tester's reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: \"on top of where the boss initially spawns\"); The bombs are spawned by the script (Creature2 67724 / 71204); its first_ms is an hour: it never starts by itself, the module starts it at each threshold of extra.bomb_at_health; each bomb explodes 20 s later unless killed (the kit below)",
+       "basis": "derived (Spell4 76345 \"Spawn Battlebot\": summon c67724 Bomb-O-Tron, one) / reference (the tester's reference videos, 2026-12-09: one bomb in place of a swing at 75%, 50% and 25% of his health, not on a timer; veteran as normal for now) / derived (where it lands: the middle of the room, where he first appears, his spawn point WorldLocation 50174, the arena anchor of objective 4497; the tester, 2026-12-09: \"on top of where the boss initially spawns\") / reference (the tester, 2026-12-09: each time a bomb appears the warning \"Destroy the $(creature=67724) before it detonates!\", LocalizedText 634999) / guess (how it shows: an Urgent story panel for 5 s, as a dungeon boss's warning in StoryPanel 2073; no StoryPanel row carries this line, so it is sent as a custom panel); The bombs are spawned by the script (Creature2 67724 / 71204); its first_ms is an hour: it never starts by itself, the module starts it at each threshold of extra.bomb_at_health; each bomb explodes 20 s later unless killed (the kit below)",
        "provenance": "reference"
       }
      ],

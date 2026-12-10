@@ -92,6 +92,23 @@ defmodule BezgelorWorld.TalkingHeadsZoneTest do
     refute {7439, 0} in lines, "her opening line again as she falls"
   end
 
+  test "Protogames Academy: Phineas congratulates the group when Seek-N-Slaughter falls (7443)" do
+    zone = start(@protogames_academy)
+    player = enter(zone, connection(), position: {-19_777.0, -946.8, -29_457.0}, character: [level: 10])
+    collect_packets(500)
+
+    {:ok, guid} = Instance.spawn_creature(zone, 1, {-19_772.0, -946.8, -29_457.0})
+
+    :ok =
+      Instance.update_creature(zone, guid, fn c ->
+        %{c | entity: %{c.entity | creature_id: 67_668, level: 10}, ai: AI.new(c.entity.position, wander_enabled: false)}
+      end)
+
+    damage(zone, guid, player, 10_000_000)
+    lines = messages(collect_packets(1_500))
+    assert {7443, 0} in lines, "#{inspect(lines)}"
+  end
+
   # "Our contestants have overcome every challenge, but will they finally meet their match with this one foe?" is said
   # after Icebox Mk. 2, so it introduces Super-Invulnotron and not Wrathbone (a tester's review of reference videos;
   # not built: the data plays it when Wrathbone's objective opens).

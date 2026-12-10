@@ -13,7 +13,7 @@ Of the **25,805** pieces of generated data on this page, **3,738** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,157 | 51.0% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,910 | 34.5% |
 
-Besides the data, 2,098 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 566 of them are guesses or still to be tuned.
+Besides the data, 2,100 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 567 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -120,8 +120,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 80 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 334 / 739 |
-| **All** | 3,738 | 13,157 | 8,910 | 34.5% | 566 / 2,098 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 335 / 741 |
+| **All** | 3,738 | 13,157 | 8,910 | 34.5% | 567 / 2,100 |
 
 ## Combat and classes
 
@@ -7420,7 +7420,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-739 entries in the [designed-values register](../design/designed-values.md): 334 guess or to tune, 353 designed with a stated basis, 4 deviations from NexusForever, 48 taken from the client.
+741 entries in the [designed-values register](../design/designed-values.md): 335 guess or to tune, 353 designed with a stated basis, 4 deviations from NexusForever, 49 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7454,7 +7454,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 16 | 6 | 10 | 0 | 0 |
 | Player ideas (`/c idea`) | 3 | 1 | 2 | 0 | 0 |
-| Protogames Academy (dungeon, Level 1 and 2) | 56 | 27 | 28 | 0 | 1 |
+| Protogames Academy (dungeon, Level 1 and 2) | 58 | 28 | 28 | 0 | 2 |
 | Protostar's SuperMall-in-the-Sky (Winterfest) | 4 | 0 | 4 | 0 | 0 |
 | Provenance and the WildStar delta | 4 | 0 | 4 | 0 | 0 |
 | Redmoon Terror (raid, Levels 1-3) | 31 | 18 | 13 | 0 | 0 |
@@ -7586,6 +7586,7 @@ The guesses and the values still to tune:
 | Protogames Academy (dungeon, Level 1 and 2) | Iruki: Energy Bolt only until 66% of his health; at 66% and again at 33% one set: Annihilate (10 s), then Meteor Fire and Shield and Destroy together; after ... | guess. While Annihilate goes off he is also untargetable: no spell takes him as a target, so players see no hits on... |
 | Protogames Academy (dungeon, Level 1 and 2) | Annihilate's safe bubble: a Donut Anchor at one of two places, chosen at random: his ready circle (WL48842, -24400.12, -974.67, -28977.07) and a place on the... | guess |
 | Protogames Academy (dungeon, Level 1 and 2) | Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m; a unit casts the 6 m circle at each player 0.6 s after it appears, and the ... | guess |
+| Protogames Academy (dungeon, Level 1 and 2) | Each Bomb-O-Tron comes with the warning "Destroy the Bomb-O-Tron before it detonates!" (LocalizedText 634999) in the Urgent story panel, the centre-screen wa... | guess |
 | Protogames Academy (dungeon, Level 1 and 2) | Seek-N-Slaughter's Homing Missile: a unit casts the 5 m circle (76282) at one player, so the client draws it on them and it goes where they go; when it fills... | guess |
 | Protogames Academy (dungeon, Level 1 and 2) | Icebox Mk. 2: interrupt armor 2 throughout, a Frost Machine at the pull (a second below 50%), Melee Mech probes (two per wave) that detonate after 25 s; the ... | guess |
 | Protogames Academy (dungeon, Level 1 and 2) | Super-Invulnotron: shielded from the first wave; each wave brings an Energized Generator and three Botherbots; destroying the generator shatters the shield (... | guess |
