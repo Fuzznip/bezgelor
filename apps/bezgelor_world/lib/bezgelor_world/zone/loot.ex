@@ -170,7 +170,7 @@ defmodule BezgelorWorld.Zone.Loot do
     config = Config.get()
     profile = creature_id |> Profile.for_creature(creature.level || 1, config) |> instance_add(state)
 
-    if Profile.lootable?(profile) do
+    if Profile.lootable?(profile) and not summoned_add?(state, creature) do
       parties = parties(state, profile, tag, Enum.uniq([killer | guids]), creature.position, config)
       Enum.reduce(parties, state, &drop_for_party(&2, &1, profile, creature, config))
     else
@@ -183,6 +183,24 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   def killed(state, _killer, _guids, _creature), do: state
+
+  # Designed: an add drops nothing. A creature another unit put into the world (a SummonCreature spell's
+  # summon, a creature script's spawn: its spawn def names the `summon`er) goes with its summoner, so it is
+  # part of the summoner's fight, not loot of its own. A spawn that says `loot: true` has no summoner, and one the
+  # instance names as a boss (a boss an encounter brings out) still drops. docs/design/designed-values.md ("Loot").
+  defp summoned_add?(state, %Entity{guid: guid, creature_id: id}) do
+    case Map.get(state.zone_creatures.creatures, guid) do
+      %{spawn_def: %{summon: owner}} when not is_nil(owner) -> not instance_boss?(state, id)
+      _ -> false
+    end
+  end
+
+  defp instance_boss?(state, id) do
+    case BezgelorData.Instances.for_world(Map.get(state, :zone_id)) do
+      %{} = doc -> MapSet.member?(instance_bosses(doc), id)
+      _ -> false
+    end
+  end
 
   # Designed: inside an instance, boss loot is its bosses'. A creature whose Creature2Difficulty is Prime for a
   # group or a raid (the `:group_boss` / `:raid_boss` tiers) that the instance does not name as a boss (an

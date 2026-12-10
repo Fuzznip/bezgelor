@@ -2235,6 +2235,15 @@ table or NF data has drop rates) and **to tune**.
   source). No static instance spawn is affected (none is Prime for a group or raid without being named a boss);
   world bosses (`kind` "world_boss") and instances that name no boss are left as they were. Where: `Zone.Loot`
   (`instance_add/2`), `test/loot/instance_adds_loot_test.exs`. Status: designed.
+- **An add drops nothing** (2026-12-09). A creature another unit put into the world goes with its summoner and drops
+  no loot at all, not even credits or trash: a SummonCreature spell's summon (`Zone.Summons`) and a creature script's
+  spawn (an encounter's adds, its hazards). Both carry their summoner in the spawn def (`summon`). A spawn that says
+  `loot: true` (`{"spawn": id, "loot": true}` in an encounter) is not an add, and neither is a creature the
+  instance names as a boss (a boss an encounter brings out). A map script's spawns (world bosses, event waves) drop
+  as before. Basis: an add is part of its summoner's fight, and a group could farm the adds of a boss and wipe.
+  Special cases that dropped on retail are to be added back with `loot: true`. Where: `Zone.Loot`
+  (`summoned_add?/2`), `Zone.ScriptHooks` (`spawn/6`), `test/loot/instance_adds_loot_test.exs`,
+  `test/bezgelor_world/script/spawn_summoner_test.exs`. Status: designed.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
   `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
   for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
