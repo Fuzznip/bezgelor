@@ -22,6 +22,10 @@
       {
         "text": "A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed.",
         "credit": "Community contribution"
+      },
+      {
+        "text": "A warning appears in the middle of the screen each time Seek-N-Slaughter sends out a Bomb-O-Tron.",
+        "credit": "Community contribution"
       }
     ]
   },

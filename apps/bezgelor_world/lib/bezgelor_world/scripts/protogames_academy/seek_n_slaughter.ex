@@ -86,7 +86,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SeekNSlaughter do
   def on_timer(:barrage_end, _data, ctx),
     do: {[{:set_interrupt_armor, :self, -1}] ++ next_barrage(ctx), %{state(ctx) | barrage: false}}
 
-
   # The bomb: the Spawn Battlebot ability's own actions. While he cannot act it waits (the ability's retry, under this
   # timer's name, so that it stays the one bomb waiting).
   def on_timer(:bomb, data, ctx) do

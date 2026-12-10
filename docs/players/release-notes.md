@@ -14,6 +14,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Seek-N-Slaughter's Barrage comes 15 seconds into the fight, then 25 seconds after each one ends or is interrupted. (Community contribution)
 - Seek-N-Slaughter sends out a Bomb-O-Tron in the middle of the room at 75, 50 and 25 percent health. Taking him past more than one of these at once sends out only one bomb. (Community contribution)
 - A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed. (Community contribution)
+- A warning appears in the middle of the screen each time Seek-N-Slaughter sends out a Bomb-O-Tron. (Community contribution)
 
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 
