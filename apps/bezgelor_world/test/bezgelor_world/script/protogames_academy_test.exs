@@ -1875,7 +1875,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert Enum.all?(lines, fn {_, ids} -> length(ids) <= 1 end)
     end
 
-    test "the frost is a field: every second of the aura it takes whoever stands in the three quarters the machine does not face, or within 8 m of it, whoever stood there as the cast ended" do
+    test "the frost is a field: every second of the aura it takes whoever stands in the three quarters the machine does not face, or within 8 m of it, whether or not they stood there as the cast ended" do
       _ = capture_creature_spells()
       {zone, safe_player, guid} = icebox_fight()
       hit_player = join(zone, id: 7_703, position: {4.0, 0.0, 4.0})

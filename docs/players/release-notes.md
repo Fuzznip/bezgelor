@@ -5,6 +5,23 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-10: Icebox Mk. 2 in Protogames Academy
+
+### ⬆️ Improvements
+
+- Protogames Academy: Icebox Mk. 2 waits to be pulled, and his Frost Machine stands in the middle of the arena from the start.
+- Protogames Academy: the Frost Machine freezes three quarters of the room and leaves one quarter safe, a different one each time. The frost hurts every second you stand in it.
+- Protogames Academy: a warning appears in the middle of the screen each time the Frost Machine activates, and the chat log says when Melee Mechs join the fight.
+- Protogames Academy: Melee Mechs come in threes from the Frost Machine's second cast. A new wave waits while mechs of an earlier one are still alive.
+- Protogames Academy: Icebox Mk. 2 hits his target with melee attacks and Blast, and none of his attacks can be interrupted.
+- Protogames Academy: Phineas comments on the Frost Machine during the Icebox Mk. 2 fight.
+
+### 🔧 Fixes
+
+- Protogames Academy: Phineas's line about managing threat plays when the Icebox Mk. 2 fight begins, not at Seek-N-Slaughter.
+- Protogames Academy: Phineas introduces Super-Invulnotron after Icebox Mk. 2 falls.
+- A communicator line that opens a dungeon objective no longer plays again each time the objective makes progress.
+
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 
 ### ✨ New Features
