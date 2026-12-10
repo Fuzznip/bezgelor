@@ -5,10 +5,11 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-10: Creatures stay on the ground when you jump
+## 2026-12-10: Boss adds drop no loot, and creatures stay on the ground when you jump
 
 ### 🔧 Fixes
 
+- Creatures a boss brings into a fight no longer drop loot, so its adds can no longer be farmed for credits and junk. The Phageborn Convergence council in Genetic Archives still drops its loot.
 - Creatures chasing a player who jumps no longer rise and sink with the jump. They stay on the ground and still follow you up slopes and onto ledges.
 
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
