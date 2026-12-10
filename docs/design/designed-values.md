@@ -1493,7 +1493,7 @@ Within each area the most gameplay-relevant entries come first.
   metres above and under the ground, and creatures rose and sank after a player who kited away jumping (playtest;
   `test/combat/chase_standoff_test.exs`, "a target that jumps"). The client's own movement state is not read: no
   capture yet shows which of its flags marks a jump. Steps steeper than 0.5 (some stairs) count as leaving the ground
-  and are followed after 1.5 s. Where: `Zone.CreatureCombat.track_footing/4`. Status: designed.
+  and are followed after 1.5 s. Where: `Zone.CreatureCombat.track_footing/5`. Status: designed.
 - **Reach counts half of each hit radius:** a creature's reach is its
   attack's range plus half its own hit radius and half its target's. Basis:
   the telegraph hit test counts the halves (NexusForever `Telegraph`:

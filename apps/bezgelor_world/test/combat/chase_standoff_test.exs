@@ -290,7 +290,6 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
     test "it stays on the ground under a player who kites away jumping" do
       steps = creature() |> fight_heights(fn t -> {6.0 + @run * t, hop(t)} end, 5_000)
 
-
       assert List.last(steps).x > 20.0, "the creature did not follow the player"
 
       for s <- steps do
@@ -310,7 +309,10 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
 
     test "it follows a player who jumps up onto a ledge" do
       # A 2 m ledge from x 15: the player jumps up onto it (a rise no slope makes) and runs on along it.
-      path = fn t -> x = 6.0 + @run * t; {x, if(x >= 15.0, do: 2.0, else: 0.0)} end
+      path = fn t ->
+        x = 6.0 + @run * t
+        {x, if(x >= 15.0, do: 2.0, else: 0.0)}
+      end
 
       final = creature() |> fight_heights(path, 5_000) |> List.last()
       assert final.x > 15.0
@@ -319,7 +321,12 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
 
     test "it still climbs after a player who runs up a slope" do
       # 1 m up for every 4 along.
-      steps = creature() |> fight_heights(fn t -> x = 6.0 + @run * t; {x, x / 4} end, 4_000)
+      path = fn t ->
+        x = 6.0 + @run * t
+        {x, x / 4}
+      end
+
+      steps = creature() |> fight_heights(path, 4_000)
 
       final = List.last(steps)
       assert abs(final.y - final.x / 4) < 1.0, "the creature at x #{final.x} is at #{final.y} m, the slope at #{final.x / 4} m"

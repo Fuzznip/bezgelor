@@ -110,7 +110,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # A target moving faster than this (units/s, horizontally) is "moving".
   @moving_speed 1.0
   # A target in mid-air (a jump, a double jump) is chased at its footing, not where it hangs
-  # (`track_footing/4`). A step that rises more than @footing_slope m for each metre along the
+  # (`track_footing/5`). A step that rises more than @footing_slope m for each metre along the
   # ground, and @footing_step more, leaves the ground; the footing stays at the height it left
   # until the target comes back down to it, stands level (two steps of less than @footing_level
   # up or down) or has been off the ground for @footing_ms. Designed
@@ -1414,7 +1414,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     %{f | y: footing_y, last: position, at: now, rise: rise, airborne: airborne, vy: vy}
   end
 
-  # Where the target stands (`track_footing/4`): its position at its footing's height.
+  # Where the target stands (`track_footing/5`): its position at its footing's height.
   defp footing(c, {x, y, z}) do
     case Map.get(c, :target_footing) do
       %{y: footing_y} -> {x, min(y, footing_y), z}
