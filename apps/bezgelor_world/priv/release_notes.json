@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "Boss adds drop no loot",
+    "fixed": [
+      "Creatures a boss brings into a fight no longer drop loot, so its adds can no longer be farmed for credits and junk. The Phageborn Convergence council in Genetic Archives still drops its loot."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-09",
     "title": "OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes",
