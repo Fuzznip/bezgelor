@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "Creatures stay on the ground when you jump",
+    "fixed": [
+      "Creatures chasing a player who jumps no longer rise and sink with the jump. They stay on the ground and still follow you up slopes and onto ledges."
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-09",
     "title": "OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes",
