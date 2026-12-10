@@ -10668,6 +10668,10 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   derived (TelegraphDamage 14093 / 15325 has neither 0x1000 nor 0x4000: the client places it by its `targetTypeFlags`
   2 on the cast's primary target, as Iruki's Meteor Fire circle), guess (the tester's checklist, 2026-12-05: "a filling
   circle on one player, to be carried out of the group"). Where: `hazard.cast_at` of the ability. Status: guess.
+- **Seek-N-Slaughter's Homing Missile picks any living player within 60 m of him, the spell's own reach, not within
+  the designed 40 m of `random_player` picks.** Basis: derived (Spell4 76282 and 81702 maxRange 60), reference (the
+  tester, 2026-12-09: "a random person in the group"). Where: ability `"target_range": "spell"` in
+  `protogames-academy.json` (`Script.Encounter` reads the Spell4's maxRange). Status: derived.
 - **Seek-N-Slaughter's cadences: Homing Missile 10 s into the fight, then every 25 s; Barrage 15 s into the fight, then
   25 s after the cast finishes or, when it is interrupted, 25 s from the moment his Moment of Opportunity starts.**
   Basis: reference (a tester's timing of reference videos, 2026-12-09). Where: the abilities' `first_ms` / `every_ms`,
