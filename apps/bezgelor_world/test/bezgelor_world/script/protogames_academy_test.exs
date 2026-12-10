@@ -468,6 +468,18 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
   defp untouchable?(zone, guid), do: Instance.get_creature(zone, guid).script_flags |> Map.get(:invulnerable, false)
 
+  # A player's running spell cooldowns (`%{spell4_id => remaining_ms}`), and setting them.
+  defp player_cooldowns({zone_id, instance_id}, player) do
+    caster = :sys.get_state(Instance.via_tuple(zone_id, instance_id)).player_info[player].caster
+    BezgelorWorld.Spell.Caster.remaining_cooldowns(caster, System.monotonic_time(:millisecond))
+  end
+
+  defp put_cooldowns({zone_id, instance_id}, player, remaining) do
+    :sys.replace_state(Instance.via_tuple(zone_id, instance_id), fn state ->
+      update_in(state.player_info[player].caster, &BezgelorWorld.Spell.Caster.with_cooldowns(&1, remaining, System.monotonic_time(:millisecond)))
+    end)
+  end
+
   # The unit a player's Tether is measured from, or nil.
   defp player_auras({zone_id, instance_id}, player), do: :sys.get_state(Instance.via_tuple(zone_id, instance_id)).player_info[player][:auras] || %{}
   # The crowd-control states on a player (CCState ids: 8 Knockdown, 20 Tether, 24 Subdue).
@@ -684,6 +696,22 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> tethered_to(zone, player) == nil end, 2_000), "still tethered with the anchor gone"
       assert eventually(fn -> tether_lines(zone, player, anchor.entity.guid) == [] end, 2_000), "the line outlived the tether"
       assert eventually(fn -> creatures_of(zone, 33_916, {24.0, 0.0, 0.0}, 1.0) == [] end, 2_000)
+      assert script_errors(zone) == []
+    end
+
+    test "his throw ends every cooldown of each player it hits; the first cast, which throws nobody, leaves them" do
+      spec = quick(spec(@invulnotron, abilities: []))
+      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      # (an interrupt of 30 s and a spell of 2 min, both just used)
+      put_cooldowns(zone, player, %{19_190 => 30_000, 23_276 => 120_000})
+      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
+      assert map_size(player_cooldowns(zone, player)) == 2, "the first cast, which throws nobody, ended a cooldown"
+
+      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_101]])
+      assert eventually(fn -> 76_109 in casts(zone) end, 13_000), "no second cast"
+      assert_action(zone, {:push, ^player, _, _})
+      assert_action(zone, {:reset_cooldowns, ^player})
+      assert player_cooldowns(zone, player) == %{}
       assert script_errors(zone) == []
     end
 

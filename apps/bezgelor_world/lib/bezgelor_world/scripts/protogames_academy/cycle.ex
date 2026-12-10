@@ -32,7 +32,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
   A variant with `"pushback": true` throws every living player away from the boss when the cast begins
   (`"pushback": {"by_m", "ms", "height_m", "knockdown"}` of the cycle: `by_m` further from him along the line
   from him to where they stand, a flight of `ms`; with a `knockdown` aura they land knocked down, without one
-  they move again as soon as they land). A throw always goes away from him: it stops at the arena's edge
+  they move again as soon as they land; with `"reset_cooldowns": true` every spell cooldown of a player he throws
+  ends, so their interrupts are ready for the cast: Invulnotron, a tester's account of the live fight, 2026-12-10).
+  A throw always goes away from him: it stops at the arena's edge
   (below) and never brings anyone nearer to him. A variant's `hold` is a crowd control
   that lasts until the player ends it themselves, put on each of them as they land:
 
@@ -119,6 +121,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
     variant = variant(ctx)
     v = variants[to_string(variant)] || variants |> Enum.max_by(fn {k, _} -> k end) |> elem(1)
     {thrown, landings} = pushback(ctx, cfg, v)
+    # (with `reset_cooldowns` a player he throws has every cooldown back: Invulnotron)
+    thrown = if (cfg["pushback"] || %{})["reset_cooldowns"], do: thrown ++ for({:push, guid, _, _} <- thrown, do: {:reset_cooldowns, guid}), else: thrown
     # (what the last cast left on a player goes: they are thrown again)
     freed = if thrown != [] or v["hold"], do: release_all(s), else: []
     hold = if thrown != [] or v["hold"], do: [{:timer, :cycle_hold, (if(thrown != [], do: (cfg["pushback"] || %{})["ms"] || 1_500, else: 0)) + 50, landings}], else: []

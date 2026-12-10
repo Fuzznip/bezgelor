@@ -2002,7 +2002,8 @@
        "pushback": {
         "by_m": 20.0,
         "ms": 1400,
-        "height_m": 10.0
+        "height_m": 10.0,
+        "reset_cooldowns": true
        },
        "variants": {
         "1": {

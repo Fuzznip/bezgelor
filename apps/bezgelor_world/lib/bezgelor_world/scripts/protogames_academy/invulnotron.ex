@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Invulnotron do
     * an interrupt that gets through cancels the cast, drops the shield and gives the 10 s Moment of
       Opportunity (76107). The next cast begins when it ends, whatever his health;
     * every later cast throws the group back; nobody is knocked down, and a player moves again as soon
-      as they land. Above a third of his health each player
+      as they land. The throw ends every cooldown of each player it hits, so their interrupts are ready
+      (a tester's account of the live fight, 2026-12-10). Above a third of his health each player
       is also tethered to a Tether Anchor (76110) and has to destroy it; below, each is disarmed (Subdue
       76112) and has to walk to their weapon. Neither ends by itself (`Cycle`'s moduledoc);
     * a cast that completes kills everyone.

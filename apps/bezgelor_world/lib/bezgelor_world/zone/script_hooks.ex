@@ -1824,6 +1824,33 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  # Every running spell cooldown of players ends: `{:reset_cooldowns, who}` (Invulnotron's
+  # throw). The client is told each one is over with a ServerSpellCooldownStart of 0 ms, as a
+  # ModifySpellCooldown that ends one is.
+  defp apply_action(state, key, {:reset_cooldowns, who}, _e) do
+    now = System.monotonic_time(:millisecond)
+
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      case state.player_info[guid] do
+        %{caster: caster} = info ->
+          {caster, ended} = BezgelorWorld.Spell.Caster.reset_cooldowns(caster, now)
+          state = put_in(state.player_info[guid], %{info | caster: caster})
+
+          for id <- ended,
+              do:
+                send_packet(state, guid, %World.ServerSpellCooldownStart{
+                  spell4_id: id,
+                  time_remaining_ms: 0
+                })
+
+          state
+
+        _ ->
+          state
+      end
+    end)
+  end
+
   defp apply_action(state, key, {:award, who, achievement_id, bit}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       if Map.has_key?(state.player_info, guid),

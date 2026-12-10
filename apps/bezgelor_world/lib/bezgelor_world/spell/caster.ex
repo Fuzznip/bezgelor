@@ -437,6 +437,16 @@ defmodule BezgelorWorld.Spell.Caster do
     for {id, until} <- cooldowns, until > now, into: %{}, do: {id, until - now}
   end
 
+  @doc """
+  Every spell cooldown ends at once (a boss's reset, `{:reset_cooldowns, who}` of a script):
+  `{caster, spell4_ids}`, the ids of those that were still running at `now`, sorted.
+  """
+  @spec reset_cooldowns(t(), integer()) :: {t(), [non_neg_integer()]}
+  def reset_cooldowns(%__MODULE__{cooldowns: cooldowns} = caster, now) do
+    running = for {id, until} <- Enum.sort(cooldowns), until > now, do: id
+    {%{caster | cooldowns: %{}}, running}
+  end
+
   @doc "Is a cast for the item use `key` (`%{guid: item guid, ...}`) still waiting to execute?"
   @spec item_use_pending?(t(), term()) :: boolean()
   def item_use_pending?(%__MODULE__{pending: pending}, key) do
