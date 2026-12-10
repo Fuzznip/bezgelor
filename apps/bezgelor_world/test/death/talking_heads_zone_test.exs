@@ -121,6 +121,25 @@ defmodule BezgelorWorld.TalkingHeadsZoneTest do
     assert {7446, 0} in messages(collect_packets(1_500))
   end
 
+  # Phineas's "Let's see how well these contestants manage threat when asked to move around" (7444) plays as Icebox
+  # Mk. 2's assessment opens; his kill counts toward that objective, which comes as `:active` too, and the line played
+  # again before the one after his fall (a tester on the client, 2026-12-09).
+  test "Protogames Academy: an objective's opening line plays as it opens, not again as it counts; again if it reopens" do
+    zone = start(@protogames_academy)
+    enter(zone, connection(), position: {-24_330.0, -974.0, -28_917.0}, character: [level: 10])
+    collect_packets(500)
+
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4498, :active, 0])
+    assert {7444, 0} in messages(collect_packets(1_000)), "7444 as Icebox Mk. 2's assessment opens"
+
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4498, :active, 1])
+    refute {7444, 0} in messages(collect_packets(1_000)), "7444 again as the objective counted"
+
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4498, :failed, 0])
+    trigger(zone, "TalkingHeads", :on_public_event_objective, [667, 4498, :active, 0])
+    assert {7444, 0} in messages(collect_packets(1_000)), "no 7444 as the objective opened again"
+  end
+
   test "Ultimate Protogames: a contestant's death gets the announcer's commentary (ServerStoryTextCommunicator)" do
     zone = start(@ultimate_protogames)
     player = enter(zone, connection(), position: {0.0, 0.0, 0.0}, character: [level: 50])

@@ -86,8 +86,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
   # The bosses that appear out of combat and wait for an ordinary pull: someone comes within their aggro range or strikes
   # them. Neither the ready circle nor Phineas's line starts the fight (Iruki: a tester's review of reference videos,
-  # 2026-12-08, unlike the first two bosses).
-  @pulled ["iruki"]
+  # 2026-12-08, unlike the first two bosses; Icebox Mk. 2: the tester, 2026-12-09).
+  @pulled ["iruki", "icebox"]
 
   # The gather before boss n (index in @order): its objective and the place (`routes.transfers.positions`) of its
   # volume, the objective's WorldLocation2 (derived; counted within the ring, 8.5 m: the definition's `radii`). The first room's two, Gromka's and the

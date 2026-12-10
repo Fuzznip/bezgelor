@@ -10648,21 +10648,34 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   videos, 2026-12-05 and 2026-12-08: melee, a line on its own short cooldown, nothing to interrupt); derived (76460's
   3 m range: it is cast at whom he fights); designed (the 8 s and 5 s: no source gives a cooldown, the client row has
   none). Where: `encounters.icebox` (`abilities`, `interrupt_armor`). Status: designed, to tune.
-- **Icebox Mk. 2's Frost Machine: one, appearing at 90% of his health; it casts Frost Blast at once and again 10 s after
-  each cast ends, until he dies; each cast faces one of four directions (yaw 0, 90, 180, 270 degrees: the world's axes),
-  chosen at random but never the last one's, and that quadrant is the safe one; three Melee Mechs come out of it, 4 m
-  from it, as each cast begins. It cannot be attacked and attacks nobody.** Basis: guess (a tester's review of reference
-  videos, 2026-12-05 and 2026-12-08: about 90%, one machine, the 270 degree attack with one safe cardinal quadrant, the
-  10 s cast and the 10 s gap, never the same quadrant twice, three mechs per cast); derived (Frost Blast is the normal row
-  79253, a 10 s cast; its TelegraphDamage 14208 is a Pie, shape 5, 90 m and 90 degrees, which by NexusForever's hit test,
-  ours too, takes everything within 90 m except the 90 degree wedge the caster faces: the 270 degree attack; as the cast
-  ends it proxies the Frost Blast Aura 76576, the same Pie and an 8 m circle, tech 2 every second for 10 s, on whoever
-  stands there; the rows 79255 / 79256, "Frost Blast - 180 / 270", are marked [UNUSED] and draw rings, not wedges, so they
-  are not used). The 90 is the tester's estimate. The machine's place, the middle of the arena (WorldLocation2 50174 of
-  objective 4498, where he also appears), and the quadrants along the world's axes are ours: no table orients them; a
-  tester places them with `/c script mark`. That it cannot be attacked, and the mechs' 4 m, are ours. Where:
-  `encounters.icebox.script.encounter.extra.frost_machine`, `Scripts.ProtogamesAcademy.Icebox`. Status: guess, to place
-  on the client.
+- **Icebox Mk. 2's Frost Machine: one, standing in the middle of the arena from when he appears, he 6 m in front of it
+  towards the group, facing it; it first casts 18 s after the pull and casts Frost Blast until he dies, every 20 s: the
+  10 s cast, then the 10 s Frost Blast Aura, then the next cast at once; each cast faces one of four directions (yaw 45,
+  135, 225, 315 degrees), chosen at random but never the last one's, and that quadrant is the safe one; "Beware! The
+  Frost Machine has activated!" shows in the client's urgent story panel as each cast begins; three Melee
+  Mechs come out of it, 4 m from it, as each cast from the second on begins, unless a mech of an earlier wave is still
+  alive; after three such skipped waves in the fight they come every wave; with each wave "Melee Mechs have joined the fight!" (635004) is written to the chat log's Datachron channel; for the 10 s of the aura, every second from
+  the moment the cast ends, whoever stands in the aura's telegraphs is hit with 77408. Phineas says 642039 at the first
+  cast, and 642041 and 642040 in turn every 7 casts from the second. It cannot be attacked and attacks nobody.** Basis:
+  guess (a tester's review of reference videos, 2026-12-05, 2026-12-08 and 2026-12-09, of the fight after an update:
+  the first cast 18 s into the fight, one machine there from the start with him in front of it, the 270 degree attack
+  with one safe quadrant, the 10 s cast and 10 s aura with no pause between casts, never the same quadrant twice, no
+  mechs on the first cast, the three skipped waves, the alert and Phineas's lines and their order; a tester on the
+  client: the quadrants 45 degrees off the world's axes); derived (Frost Blast is the normal row 79253, a 10 s cast; its
+  TelegraphDamage 14208 is a Pie, shape 5, 90 m and 90 degrees, which by NexusForever's hit test, ours too, takes
+  everything within 90 m except the 90 degree wedge the caster faces; as the cast ends it proxies the Frost Blast Aura
+  76576, a 10 s aura with its own cast bar, the same Pie (14164) and an 8 m circle (14207), tech 2 every second; 77408
+  "Frost Machine - Damage" is the client's instant hit of the machine, physical 2.0; the texts 635000, 642039 to 642041
+  are the client's); designed (the mechs' line as a Datachron chat line, its `$m(creature=68242)` filled with the creature's name and an "s"; the alert as ServerStoryPanelCustomShow of the urgent type, 5 s: the client's own warning panel, as a tester described it, though no table we have names the panel for this text; the frost as a field:
+  each second takes whoever stands in the telegraphs then, the first hit as the cast ends; the aura's own periodic row,
+  magic 2.0, would become a damage over time on whoever stood in it as it began, so the cast spares every player and
+  keeps the aura's cast open for its 10 s so its telegraphs show (`keep_aura_open`), and
+  `Scripts.ProtogamesAcademy.Icebox` casts 77408 at those inside; a general rule for fields of Aura spells would replace
+  it). The machine's place, the middle of the arena (WorldLocation2 50174 of objective 4498), and his 6 m in front of it
+  towards the Seminar's ready circle are ours (a tester on the client found them right, 2026-12-09). That it cannot be
+  attacked, and the mechs' 4 m, are ours. Where: `encounters.icebox.script.encounter.extra.frost_machine`, the
+  `pa-icebox` and `pa-frost-machine` spawns, `Scripts.ProtogamesAcademy.Icebox`. Status: guess, checked on the client
+  for the places and the start.
 - **Icebox Mk. 2's Melee Mechs detonate (81891, an 18 m circle) 25 s after they appear, unless killed.** Basis: derived
   (the spell, "Melee Mech - Self Explosion"), guess (the timer; the tester's review does not mention it). Where: the
   `melee-mech` kit. Status: guess, unconfirmed.

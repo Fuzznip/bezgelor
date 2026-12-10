@@ -56,7 +56,8 @@ defmodule BezgelorWorld.Script.Actions do
       and `hold_facing: true` (it keeps the facing it has until the cast is done, as for a telegraphed cast) or
       `hold_facing: {x, y, z}` (it turns to look at the point and holds that) and `target_visuals: false` (its Go leaves
       0x4 off the other units' TargetInfos, so the client plays no hit reaction or impact of it on them: a marker cast
-      at a player, Iruki's Meteor Fire circle)
+      at a player, Iruki's Meteor Fire circle) and `keep_aura_open: true` (an Aura-method spell it casts or proxies stays open for its
+      duration, its telegraphs drawn, even when its aura takes nobody: Icebox Mk. 2's Frost Blast Aura)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
       Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another

@@ -1667,85 +1667,142 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   # -- Icebox Mk. 2 --------------------------------------------------------------------------------
 
   describe "Icebox Mk. 2" do
-    # (the machine 20 m east of him, where the test can see it; the data puts it in the middle of the arena)
+    # (the machine 20 m east of him, where the test can see it; the dungeon puts it in the middle of the arena)
     @machine_at {20.0, 0.0, 0.0}
 
+    # (the machine stands from the start, with its own kit, as the map script's phase spawns it in the dungeon)
     defp icebox_fight(opts \\ []) do
       spec = spec(@icebox, abilities: Keyword.get(opts, :abilities, []), first: 150, every: 60_000)
-      spec = update_in(spec.extra["frost_machine"], &Map.put(&1, "at", Tuple.to_list(@machine_at)))
-      fight(@icebox, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+      {zone, _, _} = fight = fight(@icebox, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}, extra: [{:creature, [67_738], Encounter, spec_for(67_738)}])
+      Instance.scripts(zone, {:signal_maps, :spawn, {67_738, @machine_at, 10}})
+      assert eventually(fn -> length(machines(zone)) == 1 end, 3_000), "no Frost Machine at the start"
+      pull(fight)
     end
 
     defp machines(zone), do: creatures_of(zone, 67_738, @machine_at, 200.0)
     defp mechs(zone), do: creatures_of(zone, 68_242, @machine_at, 200.0)
+    defp living_mechs(zone), do: Enum.count(mechs(zone), &(&1.ai.state != :dead and &1.entity.health > 0))
     defp yaw_of(zone, guid), do: elem(Instance.get_creature(zone, guid).entity.rotation, 0)
+    # (the casts the machine was told to make, and at whom)
+    defp machine_casts(zone, machine), do: for({_, {:cast, ^machine, spell, target, _}} <- actions(zone), do: {spell, target})
+
+    # (the machine's first cast, 18 s after the pull, at once)
+    defp first_blast(zone, guid), do: trigger(zone, script_name(zone, guid), :on_timer, [:frost_blast, nil])
+
+    # (the machine's next cast at once; `n`: the cast it is)
+    defp blast(zone, guid, n) do
+      trigger(zone, script_name(zone, guid), :on_timer, [:frost_blast, nil])
+      assert eventually(fn -> state_of(zone, guid).blasts == n end, 2_000), "cast #{n}"
+    end
+
+    # (what the script told players and Phineas, in order)
+    # (the actions from the latest cast's alert on: that cast's)
+    defp since_alert(zone) do
+      acts = actions(zone)
+      last = acts |> Enum.with_index() |> Enum.filter(&match?({{_, {:packet, :players, %BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow{}}}, _}, &1)) |> List.last() |> elem(1)
+      Enum.drop(acts, last)
+    end
+
+    defp datachron(zone), do: for({_, {:packet, :players, %BezgelorProtocol.Packets.World.Chat.ServerChat{channel_type: 23, text: t}}} <- actions(zone), do: t)
+
+    defp alerts(zone), do: for({_, {:packet, :players, %BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow{text_id: id, panel_type: 6}}} <- actions(zone), do: id)
 
     # (the four quadrants: yaw 0 faces -Z)
     defp degrees(yaw), do: Integer.mod(round(yaw * 180 / :math.pi()), 360)
 
-    test "the data: armor that cannot be broken, the machine's step at 90%, Blast at his target, the client's 10 s Frost Blast and three mechs per cast" do
+    test "the data: unbreakable armor, Blast, the machine's first cast at 18 s, its 10 s cast and aura, mechs from the second cast, the alert, Phineas's lines" do
       spec = spec_for(@icebox)
       assert spec.interrupt_armor == -1
-      assert Enum.map(spec.phases, &{&1.id, &1.health_below}) == [{1, 100.0}, {2, 90.0}]
+      assert Enum.map(spec.phases, &{&1.id, &1.health_below}) == [{1, 100.0}]
       assert names(spec) == ["Blast"]
       assert %{spell4_id: 76_460, target: :target, every_ms: 8_000} = ability(@icebox, "Blast")
 
-      assert %{"creature" => 67_738, "phase" => 2, "spell" => 79_253, "cast_ms" => 10_000, "gap_ms" => 10_000, "safe_yaw_degrees" => [0, 90, 180, 270],
-               "mechs" => %{"creature" => 68_242, "count" => 3}, "at" => [-19_777.14, -946.84, -29_457.42]} = spec.extra["frost_machine"]
+      assert %{"creature" => 67_738, "first_ms" => 18_000, "spell" => 79_253, "cast_ms" => 10_000, "aura_ms" => 10_000, "tick_ms" => 1_000, "gap_ms" => 0,
+               "aura_telegraphs" => [14_164, 14_207], "damage_spell" => 77_408, "safe_yaw_degrees" => [45, 135, 225, 315],
+               "mechs" => %{"creature" => 68_242, "count" => 3, "from_cast" => 2, "chances" => 3}, "at" => [-19_777.14, -946.84, -29_457.42],
+               "alert_text" => 635_000, "lines" => %{"speaker" => 68_342, "first_cast" => 642_039, "mechs" => [642_041, 642_040], "mechs_every" => 7}} =
+               spec.extra["frost_machine"]
+
+      # (the client's texts)
+      assert {:ok, "Beware! The Frost Machine has activated!"} = BezgelorData.get_text(635_000)
+      assert {:ok, "The contestants are up against another dangerous area!"} = BezgelorData.get_text(642_039)
+      assert {:ok, "These new challengers are extra deadly" <> _} = BezgelorData.get_text(642_041)
+      assert {:ok, "Additional enemies can target anyone" <> _} = BezgelorData.get_text(642_040)
 
       assert %{"spell" => 79_254, "creature" => 71_207} = spec_for(@icebox_vet).extra["frost_machine"]
-      # (the cast is the client's 10 s row, and its telegraph a Pie: everything within 90 m but the 90 degree wedge it faces)
+      # (the cast is the client's 10 s row, its aura lasts 10 s and ticks every second, and the damage row is an instant hit)
       assert {:ok, %{cast_time: 10_000}} = BezgelorData.Store.get(:spells, 79_253)
-      # (the machine stands in the middle of the arena, where the objective's location is)
+      assert {:ok, %{duration: 10_000}} = BezgelorData.Store.get(:spells, 76_576)
+      assert {:ok, %{cast_time: 0, duration: 0}} = BezgelorData.Store.get(:spells, 77_408)
+      # (the machine stands in the middle of the arena, where the objective's location is, and appears with him)
       assert Enum.find(doc()["anchors"], &(&1["world_location_id"] == 50_174))["position"] == spec.extra["frost_machine"]["at"]
+      machine = Enum.find(doc()["spawns"], &(&1["id"] == "pa-frost-machine"))
+      boss = Enum.find(doc()["spawns"], &(&1["id"] == "pa-icebox"))
+      assert %{"phase" => 5, "creature_id" => %{"normal" => 67_738}} = machine
+      assert machine["position"] == spec.extra["frost_machine"]["at"]
+      assert boss["phase"] == 5
+      # (he stands a little in front of it, towards the Seminar's ready circle the group comes from)
+      [mx, _, mz] = machine["position"]
+      [bx, _, bz] = boss["position"]
+      [sx, _, sz] = doc()["routes"]["transfers"]["positions"]["seminar"]
+      assert_in_delta :math.sqrt((bx - mx) ** 2 + (bz - mz) ** 2), 6.0, 0.1
+      assert :math.sqrt((bx - sx) ** 2 + (bz - sz) ** 2) < :math.sqrt((mx - sx) ** 2 + (mz - sz) ** 2) - 5.0
       # (it casts only when he tells it to)
       assert spec_for(67_738).abilities == []
     end
 
-    test "he Blasts his target and cannot be interrupted; no Frost Machine before about 90% of his health, then one, and never a second" do
+    test "he Blasts his target and cannot be interrupted; the Frost Machine stands from the start and first casts 18 s after the pull, whatever his health, and there is never a second" do
       capture_events()
       {zone, player, guid} = icebox_fight(abilities: ["Blast"])
+      [machine] = machines(zone)
       assert eventually(fn -> 76_460 in casts(zone) end, 4_000), "Blast"
       assert Enum.any?(actions(zone), &match?({_, {:cast, :self, 76_460, :target}}, &1)), "Blast at another than his target"
       # (armor that cannot be broken, -1: he has nothing to interrupt)
       assert armor_of(zone, guid) == -1, "his interrupt armor can be broken"
-      Process.sleep(500)
-      health_pct(zone, guid, player, 92)
-      Process.sleep(300)
-      assert machines(zone) == [], "a Frost Machine above 90%"
-      health_pct(zone, guid, player, 89)
-      assert eventually(fn -> length(machines(zone)) == 1 end, 3_000), "no Frost Machine at 90%"
+      # (the pull starts the machine's clock: its first cast 18 s later, and his health does not bring it sooner)
       assert_receive {:encounter_event, :mechanic, %{mechanic: "frost_machine", outcome: "active"}}, 2_000
+      assert Enum.count(actions(zone), &match?({_, {:timer, :frost_blast, 18_000}}, &1)) == 1
+      health_pct(zone, guid, player, 60)
+      Process.sleep(500)
+      assert machine_casts(zone, machine.entity.guid) == [], "the Frost Machine cast before its 18 s"
+      assert Enum.count(actions(zone), &match?({_, {:timer, :frost_blast, _}}, &1)) == 1, "his health started the machine"
+      first_blast(zone, guid)
+      assert eventually(fn -> {79_253, machine.entity.guid} in machine_casts(zone, machine.entity.guid) end, 3_000), "no Frost Blast at 18 s"
       health_pct(zone, guid, player, 45)
       Process.sleep(1_000)
       assert length(machines(zone)) == 1, "a second Frost Machine"
+      # (the one spawn is the test's, standing in for the map script's)
+      assert Enum.count(actions(zone), &match?({_, {:spawn, 67_738, _, _}}, &1)) == 1, "he spawned a machine"
       assert armor_of(zone, guid) == -1
     end
 
-    test "the machine cannot be attacked; it faces one quarter of the room, the safe one, casts the 10 s Frost Blast, and three Melee Mechs come out of it as the cast begins" do
+    test "the machine cannot be attacked; it faces one quarter of the room, the safe one, between the world's axes, and casts the 10 s Frost Blast; no mechs come with the first cast, three with the second" do
       {zone, player, guid} = icebox_fight()
-      health_pct(zone, guid, player, 89)
-      assert eventually(fn -> machines(zone) != [] end, 3_000), "no Frost Machine"
       [machine] = machines(zone)
-      assert eventually(fn -> 79_253 in casts_at_spawned(zone) end, 3_000), "no Frost Blast"
-      assert eventually(fn -> length(mechs(zone)) == 3 end, 3_000), "three Melee Mechs with the cast"
-      for {_, {:spawn, 68_242, at, _}} <- actions(zone), do: assert(distance(at, @machine_at) <= 4.5, "a mech far from the machine")
-
+      first_blast(zone, guid)
+      assert eventually(fn -> {79_253, machine.entity.guid} in machine_casts(zone, machine.entity.guid) end, 3_000), "no Frost Blast"
       %{safe: safe, blasts: 1} = state_of(zone, guid)
-      assert safe in [0, 90, 180, 270]
+      Process.sleep(300)
+      assert mechs(zone) == [], "mechs with the first cast"
+      assert safe in [45, 135, 225, 315]
       assert degrees(yaw_of(zone, machine.entity.guid)) == safe, "it does not face the safe quadrant"
       flags = Instance.get_creature(zone, machine.entity.guid).script_flags
-      assert %{invulnerable: true, untargetable: true, passive: true, stationary: true} = Map.take(flags, [:invulnerable, :untargetable, :passive, :stationary])
+      assert %{invulnerable: true, untargetable: true, passive: true} = Map.take(flags, [:invulnerable, :untargetable, :passive])
       assert match?({:error, _}, damage(zone, machine.entity.guid, player, 1)), "the machine takes damage"
+
+      blast(zone, guid, 2)
+      assert eventually(fn -> length(mechs(zone)) == 3 end, 3_000), "three Melee Mechs with the second cast"
+      for {_, {:spawn, 68_242, at, _}} <- actions(zone), do: assert(distance(at, @machine_at) <= 4.5, "a mech far from the machine")
     end
 
-    test "the next cast comes 10 s after the last one ends, toward another quadrant, and each brings three more mechs" do
+    test "the next cast comes as the aura of the last one ends (10 s cast, 10 s aura), toward another quadrant; each cast shows the alert" do
       capture_events()
-      {zone, player, guid} = icebox_fight()
-      health_pct(zone, guid, player, 89)
+      {zone, _player, guid} = icebox_fight()
+      first_blast(zone, guid)
       assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 3_000)
-      # (the 10 s cast, then 10 s)
+      # (the 10 s cast, then the 10 s aura; the frost's ten ticks from the cast's end)
       assert Enum.any?(actions(zone), &match?({_, {:timer, :frost_blast, 20_000}}, &1))
+      assert Enum.any?(actions(zone), &match?({_, {:timer, :frost_tick, 10_000, 10}}, &1))
       [machine] = machines(zone)
 
       quadrants =
@@ -1760,39 +1817,133 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
         end
 
       assert length(Enum.uniq(quadrants)) > 1
-      assert eventually(fn -> length(mechs(zone)) == 27 end, 3_000), "three mechs a cast"
-      assert Enum.count(casts_at_spawned(zone), &(&1 == 79_253)) == 9
+      assert Enum.count(machine_casts(zone, machine.entity.guid), &match?({79_253, _}, &1)) == 9
+      assert alerts(zone) == List.duplicate(635_000, 9), "an urgent panel a cast"
     end
 
-    test "the frost takes the three quarters the machine does not face: who stands in the safe one is spared (Frost Blast Aura 76576)" do
+    # (a tester's review of reference videos of the fight after an update, 2026-12-09)
+    test "Melee Mechs: none with the first cast; a wave is skipped while mechs of an earlier one live; after 3 skipped waves they come every wave" do
+      {zone, player, guid} = icebox_fight()
+      first_blast(zone, guid)
+      assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 2_000)
+      assert datachron(zone) == [], "the mechs' line with no mechs"
+      blast(zone, guid, 2)
+      assert eventually(fn -> length(mechs(zone)) == 3 end, 3_000), "no mechs with the second cast"
+      # (the client's 635004, "$m(creature=68242) have joined the fight!", in the chat log's Datachron channel)
+      assert datachron(zone) == ["Melee Mechs have joined the fight!"]
+
+      # they are killed before the next cast: the next wave comes, and no chance is spent
+      for m <- mechs(zone), do: damage(zone, m.entity.guid, player, 100_000_000)
+      assert eventually(fn -> living_mechs(zone) == 0 end, 2_000)
+      blast(zone, guid, 3)
+      assert eventually(fn -> living_mechs(zone) == 3 end, 3_000), "no wave after the last was killed"
+      assert state_of(zone, guid).skipped == 0
+
+      # they live on: three casts bring none, and spend the three chances
+      for n <- 4..6 do
+        blast(zone, guid, n)
+        Process.sleep(200)
+        assert living_mechs(zone) == 3, "a wave while mechs live (cast #{n})"
+        assert Enum.drop_while(since_alert(zone), &(not match?({_, {:packet, :players, %BezgelorProtocol.Packets.World.Chat.ServerChat{}}}, &1))) == [],
+               "the mechs' line with no mechs (cast #{n})"
+        assert state_of(zone, guid).skipped == n - 3
+      end
+
+      # from then on every wave comes, alive or not
+      blast(zone, guid, 7)
+      assert eventually(fn -> living_mechs(zone) == 6 end, 3_000), "no wave after the three chances"
+      blast(zone, guid, 8)
+      assert eventually(fn -> living_mechs(zone) == 9 end, 3_000), "they do not stack"
+    end
+
+    # (a tester's review of reference videos, 2026-12-09)
+    test "Phineas: the dangerous area at the first cast; from the second, extra deadly and focus on the TANK in turn every 7 casts" do
+      {zone, _player, guid} = icebox_fight()
+      first_blast(zone, guid)
+      assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 2_000)
+      # (the words as an NPC say too)
+      assert Enum.any?(actions(zone), &match?({_, {:say, {:creature_id, 68_342}, "The contestants are up against another dangerous area!"}}, &1))
+
+      # (each cast's line: what Phineas was told after the cast's alert; the log keeps only the latest actions)
+      lines =
+        for n <- 1..23 do
+          if n > 1, do: blast(zone, guid, n)
+          {n, for({_, {:say, {:creature_id, 68_342}, {:line, id}}} <- since_alert(zone), do: id)}
+        end
+
+      assert for({n, [id]} <- lines, do: {n, id}) == [{1, 642_039}, {2, 642_041}, {9, 642_040}, {16, 642_041}, {23, 642_040}]
+      assert Enum.all?(lines, fn {_, ids} -> length(ids) <= 1 end)
+    end
+
+    test "the frost is a field: every second of the aura it takes whoever stands in the three quarters the machine does not face, or within 8 m of it, whoever stood there as the cast ended" do
       _ = capture_creature_spells()
       {zone, safe_player, guid} = icebox_fight()
       hit_player = join(zone, id: 7_703, position: {4.0, 0.0, 4.0})
-      health_pct(zone, guid, safe_player, 89)
+      [machine] = machines(zone)
+      m = machine.entity.guid
+      first_blast(zone, guid)
       assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 3_000)
       %{safe: safe} = state_of(zone, guid)
       yaw = safe * :math.pi() / 180
       {mx, my, mz} = @machine_at
-      # 30 m out in the middle of the safe quadrant, and 30 m out in the opposite one
-      Instance.player_moved(zone, safe_player, {mx - :math.sin(yaw) * 30, my, mz - :math.cos(yaw) * 30}, {0.0, 0.0, 0.0})
-      Instance.player_moved(zone, hit_player, {mx + :math.sin(yaw) * 30, my, mz + :math.cos(yaw) * 30}, {0.0, 0.0, 0.0})
+      at = fn d, a -> {mx - :math.sin(a) * d, my, mz - :math.cos(a) * d} end
 
-      assert_receive {:creature_spell, 76_576, hit}, 13_000
-      assert hit_player in hit, "the player in a frosted quarter is spared"
+      # the cast spares every player: its aura shows and hurts nobody; the frost is the script's
+      assert {_, {:cast, ^m, 79_253, ^m, opts}} = Enum.find(actions(zone), &match?({_, {:cast, ^m, 79_253, _, _}}, &1))
+      assert opts[:hold_facing] == true and safe_player in opts[:spared] and hit_player in opts[:spared]
+      # (and its aura stays open for its 10 s, so its telegraphs show with nobody in them: Spell.KeepAuraOpenTest)
+      assert opts[:keep_aura_open] == true
+
+      # both in the safe quarter as the cast ends: nobody is hit
+      Instance.player_moved(zone, safe_player, at.(30, yaw), {0.0, 0.0, 0.0})
+      Instance.player_moved(zone, hit_player, at.(30, yaw + 0.2), {0.0, 0.0, 0.0})
+      trigger(zone, script_name(zone, guid), :on_timer, [:frost_tick, 10])
+      refute Enum.any?(machine_casts(zone, m), &match?({77_408, _}, &1)), "the frost hit the safe quarter"
+      assert Enum.any?(actions(zone), &match?({_, {:timer, :frost_tick, 1_000, 9}}, &1)), "the field ended with nobody in it"
+
+      # one walks into the opposite quarter: the next second takes them, and only them
+      Instance.player_moved(zone, hit_player, at.(30, yaw + :math.pi()), {0.0, 0.0, 0.0})
+      trigger(zone, script_name(zone, guid), :on_timer, [:frost_tick, 9])
+      assert_receive {:creature_spell, 77_408, hit}, 3_000
+      assert hit_player in hit, "the player who walked into a frosted quarter is spared"
       refute safe_player in hit, "the player in the safe quarter is hit"
+      # the machine does not turn to the player it hits: the client draws the aura along its heading, and the safe wedge
+      # followed the player (a tester on the client, 2026-12-09)
+      assert {_, {:cast, ^m, 77_408, ^hit_player, [hold_facing: {_, _, _} = look]}} =
+               Enum.find(actions(zone), &match?({_, {:cast, ^m, 77_408, _, _}}, &1))
+
+      assert degrees(BezgelorCore.Telegraph.angle_to(@machine_at, look)) == safe
+      Process.sleep(300)
+      assert degrees(yaw_of(zone, m)) == safe, "the machine turned to the player it hit"
+
+      # they step back out: the next second spares them; the safe player close to the machine is taken by the 8 m circle
+      Instance.player_moved(zone, hit_player, at.(30, yaw), {0.0, 0.0, 0.0})
+      Instance.player_moved(zone, safe_player, at.(5, yaw), {0.0, 0.0, 0.0})
+      before = length(machine_casts(zone, m))
+      trigger(zone, script_name(zone, guid), :on_timer, [:frost_tick, 1])
+      assert eventually(fn -> length(machine_casts(zone, m)) > before end, 2_000)
+      assert Enum.drop(machine_casts(zone, m), before) == [{77_408, safe_player}]
+      # (the last tick schedules no other)
+      assert Enum.count(actions(zone), &match?({_, {:timer, :frost_tick, _, 0}}, &1)) == 0
     end
 
-    test "a wipe or his death takes the machine and the mechs away; the next pull starts without them" do
-      {zone, player, guid} = icebox_fight()
-      health_pct(zone, guid, player, 89)
-      assert eventually(fn -> machines(zone) != [] and length(mechs(zone)) == 3 end, 3_000)
+    test "a wipe takes the mechs away and stops the machine; his death takes the machine too" do
+      {zone, _player, guid} = icebox_fight()
+      first_blast(zone, guid)
+      assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 2_000)
+      blast(zone, guid, 2)
+      assert eventually(fn -> length(mechs(zone)) == 3 end, 3_000)
       trigger(zone, script_name(zone, guid), :on_evade, [])
-      assert eventually(fn -> machines(zone) == [] and mechs(zone) == [] end, 2_000), "the machine or the mechs stay after a wipe"
-      assert %{machine: false, safe: nil, blasts: 0} = state_of(zone, guid)
+      assert eventually(fn -> mechs(zone) == [] end, 2_000), "the mechs stay after a wipe"
+      assert %{machine: false, safe: nil, blasts: 0, skipped: 0} = state_of(zone, guid)
+      assert Enum.any?(actions(zone), &match?({_, {:cancel_timer, :frost_tick}}, &1))
+      assert Enum.any?(actions(zone), &match?({_, {:cancel_timer, :frost_blast}}, &1))
 
       {zone, player, guid} = icebox_fight()
-      health_pct(zone, guid, player, 89)
-      assert eventually(fn -> machines(zone) != [] end, 3_000)
+      first_blast(zone, guid)
+      assert eventually(fn -> state_of(zone, guid).blasts == 1 end, 2_000)
+      blast(zone, guid, 2)
+      assert eventually(fn -> length(mechs(zone)) == 3 end, 3_000)
       damage(zone, guid, player, 100_000_000)
       assert eventually(fn -> machines(zone) == [] and mechs(zone) == [] end, 2_000), "the machine or the mechs stay after his death"
     end
@@ -2622,7 +2773,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       Instance.player_moved(zone, player, {-19_804.34 + 12.0, -945.54, -29_483.94}, {0.0, 0.0, 0.0})
       Process.sleep(2_500)
       assert status_of(zone, 4494) == :active, "counted from outside the ring"
-      assert creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) == [], "he waits for the group"
+      assert creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 10.0) == [], "he waits for the group"
       refute Enum.any?(actions(zone), &match?({_, {:push, :players, _, _}}, &1))
       # The ring cannot be selected on the client: `/c place near` lists it, and `pick` makes it the unit `/c place` moves.
       place = &BezgelorWorld.Script.Commands.place(&1, zone, player)
@@ -2636,7 +2787,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       # In it: the event counts the player and he appears.
       Instance.player_moved(zone, player, {-19_804.34 + 7.0, -945.54, -29_483.94}, {0.0, 0.0, 0.0})
       assert eventually(fn -> status_of(zone, 4494) == :succeeded end, 3_000), "not counted inside the ring"
-      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000)
+      assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 10.0) != [] end, 3_000)
       assert creatures_of(zone, 70_003, seminar, 3.0) == []
 
       for {index, {x, _y, z}} <- [{3, {-19_820.11, 0, -29_495.1}}, {6, {-15_647.39, 0, -29_715.36}}] do
@@ -2985,21 +3136,37 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "he stands and waits for a pull"
     end
 
-    test "Icebox Mk. 2 appears in combat when his ready circle fills; on a wipe he, his Frost Machine and its mechs go and his circle opens again" do
-      # (with his own script, as the dungeon has it)
-      zone = dungeon_zone(0, [{:creature, [@icebox], Icebox, spec_for(@icebox)}])
+    test "Icebox Mk. 2 appears with his Frost Machine when his ready circle fills and waits for a pull; on a wipe he, his Frost Machine and its mechs go and his circle opens again" do
+      # (with his own script and the machine's kit, as the dungeon has them)
+      zone = dungeon_zone(0, [{:creature, [@icebox], Icebox, spec_for(@icebox)}, {:creature, [67_738], Encounter, spec_for(67_738)}])
       arena = {-19_777.14, -946.84, -29_457.42}
       seminar = {-19_804.34, -946.94, -29_483.94}
-      player = join(zone, position: {-19_772.14, -946.84, -29_457.42})
+      player = join(zone, position: seminar)
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 4}, nil])
       boss = eventually(fn -> List.first(creatures_of(zone, @icebox, arena, 100.0)) end, 3_000)
       assert boss, "Icebox did not appear: #{inspect(script_errors(zone), limit: 3)}"
-      assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "he stands and waits for a pull"
+      # the machine with him, in the middle of the arena; he a little in front of it, towards the group
+      assert eventually(fn -> creatures_of(zone, 67_738, arena, 1.0) != [] end, 3_000), "no Frost Machine with him"
+      assert_in_delta distance(boss.entity.position, arena), 6.0, 0.2
+      assert distance(boss.entity.position, seminar) < distance(arena, seminar)
+      refute Enum.any?(actions(zone), &match?({_, {:spawn, @icebox, _, %{aggro: true}}}, &1)), "he was pulled at once"
 
-      # at 90% the machine, in the middle of the arena, and its mechs
-      health_pct(zone, boss.entity.guid, player, 89)
-      assert eventually(fn -> creatures_of(zone, 67_738, arena, 1.0) != [] and length(creatures_of(zone, 68_242, arena, 10.0)) == 3 end, 3_000),
-             "no Frost Machine in the middle of the arena: #{inspect(script_errors(zone), limit: 3)}"
+      # the group waits at the ready circle: nothing happens
+      Process.sleep(1_500)
+      refute Instance.get_creature(zone, boss.entity.guid).ai.state == :combat, "he attacked the group at the ready circle"
+
+      # someone walks up to him: the fight begins
+      {bx, by, bz} = boss.entity.position
+      Instance.player_moved(zone, player, {bx - 4.0, by, bz - 4.0}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> Instance.get_creature(zone, boss.entity.guid).ai.state == :combat end, 3_000), "coming near him did not pull him"
+
+      # 18 s into the fight the machine casts, and with its second cast its mechs come out
+      assert Enum.any?(actions(zone), &match?({_, {:timer, :frost_blast, 18_000}}, &1)), "the pull did not start the machine's clock"
+      first_blast(zone, boss.entity.guid)
+      assert eventually(fn -> state_of(zone, boss.entity.guid).blasts == 1 end, 2_000)
+      trigger(zone, script_name(zone, boss.entity.guid), :on_timer, [:frost_blast, nil])
+      assert eventually(fn -> length(creatures_of(zone, 68_242, arena, 10.0)) == 3 end, 3_000),
+             "no Melee Mechs from the machine: #{inspect(script_errors(zone), limit: 3)}"
 
       # a wipe: his own reset, then the map script's
       trigger(zone, script_name(zone, boss.entity.guid), :on_evade, [])

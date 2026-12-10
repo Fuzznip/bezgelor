@@ -1589,6 +1589,7 @@ defmodule BezgelorWorld.Spell.Caster do
               # The units a script's cast spares, its proxies spare too (Iruki's Meteor Fire field: 76271 proxies 76278,
               # whose periodic 76532 would otherwise go with whoever stood in it).
               |> Map.merge(if(Map.get(cast, :spared, []) != [], do: %{spared: cast.spared}, else: %{}))
+              |> Map.merge(if(Map.get(cast, :keep_aura_open, false), do: %{keep_aura_open: true}, else: %{}))
               |> with_target_position(unit, world)
               |> with_ground_position(cast, unit)
               |> with_drawn_telegraphs(cast, unit)
@@ -1808,13 +1809,27 @@ defmodule BezgelorWorld.Spell.Caster do
       Enum.max([
         min(finish_hold(spell4) + Map.get(cast, :go_shift, 0), @max_finish_hold)
         | for({:impact, ms, _, _, _} <- effect_actions, do: min(ms, @max_finish_hold))
-      ])
+      ] ++ open_aura_hold(cast, spell4))
 
     {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)},
      [{:schedule_finish, hold, cast_id}]}
   end
 
   defp new_finishing, do: %{due: false, held: false, children: 0, parent: nil}
+
+  # A cast asked to stay open for its aura's time (`keep_aura_open`): an Aura-method spell with a duration holds its
+  # Finish that long, whoever holds its aura (none, when its script spares everyone).
+  @cast_method_aura 10
+
+  defp open_aura_hold(%{keep_aura_open: true}, spell4) do
+    duration = Map.get(spell4, :duration) || 0
+
+    if CastMethod.of(spell4) == @cast_method_aura and duration > 0 and duration < 0xFFFF_FFFF,
+      do: [min(duration, @max_finish_hold)],
+      else: []
+  end
+
+  defp open_aura_hold(_cast, _spell4), do: []
 
   @doc """
   A cast's `{:schedule_finish, ...}` timer fired. `auras_left.(guids)` says whether those
@@ -2535,6 +2550,10 @@ defmodule BezgelorWorld.Spell.Caster do
       # Units its telegraphs do not take (a script's: Gromka's Flame Waves spare a player they burned less than a
       # tick ago, so each wave burns each player at most once a tick however often it looks).
       spared: Map.get(request, :spared, []),
+      # true: an Aura-method cast stays open (no ServerSpellFinish) for its spell's duration even when no unit holds
+      # its aura, so the client keeps drawing its telegraphs (a script's, passed on to its proxies: Icebox Mk. 2's
+      # Frost Blast Aura 76576, whose frost the script deals and which takes nobody itself; `schedule_finish/6`).
+      keep_aura_open: Map.get(request, :keep_aura_open, false),
       # false: its Go plays no target visuals on the units it lands on (a script's marker cast at a player,
       # `target_infos/5`).
       target_visuals: Map.get(request, :target_visuals, true),

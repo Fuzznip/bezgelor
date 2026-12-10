@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Scripts.TalkingHeads do
   def on_load(ctx) do
     triggers = TalkingHeads.for_world(args(ctx)[:world_id])
     near? = Enum.any?(triggers, &(&1["on"] == "near"))
-    {if(near?, do: [{:timer, :near, @near_ms}], else: []), %{triggers: triggers, seen: MapSet.new()}}
+    {if(near?, do: [{:timer, :near, @near_ms}], else: []), %{triggers: triggers, seen: MapSet.new(), open: MapSet.new()}}
   end
 
   # A player came within a `near` trigger's radius (once per character).
@@ -50,11 +50,24 @@ defmodule BezgelorWorld.Scripts.TalkingHeads do
   def on_unit_death(%{creature_id: id}, _killer, ctx) when is_integer(id), do: everyone({:unit_death, id}, ctx)
   def on_unit_death(_unit, _killer, _ctx), do: :ok
 
+  # An objective's "active" lines play as it opens. Its progress comes as `:active` too (`PublicEvent`, each count), so
+  # the objectives that are open are remembered: a kill that counts toward one does not replay its opening line. One
+  # that ends is forgotten, so it plays again if it opens again.
   @impl true
-  def on_public_event_objective(_event_id, objective_id, status, _count, ctx) when status in [:active, :succeeded],
-    do: everyone({:objective, objective_id, status}, ctx)
+  def on_public_event_objective(_event_id, objective_id, :active, _count, ctx) do
+    s = state(ctx)
+    open = Map.get(s, :open, MapSet.new())
 
-  def on_public_event_objective(_event_id, _objective_id, _status, _count, _ctx), do: :ok
+    if MapSet.member?(open, objective_id),
+      do: :ok,
+      else: {everyone({:objective, objective_id, :active}, ctx), Map.put(s, :open, MapSet.put(open, objective_id))}
+  end
+
+  def on_public_event_objective(_event_id, objective_id, status, _count, ctx) do
+    s = state(ctx)
+    s = Map.put(s, :open, MapSet.delete(Map.get(s, :open, MapSet.new()), objective_id))
+    {if(status == :succeeded, do: everyone({:objective, objective_id, :succeeded}, ctx), else: []), s}
+  end
 
   @impl true
   def on_public_event_finish(event_id, result, ctx) do

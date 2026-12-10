@@ -86,21 +86,6 @@
    "id": "protogames-academy-6",
    "world_id": 3173,
    "instance": "protogames-academy",
-   "on": "objective",
-   "objective_id": 4497,
-   "status": "active",
-   "play": {
-    "messages": [
-     7444
-    ]
-   },
-   "provenance": "guess",
-   "basis": "Seek-N-Slaughter's assessment begins: moving (the filling circle on a player) while managing threat. Lines: 7444 \"Let's see how well these contestants manage threat when asked to move around. Watch your s\". Source: CommunicatorMessages / LocalizedText (client tables)."
-  },
-  {
-   "id": "protogames-academy-7",
-   "world_id": 3173,
-   "instance": "protogames-academy",
    "on": "unit_death",
    "creature_ids": [
     67668,
@@ -113,6 +98,21 @@
    },
    "provenance": "guess",
    "basis": "Seek-N-Slaughter is down: \"additional enemies\" are its Bomb-O-Tron adds. Lines: 7443 \"Well done, contestants! You dealt with additional enemies and managed threat generation to\". Source: CommunicatorMessages / LocalizedText (client tables)."
+  },
+  {
+   "id": "protogames-academy-7",
+   "world_id": 3173,
+   "instance": "protogames-academy",
+   "on": "objective",
+   "objective_id": 4498,
+   "status": "active",
+   "play": {
+    "messages": [
+     7444
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Icebox Mk. 2's assessment begins: managing threat while the Frost Machine moves the group around (a tester's review of reference videos, 2026-12-09; it was played as Seek-N-Slaughter's objective opened). Lines: 7444 \"Let's see how well these contestants manage threat when asked to move around. Watch your s\". Source: CommunicatorMessages / LocalizedText (client tables)."
   },
   {
    "id": "protogames-academy-8",

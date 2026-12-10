@@ -51,10 +51,11 @@ CURATED = [
      "Iruki Boldbeard's assessment begins: interrupts and red telegraphs again ('know the drill by now')."),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67663, 71538]}, {'messages': [7442]}, 'guess',
      'Iruki is down; the line is also in the Ultimate Protogames "positive outcome" bank (656137).'),
-    (3173, 'protogames-academy', {'on': 'objective', 'objective_id': 4497, 'status': 'active'}, {'messages': [7444]}, 'guess',
-     "Seek-N-Slaughter's assessment begins: moving (the filling circle on a player) while managing threat."),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67668, 71203]}, {'messages': [7443]}, 'guess',
      'Seek-N-Slaughter is down: "additional enemies" are its Bomb-O-Tron adds.'),
+    (3173, 'protogames-academy', {'on': 'objective', 'objective_id': 4498, 'status': 'active'}, {'messages': [7444]}, 'guess',
+     "Icebox Mk. 2's assessment begins: managing threat while the Frost Machine moves the group around (a tester's "
+     "review of reference videos, 2026-12-09; it was played as Seek-N-Slaughter's objective opened)."),
     (3173, 'protogames-academy', {'on': 'unit_death', 'creature_ids': [67757, 71205]}, {'messages': [7446]}, 'guess',
      'Icebox Mk. 2 is down: "will they finally meet their match with this one foe?" introduces Super-Invulnotron, the next '
      'assessment (a tester\'s review of reference videos, 2026-12-05; it was played as Wrathbone\'s objective opened).'),

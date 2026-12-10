@@ -473,13 +473,13 @@ def bomb_kit():
 
 
 # Icebox Mk. 2's Frost Machine: why each value of `extra.frost_machine` is what it is.
-ICEBOX_EXTRA_BASIS = "one Frost Machine (Creature2 67738 / 71207) appears at about 90% of his health (phase 2) and casts Frost Blast until he dies; each cast leaves one cardinal quadrant safe and hits the other three; three Melee Mechs (Creature2 68242 / 71208) come out of it as each cast begins; the next cast starts 10 s after the last one ends, toward a quadrant chosen at random but never the last one (a tester's review of reference videos, 2026-12-05 and 2026-12-08). Frost Blast is the client's normal row 79253 (derived: \"Frost Blast - Base - Normal\", a 10 s cast; veteran 79254, 5 s) whose telegraph TelegraphDamage 14208 is a Pie (shape 5, 90 m, 90 degrees), which takes everything within 90 m but the 90 degree wedge the caster faces (NexusForever's hit test for the shape, ours too): a 270 degree attack whose safe quadrant is the way the machine faces; as the cast ends it proxies the Frost Blast Aura 76576 (the same Pie and an 8 m circle, tech 2 every 1 s for 10 s) on whoever stands there. The rows 79255 / 79256 (\"Frost Blast - 180 / 270\", proxies 76593 / 76594, damage 77408) are marked [UNUSED] and their telegraphs are rings (65-90 m, 21.5-35 m, 36.5-50 m), not wedges, so they are not used (derived). at: the middle of the arena, WorldLocation2 50174 (r 48.7) of objective 4498, where he also appears (guess: the tester did not place it; the four quadrants then split the arena; place it with /c script mark). safe_yaw_degrees: the machine faces along the world axes, yaw 0 / 90 / 180 / 270 degrees (yaw 0 faces -Z) (guess: \"cardinal\"; nothing in the data orients the room's quadrants). The machine cannot be attacked and attacks nobody (guess: it casts until he dies). The mechs stand 4 m from it (guess)."
+ICEBOX_EXTRA_BASIS = "one Frost Machine (Creature2 67738 / 71207) stands in the arena from when he appears and casts Frost Blast from 18 s after the pull (first_ms) until he dies; each cast leaves one cardinal quadrant safe and hits the other three; the next cast starts as the aura of the last one ends (gap_ms 0: 10 s cast, 10 s aura, a 20 s cycle), toward a quadrant chosen at random but never the last one (a tester's review of reference videos, 2026-12-05, 2026-12-08 and 2026-12-09, of the fight as it was after an update: the older footage had a 10 s pause). mechs: three Melee Mechs (Creature2 68242 / 71208) come out of the machine as each cast begins, from the second cast on (from_cast); a wave is skipped while a mech of an earlier wave lives, and after 3 skipped waves in the fight (chances) every wave comes, alive or not, until a wipe or his death (tester, 2026-12-09). alert_text: \"Beware! The Frost Machine has activated!\" (text 635000, derived: the client's text) as each cast begins, in the client's warning panel, a themed frame with a warning symbol (tester, 2026-12-09; sent as ServerStoryPanelCustomShow of the urgent type, 5 s: designed, no table we have names the panel for this text). lines: Phineas A. Rotostar (Creature2 68342) says 642039 \"The contestants are up against another dangerous area!\" at the first cast, and from the second cast 642041 (\"These new challengers are extra deadly...\") and 642040 (\"Additional enemies can target anyone...\") in turn every 7 casts: casts 2, 9, 16... (tester, 2026-12-09; the texts are the client's, derived). The machine appears with him (the map script's phase 5 spawn) and first casts 18 s after the pull (tester, 2026-12-09; it was at 90% of his health before). Frost Blast is the client's normal row 79253 (derived: \"Frost Blast - Base - Normal\", a 10 s cast; veteran 79254, 5 s) whose telegraph TelegraphDamage 14208 is a Pie (shape 5, 90 m, 90 degrees), which takes everything within 90 m but the 90 degree wedge the caster faces (NexusForever's hit test for the shape, ours too): a 270 degree attack whose safe quadrant is the way the machine faces; as the cast ends it proxies the Frost Blast Aura 76576 (aura_ms: its 10 s duration, with its own cast bar; aura_telegraphs: its Pie 14164 and 8 m circle 14207; tick_ms: its tickTime, 1 s). The frost is a field: every second of the aura, whoever stands in its telegraphs then takes damage_spell, 77408 \"Frost Machine - Damage\" (derived: an instant hit at the primary target, physical 2.0; the aura's own row is magic 2.0), cast by the machine, the first as the cast ends (designed: the script's, because the spell pipeline makes the aura's periodic row a damage over time on whoever stood in it as it began; Scripts.ProtogamesAcademy.Icebox). The Frost Blast cast spares every player and keeps its aura open for its 10 s (keep_aura_open), so the aura shows, telegraphs and all, and hurts nobody. The rows 79255 / 79256 (\"Frost Blast - 180 / 270\", proxies 76593 / 76594, damage 77408) are marked [UNUSED] and their telegraphs are rings (65-90 m, 21.5-35 m, 36.5-50 m), not wedges, so they are not used (derived). at: the middle of the arena, WorldLocation2 50174 (r 48.7) of objective 4498, where he also appears (guess: the tester did not place it; the four quadrants then split the arena; place it with /c script mark). safe_yaw_degrees: the machine faces between the world axes, yaw 45 / 135 / 225 / 315 degrees (yaw 0 faces -Z) (a tester on the client, 2026-12-09: the world's axes were 45 degrees off; nothing in the data orients the room's quadrants). The machine cannot be attacked and attacks nobody (guess: it casts until he dies). The mechs stand 4 m from it (guess)."
 
 
 def icebox_script():
     return {
         'module': 'ProtogamesAcademy.Icebox',
-        'label': 'derived (spells, telegraphs, Frost Machine, Melee Mechs) / reference (health, challenges) / guess (the fight as a tester read it from reference videos, 2026-12-05 and 2026-12-08; the Blast cadence, the 90% step, where the machine stands and how its quadrants lie are ours)',
+        'label': 'derived (spells, telegraphs, Frost Machine, Melee Mechs) / reference (health, challenges) / guess (the fight as a tester read it from reference videos, 2026-12-05, 2026-12-08 and 2026-12-09; the Blast cadence, where the machine stands and how its quadrants lie are ours)',
         'basis': ('Spell4 "e4498 - Icebox Mk. 2 - ..." rows (derived). The walkthrough ' + WG + ' stops after Seek-N-Slaughter (its Icebox text is a copy of the Barrage text, interrupt armor 2). Client objective texts: "Defeat the '
                   'Icebox Mk. 2" and the challenge "without anyone being hit by the Frost Machine" (4518), "never more than 6 Melee Mechs" (4934). The archived Jabbithole page calls the boss Borerbot. '
                   + tuning_basis('icebox')),
@@ -490,11 +490,10 @@ def icebox_script():
             'interrupt_armor': -1,
             'interrupt_armor_recharge': False,
             'on_aggro': [SIGNAL_MAP('boss_engaged', 'icebox')],
-            'on_reset': [SIGNAL_MAP('boss_reset', 'icebox')] + [{'despawn': t} for t in ('machines', 'mechs')],
-            'on_death': [SIGNAL_MAP('boss_down', 'icebox')] + [{'despawn': t} for t in ('machines', 'mechs')],
+            'on_reset': [SIGNAL_MAP('boss_reset', 'icebox')] + [{'despawn': 'mechs'}],
+            'on_death': [SIGNAL_MAP('boss_down', 'icebox')] + [{'despawn': 'mechs'}],
             'phases': [
-                ph(1, 100, 'guess', "from the pull: melee swings and Blast only (a tester's review of reference videos, 2026-12-05)"),
-                ph(2, 90, 'guess', "the Frost Machine activates at about 90% of his health and casts until he dies; one machine, never a second (a tester's review of reference videos, 2026-12-05 and 2026-12-08; the 90 is the tester's estimate)"),
+                ph(1, 100, 'guess', "the whole fight: melee swings and Blast; the Frost Machine is the script's, from 18 s after the pull (a tester's review of reference videos, 2026-12-05 and 2026-12-09)"),
             ],
             'abilities': [
                 ab('Blast', nv(76460, 81788), 5000, 8000, 'target',
@@ -506,9 +505,11 @@ def icebox_script():
             # (Scripts.ProtogamesAcademy.Icebox; the basis in the data says why each value)
             'extra': {
                 'frost_machine': {
-                    'creature': nv(67738, 71207), 'phase': 2, 'at': [-19777.14, -946.84, -29457.42], 'faction': 233,
-                    'spell': nv(79253, 79254), 'cast_ms': nv(10000, 5000), 'gap_ms': 10000, 'safe_yaw_degrees': [0, 90, 180, 270],
-                    'mechs': {'creature': nv(68242, 71208), 'count': 3, 'radius': 4.0, 'faction': 233},
+                    'creature': nv(67738, 71207), 'first_ms': 18000, 'at': [-19777.14, -946.84, -29457.42], 'faction': 233,
+                    'spell': nv(79253, 79254), 'cast_ms': nv(10000, 5000), 'aura_ms': 10000, 'tick_ms': 1000,
+                    'aura_telegraphs': [14164, 14207], 'damage_spell': 77408, 'gap_ms': 0, 'safe_yaw_degrees': [45, 135, 225, 315],
+                    'alert_text': 635000, 'lines': {'speaker': 68342, 'first_cast': 642039, 'mechs': [642041, 642040], 'mechs_every': 7},
+                    'mechs': {'creature': nv(68242, 71208), 'count': 3, 'radius': 4.0, 'faction': 233, 'from_cast': 2, 'chances': 3, 'chat': 635004},
                 },
                 'basis': ICEBOX_EXTRA_BASIS,
             },
@@ -701,6 +702,9 @@ BOSS_AT = {
     'pa-wrathbone': (WRATHBONE, 'Objective 4346 anchor WL50175 r37'),
 }
 
+# (where Icebox Mk. 2 stands, in front of his Frost Machine, and the machine itself: see each basis)
+ICEBOX_SPAWN = {"position": [-19781.44, -946.84, -29461.61], "yaw": 45.7, "basis": "Objective 4498, same arena (derived). Phase 5: the map script spawns it when the boss before it is down (the first one when the Start Button is pressed), because the rooms overlap and the three Seminar bosses share one arena (guess). He appears with his Frost Machine, a little in front of it towards the party: 6 m from the arena's middle (WorldLocation2 50174) towards the Seminar's ready circle, facing it (a tester's review of reference videos, 2026-12-09; the 6 m and the facing are ours)"}
+FROST_MACHINE_SPAWN = {"id": "pa-frost-machine", "creature_id": {"normal": 67738, "veteran": 71207}, "name": "Frost Machine", "position": [-19777.14, -946.84, -29457.42], "yaw": 45.7, "role": "hazard", "basis": "Creature2 67738 / 71207 \"e4498 - Icebox Mk. 2 - Frost Machine\" (derived). It appears with Icebox Mk. 2 (phase 5), in the middle of the arena, WorldLocation2 50174 of objective 4498, and stays idle until his script starts it 18 s after the pull (a tester's review of reference videos, 2026-12-09; the place is a guess: the tester did not place it)", "provenance": "guess", "phase": 5, "faction1": 233, "faction2": 233}
 
 def faction_of(creature_id):
     if _row is None:
@@ -787,6 +791,12 @@ def main():
         if f and 'faction1' not in s:
             s['faction1'] = f
             s['faction2'] = f
+    # Icebox Mk. 2 a little in front of his Frost Machine, towards the party, and the machine with him (phase 5)
+    for s in spawns:
+        if s['id'] == 'pa-icebox':
+            s.update(ICEBOX_SPAWN)
+    spawns = [s for s in spawns if s['id'] != 'pa-frost-machine']
+    spawns.insert(next(i for i, s in enumerate(spawns) if s['id'] == 'pa-icebox') + 1, dict(FROST_MACHINE_SPAWN))
     doc['spawns'] = spawns
 
     doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') != 'exit_portal'] + ENTRANCES
