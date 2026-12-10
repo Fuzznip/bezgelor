@@ -5,6 +5,17 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-10: Protogames Academy: Super-Invulnotron reworked
+
+### ⬆️ Improvements
+
+- Protogames Academy: Super-Invulnotron waits in his room until the group pulls him, faces his ready circle, and runs as fast as a player, so he can no longer be outwalked.
+- Protogames Academy: at 75%, 50% and 25% Super-Invulnotron shields himself and a gold beam links him to an Energized Generator. Bring him into its field to break the shield.
+- Protogames Academy: Super-Invulnotron's first two generators stand at the edges of the room, never twice in the same place, and the last one in the middle.
+- Protogames Academy: damage him past more than one shield at once and each skipped generator appears too. Any of them breaks his shield, and the others stay until the fight ends.
+- Protogames Academy: Botherbots arrive 10 seconds into the Super-Invulnotron fight and with each shield, one at first and two more each time. They come in from the walls and bounce across the room much faster than before.
+- Protogames Academy: a generator explodes once when Super-Invulnotron reaches it, not three times, and Phineas speaks when the first Botherbots arrive.
+
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 
 ### ✨ New Features
