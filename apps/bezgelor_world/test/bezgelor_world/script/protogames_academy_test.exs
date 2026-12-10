@@ -1746,8 +1746,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
   # -- Super-Invulnotron ---------------------------------------------------------------------------
 
-  # The fight from a tester's review of reference videos (2026-12-08): his frontal cones only; at 66% and 33% his shield,
-  # one pillar at a random spot and three Botherbots that stay; the tank brings him to the pillar, which breaks the shield.
+  # The fight from a tester's review of reference videos (2026-12-08, 2026-12-10) and account of the live fight (2026-12-10):
+  # his frontal cones only; at 75%, 50% and 25% his shield and a pillar (two quadrants, then the middle); Botherbots that
+  # stay; the tank brings him to the pillar, which breaks the shield.
   describe "Super-Invulnotron" do
     test "he appears out of combat when his ready circle fills and waits for a pull, unshielded, with only his frontal cones; down, objective 4499 and the teleporter" do
       # (normal: no Smash and Pound, Blast or Kinetic Lance; veteran is not reviewed and keeps them)
@@ -2029,7 +2030,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
         assert match?({:error, _}, damage(zone, c.entity.guid, player, 1)), "a Botherbot can be struck"
       end
 
-      # Its circle hurts a player it passes (Botherbot Bustle's spell).
+      # Its circle hurts a player it passes (Smashy).
       {:ok, %{position: at}} = Instance.get_entity(zone, player)
       flush_spells = fn flush -> receive do: ({:creature_spell, _, _} -> flush.(flush)), after: (0 -> :ok) end
       flush_spells.(flush_spells)

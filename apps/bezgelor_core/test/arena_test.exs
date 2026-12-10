@@ -88,6 +88,11 @@ defmodule BezgelorCore.ArenaTest do
     assert Arena.dist(p, {0.0, 0.0}) <= 5.0
   end
 
+  test "a random spot in a room no point lies `edge` inside of is its centre, and the search ends" do
+    task = Task.async(fn -> Arena.random_point(@square, 1_000.0) end)
+    assert Task.yield(task, 2_000) == {:ok, Arena.center(@square)}
+  end
+
   test "a random spot at the walls is inside, `edge` short of them, and not always the same" do
     for room <- [@circle, @square] do
       points = for _ <- 1..50, do: Arena.wall_point(room, 2.0)

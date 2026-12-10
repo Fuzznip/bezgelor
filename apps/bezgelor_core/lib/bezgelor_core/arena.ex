@@ -37,7 +37,8 @@ defmodule BezgelorCore.Arena do
   @doc """
   A random spot in the room at least `edge` metres from every wall and at least `min` metres from each of `away`
   (`[{point, min}]`). When no spot is found in #{@tries} tries, the one tried that is furthest from what it must
-  keep away from (a room too small for the distances asked).
+  keep away from (a room too small for the distances asked); the room's centre when none of #{@tries * 10} random points
+  of its bounds lies `edge` inside its walls (an edge as wide as the room, or a room of no area).
   """
   @spec random_point(room(), number(), [{point(), number()}]) :: point()
   def random_point(room, edge \\ 0.0, away \\ []) do
@@ -47,6 +48,7 @@ defmodule BezgelorCore.Arena do
       Stream.repeatedly(fn ->
         {minx + :rand.uniform() * (maxx - minx), minz + :rand.uniform() * (maxz - minz)}
       end)
+      |> Stream.take(@tries * 10)
       |> Stream.filter(&inside?(room, &1, edge))
       |> Enum.take(@tries)
 
