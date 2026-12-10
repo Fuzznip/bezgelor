@@ -89,9 +89,10 @@ defmodule BezgelorWorld.Scripts.GeneticArchives.PhagebornConvergence do
   defp spawn_roster(anchor) do
     {ax, ay, az} = anchor
 
+    # (the council are the encounter's real kills, not adds: they keep their loot)
     for {role, k} <- Enum.with_index(roster()) do
       a = k * :math.pi() / 2 + :math.pi() / 4
-      {:spawn, @members[role], {ax + @ring * :math.cos(a), ay, az + @ring * :math.sin(a)}, %{tag: role, faction: 1209}}
+      {:spawn, @members[role], {ax + @ring * :math.cos(a), ay, az + @ring * :math.sin(a)}, %{tag: role, faction: 1209, loot: true}}
     end
   end
 

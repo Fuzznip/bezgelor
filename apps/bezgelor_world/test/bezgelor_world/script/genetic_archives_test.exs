@@ -448,6 +448,8 @@ defmodule BezgelorWorld.Script.GeneticArchivesTest do
       assert 59_741 in casts(zone), "a Moment of Opportunity on every boss"
 
       guids = for r <- roster, do: unit(zone, PhagebornConvergence.members()[r], @convergence_at, 60.0)
+      # (the council are the real kills, not the god unit's adds: no summoner, so they keep their loot)
+      for g <- guids, do: assert(Map.get(Instance.get_creature(zone, g).spawn_def, :summon) == nil)
       [g1, g2 | rest] = guids
       for g <- [g1, g2], do: damage(zone, g, player, Instance.get_creature(zone, g).entity.health + 1)
       assert eventually(fn -> sstate(zone, PhagebornConvergence, god).end_step > 0 end, 3_000), "two down: Impending Demise"

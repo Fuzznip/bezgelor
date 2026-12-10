@@ -2241,7 +2241,9 @@ table or NF data has drop rates) and **to tune**.
   `loot: true` (`{"spawn": id, "loot": true}` in an encounter) is not an add, and neither is a creature the
   instance names as a boss (a boss an encounter brings out). A map script's spawns (world bosses, event waves) drop
   as before. Basis: an add is part of its summoner's fight, and a group could farm the adds of a boss and wipe.
-  Special cases that dropped on retail are to be added back with `loot: true`. Where: `Zone.Loot`
+  Special cases that dropped on retail are to be added back with `loot: true`: the Phageborn Convergence's council
+  (Genetic Archives), whose god unit 53608 spawns the four bosses that are the encounter's real kills (they cannot
+  be `defeated_by`, since one of them dying would defeat the encounter). Where: `Zone.Loot`
   (`summoned_add?/2`), `Zone.ScriptHooks` (`spawn/6`), `test/loot/instance_adds_loot_test.exs`,
   `test/bezgelor_world/script/spawn_summoner_test.exs`. Status: designed.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
