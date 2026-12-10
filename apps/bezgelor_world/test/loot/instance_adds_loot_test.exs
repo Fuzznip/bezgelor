@@ -117,7 +117,7 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
     assert [%{drop: %{quality: 4}}] = items(ctx.pid, boss)
   end
 
-  # An add (a creature another unit summoned or a creature script spawned: its spawn def names the summoner) goes
+  # An add (a creature another unit summoned or a creature script spawned: its spawn def's `summon` or `add_of`) goes
   # with its summoner and drops nothing at all; a boss the instance names drops even when a script brought it out.
   test "a summoned add drops nothing, not even trash loot; a summoned boss still drops", ctx do
     trash = %{junk: 1.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
@@ -134,6 +134,10 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
     add = spawn_creature(ctx.zone, @flameling, summon: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, add, me, 100)
     assert drops(ctx.pid, add) == [], "a summoned Flameling dropped: #{inspect(drops(ctx.pid, add))}"
+
+    script_add = spawn_creature(ctx.zone, @flameling, add_of: summoner)
+    {:ok, :killed, _} = Instance.damage_creature(ctx.zone, script_add, me, 100)
+    assert drops(ctx.pid, script_add) == [], "a script's Flameling dropped: #{inspect(drops(ctx.pid, script_add))}"
 
     boss = spawn_creature(ctx.zone, @wrathbone, summon: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, boss, me, 100)

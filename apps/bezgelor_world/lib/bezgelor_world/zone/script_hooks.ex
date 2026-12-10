@@ -2057,9 +2057,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           &Map.merge(&1, Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id]))
         )
         # A creature script's spawn is its owner's add: it drops no loot (`Zone.Loot`) unless it says `loot: true`.
+        # Marked `add_of`, not `summon`: a SummonCreature spell's `summon` also changes how a unit fights
+        # (`Zone.CreatureCombat`: a summon drawn as an object still fights; one with no attack still chases),
+        # and a script's props and hazards keep fighting as before.
         |> then(
           &case {key, opts[:loot]} do
-            {{:creature, owner, _module}, loot} when loot != true -> Map.put(&1, :summon, owner)
+            {{:creature, owner, _module}, loot} when loot != true -> Map.put(&1, :add_of, owner)
             _ -> &1
           end
         )

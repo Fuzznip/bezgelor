@@ -23,9 +23,9 @@ end
 
 defmodule BezgelorWorld.Script.SpawnSummonerTest do
   @moduledoc """
-  A creature script's spawns are its owner's adds: their spawn def names the owner as their `summon`er, as a
-  SummonCreature spell's do, so `Zone.Loot` drops nothing for them. A spawn with `loot: true` and a map script's
-  spawn name no summoner.
+  A creature script's spawns are its owner's adds: their spawn def names the owner (`add_of`), so `Zone.Loot` drops
+  nothing for them. A spawn with `loot: true` and a map script's spawn name no owner. None of them is a `summon`:
+  that key changes how a unit fights (`Zone.CreatureCombat`), and a script's props and hazards fight as before.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -46,9 +46,10 @@ defmodule BezgelorWorld.Script.SpawnSummonerTest do
     special =
       eventually(fn -> List.first(creatures_of(zone, 1, {-20.0, 0.0, 0.0}, 5.0)) end, 3_000)
 
-    assert Map.get(boss.spawn_def, :summon) == nil
-    assert add.spawn_def.summon == boss.entity.guid
-    assert Map.get(special.spawn_def, :summon) == nil
+    assert Map.get(boss.spawn_def, :add_of) == nil
+    assert add.spawn_def.add_of == boss.entity.guid
+    assert Map.get(special.spawn_def, :add_of) == nil
+    for c <- [boss, add, special], do: refute(Map.has_key?(c.spawn_def, :summon))
     assert script_errors(zone) == []
   end
 end

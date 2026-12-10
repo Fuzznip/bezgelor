@@ -185,12 +185,13 @@ defmodule BezgelorWorld.Zone.Loot do
   def killed(state, _killer, _guids, _creature), do: state
 
   # Designed: an add drops nothing. A creature another unit put into the world (a SummonCreature spell's
-  # summon, a creature script's spawn: its spawn def names the `summon`er) goes with its summoner, so it is
+  # `summon`, a creature script's spawn: its spawn def's `add_of`) goes with its summoner, so it is
   # part of the summoner's fight, not loot of its own. A spawn that says `loot: true` has no summoner, and one the
   # instance names as a boss (a boss an encounter brings out) still drops. docs/design/designed-values.md ("Loot").
   defp summoned_add?(state, %Entity{guid: guid, creature_id: id}) do
     case Map.get(state.zone_creatures.creatures, guid) do
       %{spawn_def: %{summon: owner}} when not is_nil(owner) -> not instance_boss?(state, id)
+      %{spawn_def: %{add_of: owner}} when not is_nil(owner) -> not instance_boss?(state, id)
       _ -> false
     end
   end

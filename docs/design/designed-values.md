@@ -2237,7 +2237,8 @@ table or NF data has drop rates) and **to tune**.
   (`instance_add/2`), `test/loot/instance_adds_loot_test.exs`. Status: designed.
 - **An add drops nothing** (2026-12-09). A creature another unit put into the world goes with its summoner and drops
   no loot at all, not even credits or trash: a SummonCreature spell's summon (`Zone.Summons`) and a creature script's
-  spawn (an encounter's adds, its hazards). Both carry their summoner in the spawn def (`summon`). A spawn that says
+  spawn (an encounter's adds, its hazards). They carry their summoner in the spawn def: a summon's `summon`, a script
+  spawn's `add_of` (not `summon`, which also changes how a unit fights in `Zone.CreatureCombat`). A spawn that says
   `loot: true` (`{"spawn": id, "loot": true}` in an encounter) is not an add, and neither is a creature the
   instance names as a boss (a boss an encounter brings out). A map script's spawns (world bosses, event waves) drop
   as before. Basis: an add is part of its summoner's fight, and a group could farm the adds of a boss and wipe.
