@@ -1357,6 +1357,13 @@ defmodule BezgelorWorld.Spell.Caster do
   defp repeats?(%{repeat_ms: ms}) when is_integer(ms) and ms > 0, do: true
   defp repeats?(_cast), do: false
 
+  # A held cast's Go (`repeat_ms`). With `quiet_repeats` an execution after the first that strikes nobody sends none: each
+  # Go is a new execution on the client, which starts the spell's visuals on the caster again, and a Botherbot's Smashy,
+  # held on every 250 ms, restarted four times a second (guess: that this is what kept its spin from showing as it ran;
+  # Scripts.ProtogamesAcademy.Botherbot). An execution that strikes someone still sends its Go, for its hits.
+  defp go_packet(%{quiet_repeats: true, went: true}, [], _go), do: []
+  defp go_packet(_cast, _hit, go), do: [{:to_all, :server_spell_go, go}]
+
   # The unit the cast was aimed at is no longer in the world (it despawned, left or was removed
   # while the cast went off): the cast fails with TargetUnknown and none of its effects run, not
   # even those aimed at the caster (a quest item's QuestAdvanceObjective on the player counted a
@@ -1407,7 +1414,7 @@ defmodule BezgelorWorld.Spell.Caster do
         pending =
           if last?,
             do: Map.delete(caster.pending, cast_id),
-            else: Map.put(caster.pending, cast_id, %{cast | step: min(index + 1, length(steps) - 1)})
+            else: Map.put(caster.pending, cast_id, %{cast | step: min(index + 1, length(steps) - 1)} |> Map.put(:went, true))
 
         caster = %{caster | pending: pending}
 
@@ -1645,7 +1652,7 @@ defmodule BezgelorWorld.Spell.Caster do
            cooldown_actions ++
            modify_actions ++
            effect_actions ++
-           [{:to_all, :server_spell_go, go}] ++
+           go_packet(cast, hit, go) ++
            out_of_sight(missed, unit, root_spell4_id(cast, spell4)) ++
            cooldown_changes ++
            [{:spell_success, spell4.id, hit}] ++
@@ -2545,6 +2552,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # ServerSpellFinish (a script's: a still Fire Totem holds its Flamethrower, an endless spell whose damage
       # ticks every 0.5 s, on as one cast; cast again each tick, the client drew its cone afresh each time).
       repeat_ms: Map.get(request, :repeat_ms),
+      # true: a repeat of the held cast that strikes nobody sends no ServerSpellGo (`go_packet/3`).
+      quiet_repeats: Map.get(request, :quiet_repeats, false),
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),

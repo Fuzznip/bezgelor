@@ -1168,7 +1168,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp apply_action(state, key, {:cast, who, spell4_id, target, opts}, effect) do
     target_guid = one(state, key, target)
-    extra = Map.new(Keyword.take(opts, [:spared, :flat, :repeat_ms, :hold_facing, :target_visuals]))
+    extra = Map.new(Keyword.take(opts, [:spared, :flat, :repeat_ms, :quiet_repeats, :hold_facing, :target_visuals]))
 
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       creature_cast(state, guid, spell4_id, target_guid, effect, extra)
@@ -1307,6 +1307,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp apply_action(state, key, {:set_leash, who, range}, _e),
     do: update_creatures(state, units(state, key, who), &Map.put(&1, :leash_range, range / 1))
+
+  defp apply_action(state, key, {:set_run_speed, who, speed}, _e) when is_number(speed) and speed > 0,
+    do: update_creatures(state, units(state, key, who), &Map.put(&1, :run_speed, speed / 1))
 
   defp apply_action(state, key, {:auto_attack, who, setting}, _e),
     do: update_creatures(state, units(state, key, who), &Map.put(&1, :auto_attack, setting))

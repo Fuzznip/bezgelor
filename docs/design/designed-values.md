@@ -10646,30 +10646,66 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   (two per wave) that detonate after 25 s; the machine re-aims every 14 s instead of spinning.** Basis: derived (spells,
   creatures), reference (the objective texts and challenges 4518, 4934), guess (everything else; [WG] has no text for him).
   Status: guess.
-- **Super-Invulnotron: his frontal cones (Smash 77033, Swipe 77034) only, no shield from the pull; at 66% and again at 33%
-  of his health his Super ProtoShield (77001), one Energized Generator pillar at a random spot of the room and three
-  Botherbots, which stay (six after the second shield); the tank brings him to the pillar, whose Electrical Field sets off
-  Pillar Explosion on him alone, which breaks the shield (the Moment of Opportunity 77002, 10 s) and takes the pillar away;
-  he stays unshielded until the next step. Players do not destroy the pillar: it takes no damage and no spell takes it as
-  a target. Smash and Pound, Blast and Kinetic Lance are veteran's only.** Basis: guess (a tester's review of reference
-  videos, 2026-12-08), derived (77001, 77002, 78985 and 76981 with its target prerequisite 36882: only on him). Where:
+- **Super-Invulnotron: he appears when his ready circle fills and waits for a pull; his frontal cones (Smash 77033, Swipe
+  77034) only, no shield from the pull; at 75%, 50% and 25% of his health his Super ProtoShield (77001) and one Energized
+  Generator pillar, in one of the room's four quadrants for the first two (at random, never one used before) and in its
+  middle for the last, with a line from him to each pillar; the tank brings him to the pillar, whose Electrical Field sets
+  off Pillar Explosion on him alone, which breaks the shield (the Moment of Opportunity 77002, 10 s); the pillar explodes
+  and goes. No shield begins during his Moment of Opportunity: a step he is taken past during it waits for its end. A step
+  passed over while a lower one is reached has no shield of its own, but its pillar comes with the next shield (from 75% to
+  under 25% in one Moment of Opportunity: one shield, a quadrant pillar and the middle one; either breaks it, and only
+  that one goes: the other stays, his line to it too, until he dies or the group wipes; brought to it unshielded, it
+  explodes and goes as any pillar does, 76981's own DespawnUnit row, and nothing else happens).
+  One Botherbot 10 s into the fight and two more as each Moment of Opportunity ends (one at the start, seven at the end),
+  which stay: the first wave shows 635016 "DANGER! Botherbot defensive measures enabled!" in the urgent story panel and
+  Phineas says 642042, each later one shows 635017 "More Botherbots arrive to make your life miserable!". Players do not
+  destroy the pillar: it takes no damage and no spell takes it as a target. Smash and Pound, Blast and Kinetic Lance are
+  veteran's only.** Basis: guess (a tester's review of reference videos, 2026-12-08 and 2026-12-10, and account of the
+  live fight, 2026-12-10), derived (77001, 77002 and its 10 s, 78985 and
+  76981 with its target prerequisite 36882: only on him; the texts are the client's). Where:
   `Scripts.ProtogamesAcademy.SuperInvulnotron`, `.Generator`. Status: guess.
-- **Super-Invulnotron's pillar stands at least 20 m from him and 8 m from the room's walls.** Basis: designed (the tester
-  left the distance open; 20 m is 2.5 times the field's 8 m, so it never stands on him and the tank must bring him
-  there; 8 m keeps the whole field inside the room). Where: `extra.pillar.min_m`, `extra.pillar.edge_m`. Status: designed.
-- **The Seminar, for Super-Invulnotron's pillar and Botherbots, is a circle of 48.7 m about WL50174 at its floor height.**
-  Basis: derived (WorldLocation2 50174, the arena of objectives 4497-4499, radius 48.7), guess (that the walls stand
-  there: no table gives them; the arrival point, Holo-Crypt and role holograms stand 57-70 m from that middle, on the
-  entrance side). A tester can mark the walls' corners with `/c script mark` and put them in `extra.room.points`
-  (`BezgelorCore.Arena` takes a polygon). Where: `extra.room`. Status: guess.
-- **Botherbots run straight at 5 m/s, turn 1.5 m short of a wall and leave it mirrored (the angle out is the angle in),
-  each starting in a random direction from a random spot of the room once Smashy's 2 s cast has filled its circle; on
-  normal they take no damage and no spell takes them as a target.** Basis: guess (a tester's review of reference videos,
-  2026-12-08: they run about the room bouncing off the walls and attack nobody); designed (the speed, slower than a
-  running player so they can be stepped around; the 1.5 m; mirrored turns; random starts); guess (that normal's cannot
-  be destroyed: veteran's challenge 4935 wants five destroyed, so veteran's still can). The run is not in the spells:
-  their "[DNT] Forced Move" (77084) has one row, a Proxy of Smashy onto the bot (derived). Where: `extra.bots`,
-  `Scripts.ProtogamesAcademy.Botherbot`, `BezgelorCore.Arena`. Status: guess.
+- **Super-Invulnotron appears facing his ready circle; he runs at 10 m/s (the encounter's `run_speed`).** The facing:
+  designed, a boss that waits for a pull and whose data gives no yaw faces its circle (a tester on the client,
+  2026-12-10: he faced away from it; `Scripts.ProtogamesAcademy` `facing_circle/3`). The speed: Basis: guess. His Creature2 row (68096 / 71209)
+  names no Creature2ModelInfo, so the server gave him its 7 m/s default, a player's run, and a tester walking straight
+  away kept out of his reach; in reference videos he is faster (a tester, 2026-12-10). 10 m/s is the run (runLand) of
+  4,082 of the client's 4,328 creature models; his own model's is not in the tables extracted here (Creature2DisplayInfo
+  as extracted does not name its model). Where: `Script.EncounterSpec` (`run_speed`), `Zone.CreatureCombat`
+  (`base_run_speed/2`). Status: guess.
+- **The line from Super-Invulnotron to each pillar is "[UPJ] Room 3 - Boss - Energy Bolt" (79016), cast by him at the
+  pillar.** Basis: derived (its client missile, Spell4Missile 79016 -> Spell4ClientMissile 11401: the gold shock beam
+  Shock_Beam_GLD, from the caster's CHESTCTR to the target's FX_MISC01, ModelAttachment 46 and 21; range 300 m); guess
+  (that it is this fight's line: no row of the fight draws one; a tester saw a yellow, electric line reaching the
+  pillar's top, and the tether beam 47447 tried first, blue and from chest to chest, was not it; that FX_MISC01 is the
+  top of the pillar's model). The beam's look and its ends are the client missile's, not the packet's: ServerSpellGo's
+  missile entries carry only positions, a target and a hit flag. It goes with the pillar. Where: `extra.beam_spell`.
+  Status: guess.
+- **Super-Invulnotron's pillars: three quadrant spots, NE, SE and SW, none in the NW, the front of the room; the last
+  pillar on WL50174 itself.** Basis: guess (the quadrant spots and their floor heights marked on the client by a tester,
+  2026-12-10, where the pillars stood in reference videos; no pillar went to the front, where the ready circle is and
+  the teleporter appears when he dies); designed (the middle). A boss tanked in the middle at 25% stands in the last pillar's
+  field as it appears, and his shield breaks at once (a tester, 2026-12-10: never seen in the reference footage, taken as
+  how it was). Where: `extra.pillars`. Status: guess.
+- **A pillar that went off on him goes 200 ms later.** Basis: derived (Pillar Explosion 76981's DespawnUnit row, delayTime
+  200). Its explosion is 76981's own visual; a pillar left 1.5 s was set off three times by its field's 0.5 s ticks (a
+  tester, 2026-12-10). Where: `Scripts.ProtogamesAcademy.SuperInvulnotron` (`pillar_gone`). Status: derived.
+- **The Seminar, for Super-Invulnotron's pillars and Botherbots, is a regular octagon about WL50174, its walls 70 m from
+  it, facing the world's axes and diagonals, at its floor height.** Basis: guess (no table gives the walls; Phineas's scene
+  phineas2 has the back wall of the room 79 m from WL50174 along a diagonal; a tester saw the Botherbots stop well short of
+  the walls in the 48.7 m circle used before, and go a little past the floor's edge, into the ground, at 75 m). A tester
+  can mark the walls' corners with `/c script mark` and put them in `extra.room.points` (`BezgelorCore.Arena` takes a
+  polygon). Where: `extra.room`. Status: guess.
+- **Botherbots appear at the walls (2.5 m in), run straight at 10 m/s, turn 2.5 m short of a wall and leave it mirrored
+  (the angle out is the angle in), each first heading for a random point of the room once Smashy's 2 s cast has filled its
+  circle; on normal they take no damage and no spell takes them as a target. A repeat of their held Smashy that strikes
+  nobody sends the client no ServerSpellGo.** Basis: guess (a tester's review of reference videos, 2026-12-08 and
+  2026-12-10: they appear at the edges, run about the room much faster than before, bouncing off the walls, and attack
+  nobody); derived (the speed: their model, Creature2ModelInfo 22, runs at 10 m/s); designed (the 2.5 m; mirrored turns;
+  random starts); guess (that normal's cannot be destroyed: veteran's challenge 4935 wants five destroyed, so veteran's
+  still can). The run is not in the spells: their "[DNT] Forced Move" (77084) has one row, a Proxy of Smashy onto the bot
+  (derived). Guess: that the Go every 250 ms restarted Smashy's visuals on the bot and kept its arm spin from showing as
+  it ran (a tester, 2026-12-10). Where: `extra.bots`, `Scripts.ProtogamesAcademy.Botherbot`, `BezgelorCore.Arena`.
+  Status: guess.
 - **A Botherbot's circle: Smashy (77081) cast once as it appears and held on, its damage every 250 ms on whoever is in the
   6 m circle where the bot then is.** Basis: derived (Smashy: a 2 s cast whose circle TelegraphDamage 14244 ramps in over
   the cast, then an endless spell, duration 0xFFFFFFFF, whose circle 14243 has no end time and sits on the caster,

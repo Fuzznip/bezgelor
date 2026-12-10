@@ -6235,7 +6235,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.SuperInvulnotron",
-    "basis": "derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester's review of reference videos, 2026-12-08; the room) / designed (the pillar's distance from him, the Botherbots' speed); Spell4 \"e4499 - Super-Invulnotron - ...\" rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 76981 / 77139, Tower Signal 78985, Botherbot Smashy 77081 and Force Move 77084). No walkthrough covers him (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops earlier); the objective texts say \"Defeat the Super-Invulnotron\" and the challenge \"without anyone being hit by Botherbots\" (4519); veteran 4935 wants five Botherbots destroyed. From a tester's review of reference videos (2026-12-08): he appears in combat when his ready circle fills; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 66% and at 33% he takes his Super ProtoShield, one Energized Generator pillar appears at a random spot of the room away from him and three Botherbots come, which stay; the tank brings him to the pillar, which explodes on him (Electrical Field 78985's proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; he stays unshielded until the next health step; the Botherbots attack nobody and run about the room bouncing off its walls with a damaging circle about them. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester's review of reference videos, 2026-12-08, and account of the live fight, 2026-12-10; the room) / designed (the pillars' places, the Botherbots' speed); Spell4 \"e4499 - Super-Invulnotron - ...\" rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 76981 / 77139, Tower Signal 78985, Botherbot Smashy 77081 and Force Move 77084). No walkthrough covers him (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops earlier); the objective texts say \"Defeat the Super-Invulnotron\" and the challenge \"without anyone being hit by Botherbots\" (4519); veteran 4935 wants five Botherbots destroyed. From a tester's review of reference videos (2026-12-08) and account of the live fight (2026-12-10): he appears when his ready circle fills and waits for a pull; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 75%, 50% and 25% he takes his Super ProtoShield and one Energized Generator pillar appears, for the first two in one of the room's four quadrants, for the last in its middle; the tank brings him to the pillar, which explodes on him (Electrical Field 78985's proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; no shield begins during his Moment of Opportunity; one Botherbot comes 10 s into the fight and two more as each Moment of Opportunity ends, at the walls, which stay; a skipped step's pillar comes with the next shield; a line runs from him to each pillar; he runs faster than a player; they attack nobody and run about the room bouncing off its walls with a damaging circle about them. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -6247,6 +6247,7 @@
       }
      },
      "leash_range": 90.0,
+     "run_speed": 10.0,
      "auto_attack": [
       77033,
       77034
@@ -6297,19 +6298,25 @@
       {
        "id": 1,
        "health_below": 100,
-       "basis": "his frontal cones only, no shield, until 66% (guess: a tester's review of reference videos, 2026-12-08)",
+       "basis": "his frontal cones only, no shield, until 75% (guess: a tester's account of the live fight, 2026-12-10)",
        "provenance": "guess"
       },
       {
        "id": 2,
-       "health_below": 66,
-       "basis": "the first Super ProtoShield, its pillar and three Botherbots (guess: a tester's review of reference videos, 2026-12-08)",
+       "health_below": 75,
+       "basis": "the first Super ProtoShield and its pillar in one of the four quadrants (guess: a tester's account of the live fight, 2026-12-10)",
        "provenance": "guess"
       },
       {
        "id": 3,
-       "health_below": 33,
-       "basis": "the second shield, its pillar and three more Botherbots (guess: a tester's review of reference videos, 2026-12-08)",
+       "health_below": 50,
+       "basis": "the second shield and its pillar in another quadrant (guess: a tester's account of the live fight, 2026-12-10)",
+       "provenance": "guess"
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "basis": "the third shield, its pillar in the middle of the room (guess: a tester's account of the live fight, 2026-12-10)",
        "provenance": "guess"
       }
      ],
@@ -6352,29 +6359,89 @@
       "shield_spell": 77001,
       "generator": 68062,
       "generator_faction": 1230,
-      "pillar": {
-       "min_m": 20.0,
-       "edge_m": 8.0
+      "beam_spell": 79016,
+      "moo_ms": 10000,
+      "pillars": {
+       "quadrants": {
+        "NE": [
+         -19729.6,
+         -946.41,
+         -29490.59
+        ],
+        "SE": [
+         -19739.12,
+         -945.85,
+         -29421.34
+        ],
+        "SW": [
+         -19806.95,
+         -946.77,
+         -29416.12
+        ]
+       },
+       "middle": [
+        -19777.14,
+        -29457.42
+       ]
       },
       "bots": {
        "creature": {
         "normal": 68101,
         "veteran": 71213
        },
-       "count": 3,
+       "count": 2,
        "faction": 1322,
-       "speed": 5.0,
-       "edge_m": 1.5
+       "speed": 10.0,
+       "edge_m": 2.5,
+       "first_ms": 10000,
+       "first_count": 1
+      },
+      "texts": {
+       "first_bots": 635016,
+       "more_bots": 635017
+      },
+      "lines": {
+       "speaker": 68342,
+       "first_bots": 642042
       },
       "room": {
-       "center": [
-        -19777.14,
-        -29457.42
+       "points": [
+        [
+         -19707.14,
+         -29428.43
+        ],
+        [
+         -19748.15,
+         -29387.42
+        ],
+        [
+         -19806.13,
+         -29387.42
+        ],
+        [
+         -19847.14,
+         -29428.43
+        ],
+        [
+         -19847.14,
+         -29486.41
+        ],
+        [
+         -19806.13,
+         -29527.42
+        ],
+        [
+         -19748.15,
+         -29527.42
+        ],
+        [
+         -19707.14,
+         -29486.41
+        ]
        ],
-       "radius_m": 48.7,
        "y": -946.84
       },
-      "basis": "Super ProtoShield 77001 (no damage, derived) at 66% and 33% (phases 2 and 3), each time one Energized Generator (Creature2 68062) at a random spot of the room and three Botherbots (Creature2 68101 / 71213), which stay (guess: a tester's review of reference videos, 2026-12-08). pillar.min_m: it stands at least 20 m from him, so it never stands on him and the tank must bring him to it (designed: the tester left the distance open; 2.5 times the field's 8 m); pillar.edge_m: 8 m from the walls, its whole field inside the room (designed). bots.speed: 5 m/s, slower than a running player, so a Botherbot can be stepped around (designed); bots.edge_m: a Botherbot turns 1.5 m short of a wall, its body (designed); bots.count 3 (guess: a tester); faction 1322, the boss's (derived: Creature2 68101). room: the floor of the Seminar as a circle about WL50174, the arena of objectives 4497-4499, with its radius 48.7 m and the boss's floor height (derived: WorldLocation2 50174); that the walls stand at that circle is a guess: no table gives them, and a tester can mark the walls' corners with /c script mark and put them in room.points"
+      "basis": "Super ProtoShield 77001 (no damage, derived) at 75%, 50% and 25% (phases 2 to 4), each time one Energized Generator (Creature2 68062): the first two in one of the four quadrants of the room (NE, NW, SE, SW, chosen at random, never the last one's), the last in the middle; a step he is taken past while unshielded gives no shield of its own but its pillar comes with the next shield (75% to under 25% at once: one shield, a quadrant pillar and the middle one, either breaks it, and only that one goes: the other stays, its line too; guess: a tester's reference video, 2026-12-10); the quadrants are never used twice, and none begins during his Moment of Opportunity (moo_ms, its 10 s: derived, Spell4 77002); one Botherbot (Creature2 68101 / 71213, bots.first_count) 10 s into the fight (bots.first_ms) and two more (bots.count) as each Moment of Opportunity ends, which stay, each appearing at the walls (guess: a tester's review of reference videos, 2026-12-10: one at the start, seven at the end); the first wave shows 635016 \"DANGER! Botherbot defensive measures enabled!\" and Phineas says 642042, each later one 635017 \"More Botherbots arrive to make your life miserable!\" (texts, lines: derived that the texts are the client's; when they show: guess, a tester's account of the live fight, 2026-12-10). pillars: the quadrant spots NE, SE and SW, marked on the client by a tester (2026-12-10, /c script mark: where the pillars stood in reference videos), with their floor height; none in the NW, the front of the room where the ready circle and the teleporter are (a tester: no pillar went there in the videos); and the middle, WL50174 (designed). bots.speed: 10 m/s, the run speed of their model (derived: Creature2ModelInfo 22, runLand 10); bots.edge_m: a Botherbot turns 2.5 m short of a wall, its body (designed: a tester saw them sink into the walls at 1.5 m in the 75 m octagon); faction 1322, the boss's (derived: Creature2 68101). room: the floor of the Seminar as a regular octagon about WL50174, its walls 70 m from it (a tester saw the Botherbots go a little past the floor's edge at 75 m), facing the world's axes and diagonals, at the boss's floor height (guess: no table gives the walls; Phineas's scene phineas2 has the back wall 79 m from WL50174 along a diagonal, and a tester saw the Botherbots stop well short of the walls in the 48.7 m circle used before); a tester can mark the walls' corners with /c script mark and put them in room.points; beam_spell 79016 (\"[UPJ] Room 3 - Boss - Energy Bolt\", a Fluff of this dungeon): the line from him to each pillar, the gold shock beam Shock_Beam_GLD from his CHESTCTR to the pillar's FX_MISC01 (derived: Spell4Missile 79016, Spell4ClientMissile 11401, ModelAttachment 46 / 21; guess: that it is this fight's line, no row of the fight draws one, a tester saw a yellow electric line to the pillar's top, and that FX_MISC01 is the top of the pillar's model). run_speed: 10 m/s, the run speed of 4,082 of the client's 4,328 creature models (Creature2ModelInfo runLand); his Creature2 row names none, which gave him the server's 7 m/s default, a player's run, and a tester could walk away from him (guess: a tester's review of reference videos, 2026-12-10, faster than a player)"
      }
     },
     "provenance": "guess"

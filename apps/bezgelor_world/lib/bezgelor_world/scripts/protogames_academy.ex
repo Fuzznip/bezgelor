@@ -86,8 +86,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
 
   # The bosses that appear out of combat and wait for an ordinary pull: someone comes within their aggro range or strikes
   # them. Neither the ready circle nor Phineas's line starts the fight (Iruki: a tester's review of reference videos,
-  # 2026-12-08, unlike the first two bosses).
-  @pulled ["iruki"]
+  # 2026-12-08, unlike the first two bosses; Super-Invulnotron: a tester, 2026-12-10).
+  @pulled ["iruki", "super_invulnotron"]
 
   # The gather before boss n (index in @order): its objective and the place (`routes.transfers.positions`) of its
   # volume, the objective's WorldLocation2 (derived; counted within the ring, 8.5 m: the definition's `radii`). The first room's two, Gromka's and the
@@ -379,6 +379,38 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
     end
   end
 
+  # A tester starts at boss `index` (`goto`): no scene plays, but Phineas is where the last of his scenes before that
+  # boss's fight would have left him (a scene of a ready circle `circle` comes at that boss, one `after_boss` as that
+  # boss falls), and he stays there, as after a real run. Without it he was nowhere, and his lines in the Seminar's
+  # fights (Icebox Mk. 2's, Super-Invulnotron's), said by his unit, were never heard (a tester, 2026-12-09).
+  defp rest(index, state, ctx) do
+    when_ = fn name ->
+      data = scene_data(name)
+
+      cond do
+        is_integer(data["circle"]) -> data["circle"]
+        is_integer(data["after_boss"]) -> data["after_boss"] + 0.5
+        true -> nil
+      end
+    end
+
+    last =
+      (@scene_names -- ["intro"])
+      |> Enum.map(&{&1, when_.(&1)})
+      |> Enum.filter(fn {_, at} -> at != nil and at <= index end)
+      |> Enum.max_by(&elem(&1, 1), fn -> nil end)
+
+    case last do
+      {name, _} ->
+        {stop, state} = select(state, name)
+        {actions, play} = ScenePlayer.rest(play(state), scene_of(state, name), now(ctx))
+        {stop ++ actions, Map.put(state, :scene, play)}
+
+      nil ->
+        {[], state}
+    end
+  end
+
   # Boss `index` has fallen: Phineas goes on ahead of the group, by the scene whose `after_boss` is that boss (once; he
   # leaves from where the scene before left him, so its units are made without their appearing).
   defp follow(index, state, ctx) do
@@ -551,10 +583,11 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
           |> Map.put(:greeted, @scene_names -- ["intro"])
 
         {gather, state} = open_gather(index, state)
+        {phineas, state} = rest(index, state, ctx)
         {at, yaw} = boss_start(n)
 
         {[{:public_event, :advance, @event, @initiation, 1}, {:despawn, {:creature_id, @start_button}}] ++
-           Enum.flat_map(passed, &ensure(ctx, &1)) ++ gather ++ [{:push, :players, at, loading_screen: true, yaw: yaw}] ++ told(data, "The ready circle of #{id} (boss #{n}) is open."), state}
+           Enum.flat_map(passed, &ensure(ctx, &1)) ++ gather ++ phineas ++ [{:push, :players, at, loading_screen: true, yaw: yaw}] ++ told(data, "The ready circle of #{id} (boss #{n}) is open."), state}
 
       _ ->
         {told(data, "Usage: /c script signal goto <1-#{length(@order)}>"), state}
@@ -915,9 +948,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       {:spawn, id, at, %{} = opts} when waits? ->
         [{:spawn, id, at, Map.merge(opts, %{birth: true})}, {:signal, {:creature_id, id}, :opening, nil}]
 
-      # A boss pulled as any creature is (`@pulled`) appears out of combat and waits.
+      # A boss pulled as any creature is (`@pulled`) appears out of combat and waits, facing its ready circle where the
+      # data gives it no way to face (a tester on the client, 2026-12-10: Super-Invulnotron faced away from it).
       {:spawn, id, at, %{} = opts} when pulled? ->
-        [{:spawn, id, at, Map.merge(opts, %{birth: true})}]
+        [{:spawn, id, at, opts |> Map.merge(%{birth: true}) |> facing_circle(at, index)}]
 
       # A boss appears already in combat, on the nearest living player: nobody has to pull it (a tester's review of
       # reference videos; Wrathbone, above, starts when his scene lets him go).
@@ -927,6 +961,14 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
       other ->
         [other]
     end) ++ open
+  end
+
+  defp facing_circle(opts, at, index) do
+    {_, place} = Enum.at(@gathers, index)
+
+    if (Map.get(opts, :yaw) || 0) == 0,
+      do: Map.merge(opts, Map.new(toward(at, position(place)))),
+      else: opts
   end
 
   # Wrathbone gets up as his scene has it (`routes.scenes.wrathbone`, its first unit's track): until its last key he

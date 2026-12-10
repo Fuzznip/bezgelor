@@ -18,6 +18,10 @@ defmodule BezgelorCore.Arena do
   @tries 200
   # (a run shorter than this is no run: a unit at the wall heading into it turns first)
   @min_run 0.05
+  # (a unit a run left at the wall stands `edge` from it give or take rounding: it is inside, not out. Without this the
+  # next run from there went to the middle of the room, every other run: Super-Invulnotron's Botherbots went back and
+  # forth through the middle, a tester on the client, 2026-12-10)
+  @slack 1.0e-6
 
   @doc "Whether `point` lies in the room at least `edge` metres from every wall."
   @spec inside?(room(), point(), number()) :: boolean()
@@ -60,6 +64,13 @@ defmodule BezgelorCore.Arena do
     end
   end
 
+  @doc "A random point at the walls, `edge` metres in from them: where a run from the middle in a random direction ends."
+  @spec wall_point(room(), number()) :: point()
+  def wall_point(room, edge \\ 0.0) do
+    {to, _length, _next} = leg(room, center(room), random_direction(), edge)
+    to
+  end
+
   @doc "A random direction on the ground: a unit vector `{dx, dz}`."
   @spec random_direction() :: point()
   def random_direction do
@@ -76,7 +87,7 @@ defmodule BezgelorCore.Arena do
   def leg(room, from, dir, edge \\ 0.0) do
     dir = normalize(dir)
 
-    if inside?(room, from, edge) do
+    if inside?(room, from, edge - @slack) do
       case hit(room, from, dir, edge) do
         {t, normal} when t > @min_run -> {along(from, dir, t), t, reflect(dir, normal)}
         # (at the wall already, heading into it: it turns, and runs from where it stands)

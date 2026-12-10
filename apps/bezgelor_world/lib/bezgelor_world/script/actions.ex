@@ -52,7 +52,8 @@ defmodule BezgelorWorld.Script.Actions do
       reference); it faces the target, and stands still for the cast time and
       channel (no auto-attack, no chase). `{:cast, who, spell4_id, target, opts}` with `spared:` (unit ids
       its telegraphs do not take) and `flat: true` (its telegraphs measure only the ground they cover, not height)
-      and `repeat_ms:` (its last execution runs again every `repeat_ms` until the unit goes: one cast held on)
+      and `repeat_ms:` (its last execution runs again every `repeat_ms` until the unit goes: one cast held on;
+      with `quiet_repeats: true` a repeat that strikes nobody sends no ServerSpellGo)
       and `hold_facing: true` (it keeps the facing it has until the cast is done, as for a telegraphed cast) or
       `hold_facing: {x, y, z}` (it turns to look at the point and holds that) and `target_visuals: false` (its Go leaves
       0x4 off the other units' TargetInfos, so the client plays no hit reaction or impact of it on them: a marker cast
@@ -94,6 +95,8 @@ defmodule BezgelorWorld.Script.Actions do
       spell's WorldLocation or to the point; no other Teleport moves a creature)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
+    * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its
+      model's (`Zone.CreatureCombat`); a Snare still slows it
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or
       replace its auto-attacks
     * `{:set_interrupt_armor, who, value}` - Stat InterruptArmour (21) to
@@ -237,7 +240,7 @@ defmodule BezgelorWorld.Script.Actions do
   """
 
   @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol stop hold
-            set_faction set_flags set_leash auto_attack set_interrupt_armor fixate threat_reset
+            set_faction set_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate threat_reset
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push

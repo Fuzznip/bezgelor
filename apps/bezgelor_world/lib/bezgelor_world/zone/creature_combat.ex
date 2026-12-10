@@ -1265,10 +1265,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         strongest -> max(strongest, share)
       end
 
+    speed = base_run_speed(c, profile)
+
     if share > 0 and Application.get_env(:bezgelor_world, :creature_snare, true),
-      do: max(profile.run_speed * (1.0 - share), @slowest_chase),
-      else: profile.run_speed
+      do: max(speed * (1.0 - share), @slowest_chase),
+      else: speed
   end
+
+  # Its own pace: a script's (`{:set_run_speed, ...}`, an encounter's `run_speed`), else its model's.
+  defp base_run_speed(c, profile), do: Map.get(c, :run_speed) || profile.run_speed
 
   # In reach of a moving target with no swing due: move with it, at its
   # velocity, renewing the leg each tick. At the creature's own run speed
@@ -1632,7 +1637,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     if distance(position, home) < 0.5,
       do: arrive(c, home),
-      else: move(c, position, home, profile(c).run_speed, now)
+      else: move(c, position, home, base_run_speed(c, profile(c)), now)
   end
 
   defp evade(c, now) do
@@ -1681,7 +1686,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   """
   @spec script_move(map(), {float(), float(), float()}, number() | nil, integer()) :: map()
   def script_move(c, to, speed, now) do
-    move(c, current_position(c, now), to, (speed || profile(c).run_speed) / 1, now)
+    move(c, current_position(c, now), to, (speed || base_run_speed(c, profile(c))) / 1, now)
   end
 
   # Movement mode Free (ServerEntityCommand SetMode: 0 Walk, 1 Swim, 2 Slide, 3 Free).

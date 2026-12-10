@@ -16,6 +16,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
         "encounter": {
           "creature_id": 26732,
           "leash_range": 60.0,             // reset when farther than this from the pull spot
+          "run_speed": 10.0,               // m/s it chases at, in place of its model's (none: the model's)
           "despawn_on_reset": true,        // a wipe despawns it (world bosses)
           "auto_attack": true,             // or false, or [spell4 ids] replacing its swings
           "stationary": false,             // never chases (casts at range)
@@ -360,6 +361,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       creature_id: get(enc, :creature_id),
       difficulty: difficulty,
       leash_range: (get(enc, :leash_range, @default_leash) || @default_leash) / 1,
+      run_speed: run_speed(get(enc, :run_speed)),
       aggro_range: get(enc, :aggro_range),
       aggressive: get(enc, :aggressive, false) == true,
       passives: List.wrap(get(enc, :passives, [])),
@@ -574,6 +576,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp target("nearest"), do: :nearest
   defp target("farthest"), do: :farthest
   defp target(other), do: raise(ArgumentError, "unknown target #{inspect(other)}")
+
+  defp run_speed(speed) when is_number(speed) and speed > 0, do: speed / 1
+  defp run_speed(_speed), do: nil
 
   defp get(map, key, default \\ nil) do
     case Map.fetch(map, key) do

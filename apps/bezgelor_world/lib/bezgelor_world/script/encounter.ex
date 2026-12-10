@@ -170,6 +170,7 @@ defmodule BezgelorWorld.Script.Encounter do
       {:set_leash, :self, spec.leash_range},
       {:auto_attack, :self, spec.auto_attack}
     ] ++
+      if(Map.get(spec, :run_speed), do: [{:set_run_speed, :self, spec.run_speed}], else: []) ++
       if(spec.interrupt_armor, do: [{:set_interrupt_armor, :self, spec.interrupt_armor}], else: []) ++
       if(spec.moo_spell, do: [{:set_flags, :self, %{moo_spell: spec.moo_spell}}], else: [])
   end

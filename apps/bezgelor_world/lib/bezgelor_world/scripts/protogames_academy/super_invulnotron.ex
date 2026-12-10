@@ -1,29 +1,42 @@
 defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   @moduledoc """
   Super-Invulnotron (objective 4499; Creature2 68096 / 71209): the encounter block in `protogames-academy.json` (his
-  frontal cones Smash 77033 and Swipe 77034 as his swings; health, phases) plus his two shields. He appears in combat
-  when his ready circle fills (the map script). Research: `docs/dungeons/protogames-academy.md`.
+  frontal cones Smash 77033 and Swipe 77034 as his swings; health, phases) plus his shields and his Botherbots. He
+  appears out of combat when his ready circle fills and waits for a pull (the map script's `@pulled`). Research:
+  `docs/dungeons/protogames-academy.md`.
 
-  From a tester's review of reference videos (2026-12-08):
+  From a tester's account of the live fight (2026-12-10):
 
-    * no shield from the pull. When his health reaches 66% (phase 2), and again at 33% (phase 3), he takes his Super
-      ProtoShield (77001: no damage) and one Energized Generator (68062), a pillar, appears at a random spot of the
-      room (`extra.room`) at least `extra.pillar.min_m` from him and `extra.pillar.edge_m` from the walls, and three
-      Botherbots (`extra.bots`) with it, which stay (they add up: six after the second shield);
+    * no shield from the pull. When his health reaches 75% (phase 2), 50% (phase 3) and 25% (phase 4) he takes his
+      Super ProtoShield (77001: no damage) and one Energized Generator (68062), a pillar, appears: for the first two
+      in one of the room's quadrants (`extra.pillars.quadrants`: NE, SE, SW as a tester marked them, none at the front;
+      chosen at random, never one used before), for
+      the last in the middle (`extra.pillars.middle`). A line runs from him to each pillar while it stands (`@beam`);
+      a pillar that has not gone off stays, its line too, until he dies or the group wipes;
     * the tank brings him to the pillar. Its Electrical Field (78985, an 8 m circle, held on by
       `Scripts.ProtogamesAcademy.Generator`) sets off Electro Pulse (76981, Pillar Explosion) on him alone (its Proxy
-      row's target prerequisite 36882: the target is Super-Invulnotron), which takes his shield aura and the pillar
-      away; the shield is broken and he has his Moment of Opportunity (77002, 10 s). The client's chain names Explosion
-      77139 as the spell that proxies 77002 onto its caster; the script casts 77002 itself. Players do not destroy
-      the pillar: it takes no damage and no spell takes it as a target;
-    * after a shield is broken he stays unshielded until the next health step.
+      row's target prerequisite 36882: the target is Super-Invulnotron), which takes his shield aura away and shows
+      the explosion; the pillar goes 200 ms later (76981's DespawnUnit row), the shield is broken and he has his
+      Moment of Opportunity (77002, `extra.moo_ms`). The client's chain names Explosion 77139 as the spell that
+      proxies 77002 onto its caster; the script casts 77002 itself. Players do not destroy the pillar: it takes no
+      damage and no spell takes it as a target;
+    * no shield begins during his Moment of Opportunity: a step he is taken past during it waits for its end. A step
+      he is taken past while unshielded with a lower one also reached gives no shield of its own, but its pillar
+      still comes with the next: from 75% to under 25% at once, one shield and two pillars, a quadrant and the
+      middle, either of which breaks it; only that one goes (a tester's reference video, 2026-12-10);
+    * one Botherbot (`extra.bots`, `first_count`) arrives `bots.first_ms` (10 s) into the fight, and two more
+      (`count`) as each Moment of Opportunity ends, at the room's walls; they stay (a tester: one at the start,
+      seven at the end). The first wave shows "DANGER! Botherbot defensive measures enabled!" (635016,
+      `extra.texts.first_bots`) in the client's urgent story panel, and Phineas (`extra.lines.speaker`) says
+      `lines.first_bots` (642042); each later wave shows "More Botherbots arrive to make your life miserable!" (635017,
+      `texts.more_bots`).
 
   The Botherbots attack nobody (`Scripts.ProtogamesAcademy.Botherbot`): each holds Smashy on, a 6 m circle that hurts
-  whoever is in it, and runs straight about the room, bouncing off its walls (`BezgelorCore.Arena`), steered from
-  here: a run to the wall, then the next, mirrored, from where it stands.
+  whoever is in it, and runs straight about the room (`extra.room`), bouncing off its walls (`BezgelorCore.Arena`),
+  steered from here: first toward a random point of the room, then a run to the wall, then the next, mirrored,
+  from where it stands. At `bots.speed`, 10 m/s: their model's run speed (Creature2ModelInfo 22, runLand).
 
-  If one blow takes him past both steps, the second shield comes as the first is broken. A wipe or his death takes
-  the pillar and the Botherbots away (the JSON's `on_reset` / `on_death`).
+  A wipe or his death takes the pillar and the Botherbots away (the JSON's `on_reset` / `on_death`).
 
   Signals to the map script: `boss_engaged` / `boss_reset` / `boss_down` (the JSON's) and `shield_broken`.
 
@@ -38,6 +51,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   require Logger
 
   alias BezgelorCore.Arena
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
   alias BezgelorWorld.Script.{Context, Encounter}
 
   @shield 77_001
@@ -45,34 +59,78 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   @generators [68_062]
   @watch_ms 2_000
   @safety_ms 10_000
+  @moo_ms 10_000
+  @first_bots_ms 10_000
+  # The pillar goes this long after it went off on him: Pillar Explosion's DespawnUnit row (76981, delayTime 200,
+  # derived). Longer, and its field, held on every 500 ms, set the explosion off again (a tester saw three in 1.5 s).
+  @explosion_ms 200
+  # The line from him to each of his pillars: "[UPJ] Room 3 - Boss - Energy Bolt" (79016), a Fluff of this dungeon whose
+  # client missile (Spell4ClientMissile 11401) is the gold shock beam Shock_Beam_GLD, from the caster's CHESTCTR
+  # (ModelAttachment 46) to the target's FX_MISC01 (21) (guess: no row of this fight draws a line; a tester saw a yellow, electric one
+  # reaching the pillar's top).
+  @beam 79_016
   # (the Botherbot's Smashy has a 2 s cast: it runs once its circle is up)
   @smashy_ms 2_000
   @min_leg_ms 100
+  @quadrants ~w(NE NW SE SW)
 
   @impl true
   def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), fresh())} end)
 
-  defp fresh, do: %{shield: false, shields: 0, bots: %{}}
+  # `step`: the last health step (1: 75%, 2: 50%, 3: 25%) he has had his shield for or been taken past.
+  # `used`: the quadrants his pillars have stood in.
+  defp fresh, do: %{shield: false, shields: 0, step: 0, moo: false, waves: 0, used: [], bots: %{}}
+
+  # The pull: the first Botherbots `bots.first_ms` later.
+  @impl true
+  def on_enter_combat(target, ctx) do
+    Encounter.chain(super(target, ctx), ctx, fn ctx ->
+      {[{:cancel_timer, :first_bots}, {:timer, :first_bots, num_ms(bots(ctx)["first_ms"], @first_bots_ms)}], state(ctx)}
+    end)
+  end
 
   @impl true
   def on_damaged(attacker, amount, ctx), do: Encounter.chain(super(attacker, amount, ctx), ctx, &next_shield/1)
 
-  # The pillar went off on him (`Scripts.ProtogamesAcademy.Generator`): the shield is broken.
+  # A pillar went off on him (`Scripts.ProtogamesAcademy.Generator`, its guid): the shield is broken, and that pillar
+  # goes. Any other stays, his line to it too (a tester's reference video, 2026-12-10).
   @impl true
-  def on_signal(:generator_down, _data, ctx) do
+  def on_signal(:generator_down, pillar, ctx) do
     s = state(ctx)
 
-    if s.shield and s.phase != nil, do: break_shield(s, ctx, "generator down"), else: :ok
+    if s.shield and s.phase != nil,
+      do: break_shield(s, ctx, "generator down", @explosion_ms, pillar),
+      else: :ok
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
+  def on_timer(:first_bots, _data, ctx) do
+    s = state(ctx)
+    if s.phase != nil and s.waves == 0, do: bot_wave(ctx, s), else: :ok
+  end
+
+  # His Moment of Opportunity is over: more Botherbots, and the shield of a step he was taken past during it.
+  def on_timer(:moo_end, _data, ctx) do
+    s = state(ctx)
+
+    if s.phase != nil and s.moo do
+      Encounter.chain(bot_wave(ctx, %{s | moo: false}), ctx, &next_shield/1)
+    else
+      :ok
+    end
+  end
+
+  # The pillar that went off goes (only it: the next shield's may stand already).
+  def on_timer(:pillar_gone, guids, _ctx) when is_list(guids), do: for(guid <- guids, do: {:despawn, guid})
+
   # The new Botherbots run once their circle is up.
+  # They came at the walls: each sets off toward a random point of the room, so the bounces differ.
   def on_timer(:bots_go, _data, ctx) do
     s = state(ctx)
     new = for guid <- Context.spawned(ctx, "bots"), not Map.has_key?(s.bots, guid), do: guid
-    Enum.reduce(new, {[], s}, fn guid, {actions, s} -> run(ctx, guid, Arena.random_direction(), actions, s) end)
+    Enum.reduce(new, {[], s}, fn guid, {actions, s} -> run(ctx, guid, inward(ctx, guid), actions, s) end)
   end
 
   # A Botherbot has reached the wall: the next run, mirrored, from where it stands.
@@ -99,7 +157,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
 
       true ->
         Logger.warning("[Script] #{args(ctx).name}: no generator stands (shield #{s.shields}, shielded #{up_ms} ms): the safety net breaks the shield", zone_id: ctx.world_id)
-        break_shield(s, ctx, "no generator")
+        break_shield(s, ctx, "no generator", 0, nil)
     end
   end
 
@@ -116,26 +174,40 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
     timers = for guid <- Map.keys(s.bots), do: {:cancel_timer, {:bot, guid}}
 
     {timers ++
-       [{:cancel_timer, :bots_go}, {:cancel_timer, :shield_watch}, {:set_flags, :self, %{invulnerable: false}}, {:remove_aura, :self, @shield}, {:despawn, {:spawned, "generators"}}, {:despawn, {:spawned, "bots"}}],
-     Map.merge(s, fresh())}
-  end
-
-  defp break_shield(s, ctx, cause) do
-    Logger.info("[Script] #{args(ctx).name}: the shield breaks (#{cause}, shield #{s.shields})", zone_id: ctx.world_id)
-    mechanic(ctx, "shield", "broken")
-
-    Encounter.chain(
-      {[
+       [
+         {:cancel_timer, :first_bots},
+         {:cancel_timer, :moo_end},
+         {:cancel_timer, :pillar_gone},
+         {:cancel_timer, :bots_go},
          {:cancel_timer, :shield_watch},
          {:set_flags, :self, %{invulnerable: false}},
          {:remove_aura, :self, @shield},
          {:despawn, {:spawned, "generators"}},
-         {:cast, :self, @moo, :self},
-         {:signal, :map, "shield_broken", %{"boss" => "super_invulnotron"}}
-       ], %{s | shield: false}},
-      ctx,
-      &next_shield/1
-    )
+         {:despawn, {:spawned, "bots"}}
+       ], Map.merge(s, fresh())}
+  end
+
+  # The shield breaks: his Moment of Opportunity, its end timed; the pillar that went off (`pillar`, a guid) goes
+  # `pillar_ms` later. With no pillar named, every one of his goes.
+  defp break_shield(s, ctx, cause, pillar_ms, pillar) do
+    Logger.info("[Script] #{args(ctx).name}: the shield breaks (#{cause}, shield #{s.shields})", zone_id: ctx.world_id)
+    mechanic(ctx, "shield", "broken")
+    gone = if is_integer(pillar), do: [pillar], else: Context.spawned(ctx, "generators")
+
+    pillar =
+      if pillar_ms > 0,
+        do: [{:timer, :pillar_gone, pillar_ms, gone}],
+        else: for(guid <- gone, do: {:despawn, guid})
+
+    {[
+       {:cancel_timer, :shield_watch},
+       {:set_flags, :self, %{invulnerable: false}},
+       {:remove_aura, :self, @shield},
+       {:cast, :self, @moo, :self},
+       {:cancel_timer, :moo_end},
+       {:timer, :moo_end, num_ms(args(ctx).extra["moo_ms"], @moo_ms)},
+       {:signal, :map, "shield_broken", %{"boss" => "super_invulnotron"}}
+     ] ++ pillar, %{s | shield: false, moo: true}}
   end
 
   # A living pillar of his (`spawned` keeps a unit's id until it despawns; a dead one does not count).
@@ -147,43 +219,115 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
 
   defp watch_ms(ctx), do: args(ctx).extra["shield_watch_ms"] || @watch_ms
 
-  # A shield is owed for each of 66% and 33% his health has reached (the phases 2 and 3), one at a time.
+  # The shield of the lowest step his health has reached (phase 2: 75%, 3: 50%, 4: 25%), if he has not had it nor been
+  # taken past it, and he is neither shielded nor in his Moment of Opportunity. The steps above it are skipped.
   defp next_shield(ctx) do
     s = state(ctx)
-    owed = if is_integer(s.phase), do: max(s.phase - 1, 0), else: 0
+    step = if is_integer(s.phase), do: max(s.phase - 1, 0), else: 0
 
-    if not s.shield and s.shields < owed, do: shield(ctx, s), else: :ok
+    if not s.shield and not s.moo and step > s.step, do: shield(ctx, s, step), else: :ok
   end
 
-  defp shield(ctx, s) do
+  # One shield, and a pillar for every step it stands for: the one reached and each skipped since the last shield
+  # (a tester's reference video, 2026-12-10: taken from 75% to under 25% in one Moment of Opportunity, he had two
+  # pillars to go to, the middle and a quadrant). Either breaks it.
+  defp shield(ctx, s, step) do
     extra = args(ctx).extra
+    {spots, used} = Enum.map_reduce((s.step + 1)..step//1, s.used, &pillar_spot(ctx, &2, &1))
+    y = room_y(ctx)
+    mechanic(ctx, "shield", "raised")
+    where = Enum.map_join(spots, ", ", fn {quadrant, _} -> quadrant || "the middle" end)
+    Logger.info("[Script] #{args(ctx).name}: shield #{s.shields + 1} (step #{step}), its pillars: #{where}", zone_id: ctx.world_id)
+
+    generators =
+      for {_quadrant, spot} <- spots,
+          do: {:spawn, extra["generator"], at_floor(spot, y), [tag: "generators", count: 1, faction: extra["generator_faction"] || 1230] ++ level(ctx)}
+
+    {[{:set_flags, :self, %{invulnerable: true}}, {:cast, :self, extra["shield_spell"] || @shield, :self}] ++
+       generators ++
+       [{:apply_aura, {:spawned, "generators"}, extra["beam_spell"] || @beam, :self}] ++
+       [{:cancel_timer, :shield_watch}, {:timer, :shield_watch, watch_ms(ctx)}],
+     s
+     |> Map.merge(%{shield: true, shields: s.shields + 1, step: step, used: used})
+     |> Map.put(:shielded_at, Context.now(ctx))}
+  end
+
+  # Where the pillar of step `step` stands: the middle for the last step, else a quadrant no pillar of his has stood
+  # in, of those the data names (`[x, z]`, or `[x, y, z]` with its own floor height). `{{quadrant name or nil, spot},
+  # used}`.
+  defp pillar_spot(ctx, used, step) do
+    pillars = args(ctx).extra["pillars"] || %{}
+    quadrants = for name <- @quadrants, spot <- [spot(get_in(pillars, ["quadrants", name]))], spot != nil, do: {name, spot}
+    last_step = max(length(args(ctx).phases) - 1, 1)
+    free = Enum.reject(quadrants, &(elem(&1, 0) in used))
+
+    case {step >= last_step, pillars["middle"], free, quadrants} do
+      {true, [x, z], _, _} -> {{nil, {x / 1, z / 1}}, used}
+      {_, _, [_ | _], _} -> pick(free, used)
+      {_, _, [], [_ | _]} -> pick(quadrants, used)
+      _ -> {{nil, Arena.center(room(ctx))}, used}
+    end
+  end
+
+  defp spot([x, z]), do: {x / 1, z / 1}
+  defp spot([x, y, z]), do: {x / 1, y / 1, z / 1}
+  defp spot(_), do: nil
+
+  defp at_floor({x, z}, y), do: {x, y, z}
+  defp at_floor({_, _, _} = at, _y), do: at
+
+  defp pick(choices, used) do
+    {name, _} = choice = Enum.random(choices)
+    {choice, used ++ [name]}
+  end
+
+  # A wave of Botherbots: the first with its warning and Phineas's line, the later ones with theirs.
+  defp bot_wave(ctx, s) do
+    bots = bots(ctx)
+    texts = args(ctx).extra["texts"] || %{}
+    lines = args(ctx).extra["lines"] || %{}
     room = room(ctx)
     y = room_y(ctx)
-    pillar = extra["pillar"] || %{}
-    bots = extra["bots"] || %{}
-    mechanic(ctx, "shield", "raised")
+    first? = s.waves == 0
 
-    {bx, _, bz} = (Context.owner(ctx) || %{position: {0.0, 0.0, 0.0}}).position
-    {px, pz} = Arena.random_point(room, num(pillar["edge_m"], 0.0), [{{bx, bz}, num(pillar["min_m"], 0.0)}])
-    generator = {:spawn, extra["generator"], {px, y, pz}, [tag: "generators", count: 1, faction: extra["generator_faction"] || 1230] ++ level(ctx)}
+    count = if(first?, do: bots["first_count"] || 1, else: bots["count"] || 2)
 
-    bot_spawns =
-      for _ <- 1..max(bots["count"] || 3, 1)//1 do
-        {x, z} = Arena.random_point(room, num(bots["edge_m"], 0.0))
+    spawns =
+      for _ <- 1..max(count, 1)//1 do
+        {x, z} = Arena.wall_point(room, num(bots["edge_m"], 0.0))
         {:spawn, bot(ctx), {x, y, z}, [tag: "bots", count: 1, faction: bots["faction"] || 1322] ++ level(ctx)}
       end
 
-    {[{:set_flags, :self, %{invulnerable: true}}, {:cast, :self, extra["shield_spell"] || @shield, :self}, generator] ++
-       bot_spawns ++ [{:cancel_timer, :bots_go}, {:timer, :bots_go, @smashy_ms}, {:cancel_timer, :shield_watch}, {:timer, :shield_watch, watch_ms(ctx)}],
-     s |> Map.merge(%{shield: true, shields: s.shields + 1}) |> Map.put(:shielded_at, Context.now(ctx))}
+    told = if(first?, do: panel(texts["first_bots"]) ++ say(lines["speaker"], lines["first_bots"]), else: panel(texts["more_bots"]))
+    mechanic(ctx, "botherbots", if(first?, do: "first", else: "more"))
+    {told ++ spawns ++ [{:cancel_timer, :bots_go}, {:timer, :bots_go, @smashy_ms}], %{s | waves: s.waves + 1}}
   end
+
+  # A line in the client's urgent story panel (the warning frame of Icebox Mk. 2's "Beware!").
+  defp panel(id) when is_integer(id), do: [{:packet, :players, ServerStoryPanelCustomShow.new(:urgent, id)}]
+  defp panel(_id), do: []
+
+  # A line of Phineas's (the client's text by its id, for the voice-over, and the words as an NPC say), as his scenes
+  # say them. He says it where he is: in the Seminar, where his scene phineas2 left him.
+  defp say(speaker, id) when is_integer(speaker) and is_integer(id) do
+    case BezgelorData.get_text(id) do
+      {:ok, text} ->
+        words = text |> String.replace(~r/\$\(self\.visual=\d+\)/, "") |> String.trim()
+        [{:say, {:creature_id, speaker}, {:line, id}}, {:say, {:creature_id, speaker}, words}]
+
+      _ ->
+        []
+    end
+  end
+
+  defp say(_speaker, _id), do: []
 
   # A run of a Botherbot to the wall, and the timer for the next.
   defp run(ctx, guid, dir, actions, s) do
     case Context.creature(ctx, guid) do
       %{alive?: true, position: {x, _, z}} ->
-        bots = args(ctx).extra["bots"] || %{}
-        speed = num(bots["speed"], 5.0)
+        bots = bots(ctx)
+        speed = num(bots["speed"], 10.0)
         {{tx, tz}, length, next} = Arena.leg(room(ctx), {x, z}, dir, num(bots["edge_m"], 0.0))
         ms = max(round(length / speed * 1000), @min_leg_ms)
         {actions ++ [{:move_to, guid, {tx, room_y(ctx), tz}, speed}, {:timer, {:bot, guid}, ms}], %{s | bots: Map.put(s.bots, guid, next)}}
@@ -192,6 +336,20 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
         {actions, %{s | bots: Map.delete(s.bots, guid)}}
     end
   end
+
+  # From where a new Botherbot stands toward a random point of the room.
+  defp inward(ctx, guid) do
+    case Context.creature(ctx, guid) do
+      %{position: {x, _, z}} ->
+        {tx, tz} = Arena.random_point(room(ctx), num(bots(ctx)["edge_m"], 0.0))
+        if Arena.dist({x, z}, {tx, tz}) > 0.1, do: {tx - x, tz - z}, else: Arena.random_direction()
+
+      _ ->
+        Arena.random_direction()
+    end
+  end
+
+  defp bots(ctx), do: args(ctx).extra["bots"] || %{}
 
   # The room (`extra.room`): a circle (`center` [x, z], `radius_m`) or the corners of its walls (`points`).
   defp room(ctx) do
@@ -217,7 +375,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   end
 
   defp bot(ctx) do
-    case (args(ctx).extra["bots"] || %{})["creature"] do
+    case bots(ctx)["creature"] do
       %{"normal" => n, "veteran" => v} -> if(Encounter.difficulty(ctx) == "veteran", do: v, else: n)
       id when is_integer(id) -> id
       _ -> if(Encounter.difficulty(ctx) == "veteran", do: 71_213, else: 68_101)
@@ -234,6 +392,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   defp num(n, _default) when is_number(n), do: n / 1
   defp num(_, default), do: default
 
+  defp num_ms(n, _default) when is_number(n), do: round(n)
+  defp num_ms(_, default), do: default
+
   defp mechanic(ctx, mechanic, outcome),
     do: Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: args(ctx).name, mechanic: mechanic, outcome: outcome})
 end
@@ -246,8 +407,14 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Generator do
 
   It holds its Electrical Field (78985, an endless 8 m circle) on from the moment it appears, executed every
   `@field_ms` (`repeat_ms`). The field's Proxy row sets off Pillar Explosion (76981) only on Super-Invulnotron (target
-  prerequisite 36882, `Spell.Prerequisite`): it removes his Super ProtoShield aura and despawns the pillar. The shield
-  here is also a script flag, so the explosion tells him: the shield is broken.
+  prerequisite 36882, `Spell.Prerequisite`): it removes his Super ProtoShield aura and despawns the pillar 200 ms on
+  (its DespawnUnit row; here his script's `pillar_gone`). Its visual is the explosion, once: the pillar is gone before
+  the field's next tick (a tester, 2026-12-10: three explosions while it stood 1.5 s). The shield here is also a
+  script flag, so the explosion tells him: the shield is broken.
+
+  A pillar that goes off on him while he is not shielded (one left standing when another broke his shield) explodes,
+  goes as any does (76981's own DespawnUnit row, `Spell.UnitEffects`), and does nothing else: his script breaks no
+  shield he does not have (a tester, 2026-12-10; no footage shows it).
   """
   use BezgelorWorld.Script, creature: 68_062
 
@@ -266,8 +433,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Generator do
     ]
   end
 
+  # It went off on him: he is told (his script breaks his shield if he has one, and does nothing if not).
   @impl true
-  def on_spell_hit(@pillar_explosion, _hit, _ctx), do: for(id <- @boss, do: {:signal, {:creature_id, id}, :generator_down, nil})
+  def on_spell_hit(@pillar_explosion, _hit, ctx), do: for(id <- @boss, do: {:signal, {:creature_id, id}, :generator_down, ctx.owner})
+
   def on_spell_hit(_spell4_id, _hit, _ctx), do: :ok
 end
 
@@ -283,7 +452,9 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Botherbot do
   (tech 0.15) ticks every 250 ms on whoever is in it. Its "[DNT] Forced Move" (77084) has one row only, a Proxy of
   Smashy onto the bot itself: the bot's run is not in the spells. The veteran row (prerequisite 14893) adds
   Bothersome Blade (81965, physical 1.5) every 2 s. Here the bot casts Smashy once as it appears and holds it on,
-  its damage every 250 ms where the bot then is (`repeat_ms`).
+  its damage every 250 ms where the bot then is (`repeat_ms`). A repeat that strikes nobody sends the client no Go
+  (`quiet_repeats`): each Go started the spell's visuals on the bot again, four times a second, and its arms did not
+  spin as it ran (a tester, 2026-12-10; guess: that the Gos were the cause).
 
   On normal it takes no damage and no spell takes it as a target, so it never stops to fight (guess: that normal's
   Botherbots cannot be destroyed; veteran's challenge 4935 wants five destroyed, so veteran's can be).
@@ -299,6 +470,6 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Botherbot do
   def on_load(ctx) do
     normal? = ((Context.instance(ctx) || %{})[:difficulty] || 0) == 0
     flags = if normal?, do: %{passive: true, invulnerable: true, untargetable: true}, else: %{passive: true}
-    [{:set_flags, :self, flags}, {:auto_attack, :self, false}, {:cast, :self, @smashy, :self, repeat_ms: @tick_ms}]
+    [{:set_flags, :self, flags}, {:auto_attack, :self, false}, {:cast, :self, @smashy, :self, repeat_ms: @tick_ms, quiet_repeats: true}]
   end
 end

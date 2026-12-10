@@ -100,6 +100,16 @@ defmodule BezgelorWorld.Script.ScenePlayer do
     {unstage(scene) ++ actions, play}
   end
 
+  @doc """
+  Put the scene's units where it ends and leave them there, as a real run leaves them (nothing runs, and the scene is
+  not playing): `{actions, play}`. For a script that starts past the scene (a tester's `goto`).
+  """
+  @spec rest(play(), map(), integer()) :: {[tuple()], play()}
+  def rest(play, scene, now) do
+    {actions, play} = run(%{play | staged: false}, scene, Scene.end_ms(scene), 1.0, false, true, now)
+    {unstage(scene) ++ actions, %{play | clock: nil}}
+  end
+
   @doc "Stop the scene, whatever it does: its timers, its units and its screen effects go. `{actions, play}` (a tester's changes stay)."
   @spec stop(play(), map()) :: {[tuple()], play()}
   def stop(play, scene),

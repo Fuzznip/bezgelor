@@ -129,6 +129,33 @@ defmodule BezgelorWorld.Spell.RepeatCastTest do
     refute_in_delta yaw, 1.25, 0.1
   end
 
+  # (`quiet_repeats: true`, a script's: a Botherbot holds Smashy on every 250 ms as it runs; each Go is a new execution
+  # on the client, which started the spell's visuals on it again: a tester, 2026-12-10)
+  test "with quiet_repeats a repeat that strikes nobody sends no Go; the first execution and a repeat that strikes do" do
+    inside = player(0x2000_0001, Telegraph.point_for_telegraph(@pos, :math.pi() / 2, 8.0))
+    request = %{spell4_id: @flamethrower, target_id: 0, user_initiated: false, repeat_ms: 500, quiet_repeats: true}
+    {caster, started} = Caster.cast(Caster.new(), request, @totem, 0)
+    [id] = for {:schedule, _, id} <- started, do: id
+
+    {caster, first} = Caster.execute(caster, id, @totem, 500, world([@totem]))
+    assert kinds(first, :server_spell_go) == [:server_spell_go], "the first execution sends its Go"
+
+    {caster, empty} = Caster.execute(caster, id, @totem, 1_000, world([@totem]))
+    assert kinds(empty, :server_spell_go) == []
+    assert {:schedule, 500, id} in empty
+
+    {_caster, struck} = Caster.execute(caster, id, @totem, 1_500, world([@totem, inside]))
+    assert kinds(struck, :server_spell_go) == [:server_spell_go]
+    assert Enum.any?(struck, &match?({:damage, 0x2000_0001, _, _}, &1))
+
+    # (without it, every repeat sends its Go)
+    {caster, started} = Caster.cast(Caster.new(), Map.delete(request, :quiet_repeats), @totem, 0)
+    [id] = for {:schedule, _, id} <- started, do: id
+    {caster, _} = Caster.execute(caster, id, @totem, 500, world([@totem]))
+    {_caster, loud} = Caster.execute(caster, id, @totem, 1_000, world([@totem]))
+    assert kinds(loud, :server_spell_go) == [:server_spell_go]
+  end
+
   test "without repeat_ms the cast runs once" do
     {caster, started} = Caster.cast(Caster.new(), %{spell4_id: @flamethrower, target_id: 0, user_initiated: false}, @totem, 0)
     [id] = for {:schedule, _, id} <- started, do: id

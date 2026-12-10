@@ -529,19 +529,23 @@ def mech_kit():
 
 
 def super_script():
-    # (the fight from a tester's review of reference videos, 2026-12-08: no shield from the pull; at 66% and 33% the
-    # shield, one pillar at a random spot of the room and three Botherbots that stay; the tank brings him to the pillar)
+    # (the fight from a tester's account of the live fight, 2026-12-10: he waits for a pull; no shield from the pull; at
+    # 75%, 50% and 25% the shield and one pillar, in a quadrant of the room for the first two and in its middle for the
+    # last; the tank brings him to the pillar; one Botherbot 10 s into the fight and two more as each Moment of
+    # Opportunity ends, at the walls, which stay; a skipped step's pillar comes with the next shield)
     return {
         'module': 'ProtogamesAcademy.SuperInvulnotron',
-        'label': 'derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester\'s review of reference videos, 2026-12-08; the room) / designed (the pillar\'s distance from him, the Botherbots\' speed)',
+        'label': 'derived (spells, shield, Moment of Opportunity, Botherbots, generator, Smashy) / reference (health, challenges) / guess (the fight: a tester\'s review of reference videos, 2026-12-08, and account of the live fight, 2026-12-10; the room) / designed (the pillars\' places, the Botherbots\' speed)',
         'basis': ('Spell4 "e4499 - Super-Invulnotron - ..." rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 76981 / 77139, Tower Signal 78985, Botherbot Smashy 77081 and Force Move 77084). '
                   'No walkthrough covers him (' + WG + ' stops earlier); the objective texts say "Defeat the Super-Invulnotron" and the challenge "without anyone being hit by Botherbots" (4519); veteran 4935 wants five Botherbots destroyed. '
-                  'From a tester\'s review of reference videos (2026-12-08): he appears in combat when his ready circle fills; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 66% and at 33% he takes his Super ProtoShield, one Energized Generator pillar appears at a random spot of the room away from him and three Botherbots come, which stay; '
-                  'the tank brings him to the pillar, which explodes on him (Electrical Field 78985\'s proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; he stays unshielded until the next health step; '
-                  'the Botherbots attack nobody and run about the room bouncing off its walls with a damaging circle about them. ' + tuning_basis('super_invulnotron')),
+                  'From a tester\'s review of reference videos (2026-12-08) and account of the live fight (2026-12-10): he appears when his ready circle fills and waits for a pull; he attacks only with his frontal cones (Smash 77033, Swipe 77034); no shield from the pull; at 75%, 50% and 25% he takes his Super ProtoShield and one Energized Generator pillar appears, for the first two in one of the room\'s four quadrants, for the last in its middle; '
+                  'the tank brings him to the pillar, which explodes on him (Electrical Field 78985\'s proxy Electro Pulse 76981, only on him: target prerequisite 36882, derived), breaks the shield and gives the Moment of Opportunity 77002 (10 s); players do not destroy the pillar; no shield begins during his Moment of Opportunity; '
+                  'one Botherbot comes 10 s into the fight and two more as each Moment of Opportunity ends, at the walls, which stay; a skipped step\'s pillar comes with the next shield; a line runs from him to each pillar; he runs faster than a player; they attack nobody and run about the room bouncing off its walls with a damaging circle about them. ' + tuning_basis('super_invulnotron')),
         'encounter': {
             'tuning': tuning('super_invulnotron'),
             'leash_range': 90.0,
+            # (10 m/s, most creature models' run: his Creature2 row names none; a tester: faster than a player)
+            'run_speed': 10.0,
             'auto_attack': [77033, 77034],
             'interrupt_armor': -1,
             'interrupt_armor_recharge': False,
@@ -549,9 +553,10 @@ def super_script():
             'on_aggro': [SIGNAL_MAP('boss_engaged', 'super_invulnotron')],
             'on_reset': [SIGNAL_MAP('boss_reset', 'super_invulnotron')] + [{'despawn': t} for t in ('bots', 'generators')],
             'on_death': [SIGNAL_MAP('boss_down', 'super_invulnotron')] + [{'despawn': t} for t in ('bots', 'generators')],
-            'phases': [ph(1, 100, 'guess', "his frontal cones only, no shield, until 66% (guess: a tester's review of reference videos, 2026-12-08)"),
-                       ph(2, 66, 'guess', "the first Super ProtoShield, its pillar and three Botherbots (guess: a tester's review of reference videos, 2026-12-08)"),
-                       ph(3, 33, 'guess', "the second shield, its pillar and three more Botherbots (guess: a tester's review of reference videos, 2026-12-08)")],
+            'phases': [ph(1, 100, 'guess', "his frontal cones only, no shield, until 75% (guess: a tester's account of the live fight, 2026-12-10)"),
+                       ph(2, 75, 'guess', "the first Super ProtoShield and its pillar in one of the four quadrants (guess: a tester's account of the live fight, 2026-12-10)"),
+                       ph(3, 50, 'guess', "the second shield and its pillar in another quadrant (guess: a tester's account of the live fight, 2026-12-10)"),
+                       ph(4, 25, 'guess', "the third shield, its pillar in the middle of the room (guess: a tester's account of the live fight, 2026-12-10)")],
             'abilities': [
                 # (not on normal: a tester's review of reference videos, 2026-12-08; veteran not reviewed)
                 ab('Smash and Pound', 77057, 8000, 16000, 'target', 'derived (spell: 3 s cast, tech 1.5) / guess (cadence)', 'Spell4 77057 "e4499 - Super-Invulnotron - Smash and Pound"', jitter=1500, difficulty=V),
@@ -561,11 +566,19 @@ def super_script():
             ],
             'extra': {
                 'shield_spell': 77001, 'generator': 68062, 'generator_faction': 1230,
-                'pillar': {'min_m': 20.0, 'edge_m': 8.0},
-                'bots': {'creature': nv(68101, 71213), 'count': 3, 'faction': 1322, 'speed': 5.0, 'edge_m': 1.5},
-                # (the Seminar as a circle about WL50174, the arena of objectives 4497-4499: guess that the walls stand there)
-                'room': {'center': [-19777.14, -29457.42], 'radius_m': 48.7, 'y': -946.84},
-                'basis': 'see protogames-academy.json: the pillar 20 m at least from him and 8 m from the walls, Botherbots at 5 m/s turning 1.5 m short of a wall (designed); the room a guess',
+                # (the line from him to each pillar: the gold shock beam of Spell4 79016, a guess)
+                'beam_spell': 79016,
+                'moo_ms': 10000,
+                # (the quadrant spots a tester marked on the client, 2026-12-10, none at the front, NW; the middle: designed)
+                'pillars': {'quadrants': {'NE': [-19729.6, -946.41, -29490.59], 'SE': [-19739.12, -945.85, -29421.34], 'SW': [-19806.95, -946.77, -29416.12]},
+                            'middle': [-19777.14, -29457.42]},
+                'bots': {'creature': nv(68101, 71213), 'count': 2, 'faction': 1322, 'speed': 10.0, 'edge_m': 2.5, 'first_ms': 10000, 'first_count': 1},
+                'texts': {'first_bots': 635016, 'more_bots': 635017},
+                'lines': {'speaker': 68342, 'first_bots': 642042},
+                # (the Seminar as a regular octagon about WL50174, its walls 70 m from it: guess, until a tester marks the walls)
+                'room': {'points': [[-19707.14, -29428.43], [-19748.15, -29387.42], [-19806.13, -29387.42], [-19847.14, -29428.43],
+                                    [-19847.14, -29486.41], [-19806.13, -29527.42], [-19748.15, -29527.42], [-19707.14, -29486.41]], 'y': -946.84},
+                'basis': 'see protogames-academy.json: the pillars\' places (designed), the waves and their texts (a tester, 2026-12-10), Botherbots at 10 m/s (their model\'s run) turning 2.5 m short of a wall (designed); his run speed, the line to the pillars and the room guesses',
             },
         },
     }
