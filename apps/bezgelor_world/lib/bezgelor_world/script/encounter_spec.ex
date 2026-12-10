@@ -77,6 +77,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
     * `{"cast": id, "target": t}`
     * `{"say": text}`, `{"yell": text}`, `{"emote": emote_id}`
+    * `{"story_panel": text_id, "ms": 5000, "type": "urgent"}`: a LocalizedText line in a story panel to every
+      player in the zone (ServerStoryPanelCustomShow; by default the Urgent window, a boss's centre-screen
+      warning, for 5 s)
     * `{"spawn": creature_id, "count": n, "radius": r, "tag": "adds", "attack": true, "faction": f, "level": l}`
       (a spawned creature has no faction of its own: name the Creature2 row's, or it is neutral)
     * `{"despawn": "adds"}` (a tag) or `{"despawn": "self"}`
@@ -127,6 +130,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   runner uses; it also accepts the same shape with atom keys, so an encounter
   can be written as Elixir data.
   """
+
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
 
   require Logger
 
@@ -485,6 +490,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       Map.has_key?(a, "say") -> [{:say, :self, text(a["say"])}]
       Map.has_key?(a, "yell") -> [{:yell, :self, text(a["yell"])}]
       Map.has_key?(a, "emote") -> [{:emote, :self, a["emote"]}]
+      Map.has_key?(a, "story_panel") -> [story_panel(a)]
       Map.has_key?(a, "spawn") -> [spawn_action(a)]
       Map.has_key?(a, "despawn") -> [{:despawn, despawn_target(a["despawn"])}]
       Map.has_key?(a, "signal") and is_integer(a["signal"]) ->
@@ -505,6 +511,16 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       Map.has_key?(a, "push") -> [{:push, players_ref(a["push"]), List.to_tuple(a["to"])}]
       true -> raise ArgumentError, "unknown encounter action #{inspect(a)}"
     end
+  end
+
+  defp story_panel(a) do
+    type =
+      case a["type"] || "urgent" do
+        t when is_integer(t) -> t
+        t -> String.to_existing_atom(to_string(t))
+      end
+
+    {:packet, :players, ServerStoryPanelCustomShow.new(type, a["story_panel"], duration_ms: a["ms"] || 5_000)}
   end
 
   defp text(id) when is_integer(id), do: {:text_id, id}
