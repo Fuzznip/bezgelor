@@ -57,6 +57,17 @@ defmodule BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow do
   def panel_type(type) when is_integer(type), do: type
   def panel_type(type) when is_map_key(@types, type), do: Map.fetch!(@types, type)
 
+  def panel_type(type),
+    do:
+      raise(
+        ArgumentError,
+        "unknown story panel type #{inspect(type)}, expected one of #{inspect(Map.keys(@types))}"
+      )
+
+  @doc "The StoryPanelType names and their numbers."
+  @spec types() :: %{atom() => non_neg_integer()}
+  def types, do: @types
+
   @impl true
   def opcode, do: :server_story_panel_custom_show
 

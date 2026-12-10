@@ -28,4 +28,10 @@ defmodule BezgelorWorld.Script.EncounterStoryPanelTest do
                %{"story_panel" => 1, "type" => 8}
              ])
   end
+
+  test "an unknown type is an error that names it" do
+    assert_raise ArgumentError, ~r/unknown story panel type "urgnet"/, fn ->
+      EncounterSpec.actions([%{"story_panel" => 1, "type" => "urgnet"}])
+    end
+  end
 end

@@ -33,5 +33,9 @@ defmodule BezgelorProtocol.Packets.World.ServerStoryPanelCustomShowTest do
     assert ServerStoryPanelCustomShow.new(:center, 1).panel_type == 3
     assert ServerStoryPanelCustomShow.new(:informational, 1).panel_type == 8
     assert ServerStoryPanelCustomShow.panel_type(4) == 4
+
+    assert_raise ArgumentError, ~r/unknown story panel type :loud/, fn ->
+      ServerStoryPanelCustomShow.new(:loud, 1)
+    end
   end
 end

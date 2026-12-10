@@ -516,8 +516,12 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   defp story_panel(a) do
     type =
       case a["type"] || "urgent" do
-        t when is_integer(t) -> t
-        t -> String.to_existing_atom(to_string(t))
+        t when is_integer(t) ->
+          t
+
+        t ->
+          Enum.find_value(ServerStoryPanelCustomShow.types(), fn {name, n} -> if Atom.to_string(name) == t, do: n end) ||
+            raise ArgumentError, "unknown story panel type #{inspect(t)} in #{inspect(a)}"
       end
 
     {:packet, :players, ServerStoryPanelCustomShow.new(type, a["story_panel"], duration_ms: a["ms"] || 5_000)}
