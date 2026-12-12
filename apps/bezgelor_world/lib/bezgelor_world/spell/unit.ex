@@ -257,7 +257,10 @@ defmodule BezgelorWorld.Spell.Unit do
       delay_proxies:
         get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
       # The difficulty of the encounter it belongs to (0 normal, 1 veteran; nil outside one): Prerequisite type 143.
-      difficulty: get_in(creature_state, [Access.key(:script_flags, %{}), :difficulty]),
+      # A unit a script spawned carries its spawner's (`Zone.ScriptHooks`).
+      difficulty:
+        get_in(creature_state, [Access.key(:script_flags, %{}), :difficulty]) ||
+          get_in(creature_state, [Access.key(:spawn_def, %{}), :difficulty]),
       # Counters an encounter script keeps on it (`{:set_flags, who, %{counters: %{id => n}}}`),
       # read by Prerequisite type 76.
       script_counters: get_in(creature_state, [Access.key(:script_flags, %{}), :counters]) || %{},
@@ -266,6 +269,9 @@ defmodule BezgelorWorld.Spell.Unit do
       invulnerable?: get_in(creature_state, [Access.key(:script_flags, %{}), :invulnerable]) == true,
       # A script's `untargetable` flag: no spell takes it as a target (`attackable?/1`).
       untargetable?: get_in(creature_state, [Access.key(:script_flags, %{}), :untargetable]) == true,
+      # A script's `cc_immune` flag: crowd control from others does not land, but an interrupting one still interrupts
+      # (Spell.AuraEffects; Script.EncounterSpec `cc_immune`).
+      cc_immune?: get_in(creature_state, [Access.key(:script_flags, %{}), :cc_immune]) == true,
       # A script's `teleport_to` (Spell4 id => :location or position): the Teleports that move it (Spell.Caster).
       teleport_to: get_in(creature_state, [Access.key(:script_flags, %{}), :teleport_to]),
       # Crowd-control states it is under (Vulnerability: DamageCalculator).

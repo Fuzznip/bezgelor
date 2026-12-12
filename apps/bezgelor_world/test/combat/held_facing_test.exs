@@ -71,6 +71,40 @@ defmodule BezgelorWorld.Combat.HeldFacingTest do
     assert_consistent(ctx.zone)
   end
 
+  # Wrathbone (2026-12-10): a chase begun the moment his channel broke went on, in place, through his Moment of Opportunity.
+  test "a creature held while it moves stops where it has got to", ctx do
+    {player, creature, {x, y, z} = at} = fight(ctx, nil)
+    cast(ctx.zone, player, @kick, creature)
+    eventually(fn -> held?(ctx.zone, creature) end, 3_000, "the Kick did not hold the creature")
+
+    # a move under way as the crowd control holds it (a chase the tick before)
+    now = System.monotonic_time(:millisecond)
+    far = {x, y, z + 40.0}
+
+    :ok =
+      Instance.update_creature(ctx.zone, creature, fn c ->
+        c |> Map.put(:move, %{from: at, to: far, started_at: now, arrives_at: now + 20_000}) |> then(&%{&1 | entity: %{&1.entity | position: far}})
+      end)
+
+    eventually(fn -> creature(ctx.zone, creature).move == nil end, 1_500, "it went on moving while held")
+    assert held?(ctx.zone, creature)
+    {_, _, stopped_z} = creature(ctx.zone, creature).entity.position
+    assert stopped_z < z + 10.0, "it was put at the end of its move, not where it stopped"
+  end
+
+  # Wrathbone (2026-12-10): killed in his Moment of Opportunity, his corpse stood in its pose instead of dying.
+  test "a creature killed while held: its viewers are told the crowd control ended, then that it died", ctx do
+    {player, creature, _at} = fight(ctx, nil)
+    cast(ctx.zone, player, @kick, creature)
+    eventually(fn -> held?(ctx.zone, creature) end, 3_000, "the Kick did not hold the creature")
+    flush_sent()
+
+    Instance.damage_creature(ctx.zone, creature, player, 10_000_000)
+    ops = for {op, _} <- collect(500, 1), op in [:server_entity_cc_state_remove, :server_entity_death_state], do: op
+    assert [:server_entity_cc_state_remove | _] = ops, "no crowd control removal before the death: #{inspect(ops)}"
+    assert :server_entity_death_state in ops
+  end
+
   test "a unit whose script says turns_while_held is not sent a facing", ctx do
     {player, creature, _at} = fight(ctx, %{turns_while_held: true})
 

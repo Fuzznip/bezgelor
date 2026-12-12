@@ -3,8 +3,8 @@ defmodule BezgelorWorld.Zone.CombatHooks do
   Combat rules the zone instance applies around the spell pipeline, kept out
   of `Zone.Instance` (one-line hooks there):
 
-    * **Moment of Opportunity.** A creature whose cast (one with a cast bar,
-      Spell4 castTime > 0) is interrupted by crowd control that got through
+    * **Moment of Opportunity.** A creature whose cast (one with a cast bar:
+      a castTime, or a channel's channelMaxTime) is interrupted by crowd control that got through
       its interrupt armor gets a Moment of Opportunity: it casts
       "MoO - 4s" (Spell4 30334, CCState 9 Vulnerability on itself for 4 s:
       it can't act and takes 50% more damage, `Spell.DamageCalculator`).
@@ -32,12 +32,13 @@ defmodule BezgelorWorld.Zone.CombatHooks do
 
   @doc """
   Tell everyone (`broadcast.(opcode, payload)`) that each real cast (one with a
-  cast bar) in `pending` stopped, as `{cast id, Spell4 id}`. A cast that drew a warning area is
+  cast bar: `Spell.CastMethod.duration/1`, so a channel's channelMaxTime counts, Wrathbone's Ground and Pound) in
+  `pending` stopped, as `{cast id, Spell4 id}`. A cast that drew a warning area is
   first ended with ServerSpellInterrupted1, since a Finish alone leaves the area filling to its end.
   """
   @spec casts_stopped(map(), (atom(), binary() -> any())) :: [{non_neg_integer(), non_neg_integer()}]
   def casts_stopped(pending, broadcast) do
-    casts = for {id, %{spell4: spell4}} <- pending, (Map.get(spell4, :cast_time) || 0) > 0, do: {id, spell4.id}
+    casts = for {id, %{spell4: spell4}} <- pending, BezgelorWorld.Spell.CastMethod.duration(spell4) > 0, do: {id, spell4.id}
 
     for {id, cast} <- pending, match?([_ | _], Map.get(cast, :telegraphs)) do
       packet = %ServerSpellInterrupted1{server_unique_id: id, cast_result: @cast_result_ends_telegraphs, cancel_cast: true}

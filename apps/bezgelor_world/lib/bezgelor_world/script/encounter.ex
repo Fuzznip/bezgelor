@@ -60,6 +60,9 @@ defmodule BezgelorWorld.Script.Encounter do
   require Logger
 
   @busy_retry_ms 500
+  # (`abilities_on_swing`: the swing an ability replaces is held this little past its time, so the creature tick cannot
+  # swing first)
+  @swing_slack_ms 150
 
   @impl true
   def on_load(ctx) do
@@ -118,6 +121,8 @@ defmodule BezgelorWorld.Script.Encounter do
       def on_signal(name, data, ctx), do: Encounter.on_signal(name, data, ctx)
       @impl true
       def on_reset(ctx), do: Encounter.on_reset(ctx)
+      @impl true
+      def on_interrupted(spell4_ids, ctx), do: Encounter.on_interrupted(spell4_ids, ctx)
 
       defoverridable on_load: 1,
                      on_enter_combat: 2,
@@ -126,7 +131,8 @@ defmodule BezgelorWorld.Script.Encounter do
                      on_evade: 1,
                      on_death: 2,
                      on_signal: 3,
-                     on_reset: 1
+                     on_reset: 1,
+                     on_interrupted: 2
     end
   end
 
@@ -158,6 +164,7 @@ defmodule BezgelorWorld.Script.Encounter do
     |> then(&if(Map.get(spec, :aggressive), do: Map.put(&1, :aggressive, true), else: &1))
     |> then(&if(Map.get(spec, :fixed_facing), do: Map.put(&1, :fixed_facing, true), else: &1))
     |> then(&if(Map.get(spec, :interrupt_armor_recharge) == false, do: Map.put(&1, :armor_recharge, false), else: &1))
+    |> then(&if(Map.get(spec, :cc_immune), do: Map.put(&1, :cc_immune, true), else: &1))
     |> then(&if((range = EncounterSpec.cast_range(spec)) > 0, do: Map.put(&1, :cast_range, range), else: &1))
     |> then(&if(range = EncounterSpec.engage_range(spec), do: Map.put(&1, :engage_range, range), else: &1))
   end
@@ -221,6 +228,41 @@ defmodule BezgelorWorld.Script.Encounter do
   @impl true
   def on_timer({:ability, index}, _data, ctx) do
     spec = args(ctx)
+    state = ctx |> state() |> cut_short(ctx)
+    ability = Enum.at(spec.abilities, index)
+
+    cond do
+      state.phase == nil or ability == nil or not active_in?(ability, state.phase) ->
+        :ok
+
+      Map.get(ability, :while_casting, false) ->
+        fire(ability, ctx)
+
+      busy?(ctx) ->
+        {[{:timer, {:ability, index}, @busy_retry_ms}], state}
+
+      true ->
+        case spaced(state, ctx) do
+          {:wait, ms} ->
+            {[{:timer, {:ability, index}, min(max(ms, 50), @busy_retry_ms)}], state}
+
+          :free ->
+            case swing_due(spec, ctx) do
+              due when due > 0 ->
+                {[{:hold, :self, due + @swing_slack_ms}, {:timer, {:ability_beat, index}, due}], state}
+
+              _ ->
+                actions = fire(ability, ctx)
+                {actions, spacing(spec, state, actions, ctx)}
+            end
+        end
+    end
+  end
+
+  # (`abilities_on_swing`) The swing an ability waits for is due: it goes off in its place, unless he was stopped since
+  # (crowd control), when it tries again as it would have.
+  def on_timer({:ability_beat, index}, _data, ctx) do
+    spec = args(ctx)
     state = state(ctx)
     ability = Enum.at(spec.abilities, index)
 
@@ -228,13 +270,12 @@ defmodule BezgelorWorld.Script.Encounter do
       state.phase == nil or ability == nil or not active_in?(ability, state.phase) ->
         :ok
 
-      busy?(ctx) and not Map.get(ability, :while_casting, false) ->
-        [{:timer, {:ability, index}, @busy_retry_ms}]
+      incapacitated?(ctx) ->
+        {[{:timer, {:ability, index}, @busy_retry_ms}], state}
 
       true ->
-        again = if ability.every_ms, do: [{:timer, {:ability, index}, delay(ability.every_ms, ability.jitter_ms)}], else: []
-        burst = burst_timers(ability)
-        cast_actions(ability, ctx) ++ again ++ burst
+        actions = fire(ability, ctx)
+        {actions, spacing(spec, state, actions, ctx)}
     end
   end
 
@@ -334,7 +375,7 @@ defmodule BezgelorWorld.Script.Encounter do
 
   def on_signal(_name, _data, _ctx), do: :ok
 
-  defp reset_state(state), do: %{state | phase: nil, engaged_at: nil, entered: MapSet.new()}
+  defp reset_state(state), do: Map.put(%{state | phase: nil, engaged_at: nil, entered: MapSet.new()}, :spacing, nil)
 
   # Leave the current phase (its abilities' timers stop) and enter `phase`.
   defp enter_phase(phase, spec, state, ctx) do
@@ -346,7 +387,7 @@ defmodule BezgelorWorld.Script.Encounter do
       for a <- spec.abilities,
           active_in?(a, phase.id),
           state.phase == nil or not active_in?(a, state.phase),
-          do: {:timer, {:ability, a.index}, delay(a.first_ms, a.jitter_ms)}
+          do: {:timer, {:ability, a.index}, delay(first_in(a, state.phase), a.jitter_ms)}
 
     if state.phase != nil do
       Logger.info("[Script] #{spec.name} enters phase #{phase.id} (from #{state.phase})")
@@ -356,6 +397,10 @@ defmodule BezgelorWorld.Script.Encounter do
     {stop ++ start ++ resolve_actions(phase.on_enter, :target, ctx),
      %{state | phase: phase.id, entered: MapSet.put(state.entered, phase.id)}}
   end
+
+  # (its first delay at the pull; `resume_ms` when it comes back in a later phase, after an interlude without it)
+  defp first_in(a, nil), do: a.first_ms
+  defp first_in(a, _from), do: Map.get(a, :resume_ms) || a.first_ms
 
   defp active_in?(%{phases: nil}, _phase), do: true
   defp active_in?(%{phases: phases}, phase), do: phase in phases
@@ -376,10 +421,12 @@ defmodule BezgelorWorld.Script.Encounter do
     # A spell with a veteran row of its own (Thunder Cross 38786 / 63231).
     spell = if ability[:veteran_spell4_id] && difficulty(ctx) == "veteran", do: ability.veteran_spell4_id, else: ability.spell4_id
     at = if is_list(target), do: :target, else: target
-    # (an ability that follows its target through the cast, `tracks_target`; one that hurts round the boss, `around_m`;
-    # one whose telegraphs the client is not to draw, `draw_telegraphs: false`)
+    # (an ability that follows its target through the cast, `tracks_target`; one he stands through to its last phase,
+    # `stands_through_phases`; one that hurts round the boss, `around_m`; one whose telegraphs the client is not to draw,
+    # `draw_telegraphs: false`)
     opts =
       if(Map.get(ability, :tracks_target, false), do: [track: true], else: []) ++
+        if(Map.get(ability, :stands_through_phases, false), do: [stand: :phases], else: []) ++
         if(is_number(r = Map.get(ability, :around_m)), do: [around: r / 1], else: []) ++
         if(Map.get(ability, :draw_telegraphs, true), do: [], else: [draw_telegraphs: false])
 
@@ -486,20 +533,126 @@ defmodule BezgelorWorld.Script.Encounter do
     if spec.events, do: Bezgelor.Events.emit(type, attrs)
   end
 
+  # An ability goes off: its cast, its next time, the rest of a burst.
+  defp fire(ability, ctx) do
+    again = if ability.every_ms, do: [{:timer, {:ability, ability.index}, delay(ability.every_ms, ability.jitter_ms)}], else: []
+    cast_actions(ability, ctx) ++ again ++ burst_timers(ability)
+  end
+
+  # (`ability_gap_ms`) An ability cast: the next waits until it has played out (`cast_end`: its cast bar; `free_at`: its
+  # last telegraph, when one outlasts the bar, and the gap).
+  defp spacing(spec, state, actions, ctx) do
+    with gap when is_integer(gap) <- Map.get(spec, :ability_gap_ms),
+         spell when is_integer(spell) <- Enum.find_value(actions, &cast_spell/1) do
+      {stand, run} = run_ms(spell)
+      Map.put(state, :spacing, %{cast_end: now(ctx) + stand, run_end: now(ctx) + run, free_at: now(ctx) + run + gap})
+    else
+      _ -> state
+    end
+  end
+
+  defp cast_spell({:cast, :self, spell, _}), do: spell
+  defp cast_spell({:cast, :self, spell, _, _}), do: spell
+  defp cast_spell(_), do: nil
+
+  @doc """
+  Its cast was interrupted: with `ability_gap_ms`, the next ability counts its gap from now, not from the end of the
+  cast's bar (the Moment of Opportunity that follows runs inside it).
+  """
+  @impl true
+  def on_interrupted(_spell4_ids, ctx) do
+    state = state(ctx)
+    now = now(ctx)
+
+    case Map.get(state, :spacing) do
+      %{cast_end: cast_end} = spacing when now < cast_end ->
+        {[], Map.put(state, :spacing, stopped(spacing, now))}
+
+      _ ->
+        :ok
+    end
+  end
+
+  @doc """
+  Is the last ability (with `ability_gap_ms`) still playing out: its cast bar, or a telegraph that outlasts it (Flame
+  Breath's cones)? A cast that stopped early is over. Not the gap after it.
+  """
+  def playing?(ctx) do
+    now = now(ctx)
+
+    case Map.get(state(ctx), :spacing) do
+      %{cast_end: cast_end, run_end: run_end} -> now < run_end and (now >= cast_end or casting?(ctx))
+      _ -> false
+    end
+  end
+
+  # (a cast that stopped at `now`: nothing of it plays on, and the gap counts from then)
+  defp stopped(%{cast_end: cast_end, free_at: free_at} = spacing, now),
+    do: Map.merge(spacing, %{cast_end: now, run_end: now, free_at: now + free_at - cast_end})
+
+  # (a cast that stopped before its bar ran out, an interrupt, counts from when it stopped: seen on the first look after,
+  # even while he is held, so the Moment of Opportunity that follows an interrupt runs inside the gap)
+  defp cut_short(state, ctx) do
+    now = now(ctx)
+
+    case Map.get(state, :spacing) do
+      %{cast_end: cast_end} = spacing when now < cast_end ->
+        if casting?(ctx), do: state, else: Map.put(state, :spacing, stopped(spacing, now))
+
+      _ ->
+        state
+    end
+  end
+
+  # (he is free of the last ability, or waits `ms`)
+  defp spaced(state, ctx) do
+    case Map.get(state, :spacing) do
+      %{free_at: free_at} -> if now(ctx) < free_at, do: {:wait, free_at - now(ctx)}, else: :free
+      _ -> :free
+    end
+  end
+
+  # How long a spell keeps him: its cast bar (`stand`), and until its last telegraph ends (`run`, at least the bar).
+  defp run_ms(spell4_id) do
+    stand =
+      case BezgelorData.Store.get(:spells, spell4_id) do
+        {:ok, spell} -> BezgelorWorld.Spell.CastMethod.stand_ms(spell)
+        _ -> 0
+      end
+
+    ends = for td <- BezgelorData.Store.get_spell4_telegraphs(spell4_id), do: Map.get(td, :telegraphTimeEndMs) || 0
+    {stand, Enum.max([stand | ends])}
+  end
+
+  # (`abilities_on_swing`) How long until his next auto-attack, or 0: with the option off, no swings, or one overdue.
+  defp swing_due(spec, ctx) do
+    with true <- Map.get(spec, :abilities_on_swing, false),
+         %{next_attack_at: at} when is_integer(at) <- ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      max(at - now(ctx), 0)
+    else
+      _ -> 0
+    end
+  end
+
+  defp incapacitated?(ctx) do
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{} = c -> BezgelorWorld.Zone.CreatureCombat.incapacitated?(c, now(ctx))
+      _ -> false
+    end
+  end
+
   # Casting, or under crowd control that stops it acting.
   defp busy?(ctx) do
     case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
-      %{} = c ->
-        casting? =
-          case Map.get(c, :casting_until) do
-            until when is_integer(until) -> until > now(ctx)
-            _ -> false
-          end
+      %{} = c -> casting?(ctx) or BezgelorWorld.Zone.CreatureCombat.incapacitated?(c, now(ctx))
+      _ -> false
+    end
+  end
 
-        casting? or BezgelorWorld.Zone.CreatureCombat.incapacitated?(c, now(ctx))
-
-      _ ->
-        false
+  defp casting?(ctx) do
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{casting_until: until} when is_integer(until) -> until > now(ctx)
+      _ -> false
     end
   end
 

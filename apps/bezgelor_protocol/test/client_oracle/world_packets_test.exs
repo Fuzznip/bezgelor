@@ -104,7 +104,9 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
               %{type: :set_state_default},
               %{type: :set_mode_default},
               %{type: :set_mode, mode: 3}
-            ]
+            ],
+            # Wrathbone's Flamelings growing with each Instability stack
+            [%{type: :set_scale, scale: 1.21, blend: true}]
           ] do
         assert :ok =
                  ClientOracle.accepts?(

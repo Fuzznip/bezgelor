@@ -118,6 +118,15 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       `{"hurt": "players", "amount": n}`, `{"push": "players", "to": [x, y, z]}`
       and `spawn` options `at` (a position, or a list of positions: one creature
       on each) and `cast` (a Spell4 it casts on itself when it appears).
+    * `ability_gap_ms` (Protogames Academy): its timed abilities do not run into each other. After one, the next waits
+      until the first has played out (its cast bar, or the last of its telegraphs when one runs past the bar: Flame
+      Breath's cones) and then this many ms more; a cast cut short (an interrupt) counts from when it stopped.
+      Without it the next ability waits only for the cast bar.
+    * `"abilities_on_swing": true` (Protogames Academy): a timed ability that is ready waits for the boss's next
+      auto-attack and takes its place (the swing is held), so no ability cuts a swing short (Wrathbone, a tester,
+      2026-12-11). With no swing due it goes off at once.
+    * ability `resume_ms` (Protogames Academy): its first delay when it comes back in a later phase after a phase
+      without it (Wrathbone's transitions); `first_ms` otherwise.
     * ability `while_casting` (Protogames Academy): the ability fires even while the boss is in the middle of a
       cast (the meteors that fall during Wrathbone's 30 s Meteor Storm); without it a busy boss waits.
     * ability `"target_range": "spell"` (Protogames Academy): a random (or nearest, farthest) player is picked
@@ -129,8 +138,15 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * ability `tracks_target` (Protogames Academy): the boss keeps turning to its target through the cast and the
       spell's telegraphs are placed again when it goes off, toward where the target then stands (the cast's `track`:
       Wrathbone's Flame Breath follows the tank); without it a telegraphed cast holds the facing it began with.
+    * ability `stands_through_phases` (Protogames Academy): the boss stands until the spell's last SpellPhase, when its
+      phases outlast its cast bar (the cast's `stand: :phases`: Wrathbone's Flame Breath goes on 1.1 s past its bar);
+      without it he moves again when the bar ends.
     * ability `around_m` (Protogames Academy): a spell with no telegraph and no AoE constraints of its own hits every
       foe within that many metres of the boss (the cast's `around`: Wrathbone's Ground and Pound hurts the party).
+    * `"cc_immune": true` (Protogames Academy, Wrathbone): crowd control from others does not land on the boss. An
+      interrupting one that gets past his interrupt armor still interrupts his cast, and that earns his Moment of
+      Opportunity; the state itself (a Kick's Knockdown, a Grapple's Root and Pull) and forced moves do not (the
+      script flag `cc_immune`, `Spell.AuraEffects`).
     * `"interrupt_armor_recharge": false` (Protogames Academy): armor that an interrupt took does not come back
       on the timer or when a crowd control ends; it stays taken until the script sets the armor again or the boss
       resets. The script flag `armor_recharge` (`{"flags": {"armor_recharge": false}}`) does the same for the
@@ -385,6 +401,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       fixed_facing: get(enc, :fixed_facing, false) == true,
       interrupt_armor: get(enc, :interrupt_armor),
       interrupt_armor_recharge: get(enc, :interrupt_armor_recharge, true) != false,
+      cc_immune: get(enc, :cc_immune, false) == true,
+      ability_gap_ms: get(enc, :ability_gap_ms),
+      abilities_on_swing: get(enc, :abilities_on_swing, false) == true,
       moo_spell: get(enc, :moo_spell),
       events: get(enc, :events, true) != false,
       on_spawn: actions(get(enc, :on_spawn, [])),
@@ -464,6 +483,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       veteran_spell4_id: get(a, :veteran_spell4_id),
       first_ms: get(a, :first_ms, get(a, :every_ms, 10_000)),
       every_ms: get(a, :every_ms),
+      resume_ms: get(a, :resume_ms),
       jitter_ms: get(a, :jitter_ms, 0),
       target: target(get(a, :target, "target")),
       phases: get(a, :phases),
@@ -473,6 +493,7 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       draw_telegraphs: get(a, :draw_telegraphs, true) != false,
       target_range: target_range(get(a, :target_range)),
       tracks_target: get(a, :tracks_target, false) == true,
+      stands_through_phases: get(a, :stands_through_phases, false) == true,
       around_m: get(a, :around_m),
       actions: actions(get(a, :actions, [])),
       label: get(a, :provenance)

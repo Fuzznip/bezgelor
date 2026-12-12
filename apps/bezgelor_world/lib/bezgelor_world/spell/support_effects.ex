@@ -486,8 +486,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
         t.unit.guid == caster_unit.guid ->
           self_move(mode, caster_unit, distance, primary_target(targets, caster_unit))
 
+        # (not one immune to crowd control: a script's `cc_immune`, Wrathbone)
         Map.get(t.unit, :type) == :creature and Map.get(t.unit, :alive?, true) and
-            Faction.units_hostile?(caster_unit, t.unit) ->
+            not Map.get(t.unit, :cc_immune?, false) and Faction.units_hostile?(caster_unit, t.unit) ->
           target_move(mode, t.unit, caster_unit, distance)
 
         true ->

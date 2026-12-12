@@ -19,4 +19,15 @@ defmodule BezgelorWorld.Combat.InterruptEndsTelegraphTest do
   test "an interrupted cast with no area only finishes" do
     assert stopped(%{8 => %{spell4: %{id: 1, cast_time: 2000}, telegraphs: nil}}) == [server_spell_finish: 8]
   end
+
+  # Wrathbone's Ground and Pound (Spell4 76742): a channel with no cast time and a 30 s bar. Its bar ran on and no
+  # Moment of Opportunity came, as only a cast time counted.
+  test "an interrupted channel with no cast time is a real cast: it finishes and earns a Moment of Opportunity" do
+    {:ok, gp} = BezgelorData.Store.get(:spells, 76_742)
+    assert (gp.cast_time || 0) == 0
+    pending = %{9 => %{spell4: gp, telegraphs: nil}}
+
+    assert stopped(pending) == [server_spell_finish: 9]
+    assert %{spell4_id: 30_334} = CombatHooks.creature_interrupted(1, pending, fn _, _ -> :ok end)
+  end
 end

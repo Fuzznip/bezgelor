@@ -32,6 +32,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   - `:set_rotation_spline` - Face as a client Spline2 table spline's node facings say, by id
   - `:set_move` - Movement direction
   - `:set_move_defaults` - Reset movement
+  - `:set_scale` - The unit's drawn size (`scale`, a multiplier; `blend` to grow or shrink to it), as in
+    ServerEntityCreate (NexusForever's SetScaleCommand: a packed float, then the blend bit)
 
   ## Example
 
@@ -89,6 +91,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   @cmd_set_rotation_keys 15
   @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
+  @cmd_set_scale 22
   @cmd_set_state 24
   @cmd_set_state_keys 25
   @cmd_set_state_default 26
@@ -141,6 +144,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
           | %{required(:type) => :set_state_default, optional(:strafe) => boolean()}
           | %{type: :set_mode, mode: non_neg_integer()}
           | %{type: :set_mode_default}
+          | %{required(:type) => :set_scale, required(:scale) => float(), optional(:blend) => boolean()}
           | %{required(:type) => :set_velocity_defaults, optional(:blend) => boolean()}
           | %{type: :set_rotation, rotation: position(), blend: boolean()}
           | %{
@@ -299,6 +303,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     writer
     |> PacketWriter.write_bits(@cmd_set_mode_default, 5)
     |> PacketWriter.write_bits(0, 1)
+  end
+
+  defp write_command(%{type: :set_scale} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_scale, 5)
+    |> PacketWriter.write_packed_float(cmd.scale / 1)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
   end
 
   defp write_command(%{type: :set_velocity_defaults} = cmd, writer) do

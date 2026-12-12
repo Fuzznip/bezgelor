@@ -595,7 +595,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   def tick(%{ai: %{state: :combat}} = c, players, now) do
     {c, casts} =
       if under?(cc_states(c, now), @cc_incapacitate),
-        do: c |> freeze_facing(players, now) |> held_tick(players, now),
+        do: c |> stop_held(now) |> freeze_facing(players, now) |> held_tick(players, now),
         else: fight(c, players, now)
 
     {sync_threat_list(c, players), casts}
@@ -752,6 +752,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     if c.ai.threat_table == %{},
       do: {start_evade(c, position, now), [cancel_casts(c)]},
       else: {c, []}
+  end
+
+  # A creature that cannot act does not move: a move under way when the crowd control landed stops where it has got to.
+  # Without this the client went on walking it (Wrathbone, 2026-12-10: his Ground and Pound interrupted, he began to
+  # chase in the moment before his Moment of Opportunity held him, and walked in place through it). A script's motion
+  # (`script_pose/4`: a leap, a knockback) is left to end.
+  defp stop_held(c, now) do
+    if Map.get(c, :move) && not posed?(c, now), do: hold(c, current_position(c, now)), else: c
   end
 
   # A creature that cannot act does not turn (designed: one rule for every incapacitating crowd control, a Moment of
@@ -1803,6 +1811,20 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec script_move(map(), {float(), float(), float()}, number() | nil, integer()) :: map()
   def script_move(c, to, speed, now) do
     move(c, current_position(c, now), to, (speed || base_run_speed(c, profile(c))) / 1, now)
+  end
+
+  @doc "A script's `{:move_path, who, points, speed}`: along `points` from where it stands, at `speed` (m/s)."
+  @spec script_path(map(), [{float(), float(), float()}], number() | nil, integer()) :: map()
+  def script_path(c, points, speed, now) do
+    from = current_position(c, now)
+    speed = (speed || base_run_speed(c, profile(c))) / 1
+    path = [from | points]
+    finish = List.last(points)
+    send_commands(c, CreatureMovement.path_commands(path, speed))
+    duration = trunc(path_length(path) / speed * 1000)
+    move = %{from: from, to: finish, started_at: now, arrives_at: now + duration, points: path, aim: finish}
+
+    c |> Map.put(:move, move) |> then(&%{&1 | entity: %{&1.entity | position: finish}})
   end
 
   # Movement mode Free (ServerEntityCommand SetMode: 0 Walk, 1 Swim, 2 Slide, 3 Free).

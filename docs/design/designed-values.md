@@ -1111,9 +1111,17 @@ Within each area the most gameplay-relevant entries come first.
   applied some other way) is sent it then (`freeze_facing/3`, PR 883, which reached the same rule
   independently: "a stunned creature, or one in a Moment of Opportunity, kept turning"). A scripted unit
   that should keep turning says `turns_while_held` (PR 883), and one whose script fixes its facing
-  (`fixed_facing`, PR 864) is neither turned nor given a new server-side heading. Where:
-  `zone/creature_combat.ex` `held/2`, `freeze_facing/3`, `resume_facing/2`, `keeps_turning?/1`,
-  `zone/creatures.ex` `add_aura/5`. Status: designed (retail unknown; sources welcome).
+  (`fixed_facing`, PR 864) is neither turned nor given a new server-side heading. A move under way when it is held
+  stops where it has got to on its next combat tick (2026-12-10: Wrathbone began a chase the moment his channel was
+  interrupted and walked in place through his Moment of Opportunity); a script's motion (a leap, a knockback) runs to
+  its end. Where:
+  `zone/creature_combat.ex` `held/2`, `stop_held/2`, `freeze_facing/3`, `resume_facing/2`, `keeps_turning?/1`,
+  `zone/creatures.ex` `add_aura/5`. A creature that dies is sent the end of its auras first (its crowd controls'
+  ServerEntityCCStateRemove, its buffs' removal), then its death: a crowd control left on the client held the corpse in
+  that state's pose (2026-12-10: Wrathbone killed in his Moment of Opportunity; `zone/creatures.ex` `kill/3`). A
+  creature killed in combat is sent that it left combat before its death, and no out-of-combat stance (StandState State0,
+  Sheathed): sent after ServerEntityDeathState, it took Wrathbone's corpse out of its death pose into a sitting one.
+  Status: designed (retail unknown; sources welcome).
 - **How a creature turns to its target: snap or sweep (2026-12-07).** `config :bezgelor_world,
   :creature_face_blend` (default false), `CREATURE_TURN=sweep|snap` at the start, `/c creature turn
   sweep|snap` on a running server (`world.creatures`). It is the blend bit of the SetRotationFaceUnit
@@ -1523,9 +1531,10 @@ Within each area the most gameplay-relevant entries come first.
 - **A creature whose swings are off engages at its abilities' range:** with
   `auto_attack: false` a scripted creature comes as close as the shortest
   Spell4 maximum range of the abilities it casts at its target. Basis: the
-  Protogames Academy's Melee Mech (Zap, Spell4 77292, range 4) and Flameling
-  (Burn, 76774, range 7) closed only to their models' unused 15 m attack, out
-  of their own reach and a melee player's. Where:
+  Protogames Academy's Melee Mech (Zap, Spell4 77292, range 4) closed only to
+  its model's unused 15 m attack, out of its own reach and a melee player's.
+  (The Flameling now swings Burn, 76774 / 76776, as its auto-attack, 2026-12-10:
+  cast as a timed ability it hit from across the room.) Where:
   `Script.EncounterSpec.engage_range/1`, script flag `engage_range`. Status:
   designed.
 - **The creature chase and reach are switchable** (`config :bezgelor_world, :creature_chase_reach`, env
@@ -11740,48 +11749,125 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
 - **The pillar's Electrical Field (78985) is held on from the moment it appears and looks who stands in it every 0.5 s.**
   Basis: derived (an endless spell), designed (the 0.5 s). Where: `Scripts.ProtogamesAcademy.Generator`. Status:
   designed.
-- **Wrathbone's room is a circle: the volume of his objective (2026-12-08).** Centre (-15808.7, -900.04, -29596.8),
-  radius 37.2 m: WorldLocation2 50175, the location of objective 4346. The script takes it as the middle of the room
-  (he faces it in each transition) and its edge (where Inevitable Destruction's fireballs begin, and inside which a
-  disarmed weapon falls, 2 m in from the edge). Basis: derived (the location); guess (that the objective's volume is
-  the room: no data gives the walls). Where: `extra.room`. Status: guess.
-- **Wrathbone's transitions: Meteor Storm at 66%, Elemental Swarm at 33% (2026-12-08).** At each step his channel stops,
-  he is invulnerable, casts Leap (76806, 1 s) and is carried home along an arc 15 m high, turns to the middle of the room
-  and casts the transition holding that facing; when the cast ends the shield goes. Meteor Storm (76975, 30 s; veteran
-  82201): every living player is disarmed as it begins (Subdue 76112, the weapon 16 m away in any direction, inside the
-  room), and Meteor Strike falls on players every 2.2 s while it lasts. Elemental Swarm (76982, 33 s; veteran 82213): six
-  Flamelings (veteran ten) appear 14 m around him; when the last is killed the cast stops and the shield goes; those
-  alive when it completes detonate. A step reached during a transition begins when it ends. Basis: a tester's review of
-  reference videos, 2026-12-08 (the order, the leap to his spawn point facing the middle, the disarm at the start);
-  [P0929] (the leap after each transition); derived (the spells' casts, Subdue among 76975's proxies, the Flameling
-  summon of 76982, the leap's 1 s cast); derived reading (the arc's height: dataBits06 15.0 of the leap's ForcedMove);
-  guess (the 66% and 33% steps, the weapon's 16 m as Invulnotron's, the meteors' cadence and that they fall on players,
-  the Flamelings' count and ring). Where: `extra.transitions`, `extra.disarm`, `extra.swarm`,
-  `Scripts.ProtogamesAcademy.Wrathbone`, `.Flameling`. Status: guess.
-- **Wrathbone's Inevitable Destruction: one cast at 10% (2026-12-08).** After both transitions, when his health reaches
-  10% he casts Inevitable Destruction (76991, 18 s) once. While it runs a ring of Summoned Bombs (68079) appears every
-  1.5 s, twelve rings from the room's edge (37.2 m) inward, each ring 1/12 of the radius nearer the middle, a bomb every
-  10 m of its round (alternate rings turned half a step); nothing hurts. When the cast completes every living player
-  dies, and the bombs go 1.5 s later. A hard enrage: the group must take his last 10% (about 13,000 health on normal) in
-  18 s, about 730 damage a second. Basis: a tester (one cast, rings from the edge, nothing hurts until it completes,
-  everyone dies, a health step); derived (the 18 s cast, its twelve summon phases 1.5 s apart, 76992 summoning 68079,
-  76994's 200%); guess (10%, the rings' spacing, the count per ring). Where: `extra.destruction`. Status: guess.
+- **Wrathbone's room is a circle from his spawn point to the gate (2026-12-08; revised 2026-12-10).** Centre
+  (-15784.86, -900.2, -29617.43), radius 50.4 m: halfway between his spawn point (-15824.51, -29586.21, the back wall)
+  and a tester's mark at the farthest point a player can walk (-15745.21, -29648.64, beside the gate 68396), half the
+  100.9 m between them. The script takes it as the middle of the room (he faces it in each transition and leaps to it
+  after) and its edge (where Inevitable Destruction's fireballs begin; meteors fall inside it, 2 m in from the edge).
+  Basis: a tester's mark (the far end, 2026-12-10); guess (that the room is a circle and the side walls this far out;
+  objective 4346's volume, WorldLocation2 50175, 37.2 m, the earlier value, covered only the spawn's end). He lands
+  after each transition, and faces through it, at `room.landing` (-15781.29, -905.86, -29638.05): a tester's mark,
+  2026-12-10. Where: `extra.room`. Status: guess.
+- **Wrathbone's transitions: Meteor Storm at 66%, Elemental Swarm at 33% (2026-12-08; revised 2026-12-11).** A step his
+  health reaches (these and Inevitable Destruction) waits until he is not casting, channelling or held (Ground and
+  Pound, Magma Rock, Flame Breath, his Moment of Opportunity) and his last ability has played out (Flame Breath's cones
+  go on 1.1 s past its cast bar; the leap cut them, a tester, 2026-12-11), then begins on his next swing, in its place,
+  as Iruki's sets do (a tester, 2026-12-10). An ability that comes due while a step waits waits too, so the step goes
+  first as soon as he is free (a tester, 2026-12-11: pushed to 6.6% in his Moment of Opportunity, he breathed fire and
+  swung once more before Inevitable Destruction). If his health is already at 33% or below when Meteor Storm would begin
+  (pushed through 66% to 33% while he waited, in his Moment of Opportunity, or in one hit), Elemental Swarm begins
+  instead and the storm is skipped, so the damage is rewarded (a tester's call, 2026-12-11). At each
+  step his channel stops, he is invulnerable, Phineas says his line and the urgent panel shows its warning, he casts Leap
+  (76806, 1 s) at his Leap Target (Creature2 68009, standing at his spawn point) and is carried there along an arc 15 m
+  high, turns to the middle of the room and casts the transition holding that facing, with Shielded (76815) on him as
+  its proxy (the cast's own; the script no longer applies it again: the second copy replaced the first, and the cast
+  bar did not show on the perch, a tester, 2026-12-11). When the cast ends the shield goes and he leaps (76806 again) to
+  the room's middle; a step reached during a transition begins when he has landed. Meteor Storm (76975, 30 s;
+  veteran 82201): Phineas "Dodge this!" (657165), the panel "Wrathbone shields himself as fire rains down from above!"
+  (633488); a meteor (Meteor Unit 68025 casting Meteor Strike 76820) falls on a random point of the room every 0.1 s for
+  the whole cast; nobody is disarmed. A meteor plays its hit reaction only at its second phase, when it hurts: its
+  first (0.5 s) lands only a Fluff on who stands in it, and the reaction there looked like a hit not yet taken (a
+  tester, 2026-12-10; `meteors.hit_phases`, the script cast option `target_visuals` given as a list of phases). Elemental Swarm (76982, 33 s;
+  veteran 82213): Phineas "Another challenger appears!" (657170), the panel "Destroy the Flamelings before they
+  detonate!" (633490); six Flamelings (veteran ten) appear spread evenly on a ring 35 m round the room's middle (`room.landing`, a
+  tester's mark), from a random start (a tester, 2026-12-10; the 35 m is ours), and take a stack of Instability (76777,
+  veteran 82246) every 3 s from 6 s to 30 s; 6 s before the end the panel shows "The Flamelings are about to detonate!"
+  (633837); when the last is killed, 2 s later the cast stops, the shield goes and he leaps (`swarm.cleared_ms`; at once
+  was "a couple of seconds" early, a tester, 2026-12-11; the 2 s is ours); those alive when it completes detonate. Basis: a
+  tester's review of reference videos, 2026-12-08 (the order, the leap to his spawn point facing the middle); a tester,
+  2026-12-10 (no disarm, though 76975 proxies Subdue 76112 at 15 s; the Leap Target is at his spawn point and he leaps to
+  the middle after each transition; the lines, the warnings and their moments; meteors at random places around the room,
+  the 0.1 s cadence a first try to tune); [P0929] (the leap after each transition, "to the centre"); derived (the
+  spells' casts, the Flameling summon of 76982, Instability's phases 3 s apart, the swarm's signal at 27 s, the leap's 1
+  s cast, Leap Target 68009); derived reading (the arc's height: dataBits06 15.0 of the leap's ForcedMove); guess (the
+  66% and 33% steps, the room's middle and edge, the meteors' cadence, the Flamelings' count and ring). Where:
+  `extra.transitions`, `extra.swarm`, `extra.meteors`, `extra.lines`, `extra.texts`, `Scripts.ProtogamesAcademy.Wrathbone`,
+  `.Flameling`. Status: guess.
+- **Wrathbone's Inevitable Destruction: one cast at 15% (2026-12-08; revised 2026-12-11).** After both transitions, when
+  his health reaches 15% he casts Inevitable Destruction (76991, 18 s) once; Phineas says "This should make things more
+  interesting." (657168) and the urgent panel shows "Kill Wrathbone before the spell Inevitable Destruction finishes!"
+  (633491). While it runs a ring of Summoned Bombs (68079) appears every 1.5 s, twelve rings closing in on the
+  room's middle (`room.landing`, a tester's mark, 2026-12-10) from 50 m (`radius_m`, ours), each ring 1/12 nearer, a bomb every 10 m of its round (alternate rings turned
+  half a step), and he takes Growing Weary (83872: 5% more damage taken for 10 s) every 1.5 s from 6 s, six times;
+  nothing hurts. When the cast completes every bomb detonates at once, each casting Burn Down (Detonate - AOE) 76994 at
+  every player within its 200 m range (1.1% of their maximum health each: a screen of small hits, about 220% in all
+  with the full twelve rings); 0.5 s later (the 200% row's delayTime) every player still living dies, past anything
+  that would keep them alive at 0 health (a DelayDeath: a tank's AMP, a medic's probe), and the bombs go 1.5 s after.
+  Before, the script only killed each player, with no hits shown (a tester's review of reference videos, 2026-12-11: a
+  screen of hits at once, mostly 49 and some 25, then dead; the 200% catches one-shot survival, a tester). A hard enrage: the
+  group must take his last 15% (about 19,600 health on normal) in 18 s. Basis: a tester (one cast, rings from the edge,
+  nothing hurts until it completes, everyone dies, a health step; 2026-12-10: the cast seen under way from 18.6k to
+  15.7k of 130.7k health, 14.2% to 12.0%, so the step is at or above 14.2%); derived (the 18 s cast, its twelve summon
+  phases 1.5 s apart, 76992 summoning 68079, 76991 proxying 76995 and it 76994 as it completes, 76994's rows of 1.1% and 200% of
+  the target's maximum health, Growing Weary's six phases); guess (15%, the nearest round step above 14.2%; the rings'
+  spacing, the count per ring; which units 76995 takes and so which unit casts 76994, read as each bomb; the kill
+  standing for the 200% row (`kill_ms`), whose target is not settled). Where: `extra.destruction`, `extra.lines`, `extra.texts`.
+  Status: guess.
 - **Ground and Pound: interrupt armor 2 (veteran 5) only during the channel (30 s, veteran 15 s); each slam hurts every
-  player within 40 m.** Basis: derived (Spell4 81837 "Ground and Pound IA"; 76742's damage row, 0.75, whose targets
-  have no telegraph and no AoE constraints); a tester (every slam hurts the whole party); guess (40 m, so the whole room).
-  Where: the ability's `around_m`. Status: designed.
+  player within 200 m.** The slams are the channel's own pulses (the first 5.134 s in, then one a second: 76742's
+  channel columns, the client's pulse rule). An interrupt that gets through stops it and gives his Moment of
+  Opportunity; his hand glows (77040, 77041) end with the channel. Basis: derived (Spell4 81837 "Ground and Pound IA";
+  76742's damage row, 0.75, whose targets have no telegraph and no AoE constraints; its 200 m range); a tester (every
+  slam hurts the whole party; 2026-12-10: at 40 m some slams missed). Where: the ability's `around_m`. Status:
+  designed.
 - **Flame Breath follows the tank (2026-12-08).** He keeps turning to his target through the 3.4 s cast, and the cones
   and circles are placed when it goes off, toward where the target then stands. Basis: a tester (it aims at the tank and
-  follows as the tank moves). Where: the ability's `tracks_target`. Status: designed.
-- **Magma Rock and its shards (2026-12-08).** A unit (68086) on a random player casts the 5 m circle (76999) at them 0.6 s
-  after the ability fires; the client draws it on the player. 2.5 s on it stops where the player stands: the unit goes,
-  a rock unit there casts the landing (77000, its own 5 m circle), the rock lands 0.45 s later (77003), and eight Magma
-  Shards (68095) fly straight out from the spot, 45 degrees apart, 30 m in 3 s, casting their 2 m circle (77004) every
-  0.5 s, then go. Shard Shirker (4487) is lost by a hit of 77003 or 77006, not by the circle, which is cut off before it
-  completes. Basis: derived (14202's 2.5 s end, 77000's 0.45 s delay, the Move Angle spells' 30 m in 3 s, 77004's 0.5 s
-  tickTime); a tester (a second short circle marks the spot, eight shards evenly spaced, each straight out); guess (the
-  0.6 s before the circle, the shards gone when their flight ends, cadence). Where: `extra.magma_rock`,
+  follows as the tank moves). He does not move until the whole breath is over: its phases run 1.1 s past the bar (3366
+  + 400 + 400 + 334 ms), and before he went after the tank as the bar ended (a tester's review of reference videos,
+  2026-12-11; derived: 76762's SpellPhase rows). Where: the ability's `tracks_target` and `stands_through_phases`. An
+  opt-in, not a rule for every spell: about 130 scripted abilities have phases past their bar, some for minutes.
+  Status: designed.
+- **Magma Rock and its shards (2026-12-08; revised 2026-12-10).** Wrathbone casts Magma Rock (76999, 5 s) at a random
+  player himself and stands through it: no swings and no other ability meanwhile. The client draws its 5 m circle on the
+  player for 2.5 s; then it stops where the player stands. There a unit (the Rock 68086, no model) is put, and his throw
+  (77000) begins as a proxy of his cast, aimed at it: its circle marks the spot and, at its own second phase (2.5 s on,
+  as his cast ends), the client throws the rock from his hand to the spot. The spot's unit casts the landing (77003)
+  3.1 s after the circle stopped, and eight Magma Shards (68095) fly straight out from the spot, 45 degrees apart, 30 m
+  in 3 s, casting their 2 m circle (77004) every 0.5 s, then go. In the data 76999 proxies 77000 at its second phase at
+  the player; the script aims it at the spot (`skip_proxies`, a script cast option that leaves named proxies to the
+  script). Shard Shirker (4487) is lost by a hit of 77003 or 77006. Their damage rows are gated on the Difficulty
+  prerequisite (14409 normal, 14893 veteran), so the units a script spawns carry the difficulty of the unit whose
+  script spawned them, else the instance's (before, the rock and the shards hit, lost the challenge and did no damage:
+  a tester, 2026-12-11). Basis: derived (76999's 5 s cast and its phases 2.5
+  s apart; SpellEffect phase masks name the phases by bit; 77000's creature2IdPositionalAoe 68086 and ClientMissile
+  11124, phaseFlags 2; the Move Angle spells' 30 m in 3 s, 77004's 0.5 s tickTime); a tester (2026-12-10: one attack
+  with his cast animation throughout, the rock thrown at the end of the second circle, at where the player left the
+  first; the landing 3.1 s after the circle stops, where 77000's phases read 2.95 s; eight shards evenly spaced, each
+  straight out); guess (the shards gone when their flight ends, cadence). Where: `extra.magma_rock`, `extra.shards`,
   `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
+- **Instability makes a Flameling larger per stack (2026-12-10).** Each stack draws the Flameling 1.1 times larger (two
+  stacks 1.21, nine about 2.36): the script sends the size (ServerEntityCommand SetScale, blended). Basis: derived
+  (76777's only row is a Scale of 1.1); a tester (with the aura alone they kept their size); guess (that each stack
+  multiplies). Where: `extra.swarm.instability.grow`. Status: guess.
+- **Wrathbone's ability timings, fitted to one timed fight; 3 s between one ability and the next (2026-12-10).**
+  Flame Breath first at 10 s, then every 23 s; Ground and Pound first at 20 s, every 33 s; Magma Rock first at 40 s,
+  every 28 s; no jitter. A cooldown runs from the cast's start, and an ability that comes due while he is busy waits.
+  After a timed ability the next waits until the first has played out (its cast bar, or the last of its telegraphs when
+  one outlasts the bar: Flame Breath's cones end at 4.5 s, past its 3.37 s cast), then 3 s more. A cast cut short (an
+  interrupted Ground and Pound) counts from the interrupt, so the 4 s Moment of Opportunity runs inside the gap and the
+  next ability comes as it ends. After a transition the abilities come back at their `resume_ms`, not their first-pull
+  times: Magma Rock 4 s after the phase begins, Flame Breath and Ground and Pound 6 s (they then queue behind it).
+  Abilities marked `while_casting` (the meteors) are not held. Without `ability_gap_ms` an encounter waits only for the
+  cast bar, and without `resume_ms` an ability comes back at its `first_ms`, as before. Basis: a tester's timed fight
+  (2026-12-10: Flame Breath at 10, 32, 65, 140, 168, 252, 275 s; Ground and Pound at 20, 52, 85, 150, 179, 241 s, each
+  interrupted 5 to 9 s in; Magma Rock at 40, 73, 134, 160, 188, 236, 258 s; 66% at 96 s, 33% at 195 s); derived (a
+  simulation of these rules searched over the cooldowns, the gap, the Moment of Opportunity and the times after a
+  transition; the best fit, 23 / 28 / 33 s, gap 3 s, MoO 4 s, is within about 2 s of each observed cast on average;
+  Magma Rock's cooldown fits equally from 27 to 30 s, and the times after a transition for the other two barely change the
+  fit); derived (TelegraphDamage `telegraphTimeEndMs`). One fight only: the order of Flame Breath and Ground and Pound
+  after a transition differed between the two transitions, and a Ground and Pound the rules expect near 271 s was not
+  recorded. Where: the encounter's `ability_gap_ms`, the abilities' `first_ms`, `every_ms`, `resume_ms`,
+  `Script.Encounter`. Status: guess (one fight; revisit with more).
 - **The gauntlet: seven bosses one at a time; the ready circle of bosses 5 and 6 opens the moment the one before falls
   (a tester on the client, 2026-12-05; it was 20 s), without a transfer; to the Seminar and the Review Zone the group takes a teleporter (below) and the ready circle opens 6 s after the
   last player has gone.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of objectives 4493, 4492, 4491, 4345),

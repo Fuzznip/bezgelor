@@ -1029,19 +1029,24 @@ defmodule BezgelorWorld.Zone.Creatures do
           died_at
       end
 
+    # Its auras end with it, on its viewers' clients too: a crowd control still on it held the corpse in that state's
+    # pose (Wrathbone killed in his Moment of Opportunity stood in its pose, legs running, with no death animation: a
+    # tester, 2026-12-10).
+    ended = for {_, aura} <- Map.get(creature_state, :auras, %{}), do: {:removed, aura, :death}
+    for packet <- BezgelorWorld.Spell.AuraPackets.for_events(guid, ended, %{}), do: broadcast_to_viewers(guid, packet)
+
     creature_state =
       creature_state
       |> then(&%{&1 | entity: %{&1.entity | position: position}})
       |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil, auras: %{}})
       |> Map.drop([:threat_seen, :threat_sent])
 
-    broadcast_to_viewers(guid, death_state(guid, true, 0))
+    # Its threat list is cleared, so it leaves combat (NexusForever OnDeath), before it dies, and with no stance: the
+    # out-of-combat StandState (State0) sent after ServerEntityDeathState took the corpse out of its death pose (Wrathbone
+    # sat up in it: a tester, 2026-12-10).
+    if AI.in_combat?(creature_state.ai), do: broadcast_to_viewers(guid, combat_state(guid, false))
 
-    # Its threat list is cleared, so it leaves combat (NexusForever OnDeath).
-    if AI.in_combat?(creature_state.ai) do
-      broadcast_to_viewers(guid, combat_state(guid, false))
-      CreatureCombat.combat_stance(creature_state, false)
-    end
+    broadcast_to_viewers(guid, death_state(guid, true, 0))
 
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
     # The importer's 300 s placeholder becomes a random time by rank (Zone.Respawn).

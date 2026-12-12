@@ -34,6 +34,13 @@ defmodule BezgelorCore.Arena do
       in_polygon?(points, p) and
         Enum.all?(walls(points), fn {a, b} -> segment_distance(p, a, b) >= edge end)
 
+  @doc "Whether `point` lies in the room or no more than `slack` metres outside its walls."
+  @spec within?(room(), point(), number()) :: boolean()
+  def within?(%{center: c, radius: r}, p, slack), do: dist(p, c) <= r + slack
+
+  def within?(%{points: points}, p, slack),
+    do: in_polygon?(points, p) or Enum.any?(walls(points), fn {a, b} -> segment_distance(p, a, b) <= slack end)
+
   @doc """
   A random spot in the room at least `edge` metres from every wall and at least `min` metres from each of `away`
   (`[{point, min}]`). When no spot is found in #{@tries} tries, the one tried that is furthest from what it must

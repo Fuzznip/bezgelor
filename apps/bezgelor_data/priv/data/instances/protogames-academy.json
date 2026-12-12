@@ -7705,7 +7705,7 @@
    "sources": [],
    "script": {
     "module": "ProtogamesAcademy.Wrathbone",
-    "basis": "derived (spells, telegraphs, Flamelings, Ground and Pound interrupt armor, Inevitable Destruction) / reference (health, phase transitions, Magma Rock, the leap) / guess (the enrage step, cadence, the room's edge, the fireball rings); Spell4 \"e4346 - Room 3 -...\" rows (derived). https://wildstar.fandom.com/wiki/Patch_09/29/2015. Client texts: \"Defeat Wrathbone\" with the challenges \"without anyone being hit by Magma Rock or Magma Shard\" (4487) and, on veteran, \"after killing 15 Flamelings within 10 seconds\" (4936). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, Flamelings, Ground and Pound interrupt armor, Inevitable Destruction) / reference (health, phase transitions, Magma Rock, the leap) / guess (the enrage step, cadence, the room's edge, the fireball rings; `ability_gap_ms`: 3 s between the end of one ability and the next, so they never run into each other; the abilities' first times, cooldowns (`every_ms`) and times after a transition (`resume_ms`) (a tester's timed fight, 2026-12-10: Flame Breath at 10, 32, 65, 140, 168, 252, 275 s; Ground and Pound at 20, 52, 85, 150, 179, 241 s, each interrupted 5-9 s in; Magma Rock at 40, 73, 134, 160, 188, 236, 258 s; 66% at 96 s, 33% at 195 s; one simulation of cooldowns, gap and a 4 s Moment of Opportunity fitted to it: Flame Breath 23 s, Magma Rock 28 s, Ground and Pound 33 s, gap 3 s, Magma Rock first 4 s after a transition; mean error about 2 s)); Spell4 \"e4346 - Room 3 -...\" rows (derived). https://wildstar.fandom.com/wiki/Patch_09/29/2015. Client texts: \"Defeat Wrathbone\" with the challenges \"without anyone being hit by Magma Rock or Magma Shard\" (4487) and, on veteran, \"after killing 15 Flamelings within 10 seconds\" (4936). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
@@ -7723,6 +7723,9 @@
      ],
      "interrupt_armor": -1,
      "interrupt_armor_recharge": false,
+     "ability_gap_ms": 3000,
+     "abilities_on_swing": true,
+     "cc_immune": true,
      "on_aggro": [
       {
        "signal": "map",
@@ -7784,7 +7787,7 @@
       {
        "id": "S1",
        "health_below": 0.0,
-       "basis": "reference (Meteor Storm 76975 / 82201: a 30 s cast that shields him and disarms the players) / guess (66%: `extra.transitions.storm`); Transition: he leaps to his spawn point facing the room's middle (https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-08), and meteors fall while it lasts. The module enters it",
+       "basis": "reference (Meteor Storm 76975 / 82201: a 30 s cast that shields him; nobody is disarmed (a tester, 2026-12-10)) / guess (66%: `extra.transitions.storm`); Transition: he leaps to his spawn point facing the room's middle (https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-08), and meteors fall at random points of the room while it lasts. The module enters it",
        "provenance": "guess"
       },
       {
@@ -7808,7 +7811,7 @@
       {
        "id": "F",
        "health_below": 0.0,
-       "basis": "derived (Inevitable Destruction 76991: one 18 s cast) / guess (10%: `extra.destruction`); The hard enrage. The module enters it",
+       "basis": "derived (Inevitable Destruction 76991: one 18 s cast) / guess (15%: `extra.destruction`); The hard enrage. The module enters it",
        "provenance": "guess"
       }
      ],
@@ -7816,9 +7819,10 @@
       {
        "name": "Flame Breath",
        "spell4_id": 76762,
-       "first_ms": 6000,
-       "every_ms": 17000,
-       "jitter_ms": 1500,
+       "first_ms": 10000,
+       "every_ms": 23000,
+       "jitter_ms": 0,
+       "resume_ms": 6000,
        "target": "target",
        "phases": [
         "P1",
@@ -7826,22 +7830,24 @@
         "P3"
        ],
        "tracks_target": true,
-       "basis": "derived (spell: two 40 m 35 degree cones and two 6 m circles, 3.4 s cast) / reference (it aims at the tank and follows them: a tester) / guess (cadence); Spell4 76762 \"e4346 - Room 3 - Boss - Breath\"; `tracks_target`: he turns with the tank through the cast and the cones are placed where they stand when it goes off",
+       "stands_through_phases": true,
+       "basis": "derived (spell: two 40 m 35 degree cones and two 6 m circles, 3.4 s cast) / reference (it aims at the tank and follows them: a tester) / derived (first time, cooldown and time after a transition: fitted to one fight a tester timed, 2026-12-10, see the script's basis) / guess (no jitter); Spell4 76762 \"e4346 - Room 3 - Boss - Breath\"; `tracks_target`: he turns with the tank through the cast and the cones are placed where they stand when it goes off; `stands_through_phases`: he does not move until the breath is over, its phases 1.1 s past the bar (76762's SpellPhase rows, derived; a tester's review of reference videos, 2026-12-11)",
        "provenance": "guess"
       },
       {
        "name": "Magma Rock",
        "spell4_id": 76999,
-       "first_ms": 10000,
-       "every_ms": 20000,
-       "jitter_ms": 2000,
+       "first_ms": 40000,
+       "every_ms": 28000,
+       "jitter_ms": 0,
+       "resume_ms": 4000,
        "target": "random_player",
        "phases": [
         "P1",
         "P2",
         "P3"
        ],
-       "basis": "derived (spell 76999: a 5 m circle on the player, its telegraph 2.5 s; the landing 77000, 77003 0.45 s on, and eight Magma Shards 77006) / reference (challenge 4487: nobody hit by Magma Rock or Magma Shard) / guess (cadence); Spell4 76998 / 76999 / 77000 / 77003 \"e4346 - Room 3 - Boss - Rock\"; the module has a unit on the player cast the circle, the landing where it stops, and eight shards (Creature2 68095, Scripts.ProtogamesAcademy.Shrapnel) fly straight out",
+       "basis": "derived (spell 76999: a 5 m circle on the player, its telegraph 2.5 s; the landing 77000, 77003 when the rock gets there: 2.95 s after the circle stops (77000's second phase at 2.5 s and ClientMissile 11124's 450 ms client delay, derived) and its flight at the missile's 75 m/s from him (derived; a tester, 2026-12-10, saw about 3.1 s; a fixed 3.1 s cut the circle's fill short for a far player, 2026-12-11), and eight Magma Shards 77006) / reference (challenge 4487: nobody hit by Magma Rock or Magma Shard) / derived (first time, cooldown and time after a transition: fitted to one fight a tester timed, 2026-12-10, see the script's basis) / guess (no jitter); Spell4 76998 / 76999 / 77000 / 77003 \"e4346 - Room 3 - Boss - Rock\"; the module has a unit on the player cast the circle, the landing where it stops, and eight shards (Creature2 68095, Scripts.ProtogamesAcademy.Shrapnel) fly straight out",
        "provenance": "guess"
       },
       {
@@ -7851,40 +7857,17 @@
         "veteran": 82381
        },
        "first_ms": 20000,
-       "every_ms": 40000,
-       "jitter_ms": 2000,
+       "every_ms": 33000,
+       "jitter_ms": 0,
+       "resume_ms": 6000,
        "target": "self",
        "phases": [
         "P1",
         "P2",
         "P3"
        ],
-       "around_m": 40.0,
-       "basis": "derived (spell 76742: a 30 s channel, phys 0.75; veteran 82381: 15 s, phys 1; interrupt armor 2, veteran 5: Spell4 81837) / reference (Ground and Pound can be interrupted) / guess (cadence); Spell4 76742 / 82381 \"e4346 - Room 3 - Boss - Channel\"; the module opens the interrupt armor for the channel only; `around_m`: each slam hurts every player within 40 m of him (the room; guess: the spell has no telegraph and no AoE constraints, and a tester saw every slam hurt the whole party)",
-       "provenance": "guess"
-      },
-      {
-       "name": "Meteor Strike",
-       "spell4_id": 76820,
-       "first_ms": 3000,
-       "every_ms": 2200,
-       "jitter_ms": 300,
-       "target": "random_player",
-       "phases": [
-        "S1"
-       ],
-       "hazard": {
-        "creature": 68025,
-        "linger_ms": 1700,
-        "level": {
-         "normal": 10,
-         "veteran": 50
-        },
-        "faction": 691,
-        "damage_scale": 0.08
-       },
-       "while_casting": true,
-       "basis": "derived (spell: a 5 m circle, 1.5 s cast, phys 0.75; veteran 81726) / reference (Meteor Storm, the 66% transition: a tester's review of reference videos, 2026-12-08) / guess (cadence; on the players); Spell4 76820 / 81726 \"e4346 - Room 3 - Meteor Add - Meteor\"; a unit on the player casts it",
+       "around_m": 200.0,
+       "basis": "derived (spell 76742: a 30 s channel, phys 0.75; veteran 82381: 15 s, phys 1; interrupt armor 2, veteran 5: Spell4 81837) / reference (Ground and Pound can be interrupted) / derived (first time, cooldown and time after a transition: fitted to one fight a tester timed, 2026-12-10, see the script's basis) / guess (no jitter); Spell4 76742 / 82381 \"e4346 - Room 3 - Boss - Channel\"; the module opens the interrupt armor for the channel only; `around_m`: each slam hurts every player within 200 m of him, the spell's range (the whole room: the spell has no telegraph and no AoE constraints, and a tester saw every slam hurt the whole party; 40 m left the far side of the room untouched, a tester, 2026-12-10)",
        "provenance": "guess"
       }
      ],
@@ -7901,12 +7884,431 @@
       },
       "room": {
        "center": [
-        -15808.7,
-        -900.04,
-        -29596.8
+        -15784.86,
+        -900.2,
+        -29617.43
        ],
-       "radius": 37.2,
-       "margin_m": 2.0
+       "radius": 50.4,
+       "points": [
+        [
+         -15784.7,
+         -29678.89
+        ],
+        [
+         -15786.33,
+         -29679.3
+        ],
+        [
+         -15789.82,
+         -29680.19
+        ],
+        [
+         -15791.75,
+         -29680.67
+        ],
+        [
+         -15793.82,
+         -29681.03
+        ],
+        [
+         -15797.93,
+         -29681.28
+        ],
+        [
+         -15799.81,
+         -29680.9
+        ],
+        [
+         -15801.54,
+         -29680.12
+        ],
+        [
+         -15803.28,
+         -29679.34
+        ],
+        [
+         -15804.21,
+         -29678.92
+        ],
+        [
+         -15806.1,
+         -29678.07
+        ],
+        [
+         -15807.87,
+         -29677.24
+        ],
+        [
+         -15809.43,
+         -29676.26
+        ],
+        [
+         -15809.63,
+         -29675.15
+        ],
+        [
+         -15809.65,
+         -29674.14
+        ],
+        [
+         -15809.93,
+         -29672.97
+        ],
+        [
+         -15811.24,
+         -29671.51
+        ],
+        [
+         -15812.58,
+         -29670.02
+        ],
+        [
+         -15813.63,
+         -29668.38
+        ],
+        [
+         -15817.22,
+         -29660.68
+        ],
+        [
+         -15817.94,
+         -29658.36
+        ],
+        [
+         -15820.82,
+         -29655.69
+        ],
+        [
+         -15824.06,
+         -29650.87
+        ],
+        [
+         -15826.14,
+         -29647.37
+        ],
+        [
+         -15827.71,
+         -29645.01
+        ],
+        [
+         -15829.81,
+         -29641.67
+        ],
+        [
+         -15831.82,
+         -29638.18
+        ],
+        [
+         -15832.72,
+         -29634.33
+        ],
+        [
+         -15833.1,
+         -29630.4
+        ],
+        [
+         -15833.18,
+         -29627.54
+        ],
+        [
+         -15833.28,
+         -29622.79
+        ],
+        [
+         -15833.17,
+         -29619.69
+        ],
+        [
+         -15832.75,
+         -29616.21
+        ],
+        [
+         -15831.63,
+         -29613.07
+        ],
+        [
+         -15830.25,
+         -29610.73
+        ],
+        [
+         -15828.82,
+         -29609.33
+        ],
+        [
+         -15829.99,
+         -29604.17
+        ],
+        [
+         -15826.66,
+         -29604.5
+        ],
+        [
+         -15823.74,
+         -29604.77
+        ],
+        [
+         -15819.82,
+         -29605.15
+        ],
+        [
+         -15815.88,
+         -29605.53
+        ],
+        [
+         -15812.37,
+         -29606.08
+        ],
+        [
+         -15811.35,
+         -29603.49
+        ],
+        [
+         -15812.27,
+         -29602.0
+        ],
+        [
+         -15814.2,
+         -29601.95
+        ],
+        [
+         -15813.26,
+         -29600.73
+        ],
+        [
+         -15812.4,
+         -29599.62
+        ],
+        [
+         -15810.33,
+         -29596.94
+        ],
+        [
+         -15809.25,
+         -29595.52
+        ],
+        [
+         -15807.07,
+         -29592.7
+        ],
+        [
+         -15805.28,
+         -29590.38
+        ],
+        [
+         -15802.49,
+         -29588.92
+        ],
+        [
+         -15800.18,
+         -29585.95
+        ],
+        [
+         -15799.47,
+         -29585.03
+        ],
+        [
+         -15796.34,
+         -29582.99
+        ],
+        [
+         -15793.7,
+         -29581.35
+        ],
+        [
+         -15792.02,
+         -29580.39
+        ],
+        [
+         -15789.06,
+         -29579.77
+        ],
+        [
+         -15785.5,
+         -29578.74
+        ],
+        [
+         -15782.31,
+         -29578.53
+        ],
+        [
+         -15780.46,
+         -29578.09
+        ],
+        [
+         -15777.97,
+         -29577.85
+        ],
+        [
+         -15774.01,
+         -29576.62
+        ],
+        [
+         -15770.69,
+         -29577.54
+        ],
+        [
+         -15768.62,
+         -29579.51
+        ],
+        [
+         -15765.14,
+         -29580.67
+        ],
+        [
+         -15762.09,
+         -29582.29
+        ],
+        [
+         -15759.8,
+         -29583.9
+        ],
+        [
+         -15756.76,
+         -29586.36
+        ],
+        [
+         -15752.33,
+         -29590.66
+        ],
+        [
+         -15750.16,
+         -29594.06
+        ],
+        [
+         -15749.53,
+         -29598.52
+        ],
+        [
+         -15749.02,
+         -29602.22
+        ],
+        [
+         -15748.4,
+         -29605.92
+        ],
+        [
+         -15747.32,
+         -29609.76
+        ],
+        [
+         -15745.61,
+         -29613.54
+        ],
+        [
+         -15743.5,
+         -29616.8
+        ],
+        [
+         -15740.84,
+         -29619.9
+        ],
+        [
+         -15739.77,
+         -29623.53
+        ],
+        [
+         -15739.83,
+         -29626.78
+        ],
+        [
+         -15739.85,
+         -29628.32
+        ],
+        [
+         -15740.88,
+         -29629.9
+        ],
+        [
+         -15741.33,
+         -29631.28
+        ],
+        [
+         -15741.79,
+         -29634.75
+        ],
+        [
+         -15742.4,
+         -29637.42
+        ],
+        [
+         -15743.6,
+         -29639.78
+        ],
+        [
+         -15743.75,
+         -29642.66
+        ],
+        [
+         -15744.48,
+         -29646.4
+        ],
+        [
+         -15745.7,
+         -29649.95
+        ],
+        [
+         -15747.3,
+         -29653.47
+        ],
+        [
+         -15749.39,
+         -29655.95
+        ],
+        [
+         -15751.28,
+         -29658.54
+        ],
+        [
+         -15752.6,
+         -29664.04
+        ],
+        [
+         -15755.05,
+         -29666.33
+        ],
+        [
+         -15755.81,
+         -29666.97
+        ],
+        [
+         -15759.5,
+         -29669.86
+        ],
+        [
+         -15762.79,
+         -29671.83
+        ],
+        [
+         -15764.57,
+         -29672.52
+        ],
+        [
+         -15767.39,
+         -29673.49
+        ],
+        [
+         -15771.17,
+         -29674.4
+        ],
+        [
+         -15774.91,
+         -29674.81
+        ],
+        [
+         -15778.81,
+         -29675.85
+        ],
+        [
+         -15780.59,
+         -29676.02
+        ]
+       ],
+       "margin_m": 2.0,
+       "landing": [
+        -15781.29,
+        -905.86,
+        -29638.05
+       ]
       },
       "transitions": {
        "storm": {
@@ -7933,12 +8335,18 @@
         "cast_ms": 33000
        },
        "leap_spell": 76806,
+       "leap_cast_ms": 1000,
        "leap_ms": 1000,
-       "leap_height": 15.0
-      },
-      "disarm": {
-       "aura": 76112,
-       "away_m": 16.0
+       "leap_height": 15.0,
+       "leap_target": {
+        "creature": 68009,
+        "at": [
+         -15812.69,
+         -899.46,
+         -29595.08
+        ],
+        "yaw": -0.691
+       }
       },
       "swarm": {
        "creature": {
@@ -7949,42 +8357,583 @@
         "normal": 6,
         "veteran": 10
        },
-       "radius": 14.0,
        "faction": 1322,
        "level": {
         "normal": 10,
         "veteran": 50
-       }
+       },
+       "instability": {
+        "spell": {
+         "normal": 76777,
+         "veteran": 82246
+        },
+        "first_ms": 6000,
+        "every_ms": 3000,
+        "count": 9,
+        "grow": 1.1
+       },
+       "warn_before_ms": 6000,
+       "ring_m": 35.0,
+       "cleared_ms": 2000
       },
       "magma_rock": {
        "spell": 76999,
        "landing_spell": 77000,
-       "creature": 68086,
-       "cast_after_ms": 600,
        "follow_ms": 2500,
-       "land_ms": 450,
+       "throw_ms": 2950,
+       "phase_ms": 2500,
+       "missile_mps": 75,
        "linger_ms": 400,
        "level": {
         "normal": 10,
         "veteran": 50
        },
-       "damage_scale": 0.08
+       "damage_scale": 0.08,
+       "impact_spell": 77003,
+       "spot": 68086
       },
       "shards": {
        "count": 8,
-       "creature": 68095
+       "creature": 68095,
+       "start_m": 5.0,
+       "spells": [
+        77004,
+        77018,
+        77020,
+        77022,
+        77024,
+        77026,
+        77028,
+        77030
+       ]
       },
       "destruction": {
-       "health_below": 10,
+       "health_below": 15,
        "phase": "F",
        "spell": 76991,
        "cast_ms": 18000,
        "creature": 68079,
-       "rings": 12,
+       "rings": 9,
+       "first_ring_ms": 4500,
        "ring_ms": 1500,
-       "spacing_m": 10.0
+       "total": 91,
+       "positions": [
+        [
+         [
+          -15745.51,
+          -903.6,
+          -29638.05
+         ],
+         [
+          -15741.81,
+          -899.59,
+          -29623.68
+         ],
+         [
+          -15749.05,
+          -899.58,
+          -29611.0
+         ],
+         [
+          -15754.39,
+          -901.15,
+          -29591.45
+         ],
+         [
+          -15771.05,
+          -902.44,
+          -29579.96
+         ],
+         [
+          -15791.13,
+          -900.4,
+          -29582.25
+         ],
+         [
+          -15806.22,
+          -899.8,
+          -29594.87
+         ],
+         [
+          -15817.88,
+          -898.35,
+          -29607.35
+         ],
+         [
+          -15831.18,
+          -901.8,
+          -29619.89
+         ],
+         [
+          -15829.59,
+          -903.16,
+          -29638.05
+         ],
+         [
+          -15820.64,
+          -903.92,
+          -29652.37
+         ],
+         [
+          -15813.11,
+          -903.54,
+          -29664.75
+         ],
+         [
+          -15803.74,
+          -902.85,
+          -29676.94
+         ],
+         [
+          -15788.29,
+          -901.37,
+          -29677.73
+         ],
+         [
+          -15775.16,
+          -902.67,
+          -29672.81
+         ],
+         [
+          -15763.04,
+          -901.65,
+          -29669.65
+         ],
+         [
+          -15753.93,
+          -902.18,
+          -29661.01
+         ],
+         [
+          -15748.0,
+          -904.98,
+          -29650.17
+         ]
+        ],
+        [
+         [
+          -15810.64,
+          -901.06,
+          -29611.16
+         ],
+         [
+          -15825.63,
+          -902.68,
+          -29621.92
+         ],
+         [
+          -15823.16,
+          -904.43,
+          -29639.88
+         ],
+         [
+          -15814.18,
+          -904.05,
+          -29653.39
+         ],
+         [
+          -15807.01,
+          -904.31,
+          -29666.13
+         ],
+         [
+          -15794.59,
+          -901.5,
+          -29674.6
+         ],
+         [
+          -15779.89,
+          -903.12,
+          -29669.94
+         ],
+         [
+          -15767.67,
+          -902.51,
+          -29667.24
+         ],
+         [
+          -15757.34,
+          -902.29,
+          -29659.99
+         ],
+         [
+          -15751.69,
+          -904.84,
+          -29648.82
+         ],
+         [
+          -15748.34,
+          -903.64,
+          -29636.61
+         ],
+         [
+          -15747.4,
+          -902.59,
+          -29622.24
+         ],
+         [
+          -15754.19,
+          -902.49,
+          -29608.47
+         ],
+         [
+          -15764.08,
+          -903.28,
+          -29590.76
+         ],
+         [
+          -15783.51,
+          -903.35,
+          -29587.28
+         ],
+         [
+          -15800.61,
+          -900.55,
+          -29596.63
+         ]
+        ],
+        [
+         [
+          -15778.86,
+          -903.55,
+          -29665.71
+         ],
+         [
+          -15767.52,
+          -903.17,
+          -29662.88
+         ],
+         [
+          -15759.96,
+          -903.73,
+          -29654.11
+         ],
+         [
+          -15754.22,
+          -904.78,
+          -29644.29
+         ],
+         [
+          -15751.71,
+          -904.18,
+          -29632.29
+         ],
+         [
+          -15754.98,
+          -903.49,
+          -29619.62
+         ],
+         [
+          -15759.86,
+          -903.87,
+          -29602.37
+         ],
+         [
+          -15775.64,
+          -904.25,
+          -29591.9
+         ],
+         [
+          -15793.69,
+          -902.22,
+          -29597.53
+         ],
+         [
+          -15803.52,
+          -902.9,
+          -29612.49
+         ],
+         [
+          -15819.39,
+          -902.93,
+          -29620.3
+         ],
+         [
+          -15819.17,
+          -904.76,
+          -29637.4
+         ],
+         [
+          -15810.92,
+          -904.78,
+          -29650.64
+         ],
+         [
+          -15803.99,
+          -904.1,
+          -29662.41
+         ],
+         [
+          -15792.28,
+          -902.89,
+          -29670.0
+         ]
+        ],
+        [
+         [
+          -15761.41,
+          -904.59,
+          -29612.11
+         ],
+         [
+          -15776.11,
+          -904.58,
+          -29598.57
+         ],
+         [
+          -15794.46,
+          -903.0,
+          -29606.3
+         ],
+         [
+          -15808.32,
+          -902.83,
+          -29617.33
+         ],
+         [
+          -15814.42,
+          -904.51,
+          -29633.7
+         ],
+         [
+          -15806.82,
+          -905.13,
+          -29648.64
+         ],
+         [
+          -15798.89,
+          -904.63,
+          -29661.0
+         ],
+         [
+          -15784.72,
+          -903.96,
+          -29664.19
+         ],
+         [
+          -15772.07,
+          -903.97,
+          -29660.28
+         ],
+         [
+          -15763.13,
+          -904.39,
+          -29651.97
+         ],
+         [
+          -15757.63,
+          -904.88,
+          -29641.16
+         ],
+         [
+          -15755.32,
+          -905.13,
+          -29627.28
+         ]
+        ],
+        [
+         [
+          -15805.45,
+          -905.08,
+          -29642.32
+         ],
+         [
+          -15797.78,
+          -905.37,
+          -29655.14
+         ],
+         [
+          -15784.35,
+          -904.66,
+          -29659.89
+         ],
+         [
+          -15771.78,
+          -904.51,
+          -29655.92
+         ],
+         [
+          -15763.88,
+          -904.74,
+          -29646.53
+         ],
+         [
+          -15760.27,
+          -905.0,
+          -29634.33
+         ],
+         [
+          -15764.15,
+          -905.04,
+          -29620.28
+         ],
+         [
+          -15776.7,
+          -904.94,
+          -29605.23
+         ],
+         [
+          -15794.5,
+          -903.86,
+          -29613.24
+         ],
+         [
+          -15808.33,
+          -903.73,
+          -29624.88
+         ]
+        ],
+        [
+         [
+          -15768.62,
+          -904.93,
+          -29646.11
+         ],
+         [
+          -15764.33,
+          -905.04,
+          -29634.28
+         ],
+         [
+          -15768.68,
+          -905.67,
+          -29618.23
+         ],
+         [
+          -15786.68,
+          -905.04,
+          -29613.82
+         ],
+         [
+          -15801.23,
+          -904.06,
+          -29625.37
+         ],
+         [
+          -15800.12,
+          -905.03,
+          -29642.24
+         ],
+         [
+          -15792.06,
+          -905.56,
+          -29654.98
+         ],
+         [
+          -15777.89,
+          -905.04,
+          -29653.32
+         ]
+        ],
+        [
+         [
+          -15786.05,
+          -905.52,
+          -29620.33
+         ],
+         [
+          -15797.94,
+          -904.85,
+          -29633.6
+         ],
+         [
+          -15791.32,
+          -905.6,
+          -29648.1
+         ],
+         [
+          -15778.2,
+          -905.53,
+          -29649.53
+         ],
+         [
+          -15769.82,
+          -905.24,
+          -29641.11
+         ],
+         [
+          -15770.94,
+          -905.74,
+          -29627.69
+         ]
+        ],
+        [
+         [
+          -15785.87,
+          -905.56,
+          -29646.87
+         ],
+         [
+          -15774.44,
+          -905.33,
+          -29641.61
+         ],
+         [
+          -15775.71,
+          -906.11,
+          -29627.31
+         ],
+         [
+          -15791.96,
+          -905.38,
+          -29632.51
+         ]
+        ],
+        [
+         [
+          -15776.9,
+          -905.78,
+          -29636.45
+         ],
+         [
+          -15785.66,
+          -905.65,
+          -29639.65
+         ]
+        ]
+       ],
+       "weary_spell": 83872,
+       "weary_first_ms": 6000,
+       "weary_every_ms": 1500,
+       "weary_count": 6,
+       "radius_m": 50.0,
+       "detonate_spell": 76994,
+       "kill_ms": 500
       },
-      "basis": "Ground and Pound's interrupt armor is only up during the channel (81837 \"IA [DNT]\": 2 normal, 5 veteran). The room: the volume of objective 4346 (WorldLocation2 50175: its centre and 37.2 m radius, derived); that it is the room's middle and its edge is a guess. Transitions: Meteor Storm at 66% and Elemental Swarm at 33% (a tester's review of reference videos, 2026-12-08: the order; the steps a guess); the leap is Spell4 76806 (1 s cast, derived), its 15 m arc our reading of its ForcedMove (dataBits06 15.0, derived reading); the disarm is Subdue 76112, which 76975 proxies (derived), at its start (a tester's review of reference videos, 2026-12-08), its weapon 16 m away as Invulnotron's (guess). Magma Rock: the circle follows for 2.5 s (TelegraphDamage 14202 telegraphTimeEndMs, derived), the landing hurts 0.45 s on (77000 delayTime, derived); the shards fly 30 m in 3 s (77005-77031, derived). Inevitable Destruction: one cast at 10% (guess: ours, a tester asks for a health step); twelve rings of Summoned Bombs (68079, 76992 summons it) from the edge inward, one every 1.5 s (76991's twelve summon phases 1.5 s apart, derived), a bomb every 10 m of a ring (guess); everyone dies when it completes (76994: 200%, derived; a tester's review of reference videos, 2026-12-08)"
+      "basis": "He is immune to crowd control (`cc_immune`): an interrupt that gets past his armor interrupts him and earns his Moment of Opportunity, and its state (a Knockdown, a Root, a Pull) does not land (a tester's review of reference videos, 2026-12-11: only the Moment of Opportunity's standing pose is seen). Ground and Pound's interrupt armor is only up during the channel (81837 \"IA [DNT]\": 2 normal, 5 veteran). The room: a circle from his spawn point (the back wall, where he leaps back to) to the gate (a tester's mark 12 at the farthest point a player can walk, beside Creature2 68396, 2026-12-10): its middle halfway, its radius half the 100.9 m between them, and its walls (`points`, 103 corners in order: a tester's walk along the wall, marks 24 to 129, 2026-12-11; the walls are buildings, not in the terrain heights) for the Magma Shards' edge, the meteors' spots and the rings of Inevitable Destruction (guess, the circle: the side walls were not marked; objective 4346's 37.2 m volume, WorldLocation2 50175, covered only the spawn's end). Transitions: Meteor Storm at 66% and Elemental Swarm at 33% (a tester's review of reference videos, 2026-12-08: the order; the steps a guess); the leap is Spell4 76806 (1 s cast, derived), its 15 m arc our reading of its ForcedMove (dataBits06 15.0, derived reading); nobody is disarmed (a tester, 2026-12-10: 76975 proxies Subdue 76112 at 15 s, but it is not seen in the live fight). At each transition he leaps to his Leap Target (Creature2 68009, derived), which stands on his perch (`leap_target.at`: 80% of the way from where he gets up to a tester's mark 141, as far into the crevice behind him as a player reaches; the tester's call, 2026-12-11), facing as he faced the room's middle from where he gets up (`leap_target.yaw`, the same tester's call), and after it to the room's middle (a tester, 2026-12-10; [P0929] 'jumps to the centre'). Meteor Storm: a meteor (Meteor Unit 68025 casting Meteor Strike 76820, veteran 81726: a 5 m circle, 1.5 s cast, derived) at a random point of the room every 0.1 s for the whole cast (a tester, 2026-12-10: random places around the room, the cadence to tune; 76975 signals at 0.5 s and 28 s, derived, may bound them). Lines: Phineas says 657166 'Let's see how you handle this!' as the storm's leap begins (a tester, 2026-12-11; it was 657165 'Dodge this!'), 657170 'Another challenger appears!' as the swarm's does, 657168 'This should make things more interesting.' as Inevitable Destruction begins; the urgent panel shows 633488, 633490, 633837 (6 s before the swarm's end, 76982's signal at 27 s) and 633491 (a tester, 2026-12-10). Instability (76777, veteran 82246) on the Flamelings every 3 s from 6 s to 30 s (76982's phases, derived; 'Once the Flameling reaches 10 stacks it will explode!', 633450). Magma Rock: the circle follows for 2.5 s (TelegraphDamage 14202 telegraphTimeEndMs, derived), the landing hurts 3.1 s after the circle stops (a tester, 2026-12-10; 77000's phase at 2.5 s and its 0.45 s delay read 2.95 s, derived reading); the shards start on the edge of the rock's circle, each centred on it (`shards.start_m`: 77000's circle, 5 m, derived; a tester's review of reference footage, 2026-12-11), and fly 30 m from there in 3 s (77005-77031, derived). Inevitable Destruction: one cast at 15% (a tester saw it cast between 18.6k and 15.7k of 130.7k health, 14.2% to 12.0%: the step is at or above 14.2%, and 15% the nearest round one; guess); Growing Weary (83872, 5% more damage taken for 10 s) on him every 1.5 s from 6 s, six times (76991's phases, derived); nine rings of Summoned Bombs (68079, 76992 summons it) from the edge inward, one every 1.5 s from 4.5 s in, the last 1.5 s before the end (a tester's review of reference videos, 2026-12-11: about nine waves, from about 13 s left to 1.5 s left; 76991's summon phases are 1.5 s apart, derived, but twelve of them, which the videos do not show), 91 bombs in all, just enough that their 1.1% each comes to all of a player's health (a tester's choice, 2026-12-11: about two hundred were too many), each ring's share by its radius (designed); each ring the share (rings - k) / rings of the way from the middle to the walls less 2 m, turned by the golden angle from the one before (designed); their places worked out once (`positions`, ring by ring, outermost first: x, ground height, z), from the walls and the map's terrain heights (derived; the generator is the script's own `ring_count/3` and `ring_angle/3` with `BezgelorCore.Arena.leg/4` and `BezgelorData.Terrain`); everyone dies when it completes (a tester's review of reference videos, 2026-12-08): as it completes it proxies Burn Down (Detonate - Targets) 76995, which proxies Burn Down (Detonate - AOE) 76994 (derived), whose rows take 1.1% and, 0.5 s later, 200% of the target's maximum health (DamageCalculator parameter type 7, derived); a screen of small hits, then dead (a tester's review of reference videos, 2026-12-11). The script has every fireball cast 76994 at once at every player in the instance, with no search round each one (a tester's review of reference videos, 2026-12-11: all the hits at once, then dead; guess: which units 76995 takes is not settled), and 0.5 s later (the 200% row's delayTime, derived) kills whoever still stands, past anything that would save them (a tester: the 200% catches one-shot survival, a tank's AMP or a medic's probe; guess: that row's target is not settled) Where he lands after each transition (`room.landing`): a tester's mark 13 (2026-12-10); he faces it through the transition casts. Magma Rock is his own cast (76999, 5 s: its cast time, derived): he stands through it. When its circle stops (its second phase, 2.5 s; SpellEffect phase masks name phases by bit, derived) it proxies the throw (77000) in the data; the script starts it then as his cast's proxy, aimed at a unit where the player stood (the Rock 68086, 77000's creature2IdPositionalAoe, no model), not at the player: 77000's circle marks the spot and its rock (ClientMissile 11124, phaseFlags 2) leaves his hand at 77000's second phase, as his cast ends (a tester, 2026-12-10: thrown at the end of the second circle, at where the player left the first; a unit casting 76999 at the spot drew a rock there, and a throw cast anew at 5 s stuck in his hand). Each Instability stack draws a Flameling 1.1 times larger (its Scale row's 1.1, derived, taken once per stack: a guess; a tester, 2026-12-10, saw them stay the same size with the aura alone); the script sends the size. A step his health reaches (a transition, Inevitable Destruction) waits until he is not casting, channelling or held, then begins on his next swing, in its place (a tester, 2026-12-10: as the other bosses). Meteor Strike plays its hit visuals only at its second phase, when it hurts (`meteors.hit_phases`): its first, 0.5 s in, lands only a Fluff on who stands in the circle, and the hit reaction it played there looked like a hit not yet taken (a tester, 2026-12-10). The Flamelings appear evenly spread on a ring 35 m round the middle of the room (`room.landing`, a tester's mark) from a random start, and Inevitable Destruction's rings close in on that middle from 50 m (a tester, 2026-12-10: both centred on the mark, the Flamelings a little in from the walls; the radii are ours: the mark is about 38 m from the gate and 68 m from his spawn point).",
+      "lines": {
+       "speaker": 68342,
+       "storm": 657166,
+       "swarm": 657170,
+       "destruction": 657168
+      },
+      "texts": {
+       "storm": 633488,
+       "swarm": 633490,
+       "swarm_detonate": 633837,
+       "destruction": 633491
+      },
+      "meteors": {
+       "creature": 68025,
+       "spell": {
+        "normal": 76820,
+        "veteran": 81726
+       },
+       "first_ms": 100,
+       "every_ms": 100,
+       "gone_ms": 2000,
+       "slots": 32,
+       "level": {
+        "normal": 10,
+        "veteran": 50
+       },
+       "faction": 691,
+       "damage_scale": 0.08,
+       "margin_m": 0.0,
+       "hit_phases": [
+        1
+       ]
+      }
      }
     },
     "provenance": "guess"
@@ -8320,23 +9269,15 @@
    },
    "basis": "Creature2 67977 / 71229 \"e4346 - Room 3 - Boss - Fire Add\"; health a guess; it detonates (Spell4 76781, \"Adds (Detonate)\") if it lives when the transition ends (Scripts.ProtogamesAcademy.Flameling); veteran challenge 4936 wants 15 killed within 10 s",
    "script": {
-    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "basis": "derived (spells) / reference (kit) / guess (health); its swings are Burn, Spell4 76774 / 76776 (auto-attacks #1 and #2, 7 m, phys 0.25 / 1.2, derived), so it reaches only as far as they do (a tester, 2026-12-10: cast as a timed ability it hit from across the room); leash 200 m, the whole room (a tester, 2026-12-10: at 60 m it reset when pulled away from where it appeared)",
     "encounter": {
-     "leash_range": 60.0,
-     "auto_attack": false,
-     "events": false,
-     "abilities": [
-      {
-       "name": "Burn",
-       "spell4_id": 76774,
-       "first_ms": 1500,
-       "every_ms": 2500,
-       "jitter_ms": 1000,
-       "target": "target",
-       "basis": "derived (spell: phys 0.25 / 1.2) / guess (cadence); Spell4 76774; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
-       "provenance": "guess"
-      }
+     "leash_range": 200.0,
+     "auto_attack": [
+      76774,
+      76776
      ],
+     "events": false,
+     "abilities": [],
      "phases": [
       {
        "id": 1,
