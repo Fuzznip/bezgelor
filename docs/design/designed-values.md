@@ -11758,6 +11758,13 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   objective 4346's volume, WorldLocation2 50175, 37.2 m, the earlier value, covered only the spawn's end). He lands
   after each transition, and faces through it, at `room.landing` (-15781.29, -905.86, -29638.05): a tester's mark,
   2026-12-10. Where: `extra.room`. Status: guess.
+- **Wrathbone is immune to crowd control (2026-12-11).** An interrupt that gets past his interrupt armor interrupts him
+  and earns his Moment of Opportunity, but its state (a Knockdown, a Root, a Pull, a Vulnerability) does not land and a
+  ForcedMove does not move him (`cc_immune`, an encounter key; the script flag `cc_immune`, `Spell.Unit.cc_immune?`).
+  Before, a Kick or a Grapple that took his armor down laid him down or pulled him, and after 66% he walked in place
+  through his Moment of Opportunity. Basis: a tester's review of reference videos (2026-12-11: only the Moment of
+  Opportunity's standing pose is seen, and no state); guess (that he is immune to all crowd control, not only to those
+  seen). Where: `encounters[].cc_immune`, `Spell.AuraEffects`, `Spell.SupportEffects`. Status: guess.
 - **Wrathbone's transitions: Meteor Storm at 66%, Elemental Swarm at 33% (2026-12-08; revised 2026-12-11).** A step his
   health reaches (these and Inevitable Destruction) waits until he is not casting, channelling or held (Ground and
   Pound, Magma Rock, Flame Breath, his Moment of Opportunity) and his last ability has played out (Flame Breath's cones
@@ -11768,7 +11775,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   (pushed through 66% to 33% while he waited, in his Moment of Opportunity, or in one hit), Elemental Swarm begins
   instead and the storm is skipped, so the damage is rewarded (a tester's call, 2026-12-11). At each
   step his channel stops, he is invulnerable, Phineas says his line and the urgent panel shows its warning, he casts Leap
-  (76806, 1 s) at his Leap Target (Creature2 68009, standing at his spawn point) and is carried there along an arc 15 m
+  (76806, 1 s) at his Leap Target (Creature2 68009), which stands on his perch (`transitions.leap_target`: 80% of the
+  way from where he gets up to a tester's mark as far into the crevice behind him as a player reaches, facing as he
+  faced the room's middle from where he gets up; the tester's call, 2026-12-11), and is carried there along an arc 15 m
   high, turns to the middle of the room and casts the transition holding that facing, with Shielded (76815) on him as
   its proxy (the cast's own; the script no longer applies it again: the second copy replaced the first, and the cast
   bar did not show on the perch, a tester, 2026-12-11). When the cast ends the shield goes and he leaps (76806 again) to
@@ -11793,15 +11802,18 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   66% and 33% steps, the room's middle and edge, the meteors' cadence, the Flamelings' count and ring). Where:
   `extra.transitions`, `extra.swarm`, `extra.meteors`, `extra.lines`, `extra.texts`, `Scripts.ProtogamesAcademy.Wrathbone`,
   `.Flameling`. Status: guess.
-- **Wrathbone's Inevitable Destruction: one cast at 15% (2026-12-08; revised 2026-12-11).** After both transitions, when
+- **Wrathbone's Inevitable Destruction: one cast at 15% (2026-12-08; revised 2026-12-12).** After both transitions, when
   his health reaches 15% he casts Inevitable Destruction (76991, 18 s) once; Phineas says "This should make things more
   interesting." (657168) and the urgent panel shows "Kill Wrathbone before the spell Inevitable Destruction finishes!"
-  (633491). While it runs a ring of Summoned Bombs (68079) appears every 1.5 s, twelve rings closing in on the
-  room's middle (`room.landing`, a tester's mark, 2026-12-10) from 50 m (`radius_m`, ours), each ring 1/12 nearer, a bomb every 10 m of its round (alternate rings turned
-  half a step), and he takes Growing Weary (83872: 5% more damage taken for 10 s) every 1.5 s from 6 s, six times;
-  nothing hurts. When the cast completes every bomb detonates at once, each casting Burn Down (Detonate - AOE) 76994 at
-  every player within its 200 m range (1.1% of their maximum health each: a screen of small hits, about 220% in all
-  with the full twelve rings); 0.5 s later (the 200% row's delayTime) every player still living dies, past anything
+  (633491). While it runs nine rings of Summoned Bombs (68079) appear, one every 1.5 s from 4.5 s in, the last 1.5 s
+  before the end, from the room's walls in to its middle (`room.landing`, a tester's mark, 2026-12-10): ring k the share
+  (rings - k) / rings of the way from the middle to the walls less 2 m, turned by the golden angle from the one before;
+  91 bombs in all, each ring's share by its radius, and their places worked out once (`positions`); and he takes
+  Growing Weary (83872: 5% more damage taken for 10 s) every 1.5 s from 6 s, six times; nothing hurts. When the cast
+  completes every bomb detonates at once, each casting Burn Down (Detonate - AOE) 76994 at every player in the
+  instance, with no search round each bomb (the script cast option `all_players`; 1.1% of their maximum health each, 91
+  hits coming to about all of a player's health: about two hundred bombs were too many, a tester's choice, 2026-12-11);
+  0.5 s later (the 200% row's delayTime) every player still living dies, past anything
   that would keep them alive at 0 health (a DelayDeath: a tank's AMP, a medic's probe), and the bombs go 1.5 s after.
   Before, the script only killed each player, with no hits shown (a tester's review of reference videos, 2026-12-11: a
   screen of hits at once, mostly 49 and some 25, then dead; the 200% catches one-shot survival, a tester). A hard enrage: the
@@ -11809,8 +11821,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   nothing hurts until it completes, everyone dies, a health step; 2026-12-10: the cast seen under way from 18.6k to
   15.7k of 130.7k health, 14.2% to 12.0%, so the step is at or above 14.2%); derived (the 18 s cast, its twelve summon
   phases 1.5 s apart, 76992 summoning 68079, 76991 proxying 76995 and it 76994 as it completes, 76994's rows of 1.1% and 200% of
-  the target's maximum health, Growing Weary's six phases); guess (15%, the nearest round step above 14.2%; the rings'
-  spacing, the count per ring; which units 76995 takes and so which unit casts 76994, read as each bomb; the kill
+  the target's maximum health, Growing Weary's six phases); a tester's review of reference videos (2026-12-11: about
+  nine waves, from about 13 s left to 1.5 s left; all the hits at once, then dead); guess (15%, the nearest round step
+  above 14.2%; the rings' spacing and the count per ring, designed; which units 76995 takes and so which unit casts 76994, read as each bomb; the kill
   standing for the 200% row (`kill_ms`), whose target is not settled). Where: `extra.destruction`, `extra.lines`, `extra.texts`.
   Status: guess.
 - **Ground and Pound: interrupt armor 2 (veteran 5) only during the channel (30 s, veteran 15 s); each slam hurts every
@@ -11827,13 +11840,19 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   2026-12-11; derived: 76762's SpellPhase rows). Where: the ability's `tracks_target` and `stands_through_phases`. An
   opt-in, not a rule for every spell: about 130 scripted abilities have phases past their bar, some for minutes.
   Status: designed.
-- **Magma Rock and its shards (2026-12-08; revised 2026-12-10).** Wrathbone casts Magma Rock (76999, 5 s) at a random
+- **Magma Rock and its shards (2026-12-08; revised 2026-12-12).** Wrathbone casts Magma Rock (76999, 5 s) at a random
   player himself and stands through it: no swings and no other ability meanwhile. The client draws its 5 m circle on the
   player for 2.5 s; then it stops where the player stands. There a unit (the Rock 68086, no model) is put, and his throw
   (77000) begins as a proxy of his cast, aimed at it: its circle marks the spot and, at its own second phase (2.5 s on,
   as his cast ends), the client throws the rock from his hand to the spot. The spot's unit casts the landing (77003)
-  3.1 s after the circle stopped, and eight Magma Shards (68095) fly straight out from the spot, 45 degrees apart, 30 m
-  in 3 s, casting their 2 m circle (77004) every 0.5 s, then go. In the data 76999 proxies 77000 at its second phase at
+  3.1 s after the circle stopped; the circle at the spot (77000, a proxy of his cast) holds until then (`hold_finish_ms`,
+  a script cast option: a proxy cast's Finish waits for it; it went early, a tester, 2026-12-11). Eight Magma Shards
+  (68095) start on the edge of the spot's 5 m circle, 45 degrees apart, each facing out (`shards.start_m`; a tester's
+  review of reference footage, 2026-12-11), and fly straight out 30 m in 3 s over the ground, no farther than 1 m past
+  the room's edge, then go. Each casts its 2 m circle (77004) once and holds it for its flight (cast every look, each
+  cast took the last one's down, a tester, 2026-12-11), and hurts with Magma Shard (77006) the players within it every
+  0.5 s from where it starts; a player is hit by one shard of a rock at most (designed: with the eight stacked on the
+  spot, a player standing there was hit 40 times and killed by one rock, a tester, 2026-12-11). In the data 76999 proxies 77000 at its second phase at
   the player; the script aims it at the spot (`skip_proxies`, a script cast option that leaves named proxies to the
   script). Shard Shirker (4487) is lost by a hit of 77003 or 77006. Their damage rows are gated on the Difficulty
   prerequisite (14409 normal, 14893 veteran), so the units a script spawns carry the difficulty of the unit whose
@@ -11843,7 +11862,7 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   11124, phaseFlags 2; the Move Angle spells' 30 m in 3 s, 77004's 0.5 s tickTime); a tester (2026-12-10: one attack
   with his cast animation throughout, the rock thrown at the end of the second circle, at where the player left the
   first; the landing 3.1 s after the circle stops, where 77000's phases read 2.95 s; eight shards evenly spaced, each
-  straight out); guess (the shards gone when their flight ends, cadence). Where: `extra.magma_rock`, `extra.shards`,
+  straight out); guess (the shards gone when their flight ends, cadence); designed (one hit per player per rock). Where: `extra.magma_rock`, `extra.shards`,
   `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
 - **Instability makes a Flameling larger per stack (2026-12-10).** Each stack draws the Flameling 1.1 times larger (two
   stacks 1.21, nine about 2.36): the script sends the size (ServerEntityCommand SetScale, blended). Basis: derived
