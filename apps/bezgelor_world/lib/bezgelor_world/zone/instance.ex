@@ -277,6 +277,17 @@ defmodule BezgelorWorld.Zone.Instance do
   @airborne_timeout_ms 100
 
   @doc """
+  Ask the zone to send the caller `{:zone_loaded, ref}` once it has loaded (at once when it has). Returns
+  `ref`, which also monitors the zone. For world entry: a zone answers nothing before it has loaded.
+  """
+  @spec notify_loaded(pid()) :: reference()
+  def notify_loaded(zone) do
+    ref = Process.monitor(zone)
+    GenServer.cast(zone, {:notify_loaded, self(), ref})
+    ref
+  end
+
+  @doc """
   Register a player (owned by `connection`) in the zone.
 
   `character` is the character record used to describe the player to others
@@ -1809,6 +1820,13 @@ defmodule BezgelorWorld.Zone.Instance do
         "scripts #{loaded_ms - indexes_done_ms})"
     )
 
+    {:noreply, state}
+  end
+
+  # Handled after `:load_spawns`, like every message.
+  @impl true
+  def handle_cast({:notify_loaded, pid, ref}, state) do
+    send(pid, {:zone_loaded, ref})
     {:noreply, state}
   end
 

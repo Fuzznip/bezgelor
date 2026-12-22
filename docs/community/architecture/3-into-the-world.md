@@ -28,8 +28,10 @@ mail can't stop combat, and the supervisor restarts whatever fails.
 
 ## Entering a zone
 
-When the client has loaded the map it sends `ClientEnteredWorld`. `BezgelorProtocol.Handler.WorldEntryHandler`
-(`apps/bezgelor_protocol/lib/bezgelor_protocol/handler/world_entry_handler.ex`) handles it, in the player's
+When the client has loaded the map it sends `ClientEnteredWorld`. `BezgelorProtocol.Handler.EnteredWorldHandler`
+starts the zone if it isn't running, and the player stays on the loading screen until the zone has loaded. Then
+`BezgelorProtocol.Handler.WorldEntryHandler`
+(`apps/bezgelor_protocol/lib/bezgelor_protocol/handler/world_entry_handler.ex`) enters the player, in the player's
 connection process:
 
 1. It builds the player's [entity](../glossary.md#entity) from the character record (`BezgelorCore.Entity.from_character/2`),

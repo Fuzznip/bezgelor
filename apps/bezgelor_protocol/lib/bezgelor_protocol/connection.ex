@@ -52,6 +52,7 @@ defmodule BezgelorProtocol.Connection do
   require Logger
 
   alias BezgelorProtocol.{ConnectionLimits, Framing, HeldCalls, Opcode, PacketStats, PacketWriter}
+  alias BezgelorProtocol.Handler.EnteredWorldHandler
   alias BezgelorProtocol.Packets.World.ServerForceKick
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorDb.Characters
@@ -336,6 +337,37 @@ defmodule BezgelorProtocol.Connection do
   end
 
   def handle_info({:timeout, _timer, :ability_entry}, state), do: {:noreply, state}
+
+  # The zone the player waits for has loaded (EnteredWorldHandler): enter it, then handle what the
+  # client sent meanwhile, as separate steps: a fault in one of those messages finds the player entered.
+  def handle_info({:zone_loaded, ref}, %{session_data: %{entry_wait: %{ref: ref}}} = state) do
+    {entered, held, state} = EnteredWorldHandler.resume(state)
+
+    case process_packets([entered], state) do
+      {:ok, state} ->
+        {:noreply, state, {:continue, {:held_messages, held}}}
+
+      {:error, reason} ->
+        Logger.warning("Packet processing error: #{inspect(reason)}")
+        {:stop, :normal, disconnect_reason(state, :packet_error)}
+    end
+  end
+
+  # The player left meanwhile (a logout that came due).
+  def handle_info({:zone_loaded, _ref}, state), do: {:noreply, state}
+
+  # It ended, or took too long.
+  def handle_info({:DOWN, ref, :process, _zone, reason}, %{session_data: %{entry_wait: %{ref: ref}}} = state) do
+    EnteredWorldHandler.log_failure(state, reason)
+    {:stop, :normal, disconnect_reason(state, :zone_not_loaded)}
+  end
+
+  def handle_info({:timeout, timer, :entry_wait}, %{session_data: %{entry_wait: %{timer: timer}}} = state) do
+    EnteredWorldHandler.log_failure(state, :timeout)
+    {:stop, :normal, disconnect_reason(state, :zone_not_loaded)}
+  end
+
+  def handle_info({:timeout, _timer, :entry_wait}, state), do: {:noreply, state}
 
   # Handle packets sent as structs (from handlers)
   def handle_info({:send_packet, packet}, state) when is_struct(packet) do
@@ -675,6 +707,18 @@ defmodule BezgelorProtocol.Connection do
   def update_ability_slots(pid, ref, slots, packets) do
     send(pid, {:ability_slots_changed, ref, slots, packets})
     :ok
+  end
+
+  @impl GenServer
+  def handle_continue({:held_messages, messages}, state) do
+    case process_packets(messages, state) do
+      {:ok, state} ->
+        {:noreply, state}
+
+      {:error, reason} ->
+        Logger.warning("Packet processing error: #{inspect(reason)}")
+        {:stop, :normal, disconnect_reason(state, :packet_error)}
+    end
   end
 
   @impl GenServer
@@ -1068,6 +1112,10 @@ defmodule BezgelorProtocol.Connection do
     end)
   end
 
+  # The player waits for a zone to load: the client's messages wait too, so they keep their order.
+  defp handle_packet(opcode, payload, %{session_data: %{entry_wait: _}} = state),
+    do: EnteredWorldHandler.hold(state, opcode, payload)
+
   defp handle_packet(opcode, payload, state) do
     start_time = System.monotonic_time(:microsecond)
 
@@ -1331,6 +1379,9 @@ defmodule BezgelorProtocol.Connection do
   def leave_world(state, reason \\ :logout)
 
   def leave_world(%{connection_type: :world} = state, reason) do
+    # On the loading screen of a zone that is still loading: it must not enter it any more.
+    state = EnteredWorldHandler.cancel(state)
+
     if get_in(state.session_data, [:entity_guid]) != nil do
       session_logout(state.session_data, reason)
       BezgelorProtocol.MovementCheck.log_totals(state.session_data)
