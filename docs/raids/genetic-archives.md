@@ -104,8 +104,12 @@ in 4269-4273. Each boss's challenges open with its kill objective. The
 Malfunctioning four (2388-2391) open when the Convergence's objective succeeds;
 a kill of one made earlier counts when they open. Clear The Air's 30 s objective
 (2615) runs only while Phage Maw is in the air: it opens at each take-off and
-closes when he lands. Values and sources: `docs/design/designed-values.md`,
-"Revealing per instance".
+closes when he lands. The Ohmna seal is not tied to the tracker: it still
+breaks on the four Malfunctioning minibosses' deaths alone, and Ohmna's death
+completes the event. A raid that skips the Convergence can therefore finish
+without the four (2388-2391) or Ohmna's objective (415) ever having shown as
+open. Values and sources: `docs/design/designed-values.md`, "Revealing per
+instance".
 
 ## Encounters
 
