@@ -287,6 +287,41 @@ defmodule BezgelorWorld.Trade.ServerTest do
 
   # -- the exchange ------------------------------------------------------------------
 
+  describe "a crafted item in the trade window (#2158)" do
+    test "both traders see its chosen stats, its core and its multipliers", ctx do
+      circuit = %{
+        "props" => [34, 32, 0, 0, 0],
+        "mults" => [1.0625, 0.875],
+        "apsp" => 0,
+        "apsp_max" => 1,
+        "core" => 13_940
+      }
+
+      [id, plain_id | _] = tradable_item_ids()
+      crafted = give(ctx.a, 0, id, %{circuit: circuit})
+      plain = give(ctx.a, 1, plain_id)
+      # The same item as the bags show it.
+      bag = ServerItemAdd.from_db(Repo.get!(InventoryItem, crafted.id), :trade)
+
+      open_trade(ctx)
+      for item <- [crafted, plain], do: Server.request(ctx.a.id, {:add_item, item.id})
+
+      for conn <- [ctx.a_conn, ctx.b_conn] do
+        entries =
+          for %ServerP2PTradeUpdateItem{} = e <- packets(conn), into: %{}, do: {e.item_guid, e}
+
+        entry = entries[crafted.id]
+        assert (entry.random_circuit_data &&& 0xFFFF) == 35 + 33 * 256
+        assert Bitwise.bsr(entry.random_circuit_data, 56) == 1
+        assert entry.random_circuit_data == bag.random_circuit_data
+        assert entry.core_item_id == 13_940
+        assert entry.microchips == bag.microchips
+        assert length(entry.microchips) == 5
+        assert entries[plain.id].random_circuit_data == 0
+      end
+    end
+  end
+
   describe "the exchange" do
     test "items and credits change hands; each client is told; economy events carry source trade", ctx do
       [id1, id2, id3 | _] = tradable_item_ids()

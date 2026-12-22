@@ -30,6 +30,7 @@ defmodule BezgelorWorld.Trade.Server do
   alias BezgelorProtocol.{Connection, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
+    NetworkItem,
     ServerCombatReward,
     ServerItemAdd,
     ServerItemDelete,
@@ -269,14 +270,17 @@ defmodule BezgelorWorld.Trade.Server do
         case Rules.tradable(item, partner_character_id) do
           :ok ->
             {:ok,
-             %{
-               guid: item.id,
-               item_id: item.item_id,
-               quantity: item.quantity,
-               random_circuit_data: 0,
-               random_glyph_data: 0,
-               threshold_data: 0
-             }}
+             Map.merge(
+               %{
+                 guid: item.id,
+                 item_id: item.item_id,
+                 quantity: item.quantity,
+                 random_circuit_data: 0,
+                 random_glyph_data: 0,
+                 threshold_data: 0
+               },
+               crafted_fields(item)
+             )}
 
           {:error, reason} ->
             {:error, reason}
@@ -289,6 +293,15 @@ defmodule BezgelorWorld.Trade.Server do
         {:error, :not_in_bags}
     end
   end
+
+  # A crafted item shows its chosen stats in the trade window as it does in the bags: the window
+  # builds its item from the entry's circuit, core and multipliers with the same stat calculation
+  # (WildStar64 0x14074b1d0 calls 0x14040c310).
+  defp crafted_fields(%{circuit: %{} = circuit}) do
+    circuit |> NetworkItem.circuit_fields() |> NetworkItem.mark_circuit_present()
+  end
+
+  defp crafted_fields(_item), do: %{}
 
   defp bag_slot_item(character_id, slot) when slot < 1024 do
     Inventory.get_item_at(character_id, :bag, 0, slot)
