@@ -144,6 +144,9 @@ unit the player already used (a taken flag) checks this before acting on the pla
   def challenge(%__MODULE__{z: z}, guid, challenge_id),
     do: BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id)
 
+  @doc "Is any player of the zone in combat?"
+  def players_in_combat?(%__MODULE__{z: z}), do: MapSet.size(z.players_in_combat) > 0
+
   @doc "The phase public event `event_id` is in (also the one it ended in), or nil when it has not started here."
   def public_event_phase(%__MODULE__{z: z}, event_id) do
     case BezgelorWorld.Zone.PublicEvents.summaries(z)[event_id] do

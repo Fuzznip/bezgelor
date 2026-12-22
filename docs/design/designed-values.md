@@ -17691,11 +17691,14 @@ how the steps are ordered where the tables do not say, every wave size and caden
   player, so Infestation's 22494, the same display 24764, stands in), designed (open from the start: which step opened which gate is not in the data, and the steps still count one after the other).
   The airlock's outer door and the arena ship's seven other doors stay shut. Where: `the-gauntlet.json` (`active_prop_id`, `open`), `tools/research/expedition_door_props.py`, `shiphand_gauntlet.py`.
   Status: designed, not yet seen in the client. The gates' unit has an activate spell (1817, 2 s, 5 m) and a text, so the client may offer a press on an open gate.
-- **A player who enters an expedition's map at a place the group has left by a teleport is taken to the group's last one: 2 s after entering, when they stand more than 300 m from it and nearer to the
-  start or to an earlier place.** It applies to the three missions with such moves: The Gauntlet (the flight to the Proving Ground), Rage Logic (from the Positron to the asteroid, and Axiom's room) and Deep Space
-  Exploration (its last move leads back beside the start, so nobody is moved there). Each move happens once, and none of the three places a Holo-Crypt, so a player who died woke at the start with no way on, and the
-  next step that gathers the group waited for them; a late join and `/c stuck` ended the same way. So in these missions, once the group has moved on, `/c stuck` leads to the start and from there to the group; `/c leave`
-  leads out. Basis: the Protogames Academy's rule for late arrivals (its 300 m and 2 s); where retail woke the dead is not known. Where: `Scripts.Shiphand` `behind/3`, `test/shiphand/left_behind_test.exs`.
+- **A player left behind by an expedition's teleport is taken to the group's last place.** It applies to the three missions with such moves: The Gauntlet (the flight to the Proving Ground), Rage Logic (from
+  the Positron to the asteroid, and on to Axiom's room) and Deep Space Exploration. Each move happens once, and none of the three places a Holo-Crypt, so a player who died woke at the start with no way on, and the next step
+  that gathers the group waited for them; a late join and `/c stuck` ended the same way. Two rules: a player who was with the group for fewer moves than there have been (offline or dead when it moved; a dead player is not
+  teleported) is always taken, unless within 25 m of the last place; any other when they stand more than 300 m from it and nearer to the start or to an earlier place. The first rule is for Axiom's room: the teleporter that
+  leads there (WorldLocation2 24994) is only 188 m from it (49650), with no way on foot. Deep Space Exploration's last move leads back to 85 m from the start, so a late join there walks. It is looked at 2 s after a player
+  enters the map or dies, and every 2 s while they are dead. While anyone in the instance is in combat the player waits (the flight's arrival, 38910, is 10 to 14 m from The Gauntlet's first bosses), at most 5 minutes, so a
+  combat that never clears strands nobody. In these missions, once the group has moved on, `/c stuck` leads to the start and from there to the group; `/c leave` leads out. Basis: the Protogames Academy's rule for late
+  arrivals (its 300 m and 2 s), our choice (the 25 m, the 5 minutes); where retail woke the dead is not known. Where: `Scripts.Shiphand` `behind/4`, `test/shiphand/left_behind_test.exs`.
   Status: designed.
 - **Bosses and trash use the ability lists of their archived Jabbithole pages; the casts are ours: in the order the page lists them, the first at 5 s and the next 4.5 s later (trash: 3 s and 3.5 s), each
   repeating every max(cooldown, 4.5 s x count + 6 s) (trash: 3.5 s x count + 4 s), at most 40 s; auto-attacks and proxies are not rotation spells; a ground-targeted spell ("GTAE", a positional AoE) is cast by an

@@ -68,10 +68,17 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   ## Left behind
 
   A mission with `teleports` (or an event whose success moves the group) has places with no way between them but those moves, and
-  each happens once. A player who enters the map while standing at a place the group has left is taken to the last of them,
-  `@catch_up_ms` after the entry (`joined/3`, `behind/3`): nothing leads on from there, and a step that gathers the group waits for
-  every member. "At a place" is the nearest of the mission's start and the places the group was taken to so far; a player at the
-  last one, or within `@behind_m` of it, stays (Deep Space Exploration ends where it began).
+  each happens once: nothing leads on from a place the group has left, and a step that gathers the group waits for every member.
+  So a player who is left behind is taken to the last of the places (`behind/4`):
+
+    * one who was with the group for fewer moves than there have been (`seen` in the script's state) and does not stand at the
+      last place: they were offline, or dead, when the group moved (a dead player is not teleported);
+    * any other, when they stand further than `@behind_m` from the last place and nearer to the mission's start or to an earlier
+      place: a late join, a death (the Holo-Crypt is the start) or `/c stuck`. Within `@behind_m` they can walk
+      (Deep Space Exploration ends where it began).
+
+  This is looked at `@catch_up_ms` after a player enters the map (`joined/3`) or dies (`died/4`), and again while they are dead. While
+  anyone is in combat they wait, so that nobody is put down in the middle of a fight, but no longer than `@combat_wait_ms`.
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
@@ -83,10 +90,12 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   alias BezgelorWorld.Scripts.Expedition
 
   @holdout_tick_ms 2_000
-  # A player further than this from the group's last teleport, at a place the group has left, is taken there this long after
-  # entering the map (the distances and the wait of the Protogames Academy's late arrivals).
+  # "Left behind": the distance and the wait of the Protogames Academy's late arrivals; how near to the group's last place a
+  # player has arrived there; and the longest a player waits for a fight to end.
   @behind_m 300.0
   @catch_up_ms 2_000
+  @arrived_m 25.0
+  @combat_wait_ms 300_000
 
   defmacro __using__(opts) do
     world = Keyword.fetch!(opts, :world)
@@ -209,36 +218,49 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
   @doc "A player joined the map: the block's `join_auras`, and the way to the group when it has moved on (\"Left behind\")."
   def joined(ctx, world, %{type: :player, guid: guid} = player) do
-    late =
-      if behind(ctx, world, player[:position]),
-        do: [{:timer, {:catch_up, guid}, @catch_up_ms}],
-        else: []
+    s = forget_wait(Context.state(ctx) || %{}, guid)
+    auras = for spell <- config(world)["join_auras"] || [], do: {:apply_aura, guid, spell}
 
-    for(spell <- config(world)["join_auras"] || [], do: {:apply_aura, guid, spell}) ++ late
+    if behind(ctx, world, guid, player[:position]),
+      do: {auras ++ [catch_up_timer(guid)], seen(s, guid, seen_moves(s, guid) || 0)},
+      else: {auras, seen(s, guid, length(moves_so_far(ctx, world)))}
   end
 
   def joined(_ctx, _world, _entity), do: :ok
 
-  # The WorldLocation2 to take a player at `at` to, or nil for one who is where the mission is.
-  defp behind(ctx, world, {_, _, _} = at) do
+  defp catch_up_timer(guid), do: {:timer, {:catch_up, guid}, @catch_up_ms}
+
+  # How many of the group's moves the player was with it for (nil: never seen).
+  defp seen_moves(s, guid), do: Map.get(s[:seen] || %{}, guid)
+  defp seen(s, guid, n), do: Map.put(s, :seen, Map.put(s[:seen] || %{}, guid, n))
+
+  defp forget_wait(s, guid), do: Map.put(s, :waits, Map.delete(s[:waits] || %{}, guid))
+
+  # The WorldLocation2 to take player `guid` at `at` to, or nil for one who is where the group is.
+  defp behind(ctx, world, guid, {_, _, _} = at) do
     with [_ | _] = moves <- moves_so_far(ctx, world),
          last = List.last(moves),
-         true <- Context.distance(at, position(last)) > @behind_m do
-      left = [start(world) | moves |> Enum.drop(-1) |> Enum.map(&position/1)]
+         away when away > @arrived_m <- Context.distance(at, position(last)) do
+      seen = seen_moves(Context.state(ctx) || %{}, guid)
 
-      nearest =
-        left
-        |> Enum.reject(&is_nil/1)
-        |> Enum.map(&Context.distance(at, &1))
-        |> Enum.min(fn -> nil end)
-
-      if nearest && nearest < Context.distance(at, position(last)), do: last
+      cond do
+        is_integer(seen) and seen < length(moves) -> last
+        away > @behind_m and left?(world, moves, at, away) -> last
+        true -> nil
+      end
     else
       _ -> nil
     end
   end
 
-  defp behind(_ctx, _world, _at), do: nil
+  defp behind(_ctx, _world, _guid, _at), do: nil
+
+  # Is the mission's start, or a place before the last, nearer than the last one (`away`)?
+  defp left?(world, moves, at, away) do
+    [start(world) | moves |> Enum.drop(-1) |> Enum.map(&position/1)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.any?(&(Context.distance(at, &1) < away))
+  end
 
   # The WorldLocation2s the group was taken to so far, in order: by the end of an event before the mission's own, then by
   # the phases that have begun.
@@ -261,6 +283,14 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
         before ++ (begun |> Enum.sort() |> Enum.map(&elem(&1, 1)))
     end
+  end
+
+  # Does the mission move its group at all?
+  defp moves?(world) do
+    cfg = config(world)
+
+    map_size(cfg["teleports"] || %{}) > 0 or
+      Enum.any?(cfg["events"] || %{}, fn {_event, e} -> get_in(e, ["on_success", "teleport"]) end)
   end
 
   defp start(world) do
@@ -290,9 +320,11 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   end
 
   @doc "Something died: a player (counted), or a creature that leaves another (the block's `death_spawns`)."
-  def died(ctx, _world, %{type: :player}, _killer) do
+  def died(ctx, world, %{type: :player, guid: guid}, _killer) do
     s = Context.state(ctx) || %{}
-    {[], Map.put(s, :deaths, (s[:deaths] || 0) + 1)}
+    # (the group may move on while they are dead: "Left behind")
+    look = if moves?(world), do: [catch_up_timer(guid)], else: []
+    {look, Map.put(s, :deaths, (s[:deaths] || 0) + 1)}
   end
 
   def died(ctx, world, %{creature_id: _id} = unit, _killer) do
@@ -632,21 +664,41 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   def timer(ctx, world, :guide, _data),
     do: escort_tick(ctx, world, :guide, config(world)["guide"])
 
-  # A player who entered at a place the group has left ("Left behind"), if they still stand there.
+  # A player who may be left behind ("Left behind").
   def timer(ctx, world, {:catch_up, guid}, _data) do
-    with %{alive?: true, position: at} <- Context.player(ctx, guid),
-         to when is_integer(to) <- behind(ctx, world, at) do
-      Logger.info("[Shiphand] A player left behind is taken to the group (WorldLocation2 #{to})",
-        zone_id: world
-      )
+    s = Context.state(ctx) || %{}
 
-      [{:teleport, guid, {:world_location, to}}]
-    else
-      _ -> :ok
+    case Context.player(ctx, guid) do
+      nil ->
+        :ok
+
+      %{alive?: false} ->
+        {[catch_up_timer(guid)], s}
+
+      %{position: at} ->
+        case behind(ctx, world, guid, at) do
+          nil -> {[], s |> forget_wait(guid) |> seen(guid, length(moves_so_far(ctx, world)))}
+          to -> catch_up(ctx, world, s, guid, to)
+        end
     end
   end
 
   def timer(_ctx, _world, _name, _data), do: :ok
+
+  defp catch_up(ctx, world, s, guid, to) do
+    waits = s[:waits] || %{}
+    since = Map.get(waits, guid, Context.now(ctx))
+
+    if Context.players_in_combat?(ctx) and Context.now(ctx) - since < @combat_wait_ms do
+      {[catch_up_timer(guid)], Map.put(s, :waits, Map.put(waits, guid, since))}
+    else
+      Logger.info("[Shiphand] A player left behind is taken to the group (WorldLocation2 #{to})",
+        zone_id: world
+      )
+
+      {[{:teleport, guid, {:world_location, to}}], forget_wait(s, guid)}
+    end
+  end
 
   # -- waves ----------------------------------------------------------------------------
 
