@@ -11595,6 +11595,15 @@ it is designed.
 - `The SuperMall's arrival cinematic (ProtostarHolidayIntro) plays for every player on every arrival, 39.1 s, cancelled or not` — the contributor data of PR #408 reads it from the client (nine actors, eight shots, ten subtitles); that it plays on every arrival rather than the first is the contributor's reading — `Cinematic.ProtostarHolidayIntro` — derived (the cinematic), guess (once per arrival)
 - `The kill of a veteran creature counts for the TargetGroups of its normal row, the pairs being the instance documents' `{"normal", "veteran"}` creature ids` — a kill objective's TargetGroup sometimes lists only the normal rows: Fragment Zero's "Eliminate Skeech" (4416, and the veteran-only 4584-4586 for 50, 100 and 200) names TargetGroup 12254, Creature2 67516 / 67518 / 67519 / 67520, and no TargetGroup lists their veteran twins 69629-69632 ("Veteran Fragment Zero - Space Skeech ..."), which are the hordes of a veteran run, so the objective could not move on veteran. Other groups of the same event list both rows (12255 Project "Matron" 69088 / 69664, 12269 Prototype Alpha 67526 / 69672), and the definitions already credited the veteran ambush rows by hand (4425: 69681, 69682), so counting the twin is read as the designers' intent; whether retail spawned the veteran rows or the normal ones at veteran level is not recorded — `BezgelorData.Instances.normal_rows/1`, `Zone.PublicEvents.creature_killed/4` — designed
 
+### Public events: reveal radius (the zone's trigger for gated objectives)
+
+An event whose definition says `reveal: "area"` keeps some objectives closed until the group reaches them
+(`PublicEvent.gated/1`). The zone checks them once a second (`Zone.PublicEvents.reveal_reached/4`) and opens those
+reached in one call (`PublicEvent.reveal/3`).
+
+- `A gated objective opens when a member's client last reported (ClientZoneChange) the objective's WorldLocation2 worldZoneId, or a sub-zone of it, and that zone is a strict sub-zone of the event's PublicEvent worldZoneId` — the objective rows place each objective by its `worldLocation2Id`, whose `worldZoneId` is the room or wing of the instance (the Ruins of Kel Voreth's 447 in 1661, 448 in 1660, both under the event's 1329); an objective whose location lies in the event's own zone would open on entry, so only a strict sub-zone counts — `Zone.PublicEvents.reached_zone?/3` — derived
+- `A gated objective also opens when a member stands within its definition's radii entry, else within the larger of its WorldLocation2 radius and 50 m, of the location (or of its centers entry)` — some instances place every objective in the root zone (Stormtalon's Lair, zone 271), so a distance is needed; 50 m is our choice: about a room's width, so the tracker shows an objective as the group comes into its room rather than at its door or after the fight has begun. No client value or retail source gives a reveal distance — `Zone.PublicEvents:@reveal_radius` — guess
+
 ### The Bargain Basement station
 
 The Bargain Basement of the SuperMall (public event 679, world 3094; `Scripts.Winterfest.BargainBasement`):
