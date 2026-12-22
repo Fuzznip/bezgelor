@@ -684,7 +684,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp anim_tables do
     case :persistent_term.get({__MODULE__, :anim_stand_ins}, nil) do
       nil ->
-        creatures = Store.list(:creatures_full)
+        creatures = Store.list_referencing(:creatures_full, :questAnimStateId)
         tables = build_anim_stand_ins(creatures)
         # Static data not loaded yet (a test without the Store): don't cache.
         if creatures != [], do: :persistent_term.put({__MODULE__, :anim_stand_ins}, tables)

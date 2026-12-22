@@ -75,7 +75,7 @@ defmodule BezgelorWorld.WarmupTest do
   defp owned?(key),
     do: is_tuple(key) and tuple_size(key) > 1 and elem(key, 0) in (@modules ++ @data_modules)
 
-  # The tables read whole (`BezgelorData.Store.list/1`) while `fun` runs in this process.
+  # The tables read whole (`BezgelorData.Store.list/1`, `list_referencing/2`) while `fun` runs in this process.
   defp scans(fun) do
     parent = self()
 
@@ -87,6 +87,7 @@ defmodule BezgelorWorld.WarmupTest do
       end)
 
     :erlang.trace_pattern({BezgelorData.Store, :list, 1}, true, [:local])
+    :erlang.trace_pattern({BezgelorData.Store, :list_referencing, 2}, true, [:local])
     :erlang.trace(self(), true, [:call, {:tracer, collector}])
 
     try do
@@ -103,6 +104,7 @@ defmodule BezgelorWorld.WarmupTest do
   defp collect(acc) do
     receive do
       {:trace, _pid, :call, {BezgelorData.Store, :list, [table]}} -> collect([table | acc])
+      {:trace, _pid, :call, {BezgelorData.Store, :list_referencing, [table, _field]}} -> collect([table | acc])
     after
       200 -> acc
     end
@@ -115,6 +117,7 @@ defmodule BezgelorWorld.WarmupTest do
     Faction.protected_defender?(%{creature_id: 1, faction: 0})
     Faction.protected_escort?(%{creature_id: 1, faction: 0})
     ObjectiveRules.inert_steps()
+    ObjectiveRules.anim_unit_steps()
     ObjectiveRules.touch_collectables()
     ObjectiveRules.event_success_objectives()
     ScanSteps.unit?(1)
@@ -217,6 +220,7 @@ defmodule BezgelorWorld.WarmupTest do
   # As `scans/1`, for the zone process.
   defp zone_scans(zone, pid, fun) do
     :erlang.trace_pattern({BezgelorData.Store, :list, 1}, true, [:local])
+    :erlang.trace_pattern({BezgelorData.Store, :list_referencing, 2}, true, [:local])
     1 = :erlang.trace(pid, true, [:call])
     fun.()
     _ = Instance.info(zone)
@@ -229,6 +233,7 @@ defmodule BezgelorWorld.WarmupTest do
   defp zone_tables(acc) do
     receive do
       {:trace, _pid, :call, {BezgelorData.Store, :list, [table]}} -> zone_tables([table | acc])
+      {:trace, _pid, :call, {BezgelorData.Store, :list_referencing, [table, _field]}} -> zone_tables([table | acc])
     after
       0 -> acc
     end
