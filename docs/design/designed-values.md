@@ -11635,6 +11635,17 @@ and takes fifteen gifts in each (4502 to 4505), with the optional "Finish all fo
 - `Not shown: the shoppers' remarks about the sale (texts 684224, 684226, 684247, 684265, 684267, 684284)` — recorded, but not who says them or when — unknown
 - `Left to the client, and not yet checked in one: the impact sounds of the doors and presents (Creature2 soundImpactDescriptionIdTarget 4 and 10), their action sets (3810 for a door, State1 at its death; 3818 for a present, "Randomized Sparkles w/Invis Death", effects at its creation and death) and the arrows to the open door (the objective's row)` — the server sends none of these effects itself; whether the client plays the action sets unaided is not known, since the server sends such effects for a few other creatures (`BezgelorData.CreatureVisualEffects`) — unknown
 
+### Revealing an instance's objectives (`reveal`)
+
+The engine rule behind a definition's `reveal: "area"` (`BezgelorWorld.PublicEvent`, `PublicEvent.Definitions`). Which
+events use it, and how each objective opens, are recorded per instance.
+
+- `Under reveal: "area", a bonus objective that the client does not flag initial (0x01), that is not in the first sequence step and that at_start does not list is gated: Inactive in ServerPublicEventStart and opened only when the group reaches it` — the definitions listed every challenge and optional objective of a dungeon or raid under `bonus`, which opened all of them when the instance loaded, so the tracker showed the whole instance (both floors of the Genetic Archives) on entry. The client tables carry no rule for when such an objective opens (no column links a challenge to its boss or room; `publicEventObjectiveIdParent` is 0 in the dungeons and the raid), and retail's scripts do not survive — `PublicEvent.new/3`, `PublicEvent.gated/1`, `PublicEvent.reveal/3` — designed
+- `A gated objective opens by the first of: the zone sees a member reach its area (reveal/3), the objective that names it in alongside opens, a script activates or advances it, or a kill or use that would count for it` — the last is a safety net: a group that fought its way into a room before the zone saw it arrive keeps the credit (the objective opens, then counts) — `PublicEvent.unit_killed/6`, `PublicEvent.credit/6`, `PublicEvent.crediting/2` — designed
+- `A script that fails a gated objective the group has not been shown fails it without a status update` — the members' trackers never listed it (the tracker draws only Active objectives, `docs/research/2026-10-11-events-challenges.md`); the transition is reported for the scripts, and a member who joins later, and the end of the event, list it as failed like any failed objective — `PublicEvent.fail/3` — designed
+- `A gated objective the group never reached stays closed and earns nothing at the end: no hold_unless_failed success, no timed-bonus success, no medal points` — user decision; unreached content earns nothing. The end's own rules already pass over an objective that never opened — `PublicEvent.finish/3` — designed
+- `Without reveal, every bonus objective opens with the event, as before` — the key is opt-in per definition — `PublicEvent.new/3` — designed
+
 ## Challenges
 
 Challenges (`BezgelorWorld.Challenge`, `Zone.PlayerChallenges`); research doc
