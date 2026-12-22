@@ -11049,6 +11049,24 @@ script.
   so the trigger is put 8.4 m below the swirl here (with the 8 m standing band the two triggers cover a floor
   from 5.3 to 29.7). Where: `instances/stormtalons-lair.json` (exit_portal 23701, spawn stl-out-portal).
   Status: derived (unit, place), guess (floor), designed (radii); not tried in the client.
+- **The Ruins of Kel Voreth (33528) and the Sanctuary of the Swordmaiden (52411) are used from the floor behind
+  the drawn portal** (2026-12-22, reports 487, 3524 and 3525). The unit of each is the middle of a very large
+  portal and hangs 17 and 19 m above the floor, so nobody could reach the trigger round it (2 m and 0.6 m, with
+  the 8 m standing band). Derived from the client's map (Map/Olyssia): the props 1053944 and 2479831,
+  Instance_Vortex_BLU.m3 at scale 1.98, a standing disc of 33 m radius whose own collision box stands 11 m behind
+  it; the floor heights are the map's. The two players who reported Stormtalon's Lair (the same model) stood in the
+  plane of its disc, and report 3524 stood 3.7 m behind this one. Each entrance takes four triggers of 5.5 m
+  radius in a row 7 m apart, 5.5 m behind the disc: the floor between the disc and the wall. The service reach
+  (20 m) of a portal with triggers is measured from the nearest of its unit and its triggers, since the ends of
+  these floors are 22 to 23 m from the unit. Where: `triggers` in `instances/ruins-of-kel-voreth.json` and
+  `instances/sanctuary-of-the-swordmaiden.json`, `Instances.portal_interact/2`. Status: derived (the place),
+  designed (that the whole strip counts, the circles); not tried in the client.
+- **The service reach stays 20 m from the unit's position for units that are pressed.** The client offers a press
+  within the range of its activation table (0x140c48150: 6 m for portals, vendors, banks and most others) of the
+  distance between the two units less both hit radii, never below 0 (WildStar64.exe 0x1403ad690: three
+  dimensions, each height less the unit's hover offset). A press can so come from farther than 20 m only at a
+  unit of more than about 13 m hit radius; no spawned portal, vendor, banker or crafting station is that large
+  (the largest is under 8 m). Status: derived.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per

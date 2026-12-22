@@ -534,7 +534,7 @@ defmodule BezgelorWorld.Instances do
 
     with {:ok, unit} <- BezgelorWorld.Interaction.unit(session, unit_id),
          true <-
-           (BezgelorWorld.Interaction.in_range?(session, unit.position) or
+           (portal_in_reach?(session, unit) or
               BezgelorWorld.Zone.OreWurms.rope_in_reach?(session, unit)) || {:error, :too_far},
          {:ok, portal} <- portal_or_exit_unit(unit.creature_id) do
       use_portal(state, unit_id, portal)
@@ -547,6 +547,17 @@ defmodule BezgelorWorld.Instances do
         Logger.warning("[Instance] #{session[:character_name]} portal #{unit_id}: no such unit")
         {[], state}
     end
+  end
+
+  # A portal is used from where it stands or, one that is walked into away from its unit
+  # (`PortalPads.triggers_of/1`), from there: the unit of the Sanctuary of the Swordmaiden's portal
+  # hangs 19 m above the floor its players walk in on, so at the edge of the portal they are more
+  # than the service reach from it.
+  defp portal_in_reach?(session, unit) do
+    triggers =
+      for t <- BezgelorWorld.Zone.PortalPads.triggers_of(unit.creature_id), do: t.position
+
+    Enum.any?([unit.position | triggers], &BezgelorWorld.Interaction.in_range?(session, &1))
   end
 
   @doc """
