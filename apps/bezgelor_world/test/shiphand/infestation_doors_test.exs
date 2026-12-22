@@ -75,6 +75,51 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     refute open?(door(zone, 1_070_904)), "the Medical Bay's door waits for its panel"
   end
 
+  # Report 3124 stood at the shut airlock, 72 m past the start, on a run that never saw a vent: "Proceed onto the cargo
+  # ship" (1005) counted only inside a circle of 5 m round (0.03, 26.0), looked at once a second.
+  test "issue 2581: a player who is already at the airlock has boarded: the vents come and closing them opens it" do
+    zone = zone()
+    player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_714)
+    flush()
+    assert eventually(fn -> event(zone, @event) end, 3_000)
+    assert %{status: :active} = objective(zone, @event, 1005)
+
+    move(zone, player, {-1.3, -497.8, 97.6})
+    await_status(zone, @event, 1005, :succeeded)
+    await_status(zone, @event, 228, :active)
+    assert eventually(fn -> count_of(zone, 22_493) == 3 end, 5_000)
+
+    advance(zone, @event, 228, 3)
+    assert eventually(fn -> open?(door(zone, 1_070_889)) end, 5_000)
+    assert script_errors(zone) == []
+  end
+
+  test "issue 2581: a group that is spread out along the ship has boarded once the last one has left the start" do
+    zone = zone()
+    first = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_715)
+    last = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_716)
+    flush()
+
+    assert eventually(
+             fn -> match?(%{members: m} when map_size(m) == 2, event(zone, @event)) end,
+             3_000
+           )
+
+    # (one of the two is at the airlock: the step waits for the other)
+    move(zone, first, {-1.3, -497.8, 97.6})
+
+    assert eventually(
+             fn -> match?(%{status: :active, count: 1}, objective(zone, @event, 1005)) end,
+             5_000
+           )
+
+    # (beside the circle of 5 m, round the crates of the hall)
+    move(zone, last, {-9.0, -499.9, 34.0})
+    await_status(zone, @event, 1005, :succeeded)
+    await_status(zone, @event, 228, :active)
+    assert script_errors(zone) == []
+  end
+
   test "the Medical Bay's door opens at its panel and shuts behind the group" do
     zone = zone()
     player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_713)
