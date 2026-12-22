@@ -413,7 +413,7 @@ defmodule BezgelorWorld.Script.CrimelordsZoneTest do
       test "event #{event}: the freed hostage takes the captive's place" do
         {event, captive, freed, prisons} = unquote(Macro.escape({event, captive, freed, prisons}))
         zone = adventure_zone()
-        _player = join(zone, position: {4650.0, -934.0, -230.0})
+        player = join(zone, position: {4650.0, -934.0, -230.0})
         signal(zone, "event_#{event}")
 
         active = fn ->
@@ -437,8 +437,13 @@ defmodule BezgelorWorld.Script.CrimelordsZoneTest do
 
         assert standing.(freed) == 0
 
-        advance(zone, event, free, 1)
-        step_until(zone, fn -> status_of(zone, event, talk) == :active end, "talk to the hostage")
+        # The player frees them by using the captive, who goes while the use is still being counted.
+        [%{entity: held}] = creatures_of(zone, captive, {4500.0, -900.0, -600.0}, @everywhere)
+        Instance.player_moved(zone, player, held.position, nil)
+        Instance.activate_unit(zone, player, held.guid, :cast, 1)
+        # (the use is a 4 s cast)
+        talk? = fn -> status_of(zone, event, talk) == :active end
+        step_until(zone, talk?, "talk to the hostage", 12_000)
 
         assert eventually(fn -> standing.(freed) == 1 end, 3_000),
                "the freed hostage is there to talk to"

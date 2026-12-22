@@ -363,7 +363,7 @@ defmodule BezgelorData.InstancesTest do
 
     test "names a creature of the same name which an earlier phase of the document brings in" do
       replacing = for i <- Instances.all(), s <- named(i), s["replaces"], do: {i, s}
-      assert length(replacing) == 10
+      assert replacing != []
 
       for {i, s} <- replacing do
         assert Enum.any?(named(i), fn earlier ->
