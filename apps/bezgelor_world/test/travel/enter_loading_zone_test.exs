@@ -69,6 +69,12 @@ defmodule BezgelorWorld.Travel.EnterLoadingZoneTest do
   defp loaded(client), do: TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
   defp entered(client), do: client |> TestClient.expect(:server_player_entered_world, 60_000) |> elem(0)
 
+  # Everything sent so far is read: nothing came for 300 ms.
+  defp quiet(client) do
+    {read, inbox} = TestClient.collect(client, 300)
+    if length(inbox) == length(client.inbox), do: read, else: quiet(read)
+  end
+
   defp loading_zone do
     {:ok, zone} = InstanceSupervisor.get_or_start_instance(@world, 1)
     :sys.suspend(zone, 60_000)
@@ -122,7 +128,7 @@ defmodule BezgelorWorld.Travel.EnterLoadingZoneTest do
     player = player()
     {first, first_connection} = select(port, player)
     zone = loading_zone()
-    {first, _} = TestClient.collect(first, 300)
+    first = quiet(%{first | oracle?: false})
     loaded(first)
     wait_until(fn -> waits?(first_connection) end, 5_000)
 
