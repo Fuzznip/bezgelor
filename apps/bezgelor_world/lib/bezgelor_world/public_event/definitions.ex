@@ -79,7 +79,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       Such an objective is *gated*: it stays Inactive (in ServerPublicEventStart too) until it opens by the
       first of: the zone sees a member reach its area (`PublicEvent.gated/1`, `PublicEvent.reveal/3`, carried
       out by `BezgelorWorld.Zone.PublicEvents`), an objective that names it in `alongside` opens, a script
-      activates or advances it, or a kill or use that would count for it (which opens it, then counts). A
+      activates or advances it, or a kill or use that would count for it (which opens it, then counts). One
+      that an `alongside` entry names does not open by its area: the link is its opener. A
       `bonus` objective the client flags initial (0x01), one in the first `sequence` step and one in
       `at_start` is not gated. A gated objective the group never reached stays closed and earns nothing at
       the end (designed: docs/design/designed-values.md, "Public events"). Absent: every `bonus` objective

@@ -6,6 +6,8 @@ defmodule BezgelorWorld.PublicEvent.RevealDataTest do
     * every gated objective (a `bonus` objective that does not open with the event) has a way to open: a
       WorldLocation2 the zone can reach (`PublicEvent.gated/1`), an objective that opens and names it in
       `alongside`, or a script that opens it (`script_activates`); none is left closed for good;
+    * an objective an `alongside` entry names opens with its link, never by its place (it is not in `gated/1`),
+      and one whose link is open from the start is open from the start;
     * the ids the definitions list are objectives of their event;
     * the Genetic Archives (event 159) opens nothing of its second floor (WorldZone 2769) or of Ohmna's pools (2768)
       on entry, and the Fetid Miscreation's death does not open the Malfunctioning four (2388-2391): the map script
@@ -99,6 +101,30 @@ defmodule BezgelorWorld.PublicEvent.RevealDataTest do
       assert orphans == [],
              "event #{id}: gated objectives #{inspect(orphans)} have no place the zone can reach, no objective " <>
                "that opens them (alongside) and no script that opens them (script_activates)"
+    end
+  end
+
+  test "an objective named in alongside opens with its link, not by its place" do
+    for id <- Map.keys(revealing()) do
+      {event, d} = start(id)
+      alongside = Map.get(d, :alongside, %{})
+      linked = alongside |> Map.values() |> List.flatten() |> MapSet.new()
+
+      placed = for %{id: o} <- PublicEvent.gated(event), MapSet.member?(linked, o), do: o
+
+      assert placed == [],
+             "event #{id}: linked objectives #{inspect(placed)} would also open by their place"
+
+      # (a link that opens with the event opens what it names with it)
+      closed =
+        for {from, ids} <- alongside,
+            event.objectives[from].status == :active,
+            o <- ids,
+            event.objectives[o].status == :inactive,
+            do: {from, o}
+
+      assert closed == [],
+             "event #{id}: open from the start, yet what they name is closed: #{inspect(closed)}"
     end
   end
 

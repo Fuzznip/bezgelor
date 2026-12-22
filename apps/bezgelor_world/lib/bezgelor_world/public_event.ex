@@ -34,9 +34,9 @@ defmodule BezgelorWorld.PublicEvent do
       (designed: docs/design/designed-values.md, "Public events");
     * contribution (medal points) and a reward tier per member at the end;
     * under the definition's `reveal: :area` an instance's bonus objectives are gated: Inactive until the
-      group reaches them (`gated/1` lists those with an area, the zone opens them with `reveal/3`), until
-      an objective that names them in `alongside` opens, or until a kill or use counts for them; one never
-      reached stays closed and earns nothing (designed: docs/design/designed-values.md, "Public events").
+      group reaches them (`gated/1` lists those with an area and no `alongside` link, the zone opens them with
+      `reveal/3`), until an objective that names them in `alongside` opens, or until a kill or use counts for
+      them; one never reached stays closed and earns nothing (designed: docs/design/designed-values.md, "Public events").
 
   Statuses: `:inactive | :active | :succeeded | :failed` (PublicEventStatus).
   """
@@ -1203,17 +1203,31 @@ defmodule BezgelorWorld.PublicEvent do
   The gated objectives (definition `reveal: :area`) that are still closed and have an area: `[%{id, location}]`,
   `location` the objective's WorldLocation2 id (the table's, or the definition's `locations`), by id. The zone
   opens one with `reveal/3` when a member reaches that area. A gated objective without a location is left out: it
-  opens with the objective that names it in `alongside`, or with a kill or use that counts for it.
+  opens with the objective that names it in `alongside`, or with a kill or use that counts for it. So is one that an
+  `alongside` entry names, whatever its location: the link is its opener (the Sanctuary's ritual challenge 2212 has
+  the Inner Sanctum's location, but its mechanic exists only once the ritual, 655, opens).
   """
   @spec gated(t()) :: [%{id: non_neg_integer(), location: pos_integer()}]
   def gated(%__MODULE__{status: :active} = e) do
+    linked = alongside_targets(e.definition)
+
     for id <- Enum.sort(e.gated),
+        not MapSet.member?(linked, id),
         %{status: :inactive, def: %{location: location}} <- [e.objectives[id]],
         is_integer(location) and location > 0,
         do: %{id: id, location: location}
   end
 
   def gated(_e), do: []
+
+  # Every objective an `alongside` entry names.
+  defp alongside_targets(definition) do
+    definition
+    |> Map.get(:alongside, %{})
+    |> Map.values()
+    |> List.flatten()
+    |> MapSet.new()
+  end
 
   @doc """
   The group reached gated objectives (`gated/1`): each opens as any activation does (ServerPublicEventObjectiveUpdate,
@@ -1286,13 +1300,14 @@ defmodule BezgelorWorld.PublicEvent do
   An objective succeeds whatever it counts (a tester starting an instance at a later boss,
   `BezgelorWorld.Instances.BossStart`): from active or inactive, without being activated first, so
   the units an objective brings when it opens do not appear. What follows a success follows: the
-  event's phases, the next step of the sequence, the event's end.
+  event's phases, the next step of the sequence, the event's end. A gated objective that succeeds is no
+  longer gated (as one that fails, `fail/3`).
   """
   @spec succeed(t(), non_neg_integer(), integer()) :: {t(), out()}
   def succeed(%__MODULE__{status: :active} = e, objective_id, now) do
     case e.objectives[objective_id] do
       %{status: status} when status in [:active, :inactive] ->
-        then_status({e, []}, objective_id, :succeeded, now)
+        then_status({%{e | gated: MapSet.delete(e.gated, objective_id)}, []}, objective_id, :succeeded, now)
 
       _ ->
         {e, []}

@@ -215,8 +215,23 @@ defmodule BezgelorWorld.PublicEvent.RevealTest do
     end
 
     test "the definition's locations give a gated objective without one an area" do
-      {e, _} = new(gated_definition(%{"locations" => %{"#{@phage_maw_challenge}" => 4275}}))
-      assert %{id: @phage_maw_challenge, location: 4275} in PublicEvent.gated(e)
+      {e, _} = new(gated_definition(%{"at_start" => [], "locations" => %{"#{@timer}" => 4275}}))
+      assert %{id: @timer, location: 4275} in PublicEvent.gated(e)
+    end
+
+    test "an objective named in alongside is not listed even with a location: its link opens it" do
+      {e, _} = new(gated_definition())
+
+      # (a challenge placed in its boss's room, as the Sanctuary's ritual challenge 2212 is in the Inner Sanctum)
+      e = put_in(e.objectives[@phage_maw_challenge].def.location, 4275)
+
+      refute Enum.any?(PublicEvent.gated(e), &(&1.id == @phage_maw_challenge)),
+             "the linked challenge would open by its place: #{inspect(PublicEvent.gated(e))}"
+
+      # Still gated (a script's fail stays quiet, a kill or use opens it), and its boss opens it.
+      assert MapSet.member?(e.gated, @phage_maw_challenge)
+      {e, _} = PublicEvent.reveal(e, [@phage_maw], 5_000)
+      assert status(e, @phage_maw_challenge) == :active
     end
   end
 
@@ -346,6 +361,18 @@ defmodule BezgelorWorld.PublicEvent.RevealTest do
 
       assert [%World.ServerPublicEventObjectiveStatusUpdate{objective_id: @guardians}] =
                status_updates(out)
+    end
+  end
+
+  describe "succeed/3 on a gated objective" do
+    test "a closed gated objective that succeeds is no longer gated" do
+      {e, _} = new(gated_definition())
+      {e, _} = PublicEvent.succeed(e, @guardians, 5_000)
+
+      assert status(e, @guardians) == :succeeded
+
+      refute MapSet.member?(e.gated, @guardians),
+             "#{@guardians} is still in gated after its success"
     end
   end
 
