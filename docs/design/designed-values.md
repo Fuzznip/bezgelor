@@ -17690,7 +17690,13 @@ how the steps are ordered where the tables do not say, every wave size and caden
   unit, Creature2 48512 "Fence Gate - W2183", has the prop's model), guess (the airlock's unit: the mission's own 48585 carries the animation prerequisite 4106 that the client draws shut for every
   player, so Infestation's 22494, the same display 24764, stands in), designed (open from the start: which step opened which gate is not in the data, and the steps still count one after the other).
   The airlock's outer door and the arena ship's seven other doors stay shut. Where: `the-gauntlet.json` (`active_prop_id`, `open`), `tools/research/expedition_door_props.py`, `shiphand_gauntlet.py`.
-  Status: designed, not yet seen in the client.
+  Status: designed, not yet seen in the client. The gates' unit has an activate spell (1817, 2 s, 5 m) and a text, so the client may offer a press on an open gate.
+- **A player who enters an expedition's map at a place the group has left by a teleport is taken to the group's last one: 2 s after entering, when they stand more than 300 m from it and nearer to the
+  start or to an earlier place.** It applies to the three missions with such moves: The Gauntlet (the flight to the Proving Ground), Rage Logic (from the Positron to the asteroid, and Axiom's room) and Deep Space
+  Exploration (its last move leads back beside the start, so nobody is moved there). Each move happens once, and none of the three places a Holo-Crypt, so a player who died woke at the start with no way on, and the
+  next step that gathers the group waited for them; a late join and `/c stuck` ended the same way. So in these missions, once the group has moved on, `/c stuck` leads to the start and from there to the group; `/c leave`
+  leads out. Basis: the Protogames Academy's rule for late arrivals (its 300 m and 2 s); where retail woke the dead is not known. Where: `Scripts.Shiphand` `behind/3`, `test/shiphand/left_behind_test.exs`.
+  Status: designed.
 - **Bosses and trash use the ability lists of their archived Jabbithole pages; the casts are ours: in the order the page lists them, the first at 5 s and the next 4.5 s later (trash: 3 s and 3.5 s), each
   repeating every max(cooldown, 4.5 s x count + 6 s) (trash: 3.5 s x count + 4 s), at most 40 s; auto-attacks and proxies are not rotation spells; a ground-targeted spell ("GTAE", a positional AoE) is cast by an
   invisible unit placed on a random player, a circle on the caster ("PBAE") on the boss, the rest at its target.** Basis: reference (the lists), derived (the spells), guess (the cadence). Where:
