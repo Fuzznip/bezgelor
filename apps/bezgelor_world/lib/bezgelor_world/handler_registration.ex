@@ -30,6 +30,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     ClientChatHandler,
     CostumeHandler,
     DuelHandler,
+    FortuneHandler,
     GroupHandler,
     GuildHandler,
     ItemDeleteHandler,
@@ -155,6 +156,9 @@ defmodule BezgelorWorld.HandlerRegistration do
     # Galactic Archive (not handled by NexusForever; BezgelorWorld.Lore.Archive)
     {:client_galactic_archive_viewed, LoreHandler.ArchiveViewed},
     {:client_galactic_archive_unlock, LoreHandler.ArchiveUnlock},
+    # Madame Fay's Fortunes: the scene opens and closes, the game is not built (#2870)
+    {:client_fortune_notify_game, FortuneHandler.NotifyGame},
+    {:client_fortune_start, FortuneHandler.Start},
     # Crowd control (the stunned player's directional input).
     {:client_cc_state_stun_update, BezgelorWorld.Handler.StunBreakoutHandler},
     # Unit interaction (NexusForever ClientEntityInteractionHandler)
