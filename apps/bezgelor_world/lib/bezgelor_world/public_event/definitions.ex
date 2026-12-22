@@ -49,7 +49,9 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     * `script_activates` - objectives of the sequence that do not activate by themselves when the step before
       them is done: a script activates them (`{:public_event, :activate, ...}`) when their moment comes (a
       gather objective that waits for the group to be carried to its room). The sequence goes on from them.
-      An objective the client flags initial that is listed here does not open with the event either.
+      An objective the client flags initial that is listed here does not open with the event either. Under
+      `reveal`, a `bonus` objective listed here is one a script opens at its moment (a timed challenge whose limit
+      must not run before its mechanic: Phage Maw's flight, 2615); it is gated like the others.
     * `credit` - `%{objective_id => %{kill: [ids], activate: [ids],
       interact: [ids], collect: [item ids], amount: n, amounts: %{creature_id => n}}}`: what else counts;
       `amount` is what each of the extra kills adds, `amounts` what a kill of each creature adds (an objective

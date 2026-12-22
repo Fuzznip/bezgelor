@@ -559,6 +559,10 @@ EVENT_161 = {
         '869': {'activate': [33764]},
     },
     'phase_on': [{'phase': 1, 'on': 'succeeded:445'}],
+    # the tracker shows objectives as the group reaches them (docs/design/designed-values.md, "Revealing per instance")
+    'reveal': 'area',
+    'at_start': [869],
+    'alongside': {'444': [975], '446': [847, 976], '449': [977]},
 }
 
 

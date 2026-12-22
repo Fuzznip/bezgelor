@@ -774,7 +774,9 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert eventually(fn -> status_of(zone, 3_202) == :succeeded end, 2_000), "timer bonus"
       assert eventually(fn -> status_of(zone, 449) == :succeeded end, 2_000), "Trogun's objective"
       assert_receive {:event, :instance_completed, %{world_id: _, medal: medal, medal_points: points, deaths: 0, outcome: "success"}}, 5_000
-      assert points >= 1500 + 2500 and medal in 0..3
+      # (Trogun's objective, his challenge that opened with it, and the timer bonus: the run went straight to him, so
+      # the other bosses' challenges never opened and earn nothing, event 161's `reveal`)
+      assert points >= 500 + 400 + 2500 and medal in 0..3
     end
 
     test "Trogun's essence on the boss, a hit by the exo-lab defenses and by Homing Barrage lose their challenges" do

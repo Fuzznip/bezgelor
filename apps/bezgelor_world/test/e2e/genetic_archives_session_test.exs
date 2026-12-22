@@ -10,6 +10,12 @@ defmodule BezgelorWorld.E2E.GeneticArchivesSessionTest do
   weekly raid lockout of every member; after leaving, the saved instance comes
   back without them.
 
+  A second run checks what the raid's tracker shows and when (event 159's
+  `reveal`): the first floor only on entry; each second-floor room's objectives
+  when a client reports that room's sub-zone (ClientZoneChange); Clear The Air's
+  flight objective only once Phage Maw takes off; the Malfunctioning four after
+  the Phageborn Convergence, not after the Fetid Miscreation.
+
   The bosses are brought down with the GM damage command on the selected
   unit (`!script damage`); the mechanics are triggered on the zone's scripts.
   The real fights are the encounter simulator's
@@ -21,7 +27,9 @@ defmodule BezgelorWorld.E2E.GeneticArchivesSessionTest do
 
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
-  alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorWorld.{GroupRun, Instances, TestClient}
+  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Scripts.GeneticArchives
   alias BezgelorWorld.Scripts.GeneticArchives.{ExperimentX89, Kuralak}
   alias BezgelorWorld.Zone.Instance
 
@@ -277,5 +285,107 @@ defmodule BezgelorWorld.E2E.GeneticArchivesSessionTest do
       end
 
     Enum.each(clients, &TestClient.close/1)
+  end
+
+  # -- the tracker as the raid gets there (event 159 reveals its objectives by area) ------------------------------------
+
+  # The first floor's: the client-initial bosses and minibosses, the Fetid Miscreation (the first step), the challenges
+  # that open with X-89 and Kuralak.
+  @floor_one [410, 412, 2395, 2396, 2397, 2433, 2702, 2498]
+  # The second floor's (WorldZone 2769 and its rooms), the Malfunctioning four and Ohmna's.
+  @guardians [2393, 2394]
+  @phage_maw_room 4275
+  @phage_maw [411, 2499, 2574]
+  @clear_the_air_flight 2615
+  @beasts_room 4269
+  @beasts 2450
+  @malfunctioning [2388, 2389, 2390, 2391]
+  @floor_two @guardians ++ @phage_maw ++ [@clear_the_air_flight, @beasts, 413, 416, 2452, 2453, 2454, 2455] ++ @malfunctioning ++ [415]
+  @hub 2769
+  @fetid 56_377
+  @convergence_roster [52_970, 52_964, 52_968, 52_971, 52_963]
+
+  defp statuses(zone, ids), do: Map.new(ids, &{&1, event_objective(zone, &1)})
+
+  defp assert_statuses(zone, ids, status, why) do
+    wrong = zone |> statuses(ids) |> Enum.reject(fn {_, s} -> s == status end) |> Enum.sort()
+    assert wrong == [], "#{why}: expected #{status}, got #{inspect(wrong)}"
+  end
+
+  defp report_zone(client, zone_id), do: TestClient.send_packet(client, :client_zone_change, BezgelorWorld.DayOne.Wire.zone_change(0, zone_id))
+
+  defp position(zone, guid) do
+    {:ok, e} = Instance.get_entity(zone, guid)
+    e.position
+  end
+
+  test "a raider sees the first floor on entry, each second-floor room as it is entered and the Malfunctioning four after the Convergence", ctx do
+    [p | _] = ctx.players
+    guid = BezgelorCore.EntityId.player(p.character.id)
+    client = enter(ctx.port, p)
+    client = chat(client, "!instance enter #{@world} veteran")
+    {client, @world} = change_world(client)
+    {client, _} = TestClient.expect(client, :server_instance_settings)
+    client = loaded(client)
+
+    zone = Enum.find_value(Instances.list(), &(Map.has_key?(&1.occupants, p.character.id) && &1.key))
+    :ok = Instance.update_entity(zone, guid, &%{&1 | health: 500_000_000, max_health: 500_000_000})
+    assert until(fn -> match?(%{159 => %{status: :active}}, Instance.scripts(zone, :public_events)) end, "event 159")
+
+    # On entry, after a few of the zone's ticks: the first floor only.
+    {client, _} = TestClient.collect(client, 2_500)
+    assert_statuses(zone, @floor_one, :active, "first-floor objectives on entry")
+    assert_statuses(zone, @floor_two, :inactive, "second-floor objectives on entry")
+
+    # The Fetid Miscreation dies: its step succeeds and the teleporter comes, but nothing upstairs opens yet.
+    [fetid] = wait_alive(zone, [@fetid])
+    {fx, fy, fz} = fetid.entity.position
+    client = GroupRun.move(client, {fx + 8.0, fy, fz})
+    client = damage(client, fetid.entity.guid, 100)
+    until(fn -> event_objective(zone, 2433) == :succeeded end, "the Fetid Miscreation's objective")
+    {client, _} = TestClient.collect(client, 1_500)
+    assert_statuses(zone, @floor_two, :inactive, "second-floor objectives after the Fetid Miscreation's death")
+
+    # The raider steps onto the teleporter and arrives at the second floor's hub: nothing there is near enough to open
+    # by distance, and the client has not reported the floor yet.
+    [teleporter] = GroupRun.wait_alive(zone, [GeneticArchives.teleporter()])
+    client = GroupRun.move(client, teleporter.entity.position)
+    until(fn -> Context.distance(position(zone, guid), GeneticArchives.act2_arrival()) < 10.0 end, "the teleport to the hub")
+    client = GroupRun.move(client, GeneticArchives.act2_arrival())
+    {client, _} = TestClient.collect(client, 1_500)
+    assert_statuses(zone, @floor_two, :inactive, "second-floor objectives on arrival, before the client reports the floor")
+
+    # The client reports the Techno-Phaged Laboratories: the Guardians open, the rooms do not.
+    client = report_zone(client, @hub)
+    until(fn -> Enum.all?(@guardians, &(event_objective(zone, &1) == :active)) end, "the Guardians on reaching the hub")
+    assert_statuses(zone, @phage_maw ++ [@beasts], :inactive, "room objectives on reaching the hub")
+
+    # Phage Maw's room: his objective and the challenges with it; the timed Clear The Air waits for his flight.
+    client = report_zone(client, @phage_maw_room)
+    until(fn -> Enum.all?(@phage_maw, &(event_objective(zone, &1) == :active)) end, "Phage Maw's objectives in his room")
+    assert event_objective(zone, @clear_the_air_flight) == :inactive, "2615 opened before Phage Maw took off"
+    assert event_objective(zone, @beasts) == :inactive, "the Corrupted Beasts opened in Phage Maw's room"
+
+    # The Corrupted Beasts' room.
+    client = report_zone(client, @beasts_room)
+    until(fn -> event_objective(zone, @beasts) == :active end, "the Corrupted Beasts in their room")
+    assert_statuses(zone, @malfunctioning, :inactive, "the Malfunctioning four before the Convergence")
+
+    # The Phageborn Convergence: its four bosses die, the god unit with them, 416 succeeds and the four open.
+    roster = GroupRun.wait_alive(zone, @convergence_roster, 4)
+    {rx, ry, rz} = hd(roster).entity.position
+    client = GroupRun.move(client, {rx + 5.0, ry, rz})
+
+    client =
+      Enum.reduce(roster, client, fn unit, client ->
+        client = damage(client, unit.entity.guid, 100)
+        until(fn -> GroupRun.alive(zone, unit.entity.creature_id) == [] end, "Convergence boss #{unit.entity.creature_id} down")
+        client
+      end)
+
+    until(fn -> event_objective(zone, 416) == :succeeded end, "the Phageborn Convergence's objective")
+    until(fn -> Enum.all?(@malfunctioning, &(event_objective(zone, &1) == :active)) end, "the Malfunctioning four after the Convergence")
+
+    TestClient.close(client)
   end
 end

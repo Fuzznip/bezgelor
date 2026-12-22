@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7810 of 10031 (78%) | 42 |
 | Prerequisites | 273 | 64 | 25 | 144 | 40 | 43039 of 49184 (88%) | 2 |
 | Spell effects | 151 | 16 | 46 | 16 | 73 | 128155 of 131010 (98%) | 53 |
-| Public event objectives | 33 | 11 | 17 | 5 | 0 | 1318 of 3703 (36%) | 230 |
+| Public event objectives | 33 | 11 | 17 | 5 | 0 | 1318 of 3703 (36%) | 233 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 1 |
 
 ## Quest objective types
@@ -859,7 +859,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **1318 of 3703** (36%);
 * rows of established or probable values: **1265 of 3587** (35%);
-* special cases: **232** registered; the lint finds 230 per-id code paths in the implementation (0 unlisted).
+* special cases: **235** registered; the lint finds 233 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -1053,19 +1053,22 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:55` | event objective id in a content script `@hall_step 4921` | 4921 | #2560 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:56` | event objective id in a content script `@bridge_step 4923` | 4923 | #2560 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:64` | event objective id in a content script `@returned 4927` | 4927 | #2560 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:58` | event objective id in a content script `@seal %{56_174 => 2388, 56_106 => 2389, 54_935 => 2390, 55_066 => 2391}` | 2388, 2389, 2390, 2391 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:62` | event objective id in a content script `"" => {410, [2702], 2572},` | 410, 2702, 2572 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:63` | event objective id in a content script `"" => {412, [2498], 2573},` | 412, 2498, 2573 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:64` | event objective id in a content script `"" => {411, [2499, 2615], 2574},` | 411, 2499, 2615, 2574 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:65` | event objective id in a content script `"" => {413, [2500, 2602, 2603, 2604], 2575},` | 413, 2500, 2602, 2603, 2604, 2575 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:66` | event objective id in a content script `"" => {416, [2501], 2576},` | 416, 2501, 2576 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:67` | event objective id in a content script `"" => {415, [2502], 2577}` | 415, 2502, 2577 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:69` | event objective id in a content script `@prototype_challenges [2500, 2602, 2603, 2604]` | 2500, 2602, 2603, 2604 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:70` | event objective id in a content script `@merely 2605` | 2605 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:210` | event objective id in a content script `spell4_id == @forced_production -> fail(ctx, 2604, "")` | 2604 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:212` | event objective id in a content script `spell4_id in @deadly_dance -> fail(ctx, 2498, "")` | 2498 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:63` | event objective id in a content script `@convergence 416` | 416 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:64` | event objective id in a content script `@seal %{56_174 => 2388, 56_106 => 2389, 54_935 => 2390, 55_066 => 2391}` | 2388, 2389, 2390, 2391 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:68` | event objective id in a content script `"" => {410, [2702], 2572},` | 410, 2702, 2572 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:69` | event objective id in a content script `"" => {412, [2498], 2573},` | 412, 2498, 2573 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:70` | event objective id in a content script `"" => {411, [2499, 2615], 2574},` | 411, 2499, 2615, 2574 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:71` | event objective id in a content script `"" => {413, [2500, 2602, 2603, 2604], 2575},` | 413, 2500, 2602, 2603, 2604, 2575 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:72` | event objective id in a content script `"" => {416, [2501], 2576},` | 416, 2501, 2576 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:73` | event objective id in a content script `"" => {415, [2502], 2577}` | 415, 2502, 2577 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:75` | event objective id in a content script `@prototype_challenges [2500, 2602, 2603, 2604]` | 2500, 2602, 2603, 2604 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:76` | event objective id in a content script `@merely 2605` | 2605 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:223` | event objective id in a content script `spell4_id == @forced_production -> fail(ctx, 2604, "")` | 2604 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:225` | event objective id in a content script `spell4_id in @deadly_dance -> fail(ctx, 2498, "")` | 2498 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives/dreadphage_ohmna.ex:40` | event objective id in a content script `@cores %{2157 => {2792.5, -446.7, -199.3}, 2158 => {2879.5, -447.4, -112.0}, 2159 => {2792.8, -447.0, -28.4}, 2160 => {2707.2, -447.4, -111.3}}` | 2157, 2158, 2159, 2160 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives/dreadphage_ohmna.ex:177` | event objective id in a content script `[{:set_damage_scale, :self, base * :math.pow(@empower, drained)}, {:signal, :map, :challenge_failed, %{objective: 2502, why: ""}}] ++` | 2502 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives/phage_maw.ex:54` | event objective id in a content script `@clear_the_air_flight 2615` | 2615 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives/phage_maw.ex:257` | event objective id in a content script `do: [{:signal, :map, :challenge_failed, %{objective: 2499, why: ""}}],` | 2499 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/halls_of_the_bloodsworn.ex:48` | event objective id in a content script `@points_objective %{0 => 5170, 1 => 5171}` | 5170, 5171 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/halls_of_the_bloodsworn.ex:50` | event objective id in a content script `@round_objective %{1 => 5173, 2 => 5174, 3 => 5203}` | 5173, 5174, 5203 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/halls_of_the_bloodsworn.ex:51` | event objective id in a content script `@prep_objective %{1 => 5157, 2 => 5159, 3 => 5175}` | 5157, 5159, 5175 | #243 |
@@ -1116,32 +1119,32 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/outpost_m13_shards.ex:44` | event objective id in a content script `@kill_objective 253` | 253 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/outpost_m13_shards.ex:45` | event objective id in a content script `@defend_objective 252` | 252 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/outpost_m13_shards.ex:46` | event objective id in a content script `@rorgh_objective 254` | 254 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:58` | event objective id in a content script `@initiation 4341` | 4341 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:69` | event objective id in a content script `@timer_bonus 4960` | 4960 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:74` | event objective id in a content script `{"", 4342},` | 4342 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:75` | event objective id in a content script `{"", 4496},` | 4496 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:76` | event objective id in a content script `{"", 4495},` | 4495 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:77` | event objective id in a content script `{"", 4497},` | 4497 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:78` | event objective id in a content script `{"", 4498},` | 4498 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:79` | event objective id in a content script `{"", 4499},` | 4499 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:80` | event objective id in a content script `{"", 4346}` | 4346 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:97` | event objective id in a content script `@gathers [{4490, ""}, {4493, ""}, {4492, ""}, {4491, ""}, {4494, ""}, {4343, ""}, {4345, ""}]` | 4490, 4493, 4492, 4491, 4494, 4343, 4345 | #820 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:113` | event objective id in a content script `@immortal 4436` | 4436 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:114` | event objective id in a content script `@deathless 5156` | 5156 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:115` | event objective id in a content script `@cant_hold 4437` | 4437 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:116` | event objective id in a content script `@dodge 4438` | 4438 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:117` | event objective id in a content script `@meteor 4439` | 4439 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:118` | event objective id in a content script `@shard 4487` | 4487 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:119` | event objective id in a content script `@defuse 4517` | 4517 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:120` | event objective id in a content script `@just_right 4518` | 4518 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:121` | event objective id in a content script `@bustle 4519` | 4519 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:122` | event objective id in a content script `@cleanup 4934` | 4934 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:123` | event objective id in a content script `@bother_bots 4935` | 4935 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:124` | event objective id in a content script `@flameling_finisher 4936` | 4936 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:125` | event objective id in a content script `@vet_only [4930, 4931, 4932, 4933, 4934, 4935, 4936]` | 4930, 4931, 4932, 4933, 4934, 4935, 4936 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:126` | event objective id in a content script `@unbuilt [4930, 4931, 4932, 4933]` | 4930, 4931, 4932, 4933 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:165` | event objective id in a content script `@turnstiles %{"" => 4501, "" => 4500}` | 4501, 4500 | #820 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:1164` | event objective id in a content script `ensure(ctx, 4346) ++` | 4346 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:59` | event objective id in a content script `@initiation 4341` | 4341 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:70` | event objective id in a content script `@timer_bonus 4960` | 4960 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:75` | event objective id in a content script `{"", 4342},` | 4342 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:76` | event objective id in a content script `{"", 4496},` | 4496 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:77` | event objective id in a content script `{"", 4495},` | 4495 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:78` | event objective id in a content script `{"", 4497},` | 4497 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:79` | event objective id in a content script `{"", 4498},` | 4498 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:80` | event objective id in a content script `{"", 4499},` | 4499 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:81` | event objective id in a content script `{"", 4346}` | 4346 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:98` | event objective id in a content script `@gathers [{4490, ""}, {4493, ""}, {4492, ""}, {4491, ""}, {4494, ""}, {4343, ""}, {4345, ""}]` | 4490, 4493, 4492, 4491, 4494, 4343, 4345 | #820 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:114` | event objective id in a content script `@immortal 4436` | 4436 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:115` | event objective id in a content script `@deathless 5156` | 5156 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:116` | event objective id in a content script `@cant_hold 4437` | 4437 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:117` | event objective id in a content script `@dodge 4438` | 4438 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:118` | event objective id in a content script `@meteor 4439` | 4439 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:119` | event objective id in a content script `@shard 4487` | 4487 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:120` | event objective id in a content script `@defuse 4517` | 4517 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:121` | event objective id in a content script `@just_right 4518` | 4518 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:122` | event objective id in a content script `@bustle 4519` | 4519 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:123` | event objective id in a content script `@cleanup 4934` | 4934 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:124` | event objective id in a content script `@bother_bots 4935` | 4935 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:125` | event objective id in a content script `@flameling_finisher 4936` | 4936 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:126` | event objective id in a content script `@vet_only [4930, 4931, 4932, 4933, 4934, 4935, 4936]` | 4930, 4931, 4932, 4933, 4934, 4935, 4936 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:127` | event objective id in a content script `@unbuilt [4930, 4931, 4932, 4933]` | 4930, 4931, 4932, 4933 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:166` | event objective id in a content script `@turnstiles %{"" => 4501, "" => 4500}` | 4501, 4500 | #820 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:1174` | event objective id in a content script `ensure(ctx, 4346) ++` | 4346 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:45` | event objective id in a content script `@timer_bonus 3202` | 3202 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:48` | event objective id in a content script `@deathless 845` | 845 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:49` | event objective id in a content script `@dodging 847` | 847 | #242 |
