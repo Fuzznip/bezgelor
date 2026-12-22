@@ -94,27 +94,16 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     assert script_errors(zone) == []
   end
 
-  test "issue 2581: a group that is spread out along the ship has boarded once the last one has left the start" do
+  # (the client's row of the step counts one player: PublicEventObjective 1005, count 1)
+  test "issue 2581: one player of a group boards for all, wherever along the ship, while another is still at the start" do
     zone = zone()
     first = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_715)
-    last = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_716)
+    _behind = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_716)
     flush()
+    assert eventually(fn -> match?(%{members: 2}, event(zone, @event)) end, 3_000)
+    assert %{status: :active} = objective(zone, @event, 1005)
 
-    assert eventually(
-             fn -> match?(%{members: m} when map_size(m) == 2, event(zone, @event)) end,
-             3_000
-           )
-
-    # (one of the two is at the airlock: the step waits for the other)
     move(zone, first, {-1.3, -497.8, 97.6})
-
-    assert eventually(
-             fn -> match?(%{status: :active, count: 1}, objective(zone, @event, 1005)) end,
-             5_000
-           )
-
-    # (beside the circle of 5 m, round the crates of the hall)
-    move(zone, last, {-9.0, -499.9, 34.0})
     await_status(zone, @event, 1005, :succeeded)
     await_status(zone, @event, 228, :active)
     assert script_errors(zone) == []
