@@ -4,15 +4,16 @@ defmodule BezgelorData.Floors do
   meshes: what `BezgelorData.Terrain`, the ground alone, does not have.
 
   `tools/terrain/extract_floors.py` writes them as one `<Map>.bzf` per map into the terrain directory
-  (`BezgelorData.Terrain.dir/0`). It holds, for the 32 m cells within 64 m of a unit or of a flyer's patrol, the heights
-  of all surfaces at the middle of each 1 m square, floors above one another included. A height is within 1 m of the mesh at about nine
+  (`BezgelorData.Terrain.dir/0`). It holds, for the 32 m cells within 64 m of a unit or of a captured flyer's patrol,
+  the heights of the surfaces that look up at the middle of each 1 m square, floors above one another included
+  (what is left out: the script's header). A height is within 1 m of the mesh at about nine
   points of ten; at an edge or on a steep rock it can be the neighbour's.
 
   The files are generated from a client installation and are not part of the repository. Where a map has no file, or
-  the point lies outside its cells, `below/2` gives nothing and callers keep what they did without.
+  the point lies outside its cells, `at/3` gives nothing and callers keep what they did without.
 
-  A lookup opens the file and reads three small blocks (area, cell, the cell's packed heights): no process, no memory
-  held. It is made once per death of a flyer (`BezgelorWorld.Zone.CorpseFall`).
+  A lookup opens the file, unpacks the whole cell (4 KB on average, up to 60 KB) and keeps nothing: it is for single
+  events, not for ticks or lines of sight. Its one caller is the death of a flyer (`BezgelorWorld.Zone.CorpseFall`).
   """
 
   require Logger
@@ -26,38 +27,25 @@ defmodule BezgelorData.Floors do
   @grid_size 512
   @cell_size 32
   @squares @cell_size * @cell_size
-  # The top bit of a height: the terrain, in the files of maps `extract_terrain.py` does not write by itself.
+  # The top bit of a height: the terrain, in cells that were read while the map had no terrain file.
   @terrain 0x8000
   # The offset of a cell that was read and has no surface.
   @nothing 1
 
-  @typedoc "The highest surface of a building or prop, and the highest terrain, at or under a point (nil: none known)."
-  @type below :: %{floor: float() | nil, terrain: float() | nil}
+  @typedoc "A height, and whether it is a floor (of a building or a prop) or the terrain."
+  @type surface :: {float(), :floor | :terrain}
 
-  @none %{floor: nil, terrain: nil}
-
-  @doc "The surfaces at or under `{x, y, z}` in world `world_id`."
-  @spec below(non_neg_integer() | nil, {number(), number(), number()}) :: below()
-  def below(world_id, {_x, _y, _z} = position) when is_integer(world_id) do
+  @doc "All surfaces over and under `{x, z}` in world `world_id`, upwards; none where the files know nothing."
+  @spec at(non_neg_integer(), number(), number()) :: [surface()]
+  def at(world_id, x, z) do
     case Terrain.map_name(world_id) do
-      nil -> @none
-      map -> map_below(map, position)
+      nil -> []
+      map -> levels(map, x, z)
     end
   end
 
-  def below(_world_id, _position), do: @none
-
-  @doc "As `below/2`, on map `map` (`\"NewCentral\"`)."
-  @spec map_below(String.t(), {number(), number(), number()}) :: below()
-  def map_below(map, {x, y, z}) do
-    for {height, kind} <- levels(map, x, z), height <= y, reduce: @none do
-      # (upwards: the last one is the highest)
-      found -> Map.put(found, kind, height)
-    end
-  end
-
-  @doc "All surfaces over and under `{x, z}` on map `map`, upwards: `[{height, :floor | :terrain}]`."
-  @spec levels(String.t(), number(), number()) :: [{float(), :floor | :terrain}]
+  @doc "As `at/3`, on map `map` (`\"NewCentral\"`)."
+  @spec levels(String.t(), number(), number()) :: [surface()]
   def levels(map, x, z) when is_binary(map) and is_number(x) and is_number(z) do
     tx = floor(x) + @origin * @grid_size
     tz = floor(z) + @origin * @grid_size
@@ -154,8 +142,8 @@ defmodule BezgelorData.Floors do
       :persistent_term.put(key, reason)
 
       Logger.info(
-        "[Floors] no floors of buildings for map #{map} (#{path}: #{inspect(reason)}): a dead flyer falls to the " <>
-          "terrain; generate them with tools/terrain/extract_floors.py"
+        "[Floors] no floors of buildings for map #{map} (#{path}: #{inspect(reason)}): dead flyers do not come " <>
+          "to rest on them; generate them with tools/terrain/extract_floors.py"
       )
     end
   end

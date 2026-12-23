@@ -85,8 +85,9 @@ Without `--patch` it reads `$WILDSTAR_PATCH`, else `$XDG_DATA_HOME/bezgelor/clie
 
 The terrain files hold the ground only. `tools/terrain/extract_floors.py` adds the floors of buildings, platforms and
 bridges and the tops of props, one `<Map>.bzf` per map beside the terrain files. The server uses them for dead flying
-creatures, which come to rest on the floor under them. Without these files they fall through it to the terrain;
-nothing else changes. The files are optional.
+creatures, which come to rest on the floor under them. Without these files
+the server has only the terrain files: a flyer killed over a building can fall through its floor, and on a map without a
+terrain file it stays in the air. Nothing else reads the floors files. They are optional.
 
 1. Extract the tables first (above): the command reads `World.json` and the creatures from `BEZGELOR_DATA_DIR`. Make
    the terrain files too (`--terrain`).
@@ -106,8 +107,9 @@ nothing else changes. The files are optional.
    It writes to `BEZGELOR_TERRAIN_DIR`, else to `$XDG_DATA_HOME/bezgelor/terrain`, where the server reads
    (`--out` names another directory). It takes about half an hour, 1.5 GB of memory
    and 144 MB of disk for 44 maps. `--jobs 4` reads four areas at once, each in a process of its own with as much memory.
-4. The last line must end in `all ok`, and the command exits 0. It has then read every file back and
-   compared it with the captured creatures that stand on buildings. `--check` repeats that at any time, in a few
+4. The last line must end in `all ok`, and the command exits 0. It has then read every file back
+   and, for the three large maps (Eastern, Western, NewCentral), compared it with the captured creatures that stand on
+   buildings; the other maps have too few of them. `--check` repeats that at any time, in a few
    seconds.
 5. Restart nothing: the server opens the file at each lookup. For a server elsewhere, copy the terrain directory as in
    [docs/deploy/README.md](../../docs/deploy/README.md#game-data).
@@ -115,8 +117,9 @@ nothing else changes. The files are optional.
 A run that was stopped goes on where it was when the same command is given again. A map with an area that could not be
 read is not written; the command names the area and exits 1, and the next run tries it again.
 
-Run it again after units were placed in a part of the world that had none. It reads only the places the files do not
-have, so it ends within a minute when there is nothing new. To make a map anew, delete its `.bzf` file.
+Run it again after units were placed in a part of the world that had none. It reads only the places the files do
+not have, so it ends within a minute when there is nothing new. To make a map anew, delete its `.bzf` file and, if
+there is one, its `.work-floors-v1-<Map>` folder.
 
 ## Where the output goes, and how the server finds it
 

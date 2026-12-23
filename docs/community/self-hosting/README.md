@@ -45,7 +45,8 @@ Terrain heights and zone maps are optional. Add `--terrain` to the command above
 minutes; the server reads them from `BEZGELOR_TERRAIN_DIR`, default `~/.local/share/bezgelor/terrain`). Without them
 the server still runs, with no ground heights to check positions against, and takes a player's zone from the
 client's report. The [floors of buildings](../../../tools/extract/README.md#floors-of-buildings) are a separate optional
-step; without them a flying creature killed over a building falls through its floor. [tools/extract](../../../tools/extract/README.md) explains every option.
+step; without them a flying creature killed over a building can fall through its floor, and on a map without a terrain file,
+such as a dungeon, it stays in the air. [tools/extract](../../../tools/extract/README.md) explains every option.
 
 ## 3. Configure
 

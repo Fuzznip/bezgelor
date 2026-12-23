@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
   end
 
   # Floors on the Eastern map: the whole 32 m cell under {x, z} has the surfaces `heights`, upwards ({y, :terrain}: the
-  # terrain, as in the file of an instance).
+  # terrain, as in the file of a map without a terrain file).
   defp flat_floors(x, z, heights) do
     File.mkdir_p!(@tmp)
     {tx, tz} = {floor(x) + 64 * 512, floor(z) + 64 * 512}
@@ -202,6 +202,26 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert rest(-899.0) == :stay
     end
 
+    test "a floor a little over it is not under it" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-870.0])
+      assert rest(-871.5) == -900.0
+    end
+
+    test "terrain up to 5 m over it is the hill it fought beside: it stays, and does not fall under the ground" do
+      check = fn ->
+        assert rest(-901.0) == :stay
+        assert rest(-904.5) == :stay
+        assert rest(-905.5) == -950.0
+      end
+
+      flat_floors(@x, @z, [-950.0, {-900.0, :terrain}])
+      check.()
+      flat_floors(@x, @z, [-950.0])
+      flat_terrain(@x, @z, -900.0)
+      check.()
+    end
+
     test "a floor under the ground is no place for one killed over the ground, the ground none for one under it" do
       flat_terrain(@x, @z, -900.0)
       flat_floors(@x, @z, [-950.0])
@@ -278,7 +298,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert is_binary(dead)
     end
 
-    test "over a building it falls to the floor: the path, the corpse and its loot's place", c do
+    test "over a building it falls to the floor: the path and the corpse", c do
       flat_terrain(c.x, c.z, c.y - 60.0)
       flat_floors(c.x, c.z, [c.y - 60.0, c.y - 8.0, c.y + 5.0])
       {guid, cs} = loaded(c.spawn)
@@ -297,9 +317,28 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert {{:ok, :killed, _}, cs} = Creatures.damage(cs, guid, 0x2000_0001, 10_000_000, now())
       assert_receive {:fell, %{drop: drop}, %{creature_id: @striker}}
       assert_in_delta drop, 8.0, 0.1
-      assert_receive {:"$gen_cast", {:send_packet, :server_entity_command, _}}
-      {_, y, _} = Creatures.get(cs, guid, now()).entity.position
-      assert_in_delta y, c.y - 8.0, 0.1
+      assert_receive {:"$gen_cast", {:send_packet, :server_entity_command, fall}}
+
+      # The file's heights are in steps of 1/8 m.
+      floor = round((c.y - 8.0 + 2048) * 8) / 8 - 2048
+      assert Creatures.get(cs, guid, now()).entity.position == {c.x, floor, c.z}
+
+      assert {:fall, landing, ms} = CorpseFall.fall_to(floor, {c.x, c.y, c.z})
+      rotation = Creatures.get(cs, guid, now()).entity.rotation
+      <<_guid::binary-size(4), time::little-32, _::binary>> = fall
+
+      {:ok, w} =
+        ServerEntityCommand.write(
+          %ServerEntityCommand{
+            guid: guid,
+            time: time,
+            server_controlled: true,
+            commands: CorpseFall.commands({c.x, c.y, c.z}, landing, ms, rotation)
+          },
+          PacketWriter.new()
+        )
+
+      assert fall == PacketWriter.to_binary(w)
     end
 
     # The client's own parser takes the fall and the death state as sent (and

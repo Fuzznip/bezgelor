@@ -16,8 +16,8 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   2026-10-14: two Honeysting Strikers in Galeras). In retail a dying flyer fell
   to the ground, and over a building onto its floor (a Wired Buzzard of "We
   Built This Sentry", https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). The
-  server knew both; we take the terrain from the client's own map files
-  (`BezgelorData.Terrain`) and the floors from its collision meshes
+  recording does not show whether the server moved it. We take the terrain from
+  the client's own map files (`BezgelorData.Terrain`) and the floors from its collision meshes
   (`BezgelorData.Floors`).
 
   ## Who falls (designed)
@@ -41,11 +41,13 @@ defmodule BezgelorWorld.Zone.CorpseFall do
 
   One rule for all of them: the highest known surface that is not above the
   corpse. A floor counts up to 0.6 m over it, since its height is that of the
-  middle of a 1 m square. A steep rock or a spire is a surface like any other
+  middle of a 1 m square. Terrain up to 5 m over it is its ground, and it stays:
+  a melee flyer fights at its target's height, which beside a slope can be inside
+  the hill. Higher terrain, the roof of a cave, does not count. A steep rock or a spire is a surface like any other
   (no recording shows one). The floors are in a generated file per map
   (`tools/terrain/extract_floors.py`). Without it, or outside its cells, the
-  terrain is the only surface, and a flyer killed over a building falls through
-  its floor; without a terrain file either it stays in the air.
+  terrain is the only surface, and a flyer killed over a building can fall
+  through its floor; without a terrain file either it stays in the air.
 
   ## How
 
@@ -77,6 +79,9 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   @min_floor_drop 0.5
   # How far a floor of the file may lie over the feet of a unit that stands on it (`geometry.STEP`).
   @step 0.6
+  # Terrain up to this far over the corpse is the hill it fought beside; the captured flyers on a floor under the terrain
+  # have 13 m or more over them.
+  @inside_hill 5.0
   @gravity 9.8
   @min_fall_ms 250
   # NexusForever StateFlags.Unknown100: the client's ground bit
@@ -138,16 +143,20 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   defp fall_in(nil, _position), do: :stay
 
   defp fall_in(world_id, {x, y, z} = position) do
-    below = Floors.below(world_id, {x, y + @step, z})
+    surfaces = Floors.at(world_id, x, z)
+    floor = highest(surfaces, :floor, y + @step)
 
-    # (The terrain's own file is finer than the floors' and goes first. Terrain over the corpse, in a cave or a
-    # cellar, is not under it.)
-    ground = Terrain.height_at(world_id, x, z) || below.terrain
-    ground = if ground && ground <= y + @step, do: ground
+    # (The terrain's own file is finer than the floors' and goes first.)
+    ground = Terrain.height_at(world_id, x, z) || highest(surfaces, :terrain, y + @inside_hill)
+    ground = if ground && ground <= y + @inside_hill, do: ground
 
-    if below.floor && (ground == nil or below.floor > ground),
-      do: fall_to(below.floor, position, @min_floor_drop),
+    if floor && (ground == nil or floor > ground),
+      do: fall_to(floor, position, @min_floor_drop),
       else: fall_to(ground, position)
+  end
+
+  defp highest(surfaces, kind, limit) do
+    for({height, ^kind} <- surfaces, height <= limit, do: height) |> Enum.max(fn -> nil end)
   end
 
   @doc """

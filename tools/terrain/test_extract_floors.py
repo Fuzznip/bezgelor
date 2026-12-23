@@ -9,13 +9,16 @@ import math
 import os
 import sys
 import tempfile
+import time
 import unittest
+import warnings
 from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract_floors as floors  # noqa: E402
+from geometry import Unread  # noqa: E402
 from walk import Scene  # noqa: E402
 
 
@@ -78,7 +81,8 @@ class Columns(unittest.TestCase):
         finally:
             floors.CANDIDATES = before
         np.testing.assert_array_equal(whole, pieces)
-        self.assertGreaterEqual(len(whole[0]), 256 * 256 + 87 * 67)
+        self.assertEqual(len(set(whole[0].tolist())), 256 * 256)
+        self.assertEqual(len(set(whole[0][whole[1] > 7].tolist())), 87 * 67)
 
 
 class Rotation(unittest.TestCase):
@@ -191,6 +195,31 @@ class File(unittest.TestCase):
             self.assertEqual(floors.read_area(None), answers_[0])
             self.assertEqual(once.call_count, 3)
 
+    def test_a_damaged_file_is_read_again_where_it_is_damaged(self):
+        def results(tasks):
+            for _, area, cells, _ in tasks:
+                read.append((area, len(cells)))
+                yield answers(1, area, [(1, plate(0, 0, 200, 200, 7))])
+        areas, read = self.wanted((3, 2), self.AREA), []
+        self.make(areas, results)
+        whole = os.path.getsize(self.path)
+        for cut, again in ((3, [(self.AREA, 1)]), (whole - floors.HEADER - 9, [(self.AREA, 256), ((3, 2), 256)])):
+            with open(self.path, 'r+b') as f:
+                f.truncate(whole - cut)
+            read.clear()
+            self.make(areas, results)
+            self.assertEqual(sorted(read), sorted(again))
+            self.assertTrue(self.check([], areas)[0])
+            self.assertEqual(os.path.getsize(self.path), whole)
+
+    def test_an_empty_part_of_a_stopped_run_is_read_again(self):
+        work = os.path.join(self.out, '.work-floors-v1-Test')
+        os.mkdir(work)
+        open(os.path.join(work, '4040.part'), 'w').close()
+        self.assertTrue(self.make(self.wanted(self.AREA), lambda tasks: [
+            answers(1, a, [(1, plate(0, 0, 1, 1, 7))]) for _, a, *_ in tasks])[0])
+        self.assertEqual(floors.Floors(self.path).levels(.5, .5), [(7.0, False)])
+
     def test_an_area_that_cannot_be_read_leaves_the_map_unwritten(self):
         well, text = self.make(self.wanted(self.AREA), lambda tasks: [(self.AREA, 'out of memory', 0.0, [])])
         self.assertFalse(well)
@@ -225,6 +254,115 @@ class File(unittest.TestCase):
         self.assertFalse(self.check([])[0])
         os.remove(self.path)
         self.assertFalse(self.check([])[0])
+
+
+class Archive:
+    """Stands in for the client: plates in world coordinates, and the pieces that could not be read."""
+
+    def __init__(self, plates=(), bad=(), error=None):
+        self.plates, self.bad, self.error = plates, list(bad), error
+
+    def scene(self, world, lower, upper):
+        if self.error:
+            raise self.error
+        faces = np.concatenate(self.plates)
+        return Scene(faces, np.ones(len(faces), int), lower, upper), {1: 'prop'}, self.bad
+
+
+class Reading(unittest.TestCase):
+    AREA = 3, 2
+
+    def read(self, archive, cells=range(256)):
+        with mock.patch.object(floors, '_geometry', archive):
+            return floors.read_once((1, self.AREA, set(cells), False))
+
+    def test_every_cell_of_an_area_is_at_its_place(self):
+        x0, z0 = (3 - 64) * 512, (2 - 64) * 512
+        at = {(10, 20): 1, (300, 40): 2, (50, 400): 3, (500, 270): 4, (100, 200): 5}
+        archive = Archive([plate(x0 + x, z0 + z, x0 + x + 1, z0 + z + 1, y) for (x, z), y in at.items()])
+        area, cells, _, bad = self.read(archive)
+        self.assertEqual((area, set(cells), bad), (self.AREA, set(range(256)), []))
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'A.bzf')
+            floors.write_map(path, {area: cells})
+            found = floors.Floors(path)
+        self.assertEqual({p: found.levels(x0 + p[0] + .5, z0 + p[1] + .5) for p in at},
+                         {p: [(float(y), False)] for p, y in at.items()})
+        self.assertEqual(sum(1 for data in cells.values() if data), len(at))
+        # Some cells of the second block alone: 9 has the plate at (300, 40), nothing else is read or given.
+        cells = self.read(archive, {16 + 9, 16 + 10})[1]
+        self.assertEqual({i: bool(data) for i, data in cells.items()}, {16 + 9: True, 16 + 10: False})
+
+    def test_an_area_file_that_cannot_be_read_is_an_error_and_a_piece_is_not(self):
+        plates = [plate(0, 0, 1, 1, 0)]
+        for piece in (Unread('map/a/a.0203.area', 'truncated'), Unread('a.m3', '[Errno 5] Input/output error')):
+            self.assertIsInstance(self.read(Archive(plates, [piece]))[1], str)
+        _, cells, _, bad = self.read(Archive(plates, [Unread('a.m3', 'x'), Unread('b.i3', 'empty interior sector')]))
+        self.assertIsInstance(cells, dict)
+        self.assertEqual(bad, ['a.m3'])
+
+    def test_errors_of_the_disk_and_of_memory_are_tried_again_and_named(self):
+        for error, name in ((OSError(12, 'Cannot allocate memory'), 'OSError'), (MemoryError(), 'MemoryError'),
+                            (KeyError(5), 'KeyError')):
+            with mock.patch.object(floors, '_geometry', Archive(error=error)), \
+                    mock.patch.object(floors.time, 'sleep') as sleep:
+                answer = floors.read_area((1, self.AREA, {0}, False))
+            self.assertIn(name, answer[1])
+            self.assertEqual(sleep.call_count, 2)
+
+
+def refuse(_):
+    raise ValueError('expected build 16042')
+
+
+def nothing(_):
+    pass
+
+
+def slow(seconds):
+    time.sleep(seconds)
+    return seconds
+
+
+class Pool(unittest.TestCase):
+    def test_a_process_that_cannot_start_ends_the_run(self):
+        with self.assertRaises(floors.BrokenProcessPool), \
+                contextlib.redirect_stderr(io.StringIO()):
+            with floors.readers(refuse, None, 1) as pool:
+                pool.submit(slow, 0).result(timeout=30)
+
+    def test_an_error_does_not_wait_for_the_tasks_left(self):
+        start = time.time()
+        with self.assertRaises(KeyError):
+            with floors.readers(nothing, None, 1) as pool:
+                for _ in floors.each(pool, slow, [.2] * 100):
+                    raise KeyError
+        self.assertLess(time.time() - start, 10)
+
+
+class Choice(unittest.TestCase):
+    def test_who_flies_and_who_walks(self):
+        def row(flags, archetype=1, creation=0):
+            return {'flags': flags, 'creature2ArcheTypeId': archetype, 'CreationTypeEnum': creation}
+        for flags, flies, walks in ((0x20, True, False), (0x1000, True, False), (0x220, False, False),
+                                    (0x200, False, False), (0x4, False, True)):
+            self.assertEqual((floors.flies(row(flags)), floors.walks(row(flags))), (flies, walks), hex(flags))
+        self.assertFalse(floors.flies(row(0x20, 29)) or floors.walks(row(0, 29)) or floors.walks(row(0, 1, 2)))
+
+    def test_the_terrain_goes_in_where_there_is_no_terrain_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(floors.needs_terrain('Eastern', folder))
+            open(os.path.join(folder, 'Eastern.bzt'), 'w').close()
+            self.assertFalse(floors.needs_terrain('Eastern', folder))
+
+    @unittest.skipUnless(os.path.exists(floors.terrain.data_file('creatures_part1.json')), 'no extracted tables')
+    def test_the_archive_s_worlds_are_among_the_places(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore', ResourceWarning)  # (units.py leaves its files to be closed)
+            found = floors.places()
+        self.assertGreaterEqual(sum(world == 1421 for world, _, _ in found), 7360)
+        self.assertFalse(any(world == 1421 and creature for world, creature, _ in found))
+        self.assertTrue(any(world == 51 and creature for world, creature, _ in found))
 
 
 class Cells(unittest.TestCase):

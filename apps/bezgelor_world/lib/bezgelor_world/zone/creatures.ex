@@ -4077,8 +4077,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   Where a crab at `from` in world `world_id` runs, away from `away` (or in a direction set by `jitter`,
   -0.5..0.5 of a turn, without one): `{:ok, to}` on the terrain, or `:stay`.
 
-  The server knows only the terrain (`BezgelorData.Terrain`, the client's heightmaps), not buildings,
-  props or rocks placed on it. A way is clear when every #{@scurry_sample} m of it rises or drops no more
+  The way is tried on the terrain only (`BezgelorData.Terrain`, the client's heightmaps), not against
+  buildings, props or rocks placed on it. A way is clear when every #{@scurry_sample} m of it rises or drops no more
   than #{@scurry_step} m (a wall of rock, a cliff) and the ground keeps within #{@scurry_bump} m of the
   straight line run. The directions are tried the nearest to straight away first (a turn in
   #{@scurry_directions} steps), each #{inspect(@scurry_distances)} m far. `:stay` with no terrain file,

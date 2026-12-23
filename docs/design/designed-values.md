@@ -2590,7 +2590,7 @@ Within each area the most gameplay-relevant entries come first.
     eyes, 1.5 m above where they stand, may rise at most 0.5 m above it,
     sampled every metre. A unit more than 1 m under the terrain (a cave, a room
     under a hill) or a map without terrain counts as clear: only the terrain is
-    known, not buildings, props or water. A creature does not aggro across a
+    looked at, not buildings, props or water. A creature does not aggro across a
     ridge; in reach without a line it closes in to 1 m (a stationary one stops,
     and gives the target up).
   - *Reach of a targeted hit*: the primary target of a cast between a player
@@ -3409,24 +3409,31 @@ Within each area the most gameplay-relevant entries come first.
   Status: derived (client movement tick 0x1405b5070).
 - **Over a floor it falls from more than 0.5 m; a floor up to 0.6 m over it is the
   one it lies on.** The heights of the floors' file are those of the middle of
-  each 1 m square, so they are off by a little where a floor slopes. Where:
+  each 1 m square, so they are off by a little where a floor slopes. Not
+  covered: beside a ramp or stairs the floor can be more than 0.6 m over a flyer that
+  fights at its target's height; the corpse then falls past it. Where:
   `CorpseFall` `@min_floor_drop`, `@step`. Status: designed.
+- **Terrain up to 5 m over a dead flyer is its ground, and the corpse stays; higher
+  terrain does not count.** A melee flyer fights at its target's height, which beside a
+  slope can be inside the hill. The captured flyers on a floor under the terrain have
+  13 m or more over them. Where: `CorpseFall` `@inside_hill`. Status: designed.
 - **Floors file: heights 1 m apart; the upper of two surfaces less than 0.5 m apart;
   the client's invisible blocking volumes (`collision_*`) left out, as a corpse on
-  one would lie in the air; the 32 m cells within 64 m of a unit or a flyer's patrol.** Generated from
+  one would lie in the air; the 32 m cells within 64 m of a unit or a captured flyer's
+  patrol.** Generated from
   the client (`tools/terrain/extract_floors.py`), not committed, in
-  `BEZGELOR_TERRAIN_DIR`; without one, or outside its cells, a flyer falls to the
-  terrain (logged once per map). Where: `BezgelorData.Floors`. Status: designed.
+  `BEZGELOR_TERRAIN_DIR`; without one (logged once per map), or outside its cells, only the
+  terrain file counts. Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
-  path at constant speed; state 0x100 so the client puts it on its terrain at
-  the end; the corpse turns to its spawn facing. Where: `CorpseFall`
+  path at constant speed, sent with state 0x100 (the client's own ground
+  correction); the corpse turns to its spawn facing. Where: `CorpseFall`
   `@gravity`, `@min_fall_ms`, `commands/4`. Status: guess (no capture of a
   retail fall).
 - **Swimmers stay where they die; objects (nests, crystals) too.** Where:
   `CorpseFall.flyer_row?/1`. Status: guess.
 - **Terrain files are generated from the client (`tools/terrain/extract_terrain.py`),
   not committed: `BEZGELOR_TERRAIN_DIR`, default `$XDG_DATA_HOME/bezgelor/terrain`;
-  without one a flyer falls to a floor of the floors' file only, and without
+  without one only the floors' file counts, and without
   either nothing falls** (logged once per map). Where:
   `BezgelorData.Terrain.dir/0`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
@@ -16944,7 +16951,7 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
   then starts no gathering cast. Its way is checked over the terrain (`scurry_target/4`):
   no step of more than 1.2 m in 1.5 m (a wall of rock, a cliff), ground within 1 m of the
   line it runs; with no terrain file, or off the terrain (a cave), it does not run. Props
-  and buildings are not known to the server. Basis: a retail recording
+  and buildings are not looked at. Basis: a retail recording
   (youtu.be/3bTTZ3HxRVE at 6:06-6:16) shows such a crab standing and mined on; the chance,
   distance and direction are designed. Status: designed; client check.
 - **Active relic nodes** (`Zone.ActiveRelicNodes`). A gathered relic node of the open world
@@ -21789,7 +21796,7 @@ ours**, labelled in the JSON.
 - `The Phageborn Convergence's four bosses of the week 2,500,000 each (the wiki's 10,000,000 x 0.45 is 4,500,000): killed in 6:13 with no deaths` — at 4,500,000 each the raid did not kill one boss in nine minutes (Equalize and the midphases undo damage, and the Leader's cones killed 16); with the bots stepping out of the cones' channels (Essence Rot 30 s, Piercing Vision 55 s) and the health at 0.556 of that, the council falls — `genetic-archives.json` units (`tools/research/genetic_archives.py` `SIM_TUNED`), `test/encounter_sim/genetic_archives_sim_test.exs` (`SIM_MEMBER_HEALTH`) — designed (simulated, #331)
 - `Dreadphage Ohmna 11,025,000 stays untuned: the 20-bot raid did not kill her at 7,000,000, 5,000,000 or 3,000,000` — it left her at 32, 27 (or 14) and 22 % with 8 to 19 deaths: the raid dies of her Body Slams, Torrents and the Maws before the health matters, so the lever is the bots' play of the cores and leeches, not her health (#212) — `genetic-archives.json` tuning — to tune
 - `X-89's floor: 61 hexagonal platforms (circumradius 11, 19.05 m apart, four rings) around the encounter anchor` — one platform is Superheated Vapor Dispersion's footprint (47469: 19.05 x 11 square + two 120-degree r11 cones = a hexagon, derived); four rings fill the radius-80 arena (guess) — `GeneticArchives.ExperimentX89.hexes/1` — guess (client check: the real platforms are map props)
-- `A player on no standing platform at two floor checks 1 s apart falls (killed); a Strain Bomb carrier doesn't` — the server has no floor geometry, one stride over a gap is allowed — `ExperimentX89` — designed
+- `A player on no standing platform at two floor checks 1 s apart falls (killed); a Strain Bomb carrier doesn't` — the check reads no floor geometry, one stride over a gap is allowed — `ExperimentX89` — designed
 - `Shattering Shockwave destroys the farthest platform its 85 m x 24 m line touches; Corruption Globule (5 s) the platform under its target; Strain Bomb (10 s, every 4th on the tank) every platform within 30 m of its carrier, 40 % health to players within 50 m, the carrier put back on the nearest platform` — reference mechanics; 30 m is our reading of "about 10 hexes"; 47286 has no telegraph to deliver its damage — `ExperimentX89` — guess / designed
 - `X-89 cadences: Shout 30 s, Spew 25 s, Shockwave 12 s, Globule 15 s, Strain Bomb 40 s, Vapor 20 s; Mighty Leap when the tank is more than 30 m away` — no published timers — `genetic-archives.json`, `ExperimentX89` — guess
 - `Kuralak: six outer pillars on a 45 m ring; inner pillars cast Tainted Ventilation every 20 s in phase 1; phase 2 at 70 %; interrupt armor 1 while she hides, 0 for DNA Siphon's channel, infinite otherwise` — RaidCore warns at 74 %; outer pillar positions unknown — `GeneticArchives.Kuralak` — guess
@@ -23320,8 +23327,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   down, raised out of the terrain). A circuit is drawn again, smaller each time (1, 0.8, 0.6, 0.45, 0.3 of the
   radius, twice each), when one of its legs passes within 2 m of a unit the instance places (shoppers, clerks, nests;
   the unit beside the slank's own home is not counted); where none is clear the first stands. A Nest Slank's circuit is seeded by its nest's place and its number, keeps every point at least 4 m from the nest (a slank that paced beside its nest never ran out) and is drawn up to 40 times at each of three sizes (1, 0.8, 0.65) before a smaller one is tried. The 2 m, the shares and
-  the draws are our choice. Not knowable: the client map's own props (hedges, planters, the wheel's frame) are in no
-  file we have, so a leg may still run through one. Provenance `guess`. Status: designed.
+  the draws are our choice. Not covered: the client map's own props (hedges, planters, the wheel's frame) are not in
+  the terrain file, so a leg may still run through one. Provenance `guess`. Status: designed.
 - **A caught slank lies in the net and counts once** (2026-12-21). Retail (recordings, B and H): "a slank in it lies in
   a yellow net, shows 'Disable', and counts"; 20 catches finish the step, 5% each. The client's rows: the catcher is
   Spell4 77191 (cooldown 4 s, 20 m), a Proxy to 77192 whose rows are a RavelSignal, SetBusy, Fluff and a CCStateSet of
