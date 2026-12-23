@@ -10,7 +10,7 @@ defmodule BezgelorData.Floors do
   points of ten; at an edge or on a steep rock it can be the neighbour's.
 
   The files are generated from a client installation and are not part of the repository. Where a map has no file, or
-  the point lies outside its cells, `at/3` gives nothing and callers keep what they did without.
+  the point lies outside its cells, `at/3` says `:unknown` and callers keep what they did without.
 
   A lookup opens the file, unpacks the whole cell (4 KB on average, up to 60 KB) and keeps nothing: it is for single
   events, not for ticks or lines of sight. Its one caller is the death of a flyer (`BezgelorWorld.Zone.CorpseFall`).
@@ -35,17 +35,20 @@ defmodule BezgelorData.Floors do
   @typedoc "A height, and whether it is a floor (of a building or a prop) or the terrain."
   @type surface :: {float(), :floor | :terrain}
 
-  @doc "All surfaces over and under `{x, z}` in world `world_id`, upwards; none where the files know nothing."
-  @spec at(non_neg_integer(), number(), number()) :: [surface()]
+  @doc """
+  All surfaces over and under `{x, z}` in world `world_id`, upwards; `:unknown` where there is no file that can be used,
+  or the point is outside its cells.
+  """
+  @spec at(non_neg_integer(), number(), number()) :: [surface()] | :unknown
   def at(world_id, x, z) do
     case Terrain.map_name(world_id) do
-      nil -> []
+      nil -> :unknown
       map -> levels(map, x, z)
     end
   end
 
   @doc "As `at/3`, on map `map` (`\"NewCentral\"`)."
-  @spec levels(String.t(), number(), number()) :: [surface()]
+  @spec levels(String.t(), number(), number()) :: [surface()] | :unknown
   def levels(map, x, z) when is_binary(map) and is_number(x) and is_number(z) do
     tx = floor(x) + @origin * @grid_size
     tz = floor(z) + @origin * @grid_size
@@ -57,15 +60,18 @@ defmodule BezgelorData.Floors do
         {:ok, cell} ->
           square(cell, rem(tz, @cell_size) * @cell_size + rem(tx, @cell_size))
 
-        :none ->
+        :nothing ->
           []
+
+        :not_read ->
+          :unknown
 
         {:error, reason} ->
           unusable(map, path, reason)
-          []
+          :unknown
       end
     else
-      []
+      :unknown
     end
   end
 
@@ -94,7 +100,8 @@ defmodule BezgelorData.Floors do
          {:ok, <<packed::binary-size(^size)>>} <- :file.pread(fd, cell_at + 4, size) do
       unpack(packed)
     else
-      {:ok, offset} when offset in [0, @nothing] -> :none
+      {:ok, 0} -> :not_read
+      {:ok, @nothing} -> :nothing
       {:ok, <<_::binary-size(8)>>} -> {:error, :bad_version}
       {:error, reason} -> {:error, reason}
       _ -> {:error, :cut_short}

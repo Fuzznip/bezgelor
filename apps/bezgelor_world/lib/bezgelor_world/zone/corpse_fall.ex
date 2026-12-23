@@ -46,9 +46,11 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   inside the hill. Higher terrain, the roof of a cave, does not count. A steep
   rock or a spire is a surface like any other (no recording shows one). The
   floors are in a generated file per map (`tools/terrain/extract_floors.py`).
-  Without it, or outside its cells, the terrain is the only surface, and a flyer
-  killed over a building can fall through its floor; without a terrain file
-  either it stays in the air.
+  Without it, or outside its cells, a flyer comes down to the floor its spawn
+  names (`floor`, a script's `:spawn` option: the attackers of a holdout that come
+  in on one). When it names none, the terrain is the only surface, and a flyer
+  killed over a building can fall through its floor; without a terrain file either
+  it stays in the air.
 
   ## How
 
@@ -62,8 +64,9 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   own ground at the end. On a floor it does not: the client's correction knows the
   terrain only, and drew a corpse on a floor 1.6 m over it that much too low, with
   only its top above the floor (seen in the client 2026-12-23). The entity's
-  position is the landing point at once: the loot, a player who comes into view
-  later and the corpse's despawn all use it.
+  position is the landing point at once: a player who comes into view later and
+  the corpse's despawn use it, and so does the loot, unless it would lie out of
+  the party's reach there (`BezgelorWorld.Zone.Loot`).
   """
 
   import Bitwise
@@ -121,37 +124,33 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   @doc """
   Where a creature that died at `position` in world `world_id` comes to rest:
   `{:fall, landing, fall_ms, surface}` for a flyer above a surface, else `:stay`.
-  `height_fun` (`fn x, z -> y | nil end`) names the only surface there is;
-  left out, it is the highest of the world's floors and its terrain.
+  The surface is the highest of the world's floors and its terrain; where the floors' files know nothing it is
+  `spawn_floor`, the height its script spawned it on, when there is one.
   """
   @spec landing(
           non_neg_integer() | nil,
           non_neg_integer() | nil,
           {number(), number(), number()},
-          (number(), number() ->
-             number() | nil)
-          | nil
-        ) ::
-          fall() | :stay
-  def landing(world_id, creature_id, position, height_fun \\ nil)
+          number() | nil
+        ) :: fall() | :stay
+  def landing(world_id, creature_id, position, spawn_floor \\ nil)
 
-  def landing(world_id, creature_id, {x, y, z}, height_fun)
+  def landing(world_id, creature_id, {x, y, z}, spawn_floor)
       when is_number(x) and is_number(y) and is_number(z) do
-    if flyer?(creature_id) do
-      if height_fun,
-        do: fall_to(height_fun.(x, z), {x, y, z}),
-        else: fall_in(world_id, {x, y, z})
+    if world_id && flyer?(creature_id) do
+      case Floors.at(world_id, x, z) do
+        :unknown when is_number(spawn_floor) -> fall_to(spawn_floor, {x, y, z}, :floor)
+        :unknown -> fall_among([], world_id, {x, y, z})
+        surfaces -> fall_among(surfaces, world_id, {x, y, z})
+      end
     else
       :stay
     end
   end
 
-  def landing(_world_id, _creature_id, _position, _height_fun), do: :stay
+  def landing(_world_id, _creature_id, _position, _spawn_floor), do: :stay
 
-  defp fall_in(nil, _position), do: :stay
-
-  defp fall_in(world_id, {x, y, z} = position) do
-    surfaces = Floors.at(world_id, x, z)
+  defp fall_among(surfaces, world_id, {x, y, z} = position) do
     floor = highest(surfaces, :floor, y + @step)
 
     # (The terrain's own file is finer than the floors' and goes first.)

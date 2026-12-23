@@ -181,12 +181,13 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
     end
 
     test "landing/4 only for flyers" do
-      ground = fn _x, _z -> -855.0 end
+      flat_terrain(1.0, 3.0, -855.0)
 
       assert {:fall, _, _, :terrain} =
-               CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0}, ground)
+               CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0})
 
-      assert CorpseFall.landing(@galeras, 22_610, {1.0, -835.0, 3.0}, ground) == :stay
+      assert CorpseFall.landing(@galeras, 22_610, {1.0, -835.0, 3.0}) == :stay
+      assert CorpseFall.landing(nil, @striker, {1.0, -835.0, 3.0}, -850.0) == :stay
     end
   end
 
@@ -279,6 +280,31 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
 
       assert {:fall, _, _, :floor} = landing.(-860.0)
       assert {:fall, _, _, :terrain} = landing.(-880.0)
+    end
+
+    test "the floor its spawn names counts only where the floors' file knows nothing" do
+      rest = fn y ->
+        case CorpseFall.landing(@galeras, @striker, {@x, y, @z}, -880.0) do
+          {:fall, {_, height, _}, _, surface} -> {height, surface}
+          :stay -> :stay
+        end
+      end
+
+      flat_terrain(@x, @z, -900.0)
+      assert rest.(-860.0) == {-880.0, :floor}
+      assert rest.(-880.4) == :stay
+
+      # The file covers another place.
+      flat_floors(@x + 1000, @z, [-870.0])
+      assert rest.(-860.0) == {-880.0, :floor}
+
+      # It covers this one: a floor over the spawn's, one under it, none.
+      flat_floors(@x, @z, [-870.0])
+      assert rest.(-860.0) == {-870.0, :floor}
+      flat_floors(@x, @z, [-890.0])
+      assert rest.(-860.0) == {-890.0, :floor}
+      flat_floors(@x, @z, [])
+      assert rest.(-860.0) == {-900.0, :terrain}
     end
 
     test "a ground creature stays, whatever is under it" do
@@ -375,6 +401,20 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
         )
 
       assert fall == PacketWriter.to_binary(w)
+    end
+
+    test "stays on the floor of a building its spawn names, the terrain far below", c do
+      flat_terrain(c.x, c.z, c.y - 15.0)
+
+      for floor <- [c.y - 0.3, c.y - 1.0, c.y - 5.0] do
+        {guid, cs} = loaded(Map.put(c.spawn, :floor, floor))
+
+        assert {{:ok, :killed, _}, cs} =
+                 Creatures.damage(cs, guid, 0x2000_0001, 10_000_000, now())
+
+        {_, y, _} = Creatures.get(cs, guid, now()).entity.position
+        assert_in_delta y, if(floor == c.y - 0.3, do: c.y, else: floor), 0.2
+      end
     end
 
     # The client's own parser takes the fall and the death state as sent (and

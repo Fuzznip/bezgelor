@@ -3394,7 +3394,8 @@ Within each area the most gameplay-relevant entries come first.
   client never lowers a dead unit itself, and NexusForever's OnDeath sends
   nothing about movement). The heights are the client's own terrain
   (`BezgelorData.Terrain`, from the map files) and collision meshes
-  (`BezgelorData.Floors`). Steep rocks and spires count as surfaces too: ours, no
+  (`BezgelorData.Floors`), or the floor its spawn names where those files know
+  nothing. Steep rocks and spires count as surfaces too: ours, no
   recording shows one. Where: `zone/corpse_fall.ex`. Status: designed (behaviour
   reference, the rest below guess).
 - **Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not
@@ -3422,7 +3423,8 @@ Within each area the most gameplay-relevant entries come first.
   one would lie in the air; the 32 m cells within 64 m of a unit or a captured flyer's
   patrol.** Generated from
   the client (`tools/terrain/extract_floors.py`), not committed, in
-  `BEZGELOR_TERRAIN_DIR`; without one (logged once per map), or outside its cells, only the
+  `BEZGELOR_TERRAIN_DIR`; without one (logged once per map), or outside its cells, a flyer
+  falls to the floor its spawn names (`floor`: a holdout's attackers), else only the
   terrain file counts. Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
   path at constant speed; the corpse turns to its spawn facing. On the terrain it is sent
@@ -7642,8 +7644,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   - Designed: defenders who run off keep to the terrain where the straight line is more than 1.5 m from it.
   - A flyer among the attackers that came in on a building's floor (its point has a height of its own, more than 2 m from
     the terrain there) comes to rest at that height when it dies (`floor`): the dead Wired Buzzard lies on the station's floor in "We Built This Sentry"
-    (https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). A flyer of any other spawn still falls to the terrain
-    (`Zone.CorpseFall`).
+    (https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). That height
+    counts only where the generated floors' files know nothing (`Zone.CorpseFall`).
   - Guess: that a defender can die, and that the run goes on while one lives (no recording shows a death; the client
     has a loss by the defenders' death, `FailDefenceDeath`); that the unit a holdout was started with cannot (it is
     left with 1 health: its event is not of the Defend kind, and the client has no loss for it), and that it has all

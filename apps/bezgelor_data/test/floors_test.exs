@@ -100,16 +100,16 @@ defmodule BezgelorData.FloorsTest do
     assert Floors.levels("Far", -1184.5, -8607.5) == [{-952.5, :floor}]
     assert Floors.levels("Far", -1185.5, -8607.5) == []
     assert Floors.levels("Far", -1184.5, -8606.5) == []
-    assert Floors.levels("Far", -1183.5, -8607.5) == []
+    assert Floors.levels("Far", -1183.5, -8607.5) == :unknown
   end
 
-  test "nothing without a file, or outside its cells and the map" do
+  test "unknown without a file, or outside its cells and the map; nothing where it was read" do
     write_map("House", %{{5, 7} => [raw(-20.0)]})
 
-    assert Floors.levels("Nowhere", 5.0, 7.0) == []
-    assert Floors.levels("House", 5.0, 700.0) == []
-    assert Floors.levels("House", 40.0, 7.0) == []
-    assert Floors.levels("House", 1.0e9, 7.0) == []
+    assert Floors.levels("Nowhere", 5.0, 7.0) == :unknown
+    assert Floors.levels("House", 5.0, 700.0) == :unknown
+    assert Floors.levels("House", 40.0, 7.0) == :unknown
+    assert Floors.levels("House", 1.0e9, 7.0) == :unknown
 
     # The cell beside it was read and has no surface: that is no fault of the file.
     path = Path.join(@tmp, "House.bzf")
@@ -120,29 +120,29 @@ defmodule BezgelorData.FloorsTest do
     assert reason("House") == nil
   end
 
-  test "a file that cannot be used says why, and gives nothing" do
+  test "a file that cannot be used says why, and knows nothing" do
     house = %{{5, 7} => [raw(-20.0)]}
     write_map("Cut", house)
     path = Path.join(@tmp, "Cut.bzf")
     whole = File.read!(path)
     File.write!(path, binary_part(whole, 0, byte_size(whole) - 4))
-    assert Floors.levels("Cut", 5.0, 7.0) == []
+    assert Floors.levels("Cut", 5.0, 7.0) == :unknown
     assert reason("Cut") == :cut_short
 
     # Another version, with a surface there.
     <<"BZFL", 1::little-32, rest::binary>> = whole
     File.write!(Path.join(@tmp, "Old.bzf"), ["BZFL", <<2::little-32>>, rest])
-    assert Floors.levels("Old", 5.0, 7.0) == []
+    assert Floors.levels("Old", 5.0, 7.0) == :unknown
     assert reason("Old") == :bad_version
 
     area = 64 * 128 + 64
     write_file("Garbled", <<4::little-32, "nope">>, area, 0)
-    assert Floors.levels("Garbled", 5.0, 7.0) == []
+    assert Floors.levels("Garbled", 5.0, 7.0) == :unknown
     assert reason("Garbled") == :bad_cell
 
     short = :zlib.compress(:binary.copy(<<1>>, 1024) <> <<0, 0>>)
     write_file("Short", <<byte_size(short)::little-32, short::binary>>, area, 0)
-    assert Floors.levels("Short", 5.0, 7.0) == []
+    assert Floors.levels("Short", 5.0, 7.0) == :unknown
     assert reason("Short") == :bad_cell
   end
 
