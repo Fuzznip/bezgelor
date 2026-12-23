@@ -50,7 +50,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       other rows (a Departures Terminal's Activate, Q3222's cast at its map marker, a
       quest ability's own SpellSuccess), so dropping the signal loses a visual, not
       progress. 61 quest items and about 40 quests carry one; none of the server's credit
-      routes reads it.
+      routes reads it. A creature's execution hands the units its rows reached and their
+      signals to the creature's scripts (`Spell.Caster`, `on_ravel_signal`): a script that
+      counts what the row marks, as the Protostar Hazard Training Course counts the hits of
+      its hazards (signal 15625, in the phase that hurts).
     * ChangeDisplayName (82): nothing, listed in ServerSpellGo for its target; the client renames
       the unit. WildStar64.exe 1.7.8.16042: the reader of a target's effect entries (0x140718120)
       has a case of its own for type 82 (0x14071852e), whose 0x1405d9db0 looks up the row's
@@ -62,6 +65,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ServerCombatLog
   alias BezgelorWorld.Faction
+  alias BezgelorWorld.Group.Manager, as: GroupManager
   alias BezgelorWorld.Spell.{
     AuraEffects,
     CooldownModifier,
@@ -508,6 +512,12 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     end
   end
 
+  # A kind 14 row (a leap along the way the player is running) of a pad's spell: the Torine Leap Runes of
+  # Surf's Way Up (`Zone.SpeedPads`). The client flies it as it does a kind 11 jump. Any other kind 14 row
+  # is moved as before.
+  defp lifts_player?(%{dataBits00: 14}, %{unit: %{type: :player} = unit}, spell4, caster_unit),
+    do: unit.guid == caster_unit.guid and SpeedPads.pad_spell?(Map.get(spell4, :id))
+
   defp lifts_player?(_effect, _t, _spell4, _caster_unit), do: false
 
   # A cast lists one kind 11 row per player: a later row of the same spell is not listed again.
@@ -628,8 +638,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     mode = Map.get(effect, :dataBits00, 0)
 
     # Other units are only pushed or pulled when hostile to the caster, but a player's pull also
-    # brings in the allies it reaches (Medic's Extricate: "Restore ... health and Pull N party members",
-    # ForcedMove kind 9 on its telegraph's targets; GitHub #2618).
+    # brings in the members of the player's own group, or of its team in a match, that it reaches (Medic's
+    # Extricate: "Restore ... health and Pull N party members", ForcedMove kind 9 on its telegraph's targets;
+    # GitHub #2618).
     destination =
       cond do
         t.unit.guid == caster_unit.guid ->
@@ -638,9 +649,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
         ally_pull?(mode, t.unit, caster_unit) ->
           target_move(mode, t.unit, caster_unit, distance)
 
-        # (not one immune to crowd control: a script's `cc_immune`, Wrathbone)
+        # (not one immune to crowd control: a script's `cc_immune`, Wrathbone; nor a gathering
+        # node, entity type 5, a fixed object: Grapple pulled a tree, issue 2577)
         Map.get(t.unit, :type) == :creature and Map.get(t.unit, :alive?, true) and
-            not Map.get(t.unit, :cc_immune?, false) and Faction.units_hostile?(caster_unit, t.unit) ->
+            not Map.get(t.unit, :cc_immune?, false) and Map.get(t.unit, :entity_type) != 5 and
+            Faction.units_hostile?(caster_unit, t.unit) ->
           target_move(mode, t.unit, caster_unit, distance)
 
         true ->
@@ -776,11 +789,22 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   defp target_move(_mode, _target, _caster, _distance), do: nil
 
+  # (whatever its faction: a group may hold both, and any player may heal any other; `healable?/2` leaves out duel
+  # and match opponents)
   defp ally_pull?(mode, target, caster) do
     (mode in @move_to or mode in @move_pull) and Map.get(caster, :type) == :player and
-      Map.get(target, :type) == :player and not Faction.units_hostile?(caster, target) and
-      healable?(target, caster)
+      Map.get(target, :type) == :player and same_side?(caster, target) and healable?(target, caster)
   end
+
+  # Two players of one group (a raid is one group too), or of one team in a battleground or an arena: a match
+  # puts its teams in no group (`Matching.Manager.match_group/2`).
+  defp same_side?(%{pvp_team: team}, %{pvp_team: team}) when team != nil, do: true
+
+  defp same_side?(%{character_id: caster_id}, %{character_id: target_id})
+       when is_integer(caster_id) and is_integer(target_id),
+       do: target_id in GroupManager.members(caster_id)
+
+  defp same_side?(_caster, _target), do: false
 
   # A point `stop` short of `to`, coming from `from` (height of `to`).
   defp toward({fx, _fy, fz}, {tx, ty, tz}, stop) do

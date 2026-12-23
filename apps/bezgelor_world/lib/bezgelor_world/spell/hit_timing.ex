@@ -102,7 +102,8 @@ defmodule BezgelorWorld.Spell.HitTiming do
 
   @doc """
   The model a unit shows and the ModelSequenceByWeapon index of its weapon: a creature's
-  Creature2DisplayInfo model, a player's Race model and class weapon. `nil` when unknown.
+  Creature2DisplayInfo model and the weapon its Creature2 row gives it (`Store.held_weapon/1`), a player's
+  Race model and class weapon. `nil` when unknown.
   """
   @spec caster_model(map()) :: {pos_integer(), non_neg_integer()} | nil
   def caster_model(%{type: :player} = unit) do
@@ -112,5 +113,12 @@ defmodule BezgelorWorld.Spell.HitTiming do
     end
   end
 
-  def caster_model(unit), do: Store.display_model(Map.get(unit, :display_info))
+  def caster_model(unit) do
+    with {model, _} = shown <- Store.display_model(Map.get(unit, :display_info)) do
+      case Store.held_weapon(Map.get(unit, :creature_id)) do
+        {_type, weapon} -> {model, weapon}
+        nil -> shown
+      end
+    end
+  end
 end

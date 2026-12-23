@@ -347,6 +347,9 @@ defmodule BezgelorWorld.Sweep.Audit do
     target_reasons(o, {:activate, use}, ctx) ++ target_reasons(o, {:kill, fight}, ctx)
   end
 
+  # The holdout brings its attackers (`Scope.places/1`).
+  defp target_reasons(o, {:holdout, holdout}, ctx), do: target_reasons(o, {:kill, Knowledge.attackers(holdout)}, ctx)
+
   # The quest's item is used on the targets: they must spawn, and the item must exist.
   defp target_reasons(o, {:use_item, _item_id, ids}, _ctx) do
     spawned = Enum.filter(ids, &Scope.spawned?/1)

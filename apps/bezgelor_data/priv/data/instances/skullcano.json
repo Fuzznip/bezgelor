@@ -3197,6 +3197,25 @@
    "provenance": "guess"
   },
   {
+   "id": "sk-bounty-board",
+   "creature_id": {
+    "normal": 24285,
+    "veteran": 24285
+   },
+   "name": "Bounty Board",
+   "position": [
+    632.22,
+    -997.55,
+    -219.49
+   ],
+   "yaw": 167.7,
+   "basis": "Creature2 24285 \"[SK] Hazardous Jobs Terminal\", the only receiver of Inspecting Skullcano Island (Quest2 7598: \"Check the Bounty Board on Skullcano Island\"), at the quest's receiver location WorldLocation2 17870 (derived)",
+   "role": "object",
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "derived"
+  },
+  {
    "id": "sk-a1-1",
    "creature_id": {
     "normal": 24499,

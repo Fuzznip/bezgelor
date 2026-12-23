@@ -251,6 +251,8 @@ defmodule BezgelorData.Store do
     :race_models,
     :spell_sequences,
     :weapon_sequences,
+    # The kind of weapon an ItemDisplay is (ModelEvents.json): what a creature holds
+    :item_weapons,
     # A spell's AoE target constraints and AoE target prerequisites (Spell4
     # spell4AoeTargetConstraintsId, prerequisiteIdAoeTarget, prerequisiteIdAoePreferredTarget), by Spell4 id
     :spell4_aoe_targets,
@@ -757,7 +759,8 @@ defmodule BezgelorData.Store do
   end
 
   @doc """
-  What housing decor chest `item_id` (Item2Type 451) gives when opened, or nil when it has no source:
+  What housing decor chest `item_id` (Item2Type 451), or Expedition Supplies bag, gives when opened, or nil
+  when it has no source:
   `%{open: :all | :one, picks: pos_integer(), contents: [{item_id, n}], account_items: [account_item_id]}`.
   With `open: :all` every item comes, `n` of each; with `:one` `picks` different items, `n` their weights.
   `priv/data/decor_chests.json`,
@@ -1831,8 +1834,8 @@ defmodule BezgelorData.Store do
   end
 
   @doc """
-  The model a Creature2DisplayInfo shows and the ModelSequenceByWeapon index of the weapon it
-  holds: `{model, weapon}`, or `nil` when the model has no hit times.
+  The model a Creature2DisplayInfo shows and the ModelSequenceByWeapon index of a weapon among its items, 0 in
+  every row (what a creature holds is `held_weapon/1`): `{model, weapon}`, or `nil` when the model has no hit times.
   """
   @spec display_model(non_neg_integer() | nil) :: {pos_integer(), non_neg_integer()} | nil
   def display_model(display_info) when is_integer(display_info) and display_info > 0 do
@@ -1878,6 +1881,46 @@ defmodule BezgelorData.Store do
   end
 
   def model_event_ms(_model, _sequence, _event), do: 0
+
+  @model_event_hit 2
+
+  @doc """
+  Does a model have an animation for ModelSequence `sequence`, its own or one up the fallback chain? (A ModelEvents.json
+  without `plays` does not say: one with a Hit, then.)
+  """
+  @spec model_plays?(pos_integer() | nil, pos_integer() | nil) :: boolean()
+  def model_plays?(model, sequence) when is_integer(model) and is_integer(sequence) do
+    case get(:model_hits, model) do
+      {:ok, %{plays: plays}} -> sequence in plays
+      _ -> model_event_ms(model, sequence, @model_event_hit) > 0
+    end
+  end
+
+  def model_plays?(_model, _sequence), do: false
+
+  @doc "The file name of a model (as `display_model/1` numbers it), in lower case; `nil` for an unknown one."
+  @spec model_file(pos_integer() | nil) :: String.t() | nil
+  def model_file(model) when is_integer(model) do
+    with {:ok, %{path: path}} when is_binary(path) <- get(:model_hits, model), do: Path.basename(path), else: (_ -> nil)
+  end
+
+  def model_file(_model), do: nil
+
+  @doc """
+  The weapon a creature holds, `{item2_type, weapon}` (`weapon` a ModelSequenceByWeapon index, 1-10), or `nil`: the
+  ItemDisplay its Creature2 row names in `itemIdDisplayItemRight`. No Creature2DisplayInfo has a weapon.
+  """
+  @spec held_weapon(non_neg_integer() | nil) :: {pos_integer(), 1..10} | nil
+  def held_weapon(creature_id) when is_integer(creature_id) do
+    with {:ok, %{itemIdDisplayItemRight: display}} when is_integer(display) and display > 0 <- get_creature_full(creature_id),
+         {:ok, %{type: type, weapon: weapon}} <- get(:item_weapons, display) do
+      {type, weapon}
+    else
+      _ -> nil
+    end
+  end
+
+  def held_weapon(_creature_id), do: nil
 
   @doc """
   Client ClientSideInteraction row (the window of a castMethod 5 spell, named by its Spell4Base
@@ -3459,6 +3502,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:race_models, "ModelEvents.json", "racemodels") end,
       fn -> load_client_table(:spell_sequences, "ModelEvents.json", "spellsequences") end,
       fn -> load_client_table(:weapon_sequences, "ModelEvents.json", "weaponsequences") end,
+      fn -> load_client_table(:item_weapons, "ModelEvents.json", "itemweapons") end,
       fn -> load_client_table(:spell4_aoe_targets, "Spell4AoeTarget.json", "spell4aoetarget") end,
       fn ->
         load_client_table(
@@ -3801,6 +3845,7 @@ defmodule BezgelorData.Store do
     Logger.info("Achievement index: #{ach_time}ms")
 
     total_time = System.monotonic_time(:millisecond) - start_time
+    report_unarmed()
     Logger.info("Game data loaded in #{total_time}ms: #{inspect(stats())}")
   end
 
@@ -3942,6 +3987,16 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load #{key} from #{json_file}: #{inspect(reason)}")
+    end
+  end
+
+  # Armed creatures fight with what they hold only when ModelEvents.json says what that is: an older extraction lacks it.
+  defp report_unarmed do
+    if list(:model_hits) != [] and list(:item_weapons) == [] do
+      Logger.error(
+        "ModelEvents.json has no itemweapons: every armed creature strikes as if it held nothing. Extract it again: " <>
+          "python3 -I tools/extract/extract_all.py --client-dir <install>/Patch --out <data dir>"
+      )
     end
   end
 

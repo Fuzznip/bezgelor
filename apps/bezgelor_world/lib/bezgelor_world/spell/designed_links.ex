@@ -105,6 +105,49 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def on_finish_self(%{id: id}), do: Map.get(@self_links, id, [])
   def on_finish_self(_spell4), do: []
 
+  # -- the Spellslinger's tier passives ------------------------------------------------------
+
+  # Spell4Base of an ability's first press (normal and surged) => `{tier index, holder}`: the
+  # holder spell goes on with a cast of that tier index or a higher one (5 is the displayed
+  # Tier 4, 9 is Tier 8).
+  @tier_passives %{
+    # Arcane Missiles: 77184 (a hit casts 77180, +5 Spell Power), 77186 (a hit casts 77181, an Empower).
+    27_736 => [{5, 77_184}, {9, 77_186}],
+    27_784 => [{5, 77_184}, {9, 77_186}],
+    # Rapid Fire: 77240 (a critical casts 70316, an Empower).
+    21_056 => [{5, 77_240}],
+    53_001 => [{5, 77_240}],
+    # True Shot: 77226 (a hit casts 77172: True Power 77171, then 77173, +15 Spell Power).
+    21_650 => [{5, 77_226}],
+    21_677 => [{5, 77_226}]
+  }
+
+  @doc """
+  Spell4 ids to cast on the caster with its own press of an ability, as the cast starts (a
+  Multiphase ability, Arcane Missiles: as its first phase runs): the passives of the
+  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8. Each is a spell
+  with a Proc row for the ability's own damage, and no client row casts it. `root` is the spell of
+  the ability's first press, which carries the tier: a later tap (Rapid Fire, True Shot) is a
+  spell of its own whose tier index is not the ability's.
+
+  The holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
+  2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
+  action set. Designed (docs/design/designed-values.md).
+  """
+  @spec on_start(map() | nil) :: [non_neg_integer()]
+  def on_start(%{base_spell_id: base} = root),
+    do: tier_passives(base, Map.get(root, :tier_index) || 1)
+
+  def on_start(_root), do: []
+
+  @doc """
+  The passives a Spell4Base gives at a tier index (`on_start/1`). A loadout change takes off the
+  ones the new loadout does not give (`BezgelorWorld.Zone.SpecHooks`).
+  """
+  @spec tier_passives(non_neg_integer() | nil, pos_integer()) :: [non_neg_integer()]
+  def tier_passives(base, tier),
+    do: for({from, holder} <- Map.get(@tier_passives, base, []), tier >= from, do: holder)
+
   # -- False Retreat's marker ---------------------------------------------------------------
 
   # The second press of False Retreat, "Return" (Spell4Base 23592), and the marker the first
@@ -204,7 +247,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def reachable(%{id: @assassinate_tier_8} = spell4),
     do: [@assassinate_refill | on_finish(spell4)]
 
-  def reachable(spell4), do: on_finish(spell4)
+  def reachable(spell4), do: on_finish(spell4) ++ on_start(spell4)
 
   defp food(%{id: id}) when is_integer(id), do: List.wrap(FoodBuffs.buff(id))
   defp food(_spell4), do: []

@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Travel.RoadKillExileBoardTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.VehicleSeats
 
@@ -79,11 +80,12 @@ defmodule BezgelorWorld.Travel.RoadKillExileBoardTest do
     bike = bike(zone)
     guid = player(zone, id, bike)
     Instance.board_vehicle(zone, guid, bike.entity.guid, 3, 0)
-    kinds = collect_packets(1_200) |> Enum.map(&elem(&1, 0))
-    assert :server_vehicle_passenger_add in kinds
-    assert :server_vehicle_passenger_remove in kinds
-    assert List.last(kinds -- [:server_movement_control_remove]) |> is_atom()
-    assert :server_movement_control in kinds
+    await_packet(:server_vehicle_passenger_add)
+    # The ride lasts 300 ms; the packet gets the 1.2 s the test always allowed in all (no longer), but the wait
+    # ends when it arrives, and a quiet spell no longer decides.
+    await_packet(:server_vehicle_passenger_remove, 1_200)
+    # The movement goes back to the rider (the pilot's own hand-over came before the set-down).
+    assert controlled_unit(await_packet(:server_movement_control)) == guid
   end
 
   # The pilot of a plain Vehicle (EntityType 3, 24340) drives it: the packets are a mount pilot's
@@ -120,6 +122,15 @@ defmodule BezgelorWorld.Travel.RoadKillExileBoardTest do
 
     passenger_seat = VehicleSeats.board(vehicle, 0x4000_0001, 0x2000_0001, {1, 0})
     refute Enum.any?(passenger_seat, &match?({_, %ServerMovementControl{}}, &1))
+  end
+
+  # ServerMovementControl: the ticket (uint32), the immediate bit, the unit the client moves (uint32).
+  defp controlled_unit(data) do
+    r = PacketReader.new(data)
+    {:ok, _ticket, r} = PacketReader.read_uint32(r)
+    {:ok, 1, r} = PacketReader.read_bits(r, 1)
+    {:ok, unit, _r} = PacketReader.read_uint32(r)
+    unit
   end
 
   defp objectives(id),

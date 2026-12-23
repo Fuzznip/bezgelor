@@ -300,8 +300,9 @@ defmodule BezgelorWorld.Matching.Manager do
   defp effect(state, {:form_match, match_id}, now), do: form_match(state, match_id, now)
 
   defp effect(state, {:backfill, match_id, cids}, _now) do
-    with %{group_id: gid} when is_integer(gid) <- state.core.matches[match_id] do
-      for cid <- cids, do: Group.Manager.add_to_group(gid, cid)
+    with %{group_id: gid} = match when is_integer(gid) <- state.core.matches[match_id] do
+      roles = group_roles(match)
+      for cid <- cids, do: Group.Manager.add_to_group(gid, cid, Map.get(roles, cid, 0))
     end
 
     state
@@ -436,7 +437,16 @@ defmodule BezgelorWorld.Matching.Manager do
   end
 
   defp match_group(%{match_type: mt} = match, cids) do
-    if Rules.pvp?(mt), do: {:ok, nil}, else: Group.Manager.form_group(cids, match.leader)
+    if Rules.pvp?(mt), do: {:ok, nil}, else: Group.Manager.form_group(cids, match.leader, group_roles(match))
+  end
+
+  # The roles the group frame shows: the ones the finder assigned where the match
+  # type has a tank/healer/DPS composition (dungeons, adventures). Elsewhere a
+  # member's role is only the first it queued as, so the group gets none.
+  defp group_roles(match) do
+    if Rules.composition_enforced?(match.match_type),
+      do: Map.new(match.members, fn {cid, m} -> {cid, Map.get(m, :role, 0)} end),
+      else: %{}
   end
 
   defp make_instance(match, group_id) do

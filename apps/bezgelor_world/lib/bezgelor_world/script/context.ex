@@ -72,6 +72,9 @@ defmodule BezgelorWorld.Script.Context do
   def owner(%__MODULE__{owner: guid} = ctx) when is_integer(guid), do: creature(ctx, guid)
   def owner(_ctx), do: nil
 
+  @doc "Does a script run under `key` in this zone (one loaded on demand, `{:start_script, key, ...}`)?"
+  def running?(%__MODULE__{z: z}, key), do: BezgelorWorld.Zone.ScriptHooks.running?(z, key)
+
   # -- players ---------------------------------------------------------------------
 
   @doc "Every player in the zone."
@@ -95,12 +98,48 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "Does player `guid` have a companion of Creature2 `creature_id` (`{:companion, ...}`)?"
+  def companion?(%__MODULE__{z: z}, guid, creature_id),
+    do: BezgelorWorld.Zone.Pets.companion?(z.player_info[guid], creature_id)
+
   @doc "Is an aura of Spell4 `spell4_id` on player `guid`?"
   def has_aura?(%__MODULE__{z: z}, guid, spell4_id) do
     z.player_info
     |> get_in([guid, :auras])
     |> Kernel.||(%{})
     |> Enum.any?(fn {_, aura} -> Map.get(aura, :spell4_id) == spell4_id end)
+  end
+
+  @doc "Is the window of the castMethod 5 spell `spell4_id` open for player `guid`, waiting for the answer?"
+  def interaction_open?(%__MODULE__{z: z}, guid, spell4_id) do
+    case z.player_info[guid] do
+      %{caster: %{pending: pending}} ->
+        Enum.any?(pending, fn {_, cast} ->
+          match?(%{csi: :waiting, spell4: %{id: ^spell4_id}}, cast)
+        end)
+
+      _ ->
+        false
+    end
+  end
+
+  @doc "The stacks of Spell4 `spell4_id`'s aura on unit `guid` (a player or a creature): 0 without one."
+  def stacks(%__MODULE__{} = ctx, guid, spell4_id) do
+    for(%{spell4_id: ^spell4_id} = aura <- live_auras(ctx, guid), do: Map.get(aura, :stacks) || 1)
+    |> Enum.max(fn -> 0 end)
+  end
+
+  @doc "The share of its speed the strongest Snare on unit `guid` takes (0.0 to 1.0): 0.0 without one."
+  def snare(%__MODULE__{} = ctx, guid) do
+    for(%{snare: share} <- live_auras(ctx, guid), do: share) |> Enum.max(fn -> 0.0 end)
+  end
+
+  defp live_auras(%__MODULE__{z: z, now: now}, guid) do
+    auras =
+      get_in(z, [Access.key(:player_info), guid, :auras]) ||
+        get_in(z, [Access.key(:zone_creatures), Access.key(:creatures), guid, :auras]) || %{}
+
+    for {_, aura} <- auras, not BezgelorWorld.Spell.Auras.expired?(aura, now), do: aura
   end
 
   @doc "The Creature2 id of the vehicle that flies player `guid` along its route (`BezgelorWorld.VehicleRoutes`), or nil."
@@ -235,6 +274,8 @@ unit the player already used (a taken flag) checks this before acting on the pla
       alive?: player_alive?(e, info),
       # (the unit the player has selected, ClientEntitySelect; nil for none)
       target: Map.get(info, :target),
+      # (its client can still be on the loading screen)
+      arriving?: BezgelorWorld.Zone.Arrival.arriving?(info),
       # (the crowd-control states on the player: 20 Tether, 24 Subdue, ...)
       cc_states: for({_, %{cc_state: cc}} when is_integer(cc) <- Map.get(info, :auras) || %{}, uniq: true, do: cc)
     }
@@ -258,7 +299,9 @@ unit the player already used (a taken flag) checks this before acting on the pla
       in_combat?: ai.state == :combat,
       ai_state: ai.state,
       target: Map.get(ai, :target_guid),
-      spawn_position: Map.get(c, :spawn_position)
+      spawn_position: Map.get(c, :spawn_position),
+      # (the facing it was spawned with: yaw, pitch, roll)
+      spawn_rotation: Creatures.spawn_rotation((Map.get(c, :spawn_def) || %{})[:rotation])
     }
   end
 

@@ -8,7 +8,7 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
        the Snowblower Power Suit 70902, whose activate spell 80397 is a ClientSideInteraction: the
        suit is put on when the interaction succeeds). The spell shows the suit's bar
        (ActionBarShortcutSet 1639 for the Dominion, 1646 for the Exile, an ActionBarSet effect in the
-       pet bar slot) and dresses the player in the suit (a DisguiseOutfit effect, Creature2OutfitInfo
+       vehicle bar slot) and dresses the player in the suit (a DisguiseOutfit effect, Creature2OutfitInfo
        9286: AMR_Helm_ShipHand_Bubble_Head in the head slot).
     2. "Use Static Charges to jumpstart the stalled Snowblowers" (19132, Unknown10, count 6,
        TargetGroup 12985 = the Winterfest Snowblower 70903): button 2 of that bar, Static Charge
@@ -30,6 +30,8 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  import BezgelorWorld.TestHelpers, only: [stop_zone: 1]
+
   # A city's spawns load for longer than a test's 60 s once the respawn periods are waited out.
   @moduletag timeout: 600_000
   @load_timeout 300_000
@@ -49,8 +51,8 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
   @snowblower 70_903
   @receiver 70_909
   @cold_cash 9
-  # The pet bar slot the suit's ActionBarSet aura shows its bar in (`effect.dataBits02` 1).
-  @bar_slot 1
+  # The vehicle bar slot the suit's ActionBarSet aura shows its bar in (`effect.dataBits02` 1).
+  @bar_slot 0
 
   # Snowblower Stoppage: the quest, its world, faction, suit and bar, and its two open steps.
   @quests %{
@@ -98,6 +100,10 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
     Application.put_env(:bezgelor_world, :live_events, ["winterfest"])
     Application.delete_env(:bezgelor_world, :live_event_calendar_on)
     Application.delete_env(:bezgelor_world, :live_event_overrides)
+
+    # A capital that still runs from an earlier test does not hear of the event set here (`put_env` tells no
+    # zone), so it would stand without the event's units: each test starts its own.
+    for %{world: world} <- Map.values(@quests), do: stop_zone(world)
 
     on_exit(fn ->
       for {key, value} <- before do

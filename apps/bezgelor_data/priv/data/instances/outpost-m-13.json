@@ -24,11 +24,12 @@
  ],
  "level": {
   "normal_creature_level": 14,
+  "veteran_creature_level": 50,
   "portal_level_range": [
    12,
    50
   ],
-  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level",
+  "basis": "MatchingGameType 59 'Expeditions - 12+' (derived); the creatures' level is a guess one above the entry level. Veteran: the Prime maps of world 1319 (MatchingGameMap 80 and 116, recommended item level 55) are MatchingGameTypes 88 and 82, minLevel and maxLevel 50 (derived)",
   "provenance": "guess"
  },
  "group_size": {

@@ -8,7 +8,8 @@ defmodule BezgelorWorld.Spell.Vital do
 
     * Spell effects of type VitalModifier change a vital: `dataBits00` is the
       Vital, `dataBits01` the amount as a signed 32-bit value (Relentless
-      Strikes builds 180 Kinetic Energy; drain ticks are negative).
+      Strikes builds 180 Kinetic Energy; drain ticks are negative). Without an
+      amount, `dataBits05` is a share of the vital's maximum (`max_share/1`).
     * Each class resource is one of the unit's Resource slots 0..7 (the
       client's `unit:GetResource(n)`; slot 7 is Dash). Slot n is Stat 2 + n
       (Dash: Stat 9), capped by property ResourceMax_n (9 + n; Dash: 38).
@@ -31,7 +32,7 @@ defmodule BezgelorWorld.Spell.Vital do
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.{DamageCalculator, RunicHealing}
+  alias BezgelorWorld.Spell.{DamageCalculator, RunicHealing, SupportEffects}
 
   @health 1
   @shield 3
@@ -618,4 +619,30 @@ defmodule BezgelorWorld.Spell.Vital do
   def signed(nil), do: 0
   def signed(value) when value >= 0x8000_0000, do: value - 0x1_0000_0000
   def signed(value), do: value
+
+  @doc """
+  The share of the vital's maximum a VitalModifier row gives (> 0) or takes (< 0), or nil for a
+  row that has none to read.
+
+  `dataBits05` is a float: 0.04 is 4%. The tooltips print it as a percentage of the maximum
+  ("Restore $(eff=65493.data05pct) of your maximum Focus", Meditate; "Losing
+  $(eff=92093.data05pctabs) of your Max Health", To the Pain).
+
+    * A row that also has a fixed amount in `dataBits01` keeps that amount only: no tooltip says
+      what `dataBits05` adds to it (78 rows, mostly 1.0 or 60.0).
+    * 100.0 fills the vital, read as a share or as a percentage ("System Restoration - Full
+      Heal", 34473).
+    * Between 1 and 100 the two readings differ (10.0 in "10% Heal", 45398), so nothing is read.
+  """
+  @spec max_share(map()) :: float() | nil
+  def max_share(effect) do
+    share = SupportEffects.bits_to_float(Map.get(effect, :dataBits05) || 0)
+
+    cond do
+      (Map.get(effect, :dataBits01) || 0) != 0 or share == 0 -> nil
+      abs(share) <= 1.0 -> share
+      share >= 100.0 -> 1.0
+      true -> nil
+    end
+  end
 end

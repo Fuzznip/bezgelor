@@ -39,12 +39,19 @@ defmodule BezgelorWorld.Zone.SceneProps do
   onto the terrain - the Striker was captured 1.6 m above the transmitter's
   base, on the projector, and was drawn sunk into the device). Its faction is
   the captured one: retail sent it (NexusForever capture: Faction1/2 278).
+
+  Six captured holograms of the Caretaker keep their height for the same reason and are otherwise ordinary units
+  (`hologram?/2`, by model row): the bust near each console of Exo-Lab 14 was captured 0.5 m over its disc and was
+  drawn half in it. The rule leaves out captured ones with another model row, 26203 in Exo-Lab A37 among them.
   """
 
   alias BezgelorData.Store
 
   @object_archetype 29
   @object_ui_flags 0xAF
+  # Creature2ModelInfo of the six captured holograms that keep their height: 4576 (23836), 4745 (26213), 4746 (23479,
+  # 23582, 23583, 26214). Other units have these rows too: 42570, a Falkrin hologram, has 4745.
+  @hologram_models [4576, 4745, 4746]
 
   @interaction_fields [
                         :spell4IdActivate00,
@@ -209,8 +216,8 @@ defmodule BezgelorWorld.Zone.SceneProps do
   @doc """
   A spawn definition marked by its creature: a scene prop (`scene_prop`, `keep_height`: never
   attackable, never aggroes), a corpse with nothing to use likewise but lowered onto the ground
-  as before (`scene_prop` only), and a corpse a quest uses (`corpse`: it never starts a fight,
-  `Zone.CreatureCombat.aggro_target/3`, and stays usable).
+  as before (`scene_prop` only), a corpse a quest uses (`corpse`: it never starts a fight,
+  `Zone.CreatureCombat.aggro_target/3`, and stays usable), and a hologram `hologram?/2` picks (`keep_height` only).
   """
   @spec mark(map(), non_neg_integer() | nil) :: map()
   def mark(spawn_def, creature_id) do
@@ -221,9 +228,29 @@ defmodule BezgelorWorld.Zone.SceneProps do
       # report); the Walk state lowers it onto the ground, as it did when it was a creature.
       :corpse_prop -> Map.put(spawn_def, :scene_prop, true)
       :corpse -> Map.put(spawn_def, :corpse, true)
-      nil -> spawn_def
+      nil -> if hologram?(spawn_def, creature_id), do: Map.put(spawn_def, :keep_height, true), else: spawn_def
     end
   end
+
+  # A hologram of the Caretaker at the height it was captured at. Not a designed spawn: its height is mostly a map
+  # marker's, not a captured one (an entry can say `keep_height` itself, `designed_scenery.json`). Nor an
+  # object with one of these model rows: the Auxiliary Control Terminals of Star-Comm Basin (59472).
+  defp hologram?(%{designed: true}, _creature_id), do: false
+
+  defp hologram?(_spawn_def, creature_id) when is_integer(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, row} ->
+        Map.get(row, :creature2ModelInfoId) in @hologram_models and
+          Map.get(row, :creature2ArcheTypeId) != @object_archetype
+
+      _ ->
+        false
+    end
+  rescue
+    ArgumentError -> false
+  end
+
+  defp hologram?(_spawn_def, _creature_id), do: false
 
   defp classify(creature_id) when is_integer(creature_id) do
     with {:ok, row} <- Store.get_creature_full(creature_id) do

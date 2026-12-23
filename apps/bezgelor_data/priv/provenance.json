@@ -134,6 +134,12 @@
     "areas"
    ]
   },
+  "designed_quest_holdouts.json": {
+   "area": "Quests: Quest holdouts",
+   "sections": [
+    "holdouts"
+   ]
+  },
   "designed_calls.json": {
    "area": "Quests: Designed calls",
    "sections": [
@@ -312,6 +318,16 @@
    "area": "Quests and paths: Path missions",
    "provenance": "derived",
    "basis": "The structures of Settler improvements the client names no creature for, each group with its own basis and provenance (derived where a creature's description names the improvement, guess where only a recording of the path shows it)."
+  },
+  "designed_live_event_plugs.json": {
+   "area": "Open world and spawns: Live events",
+   "provenance": "derived",
+   "basis": "The plug world of each socket of a capital, by the client's World and WorldSocket rows: the plug's rectangle in the client's plug map has the socket's size; pairs of the same size are told apart by the ground's edges and the floors under the plug's props (each entry says so). Ids, flags and rectangles only."
+  },
+  "designed_live_event_safe_spots.json": {
+   "area": "Open world and spawns: Live events",
+   "provenance": "derived",
+   "basis": "The walkable places of a capital that a live event's plug fills or walls in, each with the nearest place that is free with and without the plug and has a way on foot to the capital's arrival point (that point itself where none is within 60 m): computed from the shapes of the client's props and its ground heights, in cells of 2 m. Positions only; that a player is moved there is our rule."
   },
   "designed_live_event_spawns.json": {
    "area": "Open world and spawns: Live events",

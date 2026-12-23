@@ -247,7 +247,7 @@ defmodule BezgelorWorld.Instances.Manager do
 
   @impl true
   def handle_cast({:entered, key, character_id, connection}, state) do
-    if Directory.alive?(state.dir, key) do
+    if Directory.alive?(state.dir, key) and BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) != nil do
       state = demonitor(state, character_id)
       ref = Process.monitor(connection)
       dir = Directory.entered(state.dir, key, character_id, connection)
@@ -261,7 +261,10 @@ defmodule BezgelorWorld.Instances.Manager do
       })
       {:noreply, %{state | dir: dir, monitors: Map.put(state.monitors, ref, {key, character_id})}}
     else
-      Logger.warning("[Instance] character #{character_id} entered unknown instance #{inspect(key)}")
+      # Reset while the player was loading into it: they were no occupant yet, so the reset sent nobody a way
+      # out, and the zone has stopped or is about to. Or its zone stopped without a reset: they are in no zone.
+      Logger.warning("[Instance] character #{character_id} entered #{inspect(key)}, unknown or without a zone, sending them out")
+      exit_player(connection, character_id, :reset)
       {:noreply, state}
     end
   end

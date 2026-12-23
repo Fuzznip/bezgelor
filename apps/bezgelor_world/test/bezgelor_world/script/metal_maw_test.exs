@@ -99,6 +99,9 @@ defmodule BezgelorWorld.Script.MetalMawTest do
   defp fire(zone, guid, name, data \\ nil),
     do: Instance.scripts(zone, {:trigger, encounter_id(zone, guid), :on_timer, [name, data]})
 
+  # The players the beams were aimed at, in order.
+  defp beam_targets(zone), do: for({_, {:cast, :self, 41_304, target}} <- actions(zone), do: target)
+
   defp index_of(boss, spell), do: Enum.find_index(boss.encounter.abilities, &(&1.spell4_id == spell))
   defp health(zone, player), do: elem(Instance.get_entity(zone, player), 1).health
 
@@ -140,23 +143,24 @@ defmodule BezgelorWorld.Script.MetalMawTest do
   end
 
   test "Plasma Beam: a burning line toward a player for 12 s, cast a second time right after; Plasma Burns on whoever is in it" do
-    # One player 20 m out along the beam's way (the only target), one far to the side.
-    {zone, boss, guid, [in_line, aside]} = fight([{0.0, -20.0}, {40.0, 0.0}])
-    before = {health(zone, in_line), health(zone, aside)}
+    # Two players at a right angle seen from him: each beam is aimed at one of them, picked at random, and misses the other.
+    {zone, boss, guid, players} = fight([{0.0, -20.0}, {40.0, 0.0}])
+    before = Map.new(players, &{&1, health(zone, &1)})
 
     fire(zone, guid, {:ability, index_of(boss, 41_304)})
     assert_action(zone, {:cast, :self, 41_304, _})
+    [aimed_at | _] = beam_targets(zone)
+    [other] = players -- [aimed_at]
     state = encounter_state(zone, guid)
     assert map_size(state.zones) == 1
     assert state.second_beam
     assert :beam_again in encounter_timers(zone, guid)
 
     # The cast draws it (1.5 s); then every 1.9 s the players inside are burned: Plasma Burns is a DoT (2 s ticks).
-    assert_action(zone, {:apply_aura, ^in_line, 40_793, _}, 9_000)
-    assert eventually(fn -> health(zone, in_line) < elem(before, 0) - 1_000 end, 9_000)
-    # (the second beam is aimed at a random player: the one aside is only burned when it was aimed at him)
-    aims = for {_, {:cast, :self, 41_304, t}} <- actions(zone), do: t
-    if aside not in aims, do: assert(health(zone, aside) == elem(before, 1))
+    assert_action(zone, {:apply_aura, ^aimed_at, 40_793, _}, 9_000)
+    assert eventually(fn -> health(zone, aimed_at) < before[aimed_at] - 1_000 end, 9_000)
+    # (the second beam is aimed at random again: the other player is only burned when it was aimed at them)
+    if other not in beam_targets(zone), do: assert(health(zone, other) == before[other])
 
     # The second beam, 3.2 s after the first: a second zone.
     assert eventually(fn -> map_size(encounter_state(zone, guid).zones) == 2 or encounter_state(zone, guid).second_beam == false end, 4_000)

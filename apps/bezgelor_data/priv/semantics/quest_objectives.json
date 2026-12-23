@@ -902,9 +902,13 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
-     "match": "18_341 =>",
-     "issue": "#1775",
-     "reason": "Workaround: the Exo-Lab defense stalled after console use; the step is advanced from the console."
+     "match": "@delivery_uniforms",
+     "ids": [
+      67652,
+      67866
+     ],
+     "issue": "#2937",
+     "reason": "Designed: the uniforms of Dicey Deliveries stay usable until the quest's steps are done, since one use counts both steps that name them and the gifts are on the uniform's bar. A rule for every unit whose spell shows a bar the quest needs would generalise it."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
@@ -1707,7 +1711,7 @@
   },
   "25": {
    "name": "CompleteEvent",
-   "meaning": "Complete the public event `data`.",
+   "meaning": "Complete the event `data`: a holdout (PathSoldierEvent) for the steps of BezgelorData.QuestHoldouts, read as a public event for the others.",
    "status": "probable",
    "hypotheses": [
     {
@@ -1752,23 +1756,30 @@
      "kind": "data-correlation",
      "source": "QuestObjective.tbl (quest_objectives.json), 152 rows of this type",
      "note": "data names a PublicEvent row in 104 of 150 rows with non-zero data; the others name events missing from PublicEvent.tbl"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "PathSoldierEvent.tbl, Creature2.tbl descriptions \"Q4954 Holdout\", \"Q6900 Holdout\", \"Q4023 Holdout\" and \"Q4853 - Holdout\"",
+     "note": "data names a PathSoldierEvent row for 138 of the 141 distinct events, and recordings of 4954, 6900, 4023 and 4853 show a holdout with that row's waves and times, and one of 6956 its four waves: their six steps of this type run as one (BezgelorData.QuestHoldouts), the others keep the rules they had"
     }
    ],
    "consumers": [
     "BezgelorWorld.Zone.PublicEvents",
+    "BezgelorWorld.Scripts.QuestHoldouts",
     "BezgelorWorld.Quest.ObjectiveRules.event_stand_in?/1",
     "BezgelorWorld.Quest.ObjectiveRules.paired_event?/1",
     "BezgelorWorld.Quest.QuestLog"
    ],
    "tests": [
     "apps/bezgelor_world/test/quest/event_and_reputation_test.exs",
+    "apps/bezgelor_world/test/quest/quest_holdouts_test.exs",
     "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
     "apps/bezgelor_world/test/bezgelor_world/public_event/public_event_zone_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
    "special_cases": [],
    "next_experiment": "",
-   "coverage": "the event has a definition (and runs where the quest is done), or a marker stand-in, or it pairs with the step before"
+   "coverage": "the event has a definition (and runs where the quest is done), or a script runs the step's fight, or a marker stand-in, or it pairs with the step before"
   },
   "27": {
    "name": "Unknown27",

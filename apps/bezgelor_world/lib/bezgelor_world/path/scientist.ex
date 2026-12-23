@@ -41,6 +41,8 @@ defmodule BezgelorWorld.Path.Scientist do
 
   @scan_percent 20
   @default_profile 1
+  # How far from the scanned unit the scanbot hovers (designed: inside every profile's scanAOERange).
+  @scan_hover 3.0
 
   @doc "Mission types a scan advances."
   def scan_types, do: [@scan, @scan_checklist, @field_study, @specimen_survey]
@@ -69,6 +71,47 @@ defmodule BezgelorWorld.Path.Scientist do
 
   @doc "Cooldown (ms) after a scan."
   def cooldown_ms(profile), do: max(Map.get(profile, :minCooldownTimeMs, 5_000), 0)
+
+  @doc """
+  The cast that shows a scan (#1297): Spell4 45403 "Scientist Scanbot Scan" (Spell4Base 29445,
+  "EverstarGrove - Medical Scanbot Scan - Flavor Fluff"), a visual-only spell. Its visual group
+  (9317) plays VisualEffect 13200 on the caster, the scanbot model's own AP_State0_State1,
+  AP_State1_Idle and AP_State1_State0 sequences (ModelSequence 1109, 1120, 1112: the scanning
+  pose), and VisualEffect 22367 (Decor_FadeIn.m3, a 2 s glow) on the target. The client's tables
+  name no scan spell for the player's own scanbot (PathScientistScanBotProfile has no spell
+  column), so this flavor spell, made for a scanbot creature, is the chosen look. Designed
+  (docs/design/designed-values.md, "Scientist scanbot scan visual").
+  """
+  def scan_visual_spell, do: 45_403
+
+  @doc "How near the unit the scanbot must be for the scan's beam (scanAOERange, 6 m when unset)."
+  def scan_reach(profile) do
+    case Map.get(profile, :scanAOERange, 6.0) do
+      d when is_number(d) and d > 0 -> d / 1
+      _ -> 6.0
+    end
+  end
+
+  @doc """
+  Where the scanbot hovers while it scans: #{@scan_hover} m from the scanned unit at `target`, on
+  the side of the player at `player` (so it does not fly through the unit), at the higher of the
+  unit's and the player's height: a unit whose origin lies in the ground (a crystal, a plant) would
+  otherwise put the bot under the terrain (seen in the client test of #1297).
+  """
+  def scan_spot({tx, ty, tz}, {px, py, pz}) do
+    dx = px - tx
+    dz = pz - tz
+    len = :math.sqrt(dx * dx + dz * dz)
+
+    y = max(ty, py)
+
+    if len < 0.01,
+      do: {tx, y, tz},
+      else: {tx + dx / len * @scan_hover, y, tz + dz / len * @scan_hover}
+  end
+
+  @doc "The yaw that faces from `from` to `to` (forward is (-sin yaw, -cos yaw), as for pets)."
+  def yaw_towards({fx, _, fz}, {tx, _, tz}), do: :math.atan2(-(tx - fx), -(tz - fz))
 
   @doc "How far from the player the scanbot scans."
   def seek_distance(profile) do

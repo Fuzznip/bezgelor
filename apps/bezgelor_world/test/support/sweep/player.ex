@@ -657,6 +657,23 @@ defmodule BezgelorWorld.Sweep.Player do
 
   # -- driving one objective -------------------------------------------------------------------------
 
+  # `{player, attackers fought}`, once the step is done or the time is over.
+  defp hold(p, idx, holdout, max, until, kills \\ 0) do
+    p = guard(p)
+
+    if progress(p, idx) >= max or System.monotonic_time(:millisecond) > until do
+      {p, kills}
+    else
+      {p, kills} =
+        case Enum.find_value(Knowledge.attackers(holdout), &live_unit(p, &1, holdout.position)) do
+          nil -> {pump(p, 1_000), kills}
+          unit -> {act(p, :kill, unit), kills + 1}
+        end
+
+      hold(p, idx, holdout, max, until, kills)
+    end
+  end
+
   defp drive(p, o, idx, {kind, ids}, max) when kind in [:kill, :activate, :talk] do
     since = p.s.pkt_seq
     {p, acted, double, stats} = loop_units(p, o, idx, kind, ids, max)
@@ -773,6 +790,31 @@ defmodule BezgelorWorld.Sweep.Player do
     moved_checks(p, idx, max, since, "#{route.kind} of #{route.creature_id}")
   end
 
+  # A holdout (Knowledge.plan's {:holdout, holdout}): use the unit that starts it (its own step may be an
+  # optional one, which the sweep skips), then stand at its place and kill each wave as it comes.
+  defp drive(p, _o, idx, {:holdout, holdout}, max) do
+    since = p.s.pkt_seq
+
+    p =
+      case Knowledge.holdout_start(holdout) do
+        {:unit, creature} -> start_holdout(p, holdout, creature)
+        {o, i} -> if progress(p, i) > 0, do: p, else: p |> drive(o, i, Knowledge.plan(o), 1) |> elem(0)
+        nil -> p
+      end
+
+    until = System.monotonic_time(:millisecond) + Knowledge.holdout_budget(holdout)
+    {p, kills} = p |> go(holdout.world, holdout.position) |> hold(idx, holdout, max, until)
+    {p, checks} = moved_checks(p, idx, max, since, "the waves of its holdout")
+
+    # (a step its marker did, with no wave to fight, is the bug of #1294 and #1332)
+    fought =
+      if kills > 0,
+        do: check("waves", "pass", "#{kills} attackers fought"),
+        else: check("waves", "fail", "the step was done, or its time ran out, with no attacker to fight")
+
+    {p, checks ++ [fought]}
+  end
+
   # VirtualCollect whose group holds both objects to use and creatures to fight: the usable ones are
   # activated, the rest fought, until the objective is full. The server credits {:kill, _} or
   # {:activate, _} for type 32 alike, so a mixed group works in either order.
@@ -851,6 +893,16 @@ defmodule BezgelorWorld.Sweep.Player do
   end
 
   defp drive(p, _o, _idx, plan, _max), do: {p, [check("objective", "skipped", skip_reason(plan))]}
+
+  # The unit that starts a holdout counts for no step: go to it and use it once.
+  defp start_holdout(p, holdout, creature) do
+    p = go(p, holdout.world, holdout.position)
+
+    case live_unit(p, creature, holdout.position) do
+      nil -> add(p, "holdout_start", "fail", "creature #{creature}, which starts the holdout, is not there")
+      unit -> p |> go(holdout.world, unit.entity.position) |> act(:activate, unit)
+    end
+  end
 
   # One round uses each unit of `order` once, in order, at the spawn of it nearest the player (a unit used
   # out of order starts the server's order again); the objective counts on the last. A second round is for a

@@ -958,6 +958,10 @@ defmodule BezgelorWorld.Challenge do
 
   defp at_start?(%{start_location: 0}, _ctx), do: true
 
+  # A housing plug's start location (the two Trench Battlefields': by their Start Control) is in the
+  # plug's cell of the shared plug map, not on the residence: its plot (`in_area?/2`) is the place to start.
+  defp at_start?(%{plug: plug}, _ctx) when is_integer(plug), do: true
+
   defp at_start?(%{start_location: loc}, ctx) do
     case {Map.get(ctx, :position), BezgelorData.get_world_location(loc)} do
       {{_, _, _} = p, {:ok, wl}} ->
@@ -1109,7 +1113,21 @@ defmodule BezgelorWorld.Challenge do
   defp takes_use?(%{type: @type_general} = info, groups), do: general_use?(info, groups)
   defp takes_use?(_info, _groups), do: false
 
+  # Trench Battlefield: an invader counts whoever kills it, a turret too, which the plug's script counts
+  # (Scripts.Housing.TrenchBattlefield).
+  defp counts?(%{id: id}, {:kill, _cid, _groups}) when id in [746, 978], do: false
+
   defp counts?(%{type: @type_combat, target: tg}, {:kill, _cid, groups}), do: tg in groups
+
+  # Dump Diving: its reward pane (5538) holds the Slime Covered Treasures and the Stinky monsters, but
+  # a find counts by its size (the Massive one 10, the Large 7), which the Garbage Dump's script counts
+  # (Scripts.Housing.DumpDiving).
+  defp counts?(%{id: 739}, {:kill, _cid, _groups}), do: false
+
+  # Heart and Souls: its reward pane (6471) is the Loosely Packed Dirt, but a dig counts nothing by
+  # itself; a spirit counts when it has what it wants and crosses over, which the Spooky
+  # Graveyard's script counts (Scripts.Housing.HeartAndSouls).
+  defp counts?(%{id: 742}, {:activate, _cid, _groups}), do: false
 
   defp counts?(%{type: t, reward_pane: tg}, {:kill, _cid, groups})
        when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
@@ -1132,6 +1150,16 @@ defmodule BezgelorWorld.Challenge do
   # each pulse a cast; a spirit counts when it reaches a Spirit Trapper (the client's 40883 "C636
   # Advance Challenge"), which the Bone Pit's script counts (Scripts.Housing.ThatsTheSpirit).
   defp counts?(%{id: 636}, {:cast, _spell}), do: false
+
+  # Steamglider Flurry: its target, Target Painting (77109), is the rocket launcher's volley, cast
+  # whether it hits a Steamglider or not; a glider counts when it is shot down, which the Anti-Air
+  # Defense Tower's script counts (Scripts.Housing.SteamgliderFlurry).
+  defp counts?(%{id: 989}, {:cast, _spell}), do: false
+
+  # Give 'Em the Boot: its target is the kick (72335), cast whether it hits a jabbit or not; a
+  # corrupted jabbit counts when it lands in the maw, which the Strain Maw's script counts
+  # (Scripts.Housing.GiveEmTheBoot).
+  defp counts?(%{id: 1096}, {:cast, _spell}), do: false
 
   defp counts?(%{type: @type_ability, target: spell}, {:cast, spell}), do: true
   defp counts?(%{type: @type_general, target: t}, {:cast, t}) when t > 0, do: true
@@ -1158,14 +1186,14 @@ defmodule BezgelorWorld.Challenge do
   defp general_use?(%{target: t, reward_pane: tg} = info, groups),
     do: (t > 0 and t in groups) or (tg > 0 and tg in groups and pane_counts?(info))
 
-  defp legacy_auto_start(s, {:kill, _cid, groups} = what, now, ctx) do
+  defp legacy_auto_start(s, {:kill, _cid, _groups} = what, now, ctx) do
     candidates =
       for {id, %{unlocked: true}} <- s.records,
           info = info(id),
           info != nil,
           info.type == @type_combat,
           (info.flags &&& @flag_auto_start) != 0,
-          info.target in groups,
+          counts?(info, what),
           active_of_type(s, info.type) == nil,
           in_area?(info, ctx),
           do: id

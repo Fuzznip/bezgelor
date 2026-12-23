@@ -250,6 +250,8 @@ TEXT_TARGETS = {6779: (31716, 10594, 'the target of the four Veggie Cannon steps
 # the centre: it stands at the nearest, beside a captured Ship Debris (37981, 5.6 m), 0.5 m under the stored height.
 BARREL_SEEN = "where Jabbithole's users saw the Big Bored Barrel at the Radiant Beta Down (#2082)"
 FUSE_SEEN = "where Jabbithole's users saw a Fuse in the Redmoon Dockyard (#2077)"
+CAGE_SEEN = ("where Jabbithole's users saw a Snowshadow Energy Cage, on the origin of a cage prop of the client's map in the "
+             "Snowshadow cave compound (#2597)")
 SIM_CORE_FLOOR = ("stands on the open floor between the room's entrance pad and the Transimulator Interface, at the floor's "
                   "height in the client's collision mesh; the rule's ring kept the marker's height, 1.3 to 2.3 m over the "
                   "floor, and ran through the console platform (GitHub #2261)")
@@ -282,9 +284,29 @@ CORRECTED_PLACES = {
     (22, 47368, 8833): ((-2739.55, -955.07, -1173.18), SIM_CORE_FLOOR),
     (22, 47371, 8833): ((-2746.55, -954.88, -1171.3), SIM_CORE_FLOOR),
     (22, 47374, 8833): ((-2752.55, -955.07, -1174.91), SIM_CORE_FLOOR),
+    # "Terror in the Sky" (9687): Sergeant Akida gives and takes it at the receiver location, WorldLocation2 47588. While
+    # Winterfest is on, the client's own decoration of that district (designed_live_event_plugs.json, socket 2293) has the
+    # base of a gate over it: a hollow 1.7 m high, closed on every side.
+    (22, 65409, 9687): ((-3490.5, -884.964, -956.0),
+                        "the Winterfest gate of the client's decoration (designed_live_event_plugs.json, socket 2293) stands "
+                        "over the marker 47588 and would shut him in; he stands 14.7 m from it, because the gate covers "
+                        "everything nearer, on a place that is free with and without the decoration, all year"),
+    # "Effigy Engineer Barnard" takes 9737 at the receiver location, WorldLocation2 47820, 1.9 m over the paving. While
+    # Winterfest is on, a leg of the decoration's large silo stands there and he on its foot.
+    (22, 66258, 9737): ((-3490.586, -885.0, -1004.006),
+                        "the Winterfest decoration of the client (designed_live_event_plugs.json, socket 2293) has a leg of its "
+                        "large silo over the marker 47820, which lies 1.9 m over the paving; he stands on the paving 2.8 m from "
+                        "it, on a place that is free with and without the decoration, all year"),
     (51, 53464, 8834, (4409.6, -2127.2)): ((4404.6, -954.22, -2115.08), SIM_CORE_FLOOR),
     (51, 53465, 8834): ((4397.6, -954.25, -2113.2), SIM_CORE_FLOOR),
     (51, 53464, 8834, (4391.6, -2137.6)): ((4390.6, -954.22, -2115.08), SIM_CORE_FLOOR),
+    # "The Lifeblood Pool" (6956), objective 12902 "Speak with Alchemist Polovic": the rule stood her (33231, no capture)
+    # at the centre of the area marker WorldLocation2 25238, among the rocks at the foot of the Godwood Root (32915). The
+    # recording (Checkpoint, Wildstar - Aurin Spellslinger leveling - 05 - Celestion #4, 2014) has her in front of it, 2 m
+    # from WorldLocation2 28535, a row no other table names.
+    (51, 33231, 6956): ((2082.759, -900.84, -2967.707),
+                        "WorldLocation2 28535, where a recording of the retail quest shows her (2 m)"
+                        ", in front of the Godwood Root, facing as that row does", 0.234878),
     (1061, 38720, 7668): ((3162.0, -973.5, 821.0), BARREL_SEEN, 'reference'),
     # "Redmoon's Ruin" (5577), objective 8222 "Release splorg to ignite gunpowder kegs in the Redmoon Dockyard"
     # (ActivateTargetGroupChecklist, 6 of the 10 Fuses 24284, 24389-24397): the rule stood the ten Fuses (Red X, no
@@ -305,6 +327,16 @@ CORRECTED_PLACES = {
     (51, 24395, 5577): ((3673.0, -938.5, -253.0), FUSE_SEEN, 'reference'),
     (51, 24396, 5577): ((3889.0, -937.5, -174.0), FUSE_SEEN, 'reference'),
     (51, 24397, 5577): ((3791.0, -935.5, -328.0), FUSE_SEEN, 'reference'),
+    # "Freedom at Snowshadow" (5315), objective 7793 "Free Exile Prisoners from Snowshadow Energy Cages"
+    # (ActivateTargetGroupChecklist, 3 of the cage 20427): the capture has one cage unit (5886.0, -163.3), on its cage
+    # prop; the rule stood the two top-ups 3 m round the QuestDirection entry (WorldLocation2 30715), away from the other
+    # two cages the players see in the compound, so they could not be used where the cages are (#2597, report 3151: the
+    # player stood 1 m from the captured one). Jabbithole's users saw the cage at three places: the captured one's and
+    # these two, each with an Exile Prisoner beside it at (5900, -146). Each stands on the origin of the cage prop the
+    # client's map has there, as the captured one does to the millimetre; the sightings, stored without fractions, are
+    # within 1 m of them. Provenance reference.
+    (51, 20427, 5315, (5912.052, -151.832)): ((5899.805, -952.605, -144.358), CAGE_SEEN, 'reference'),
+    (51, 20427, 5315, (5930.052, -162.224)): ((5950.71, -950.842, -175.349), CAGE_SEEN, 'reference'),
     # "The Storm's Power" (6576), objective 10373 "Disable the storm emitters" (ActivateTargetGroupChecklist, 13): of the
     # ring of six emitters on the marker WorldLocation2 23696, the one the rule stood at (-3597.7, -3273.4), on the steep
     # side of the ridge 16 m above where the players stand, was never used: every player of the quest since the 1.2.1
@@ -435,6 +467,11 @@ PLACED_REPEATABLES = {
     9318: "Assemble Your Crew, The Defile level 50 daily (Exile): the Crisis Crew 56969, 56971-56975 to rescue and the "
           "Striketeam 56976-56981 to kill at the Havoc's Threshold markers 44019-44022",
     9323: "Assemble Your Crew, The Defile level 50 daily (Dominion): the same units, the other way round",
+    # GitHub #2562: the second Surge Beacon Placement (36373, Creature2 "Q7488 - Surge Beacon Placement_TWO"). Jabbithole's
+    # users saw the first one (36371, the same name) at both overlooks; since #2686 the two share the sightings, so 36373
+    # stands there from them and this entry places nothing while it does.
+    7488: "Electrical Disturbance, Crimson Badlands level 50 daily: the second Surge Beacon Placement 36373 at objective "
+          "13569's marker 28609",
 }
 
 # Quests whose several units of one creature may stand near each other (the 40 m same-creature spacing, `NEARBY`, is
@@ -472,7 +509,8 @@ def repeats(q):
 # Star-Comm Basin are listed so their quests are considered, but their worlds (3335, 2979) have no spawns: their units are
 # listed unplaced, with that reason. Farside's world (1421) has the Jabbithole sightings (`world_zone_spawns`).
 LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria', 'Whitevale',
-                   'Wilderrun', 'Farside', 'Murkmire', 'Malgrave', 'Grimvault', 'Arcterra', 'Star-Comm Basin'}
+                   'Wilderrun', 'Farside', 'Murkmire', 'Malgrave', 'Grimvault', 'Arcterra', 'Star-Comm Basin',
+                   'Northern Wastes', 'Crimson Badlands'}
 # The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
 CAPITAL_ZONES = {'Thayd', 'Illium'}
 
@@ -564,7 +602,13 @@ TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
 # (5346, 7583). No receiver location in Quest2, so he was guessed beside the callers' givers in worlds 51 and 22, where
 # retail has nobody (a community tester on retail). The instance spawns him (instances/infestation.json).
 EXPEDITION_NPCS = {71764}
-NOT_OPEN_WORLD = TRAINING_ROOM | EXPEDITION_NPCS
+# A dungeon's quest NPCs: the Toric Antevian hologram (47082) takes in "[Dungeon] Into the Flames" (9446) inside the
+# Ruins of Kel Voreth (WorldLocation2 45073, world 1336), where the dungeon's script spawns him. The quest's alternate
+# receiver location, WorldLocation2 45075 in Auroria, 26 m from the dungeon's portal, is the client's marker for a
+# player still outside. A copy the rule stood there looked like the receiver and took nothing in: the client's gate on
+# him, Prerequisite 19203, is the dungeon's own event objective 1695 Active, which is never so out there.
+DUNGEON_NPCS = {47082}
+NOT_OPEN_WORLD = TRAINING_ROOM | EXPEDITION_NPCS | DUNGEON_NPCS
 
 
 def encounter_bosses():
@@ -641,7 +685,11 @@ ACTIVATE_GROUP = (14, 23)
 # fire elemental, while each marker stands on the real unit (Mailbox 47108, Taxi Kiosk 33199, Transmat Terminal
 # 34955, all in the world data). Placing the creatures put a stray power crystal and fire elemental in Lightreach
 # Mission (reports 219, 423). The server counts the real units (`ObjectiveRules`, designed credit units).
-NOT_UNIT_DATA = {16585, 16586, 16587}
+# The security questions of Logical Security (17753 of 9282, 18821 of 9839): `data` 8582 is a placeholder Skeledroid
+# Production Unit, which stood between the Caretakers (#2744; the questions are `Scripts.LogicalSecurity`).
+# "The Game's Afoot" (9185, GitHub #2742): "Locate Stephanus the Traitor in the Exanite Resonance Tower" (17874) has `data`
+# 8701, the placeholder "[PH] Warmaster Vek"; the step is done in the tower (designed_quest_areas.json).
+NOT_UNIT_DATA = {16585, 16586, 16587, 17753, 17874, 18821}
 
 # The same for ActivateEntity and type 10 objectives whose `data` is the number of a nameless "[PH]" creature or a test unit:
 # objective -> the TargetGroup of its units, or None when nothing is to be placed.
@@ -2326,6 +2374,26 @@ def main():
         return len(out) - before
 
     place_cast_targets()
+
+    # A SpellSuccess objective that counts several units, whose spell removes the unit it resets (DespawnUnit), with fewer
+    # of them captured than it counts: objective -> (unit, world, spline, {node ordinal: place}), one more unit standing at each of
+    # those nodes of a captured unit's own patrol path, a floor the capture walked. Restore Default Settings (6647,
+    # GitHub #2762): four casts of 35436 on Hijacked Eldan Probes 31474, and two probes captured in the Diluvian Depths.
+    CAST_PATH_SPOTS = {11555: (31474, 22, 9638, {7: (-809.95, -640.76, -3590.892), 10: (-793.351, -640.811, -3510.033)})}
+
+    def place_cast_path_units():
+        before = len(out)
+        for oid, (cid, world, spline, nodes) in sorted(CAST_PATH_SPOTS.items()):
+            qid = next(q for q in sorted(quests) if any(o['ID'] == oid for o in quest_objectives(quests[q])))
+            area = next(a for w, a in sorted(spawn_areas[cid]) if w == world)
+            for n, place_at in nodes.items():
+                place_on(world, cid, [point_marker(place_at, 0.0, area)], 0, 1, qid, 'cast',
+                         'objective %d counts %d units and fewer are captured: one more at node %d of spline %d, the patrol '
+                         'path of a captured one: guess' % (oid, objectives[oid]['count'], n, spline),
+                         RESPAWN_MS, repeat=True)
+        return len(out) - before
+
+    place_cast_path_units()
 
     # A receiver the captures put high above the ground, where the player's client shows no floor
     # (Spatial Anomaly 5684: Researcher Zum stands 75 m above the terrain, 'No platform, no one to turn

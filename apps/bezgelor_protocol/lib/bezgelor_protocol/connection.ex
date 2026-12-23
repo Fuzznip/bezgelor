@@ -53,7 +53,7 @@ defmodule BezgelorProtocol.Connection do
 
   alias BezgelorProtocol.{ConnectionLimits, Framing, HeldCalls, Opcode, PacketStats, PacketWriter}
   alias BezgelorProtocol.Handler.EnteredWorldHandler
-  alias BezgelorProtocol.Packets.World.ServerForceKick
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerForceKick}
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorDb.Characters
 
@@ -421,6 +421,12 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, %{state | session_data: session}}
   end
 
+  # The same, for a unit that stays before the player until they leave it behind: the view sync takes it
+  # from the client at the forget range as it does any other, and does not bring it back.
+  def handle_info({:hide_creature_later, guid}, state) do
+    {:noreply, update_in(state.session_data[:hidden_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
+  end
+
   # The unit is of use to this player again (a quest taken again, a path mission, its
   # next life): the view sync may bring it back.
   def handle_info({:unhide_creature, guid}, state) do
@@ -723,7 +729,7 @@ defmodule BezgelorProtocol.Connection do
 
   @impl GenServer
   def handle_cast({:send_packet, opcode, payload}, state) do
-    if stale_creature_command?(opcode, payload, state) do
+    if stale_creature_command?(opcode, payload, state) or stale_plug?(opcode, payload, state) do
       {:noreply, state}
     else
       # A communicator call just after an in-world teleport waits for the client to reach the zone
@@ -734,7 +740,13 @@ defmodule BezgelorProtocol.Connection do
           {:noreply, %{state | session_data: session}}
 
         :send ->
-          {:noreply, deliver(state, opcode, payload)}
+          {earlier, session} = HeldCalls.earlier(state.session_data, opcode, payload)
+          state = %{state | session_data: session}
+
+          {:noreply,
+           Enum.reduce(earlier ++ [{opcode, payload}], state, fn {op, data}, acc ->
+             deliver(acc, op, data)
+           end)}
       end
     end
   end
@@ -753,6 +765,20 @@ defmodule BezgelorProtocol.Connection do
   end
 
   defp stale_creature_command?(_opcode, _payload, _state), do: false
+
+  # A plug (ServerEntityCreate of entity type 15) for a player who is in no zone: the zone it just left sent it,
+  # and it waited here while the teleport was handled. On the destination's map it would be a plug of another
+  # one, or one the map entry has sent already. A zone's later ones come after the world entry has set
+  # `:entity_guid` again. Only creates are held back: a plug taken away is always passed on.
+  defp stale_plug?(:server_entity_create, <<_guid::little-32, type, _::bitstring>>, %{
+         connection_type: :world,
+         session_data: session_data
+       }) do
+    session_data[:entity_guid] == nil and
+      Bitwise.band(type, 0x3F) == ServerEntityCreate.plug_type()
+  end
+
+  defp stale_plug?(_opcode, _payload, _state), do: false
 
   # Private functions
 

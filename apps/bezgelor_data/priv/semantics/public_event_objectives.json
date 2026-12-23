@@ -3468,6 +3468,15 @@
      "reason": "The Bargain Basement station of the SuperMall (event 679): objective 4608 (type 5, count 1, 240 s) is the station's gating goal; the script reads and closes it by id. The data gives no way to know that this id is the one the script means."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/bargain_basement.ex",
+     "match": "@gather 4609",
+     "ids": [
+      4609
+     ],
+     "issue": "bez-29nn",
+     "reason": "The Bargain Basement station of the SuperMall (event 679): objective 4609 is the station's gather step; the script plays the announcer's line when it opens. The data gives no way to know that this id is the one the script means."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_wheel.ex",
      "match": "@gather 4567",
      "ids": [
@@ -3486,6 +3495,60 @@
      ],
      "issue": "bez-3hdq",
      "reason": "The Ferris Wheel station of the SuperMall (event 679): objectives 4566 (the capture step) and 4488, 4489 (its optional objectives) are the ones the script opens when the group has gathered. The data gives no way to know that these ids are the ones the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_slanks.ex",
+     "match": "@gather 4567",
+     "ids": [
+      4567
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4567 is the station's gather step; the slank script reads it to know when the group has gathered. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_slanks.ex",
+     "match": "@captures 4566",
+     "ids": [
+      4566
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4566 is the station's capture step; the slank script counts the catches towards it. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_slanks.ex",
+     "match": "@nest_goal 4488",
+     "ids": [
+      4488
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4488 is the station's nest objective; once it has ended, won or lost, the slank script puts the missing slanks back while the captures are open. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_wheel.ex",
+     "match": "@captures 4566",
+     "ids": [
+      4566
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4566 is the station's capture step; the wheel script reads its progress. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_wheel.ex",
+     "match": "@nests 4488",
+     "ids": [
+      4488
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4488 is the station's nest objective; the wheel script advances it when a nest is pressed. The data gives no way to know that this id is the one the script means."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/ferris_wheel.ex",
+     "match": "@mall_slank 4489",
+     "ids": [
+      4489
+     ],
+     "issue": "bez-3hdq",
+     "reason": "The Ferris Wheel station of the SuperMall (event 679): objective 4489 is the station's mall slank objective; the wheel script advances it when one is caught. The data gives no way to know that this id is the one the script means."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/shop_till_you_drop.ex",

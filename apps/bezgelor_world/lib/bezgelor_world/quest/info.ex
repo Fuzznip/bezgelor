@@ -285,6 +285,15 @@ defmodule BezgelorWorld.Quest.Info do
     end
   end
 
+  # `"place": true`: the objective's `data` is not what the step is about, so it is done at the designed place
+  # only, as one without `data` is.
+  defp put_designed_area(%{type: @activate_entity, target_group: 0} = o) do
+    case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
+      %{place: true} = area -> %{o | data: 0, locations: area.world_locations}
+      _ -> o
+    end
+  end
+
   defp put_designed_area(o), do: o
 
   # An EnterArea whose map marker is the exit location of a WorldZone (WorldZone exitLocationId) is done
@@ -345,7 +354,8 @@ defmodule BezgelorWorld.Quest.Info do
   # Insurrection), whose events are another world's. An event of the marker's own world keeps the marker
   # only (13973, event 397). For an event that runs for the quest (a definition it is served by) the place
   # does nothing: the objective is then no place. The stand-in is designed (docs/design/designed-values.md,
-  # Quests).
+  # Quests). 6751 and 6852 are no longer stood in for: `BezgelorWorld.Scripts.QuestHoldouts` does them, and the place
+  # they get here is only where the tracker points.
   @complete_event 25
 
   defp absent_event_place?(

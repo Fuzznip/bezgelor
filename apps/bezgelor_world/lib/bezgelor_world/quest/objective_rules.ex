@@ -575,6 +575,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     inert_steps()
     event_success_objectives()
     prime_event_success_objectives()
+    BezgelorWorld.Quest.ContentSteps.veteran_adventure_steps()
     emote_ids(%{id: 0})
     :ok
   end
@@ -1259,12 +1260,29 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # skills, count 5) is not listed: it is done with its demonstrations bar (`Zone.StepBars`). "Meet with Avra Darkos" (The Emissary 5263, QuestObjective 7655, level 23):
   # Avra Darkos 21678, no activate spell or gossip, Beloved to the Exile (167 -> 171, level 10), the step after
   # objectives 0-2; no reports, but players stop at this step.
+  # "Meet Agent Lazilo by the docks" (The Black Hoods 5070, 7460, level 23; GitHub #2466): Agent Lazilo 19924, faction
+  # 171, no activate spell or gossip; the one quest he has, Bug Sweep 5074, opens no dialog for a player who has it
+  # done or can't take it yet. The step's text names another creature of his name (20305).
+  # "Listen to the priests recite the Litany of Korol" (Trial of Devotion 6342, 15974, level 35): the Vigilant Priests
+  # Visello 49414 and Servilia 49415, faction 170, one beside each of the quest's two statues, nothing to press.
+  # "Secure the Flank Points" (Gates of Fire, Exile 8054 QuestObjective 14573, Dominion 7664 14042; issue 963,
+  # reports 1539, 1728, 2078, 2079): Unknown10, count 3, on TargetGroup 7796 / 7797 = the Flank Point 40419 / 38456
+  # alone, a plain unit with no activate spell, prompt or gossip; players reached the points and the step, and the
+  # Monolith Mauler kill behind it, never moved.
   # Designed (docs/design/designed-values.md, Quests).
-  @listed_approach_units %{6_159 => 16_595, 9_737 => 28_198, 14_639 => 28_198, 7_655 => 21_678}
+  @listed_approach_units %{
+    6_159 => [16_595],
+    7_460 => [19_924],
+    7_655 => [21_678],
+    9_737 => [28_198],
+    14_042 => [38_456],
+    14_573 => [40_419],
+    14_639 => [28_198],
+    15_974 => [49_414, 49_415]
+  }
+  @listed_units @listed_approach_units |> Map.values() |> List.flatten() |> Enum.uniq()
 
-  defp listed_approach_unit?(creature_id),
-    do:
-      creature_id in Map.values(@listed_approach_units)
+  defp listed_approach_unit?(creature_id), do: creature_id in @listed_units
 
   # Units a step is done at by coming up to them though the client could do something with them, by
   # objective: our choice, not retail evidence (docs/design/designed-values.md, Quests). "Find the wedding
@@ -2055,26 +2073,31 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc """
   CompleteEvent (25) objective whose public event the server doesn't run: the
-  seven Exile 1-15 quests that name one ("Gallow's Departed" 4023 event 92,
-  "Rowsdower at Stake" 316, "Ghost Intel" 314, "Coming in Hot!" 99, "The
-  Lifeblood Pool" 319, "Ravenous Dusk" 334, "Primal Extraction" 336) point at
-  events that are missing from PublicEvent.tbl (92, 316), have no objectives
-  (99) or belong to housing-dungeon maps (314, 319, 334, 336), and their
-  objectives' map markers are in Algoroc. With no event to run, being in the
+  seven Exile 1-15 quests that name one ("Rowsdower at Stake" 316, "Ghost
+  Intel" 314, "Coming in Hot!" 99, "Primal Extraction" 336, and "Gallow's
+  Departed" 92, "Ravenous Dusk" 334 and "The Lifeblood Pool" 319, see below)
+  point at events that are missing from PublicEvent.tbl (92, 316), have no
+  objectives (99) or belong to housing-dungeon maps (314, 319, 334, 336), and their
+  objectives' map markers are in Algoroc and Celestion (336 has none). With no event to run, being in the
   marker stands in for it (a designed stand-in, see designed-values.md); an
   event with a definition (`BezgelorWorld.PublicEvent.Definitions`) credits the
   objective when it ends in success (`Zone.PublicEvents`) instead, unless the
   definition does not serve the quest: an event in a world that is none of the
   quest's, or an open-world event whose level is above the quest's (see
   `unserved?/1` below); the marker stands in then.
+
+  A step whose `data` is a holdout the server runs (`BezgelorData.QuestHoldouts`, "Defend the Gate", "Ravenous Dusk",
+  "Gallow's Departed", the two of "Last One In, Shut the Door" and "The Lifeblood Pool") has no stand-in:
+  `BezgelorWorld.Scripts.QuestHoldouts` does it. The other steps of this type most likely name a holdout
+  (PathSoldierEvent) too, and not a public event (see that module); they keep the rules here until they have a record.
   """
   def event_stand_in?(objective) do
     objective.type == @complete_event and Map.get(objective, :locations, []) != [] and
       event_use_units(objective) == [] and
+      not BezgelorData.QuestHoldouts.holdout?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.HostileNegotiations.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.StrangeIdol.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.BuzzbingOnslaught.handles?(Map.get(objective, :id)) and
-      not BezgelorWorld.Scripts.ExoLab14Defence.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.BlademothersTrial.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.HoldTheLine.handles?(Map.get(objective, :id)) and
       (not event_defined?(objective.data) or unserved?(objective))
@@ -2107,6 +2130,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   event's success is what did the step is a reading (designed-values.md, Quests); such a step is not a
   place (`location_objective?/1`), and `PlayerQuests.objective/4` credits it with the event's
   CompleteEvent.
+
+  Two more expedition quests are of type 7 and in WorldZone 203 (Southern Whitevale), not their event's, so no
+  zone leads to their event; their title does, word for word: "Expedition: Evil from the Ether!" (10114, step 19332,
+  event 781) and "Expedition: Rage Logic" (6837, step 12547). Both steps name Creature2 32326, Axiom, the normal boss of
+  Rage Logic, as the Prime quests all name a unit of Stormtalon's Lair: a placeholder that no player can use. Rage
+  Logic runs two events of that name; the one that ends the run is 214, the only one of the two with a
+  RewardRotationContent (`titled_expedition_steps/2`).
   """
   @spec event_success_objectives() :: %{non_neg_integer() => non_neg_integer()}
   def event_success_objectives,
@@ -2152,6 +2182,35 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     for {oid, row, event} <- expedition_steps(quests, events, @expedition_quest_type),
         (Map.get(row, :data) || 0) == 0,
         not Enum.any?(@indicator_keys, &(marker_world(Map.get(row, &1)) == event.worldId)),
+        into: titled_expedition_steps(quests, events),
+        do: {oid, Map.get(event, :ID) || Map.get(event, :id)}
+  end
+
+  @titled_expedition_quest_type 7
+  # Quest2 questContentFinderTypeEnum: 2 a dungeon or an adventure, 3 an expedition.
+  @expedition_content 3
+
+  # The ActivateEntity objectives with no marker of the type-7 expedition quests whose title is the name of one
+  # expedition event that ends its run (it has a RewardRotationContent; Rage Logic's first half, 213, has none).
+  defp titled_expedition_steps(quests, events) do
+    by_name =
+      events
+      |> Enum.filter(
+        &(Map.get(&1, :publicEventTypeEnum) == @expedition_event_type and
+            (Map.get(&1, :rewardRotationContentId) || 0) > 0)
+      )
+      |> Enum.group_by(&BezgelorData.Names.text(Map.get(&1, :localizedTextIdName)))
+
+    for quest <- quests,
+        Map.get(quest, :type) == @titled_expedition_quest_type,
+        Map.get(quest, :questContentFinderTypeEnum) == @expedition_content,
+        title = BezgelorData.Names.text(Map.get(quest, :localizedTextIdTitle)),
+        [event] <- [Map.get(by_name, title, [])],
+        key <- @quest_objective_keys,
+        (oid = Map.get(quest, key) || 0) != 0,
+        {:ok, row} <- [Store.get_quest_objective(oid)],
+        Map.get(row, :type) == @activate_entity,
+        not Enum.any?(@indicator_keys, &((Map.get(row, &1) || 0) != 0)),
         into: %{},
         do: {oid, Map.get(event, :ID) || Map.get(event, :id)}
   end

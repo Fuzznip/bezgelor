@@ -147,6 +147,81 @@ defmodule BezgelorWorld.Housing.PlugsTest do
     end
   end
 
+  # The Crafting Kiosk and the BBQ Pit stand a station unit on their cell's table or grill (#1020, report 1862):
+  # the client opens its crafting windows near a unit whose Creature2 tradeSkillIdStation serves the player's
+  # tradeskill, and the server's craft check wants that unit.
+  describe "crafting stations" do
+    test "the Crafting Kiosk holds a station of every tradeskill, the BBQ Pit a Cooking Grill, at every facing" do
+      assert Data.name(Data.plug(92)) == "Crafting Kiosk"
+      assert Data.name(Data.plug(93)) == "BBQ Pit"
+
+      for facing <- 0..3 do
+        assert %{kind: :station, creature_id: 23_172} = Plugs.prop_unit(92, facing)
+        assert %{kind: :station, creature_id: 6_999} = Plugs.prop_unit(93, facing)
+        # BBQ Pit Tier One (internal) draws the same cell.
+        assert %{kind: :station, creature_id: 6_999} = Plugs.prop_unit(5, facing)
+      end
+
+      assert BezgelorData.Tradeskills.station(23_172) == :any
+      # Cooking (2).
+      assert BezgelorData.Tradeskills.station(6_999) == 2
+    end
+
+    test "every prop unit stands on a plug world a sold plug draws; every station is a station creature" do
+      sold =
+        for plug <- Data.plugs(),
+            not Plugs.internal?(plug),
+            f <- 0..3,
+            do: Map.get(plug, :"worldIdPlug0#{f}")
+
+      for world <- Plugs.prop_unit_worlds() do
+        assert world in sold, "no sold plug draws world #{world}"
+      end
+
+      for plug <- Data.plugs(),
+          f <- 0..3,
+          %{kind: :station, creature_id: id} <- [Plugs.prop_unit(plug, f)] do
+        assert BezgelorData.Tradeskills.station(id) != nil,
+               "plug #{plug.id}: creature #{id} is no station"
+      end
+    end
+
+    test "harvest plugs, the Large Crafting Station placeholder and unknown plugs have none" do
+      assert Plugs.prop_unit(25, 2) == nil
+      # The Large Crafting Station (internal) names only the build-animation and sign cells.
+      for facing <- 0..3, do: assert(Plugs.prop_unit(228, facing) == nil)
+      assert Plugs.prop_unit(999_999, 2) == nil
+      assert Plugs.prop_unit(92, 4) == nil
+      assert Plugs.prop_unit_spawns(7, 2, 25, 2, {0.0, 0.0, 0.0}) == []
+    end
+
+    test "the unit stands on the prop (the plot's centre plus the cell's offset), invisible, sent as a city station" do
+      assert [s] = Plugs.prop_unit_spawns(7, 3, 92, 2, {1456.0, -714.75, 1488.0})
+      assert %{entity_type: 10, creature_id: 23_172, display_info: 21_780, plain: true} = s
+      assert s.housing == %{residence_id: 7, plot: 3, plug_id: 92, kind: :station}
+      [x, y, z] = s.position
+      assert_in_delta x, 1458.09, 0.001
+      assert y == -714.75
+      assert_in_delta z, 1490.71, 0.001
+      assert {yaw, +0.0, +0.0} = s.rotation
+      assert_in_delta yaw, 0.491, 0.001
+
+      assert [grill] = Plugs.prop_unit_spawns(7, 4, 93, 0, {1456.0, -714.75, 1488.0})
+      assert %{creature_id: 6_999, position: [gx, _, gz]} = grill
+      assert_in_delta gx, 1456.89, 0.001
+      assert_in_delta gz, 1490.73, 0.001
+
+      # As the cities' Crafting Stations: a Simple object (10) of the creature's faction (219), here drawn invisible.
+      for spawn_def <- [s, grill] do
+        cs = BezgelorWorld.Zone.Creatures.new(1229)
+        {{:ok, guid}, cs} = BezgelorWorld.Zone.Creatures.spawn_dynamic(cs, spawn_def)
+        sent = ServerEntityCreate.from_creature(Map.fetch!(cs.creatures, guid))
+        assert %{entity_type: 10, display_info: 21_780, faction1: 219} = sent
+        assert sent.creature_id == spawn_def.creature_id
+      end
+    end
+  end
+
   describe "prices" do
     test "a mineral deposit costs one Money row of 10,000 copper; the vendor lists it" do
       plug = Data.plug(25)

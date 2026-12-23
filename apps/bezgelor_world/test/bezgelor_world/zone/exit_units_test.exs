@@ -181,4 +181,21 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
 
     assert log =~ "[Activate] player #{guid} used unit #{portal} (creature 32269)"
   end
+
+  # Player report 3344 (#2792): the vent of the wreck at the Ancient Crash Site asked, and then nothing happened.
+  test "the Air Vent of the Cassian wreck in Wilderrun puts the player outside the cut door", %{id: id} do
+    zone = start_zone(world_id: 22, instance_id: 800_000 + System.unique_integer([:positive]))
+    # Where the player of the report stood.
+    at = {2528.9, -735.0, -2692.0}
+    guid = enter(zone, connection(), id: id, position: at, character: [level: 37], health: 10_000)
+    collect_packets(200)
+
+    press(zone, guid, unit(zone, 49_609, at))
+
+    assert_receive {:teleport_to, location}, 6_000
+    assert location.world_id == 22
+    {:ok, door} = BezgelorData.Store.get_world_location(22_612)
+    {x, y, z} = location.position
+    assert abs(x - door.position0) < 0.5 and abs(y - door.position1) < 0.5 and abs(z - door.position2) < 0.5
+  end
 end

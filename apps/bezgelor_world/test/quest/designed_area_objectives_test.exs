@@ -74,6 +74,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
     test "the file has one record per objective, each labelled with its evidence" do
       areas = DesignedAreas.all()
       # (6570, 6571: The Final Showdown's chamber and lair, in place of the quest's marker in the mine.)
+      # (16621, 17645, 17874, 17877: the Exanite Resonance Tower of The Game's Afoot and Endgame, #2742.)
       # (12591: the Webwood Queen's marker of Better, Faster, Stronger, d87daa83f.)
       assert Enum.sort(Map.keys(areas)) ==
                [
@@ -89,6 +90,10 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  14979,
                  15016,
                  15096,
+                 16621,
+                 17645,
+                 17874,
+                 17877,
                  18773,
                  18799,
                  18801

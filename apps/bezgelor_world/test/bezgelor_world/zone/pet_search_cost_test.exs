@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Zone.PetSearchCostTest do
   @moduledoc """
-  A Defensive or Aggressive pet looks over the creatures around it on every creature tick, and every pet looks
-  at its owner's target. Whether a creature can be attacked is read from a few of its fields: no whole spell
+  On a creature tick an Aggressive pet can look over the creatures around it, a Defensive one over those that
+  are fighting, and both at their owner's target. Whether a creature can be attacked is read from a few of its fields: no whole spell
   unit (every property of its level) is built for it.
   """
   use ExUnit.Case, async: false
@@ -16,6 +16,7 @@ defmodule BezgelorWorld.Zone.PetSearchCostTest do
   # Artillerybot (Exile).
   @artillerybot_summon 42814
   @artillerybot 59846
+  @defensive 8
   @aggressive 16
 
   test "an Aggressive pet with creatures around it and a target builds no unit" do
@@ -57,5 +58,36 @@ defmodule BezgelorWorld.Zone.PetSearchCostTest do
     {_result, built} = calls({Unit, :from_creature, 1}, fn -> Pets.tick(state, now + 250) end)
 
     assert built == 0
+  end
+
+  test "a Defensive pet with nothing fighting its owner asks no range query" do
+    entity = %Entity{
+      guid: @owner,
+      type: :player,
+      position: {100.0, 0.0, 100.0},
+      rotation: {0.0, 0.0, 0.0},
+      level: 20
+    }
+
+    state = %{
+      zone_creatures: Creatures.new(1),
+      creature_casters: %{},
+      entities: %{@owner => entity},
+      player_info: %{@owner => %{connection: self(), character: %{faction_id: 166}, pets: %{}}}
+    }
+
+    spec = %{
+      effect: %{dataBits00: @artillerybot, durationTime: 0},
+      spell4_id: @artillerybot_summon,
+      cast_root: 1
+    }
+
+    state = Pets.summon(state, @owner, spec)
+    now = System.monotonic_time(:millisecond)
+    state = Pets.order(state, @owner, {:stance, 0, @defensive}, now)
+
+    {_result, asked} = calls({Creatures, :in_range, 5}, fn -> Pets.tick(state, now + 250) end)
+
+    assert asked == 0
   end
 end

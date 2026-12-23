@@ -472,6 +472,22 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     end
   end
 
+  # A Snare on the primary target of a spell for "yourself or an ally" lands on its caster when it lasts until removed (a
+  # quest's 37625), and, of the timed ones, only from the Webbed Wood's entrails (45479, 46021).
+  test "a timed Snare for yourself or an ally slows its caster from the Webbed Wood's entrails alone" do
+    unit = player(1)
+    snares = fn id -> for {guid, %{snare: share}} <- auras(run(%{spell4_id: id}, unit)), do: {guid, share} end
+
+    for id <- [45_479, 46_021, 37_625] do
+      assert [{guid, share}] = snares.(id)
+      assert guid == unit.guid and share > 0.0, "#{id}"
+    end
+
+    # Raid Key, Short-Term Fortune, Holding a Spirit Bomb and the Cupcake Disguises.
+    for id <- [69_898, 55_245, 80_449, 88_661, 88_662, 88_663, 88_664],
+        do: assert(snares.(id) == [], "#{id}")
+  end
+
   test "the Stuck unstuck (SupportStuck) kills its caster: 52577 free, 53455 costing durability" do
     unit = player(1)
 

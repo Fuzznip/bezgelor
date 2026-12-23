@@ -8,9 +8,9 @@ had no driver; 17 to 18 per lane were Scan missions.
 
 ## What the server does
 
-* `Zone.PathHooks` summons the scanbot on `ClientPathScientistRequestScanbot`. With it out, the player's current
-  target is scanned when it is a target of an open scan mission and within the profile's `maxSeekDistance`; the scan
-  takes `scanTimeMS`, then the scanbot cools down. A unit is scanned once per player and session.
+* `Zone.PathHooks` summons the scanbot on `ClientPathScientistRequestScanbot`. With it out, the Scan
+  key or button scans the player's current target when it is a target of an open scan mission and within the profile's
+  `maxSeekDistance`; the scan takes `scanTimeMS`, then the scanbot cools down. A unit is scanned once per player and session.
 * A Scan mission gains 20 percent a scan (five scans); the checklist kinds set one bit per scanned unit and need
   `Missions.needed_for/1` of them. Measured over the wire by the bot: missions 710 (five sprouts) and 709 (four Eldan
   Buttons) complete.

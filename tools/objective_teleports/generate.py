@@ -13,7 +13,11 @@ A step is covered when something in the server already moves the player there:
     HousingEscape) or that is an instance portal (for an EnterZone step, a portal into another world only
     when the zone is in it); or, for an ActivateEntity objective, its own unit; or, for an EnterZone step into an
     instance's world, a portal into that world anywhere in the world the step starts in;
-  * a hand-written entry of `objective_teleports.json` (keyed by the objective, or by its unit and quest).
+  * a hand-written entry of `objective_teleports.json` (keyed by the objective, or by its unit and quest);
+  * a pad the step lights (`lit_door`): a hand-written exit unit for anyone within 30 units of those places, with
+    no activate spell, one of whose animation priorities asks for this very objective of this quest (a
+    QuestObjective prerequisite). The step moves nobody; the pad it switches on does, when the player walks onto it
+    ("Blinding Light": the Exit Teleporter Panel lights the Exit Teleporter 33884).
 
 For a step left uncovered, two rules derive a destination, in order:
 
@@ -25,9 +29,8 @@ For a step left uncovered, two rules derive a destination, in order:
     zone that does not credit the EnterZone step). The entry is keyed by the objective.
   * `next_direction` (guess): the step activates a unit described as an exit teleporter: it leads into the zone
     the next objective's direction names after the unit's own zone, onto the marker that direction points at
-    there ("Blinding Light": the Exit Teleporter Panel in the Recombination Chamber, then "Leave the
-    Recombination Chamber", whose direction goes on into Level Two at WorldLocation2 25084). The entry is keyed
-    by the unit, while the quest is in the log.
+    there. The entry is keyed by the unit, while the quest is in the log. No step needs it now: its one case,
+    the Exit Teleporter Panel of "Blinding Light", moves nobody in a retail recording (`lit_door` above).
 
 Anything else is written as unknown (`"to": null` with the reason), which the server skips and the coverage
 test (`objective_teleports_coverage_test.exs`) fails on, with the reason, until something moves the player. Steps the server cannot reach or the test
@@ -76,7 +79,7 @@ MOVE_EFFECTS = {0x41, 0x42, 0x6E, 0x7B}
 ENTER_AREA, ACTIVATE_ENTITY, ENTER_ZONE = 22, 12, 17
 # InstancePortal types the server takes as exits (BezgelorWorld.Instances @portal_exits); Prerequisite QuestState.
 PORTAL_EXITS = {2, 3}
-QUEST_STATE = 6
+QUEST_STATE, QUEST_OBJECTIVE = 6, 68
 EXIT_TELEPORTER = re.compile(r'exit teleporter', re.I)
 
 COMMENT = ("Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, "
@@ -110,6 +113,7 @@ SKIPPED = [
 DOOR_SURFACE_NEAR = 10.0      # the entrance row's surface marker from the surface unit
 DOOR_INSIDE_NEAR = 15.0       # the inside landing from the inside (micro) unit
 NO_UNIT = (0, 0xFFFFFFFF)
+OPENS_IN_PLACE = 2            # PathExplorerDoorTypeEnum of a floor or rock the Explorer opens where it is
 
 
 def explorer_doors(creatures, units, moves, wl, wz, hand):
@@ -125,9 +129,10 @@ def explorer_doors(creatures, units, moves, wl, wz, hand):
         nearest the inside unit within that distance;
       * the inside unit lands on the row's surface marker, which must stand within DOOR_SURFACE_NEAR of the surface
         unit (two rows name the wrong one: 38 and 54);
-      * each unit has one spawn, both in one world, and an activate spell: the client offers a click on a unit
-        with one, and the server's activation then runs the exit unit (a unit without one is pressed with
-        ClientActivateUnit, which runs no exit unit; whether the client offers these doors to anyone is not known);
+      * each unit has one spawn, both in one world, and the server has a use for it: an activate spell, a prompt
+        (`pressable`), or neither, and then the player walks into it (`walked_into`);
+      * the entrance is not a floor or a rock that opens in place (PathExplorerDoorTypeEnum 2,
+        BezgelorWorld.Scripts.ExplorerSurfaceDoors);
       * neither unit moves the player already, and neither has a hand-written entry (the hand entry stays, and the
         rule's answer for it is reported beside it: the Whitevale Geyser, 24927 / 24928, is one).
 
@@ -172,6 +177,13 @@ def explorer_doors(creatures, units, moves, wl, wz, hand):
         c = creatures.get(cid) or {}
         return has_spell(cid) or bool(c.get('localizedTextIdActivateSpellText'))
 
+    def walked_into(cid):
+        """A unit the client offers no press for (no activate spell, no prompt, no prerequisiteIdAnimState) and that is
+        no portal: the player walks into it (BezgelorWorld.Zone.PortalPads.walk_in_door?/1)."""
+        c = creatures.get(cid) or {}
+        return (not has_spell(cid) and not c.get('localizedTextIdActivateSpellText')
+                and not c.get('prerequisiteIdAnimState') and not c.get('instancePortalId'))
+
     entries, lines = [], []
     for row in load('PathExplorerDoorEntrance.json'):
         s, m, rid = row['creature2IdSurface'], row['creature2IdMicro'], row['ID']
@@ -212,16 +224,21 @@ def explorer_doors(creatures, units, moves, wl, wz, hand):
             lines.append((0, 0, rid, 'explorer door row %d: hand-written, the rule %s (%s)'
                           % (rid, 'agrees' if same else 'DIFFERS', '; '.join(agree))))
             continue
-        if not (pressable(s) and pressable(m)):
-            skip('no activate spell or prompt on %s: the client offers no click by our reading, and pressing it runs no exit unit'
-                 % ' and '.join(str(u) for u in (s, m) if not pressable(u)))
+        if row['pathExplorerDoorTypeEnumSurface'] == OPENS_IN_PLACE:
+            skip('the entrance opens in place')
+            continue
+        unused = [u for u in (s, m) if not (pressable(u) or walked_into(u))]
+        if unused:
+            skip('no activate spell or prompt on %s, and it has an animation prerequisite: no use of it runs an exit unit'
+                 % ' and '.join(map(str, unused)))
             continue
         for unit, to, why in pair:
             name = (creatures.get(unit) or {}).get('description') or ''
             entries.append({'creature': unit, 'quest': None,
                             'label': 'Explorer door %d: %s' % (row['pathExplorerDoorId'], name),
                             'to': {'world_location': to}, 'provenance': 'derived', 'rule': 'explorer_door',
-                            'derived': 'Activate only, or a prompt with no activate spell (no move effect). ' + why + '. No quest gate.', 'generated': True})
+                            'derived': ('Activate only, or a prompt with no activate spell (no move effect). ' if pressable(unit) else
+                                        'No activate spell and no prompt: walked into. ') + why + '. No quest gate.', 'generated': True})
         lines.append((0, 0, rid, 'explorer door row %d: written (%d -> %d, %d -> %d)' % (rid, s, landing, m, surface)))
     return entries, lines
 
@@ -359,12 +376,32 @@ def main():
     hand_units = {(e['creature'], e.get('quest')) for e in hand if e.get('creature') and e.get('to')}
     arkship_objectives = {t['objective'] for t in arkship.get('objective_teleports', [])}
 
+    def lit_doors(quest_id, o):
+        """The exit units for anyone by the step, with no activate spell, that the client draws lit once this
+        objective of this quest is done (an animation priority under a QuestObjective prerequisite: `objectId`
+        the quest, `value` the objective's index; BezgelorWorld.Zone.PortalPads fires them only then)."""
+        q, out = quests[quest_id], []
+        index = [x['ID'] for x in quest_objectives(q)].index(o['ID'])
+        for cid in sorted(c for c, only in hand_units if only is None):
+            c = creatures.get(cid) or {}
+            rows = [prerequisites.get(c.get('prerequisiteIdPriority%02d' % i) or 0) for i in range(5)]
+            asks = any(r and r['prerequisiteTypeId0'] == QUEST_OBJECTIVE and r['prerequisiteComparisonId0'] == 1
+                       and r['objectId0'] == quest_id and r['value0'] == index for r in rows)
+            if asks and not any(c.get('spell4IdActivate%02d' % i) for i in range(4)) and any(
+                    w == pw and math.dist(at, p) <= NEAR for pw, p in places(o)
+                    for w, ups in units.items() for u, at in ups if u == cid):
+                out.append(cid)
+        return out
+
     def covered(quest_id, o):
         if o['ID'] in hand_objectives or o['ID'] in arkship_objectives:
             return {'by': 'objective_teleports'} if o['ID'] in hand_objectives else {'by': 'arkship'}
         if o['type'] == ACTIVATE_ENTITY and ((o['data'], quest_id) in hand_units or (o['data'], None) in hand_units
                                              or moves(o['data'])):
             return {'by': 'own_unit', 'creatures': [o['data']]}
+        lit = lit_doors(quest_id, o)
+        if lit:
+            return {'by': 'lit_door', 'creatures': lit}
         # Every candidate, nearest the step's first place first (its map marker, then its direction in
         # order): a town has several pads side by side, lit for different quests (the Combat Training
         # Room's four), and the Elder Vault's doors stand near each other's markers. The drill tries them

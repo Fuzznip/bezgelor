@@ -7,7 +7,16 @@ defmodule BezgelorWorld.Quest.UnservedDailiesTest do
 
   alias BezgelorData.{Paths, Store}
   alias BezgelorWorld.DesignedSpawns
-  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations, UnservedDailies}
+
+  alias BezgelorWorld.Quest.{
+    ContentSteps,
+    Info,
+    ObjectiveRules,
+    QuestLog,
+    Relations,
+    UnservedDailies
+  }
+
   alias BezgelorWorld.Zone.Creatures
 
   # "Adventure: Veteran War of the Wilds" (Exile), and "Dungeon: Prime Stormtalon's Lair", which can be finished.
@@ -55,6 +64,20 @@ defmodule BezgelorWorld.Quest.UnservedDailiesTest do
     end
   end
 
+  # The ten "Adventure: Veteran ..." dailies: the end of the adventure does their step now
+  # (`ContentSteps.veteran_adventure_steps/0`), so a holder can finish. They are still not handed out: whether to
+  # offer them again is a decision of its own. Take them out of the list and out of here together.
+  @finishable [9865, 9866, 9867, 9868, 9869, 9870, 9871, 9872, 10_011, 10_012]
+
+  test "the veteran adventures on the list can be finished by who holds them" do
+    counted = ContentSteps.veteran_adventure_steps() |> Map.values() |> List.flatten()
+
+    for id <- @finishable do
+      assert {:uncounted, step} = UnservedDailies.all()[id], "quest #{id}"
+      assert step in counted, "quest #{id}"
+    end
+  end
+
   # These fail when a quest can be finished after all: take it out of the list.
   describe "each is still on the list for a reason" do
     test "the step is counted by nothing: no event, no place, no emote, no code that names it" do
@@ -64,9 +87,11 @@ defmodule BezgelorWorld.Quest.UnservedDailiesTest do
           ObjectiveRules.prime_event_success_objectives()
         )
 
+      by_name = ContentSteps.veteran_adventure_steps() |> Map.values() |> List.flatten()
       code = code_without_the_list()
 
-      for {id, {:uncounted, step}} <- UnservedDailies.all() do
+      for {id, {:uncounted, step}} <- UnservedDailies.all(), id not in @finishable do
+        refute step in by_name, served(id)
         {:ok, info} = Info.get(id)
         objective = Enum.find(info.objectives, &(&1.id == step))
 

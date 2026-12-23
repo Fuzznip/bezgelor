@@ -46,6 +46,12 @@ and no handler for either.
   Fear Fetish's circles (Spell4Telegraph 11182 and 4790, 5 m, targetTypeFlags 0x2) are therefore drawn
   at FieldPosition. That was the caster's position, which matches the report: the circle jumped back to
   the player.
+* The reticle (0x14053a210, every frame while a targetType 4, 7 or 8 spell is aimed). It traces the mouse
+  to the ground, keeps the point at +0x6D10 (the point the messages above send), and draws each of the
+  spell's rows with telegraphDamageFlags 0x100 and without 0x40 there (0x140549e10, the point as its
+  position). The row's targetTypeFlags are not read: row 11101 (the grenades 35169 to 35182) has the
+  caster's flag 1 and is still drawn at the point. The spell's range (+0x6C, +0x70) only sets whether the
+  point is valid.
 * Field visuals (0x140546e60): a Spell4Visual with targetFlags 0x8 is created at +0x160 with the yaw at
   +0x170. Fear Fetish's visual group (9688) has none, only the caster's VisualEffect 21308 (the throw).
 * Missiles (0x140546060 -> 0x1405458e0 -> 0x140545760). A missile starts at the caster for
@@ -135,8 +141,8 @@ too (`BezgelorWorld.Spell.FieldUnit`).
 | 34610 Fear Fetish Mojo (6667, 10488) | quest ability, field unit 4064 | 5 m circles 11182/4790 at the point; Proxy 108390 (telegraph targets, up to 5) casts 46291 (Fluff + CCStateSet) on each; SummonCreature 108392 (31530) at the field unit; water ball 6558 to the field unit | each Moodie in the circle is credited once; the missile has its field unit to fly to; the Moodie Fear Fetish stands at the point for 10 s (zone tests) |
 | 36528 GOOP Cannon (6975, 12855) | quest ability, multiphase, 1 s, field unit 16623 | Proxy 176863 aimed at the primary target -> 69964, its 5 m circle 2120 at the point (damage, CCStateSet, type 81) | 69964 is cast at the field unit, at the point |
 | 34168 Eldan EMP (6585, 10231) | quest ability, 2 s | Proxy 67199 at the primary target -> 34169, which has no telegraph; its targets come from Spell4AoeTargetConstraints 277 (360 degrees, 5 m, 3 targets, AoE TargetGroup 3353) | 34169 is cast at the field unit and takes the 3 nearest foes within 5 m of the point (AoE TargetGroup 3353 not read) |
-| 38860 Tether Mine (Stalker, level 12) | class ability, field unit 16623 | 5 m circles 1961/10894 at the caster, 1962 at the point; SummonTrap 84108 at the primary target: mine 26850, 30 s, 5.2 m, casts 38861 (Tether, CCState 20, 7.5 s, AoE constraints 108: 1 unit in 5 m) | the mine appears at the point for 30 s; the first foe in reach (not a class pet) is Tethered to it, 3 m, and can't move farther from it while the 7.5 s last; then the mine goes (zone test) |
-| 39134 Voidspring (Spellslinger, level 14) | class ability, field unit 12045 | 10 m circle 2112 at the caster; Proxy 85646 at the primary target -> 39261 | 39261 is cast at the field unit, at the point |
+| 38860 Tether Mine (Stalker, level 12) | class ability, field unit 16623 | 5 m circles 10894 at the caster, 1961 (the reticle) and 1962 at the point; SummonTrap 84108 at the primary target: mine 26850, 30 s, 5.2 m, casts 38861 (Tether, CCState 20, 7.5 s, AoE constraints 108: 1 unit in 5 m) | the mine appears at the point for 30 s; the first foe in reach (not a class pet) is Tethered to it, 3 m, and can't move farther from it while the 7.5 s last; then the mine goes (zone test) |
+| 39134 Voidspring (Spellslinger, level 14) | class ability, field unit 12045 | 10 m circle 2112 (the reticle) at the point; Proxy 85646 at the primary target -> 39261 | 39261 is cast at the field unit, at the point |
 | 33366 Mirage (Esper, level 16) | class ability | | outside levels 1-15 |
 
 The other proxy-parent quests of 30e4f948: 6904 Flamethrower (39991) and 7829/7830 Fire Extinguisher

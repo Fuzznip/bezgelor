@@ -3514,7 +3514,9 @@
    "tests": []
   },
   "167": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -3547,11 +3549,11 @@
      "statement": "The condition tests what the failure text names ('Live event requirement not met'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Live event requirement not met'. The client always fails it: a server-side condition.",
+   "meaning": "The live event whose client id is objectId is on (Equal) or off (NotEqual). Probably what the client's failure text says: 'Live event requirement not met'. The client always fails it, so the server decides: BezgelorWorld.Spell.Prerequisite reads it for the client id of an event of ours (14: Winterfest and the SuperMall, BezgelorWorld.LiveEvents); any other id stays unhandled.",
    "name": "LiveEvent167",
-   "next_experiment": "Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.",
+   "next_experiment": "Check objectId against a LiveEvent table (none is extracted): the ids 8, 52, 6, 23, 82 and 100 name events we do not run. Only 14 is matched to a name (Winterfest).",
    "special_cases": [],
-   "status": "hypothesis",
+   "status": "probable",
    "tests": []
   },
   "168": {
@@ -9229,6 +9231,17 @@
      "issue": "#2820",
      "match": "@checked_is_creature",
      "reason": "Prerequisite 26653 (22374, 22373 or 61710, the Murgh of \"Storm the Gates\" 4670) is checked: it gates Rocket Barrage 36177's damage row 74589, three times the target's maximum health; unchecked, the quest bike killed any enemy with one shot. No other row names it.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    },
+    {
+     "ids": [
+      26687,
+      26688,
+      30005
+     ],
+     "issue": "#1020",
+     "match": "@checked_is_creature",
+     "reason": "Prerequisites 26687 (Osun Acolyte 46782), 26688 (Hammerlord 46783) and 30005 (Warhound 46784) are checked: they gate the damage and Snare rows of Tower Defender's Orbital Strike 45405 and towers 45452, 45459 and 45460, one share of the target's health for each kind of Osun; unchecked, every Osun took all three. No other spell names them.",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],

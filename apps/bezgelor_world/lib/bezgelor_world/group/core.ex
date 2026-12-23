@@ -69,7 +69,10 @@ defmodule BezgelorWorld.Group.Core do
   @can_kick 0x0004
   @disconnected 0x0008
   @pending 0x0010
-  @role_flags 0x0020 ||| 0x0040 ||| 0x0080
+  @tank 0x0020
+  @healer 0x0040
+  @dps 0x0080
+  @role_flags @tank ||| @healer ||| @dps
   @main_tank 0x0100
   @main_assist 0x0200
   @raid_assistant 0x0400
@@ -1129,10 +1132,14 @@ defmodule BezgelorWorld.Group.Core do
   it); with none, a new group led by `leader`. Players in other groups leave
   them first (a group with outside members keeps those members). The group is
   not an open-world group (`NexusForever Group.Flags.OpenWorld`): it must not
-  disband when it drops to two members inside the instance. Returns
+  disband when it drops to two members inside the instance.
+
+  `roles` maps a character to the role the finder gave it (`Matching.Roles`:
+  Tank 1, Healer 2, DPS 4); each member gets that role flag, so the group frame
+  shows who tanks, heals and deals damage (`set_finder_roles/3`). Returns
   `{state, group_id, out}`.
   """
-  def form_group(state, cids, leader) do
+  def form_group(state, cids, leader, roles \\ %{}) do
     wanted = MapSet.new(cids)
 
     contained =
@@ -1172,10 +1179,10 @@ defmodule BezgelorWorld.Group.Core do
     group = state.groups[group_id]
     group = %{group | flags: group.flags &&& bnot(@open_world)}
     state = put_group(state, group)
+    out = out ++ to_members(state, group, %ServerGroupFlagsChanged{group_id: group_id, flags: group.flags})
 
-    {state, group_id,
-     out ++
-       to_members(state, group, %ServerGroupFlagsChanged{group_id: group_id, flags: group.flags})}
+    {state, more} = set_finder_roles(state, group_id, Map.take(roles, cids))
+    {state, group_id, out ++ more}
   end
 
   @doc """
@@ -1207,24 +1214,57 @@ defmodule BezgelorWorld.Group.Core do
     end
   end
 
-  @doc "Add a player to an existing group (a replacement found by the group finder). `{state, out}`."
-  def add_to_group(state, group_id, cid) do
-    case {state.groups[group_id], group_of(state, cid)} do
-      {nil, _} ->
-        {state, []}
+  @doc """
+  Add a player to an existing group (a replacement found by the group finder),
+  with the role the finder gave it (0: none, see `form_group/4`). `{state, out}`.
+  """
+  def add_to_group(state, group_id, cid, role \\ 0) do
+    {state, out} =
+      case {state.groups[group_id], group_of(state, cid)} do
+        {nil, _} ->
+          {state, []}
 
-      {_group, ^group_id} ->
-        {state, []}
+        {_group, ^group_id} ->
+          {state, []}
 
-      {_group, nil} ->
-        {state, _result, out} = add_member(state, group_id, cid)
+        {_group, nil} ->
+          {state, _result, out} = add_member(state, group_id, cid)
+          {state, out}
+
+        {_group, other} ->
+          {state, left} = remove_member(state, other, cid, @left)
+          {state, _result, out} = add_member(state, group_id, cid)
+          {state, left ++ out}
+      end
+
+    {state, more} = set_finder_roles(state, group_id, %{cid => role})
+    {state, out ++ more}
+  end
+
+  @doc """
+  The role flag (GroupMemberInfoFlags Tank 0x20, Healer 0x40, DPS 0x80) for a
+  group finder role (`Matching.Roles` Tank 1, Healer 2, DPS 4); 0 for none.
+  """
+  def finder_role_flag(1), do: @tank
+  def finder_role_flag(2), do: @healer
+  def finder_role_flag(4), do: @dps
+  def finder_role_flag(_), do: 0
+
+  # The finder's roles replace whatever role flags the members had: the group
+  # hears ServerGroupMemberFlagsChanged for each (Group_MemberFlagsChanged in Lua).
+  defp set_finder_roles(state, group_id, roles) do
+    Enum.reduce(roles, {state, []}, fn {cid, role}, {state, out} ->
+      group = state.groups[group_id]
+      flag = finder_role_flag(role)
+
+      if flag == 0 or is_nil(group) or is_nil(group.members[cid]) or
+           (group.members[cid].flags &&& @role_flags) == flag do
         {state, out}
-
-      {_group, other} ->
-        {state, left} = remove_member(state, other, cid, @left)
-        {state, _result, out} = add_member(state, group_id, cid)
-        {state, left ++ out}
-    end
+      else
+        {group, more} = set_member_flags(group, cid, &((&1 &&& bnot(@role_flags)) ||| flag), false, state)
+        {put_group(state, group), out ++ more}
+      end
+    end)
   end
 
   ## Internals

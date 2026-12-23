@@ -67,6 +67,105 @@
    "used_unit": 27196
   },
   {
+   "objective": 17874,
+   "quest": 9185,
+   "label": "The Game's Afoot: 'Locate Stephanus the Traitor in the Exanite Resonance Tower', into the tower's Control Room",
+   "to": {
+    "world_location": 44329
+   },
+   "provenance": "guess",
+   "derived": "WorldLocation2 44329 is the exit location of WorldZone 4161, 'Resonance Tower Control Room', 246 m under the tower: the spot inside the room's door. Stephanus (Creature2 55079) is captured 37 m from it, on WorldLocation2 44314, the kill step's own marker in Endgame (9186). No client row, teleporter or captured unit leads into the room, so nobody could reach him. That reaching the tower's centre moves the player there is our choice.",
+   "basis": "the room and the arrival are the client's (see derived); that reaching the tower's centre moves the player there is our choice, as no client row, teleporter or captured unit leads into it"
+  },
+  {
+   "objective": 17645,
+   "quest": 9179,
+   "label": "The Game's Afoot: 'Locate Trinette the Renegade in the Exanite Resonance Tower', into the tower's Control Room",
+   "to": {
+    "world_location": 43517
+   },
+   "provenance": "guess",
+   "derived": "WorldLocation2 43517 is the exit location of WorldZone 4160, the Exiles' copy of the 'Resonance Tower Control Room', 243 m under the tower. Trinette (Creature2 55061) is captured 38 m from it, on WorldLocation2 43356, the kill step's own marker. No client row, teleporter or captured unit leads into the room, so nobody could reach her. That reaching the tower's centre moves the player there is our choice.",
+   "basis": "the room and the arrival are the client's (see derived); that reaching the tower's centre moves the player there is our choice, as no client row, teleporter or captured unit leads into it"
+  },
+  {
+   "objective": 17877,
+   "quest": 9186,
+   "label": "Endgame: 'Find Stephanus the Traitor at the Eldan Resonance Tower', into the tower's Control Room",
+   "to": {
+    "world_location": 44329
+   },
+   "provenance": "guess",
+   "derived": "WorldLocation2 44329 is the exit location of WorldZone 4161, 'Resonance Tower Control Room', 246 m under the tower: the spot inside the room's door. Stephanus (Creature2 55079) is captured 37 m from it, on WorldLocation2 44314, the kill step's own marker in Endgame (9186). No client row, teleporter or captured unit leads into the room, so nobody could reach him. That reaching the tower's centre moves the player there is our choice.",
+   "basis": "the room and the arrival are the client's (see derived); that reaching the tower's centre moves the player there is our choice, as no client row, teleporter or captured unit leads into it"
+  },
+  {
+   "objective": 16621,
+   "quest": 9180,
+   "label": "Endgame: 'Search for Trinette at the Eldan Resonance Tower', into the tower's Control Room",
+   "to": {
+    "world_location": 43517
+   },
+   "provenance": "guess",
+   "derived": "WorldLocation2 43517 is the exit location of WorldZone 4160, the Exiles' copy of the 'Resonance Tower Control Room', 243 m under the tower. Trinette (Creature2 55061) is captured 38 m from it, on WorldLocation2 43356, the kill step's own marker. No client row, teleporter or captured unit leads into the room, so nobody could reach her. That reaching the tower's centre moves the player there is our choice.",
+   "basis": "the room and the arrival are the client's (see derived); that reaching the tower's centre moves the player there is our choice, as no client row, teleporter or captured unit leads into it"
+  },
+  {
+   "creature": 25454,
+   "quest": 9185,
+   "label": "The Game's Afoot: the Eldan Control Panel in the tower's centre, back into the Control Room",
+   "to": {
+    "world_location": 44329
+   },
+   "provenance": "guess",
+   "derived": "The same arrival as the step that finds Stephanus: for a player who left the room, or died in it, before the kill. The panel is ours (designed_scenery.json).",
+   "basis": "the arrival is the client's (see derived); the panel and that it leads back into the room are our choice, for a player who left before the kill"
+  },
+  {
+   "creature": 25454,
+   "quest": 9179,
+   "label": "The Game's Afoot: the Eldan Control Panel in the tower's centre, back into the Control Room",
+   "to": {
+    "world_location": 43517
+   },
+   "provenance": "guess",
+   "derived": "The same arrival as the step that finds Trinette: for a player who left the room, or died in it, before the kill. The panel is ours (designed_scenery.json).",
+   "basis": "the arrival is the client's (see derived); the panel and that it leads back into the room are our choice, for a player who left before the kill"
+  },
+  {
+   "creature": 25454,
+   "quest": 9186,
+   "label": "Endgame: the Eldan Control Panel in the tower's centre, back into the Control Room",
+   "to": {
+    "world_location": 44329
+   },
+   "provenance": "guess",
+   "derived": "The same arrival as the step that finds Stephanus: for a player who left the room, or died in it, before the kill. The panel is ours (designed_scenery.json).",
+   "basis": "the arrival is the client's (see derived); the panel and that it leads back into the room are our choice, for a player who left before the kill"
+  },
+  {
+   "creature": 25454,
+   "quest": 9180,
+   "label": "Endgame: the Eldan Control Panel in the tower's centre, back into the Control Room",
+   "to": {
+    "world_location": 43517
+   },
+   "provenance": "guess",
+   "derived": "The same arrival as the step that finds Trinette: for a player who left the room, or died in it, before the kill. The panel is ours (designed_scenery.json).",
+   "basis": "the arrival is the client's (see derived); the panel and that it leads back into the room are our choice, for a player who left before the kill"
+  },
+  {
+   "creature": 51123,
+   "quest": null,
+   "label": "Exanite Resonance Tower: the 'Return Teleport Panel' out of the Control Room",
+   "to": {
+    "world_location": 46995
+   },
+   "provenance": "guess",
+   "derived": "WorldLocation2 46995 is a marker on the tower's floor, 18 m from its centre. The panel is ours (designed_scenery.json): the room has no captured way out. No quest gate, so nobody is kept inside.",
+   "basis": "the marker is the client's (see derived); the panel and that it leads out to this marker are our choice, as the room has no captured way out"
+  },
+  {
    "creature": 39962,
    "quest": null,
    "label": "Crimson Isle, the way out for anyone: the Ship Controls 'Exit to Deradune' (Last Resistance 5594's step 8366 moves a player on the quest)",
@@ -312,6 +411,16 @@
    },
    "provenance": "derived",
    "derived": "WorldLocation2 18684, the surface marker the client's PathExplorerDoorEntrance 44 names for this entrance (worldLocation2IdSurfaceRevealed), 8.6 m from the surface geyser (Creature2 24927). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
+  },
+  {
+   "creature": 49609,
+   "quest": null,
+   "label": "Wilderrun, the Ancient Crash Site: the 'Air Vent' out of the Cassian wreck (the Explorer door's exit, mission 1610)",
+   "to": {
+    "world_location": 22612
+   },
+   "provenance": "derived",
+   "derived": "Creature2 49609 is described 'm1610/ m1679 - Explorer Door - Exit Creature' and its yes/no spell 52020 'leave wreckage', which is Activate only. WorldLocation2 22612 is the surface marker (worldLocation2IdSurfaceRevealed) of PathExplorerDoorEntrance 69, the entrance of mission 1610's door (PathExplorerDoor 46): the Door Cutter Controls (29172), 22 m from the vent, outside the cut door. The row names no inside unit, so the explorer_door rule has no pair for it. No quest gate, so nobody is kept inside."
   },
   {
    "creature": 22819,
@@ -642,6 +751,17 @@
    "derived": "WorldLocation2 46314 (world 22, zone 2193 Spaceport Alpha), the level marker 6 m from the spot of the way in (46316, Creature2 62464): the pair of 46311, where the way in lands. The unit's activate spell (Spell4 72252 'To Spaceport Alpha - Illium - Yes/No CSI') has an Activate effect only. The unit has no captured spawn; where it stands is a designed value (switch museum_spawns)."
   },
   {
+   "creature": 33884,
+   "quest": null,
+   "label": "Blinding Light (6882): the Exit Teleporter of the Recombination Chamber, back to Level Two",
+   "to": {
+    "world_location": 25084
+   },
+   "provenance": "guess",
+   "basis": "Creature2 33884 'Exit Teleporter - Ellevar - T2E3 - Q6882 Obj2 - Active Prop' stands 1.1 m from WorldLocation2 25605, the place of the quest's last step 'Leave the Recombination Chamber' (12845). It is drawn lit (AP_State1_Idle) only under prerequisite 12104, objective 2 of quest 6882 done, which is the use of the Exit Teleporter Panel 33443; until then, and for everyone else, it is dark and moves nobody (PortalPads, 'Lit and dim'). No table names where it leads: WorldLocation2 25084 on Level Two is the spot of the 'Ellevar Teleporter - T2E3 - Active Prop Q6882' (62934), the pad that leads into the chamber, and the place the step's own direction (QuestDirection 133) names for that floor.",
+   "derived": "The panel itself moved the player until a retail recording (https://www.youtube.com/watch?v=B46Igugjx3c, from 14:45) showed that it does not: the player uses it, sees Calidor's cinematic, and stands at the panel again with the step 'Leave the Recombination Chamber' to do. No quest gate on the entry: the pad's own light decides (issue 2747)."
+  },
+  {
    "objective": 9621,
    "quest": 6273,
    "label": "Deadman's Landing: 'Take the teleporter from High Stakes to Deadman's Landing'",
@@ -662,20 +782,6 @@
    "rule": "unknown",
    "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
    "unknown": "the quest was never released: no table places its giver, no unit of world 1068 was captured, and the artist of the zone writes that \"the actual Halon Ring zone is unreleased post level-cap content\" (http://www.midnight-illustration.com/wildstar/halonring.html). Nobody can take it"
-  },
-  {
-   "objective": 12812,
-   "quest": 6882,
-   "label": "Blinding Light: 'Activate the Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN in the Bio-Mech AH47 Complex'",
-   "generated": true,
-   "creature": 33443,
-   "to": {
-    "world_location": 25084
-   },
-   "provenance": "guess",
-   "rule": "next_direction",
-   "basis": "the destination is read from the next objective's direction entries (see derived); no table names where the panel sends the player",
-   "derived": "Creature2 33443 'Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN' is an exit teleporter in zone 331 (the step's direction entry for that zone, WorldLocation2 26013, is 0.3 units from its spawn). The next objective 12845 'Leave the Recombination Chamber in the Bio-Mech AH47 Complex' leads, by its direction, from zone 331 into zone 407, where it points at WorldLocation2 25084 (zone 1702): the panel's teleporter leads into zone 407 and the player lands on that marker. A guess: no table names where the panel sends the player."
   },
   {
    "objective": 12646,
@@ -1058,6 +1164,150 @@
    "generated": true
   },
   {
+   "creature": 21165,
+   "quest": null,
+   "label": "Explorer door 15: Whitevale - T1 - m794 - Explorer Door #1- WG",
+   "to": {
+    "world_location": 15674
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 17 (PathExplorerDoor 15, inside zone 1187) lands on WorldLocation2 15674, the marker of WorldZone 1187 (inside zone 1187) nearest it, 3.5 m from the inside unit Creature2 22186. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 22186,
+   "quest": null,
+   "label": "Explorer door 15: Whitevale - T1 - m794 - Explorer Door #1 Exit - WG",
+   "to": {
+    "world_location": 32138
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the inside unit of PathExplorerDoorEntrance 17 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 32138, 2.8 m from the surface entrance Creature2 21165. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 21912,
+   "quest": null,
+   "label": "Explorer door 15: Whitevale - T1 - m794 - Explorer Door #2 - WG",
+   "to": {
+    "world_location": 20729
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 18 (PathExplorerDoor 15, inside zone 1187) lands on WorldLocation2 20729, the exit marker of WorldZone 1187, 3.6 m from the inside unit Creature2 21201. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 21201,
+   "quest": null,
+   "label": "Explorer door 15: Whitevale - T1 - m794 - Explorer Door #2 Exit - WG",
+   "to": {
+    "world_location": 32139
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the inside unit of PathExplorerDoorEntrance 18 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 32139, 5.2 m from the surface entrance Creature2 21912. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 23183,
+   "quest": null,
+   "label": "Explorer door 20: Hatch - Whitevale - T2 - m884 - Explorer Door - Deadrock Prison - Surface Entrance",
+   "to": {
+    "world_location": 20734
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 22 (PathExplorerDoor 20, inside zone 1188) lands on WorldLocation2 20734, the exit marker of WorldZone 1188, 10.5 m from the inside unit Creature2 58899. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 58899,
+   "quest": null,
+   "label": "Explorer door 20: Hatch - Whitevale - T2 - m884 - Explorer Door - Deadrock Prison - Micro Exit",
+   "to": {
+    "world_location": 32391
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only, or a prompt with no activate spell (no move effect). the inside unit of PathExplorerDoorEntrance 22 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 32391, 4.0 m from the surface entrance Creature2 23183. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 57037,
+   "quest": null,
+   "label": "Explorer door 13: Reinforced Chua Tunnel - Galeras - T1 - m789 - Explorer Door - Surface - Door Creature 1 - WG",
+   "to": {
+    "world_location": 15617
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 52 (PathExplorerDoor 13, inside zone 1113) lands on WorldLocation2 15617, the marker of WorldZone 1113 (inside zone 1113) nearest it, 3.4 m from the inside unit Creature2 21149. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 21149,
+   "quest": null,
+   "label": "Explorer door 13: Ladder - Galeras - T1 - m789 - Explorer Door - Micro Exit 1",
+   "to": {
+    "world_location": 15612
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only, or a prompt with no activate spell (no move effect). the inside unit of PathExplorerDoorEntrance 52 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 15612, 0.3 m from the surface entrance Creature2 57037. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 57048,
+   "quest": null,
+   "label": "Explorer door 13: Reinforced Chua Tunnel - Galeras - T1 - m789 - Explorer Door - Surface - Door Creature 2 - WG",
+   "to": {
+    "world_location": 15616
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 53 (PathExplorerDoor 13, inside zone 1113) lands on WorldLocation2 15616, the marker of WorldZone 1113 (inside zone 1113) nearest it, 3.0 m from the inside unit Creature2 21150. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 21150,
+   "quest": null,
+   "label": "Explorer door 13: Ladder - Galeras - T1 - m789 - Explorer Door - Micro Exit 2",
+   "to": {
+    "world_location": 15613
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only, or a prompt with no activate spell (no move effect). the inside unit of PathExplorerDoorEntrance 53 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 15613, 0.3 m from the surface entrance Creature2 57048. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 26599,
+   "quest": null,
+   "label": "Explorer door 35: Cellar Entrance - Auroria - T2 - Cubig Barn Hidden Micro",
+   "to": {
+    "world_location": 47446
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "No activate spell and no prompt: walked into. the surface entrance of PathExplorerDoorEntrance 55 (PathExplorerDoor 35, inside zone 1374) lands on WorldLocation2 47446, the marker of WorldZone 1374 (inside zone 1374) nearest it, 0.2 m from the inside unit Creature2 38678. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 38678,
+   "quest": null,
+   "label": "Explorer door 35: Auroria - T2 - m1335 - Explorer Door - Micro - Exit Creature WG",
+   "to": {
+    "world_location": 30768
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only, or a prompt with no activate spell (no move effect). the inside unit of PathExplorerDoorEntrance 55 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 30768, 0.6 m from the surface entrance Creature2 26599. No quest gate.",
+   "generated": true
+  },
+  {
    "creature": 75392,
    "quest": null,
    "label": "Walk Like a Pirate Day (10588, step 21450): the Transit to Palaver Point in Deadstar Ravine (Algoroc), to Palaver Point",
@@ -1282,6 +1532,14 @@
    "objective": 12559,
    "quest": 6844,
    "by": "objective_teleports"
+  },
+  {
+   "objective": 12812,
+   "quest": 6882,
+   "by": "lit_door",
+   "creatures": [
+    33884
+   ]
   },
   {
    "objective": 12960,

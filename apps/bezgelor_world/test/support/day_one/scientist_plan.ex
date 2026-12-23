@@ -6,7 +6,7 @@ defmodule BezgelorWorld.DayOne.ScientistPlan do
   The rules are the server's (`BezgelorWorld.Path.Scientist`, `BezgelorWorld.Path.Missions`,
   `BezgelorWorld.Zone.PathHooks`); this module reads them through those modules and invents none.
 
-    * **Scan** (2): with the scanbot out, the player's target is scanned when it is one of the
+    * **Scan** (2): with the scanbot out, the Scan key scans the player's target when it is one of the
       mission's target creatures within the scanbot's seek distance; each scan adds
       `Scientist.scan_percent/0` percent, so five scans of five distinct units.
     * **Checklist kinds** (ScanChecklist 14, FieldStudy 20, SpecimenSurvey 23): one bit per scanned
