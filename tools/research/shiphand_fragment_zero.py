@@ -220,7 +220,11 @@ b.definition = definition(
            # the marker's 5 m once a second, so a group that walks or fights round it reaches Syrus with the search open and his
            # corpse (4432) shut (report 2301). Being in any room of the Biomatics Chamber (4622, the parent of 4626-4631) does it
            # as well; the step before (4429) is done in its airlock 4630, so it is done on entering (designed reading).
-           'enter_zones': {'4421': 4625, '4420': 4622},
+           # 4443 "Search inside the Life-Overseer's Creche for Captain Hugo" (Script) is the same again: its WorldLocation2 48680 is a
+           # 1 m marker 36 m before the Life-Overseer, and a group that passed it by killed him and found Hugo (4445) shut (report
+           # 2912). Being in any room of the Creche (4623, the parent of 4632-4635) does it as well; the step before (4430) is done in
+           # its first room 4633 (designed reading).
+           'enter_zones': {'4421': 4625, '4420': 4622, '4443': 4623},
            # The prototypes (4423, 4449, 4450) stand from the airlock on and open after 4421; one killed before then used to count
            # for nothing and never came back (reports 1720, 1859). Keep early credit for Project "Matron" (4417) as a fallback,
            # although her regular spawn now waits for the kill objective (report 2273). Designed.
