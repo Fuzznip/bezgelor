@@ -8244,7 +8244,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   live client; a quest giver or receiver counts as such a unit (Elderoot gives 8784 and its step was reported
   impossible twice). Unless another rule completes it (moving through the unit, an emote, an escort or ride, a
   tutorial unit, a unit's animation, a designed credit, a step that counts expeditions or matches (flag 0x400),
-  or a short text that names a creature that is none of its units, a tool to do it with), it is done, for the
+  or a short text that names a creature that is none of its units, a tool to do it with; since 2026-12-23 also a step
+  a zone script does, and Watcher's Warning's 10304, whose horn does it), it is done, for the
   quests up to level 15 (the band the sweep read; above it the shape also holds turret placements, a reputation
   threshold and steps done with a tool named in words, 28 steps, left alone): with no
   TargetGroup and a map marker, by being in the marker (its `data` is a stand-in for the place: "Investigate the
@@ -8367,6 +8368,21 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and the text says the captors harass it; of the client's ActivateEntity rows with a group in `data`, only 6150
   and the two sprays of 14227 and 14383 have one. Where: `quest/objective_rules.ex` `captive?/4`. Test:
   `test/quest/urgent_rescue_captives_test.exs`. Status: designed.
+- **A unit the quest talks to is not killed for its ActivateEntity step** (2026-12-23, GitHub #2905, player report
+  3403). "Find the Lopp Groomsmen" ("Where Have All the Groomsmen Gone?" 5539, 8307) names the groomsmen 24119-24122
+  by TargetGroup 6249, and the hidden, required steps 8239-8242 (TalkTo) name one each. A kill counted for 8307, so
+  the groomsmen could be attacked, and it did not do the talk step. A unit that a TalkTo step of the quest names does
+  not count when killed for an ActivateEntity step of the same quest, and that step makes it no kill target, unless a
+  kill step of the quest names the unit too. Ten steps have such units: 7089 (4907), 7452 (5070), 7525 (4766),
+  7722 (5257), 8307 (5539), 8872 (5832), 10291 (6619), 10421 (6588), 13589 (7419) and 16170 (6591, whose Pyrius
+  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: talking to the unit counts for each, and
+  the two that count several have a unit for each count (8872: three Game Show Hosts; 13589: four Formbots). Basis: a
+  recording of the retail quest shows the groomsmen friendly and answering to a talk (youtube mHBc_VcrU2Q, 26:58 to
+  32:35); for the other quests, their texts. Where: `quest/objective_rules.ex` `talked_to?/2`. Test:
+  `test/quest/talked_to_units_test.exs`. Status: designed. With it, `Faction.kill_target?/1` tests each step with its id,
+  so the rules that go by the step hold there too: the units of a step its script does (the Escaped Ravenok 33483), of
+  an escort or a ride (the Greenbough Guardian 47728) are no kill targets, and those of a step that says to defeat its
+  unit (Mercenary Arkos 33767, the Augmented Kevo 36265) are.
 - **A captive freed by moving through its trap is passed through and cannot be fought** (2026-12-14, GitHub
   #1070, player reports 1595, 1778, 2279, 2360). A unit a move-through objective names (`pass_through_text?/1`)
   with nothing to use (no activate spell, prompt, datacube or seat) whose own faction is friendly (level 8 or
