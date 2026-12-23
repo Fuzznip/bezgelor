@@ -44,10 +44,10 @@ defmodule BezgelorWorld.Crafting.CircuitTest do
       assert length(Circuit.sockets(Circuit.slots(mortar()))) == 2
     end
 
-    test "craftable properties are the budgeted ones with a crafting group" do
-      for p <- [@crit, @avoid, @intensity, 5, 29, 37, 47, 58], do: assert(Circuit.craftable_property?(p), "property #{p}")
-      for p <- [0, 1, 99_999], do: refute(Circuit.craftable_property?(p), "property #{p}")
-      assert @crit in Circuit.craftable_properties()
+    test "craftable properties are the ten the client offers" do
+      assert Enum.sort(Circuit.craftable_properties()) == [5, 29, @avoid, 33, @crit, 37, 47, @intensity, 57, 58]
+      # Focus Recovery (6) and Armor (42) have a crafting group, but no craftable flag.
+      for p <- [0, 1, 6, 42, 99_999], do: refute(Circuit.craftable_property?(p), "property #{p}")
     end
 
     test "a property matches the socket's group only through its flags and mask" do
@@ -157,6 +157,7 @@ defmodule BezgelorWorld.Crafting.CircuitTest do
     test "bad choices are refused" do
       assert {:error, :bad_property} = Circuit.evaluate(spec(brand(), groups: [@fire], props: [0], charges: [0]))
       assert {:error, :bad_property} = Circuit.evaluate(spec(brand(), groups: [@fire], props: [99_999], charges: [0]))
+      assert {:error, :bad_property} = Circuit.evaluate(spec(brand(), groups: [@air], props: [6], charges: [0]))
       assert {:error, :bad_property} = Circuit.evaluate(spec(mortar(), groups: [@fire, @fire], props: [@crit, @crit], charges: [0, 0]))
       assert {:error, :charge_range} = Circuit.evaluate(spec(brand(), groups: [@fire], props: [@crit], charges: [5]))
       assert {:error, :charge_range} = Circuit.evaluate(spec(brand(), groups: [@fire], props: [@crit], charges: [-5]))
