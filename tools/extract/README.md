@@ -106,7 +106,7 @@ terrain file it stays in the air. Nothing else reads the floors files. They are 
 
    It writes to `BEZGELOR_TERRAIN_DIR`, else to `$XDG_DATA_HOME/bezgelor/terrain`, where the server reads
    (`--out` names another directory). It takes about half an hour, 1.5 GB of memory
-   and 144 MB of disk for 44 maps. `--jobs 4` reads four areas at once, each in a process of its own with as much memory.
+   and 177 MB of disk for 44 maps. `--jobs 4` reads four areas at once, each in a process of its own with as much memory.
 4. The last line must end in `all ok`, and the command exits 0. It has then read every file back
    and, for the three large maps (Eastern, Western, NewCentral), compared it with the captured creatures that stand on
    buildings; the other maps have too few of them. `--check` repeats that at any time, in a few
