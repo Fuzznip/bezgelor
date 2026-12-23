@@ -4,9 +4,10 @@ defmodule BezgelorWorld.StartUp do
 
   The quest giver and target group lookups (`BezgelorWorld.Quest.Relations`, which scan every
   Creature2 row), the pass-through units, the objective and faction tables and the quests of live
-  events are read by every zone as it loads. Left to the zones, each builds them for itself, all at
-  the same time, and the peak is several times the memory of building them once. `run/3` builds each
-  of them once, one after the other, and then starts the zones.
+  events are read by every zone as it loads, the challenge tables and the quest step forms as its first
+  player enters. Left to the zones, each builds them for itself, all at the same time, and the peak is
+  several times the memory of building them once. `run/3` builds each of them once, one after the other,
+  and then starts the zones.
 
   Each table is built in a process of its own, so that a step that raises, exits or runs past its
   limit (`@step_limit_ms`) is logged and skipped, and the zones start anyway: a failed warm-up must
@@ -20,10 +21,15 @@ defmodule BezgelorWorld.StartUp do
 
   require Logger
 
-  # Built whatever the `:warmup` setting says (they always were).
+  # Built whatever the `:warmup` setting says.
   @always [
     {:quest_relations, &BezgelorWorld.Quest.Relations.warm/0},
-    {:pass_through_units, &BezgelorWorld.Quest.ObjectiveRules.pass_through_units/0}
+    {:pass_through_units, &BezgelorWorld.Quest.ObjectiveRules.pass_through_units/0},
+    # The first player's first zone report unlocks that zone's challenges inside the `enter` call, which
+    # gives up after 10 s: built there, these tables read every Creature2 row up to four times.
+    {:challenge, &BezgelorWorld.Challenge.warm/0},
+    # The same call asks for the quest step forms (every Spell4Effect row).
+    {:step_forms, &BezgelorWorld.Quest.StepForms.rules/0}
   ]
 
   # Built only with `config :bezgelor_world, warmup: true` (they were steps of `BezgelorWorld.Warmup`).
