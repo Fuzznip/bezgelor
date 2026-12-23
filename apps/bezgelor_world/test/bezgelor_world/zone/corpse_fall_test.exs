@@ -167,7 +167,9 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
     end
 
     test "falls more than 2 m to the terrain, at free-fall pace" do
-      assert {:fall, {1.0, -855.0, 3.0}, ms, :terrain} = CorpseFall.fall_to(-855.0, {1.0, -835.0, 3.0})
+      assert {:fall, {1.0, -855.0, 3.0}, ms, :terrain} =
+               CorpseFall.fall_to(-855.0, {1.0, -835.0, 3.0})
+
       # sqrt(2 * 20 / 9.8) s
       assert_in_delta ms, 2020, 5
     end
@@ -180,7 +182,10 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
 
     test "landing/4 only for flyers" do
       ground = fn _x, _z -> -855.0 end
-      assert {:fall, _, _, :terrain} = CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0}, ground)
+
+      assert {:fall, _, _, :terrain} =
+               CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0}, ground)
+
       assert CorpseFall.landing(@galeras, 22_610, {1.0, -835.0, 3.0}, ground) == :stay
     end
   end
@@ -303,7 +308,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert_receive {:"$gen_cast", {:send_packet, :server_entity_death_state, dead}}
 
       # The path goes from where it died straight down to the terrain (the
-      # payload as CorpseFall.commands/4 encodes it, with the packet's time).
+      # payload as CorpseFall.commands/5 encodes it, with the packet's time).
       terrain = BezgelorData.Terrain.height_at(@galeras, c.x, c.z)
       assert_in_delta terrain, ground, 0.2
       assert {:fall, landing, ms, :terrain} = CorpseFall.fall_to(terrain, {c.x, c.y, c.z})
