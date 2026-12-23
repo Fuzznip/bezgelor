@@ -338,23 +338,22 @@ defmodule BezgelorProtocol.Connection do
 
   def handle_info({:timeout, _timer, :ability_entry}, state), do: {:noreply, state}
 
-  # The zone the player waits for has loaded (EnteredWorldHandler): enter it, then handle what the
-  # client sent meanwhile, as separate steps: a fault in one of those messages finds the player entered.
-  def handle_info({:zone_loaded, ref}, %{session_data: %{entry_wait: %{ref: ref}}} = state) do
-    {entered, held, state} = EnteredWorldHandler.resume(state)
-
-    case process_packets([entered], state) do
-      {:ok, state} ->
-        {:noreply, state, {:continue, {:held_messages, held}}}
-
-      {:error, reason} ->
-        Logger.warning("Packet processing error: #{inspect(reason)}")
-        {:stop, :normal, disconnect_reason(state, :packet_error)}
-    end
-  end
+  # The zone the player waits for has loaded (EnteredWorldHandler): enter it.
+  def handle_info({:zone_loaded, ref}, %{session_data: %{entry_wait: %{ref: ref}}} = state),
+    do: enter_after_wait(state, :loaded)
 
   # The player left meanwhile (a logout that came due).
   def handle_info({:zone_loaded, _ref}, state), do: {:noreply, state}
+
+  # The instance was reset, or its zone stopped, before it had loaded (the same reasons as in
+  # WorldEntryHandler). The entry goes on: it starts a zone the server still has an instance for, and a
+  # player whose instance is gone is sent back to where they came from.
+  def handle_info(
+        {:DOWN, ref, :process, _zone, reason},
+        %{session_data: %{entry_wait: %{ref: ref, zone_key: {_world_id, instance_id}}}} = state
+      )
+      when instance_id != 1 and reason in [:shutdown, :noproc, :normal],
+      do: enter_after_wait(state, :stopped)
 
   # It ended, or took too long.
   def handle_info({:DOWN, ref, :process, _zone, reason}, %{session_data: %{entry_wait: %{ref: ref}}} = state) do
@@ -720,6 +719,21 @@ defmodule BezgelorProtocol.Connection do
     case process_packets(messages, state) do
       {:ok, state} ->
         {:noreply, state}
+
+      {:error, reason} ->
+        Logger.warning("Packet processing error: #{inspect(reason)}")
+        {:stop, :normal, disconnect_reason(state, :packet_error)}
+    end
+  end
+
+  # ClientEnteredWorld again, then what the client sent meanwhile, as separate steps: a fault in one of
+  # those messages finds the player entered.
+  defp enter_after_wait(state, outcome) do
+    {entered, held, state} = EnteredWorldHandler.resume(state, outcome)
+
+    case process_packets([entered], state) do
+      {:ok, state} ->
+        {:noreply, state, {:continue, {:held_messages, held}}}
 
       {:error, reason} ->
         Logger.warning("Packet processing error: #{inspect(reason)}")

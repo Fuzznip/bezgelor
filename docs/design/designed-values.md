@@ -12068,10 +12068,11 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   listener is already open, and the first player into a world started on demand arrives before it has loaded.
   The entry's own 10 s limit starts after the wait. During the wait the connection answers pings and holds the
   client's other messages, as many as its own buffer may hold (`max_buffer_bytes`, 1 MiB). Basis: the slowest
-  load measured is 9.1 s (world 51 on a busy test machine, the zone's "loaded in" log line, 2026-12-22); the
-  loads that ran past 10 s there were not timed, and 60 s leaves room for them. 1 s is four zone ticks.
-  Past 60 s the connection is closed. Where: `BezgelorProtocol.Handler.EnteredWorldHandler`
-  (`@load_timeout_ms`, `@prompt_ms`). Test: `travel/enter_loading_zone_test.exs`. Status: designed.
+  load logged on the live server is 18.9 s (world 51, 2026-12-18; 14.9 s and 15.4 s on 16 and 19 December), and
+  60 s is three times that. 1 s is four zone ticks. Past 60 s the connection is closed, and also when the zone
+  crashes; an instance that is stopped during the wait (a reset) sends the player back instead. Where: `BezgelorProtocol.Handler.EnteredWorldHandler`
+  (`@load_timeout_ms`, `@prompt_ms`). Tests: `travel/enter_loading_zone_test.exs`,
+  `e2e/instance_reset_arrival_session_test.exs`. Status: designed.
 - **Instanced world kinds: World.tbl `type` 1 expedition, 6 adventure, 9 raid,
   10 micro (quest micro-instance), 11 dungeon, 3 PvP, 5 residence, 2 community,
   7/8 warplot; everything else is open world.** Basis: NF `MapFactory` makes 1,

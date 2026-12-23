@@ -163,13 +163,18 @@ defmodule BezgelorWorld.LiveEvents.MallShutTransferTest do
     key = loading_key()
     mall = zone_pid(key)
 
-    :ok = :sys.suspend(mall)
-    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
-    wait_until(fn -> asked_by?(mall, p.connection) end)
+    p = asks_to_enter(p, mall)
     ref = Process.monitor(mall)
     shut()
     assert_receive {:DOWN, ^ref, :process, _, _}, 5_000
-    %{p | client: client} |> entered() |> sent_home()
+    p |> entered() |> sent_home()
+  end
+
+  test "the mall is shut while the player waits for it to load: still connected, and sent home", ctx do
+    p = ctx.port |> log_in("Waiter") |> go_in()
+    p = waits_for(p, zone_pid(loading_key()))
+    shut()
+    p |> entered() |> sent_home()
   end
 
   describe "a group, one inside and one loading" do
@@ -203,12 +208,10 @@ defmodule BezgelorWorld.LiveEvents.MallShutTransferTest do
       mall = zone_pid(key)
 
       # The zone has the arrival in hand when the shut comes, and takes the player in after it.
-      :ok = :sys.suspend(mall)
-      client = TestClient.send_packet(b.client, :client_entered_world, <<0::little-16>>)
-      wait_until(fn -> asked_by?(mall, b.connection) end)
+      b = asks_to_enter(b, mall)
       shut()
       :ok = :sys.resume(mall)
-      b = entered(%{b | client: client})
+      b = entered(b)
 
       wait_until(fn -> zone_pid(key) == nil end, 10_000)
       sent_home(b)
@@ -301,6 +304,28 @@ defmodule BezgelorWorld.LiveEvents.MallShutTransferTest do
   end
 
   # -- holding a moment ----------------------------------------------------------------------------
+
+  # The client has loaded, the zone has said that it is there, and the connection's request to take the player in
+  # waits in the zone's mailbox: the zone is suspended while the connection is at the step before, the WorldManager's.
+  defp asks_to_enter(p, zone) do
+    manager = Process.whereis(WorldManager)
+    :ok = :sys.suspend(manager)
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    wait_until(fn -> asked_by?(manager, p.connection) end, 5_000)
+    :ok = :sys.suspend(zone)
+    :ok = :sys.resume(manager)
+    wait_until(fn -> asked_by?(zone, p.connection) end, 5_000)
+    %{p | client: client}
+  end
+
+  # The client has loaded, and the connection waits for a zone that has not (`EnteredWorldHandler`): a suspended
+  # zone stands for one that is still loading, both leave every message waiting.
+  defp waits_for(p, zone) do
+    :ok = :sys.suspend(zone)
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    wait_until(fn -> is_map_key(session(p), :entry_wait) end, 5_000)
+    %{p | client: client}
+  end
 
   # Has `connection` a call waiting in the mailbox of the suspended process `pid`?
   defp asked_by?(pid, connection) do

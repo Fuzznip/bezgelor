@@ -12,9 +12,11 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
   connection waits without blocking, the player on the loading screen: it answers pings, sees the
   client close and can be kicked, and holds the client's messages (`hold/3`) until the zone reports.
   Then `BezgelorProtocol.Connection` handles ClientEnteredWorld again, and the held messages after it,
-  in order (`resume/1`). When the zone ends instead, or takes longer than a minute, the connection
-  is closed. Nothing of the entry has happened by then. A logout that comes due ends the wait
-  (`cancel/1`).
+  in order (`resume/2`). The same happens when an instance's zone is stopped during the wait (a reset,
+  a live event that closes): the player is sent back to where they came from, or enters it anew when
+  the server still has the instance. When the zone crashes, or takes longer than a minute, the
+  connection is closed. Nothing of the entry has happened by then. A logout that comes due ends the
+  wait (`cancel/1`).
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -108,13 +110,24 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
     end
   end
 
-  @doc "The zone has loaded: ClientEnteredWorld to handle now, the held messages after it, and the state without the wait."
-  @spec resume(map()) :: {message, [message], map()} when message: {non_neg_integer(), binary()}
-  def resume(%{session_data: %{entry_wait: wait}} = state) do
-    Logger.info(
-      "'#{state.session_data.character.name}' waited #{waited_ms(wait)} ms for zone instance " <>
-        "#{inspect(wait.zone_key)} to load"
-    )
+  @doc """
+  The zone has loaded, or its instance was stopped: ClientEnteredWorld to handle now, the held messages after
+  it, and the state without the wait.
+  """
+  @spec resume(map(), :loaded | :stopped) :: {message, [message], map()} when message: {non_neg_integer(), binary()}
+  def resume(%{session_data: %{entry_wait: wait}} = state, outcome) do
+    name = state.session_data.character.name
+
+    case outcome do
+      :loaded ->
+        Logger.info("'#{name}' waited #{waited_ms(wait)} ms for zone instance #{inspect(wait.zone_key)} to load")
+
+      :stopped ->
+        Logger.warning(
+          "Zone instance #{inspect(wait.zone_key)} stopped while '#{name}' waited for it to load " <>
+            "(#{waited_ms(wait)} ms)"
+        )
+    end
 
     {{Opcode.to_integer(:client_entered_world), wait.payload}, Enum.reverse(wait.held), cancel(state)}
   end
