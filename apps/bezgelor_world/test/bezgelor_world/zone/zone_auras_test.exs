@@ -21,6 +21,14 @@ defmodule BezgelorWorld.Zone.ZoneAurasTest do
   @halon_gravity 51_514
   @halon_override 45_404
   @palaver_gravity 87_500
+  @ours [
+    @farside_helmet,
+    @farside_gravity,
+    @halon_helmet,
+    @halon_gravity,
+    @halon_override,
+    @palaver_gravity
+  ]
 
   # WorldZones of Farside: two on the open ground, a landing at the Bio-Domes, a place in a Bio-Dome and
   # the hold of the Dustrunner (inside the crash site, inside the Farside Surface).
@@ -61,9 +69,7 @@ defmodule BezgelorWorld.Zone.ZoneAurasTest do
       )
 
   defp held(zone, player) do
-    ours = for {spell, _world, _zones} <- ZoneAuras.auras(), do: spell
-
-    for(%{spell4_id: s} <- Instance.spell_state(zone, player)[:auras] || [], s in ours, do: s)
+    for(%{spell4_id: s} <- Instance.spell_state(zone, player)[:auras] || [], s in @ours, do: s)
     |> Enum.sort()
   end
 
