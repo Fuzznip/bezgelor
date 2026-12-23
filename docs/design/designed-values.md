@@ -10376,6 +10376,13 @@ messages; everything below is ours.
   (63765): no table, sighting or map prop says where or when they stood. Where: `scripts/power_of_the_resonator.ex`,
   `path/lore_scans.ex`, `tools/designed_spawns/generate.py` (`MISSION_UNITS`). Status: guess (which screen has which
   hint, where the sparks lie), derived (the controllers' places), designed (the parts marked so).
+- **Power of the Primal Elements** (3247, the Defile; 2026-12-23, GitHub #3082, player report 3547): a scan of a
+  Greater Primal also infuses the scientist with its element (63162, 63167, 63172, 63176, 63180, 63185: two minutes of
+  a bar with an orb to throw). The spells are named for a raw scan of this mission; the six share a stack group that
+  holds one (1798), so a new one replaces the old, and have no cooldown. That the Primals carry the raw scan info 755
+  is read from its buff's text (63211, "You are infused with Elemental Power"). Designed, with no recording: every
+  scan infuses, before and after the survey, and a throw uses the orb up (the client's "Lose Water Ball" and its
+  siblings take the infusion away). Where: `scripts/primal_infusions.ex`, `path/lore_scans.ex`. Status: designed.
 - **Scientist scanbot scan visual** (#1297, player reports 855, 1127, 1294, 1460): a scan counted
   but showed nothing, because the server sent nothing when a scan began. Retail screenshots show the
   scanbot hovering beside the scanned unit and a glow on the unit while it scans. Now, for the scan,

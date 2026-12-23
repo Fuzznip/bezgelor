@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Path.LoreScans do
   @moduledoc """
   Units a Scientist's scanbot scans whether or not an open mission counts them: the scan is its own
   reward (a lab's report, a scripted achievement, a buff). The Defile's Power Infuser Control Panel
-  is a target of a path mission as well (`Path.Scientist`).
+  and Greater Primals are targets of a path mission as well (`Path.Scientist`).
 
   A scan normally needs an open scan mission that names the creature (`Zone.PathHooks`): the server
   then marks the unit scannable for the player (with the message of the mission's type,
@@ -46,7 +46,16 @@ defmodule BezgelorWorld.Path.LoreScans do
     # The Power Infuser Control Panel of "Power of the Resonator" (3242), the Defile, described "Raw Scan" in
     # its Creature2 row: a scan says whether it has power (`Scripts.PowerOfTheResonator`), before it is a step
     # of the mission as well. 753 is the mission's own info.
-    {1061, 56_579} => %{creature_info: 753, repeatable: true}
+    {1061, 56_579} => %{creature_info: 753, repeatable: true},
+    # The Greater Primals of the Defile's nurseries ("Power of the Primal Elements" 3247): each scan infuses the
+    # scientist with the element (`Scripts.PrimalInfusions`). 755 is the raw scan info whose buff (63211) says
+    # "You are infused with Elemental Power"; that it is theirs is read from the text (derived).
+    {1061, 56_644} => %{creature_info: 755, repeatable: true},
+    {1061, 56_645} => %{creature_info: 755, repeatable: true},
+    {1061, 56_646} => %{creature_info: 755, repeatable: true},
+    {1061, 56_647} => %{creature_info: 755, repeatable: true},
+    {1061, 56_648} => %{creature_info: 755, repeatable: true},
+    {1061, 56_649} => %{creature_info: 755, repeatable: true}
   }
 
   @doc "The lore target of `creature_id` in world `world_id`, or nil."
