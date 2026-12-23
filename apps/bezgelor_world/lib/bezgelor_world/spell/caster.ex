@@ -578,6 +578,7 @@ defmodule BezgelorWorld.Spell.Caster do
          spell4 = apply_barrier_bonus(spell4, cast_request, unit),
          :ok <- check_threshold_costs(threshold, unit),
          :ok <- check_not_casting(caster, spell4, cast_request, threshold, now),
+         :ok <- triggered_target_limit(caster, spell4, cast_request, unit, world),
          :ok <- check_cast(caster, spell4, cast_request, unit, now, world) do
       cast_request =
         Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
@@ -608,9 +609,11 @@ defmodule BezgelorWorld.Spell.Caster do
          channel_actions ++ actions ++ charge_actions ++ threshold_actions ++ passive_actions}
     else
       # A delayed Proxy whose caster prerequisite no longer holds when it goes off casts
-      # nothing (`deferred_caster_prerequisite/3`); the cast that proxied it can finish.
+      # nothing (`deferred_caster_prerequisite/3`); the cast that proxied it can finish. Nor does
+      # a proc held back by its limit per target (`triggered_target_limit/5`): the player pressed
+      # nothing, so no CastResult says so.
       {:prerequisite_unmet, prerequisite_id} ->
-        log_refused(unit, request, "caster prerequisite #{prerequisite_id} not met")
+        log_refused(unit, request, "prerequisite #{prerequisite_id} not met")
         release_parents(caster, [request], [])
 
       # A press while a ChargeRelease spell charges (the zone's repeat of a
@@ -714,6 +717,29 @@ defmodule BezgelorWorld.Spell.Caster do
       _ ->
         :ok
     end
+  end
+
+  # A cast no player started is not held to its spell's cast prerequisites (`check_cast_prerequisites/6`),
+  # but for a target prerequisite that is how often the proc may act on one target: Cheap Shot's.
+  # The first cast's mark is on the target only once that cast executes: until then the cast itself, still
+  # pending on the same target, holds back the next (two hits that land together).
+  defp triggered_target_limit(caster, spell4, request, unit, world) do
+    with false <- user_initiated?(request),
+         id = Map.get(Store.get_spell4_casting(spell4.id), :prerequisiteIdTargetCast),
+         true <- Prerequisite.limits_triggered_cast?(id),
+         %{} = target <- cast_prerequisite_target(request, unit, world),
+         true <-
+           pending_on?(caster, spell4.id, target.guid) or not Prerequisite.met?(id, target, unit) do
+      {:prerequisite_unmet, id}
+    else
+      _ -> :ok
+    end
+  end
+
+  defp pending_on?(%{pending: pending}, spell4_id, target) do
+    Enum.any?(pending, fn {_id, cast} ->
+      match?(%{spell4: %{id: ^spell4_id}, target_id: ^target}, cast)
+    end)
   end
 
   # A creature's own cast (a script's, its Moment of Opportunity proxy, a self cast)

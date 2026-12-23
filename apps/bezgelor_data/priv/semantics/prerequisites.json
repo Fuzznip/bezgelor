@@ -651,24 +651,42 @@
      "kind": "data-correlation",
      "note": "36 conditions; comparisons {1: 3, 2: 33}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "Cheap Shot's proc spell 60887 has target prerequisite 37296: NotEqual, objectId 209687, its own 6000 ms Spell4Effects row; tooltip 526986 says it can only occur once per that row's duration per target",
+     "source": "Spell4Prerequisites.tbl, Prerequisite.tbl 37296 and Spell4Effects.tbl 209687"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "medium",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 103"
+      "Prerequisite 37296 and Cheap Shot tooltip 526986",
+      "Prerequisites 10333 and 37424 pair type 103 with type 50 on the same spell"
      ],
-     "statement": "The condition tests what the failure text names ('Spell effect requirements not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "The unit is under the Spell4Effects row objectId, put on it by the other unit. That the caster must be the other unit is inferred, not read in the client."
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Spell effect requirements not met'.",
+   "meaning": "For Cheap Shot's prerequisite 37296, the target is under Spell4Effects row objectId put on it by the caster. The other uses are not enabled.",
    "name": "SpellEffect103",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
-   "special_cases": [],
+   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares, and whether it reads the aura's caster.",
+   "special_cases": [
+    {
+     "ids": [
+      37296
+     ],
+     "issue": "#2911",
+     "match": "@checked_spell_effect_by_other",
+     "reason": "Cheap Shot's proc may go off once in 6 seconds per target: its target must not be under its own effect row 209687. Other rows using type 103 are unchanged.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    }
+   ],
    "status": "hypothesis",
-   "tests": []
+   "tests": [
+    "apps/bezgelor_world/test/combat/cheap_shot_test.exs"
+   ]
   },
   "104": {
    "consumers": [],
