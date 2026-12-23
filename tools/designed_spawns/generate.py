@@ -3516,6 +3516,10 @@ def main():
                    or r.get('attackers') or r.get('truffles'))
     scenery.update((r['world_id'], r['truffles']['creature_id'], r['quest_id']) for r in escort_routes
                    if (r.get('truffles') or {}).get('creature_id'))
+    # The groomsmen of Where Have All the Groomsmen Gone? (5539, GitHub #2905) and the snoglug on the first of them are
+    # each player's own ("Personal" in their descriptions): the quest's script (BezgelorWorld.Scripts.LoppGroomsmen)
+    # spawns them. A standing copy for everyone could be talked to beside them and would never run off.
+    scenery.update((51, cid, 5539) for cid in (24119, 24120, 24121, 24122, 24218, 25644))
     out = [e for e in out if not (e['role'] == 'activate' and (e['world_id'], e['creature_id'], e['quest_id']) in scenery)]
 
     # A point unit that stands in a designed scenery unit of its quest takes that unit's hit radius (`hit_radius`, read

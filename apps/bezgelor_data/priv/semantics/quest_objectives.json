@@ -729,16 +729,6 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
-     "match": "@designed_approach_units",
-     "ids": [
-      8204,
-      24218
-     ],
-     "issue": "bez-6t8",
-     "reason": "Designed approach step, our choice and not retail evidence (docs/design/designed-values.md, Quests): coming up to Lopp Groomsman 24218 at the wedding caravan counts for 8204 (Where Have All the Groomsmen Gone? 5539, reports 462, 469 and 2261). Switch designed_approach_steps, on by default."
-    },
-    {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
      "match": "@watch_units",
      "ids": [
       7315,
@@ -971,16 +961,6 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
-     "match": "@designed_approach_units",
-     "ids": [
-      8204,
-      24218
-     ],
-     "issue": "bez-6t8",
-     "reason": "Designed approach step, our choice and not retail evidence (docs/design/designed-values.md, Quests): coming up to Lopp Groomsman 24218 at the wedding caravan counts for 8204 (Where Have All the Groomsmen Gone? 5539, reports 462 and 469)."
-    },
-    {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
      "match": "@stand_in_steps",
      "ids": [
       40448,
@@ -993,12 +973,12 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
-     "match": "event_matches?(%{id: 10_304}",
+     "match": "event_matches?(%{id: @horn_step}",
      "ids": [
       10304
      ],
      "issue": "#949",
-     "reason": "Watcher's Warning's awakening step (6629, objective 10304) is done only by the Horn of Heralding's channel, which wakes the nearest unused animal in TargetGroup 3670 (ZoneAbilities); killing or talking to a hypnotized animal must not count it. The row names no spell, so the objective is excluded from the kill and interact events by id."
+     "reason": "Watcher's Warning's awakening step (6629, objective 10304) is done only by the Horn of Heralding's channel, which wakes the nearest unused animal in TargetGroup 3670 (ZoneAbilities); killing or talking to a hypnotized animal must not count it. The row names no spell, so the objective is excluded by id from the kill and interact events and from the approach rule."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",

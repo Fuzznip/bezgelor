@@ -217,6 +217,16 @@ defmodule BezgelorWorld.Why.ObjectiveTest do
       assert Enum.any?(Objective.lines(result), &(&1 =~ step.counts))
     end
 
+    test "the two steps a script does in Where Have All the Groomsmen Gone? say what they count" do
+      for {step, word} <- [{0, "caravan"}, {1, "snoglug"}] do
+        {:ok, result} =
+          Objective.explain(5539, step, snap(%{log: in_progress(5539), world_id: 51}))
+
+        assert Enum.any?(Objective.lines(result), &(&1 =~ word)), "step #{step}"
+        refute Enum.any?(Objective.lines(result), &(&1 =~ "I can't tell"))
+      end
+    end
+
     test "the units' places: elsewhere in the area, defeated for now, another world, nowhere" do
       {id, _title, info} = kill_quest()
       creature = hd(info.objectives).data

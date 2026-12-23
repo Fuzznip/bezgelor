@@ -1347,14 +1347,14 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       end
     end
 
-    test "the Bomb Marker (5532), the Lopp Groomsman and receiver (5539) and the Dawngrazer (5546) stand on their markers" do
+    test "the Bomb Marker (5532), the receiver of 5539 and the Dawngrazer (5546) stand on their markers" do
       assert [m] = whitevale(24_343, 5532)
       assert_in_delta Enum.at(m.position, 0), 3823.77, 0.01
       assert_in_delta Enum.at(m.position, 2), 811.093, 0.01
       assert m.label =~ "marker WorldLocation2 17938"
 
-      assert [g] = whitevale(24_218, 5539)
-      assert g.label =~ "marker WorldLocation2 17755"
+      # the groomsmen and the snoglug of 5539 are each player's own (`BezgelorWorld.Scripts.LoppGroomsmen`)
+      for unit <- [24_119, 24_120, 24_121, 24_122, 24_218, 25_644], do: assert(whitevale(unit, 5539) == [])
       # the receiver of 5539 is the giver of 5540: one unit at the receiver location, placed once
       assert [r] = whitevale(24_241, 5540)
       assert r.label =~ "receiver location (WorldLocation2 17809)"

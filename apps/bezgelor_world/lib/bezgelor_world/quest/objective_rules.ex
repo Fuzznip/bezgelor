@@ -1370,14 +1370,6 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   defp listed_approach_unit?(creature_id), do: creature_id in @listed_units
 
-  # Units a step is done at by coming up to them though the client could do something with them, by
-  # objective: our choice, not retail evidence (docs/design/designed-values.md, Quests). "Find the wedding
-  # party caravan" (Where Have All the Groomsmen Gone? 5539, 8204): Lopp Groomsman 24218 alone, on the
-  # step's marker, with no activate spell or gossip; players can attack him, so he is not an
-  # `inert_step?/1` unit. His 1.2 m hit radius plus 5.8 m covers the walk that passed 6.3 m
-  # from him near report 2261.
-  @designed_approach_units %{8_204 => {24_218, 5.8}}
-
   # ("Wait as the Teleporter is constructed", Horizon 6959, 13760, is done by its construction's script,
   # `BezgelorWorld.Scripts.HorizonTeleporter`, not by coming up to the invisible Building Teleporter 36601.)
 
@@ -1391,15 +1383,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # (docs/design/designed-values.md, Quests).
   @watch_units %{7_315 => {20_499, 10.0}}
 
-  @designed_reaches Map.new(Map.values(@designed_approach_units))
-
   @watch_reaches Map.new(Map.values(@watch_units))
 
   defp approach_reach(creature_id),
-    do: @designed_reaches[creature_id] || @watch_reaches[creature_id] || @approach_reach
+    do: @watch_reaches[creature_id] || @approach_reach
 
   defp designed_approach_unit?(creature_id),
-    do: Map.has_key?(@designed_reaches, creature_id) or Map.has_key?(@watch_reaches, creature_id)
+    do: Map.has_key?(@watch_reaches, creature_id)
 
   # Steps done by standing in their unit, only while that step is the open one, by creature:
   # `{quest id, objective index}`. "Stand in the Flames of the Righteous" (Trial of Purity 6341, 9749) is
