@@ -191,6 +191,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       refute in_combat?(zone, held)
 
       use_switch(zone, player, switch, field)
+
       # The field drops, and the switch is not offered: a circuit is gone, a console shown as in use.
       await_unit(:server_entity_stand_state, field, 5, 4)
       f = Enum.find(ContainmentFields.fields(), &(&1.switch == switch_id))
@@ -234,10 +235,10 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     raise_field(zone, switch_id, 1)
     assert open?(zone, field)
 
-    # Beside the field.
+    # Where a standing field would stop them.
     {x, y, z} = middle
 
-    move(zone, player, {x + ContainmentFields.clearance() - 1.0, y, z})
+    move(zone, player, {x + 8.6, y, z})
     raise_field(zone, switch_id, 2)
     assert open?(zone, field)
     # It looks again.
@@ -278,6 +279,26 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     move(zone, player, {x + ContainmentFields.clearance() + 4.0, y, z})
     raise_field(zone, switch_id, 1)
     refute open?(zone, field)
+  end
+
+  test "a used circuit is gone for everybody, until 15 s after its last use" do
+    [{field_id, middle, _, _, {switch_id, {x, y, z} = switch_at}} | _] = @captured
+    {zone, player, _conn} = visit(switch_at)
+    switch = unit(zone, switch_id, switch_at)
+    other = enter_other(zone, {x + 2.0, y, z})
+    gone? = fn -> Enum.map([player, other], &hidden?(zone, &1, switch)) end
+    assert gone?.() == [false, false]
+
+    use_switch(zone, player, switch, unit(zone, field_id, middle))
+    assert eventually(fn -> gone?.() == [true, true] end, 3_000)
+    # A second use, by who still had it in view.
+    Instance.activate_unit(zone, player, switch)
+    assert eventually(fn -> script_state(zone, @script).uses[switch_id] == 2 end, 8_000)
+
+    trigger(zone, @script, :on_timer, [{:back, switch_id}, 1])
+    assert gone?.() == [true, true]
+    trigger(zone, @script, :on_timer, [{:back, switch_id}, 2])
+    assert gone?.() == [false, false]
   end
 
   test "a console's players learn that it is free again, dead or 210 m away" do

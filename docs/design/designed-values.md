@@ -11077,19 +11077,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   Two recordings ([2018](https://www.youtube.com/watch?v=xZeLIMBL320&t=1709),
   [2017](https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=1053)) show the field gone about 2.5 s after the cast, the
   circuit's lamps green meanwhile and seen red again 20 s after the use, a field still down 63 s after its use and one
-  back 82 s after. For those 15 s the circuit's unit is out of every player's view: the map's own circuit shows, with
-  green lamps and nothing to use; the unit's lamps are red whatever StandState it is sent (seen in the client; that
-  retail took it away is derived). A lowered field is in StandState State2, whose pillars stand as in the recordings,
-  while State1 folds them together; a player
-  walks through it, and a standing field stops them 8.6 m from its middle
-  (seen in the client). The pipes between the two (51766, 51767) are kept in State0, green as in the recordings; the
-  captured state shows them red. A field comes back 75 seconds after the last use (our choice between the two), and
-  not while its creature fights or runs home from a fight, nor while a player, alive or dead, is within 8 m of its
-  middle (our choice; it looks again every 5 s). While a field stands its creature cannot be targeted, hurt or pulled
-  and notices nobody (our choice, from the quest's text, "so you can penetrate their force fields"; no recording shows
-  an attack through a standing field). The two speak the lines of their Creature2ActionText rows (960, 961) as a fight
-  starts and as they die, in a bubble and not in the chat (reference: the rows and the 2017 recording). Where:
-  `scripts/containment_fields.ex`. Status: reference (the times seen, the lines) / designed (75 s, 8 m, the immunity).
+  back 82 s after. For those 15 s the circuit's unit is out of view for every player who was in the zone at the use:
+  the map's own circuit shows, with green lamps and nothing to use; the unit's lamps are red whatever StandState it is
+  sent (seen in the client; that retail took it away is derived). A lowered field is in StandState State2, whose
+  pillars stand as in the recordings, while State1 folds them together; a player walks through it, and a standing
+  field stops them 8.6 m from its middle, also one that has come back (seen in the client). The pipes between the two
+  (51766, 51767) are kept in State0, green as in the recordings; the captured state shows them red. A field comes back
+  75 seconds after the last use (our choice between the two), and not while its creature fights or runs home from a
+  fight, nor while a player, alive or dead, is within 9 m of its middle (our choice, just over the 8.6 m above; it
+  looks again every 5 s). While a field stands its creature cannot be targeted, hurt or pulled and notices nobody (our
+  choice, from the quest's text, "so you can penetrate their force fields"; no recording shows an attack through a
+  standing field). The two speak the lines of their Creature2ActionText rows (960, 961) as a fight starts and as they
+  die, in a bubble and not in the chat (reference: the rows and the 2017 recording). Where:
+  `scripts/containment_fields.ex`. Status: reference (the times seen, the lines) / designed (75 s, 9 m, the immunity).
 - **Cages of Big Game Hunters** (2026-12-23, issue 3228). The four fields of "Big Game Hunters" (8583; 51713, 51827,
   51828, 51829 round 51818, 43075, 51819, 51823) follow the rule of the containment fields above: each stands 21 to 24
   m from its Cage Override Console (51715, 51824, 51825, 51826), whose spells (53045 to 53048) signal the units within

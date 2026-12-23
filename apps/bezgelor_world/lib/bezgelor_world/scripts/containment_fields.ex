@@ -58,7 +58,9 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
 
   @open_ms 75_000
   @look_again_ms 5_000
-  @clearance 8.0
+  # Over the 8.6 m from its middle at which a standing field stops a player (the client, at Gigawatt's; the player of
+  # report 3654 stood as far from Megawatt's). The fields of 8583 have another model and were not measured.
+  @clearance 9.0
   # A field's middle and the creature in it are up to 5.2 m apart in the captures.
   @beside 10.0
   # A field's StandStates: State0 with the field, State2 without it, the pillars as they were (the recordings; State1, a
@@ -92,7 +94,9 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     actions =
       for {_switch, %{creature: creature}} <- placed, do: {:set_flags, creature, @held}
 
-    pipes = for %{pipe: pipe} when pipe != nil <- @fields, do: {:keep_stand_state, {:creature_id, pipe}, @lit}
+    pipes =
+      for %{pipe: pipe} when pipe != nil <- @fields,
+          do: {:keep_stand_state, {:creature_id, pipe}, @lit}
 
     {actions ++ pipes, %{placed: placed, uses: %{}, used: %{}}}
   end
@@ -141,7 +145,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
       true ->
         Logger.info("[Field] field #{@by_switch[switch].field} (#{field}) is back")
 
-        [{:keep_stand_state, field, @standing}, {:set_flags, creature, @held}] ++ free(@by_switch[switch], s, ctx)
+        [{:keep_stand_state, field, @standing}, {:set_flags, creature, @held}] ++
+          free(@by_switch[switch], s, ctx)
     end
   end
 
