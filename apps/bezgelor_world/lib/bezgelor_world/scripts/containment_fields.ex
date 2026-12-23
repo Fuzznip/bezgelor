@@ -2,7 +2,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
   @moduledoc """
   Creatures held behind a force field that a switch lowers (Western Grimvault, world 1061). GitHub #3228 (player
   report 3654): "Power Corrupts" (8600), whose Eldan Circuits Alpha and Beta did not lower the fields round Megawatt
-  and Gigawatt.
+  and Gigawatt. "Big Game Hunters" (8583) holds its four clones the same way, on platforms with a Cage Override
+  Console each.
 
   The field is a door object (entity type 4) on a map prop. The zone left it unspawned, so the client kept the map's
   shut prop and blocked the way for good. The switch's activate spell does nothing but signal (RavelSignal rows: one
@@ -11,14 +12,16 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
 
     * a used switch lowers its field for everybody. While a field stands, what it holds is out of every fight: nobody
       can target, hurt or pull it, and it notices nobody. Lowered, it is an ordinary creature again;
-    * a circuit's lamps turn from red to green, and it is not offered again for 15 s (`rearm_ms/0`);
+    * a circuit's lamps turn from red to green, and it is not offered again for 15 s. A console, whose spell has no
+      such second signal, is not offered until the field is back;
     * the field comes back `open_ms/0` after the last use, but not while its creature fights or a player stands within
       `clearance/0` of its middle: nobody is shut in. It looks again every 5 s until then.
 
   Two recordings from the retail servers show the order and the times: the cast of 3 s, the lamps, the field gone
   2.5 s later, the lamps red again 20 s after the use, a field still down 63 s after its use and one back 82 s after.
   Designed (docs/design/designed-values.md, "Containment fields of Western Grimvault"): the time between those two,
-  the clearance, and that a standing field keeps its creature out of every fight.
+  the clearance, and that a standing field keeps its creature out of every fight. No recording of 8583 was found: its
+  fields follow those of 8600.
 
   Logs `[Field]`.
   """
@@ -30,11 +33,18 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
   alias BezgelorWorld.Script.Context
 
   # field: the door object; holds: the creature behind it; switch: what lowers it; lamps: {ready, used}, the
-  # StandStates of a switch that shows its state; rearm_ms: how long the switch is not offered again.
+  # StandStates of a switch that shows its state; rearm_ms: how long the switch is not offered again (nil: until the
+  # field is back).
   @fields [
     # Power Corrupts (8600): Megawatt behind Circuit Alpha, Gigawatt behind Circuit Beta.
     %{field: 51_768, holds: 51_559, switch: 51_758, lamps: {3, 4}, rearm_ms: 15_000},
-    %{field: 51_770, holds: 51_771, switch: 51_765, lamps: {3, 4}, rearm_ms: 15_000}
+    %{field: 51_770, holds: 51_771, switch: 51_765, lamps: {3, 4}, rearm_ms: 15_000},
+    # Big Game Hunters (8583): the clones of the Darkspeaker, the Bosun, the Forgemaster and the Invoker. Each kind of
+    # cage stands on a second platform too, empty and with no console.
+    %{field: 51_713, holds: 51_818, switch: 51_715, lamps: nil, rearm_ms: nil},
+    %{field: 51_827, holds: 43_075, switch: 51_824, lamps: nil, rearm_ms: nil},
+    %{field: 51_828, holds: 51_819, switch: 51_825, lamps: nil, rearm_ms: nil},
+    %{field: 51_829, holds: 51_823, switch: 51_826, lamps: nil, rearm_ms: nil}
   ]
   @by_switch Map.new(@fields, &{&1.switch, &1})
 
@@ -43,8 +53,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
   @clearance 8.0
   # A field's middle and the creature in it are up to 5.2 m apart in the captures.
   @beside 10.0
-  # The reach of the switch spells' signal (RavelSignal dataBits05).
-  @signal_range 100.0
+  # Who is told that a switch is in use or ready: everybody who can have it in view.
+  @view 200.0
   @held %{passive: true, never_fights: true, invulnerable: true, untargetable: true}
 
   @doc "The fields: `[%{field, holds, switch, lamps, rearm_ms}]`, by Creature2 id."
@@ -63,7 +73,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     actions =
       for {_switch, %{creature: creature}} <- placed, do: {:set_flags, creature, @held}
 
-    {actions ++ for(f <- @fields, a <- lamps(f, :ready), do: a), %{placed: placed, uses: %{}}}
+    {actions ++ for(f <- @fields, a <- lamps(f, :ready), do: a), %{placed: placed, uses: %{}, used: %{}}}
   end
 
   @impl true
@@ -83,7 +93,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
            {:door, field, :open},
            {:clear_flags, creature, Map.keys(@held)},
            {:timer, {:raise, switch}, @open_ms, uses}
-         ] ++ used(f, guid, at, uses, ctx), %{s | uses: Map.put(s.uses, switch, uses)}}
+         ] ++ lamps(f, :used) ++ offered(guid, at, false, ctx) ++ rearm(f, uses), %{s | uses: Map.put(s.uses, switch, uses), used: Map.put(s.used, switch, {guid, at})}}
     end
   end
 
@@ -104,14 +114,13 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
 
       true ->
         Logger.info("[Field] field #{@by_switch[switch].field} (#{field}) is back")
-        [{:door, field, :close}, {:set_flags, creature, @held}]
+        [{:door, field, :close}, {:set_flags, creature, @held}] ++ ready(@by_switch[switch], s, ctx)
     end
   end
 
-  def on_timer({:rearm, switch}, {uses, guid, at}, ctx) do
-    if Context.state(ctx).uses[switch] == uses,
-      do: lamps(@by_switch[switch], :ready) ++ offered(guid, at, true, ctx),
-      else: :ok
+  def on_timer({:rearm, switch}, uses, ctx) do
+    s = Context.state(ctx)
+    if s.uses[switch] == uses, do: ready(@by_switch[switch], s, ctx), else: :ok
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
@@ -150,10 +159,14 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     |> Enum.any?(fn %{position: {px, _py, pz}} -> Context.distance({px, y, pz}, {x, y, z}) <= @clearance end)
   end
 
-  defp used(%{rearm_ms: nil}, _guid, _at, _uses, _ctx), do: []
+  defp rearm(%{rearm_ms: nil}, _uses), do: []
+  defp rearm(%{rearm_ms: ms} = f, uses), do: [{:timer, {:rearm, f.switch}, ms, uses}]
 
-  defp used(%{rearm_ms: ms} = f, guid, at, uses, ctx),
-    do: lamps(f, :used) ++ offered(guid, at, false, ctx) ++ [{:timer, {:rearm, f.switch}, ms, {uses, guid, at}}]
+  # The switch is ready again: its lamps, and the client offers it.
+  defp ready(f, s, ctx) do
+    {guid, at} = s.used[f.switch]
+    lamps(f, :ready) ++ offered(guid, at, true, ctx)
+  end
 
   defp lamps(%{lamps: nil}, _state), do: []
   defp lamps(%{lamps: {ready, _}} = f, :ready), do: [{:keep_stand_state, {:creature_id, f.switch}, ready}]
@@ -161,38 +174,45 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
 
   # The client takes the mark, the highlight and the prompt off a unit in use.
   defp offered(guid, at, offered?, ctx) do
-    for %{guid: player} <- Context.players_in_range(ctx, at, @signal_range),
+    for %{guid: player} <- Context.players_in_range(ctx, at, @view),
         do: {:packet, player, %ServerUnitInUse{unit_id: guid, in_use: not offered?}}
   end
 
   defmodule Lines do
     @moduledoc """
-    What Megawatt and Gigawatt say as a fight starts and as they die: the texts of their Creature2ActionText rows
-    (960, 961), each with a chance of 100 %. A speech bubble only: the recording's chat log has "[NPC Say]" lines
-    of others and none of theirs.
+    What the held creatures say as a fight starts and as they die: the texts of their Creature2ActionText rows (960
+    to 965; the Clone of the Darkspeaker's has none for the start), each with a chance of 100 %; the Clone of the
+    Invoker's row names two for the start with no chance, and it stays silent then. A speech bubble only: the
+    recording's chat log has "[NPC Say]" lines of others and none of theirs.
     """
-    use BezgelorWorld.Script, creature: [51_559, 51_771]
+    use BezgelorWorld.Script, creature: [51_559, 51_771, 51_818, 43_075, 51_819, 51_823]
 
     alias BezgelorWorld.Script.Context
 
     @lines %{
-      51_559 => %{fight: [558_918, 558_919], death: 558_920},
-      51_771 => %{fight: [558_922, 558_923, 558_925], death: 558_924}
+      51_559 => %{fight: [558_918, 558_919], death: [558_920]},
+      51_771 => %{fight: [558_922, 558_923, 558_925], death: [558_924]},
+      51_818 => %{fight: [], death: [559_031, 559_032]},
+      43_075 => %{fight: [559_063], death: [559_064]},
+      51_819 => %{fight: [559_070, 559_071, 559_072], death: [559_073, 559_074]},
+      51_823 => %{fight: [], death: [559_082, 559_083, 559_084]}
     }
 
-    @doc "The lines by Creature2 id: `%{fight: [text ids, one of which is said], death: text id}`."
+    @doc "The lines by Creature2 id: `%{fight: [text ids], death: [text ids]}`, one of each said."
     def lines, do: @lines
 
     @impl true
-    def on_enter_combat(_target, ctx), do: say(ctx, &Enum.random(&1.fight))
+    def on_enter_combat(_target, ctx), do: say(ctx, :fight)
 
     @impl true
-    def on_death(_killer, ctx), do: say(ctx, & &1.death)
+    def on_death(_killer, ctx), do: say(ctx, :death)
 
-    defp say(ctx, pick) do
-      case Context.owner(ctx) do
-        %{creature_id: id} -> [{:say, :self, {:line, pick.(@lines[id])}}]
-        nil -> :ok
+    defp say(ctx, when_) do
+      with %{creature_id: id} <- Context.owner(ctx),
+           [_ | _] = lines <- @lines[id][when_] do
+        [{:say, :self, {:line, Enum.random(lines)}}]
+      else
+        _ -> :ok
       end
     end
   end

@@ -11082,6 +11082,10 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   an attack through a standing field). The two speak the lines of their Creature2ActionText rows (960, 961) as a fight
   starts and as they die, in a bubble and not in the chat (reference: the rows and the 2017 recording). Where:
   `scripts/containment_fields.ex`. Status: reference (the times seen, the lines) / designed (75 s, 8 m, the immunity).
+  The four fields of "Big Game Hunters" (8583; 51713, 51827, 51828, 51829 round 51818, 43075, 51819, 51823) follow the
+  same rule: each stands 21 to 24 m from its Cage Override Console (51715, 51824, 51825, 51826), whose spells (53045 to
+  53048) carry the same signal without the one after 15 s, so a console is not offered until its field is back (our
+  choice). No recording of that quest was found. Status: derived (the pairing) / guess (the times, from 8600).
 - **Exo-Lab 22's Dreg Room Door** (2026-12-13, issue 1550). Crimson Isle's Dreg Room Door (Creature2 33410,
   captured on map prop 1408750353303) is spawned shut. The keypad outside (33408, ClientSideInteraction 407,
   code 3734, the code in the journal "Dead Men Tell No Tales") opens it when the client answers the right code,

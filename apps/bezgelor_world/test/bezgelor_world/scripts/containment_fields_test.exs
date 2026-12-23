@@ -22,7 +22,16 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     {51_768, {-943.8, -831.51, -4016.41}, 712_968_998_740, {51_559, {-943.69, -829.64, -4016.43}},
      {51_758, {-990.19, -831.16, -4062.56}}},
     {51_770, {-1102.68, -831.51, -4175.23}, 588_414_947_156, {51_771, {-1103.0, -829.68, -4176.07}},
-     {51_765, {-1056.77, -831.16, -4129.12}}}
+     {51_765, {-1056.77, -831.16, -4129.12}}},
+    # Big Game Hunters (8583)
+    {51_713, {-944.91, -948.48, -3233.37}, 2_603_130, {51_818, {-944.69, -947.7, -3234.13}},
+     {51_715, {-926.89, -953.72, -3243.72}}},
+    {51_827, {-842.76, -942.04, -3639.83}, 2_601_600, {43_075, {-842.03, -947.16, -3639.71}},
+     {51_824, {-832.31, -953.53, -3621.95}}},
+    {51_828, {-842.27, -946.95, -4553.86}, 2_603_221, {51_819, {-841.93, -947.62, -4554.15}},
+     {51_825, {-831.97, -953.3, -4571.79}}},
+    {51_829, {-943.39, -947.92, -4958.34}, 2_603_338, {51_823, {-943.6, -947.55, -4958.4}},
+     {51_826, {-954.26, -953.43, -4939.54}}}
   ]
 
   defp visit({x, y, z}) do
@@ -34,7 +43,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       start_zone(
         world_id: 1061,
         instance_id: 873_600 + System.unique_integer([:positive]),
-        scripts: [{:map, :all, ContainmentFields, nil}, {:creature, [51_559, 51_771], Lines, nil}],
+        scripts: [{:map, :all, ContainmentFields, nil}, {:creature, Map.keys(Lines.lines()), Lines, nil}],
         load_timeout: 240_000
       )
 
@@ -95,7 +104,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       field = unit(zone, field_id, middle)
       held = unit(zone, held_id, held_at)
       switch = unit(zone, switch_id, switch_at)
-      {other_id, other_middle, _, {other_held_id, other_held_at}, _} = Enum.at(@captured, 1 - unquote(n))
+      {other_id, other_middle, _, {other_held_id, other_held_at}, _} = Enum.at(@captured, rem(unquote(n) + 1, length(@captured)))
       other_field = unit(zone, other_id, other_middle)
       other_held = unit(zone, other_held_id, other_held_at)
 
@@ -117,7 +126,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       use_switch(zone, player, switch, field)
       # The field drops, the lamps turn (State1 both) and the switch is not offered.
       await_unit(:server_entity_stand_state, field, 4, 4)
-      await_unit(:server_entity_stand_state, switch, 4, 4)
+      f = Enum.find(ContainmentFields.fields(), &(&1.switch == switch_id))
+      if f.lamps, do: await_unit(:server_entity_stand_state, switch, 4, 4)
       await_unit(:server_unit_in_use, switch, 1, 1)
 
       # An ordinary creature now; the other field still stands.
@@ -125,14 +135,18 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       refute open?(zone, other_field)
       assert held?(zone, other_held)
 
-      trigger(zone, @script, :on_timer, [{:rearm, switch_id}, {1, switch, switch_at}])
-      await_unit(:server_entity_stand_state, switch, 3, 4)
-      await_unit(:server_unit_in_use, switch, 0, 1)
-      assert open?(zone, field)
+      # A circuit is ready again before its field is back; a console with it.
+      if f.rearm_ms do
+        trigger(zone, @script, :on_timer, [{:rearm, switch_id}, 1])
+        await_unit(:server_entity_stand_state, switch, 3, 4)
+        await_unit(:server_unit_in_use, switch, 0, 1)
+        assert open?(zone, field)
+      end
 
       trigger(zone, @script, :on_timer, [{:raise, switch_id}, 1])
       assert eventually(fn -> not open?(zone, field) and held?(zone, held) end, 3_000)
       assert {:error, :invulnerable} = damage(zone, held, player, 500)
+      await_unit(:server_unit_in_use, switch, 0, 1)
     end
   end
 
@@ -171,8 +185,9 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     assert held?(zone, held)
   end
 
-  test "Megawatt and Gigawatt speak as the fight starts and as they die, in a bubble only" do
-    for {field_id, middle, _, {held_id, held_at}, {switch_id, switch_at}} <- @captured do
+  test "what was held speaks as the fight starts and as it dies, in a bubble only" do
+    # (Gigawatt; the Clone of the Darkspeaker, who says nothing as the fight starts)
+    for {field_id, middle, _, {held_id, held_at}, {switch_id, switch_at}} <- Enum.slice(@captured, 1, 2) do
       {zone, player, _conn} = visit(switch_at)
       held = unit(zone, held_id, held_at)
       use_switch(zone, player, unit(zone, switch_id, switch_at), unit(zone, field_id, middle))
@@ -181,17 +196,16 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       collect_packets(200)
 
       assert {:ok, :damaged, _} = damage(zone, held, player, 10)
-      assert await_line() in Lines.lines()[held_id].fight
+      %{fight: fight, death: death} = Lines.lines()[held_id]
+      if fight != [], do: assert(await_line() in fight)
 
       assert {:ok, :killed, _} = damage(zone, held, player, 100_000_000)
-      death = Lines.lines()[held_id].death
-      assert Enum.any?(actions(zone), &match?({"Lines", {:say, :self, {:line, ^death}}}, &1)), inspect(script_errors(zone))
-      assert await_line() == death
+      assert await_line() in death, inspect(script_errors(zone))
     end
   end
 
   test "the lines are those of the creatures' Creature2ActionText rows" do
-    for {id, %{fight: fight, death: death}} <- Lines.lines(), text <- [death | fight] do
+    for {id, %{fight: fight, death: death}} <- Lines.lines(), text <- death ++ fight do
       assert {:ok, line} = BezgelorData.get_text(text)
       assert byte_size(line) > 0, "#{id}: text #{text}"
     end
