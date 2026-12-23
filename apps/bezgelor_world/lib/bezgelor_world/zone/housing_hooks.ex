@@ -585,8 +585,12 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   defp remodel_error({:error, :locked}), do: {:error, 1}
   defp remodel_error(other), do: other
 
-  # The remodelling player's prerequisite facts (achievements, titles), which lock an option.
-  defp facts(ctx), do: Spell.player_facts(ctx.character)
+  # The remodelling player's prerequisite facts, which lock an option: achievements and titles, and the live
+  # events that are on (a holiday's skies and music ask for its PublicEvent).
+  defp facts(ctx) do
+    on = BezgelorWorld.LiveEvents.public_event_ids()
+    Spell.player_facts(ctx.character, %{public_events: on})
+  end
 
   defp op_name(@op_create), do: :create
   defp op_name(@op_change), do: :change

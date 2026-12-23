@@ -21935,6 +21935,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (`{:error, :locked}`), and the hooks refuse it with the invalid-option code. The price 75 is our choice between the
   30 of the consumables and the 100 of the Orbitron mount; the client gives the item no buy price. Where:
   `Housing.Rules.remodel/3`. Status: derived (the lock). The second Orbitron (92114) stays off sale.
+- **A holiday's remodel options can be bought while its live event is on** (HousingWallpaperInfo 188 "Shade's Eve
+  Supernatural", 189 "Things That Go Bump in the Night" and 243 "Holiday Cheer, For Money!"). Their
+  `prerequisiteIdUnlock` (35911, 38855) asks for a PublicEvent (type 117), 648 Shade's Eve or 671 Winterfest. The
+  server counts it as met while the event of ours that carries that id is on. A bought option stays the
+  residence's after the event. Where: `LiveEvents.public_event_ids/0`, `Zone.HousingHooks`. Status: derived (the
+  lock); when an event is on is ours (`docs/design/live-events.md`).
 - **The Winterfest city dailies are not in `designed_spawns.json`** (2026-12-19): the generator leaves repeatable
   quests out unless `PLACED_REPEATABLES` names them, and these units stand only while the event is on, so they go
   in the live event's file instead (`BezgelorWorld.LiveEvents.spawn_defs/1` puts them up and takes them down).
