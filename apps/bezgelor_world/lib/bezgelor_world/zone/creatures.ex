@@ -2655,8 +2655,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature out of combat plays its ambient emotes (BezgelorData.AmbientEmotes, scheduled by
-  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted or busy unit, one under crowd
-  # control, or a quest scene's (its pose is the scene).
+  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted unit without the
+  # `ambient_emotes` flag, a busy unit, one under crowd control, or a quest scene's (its pose is the scene).
   defp ambient_emote(cs, guid, now) do
     cs |> end_emote(guid, now) |> play_ambient_emote(guid, now)
   end
@@ -2729,7 +2729,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   @doc false
   # Public for the tests.
   def may_emote?(c, now) do
-    not Map.has_key?(c, :script_flags) and Map.get(c, :busy) != true and
+    match?(%{ambient_emotes: true}, Map.get(c, :script_flags, %{ambient_emotes: true})) and Map.get(c, :busy) != true and
       not CreatureCombat.incapacitated?(c, now) and not CreatureCombat.scene_creature?(c)
   end
 
