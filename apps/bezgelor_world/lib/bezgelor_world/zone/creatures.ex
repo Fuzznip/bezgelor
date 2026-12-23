@@ -3398,9 +3398,13 @@ defmodule BezgelorWorld.Zone.Creatures do
     }
   end
 
+  # Without the client's plural markup ("Lopp Groomsman{p:Lopp Groomsmen}"): the name goes out as text as the speaker of
+  # a chat line. An empty name stays empty.
   defp get_creature_name(creature_data) do
-    case BezgelorData.get_text(Map.get(creature_data, :name_text_id, 0)) do
-      {:ok, text} -> text
+    text_id = Map.get(creature_data, :name_text_id, 0)
+
+    case BezgelorData.get_text(text_id) do
+      {:ok, text} -> BezgelorData.Names.text(text_id) || text
       :error -> "Creature #{Map.get(creature_data, :id, 0)}"
     end
   end
