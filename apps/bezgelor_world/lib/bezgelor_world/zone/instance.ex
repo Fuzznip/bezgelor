@@ -5096,6 +5096,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:dealt_multi_hit, _, _, _}), do: true
   defp state_action?({:dealt_multi_heal, _, _, _}), do: true
   defp state_action?({:sap_vital, _, _, _}), do: true
+  defp state_action?({:drain_shield, _, _}), do: true
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
   defp state_action?({:cast_executed, _}), do: true
@@ -5256,6 +5257,14 @@ defmodule BezgelorWorld.Zone.Instance do
       _ ->
         state
     end
+  end
+
+  # DamageShields (Spell.Caster): what a shield's item special costs its wearer. It is no one's hit on the player (no PvP
+  # credit, no "shields destroyed"), but the shield's reboot time starts again, as after any loss of it.
+  defp apply_state_action(state, _guid, {:drain_shield, target, amount}) do
+    state
+    |> change_player_resources(target, &PlayerResources.consume_shield(&1, target, amount, now()))
+    |> shield_procs(target)
   end
 
   # A VitalModifier's share of the vital's maximum (Spell.Vital.max_share/1), players only as
@@ -6080,7 +6089,6 @@ defmodule BezgelorWorld.Zone.Instance do
       bags = PlayerQuests.kill_drops(state.player_info[guid], creature_id, key)
       state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id, key))
       state = Loot.virtual_killed(state, guid, creature, bags)
-      state = refresh_imbued(state, guid)
       state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))
       state = PathHooks.killed(state, guid, creature.guid, creature_id, &script_effect/2)
 
@@ -9442,7 +9450,8 @@ defmodule BezgelorWorld.Zone.Instance do
         send_packet_to_players(state, %ServerEntityDestroy{guid: ghost_guid})
       end
 
-      state = put_in(state.player_info[guid].ghost, nil)
+      # What the worn items give and a change while dead did not (an imbuement finished by the party's kill).
+      state = BezgelorWorld.EquipmentRefresh.sync_set_spells(put_in(state.player_info[guid].ghost, nil), guid)
 
       # Out of combat, the movement mode's sprint comes back (Zone.Mobility): a player who died in a fight lost it when
       # the fight began, and the fight's end, while dead, gave none (GitHub #2169).
@@ -10578,8 +10587,9 @@ defmodule BezgelorWorld.Zone.Instance do
   defp refresh_imbued(state, guid) do
     case Map.get(state.player_info, guid) do
       %{imbued: true} = info ->
-        state = put_in(state.player_info[guid], Map.delete(info, :imbued))
-        BezgelorWorld.EquipmentRefresh.refresh(state, guid)
+        info = Map.delete(info, :imbued)
+        state = BezgelorWorld.EquipmentRefresh.refresh(put_in(state.player_info[guid], info), guid)
+        push_equipment_stats(state, guid, info)
 
       _ ->
         state
@@ -10691,7 +10701,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # Run a PlayerQuests function for a player and send what it produced. Its
   # level (which experience can raise) is kept on the entity too. An activation can
   # start a visual after its progress packet but before quest visibility changes.
-  defp update_quests(state, guid, fun, after_credit \\ nil) do
+  # Whatever finished an imbuement, a kill, a pickup or a use, its bonus applies at once.
+  defp update_quests(state, guid, fun, after_credit \\ nil),
+    do: state |> run_quests(guid, fun, after_credit) |> refresh_imbued(guid)
+
+  defp run_quests(state, guid, fun, after_credit) do
     with %{} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
       {info, outbound} =
@@ -11006,7 +11020,6 @@ defmodule BezgelorWorld.Zone.Instance do
       {info, imbued} = PlayerQuests.imbuements_changed(info)
       {info, out ++ equipped ++ imbued}
     end)
-    |> refresh_imbued(guid)
   end
 
   defp quest_event(state, guid, {:account_item_taken, item_id}),

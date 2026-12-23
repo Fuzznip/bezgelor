@@ -102,6 +102,8 @@ defmodule BezgelorWorld.Challenge do
 
   # Challenge 415's client objective text requires reaching the Canopy Tree base without falling damage.
   @careful_descent 415
+  # "IMBUEMENT: An Urnest Request" (quest 9306)
+  @urnest_request 1054
   @careful_descent_objective 250_553
 
   # `inside`: the challenges whose start place the player stood in at the last check, by position
@@ -329,10 +331,19 @@ defmodule BezgelorWorld.Challenge do
   virtual item's name, else none. "Grim Cargo" (1047) collects virtual item 970 "Grimvoid Shipping
   Manifest", the name of Creature2 54220 alone (reports 1021, 1466, 1697, 1745); Scrap Yard (80)
   and Roan Skulls (576) likewise. A name shared by several collectables (996 "Eldan Artifact")
-  takes none. Designed (the tables give no source for the item).
+  takes none. Designed (the tables give no source for the item). The virtual item of a quest step whose units
+  `ObjectiveRules.named_units/1` lists takes those: "What's that doing here?" (1027) collects the item 951 of "Incongruous
+  Implications" (9276), and the four objects have "c1027" in their Creature2 description.
   """
   @spec collect_creatures(non_neg_integer()) :: [non_neg_integer()]
   def collect_creatures(virtual_item_id) do
+    case BezgelorWorld.Quest.ObjectiveRules.named_units(virtual_item_id) do
+      [] -> collectable_named(virtual_item_id)
+      units -> units
+    end
+  end
+
+  defp collectable_named(virtual_item_id) do
     index =
       case :persistent_term.get({__MODULE__, :collect_names}, nil) do
         nil ->
@@ -1724,6 +1735,10 @@ defmodule BezgelorWorld.Challenge do
 
   # The finish radius can be entered before the fall detector sees the landing.
   defp reached?(%{id: @careful_descent}, %{fall_pending?: true}), do: false
+
+  # "Carry the Cassian Urn to the graveyard before time runs out": its indicator is its own start, the urn. The end of
+  # the walk completes it (`challenge_id` of the route, `BezgelorWorld.Scripts.Escorts`).
+  defp reached?(%{id: @urnest_request}, _ctx), do: false
 
   # A General challenge with no target is reaching its indicator location (races, vistas), unless it
   # counts touches of its NPCs, uses of its reward pane's units or uses of the units that stand in for a
