@@ -203,8 +203,14 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # `:arriving`: the client has only just loaded (BezgelorWorld.Zone.Arrival).
     # `:daily_seed`: the number its client drew the day's rotating quests from (QuestLog.seed/2).
+    # `:live_plugs`: the live events' plugs the map entry sent (BezgelorWorld.Zone.LiveEventPlugs).
     character =
-      Map.merge(character, %{login: login?, arriving: true, daily_seed: session[:daily_seed]})
+      Map.merge(character, %{
+        login: login?,
+        arriving: true,
+        daily_seed: session[:daily_seed],
+        live_plugs: session[:live_plugs]
+      })
 
     map_entry_ref = session[:map_entry_ref]
 
@@ -345,6 +351,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
         error
     end
+  catch
+    # The instance was reset and its zone stopped while it took the player in. The entry goes on without it,
+    # as for an instance that had gone before; BezgelorWorld.Instances.entered/3 then has the player sent out.
+    :exit, {reason, _call} when instance_id != 1 and reason in [:shutdown, :noproc, :normal] ->
+      Logger.warning("Zone instance #{world_id}/#{instance_id} stopped while a player entered it")
+      {:error, :instance_not_found}
   end
 
   defp encode(%module{} = packet) do

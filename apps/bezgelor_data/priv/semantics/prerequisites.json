@@ -3514,7 +3514,9 @@
    "tests": []
   },
   "167": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -3547,11 +3549,11 @@
      "statement": "The condition tests what the failure text names ('Live event requirement not met'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Live event requirement not met'. The client always fails it: a server-side condition.",
+   "meaning": "The live event whose client id is objectId is on (Equal) or off (NotEqual). Probably what the client's failure text says: 'Live event requirement not met'. The client always fails it, so the server decides: BezgelorWorld.Spell.Prerequisite reads it for the client id of an event of ours (14: Winterfest and the SuperMall, BezgelorWorld.LiveEvents); any other id stays unhandled.",
    "name": "LiveEvent167",
-   "next_experiment": "Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.",
+   "next_experiment": "Check objectId against a LiveEvent table (none is extracted): the ids 8, 52, 6, 23, 82 and 100 name events we do not run. Only 14 is matched to a name (Winterfest).",
    "special_cases": [],
-   "status": "hypothesis",
+   "status": "probable",
    "tests": []
   },
   "168": {

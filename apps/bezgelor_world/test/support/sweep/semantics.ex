@@ -112,9 +112,6 @@ defmodule BezgelorWorld.Sweep.Semantics do
       o.type == @complete_event and BezgelorWorld.Scripts.HostileNegotiations.handles?(o.id) ->
         :quest_script
 
-      o.type == @complete_event and BezgelorWorld.Scripts.ExoLab14Defence.handles?(o.id) ->
-        :quest_script
-
       o.type == @complete_event and BezgelorWorld.Scripts.BlademothersTrial.handles?(o.id) ->
         :quest_script
 
@@ -125,6 +122,9 @@ defmodule BezgelorWorld.Sweep.Semantics do
         :quest_script
 
       o.type == @complete_event and BezgelorWorld.Scripts.HoldTheLine.handles?(o.id) ->
+        :quest_script
+
+      o.type == @complete_event and BezgelorData.QuestHoldouts.holdout?(o.id) ->
         :quest_script
 
       o.type == @complete_event and

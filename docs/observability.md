@@ -382,7 +382,21 @@ Rules run every 10 s (`BezgelorWorld.Telemetry.Alerts`):
 
 A rule that starts firing logs one `[Alert]` warning, emits
 `[:bezgelor, :alert, :raised]` and shows as a banner on `/admin` and
-`/admin/metrics`; when it stops, an info line and `:cleared`. Thresholds:
+`/admin/metrics`; when it stops, an info line and `:cleared`.
+
+A raised `zone_stalled` also logs what the zone's process is doing: two `[ZoneStall]` lines, one second apart
+(`BezgelorWorld.Telemetry.StallReport`). The reductions decide more than the status word:
+
+- they rise by many thousands between the two lines: the zone works or loops, and the stack says where;
+- they stay almost the same, with the same stack: the zone waits for an answer, and the stack says whose;
+- no answer to the look: a collection of a large heap, native code that does not yield, or a machine that does not run
+  the process.
+
+The lines hold function names, source lines and numbers, never arguments or player data. There is at most one report per
+zone every 10 minutes and 20 zones per check; one line counts the zones left out. A stall of under 15 s can end before a
+check sees it. In production a logged stack holds 20 calls (`config :phoenix, :stacktrace_depth`), for exceptions too.
+
+Thresholds:
 
 ```elixir
 config :bezgelor_world, :alerts,

@@ -188,6 +188,39 @@ the terrain files, the archived third-party pages, the client oracle) are skippe
 needs and the command that makes it. Every app except `bezgelor_world` finishes in about a minute; the world suite
 takes several minutes. [AGENTS.md](AGENTS.md) has the full details.
 
+**Tip: hear when a test run is finished.** The world suite takes minutes, so let the shell play a sound when a
+command ends: one sound for success, another for failure. On WSL this plays the Windows system sounds. The setup
+is done once, in your WSL (bash) terminal:
+
+1. Open your bash config: `nano ~/.bashrc`. It is a plain text file that bash reads each time a terminal starts.
+2. Scroll to the very end and paste this function there. It reads the exit code of the previous command (`$?`:
+   0 means success), picks a sound file and plays it through Windows PowerShell:
+
+   ```bash
+   ready() {
+     local rc=$?
+     local wav=tada.wav
+     [ $rc -ne 0 ] && wav="Windows Critical Stop.wav"
+     powershell.exe -NoProfile -c "(New-Object Media.SoundPlayer 'C:\\Windows\\Media\\$wav').PlaySync()" >/dev/null 2>&1
+     return $rc
+   }
+   ```
+
+3. Save and leave nano (`Ctrl+O`, `Enter`, `Ctrl+X`).
+4. Terminals that are already open do not know the function yet. Load it there with `source ~/.bashrc`. New
+   terminals load it by themselves.
+5. Check it: `true; ready` plays the success sound, `false; ready` the failure sound. If you get
+   `ready: command not found`, step 2 or 4 was missed.
+
+Then end a long command with `; ready` (a semicolon, not `&&`, so a failing run plays the failure sound too):
+
+```bash
+cd apps/bezgelor_world && mix test; ready
+```
+
+Any `.wav` in `C:\Windows\Media` works: change the two file names. Without WSL, replace the `powershell.exe` line
+with `paplay`, `afplay` or `aplay` and the path of a sound file.
+
 ## Contributing and reporting bugs
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the tests, the conventions, release notes and how to cite

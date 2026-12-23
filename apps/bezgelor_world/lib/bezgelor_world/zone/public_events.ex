@@ -738,13 +738,14 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       state
     else
       creature_ids = Creatures.creature_ids(state.zone_creatures, hit)
+      units = for g <- hit, cid <- Creatures.creature_ids(state.zone_creatures, [g]), do: {g, cid}
 
       Enum.reduce(Map.keys(pe.events), state, fn id, state ->
         with_event(
           state,
           id,
           effect,
-          &PublicEvent.ability_cast(&1, guid, spell4_id, creature_ids, &2)
+          &PublicEvent.ability_cast(&1, guid, spell4_id, creature_ids, &2, units)
         )
       end)
     end
@@ -1063,17 +1064,24 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       else: pay_reward(state, id, guid, character_id, tier, contribution, ts, effect)
   end
 
-  # A run was completed (`PublicEvent.run_step_won/2`, the event's own `run`): what it pays this member, the
-  # Main Event's amount and the station's for each station won while they were in the event, through the
-  # ordinary currency path, so the player sees the usual gain. The event pays it once, when it completes.
-  defp apply_item(
-         state,
-         _id,
-         {:run_pay, guid, _character_id, {:currency, _, _} = pay},
-         ts,
-         effect
-       ),
-       do: {effect.(state, {:reward, guid, [pay]}), ts}
+  # A run was completed (`PublicEvent.run_completed/1`): what it pays each member, the pay of the run's medal
+  # (`PublicEvent.Run.payout/2`), through the reward path, so the player sees the usual gain. The event pays
+  # it once, when it completes.
+  # A run's pay is owed to the members at its finish, and the finish pays them in the callback that removes a
+  # leaving player (`PublicEvent.leave/3`, through `player_removed`): a member still in the event is in the zone.
+  # A pay whose member is not here is not paid, and that is logged, never dropped silently.
+  defp apply_item(state, id, {:run_pay, guid, character_id, actions}, ts, effect)
+       when is_list(actions) and actions != [] do
+    if Map.has_key?(state.player_info, guid) and Map.has_key?(state.entities, guid) do
+      {effect.(state, {:reward, guid, actions}), ts}
+    else
+      Logger.error(
+        "[PublicEvent] run pay not made: event #{id}, character #{character_id}, not in the zone at the finish: #{inspect(actions)}"
+      )
+
+      {state, ts}
+    end
+  end
 
   defp apply_item(state, _id, {:vote_finished, vote_id, winner}, ts, _effect),
     do: {state, [{:vote, vote_id, winner} | ts]}

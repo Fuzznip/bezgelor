@@ -208,7 +208,11 @@ defmodule BezgelorWorld.Quest.DbStore do
   # writes the balance and a transaction row and builds ServerAccountCurrencyGrant.
   @impl true
   def add_account_currency(account_id, currency_id, amount, details) do
-    BezgelorWorld.Account.Currencies.grant(account_id, currency_id, amount, "quest", details: details)
+    {reason, details} = Map.pop(details, :reason, "quest")
+
+    BezgelorWorld.Account.Currencies.grant(account_id, currency_id, amount, reason,
+      details: details
+    )
   rescue
     error -> {:error, Exception.message(error)}
   end

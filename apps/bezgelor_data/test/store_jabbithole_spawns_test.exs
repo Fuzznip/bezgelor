@@ -45,6 +45,21 @@ defmodule BezgelorData.StoreJabbitholeSpawnsTest do
     end
   end
 
+  # GitHub #2639: the archive names the scanbot and the Tactical Uplink of both sides' camps alike, and the tool took
+  # the Dominion row everywhere; at the Exile camp, Bloodstone Landing, the Dominion scanbots attacked Exiles.
+  test "Bloodstone Landing's scanbots and Tactical Uplink are the Exile ones" do
+    assert {:ok, zone} = Store.get_creature_spawns(@crimson_badlands)
+
+    at_landing =
+      for s <- zone.creature_spawns,
+          s.creature_id in [62_315, 62_316, 36_022, 36_023],
+          [x, _y, z] = s.position,
+          :math.sqrt(:math.pow(x + 21_990.0, 2) + :math.pow(z + 28_320.0, 2)) < 60.0,
+          do: {s.creature_id, s.faction1}
+
+    assert Enum.sort(at_landing) == [{36_023, 171}, {62_316, 171}, {62_316, 171}, {62_316, 171}, {62_316, 171}]
+  end
+
   test "a captured world is still the captured one" do
     # Whitevale (51) is in creature_spawns.json; the Jabbithole file holds no world of its own.
     assert {:ok, zone} = Store.get_creature_spawns(51)

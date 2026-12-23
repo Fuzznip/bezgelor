@@ -126,6 +126,7 @@ defmodule BezgelorWorld.Sweep.VisibilityAudit do
       {kind, ids} when kind in [:kill, :activate, :talk] and is_list(ids) -> ids
       {:use_item, _item, ids} -> ids
       {:mixed, use, fight} -> use ++ fight
+      {:holdout, holdout} -> Knowledge.attackers(holdout)
       {:spell, _spell, ids} -> ids
       _ -> []
     end

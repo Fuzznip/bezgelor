@@ -309,6 +309,10 @@ built with them stay on the server; they are never published or offered for down
   Older aura data leaves shared cooldown timers off, and older spell data restores only one
   charge per interval.
 
+  For creatures to fight with the weapons they hold, `ModelEvents.json` needs its `itemweapons` table. Write the file
+  again with `python3 -I tools/extract/extract_all.py --client-dir <install>/Patch --out <output dir>` (it writes the
+  other tables too) and copy it to the instance in the same way.
+
 * **Status:** `deploy/deploy.sh --host <server> --instance <i> status` lists the releases (current and previous
   marked, with tag and commit), the service state and the health report; `bezgelor-instance list` shows every
   instance.

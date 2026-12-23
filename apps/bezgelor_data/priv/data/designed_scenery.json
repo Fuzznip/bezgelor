@@ -2457,6 +2457,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4853,
    "role": "scenery",
+   "keep_height": true,
    "basis": "The small green Caretaker hologram over Exo-Lab 14's first console of Last One In (4853): Creature2 23584 'The Caretaker - SMALL_HoldoutONE_GREEN' (display group 27692 -> Creature2DisplayInfo 25105, scale 0.5), visibility prerequisite 7838 (QuestObjective 4853 objective 2 done). It replaces the red hologram 23582 (prerequisite 7836, the same objective not done), which the capture places at this spot and facing; no capture places the green one. Retail (a community tester): each small hologram turns green once its console's holdout is won.",
    "provenance": "derived"
   },
@@ -2482,6 +2483,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4853,
    "role": "scenery",
+   "keep_height": true,
    "basis": "The small green Caretaker hologram over Exo-Lab 14's second console of Last One In (4853): Creature2 23585 'The Caretaker - SMALL_HoldoutTWO_GREEN' (display group 27692 -> Creature2DisplayInfo 25105, scale 0.5), visibility prerequisite 7839 (QuestObjective 4853 objective 4 done). It replaces the red hologram 23583 (prerequisite 7837, the same objective not done), which the capture places at this spot and facing; no capture places the green one. Retail (a community tester): each small hologram turns green once its console's holdout is won.",
    "provenance": "derived"
   },
@@ -2785,6 +2787,81 @@
    "quest_id": 0,
    "role": "scenery",
    "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a ship home to the departure's capital for faction 167 with an entry of its own, drawn and clickable from level 48; no row the captures do not use is described as transport there) stands 3 m from the arrival and takes the player where its own entry says. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 25454,
+   "entity_type": 10,
+   "position": [
+    4313.405,
+    -966.4,
+    -4695.061
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 23102,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The way back into the Resonance Tower's Control Room for The Game's Afoot (9179, 9185) and Endgame (9180, 9186), in the tower's centre (WorldLocation2 43518, the marker of the steps that find Trinette and Stephanus), 0.66 m above the marker, on top of the teleporter pod that stands there. No capture has a way into the room. Creature2 25454 'Eldan Control Panel' stands in no capture; we chose it for its name and its prompt: guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51123,
+   "entity_type": 32,
+   "position": [
+    4278.962,
+    -1212.804,
+    -4683.276
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4161,
+   "display_info": 23102,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The way out of the Resonance Tower's Control Room (the Dominion copy, WorldZone 4161), on WorldLocation2 46906, a marker on the room's floor. No capture has one. Creature2 51123 is described 'Return Teleport Panel' (Grimvault, mission 3122) and stands in no capture: guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51123,
+   "entity_type": 32,
+   "position": [
+    4368.288,
+    -1212.788,
+    -4682.779
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4160,
+   "display_info": 23102,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The way out of the Resonance Tower's Control Room (the Exile copy, WorldZone 4160), on WorldLocation2 44439, a marker on the room's floor. No capture has one. Creature2 51123 is described 'Return Teleport Panel' (Grimvault, mission 3122) and stands in no capture: guess",
    "provenance": "guess"
   },
   {
@@ -3302,6 +3379,1331 @@
    "quest_id": 10499,
    "role": "receiver",
    "basis": "'Genesis Key Questline - Illium - Drusera', who takes in The Genesis Key (10499) and hands over the key, at WorldLocation2 46200, the place the quest's direction leads to, turned as that marker is. No capture has her. The marker is 0.1 m above the platform, so she stands on the platform (docs/design/designed-values.md, \"Drusera and the Genesis Key\").",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2872.8,
+    -972.0,
+    -6138.2
+   ],
+   "rotation": [
+    1.682,
+    0.0,
+    0.0
+   ],
+   "area_id": 4306,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 1 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13). The places were read from the minimap of two recordings of the race, fitted to the start (WorldLocation2 43678) and the goal (43677); the two tracks lie mostly within 20 m of each other, so a place is good to about 15 m. A ring both runs crossed is placed once. Height: the terrain's; facing: along the run. No capture has the rings (designed-values.md, 'The rings of Resonance Runner').",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2904.0,
+    -972.2,
+    -6130.9
+   ],
+   "rotation": [
+    1.281,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 2 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2943.9,
+    -971.9,
+    -6126.1
+   ],
+   "rotation": [
+    2.124,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 3 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2960.9,
+    -971.7,
+    -6103.2
+   ],
+   "rotation": [
+    0.305,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 4 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2958.1,
+    -969.8,
+    -6063.3
+   ],
+   "rotation": [
+    0.008,
+    0.0,
+    0.0
+   ],
+   "area_id": 4307,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 5 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2978.8,
+    -971.8,
+    -6073.8
+   ],
+   "rotation": [
+    0.964,
+    0.0,
+    0.0
+   ],
+   "area_id": 4307,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 6 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2986.4,
+    -971.1,
+    -6047.3
+   ],
+   "rotation": [
+    -0.06,
+    0.0,
+    0.0
+   ],
+   "area_id": 4307,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 7 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2965.0,
+    -971.5,
+    -6034.3
+   ],
+   "rotation": [
+    0.283,
+    0.0,
+    0.0
+   ],
+   "area_id": 4307,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 8 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2981.8,
+    -972.5,
+    -6013.1
+   ],
+   "rotation": [
+    -0.184,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 9 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2965.6,
+    -977.4,
+    -5974.9
+   ],
+   "rotation": [
+    -0.522,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 10 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2940.2,
+    -985.0,
+    -5948.6
+   ],
+   "rotation": [
+    -0.872,
+    0.0,
+    0.0
+   ],
+   "area_id": 4748,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 11 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2918.5,
+    -989.5,
+    -5924.3
+   ],
+   "rotation": [
+    -0.533,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 12 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2924.1,
+    -996.1,
+    -5896.8
+   ],
+   "rotation": [
+    -0.493,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 13 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2915.3,
+    -1001.6,
+    -5876.6
+   ],
+   "rotation": [
+    -0.368,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 14 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2905.2,
+    -1009.8,
+    -5848.9
+   ],
+   "rotation": [
+    -0.084,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 15 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2912.8,
+    -1015.8,
+    -5820.6
+   ],
+   "rotation": [
+    0.579,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 16 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2932.0,
+    -1017.2,
+    -5807.2
+   ],
+   "rotation": [
+    1.28,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 17 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2957.7,
+    -1008.0,
+    -5830.3
+   ],
+   "rotation": [
+    1.014,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 18 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    2974.4,
+    -1007.3,
+    -5814.2
+   ],
+   "rotation": [
+    1.908,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 19 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3003.9,
+    -1005.6,
+    -5824.2
+   ],
+   "rotation": [
+    1.77,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 20 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3018.6,
+    -1005.6,
+    -5803.0
+   ],
+   "rotation": [
+    1.245,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 21 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3036.9,
+    -1005.4,
+    -5789.1
+   ],
+   "rotation": [
+    0.594,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 22 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3073.6,
+    -1005.0,
+    -5779.0
+   ],
+   "rotation": [
+    1.453,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 23 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3106.6,
+    -1001.9,
+    -5758.8
+   ],
+   "rotation": [
+    0.52,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 24 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3137.6,
+    -1000.0,
+    -5722.1
+   ],
+   "rotation": [
+    0.569,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 25 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3141.9,
+    -1000.8,
+    -5697.8
+   ],
+   "rotation": [
+    0.182,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 26 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3138.4,
+    -1000.5,
+    -5666.2
+   ],
+   "rotation": [
+    0.413,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 27 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3157.5,
+    -1001.8,
+    -5645.7
+   ],
+   "rotation": [
+    0.874,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 28 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3178.2,
+    -1003.9,
+    -5612.6
+   ],
+   "rotation": [
+    -0.002,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 29 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3180.0,
+    -1003.7,
+    -5572.4
+   ],
+   "rotation": [
+    0.071,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 30 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17). Moved 8 m east of the place read: that place lies in a rock wall (tools/placement_check).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3194.2,
+    -1005.8,
+    -5543.0
+   ],
+   "rotation": [
+    0.945,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 31 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3218.9,
+    -1004.6,
+    -5511.0
+   ],
+   "rotation": [
+    0.569,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 32 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3193.5,
+    -1005.1,
+    -5505.3
+   ],
+   "rotation": [
+    0.122,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 33 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3250.8,
+    -1004.5,
+    -5485.7
+   ],
+   "rotation": [
+    0.81,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 34 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3282.2,
+    -1003.5,
+    -5472.3
+   ],
+   "rotation": [
+    1.107,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 35 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3276.8,
+    -1001.9,
+    -5423.2
+   ],
+   "rotation": [
+    0.43,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 36 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3310.0,
+    -1004.0,
+    -5417.3
+   ],
+   "rotation": [
+    0.488,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 37 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3346.6,
+    -1002.8,
+    -5413.7
+   ],
+   "rotation": [
+    0.995,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 38 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3395.0,
+    -1003.1,
+    -5382.0
+   ],
+   "rotation": [
+    0.819,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 39 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3392.6,
+    -1001.9,
+    -5348.4
+   ],
+   "rotation": [
+    1.081,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 40 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3417.9,
+    -1002.9,
+    -5352.8
+   ],
+   "rotation": [
+    0.563,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 41 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3438.6,
+    -1001.6,
+    -5314.9
+   ],
+   "rotation": [
+    0.573,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 42 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3451.9,
+    -1001.4,
+    -5272.9
+   ],
+   "rotation": [
+    0.503,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 43 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3533.6,
+    -1000.3,
+    -5232.6
+   ],
+   "rotation": [
+    0.98,
+    0.0,
+    0.0
+   ],
+   "area_id": 3033,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 44 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3553.2,
+    -1001.2,
+    -5217.7
+   ],
+   "rotation": [
+    1.052,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 45 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3597.5,
+    -1004.5,
+    -5213.3
+   ],
+   "rotation": [
+    1.764,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 46 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3608.7,
+    -1005.9,
+    -5181.2
+   ],
+   "rotation": [
+    1.146,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 47 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3649.4,
+    -1004.5,
+    -5180.0
+   ],
+   "rotation": [
+    1.684,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 48 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3635.0,
+    -1005.9,
+    -5227.5
+   ],
+   "rotation": [
+    2.163,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 49 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3693.0,
+    -997.8,
+    -5240.1
+   ],
+   "rotation": [
+    1.197,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 50 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3718.4,
+    -1002.0,
+    -5227.2
+   ],
+   "rotation": [
+    0.803,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 51 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube JsCkrOdEydY (2015-08-17).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3754.4,
+    -1004.7,
+    -5204.5
+   ],
+   "rotation": [
+    1.12,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 52 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56509,
+   "entity_type": 0,
+   "position": [
+    3783.7,
+    -1003.4,
+    -5178.9
+   ],
+   "rotation": [
+    0.57,
+    0.0,
+    0.0
+   ],
+   "area_id": 4480,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Holoring 53 of 53 of the race Resonance Runner (challenge 1079), where a player crossed one in the retail recording youtube rLtFAZT1oQc (2018-11-13).",
    "provenance": "derived"
   }
  ]

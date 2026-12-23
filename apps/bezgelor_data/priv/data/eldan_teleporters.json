@@ -4187,6 +4187,94 @@
    "quests": [],
    "rule": "designed",
    "to": null
+  },
+  {
+   "basis": "The Explorer mission \"EXPLORATION: The Eldan Dig\" (PathMission 793, PathExplorerDoor 14) leads into Exo-Lab K58 (WorldZone 1140). Its row of PathExplorerDoorEntrance (13) names the Eldan Teleport Console (Creature2 39889) and the surface marker, WorldLocation2 15605, on the captured Eldan Teleport Pad (21063, \"m793 - Explorer Door - Surface Teleport Pad\"). 15604 stands on the same pad and 15606, the next number, on the pad inside the lab, at the exit marker of its first hall (24925, WorldZone 1649). The row names no inside unit, so no rule of the generators pairs them. Issue 2711. Hand-written (rule designed, kept by the generator). A player arrives on the pad inside.",
+   "from": {
+    "position": [
+     5441.505,
+     -959.04,
+     -445.258
+    ],
+    "rotation": [
+     -1.8965,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1650
+   },
+   "from_marker": 15604,
+   "id": "exo-lab-k58:in",
+   "name": "Exo-Lab K58: in",
+   "provenance": "derived",
+   "quests": [],
+   "reverse": "exo-lab-k58:out",
+   "rule": "designed",
+   "to": {
+    "arrival": [
+     5310.593,
+     -1198.129,
+     -1098.815
+    ],
+    "position": [
+     5310.593,
+     -1198.129,
+     -1098.815
+    ],
+    "rotation": [
+     -1.6668,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1649
+   },
+   "to_marker": 15606
+  },
+  {
+   "basis": "The Explorer mission \"EXPLORATION: The Eldan Dig\" (PathMission 793, PathExplorerDoor 14) leads into Exo-Lab K58 (WorldZone 1140). Its row of PathExplorerDoorEntrance (13) names the Eldan Teleport Console (Creature2 39889) and the surface marker, WorldLocation2 15605, on the captured Eldan Teleport Pad (21063, \"m793 - Explorer Door - Surface Teleport Pad\"). 15604 stands on the same pad and 15606, the next number, on the pad inside the lab, at the exit marker of its first hall (24925, WorldZone 1649). The row names no inside unit, so no rule of the generators pairs them. Issue 2711. Hand-written (rule designed, kept by the generator). A player arrives on the camp's pad.",
+   "from": {
+    "position": [
+     5310.593,
+     -1198.129,
+     -1098.815
+    ],
+    "rotation": [
+     -1.6668,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1649
+   },
+   "from_marker": 15606,
+   "id": "exo-lab-k58:out",
+   "name": "Exo-Lab K58: out",
+   "provenance": "derived",
+   "quests": [],
+   "reverse": "exo-lab-k58:in",
+   "rule": "designed",
+   "to": {
+    "arrival": [
+     5441.505,
+     -959.04,
+     -445.258
+    ],
+    "position": [
+     5441.505,
+     -959.04,
+     -445.258
+    ],
+    "rotation": [
+     -1.8965,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1650
+   },
+   "to_marker": 15604
   }
  ]
 }

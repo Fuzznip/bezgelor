@@ -294,7 +294,7 @@ defmodule BezgelorWorld.Faction do
   or uses: `freed_by_use?/1`), counts for a challenge (Combat,
   General, Item and Collect target groups, `Challenge.creature_groups/1`) or a
   public event's kill objective (KillTargetGroup, KillClusterTargetGroup), or
-  that a Soldier holdout sends at the player (its waves and bosses). Not a Friendly
+  that a Soldier holdout or a quest's sends at the player (its waves and bosses). Not a Friendly
   To All unit a quest has the player free from an object before the kill (Firewalker
   Jarrok in his cage, 3166): `Quest.Foes` turns it when that step opens.
   """
@@ -312,6 +312,7 @@ defmodule BezgelorWorld.Faction do
           |> MapSet.union(challenge_kill_targets())
           |> MapSet.union(event_kill_targets())
           |> MapSet.union(BezgelorData.Paths.holdout_attackers())
+          |> MapSet.union(BezgelorData.QuestHoldouts.attackers())
           |> MapSet.union(BezgelorData.Paths.soldier_kill_targets())
 
         if MapSet.size(set) > 0, do: :persistent_term.put({__MODULE__, :kill_targets}, set)

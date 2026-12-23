@@ -550,7 +550,8 @@ EVENT_161 = {
               'objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points '
               'in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of ' + DU + ': bronze = optionals, '
               'silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); '
-              'gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned).'),
+              'gold 8350 = silver + the four challenges. The briefing (1695) stays Active: the hologram Toric Antevian can be used only while it is (Prerequisite 19203; '
+              'derived), so it has no count here, and the table\'s (4294967295) is never reached.'),
     'start': {'kind': 'script'},
     'scope': 'instance',
     'medal': 'points',
@@ -558,7 +559,7 @@ EVENT_161 = {
     'sequence': [[445], [444], [446], [449]],
     'bonus': [447, 448, 450, 451, 453, 456, 459, 461, 869, 845, 847, 975, 976, 977, 3202, 1695],
     'hold_unless_failed': [845, 847, 975, 976, 977],
-    'counts': {'1695': 1, '449': 1, '3202': 1},
+    'counts': {'449': 1, '3202': 1},
     'credit': {
         '445': {'kill': [51068, 51069, 50991, 50992]},
         '444': {'kill': [32534, 32535]},

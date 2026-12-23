@@ -8366,6 +8366,56 @@
   },
   {
    "world_id": 22,
+   "creature_id": 31474,
+   "entity_type": 0,
+   "position": [
+    -809.95,
+    -640.76,
+    -3590.892
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 23881,
+   "faction1": 340,
+   "faction2": 340,
+   "level": 14,
+   "respawn_time_ms": 60000,
+   "quest_id": 6647,
+   "role": "cast",
+   "basis": "objective 11555 counts 4 units and fewer are captured: one more at node 7 of spline 9638, the patrol path of a captured one: guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 31474,
+   "entity_type": 0,
+   "position": [
+    -793.351,
+    -640.811,
+    -3510.033
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 23881,
+   "faction1": 340,
+   "faction2": 340,
+   "level": 14,
+   "respawn_time_ms": 60000,
+   "quest_id": 6647,
+   "role": "cast",
+   "basis": "objective 11555 counts 4 units and fewer are captured: one more at node 10 of spline 9638, the patrol path of a captured one: guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
    "creature_id": 30313,
    "entity_type": 0,
    "position": [
@@ -11999,31 +12049,6 @@
   },
   {
    "world_id": 22,
-   "creature_id": 47082,
-   "entity_type": 0,
-   "position": [
-    -739.917,
-    -811.962,
-    -425.219
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 850,
-   "display_info": 24957,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 23,
-   "respawn_time_ms": 0,
-   "quest_id": 9446,
-   "role": "receiver",
-   "basis": "quest 9446 receiver location (WorldLocation2 45075)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
    "creature_id": 44961,
    "entity_type": 10,
    "position": [
@@ -12492,9 +12517,9 @@
    "creature_id": 65409,
    "entity_type": 0,
    "position": [
-    -3483.242,
+    -3490.5,
     -884.964,
-    -943.253
+    -956.0
    ],
    "rotation": [
     0.0,
@@ -12509,7 +12534,7 @@
    "respawn_time_ms": 0,
    "quest_id": 9687,
    "role": "receiver",
-   "basis": "quest 9687 receiver location (WorldLocation2 47588)",
+   "basis": "quest 9687 receiver location (WorldLocation2 47588); corrected by hand: the Winterfest gate of the client's decoration (designed_live_event_plugs.json, socket 2293) stands over the marker 47588 and would shut him in; he stands 14.7 m from it, because the gate covers everything nearer, on a place that is free with and without the decoration, all year",
    "provenance": "derived"
   },
   {
@@ -12717,8 +12742,8 @@
    "creature_id": 66258,
    "entity_type": 0,
    "position": [
-    -3493.336,
-    -883.055,
+    -3490.586,
+    -885.0,
     -1004.006
    ],
    "rotation": [
@@ -12734,7 +12759,7 @@
    "respawn_time_ms": 0,
    "quest_id": 9737,
    "role": "receiver",
-   "basis": "quest 9737 receiver location (WorldLocation2 47820)",
+   "basis": "quest 9737 receiver location (WorldLocation2 47820); corrected by hand: the Winterfest decoration of the client (designed_live_event_plugs.json, socket 2293) has a leg of its large silo over the marker 47820, which lies 1.9 m over the paving; he stands on the paving 2.8 m from it, on a place that is free with and without the decoration, all year",
    "provenance": "derived"
   },
   {
@@ -25360,9 +25385,9 @@
    "creature_id": 20427,
    "entity_type": 10,
    "position": [
-    5912.052,
-    -954.068,
-    -151.832
+    5899.805,
+    -952.605,
+    -144.358
    ],
    "rotation": [
     0.0,
@@ -25377,17 +25402,17 @@
    "respawn_time_ms": 60000,
    "quest_id": 5315,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 7793 (QuestDirection 353 entry 654, WorldLocation2 30715)",
-   "provenance": "derived"
+   "basis": "top-up to count 3 for objective 7793 (QuestDirection 353 entry 654, WorldLocation2 30715); corrected by hand: where Jabbithole's users saw a Snowshadow Energy Cage, on the origin of a cage prop of the client's map in the Snowshadow cave compound (#2597)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 20427,
    "entity_type": 10,
    "position": [
-    5930.052,
-    -954.068,
-    -162.224
+    5950.71,
+    -950.842,
+    -175.349
    ],
    "rotation": [
     0.0,
@@ -25402,8 +25427,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 5315,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 7793 (QuestDirection 353 entry 654, WorldLocation2 30715)",
-   "provenance": "derived"
+   "basis": "top-up to count 3 for objective 7793 (QuestDirection 353 entry 654, WorldLocation2 30715); corrected by hand: where Jabbithole's users saw a Snowshadow Energy Cage, on the origin of a cage prop of the client's map in the Snowshadow cave compound (#2597)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -29835,12 +29860,12 @@
    "creature_id": 33231,
    "entity_type": 0,
    "position": [
-    2080.386,
+    2082.759,
     -900.84,
-    -2975.912
+    -2967.707
    ],
    "rotation": [
-    0.0,
+    0.234878,
     0.0,
     0.0
    ],
@@ -29852,7 +29877,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6956,
    "role": "talk",
-   "basis": "objective 12902 marker WorldLocation2 25238 (talk of 1)",
+   "basis": "objective 12902 marker WorldLocation2 25238 (talk of 1); corrected by hand: WorldLocation2 28535, where a recording of the retail quest shows her (2 m), in front of the Godwood Root, facing as that row does",
    "provenance": "derived"
   },
   {
@@ -54526,31 +54551,6 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 8701,
-   "entity_type": 0,
-   "position": [
-    4313.405,
-    -967.062,
-    -4695.061
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 4181,
-   "display_info": 22392,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 40,
-   "respawn_time_ms": 60000,
-   "quest_id": 9185,
-   "role": "activate",
-   "basis": "objective 17874 marker WorldLocation2 43518 (activate of 1)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
    "creature_id": 54749,
    "entity_type": 0,
    "position": [
@@ -54772,31 +54772,6 @@
    "quest_id": 9274,
    "role": "giver",
    "basis": "quest 9274 giver at the first objective marker (WorldLocation2 46642)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 8582,
-   "entity_type": 10,
-   "position": [
-    4859.263,
-    -972.026,
-    -4013.209
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 4208,
-   "display_info": 22375,
-   "faction1": 0,
-   "faction2": 0,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9282,
-   "role": "activate",
-   "basis": "objective 17753 marker WorldLocation2 46699 (activate of 1)",
    "provenance": "derived"
   },
   {

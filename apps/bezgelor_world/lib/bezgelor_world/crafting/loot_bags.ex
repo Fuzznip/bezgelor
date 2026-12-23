@@ -37,14 +37,25 @@ defmodule BezgelorWorld.Crafting.LootBags do
   reference (archived Jabbithole pages: the Quaint and Adventurer's Furniture Sets, the Feretory of
   Fascinating Furnishings), derived (the Train Sets, the Shardspire unlock) or a guess (the Housing Decor Bag,
   the Outdoor Furniture Set, the Collection of Capital Chattel, the Spring bags) (designed-values.md, "Loot
-  bags").
+  bags"). The same list holds the Expedition Supplies (loot bags of decor and dyes, 55396-55398 and their later
+  rows 92630-92632): one item per open, weighted by the archived Jabbithole pages' records.
 
   Listed: two Daily Rewards bags whose contents follow the opener's level (`level_bag/1`, `for_level/2`). The
   Plump Purse (84942, "A bag of money!", from login day 17) gives 125 x level squared copper, a hundred kills
   at the opener's level (1.25 x level^2 kill credits); the client names no amount, so it is a designed guess.
   The Nexus Survival Kit (83615, login day 1) gives five VendiShots and five food of the highest step the
   opener can use, and five Go Juice (14892): the items of a pre-launch PTR report (Salted Steak and VendiShot
-  Mk. V, the level-20 step of their ladders), the step by level our guess.
+  Mk. V, the level-20 step of their ladders), the step by level our guess. The Assorted Runecrafting Bag
+  (83667, "a random assortment of runecrafting supplies", login day 14 and every ten days after) rolls as the
+  challenge Runecrafting Bag (`BezgelorCore.ChallengeBags`) of the highest rune tier the opener can use; the
+  client gives no contents, so that is a designed guess. The Runecrafting Bag (85262, "an assortment of
+  Runecrafting components", a loot bag no reward hands out) rolls the same way.
+
+  Listed: the eight path Upgrade Kits (49993-50000), the PathReward items of path levels 15 and 30 (`path_kit/1`).
+  Each gives two items on every open: at 15 its path's AMP Power Upgrade and a Festival Tier 3 FABkit, at 30 its
+  path's Ability Tier Point Unlock and its 14-slot bag. Reference: the Contains tabs of the archived Jabbithole
+  pages of the Soldier, Scientist and Explorer kits; the Settler's two kits have no archived page and take the
+  Settler's items of the same Item2 blocks (derived).
 
   Listed: the two Winterfest run rewards and the Proto-Bow Collection. One roll gives one kind of item, no
   currency (`roll_pick/3`): the Winterfest Promotional Pack (85133, silver) gives 2 x Proto-Bow Collection, 5 x
@@ -68,7 +79,12 @@ defmodule BezgelorWorld.Crafting.LootBags do
   @omnibit_bags %{84_948 => 25, 84_947 => 50, 84_623 => 20}
 
   # The Daily Rewards bags whose contents follow the opener's level.
-  @level_bags %{84_942 => :plump_purse, 83_615 => :survival_kit}
+  @level_bags %{
+    84_942 => :plump_purse,
+    83_615 => :survival_kit,
+    83_667 => :runecrafting_bag,
+    85_262 => :runecrafting_bag
+  }
   # The Plump Purse: a hundred kills at the opener's level, at 1.25 x level^2 copper a kill.
   @purse_credits_per_level_squared 125
   # The Nexus Survival Kit. A pre-launch report from the free-to-play PTR ("Notes from Nexus", 2015-08-19)
@@ -106,6 +122,31 @@ defmodule BezgelorWorld.Crafting.LootBags do
   # Class.startingItemProficiencies: bit value 2 heavy, 4 medium, 8 light armour
   @armour_bits [{2, :heavy}, {4, :medium}, {8, :light}]
 
+  # The Assorted Runecrafting Bag and the Runecrafting Bag (85262). The client's runes of each tier, Lesser
+  # to Superb, require these levels (Item2, for example the Fire Rune: Critical Hit of each tier, 78240-78320).
+  # The bags roll as the challenge Runecrafting Bag of the highest tier the opener can use (83755-83760,
+  # Lesser to Superb): our guess.
+  @rune_tier_levels [0, 10, 20, 30, 40, 50]
+  @rune_bags 83_755..83_760
+
+  # The path Upgrade Kits, the PathReward items of path levels 15 and 30, in PathType order (Soldier, Settler,
+  # Scientist, Explorer). Each open gives both items: the archived Jabbithole pages (snapshots of 2015-03-17)
+  # record each of a kit's two items in half of its recorded openings. The Settler's kits (49994, 49998) have
+  # no archived page; theirs are the Settler's items of the same Item2 blocks (derived).
+  @path_kits %{
+    # Path level 15: the path's AMP Power Upgrade (49985-49988) and a Festival Tier 3 FABkit (20587).
+    49_993 => [{49_985, 1}, {20_587, 1}],
+    49_994 => [{49_986, 1}, {20_587, 1}],
+    49_995 => [{49_987, 1}, {20_587, 1}],
+    49_996 => [{49_988, 1}, {20_587, 1}],
+    # Path level 30: the path's Ability Tier Point Unlock (49989-49992) and its 14-slot bag (19274-19277:
+    # The Colonel's Satchel, The Mayor's Briefcase, The Doctor's Baggage, The Founder's Suitcase).
+    49_997 => [{49_989, 1}, {19_274, 1}],
+    49_998 => [{49_990, 1}, {19_275, 1}],
+    49_999 => [{49_991, 1}, {19_276, 1}],
+    50_000 => [{49_992, 1}, {19_277, 1}]
+  }
+
   # Each tier repeats eleven named bags in this Item2 slot order. The eight crates follow.
   @gear_slots {43, 57, 58, 60, 5, 6, 4, 3, 2, 1, 20}
   @gear_upgrade 0.10
@@ -124,11 +165,13 @@ defmodule BezgelorWorld.Crafting.LootBags do
   @voucher ~r/(\d[\d,]*)\s+(Renown|Elder Gems|Crafting Vouchers|Prestige|Glory|Eko Chits|CoGS Sim-Cards|Big Game Bucks|Krogg Kash)\b/i
 
   @type gear :: {pos_integer() | :crate, pos_integer(), pos_integer()}
+  @type level_bag ::
+          :plump_purse | :survival_kit | :runecrafting_bag | {:bit_of_money, pos_integer()}
   @type contents :: %{
           optional(:pick) => [{pos_integer(), :hat | [{pos_integer(), pos_integer()}]}],
           optional(:challenge) => ChallengeBags.rule(),
           optional(:omnibits) => non_neg_integer(),
-          optional(:by_level) => :plump_purse | :survival_kit,
+          optional(:by_level) => level_bag(),
           optional(:gear) => gear(),
           optional(:chest) => %{
             open: :all | :one,
@@ -199,7 +242,8 @@ defmodule BezgelorWorld.Crafting.LootBags do
     case {Enum.find_index(@rucksacks, &(&1 == item_id)), Map.get(@token_sacks, item_id),
           omnibits_of(item_id)} do
       {nil, nil, nil} ->
-        challenge_bag(item_id) || decor_chest(item_id) || level_bag(item_id) || voucher(item_id) ||
+        challenge_bag(item_id) || decor_chest(item_id) || level_bag(item_id) || path_kit(item_id) ||
+          voucher(item_id) ||
           dye_bag(item_id) || dye_collection(item_id)
 
       {nil, nil, omnibits} ->
@@ -233,9 +277,19 @@ defmodule BezgelorWorld.Crafting.LootBags do
     end
   end
 
+  @doc "A path Upgrade Kit (49993-50000): its path's upgrade and its second item, or nil."
+  @spec path_kit(non_neg_integer()) :: contents() | nil
+  def path_kit(item_id) do
+    case Map.get(@path_kits, item_id) do
+      nil -> nil
+      items -> %{items: items, credits: 0, tokens: 0, currencies: [], dye: nil}
+    end
+  end
+
   @doc """
-  A Daily Rewards bag whose contents follow the opener's level (the Plump Purse, the Nexus Survival Kit), or
-  nil: `by_level` names it, and `for_level/2` gives its items and credits once the level is known.
+  A bag whose contents follow the opener's level (the Daily Rewards' Plump Purse, Nexus Survival Kit and
+  Assorted Runecrafting Bag, and the Runecrafting Bag 85262), or nil: `by_level` names it, and `for_level/2`
+  gives its contents once the level is known.
   """
   @spec level_bag(non_neg_integer()) :: contents() | nil
   def level_bag(item_id) do
@@ -246,14 +300,25 @@ defmodule BezgelorWorld.Crafting.LootBags do
   end
 
   @doc """
-  What a level bag gives an opener of `level`, as `{items, credits}`: the Plump Purse 125 x level^2 copper,
-  the Nexus Survival Kit five VendiShots and five food of the opener's step (Mk. I and Unflavored Jerky at
-  levels 1-4 up to Mk. X and Cold Pasta from 45) and five Go Juice.
+  What a level bag gives an opener of `level`: `{items, credits}` for the Plump Purse (125 x level^2 copper)
+  and the Nexus Survival Kit (five VendiShots and five food of the opener's step, Mk. I and Unflavored Jerky at
+  levels 1-4 up to Mk. X and Cold Pasta from 45, and five Go Juice); `{:challenge, rule}` for the Assorted
+  Runecrafting Bag and the Runecrafting Bag, the roll of the challenge Runecrafting Bag of the opener's rune
+  tier (Lesser below level 10, Normal from 10, Greater from 20, Refined from 30, High from 40, Superb from 50);
+  `{[], amount x level}` copper for "a bit of money" (`voucher/1`, the Expedition Merits).
   """
-  @spec for_level(:plump_purse | :survival_kit, non_neg_integer()) ::
+  @spec for_level(level_bag(), non_neg_integer()) ::
           {[{pos_integer(), pos_integer()}], non_neg_integer()}
+          | {:challenge, ChallengeBags.rule()}
+  def for_level(:runecrafting_bag, level) do
+    tier = max(Enum.count(@rune_tier_levels, &(&1 <= level)) - 1, 0)
+    {:challenge, ChallengeBags.rule(Enum.at(@rune_bags, tier))}
+  end
+
   def for_level(:plump_purse, level),
     do: {[], @purse_credits_per_level_squared * max(level, 1) ** 2}
+
+  def for_level({:bit_of_money, amount}, level), do: {[], amount * max(level, 1)}
 
   def for_level(:survival_kit, level) do
     step = max(Enum.count(@kit_steps, &(&1 <= level)) - 1, 0)
@@ -368,7 +433,8 @@ defmodule BezgelorWorld.Crafting.LootBags do
   end
 
   @doc """
-  A housing decor chest (Item2Type 451) with a source: `chest: %{open, contents, account_items}` from
+  A housing decor chest (Item2Type 451), or an Expedition Supplies bag, with a source:
+  `chest: %{open, contents, account_items}` from
   `priv/data/decor_chests.json` (`tools/housing/decor_chests.py`), or nil for a chest with none, which stays
   shut. `open_chest/2` says what one opening gives.
   """
@@ -422,7 +488,10 @@ defmodule BezgelorWorld.Crafting.LootBags do
   "Contains 500 Renown", "Right-click to claim 5000 Prestige!" or "Contains 300 Krogg Kash that can be used
   to purchase collectible items". The amount and the currency are the client's text, so the rule is
   data-backed; a tooltip that names no amount ("a small amount of Prestige"), more than one amount or a
-  random result is not a voucher and the box stays shut. Returns the contents or nil.
+  random result is not a voucher and the box stays shut. A voucher that also gives "a bit of money" (the
+  Expedition Merits: "Can be redeemed for 20 Renown and a bit of money.") names no sum of it: it pays the
+  voucher's amount times the opener's level in copper (`by_level: {:bit_of_money, amount}`, our guess).
+  Returns the contents or nil.
   """
   @spec voucher(non_neg_integer()) :: contents() | nil
   def voucher(item_id) do
@@ -433,12 +502,22 @@ defmodule BezgelorWorld.Crafting.LootBags do
       amount = amount |> String.replace(",", "") |> String.to_integer()
       what = String.downcase(what)
 
-      cond do
-        amount <= 0 -> nil
-        id = @voucher_currencies[what] -> %{items: [], credits: 0, tokens: 0, currencies: [{id, amount}], dye: nil}
-        singular(what) in @voucher_items -> currency_item(singular(what), amount)
-        true -> nil
-      end
+      contents =
+        cond do
+          amount <= 0 ->
+            nil
+
+          id = @voucher_currencies[what] ->
+            %{items: [], credits: 0, tokens: 0, currencies: [{id, amount}], dye: nil}
+
+          singular(what) in @voucher_items ->
+            currency_item(singular(what), amount)
+
+          true ->
+            nil
+        end
+
+      bit_of_money(contents, text, amount)
     else
       _ -> nil
     end
@@ -564,6 +643,15 @@ defmodule BezgelorWorld.Crafting.LootBags do
 
   # "CoGS Sim-Cards" in a tooltip, "CoGS Sim-Card" as the item's name
   defp singular(name), do: String.replace(name, ~r/s$/, "")
+
+  # "... and a bit of money": the voucher's amount times the opener's level in copper (for_level/2)
+  defp bit_of_money(nil, _text, _amount), do: nil
+
+  defp bit_of_money(contents, text, amount) do
+    if text =~ ~r/\ba bit of money\b/i,
+      do: Map.put(contents, :by_level, {:bit_of_money, amount}),
+      else: contents
+  end
 
   # The currency item of a Chase event, by its name (the Chase items are one item each)
   defp currency_item(name, amount) do

@@ -15,6 +15,23 @@ defmodule BezgelorWorld.Housing.Plugs do
   HarvestUnit entities: the harvest flow, yields and tradeskill XP are
   `BezgelorWorld.Zone.Harvest`'s.
 
+  ## Units on the cell's props
+
+  Some plugs draw a prop in their plug world's cell that the player uses, and
+  the client looks for a unit there. A finished plug of these stands that unit
+  on the prop (`prop_unit/2`, `prop_unit_spawns/5`), drawn with a display of
+  its own, as the cell already draws the prop:
+
+    * **Crafting stations.** The Crafting Kiosk (92) and the BBQ Pit (93, and
+      its internal Tier One, 5) draw a crafting table and a grill. The client
+      opens its crafting windows near a unit whose Creature2
+      `tradeSkillIdStation` serves one of the player's tradeskills
+      (`CraftingLib.IsAtCraftingStation`), and the server's craft check wants
+      that unit too (`BezgelorWorld.Crafting`): the Crafting Station 23172 (any
+      tradeskill) on the kiosk's table, the Cooking Grill 6999 (Cooking) on the
+      pit's grill, both Simple objects (entity type 10, as the cities' stations
+      are) drawn as the invisible man.
+
   ## Prices (HousingContributionInfo)
 
   A plug's cost is its `housingContributionInfoId00..04` rows: a **Money** row
@@ -80,6 +97,36 @@ defmodule BezgelorWorld.Housing.Plugs do
   @garden_rows 2
   @garden_cols 3
   @garden_spacing 5.0
+
+  @invisible_display 21_780
+
+  # Plug world (HousingPlugItem worldIdPlug00..03) => the unit it stands on its cell's prop: its
+  # Creature2, its offset {dx, dy, dz} from the cell's centre and ground and its yaw (the prop's position
+  # and yaw in the world's area props; the cell is not turned for the plug's facing, so the offset is
+  # not either), the EntityType it is sent as (its Creature2 CreationTypeEnum) and the display it is
+  # drawn with (the cell already draws the prop).
+  @prop_units %{
+    # Crafting Kiosk: "Crafting Station - Non-Hub - PHC" (tradeSkillIdStation any) on
+    # PRP_Tradeskill_GenericTable_000 (prop 1222399).
+    1366 => %{
+      kind: :station,
+      creature_id: 23_172,
+      offset: {2.09, 0.0, 2.71},
+      yaw: 0.491,
+      entity_type: 10,
+      display_info: @invisible_display
+    },
+    # BBQ Pit and BBQ Pit Tier One: the Cooking Grill, described "crafting hobby TSCooking Workbench
+    # (Housing) BBQ Pit" (tradeSkillIdStation 2, Cooking), on PRP_Marauder_BBQ_000 (prop 1100826).
+    589 => %{
+      kind: :station,
+      creature_id: 6_999,
+      offset: {0.89, 0.0, 2.73},
+      yaw: 1.842,
+      entity_type: 10,
+      display_info: @invisible_display
+    }
+  }
 
   @ring_radius 6.0
   @node_count 4
@@ -187,6 +234,75 @@ defmodule BezgelorWorld.Housing.Plugs do
       %{stat_id: 0, value: CreatureProperties.max_health(creature_id, level) / 1},
       %{stat_id: 10, value: level / 1}
     ]
+  end
+
+  # -- units on the cell's props ------------------------------------------------------
+
+  @doc """
+  The unit a plug at `facing` (0..3) stands on its cell's prop: `%{kind, creature_id, offset: {dx,
+  dy, dz}, yaw, entity_type, display_info}` when the plug's world at that facing
+  (`worldIdPlug00..03`) holds one, else nil.
+  """
+  @spec prop_unit(map() | non_neg_integer() | nil, integer()) :: map() | nil
+  def prop_unit(plug_id, facing) when is_integer(plug_id),
+    do: prop_unit(Data.plug(plug_id), facing)
+
+  def prop_unit(%{} = plug, facing) when facing in 0..3 do
+    with world when is_integer(world) <- Map.get(plug, :"worldIdPlug0#{facing}"),
+         %{} = unit <- Map.get(@prop_units, world) do
+      unit
+    else
+      _ -> nil
+    end
+  end
+
+  def prop_unit(_plug, _facing), do: nil
+
+  @doc "The plug worlds that hold a unit on a prop."
+  def prop_unit_worlds, do: Map.keys(@prop_units)
+
+  @doc """
+  The prop unit of a plug on plot `plot_index` (`prop_unit/2`) as a spawn definition: at `anchor`
+  (the plot's centre and ground, `anchor/3`) plus the unit's offset, sent as its entity type and
+  drawn with its display, with no AI (`plain`), carrying `housing: %{residence_id, plot, plug_id,
+  kind}`. `[]` for a plug without one.
+  """
+  @spec prop_unit_spawns(
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer(),
+          integer(),
+          {number(), number(), number()}
+        ) :: [map()]
+  def prop_unit_spawns(residence_id, plot_index, plug_id, facing, {ax, ay, az}) do
+    case prop_unit(plug_id, facing) do
+      %{offset: {dx, dy, dz}} = unit ->
+        [
+          %{
+            entity_type: unit.entity_type,
+            creature_id: unit.creature_id,
+            quest_checklist_idx: 0,
+            position: [ax + dx, ay + dy, az + dz],
+            rotation: {unit.yaw, 0.0, 0.0},
+            area_id: 0,
+            display_info: unit.display_info,
+            outfit_info: 0,
+            respawn_time_ms: 0,
+            patrol_path_id: nil,
+            designed: true,
+            plain: true,
+            housing: %{
+              residence_id: residence_id,
+              plot: plot_index,
+              plug_id: plug_id,
+              kind: unit.kind
+            }
+          }
+        ]
+
+      nil ->
+        []
+    end
   end
 
   @doc """

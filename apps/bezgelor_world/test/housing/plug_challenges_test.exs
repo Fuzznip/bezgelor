@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Housing.PlugChallengesTest do
 
   alias BezgelorWorld.Challenge
   alias BezgelorWorld.Housing.PlugChallenges
-  alias BezgelorWorld.Scripts.Housing.{GoldGrab, RiderOnTheStorm, WhenCubigsFly}
+  alias BezgelorWorld.Scripts.Housing.{EvasiveManeuvers, GoldGrab, RiderOnTheStorm, WhenCubigsFly}
 
   @gold_grab 963
   @hooch 649
@@ -172,6 +172,90 @@ defmodule BezgelorWorld.Housing.PlugChallengesTest do
     end
   end
 
+  describe "the Protostar Hazard Training Course's sequence" do
+    test "Wave 02 cast 46.5 s after the start strikes the end squares on the seconds of every recording" do
+      wave_at =
+        Enum.find_value(EvasiveManeuvers.timeline(), fn
+          {at, {:cast, :sides, 46_069}} -> at
+          _ -> nil
+        end)
+
+      # Its 14 phases, each a Proxy of the bars, which strike 1.5 s after their telegraph (their second phase).
+      phases = BezgelorData.Store.get_spell_phases(46_069) |> Enum.sort_by(& &1.orderIndex)
+      starts = phases |> Enum.map(&(&1.phaseDelay || 0)) |> Enum.scan(&(&1 + &2))
+
+      [bar_phase | _] =
+        BezgelorData.Store.get_spell_phases(45_626) |> Enum.sort_by(& &1.orderIndex) |> tl()
+
+      discharges = for t <- starts, do: (wave_at + t + bar_phase.phaseDelay) / 1000
+
+      assert discharges ==
+               [
+                 48.0,
+                 50.0,
+                 52.0,
+                 54.0,
+                 56.0,
+                 59.0,
+                 61.0,
+                 63.0,
+                 65.0,
+                 67.0,
+                 70.0,
+                 72.0,
+                 74.0,
+                 76.0
+               ]
+    end
+
+    test "a cross turns as its ForcedMove row says: 0.5 rad a second for 6 s, from its burning phase" do
+      for spell <- [45_614, 45_755, 45_787] do
+        rows = BezgelorData.Store.get_spell4_effects(spell)
+        assert %{dataBits03: ms, dataBits08: speed} = Enum.find(rows, &(&1.effectType == 3))
+        assert ms == EvasiveManeuvers.cross_turn_ms()
+        assert abs(float(speed)) == EvasiveManeuvers.cross_turn()
+
+        [_, fire | _] =
+          BezgelorData.Store.get_spell_phases(spell) |> Enum.sort_by(& &1.orderIndex)
+
+        assert fire.phaseDelay == EvasiveManeuvers.cross_fire_ms()
+      end
+    end
+  end
+
+  describe "Stomping Grounds' and Give 'Em the Boot's client rows" do
+    alias BezgelorData.Store
+    alias BezgelorWorld.Scripts.Housing.{FirePatch, GiveEmTheBoot, StompingGrounds}
+    alias BezgelorWorld.Spell.AuraEffects
+
+    test "one round of the Strain Maw's waves is the challenge's goal" do
+      assert %{tiers: [20 | _]} = Challenge.info(GiveEmTheBoot.challenge())
+      assert GiveEmTheBoot.waves() |> Enum.map(&length(elem(&1, 1))) |> Enum.sum() == 20
+    end
+
+    test "no bar of the client holds the kick; the stand-in's one button casts it for who wears the kicks, and its own spell for others" do
+      kick = GiveEmTheBoot.kick()
+
+      assert {6, 71_680} = Store.action_bar_shortcut(1532, 0)
+      worn = %{1 => %{spell4_id: GiveEmTheBoot.kicks()}}
+      assert AuraEffects.bar_spell(worn, 71_680) == kick
+      assert AuraEffects.bar_spell(worn, 77_109) == 77_109
+      assert AuraEffects.bar_spell(%{1 => %{spell4_id: 47_730}}, 71_680) == 71_680
+      assert AuraEffects.bar_spell(nil, 71_680) == 71_680
+    end
+
+    test "every Fire Patch the elemental lights is one of the client's, and hears a step" do
+      assert %{tiers: [25 | _]} = Challenge.info(StompingGrounds.challenge())
+
+      for id <- Map.keys(StompingGrounds.spots()) do
+        assert {:ok, %{description: "Housing - 1x2 Magma Flow - Fire Patch" <> _}} =
+                 Store.get_creature_full(id)
+
+        assert id in FirePatch.__script__().ids
+      end
+    end
+  end
+
   defp float(bits) do
     <<value::float-32>> = <<bits::32>>
     value
@@ -189,13 +273,23 @@ defmodule BezgelorWorld.Housing.PlugChallengesPlaceTest do
     BathtubHooch,
     Bigpig,
     CrackingTheCode,
+    DumpDiving,
+    Eggbeater,
+    EvasiveManeuvers,
     FlyingCubig,
+    GiveEmTheBoot,
     GroundingTheStorm,
+    HeartAndSouls,
     IceAnomalies,
     IceAnomaly,
+    InterceptTheIkthians,
+    Medic,
+    Patient,
     RiderOnTheStorm,
     ShinyVind,
     ShinyVindChase,
+    SteamgliderFlurry,
+    StompingGrounds,
     ThatsTheSpirit,
     WhenCubigsFly
   }
@@ -690,4 +784,529 @@ defmodule BezgelorWorld.Housing.PlugChallengesPlaceTest do
       assert ThatsTheSpirit.spirit_count() <= length(ThatsTheSpirit.pit())
     end
   end
+
+  describe "the Garbage Dump" do
+    test "its six usable piles stand on a 1x2 plot, and each throws its diver onto the plot by its treasure" do
+      wide = PlugChallenges.area(@plot_six_socket)
+      layout = PlugChallenges.layout(1963)
+
+      assert Enum.sort(for u <- layout, do: u.creature_id) ==
+               Enum.sort(Map.keys(DumpDiving.piles()))
+
+      for %{creature_id: id, offset: {px, _py, pz} = offset} <- layout do
+        %{landing: {lx, ly, lz} = landing, lies: {tx, ty, tz} = lies} = DumpDiving.pile(id)
+        assert PlugChallenges.inside?(wide, PlugChallenges.place(offset, wide))
+        assert PlugChallenges.inside?(wide, PlugChallenges.place(landing, wide))
+        assert PlugChallenges.inside?(wide, PlugChallenges.place(lies, wide))
+
+        # On the grass at the mound's foot, outward from the pile, the treasure beside the landing.
+        assert ly == -2.12 and ty == -2.12
+        assert :math.sqrt(lx * lx + lz * lz) > :math.sqrt(px * px + pz * pz)
+        apart = :math.sqrt((lx - tx) ** 2 + (lz - tz) ** 2)
+        assert apart >= 1.5 and apart <= 3.0
+      end
+    end
+
+    test "the higher the pile, the harder its minigame and the bigger its treasure" do
+      by_height =
+        PlugChallenges.layout(1963)
+        |> Enum.sort_by(fn %{offset: {_, y, _}} -> y end)
+        |> Enum.map(&DumpDiving.pile(&1.creature_id))
+
+      points = Enum.map(by_height, &DumpDiving.points(&1.treasure))
+      assert points == Enum.sort(points)
+      assert List.last(points) == 10 and hd(points) == 1
+
+      # Search for Treasure: Low, Med, High and Highest (ClientSideInteraction 623, 625, 626, 627).
+      searches = Enum.map(by_height, & &1.search)
+      assert searches == Enum.sort(searches)
+      assert {hd(searches), List.last(searches)} == {42_745, 42_784}
+    end
+
+    test "a find counts by its size: Massive 10, Large 7, normal 2, Small 1, a Stinky monster 1" do
+      assert Enum.map(DumpDiving.treasures(), &DumpDiving.points/1) == [1, 2, 7, 10]
+      for id <- DumpDiving.stinkies(), do: assert(DumpDiving.points(id) == 1)
+      assert DumpDiving.points(42_276) == 0
+    end
+  end
+
+  describe "the Flying Saucer" do
+    alias InterceptTheIkthians, as: Ik
+
+    test "its controller stands at the centre of the pen, on a 1x1 plot" do
+      area = PlugChallenges.area(@one_by_one_socket)
+      assert [%{creature_id: 51_066, offset: {0.0, 0.0, 0.0}}] = PlugChallenges.layout(1951)
+
+      for offset <- Ik.spots(),
+          do: assert(PlugChallenges.inside?(area, PlugChallenges.place(offset, area)))
+    end
+
+    test "the animals stand inside the fences, each beam apart from the others" do
+      # The ring of rope fences is about 12 m from the centre; a released animal lands 3 m further out.
+      {_ms, away} = Ik.drop()
+
+      for {x, 0.0, z} <- Ik.spots(), do: assert(:math.sqrt(x * x + z * z) + away < 11.5)
+
+      for {a, i} <- Enum.with_index(Ik.spots()), {b, j} <- Enum.with_index(Ik.spots()), i < j do
+        {ax, _, az} = a
+        {bx, _, bz} = b
+        assert :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2) > 2 * Ik.beam_radius()
+      end
+
+      assert Ik.herd() < length(Ik.spots())
+    end
+
+    test "a Jabbit is released by one break, a Cubig by two, a Roan by three" do
+      assert Enum.map([42_306, 42_308, 42_310], &Ik.breaks/1) == [1, 2, 3]
+      assert MapSet.new(1..200, fn _ -> Ik.pick() end) == MapSet.new(Ik.animals())
+    end
+
+    test "an animal rises to below its saucer, and is lost about 15 s after its beam came" do
+      slot = %{lift_at: 10_000, top: 6.0}
+      assert Ik.height(slot, 9_000) == 0.0
+      assert_in_delta Ik.height(slot, 12_000), 2 * Ik.rise_speed(), 0.001
+      assert Ik.height(slot, 60_000) == 6.0
+
+      {_low, high} = Ik.ship_height()
+      lost = Ik.lift_ms() + (high - Ik.lost_below()) / Ik.rise_speed() * 1000
+      assert lost > 12_000 and lost < 16_000
+    end
+
+    test "a player breaks a beam in the air at the animal, not on the ground, above it or beside the beam" do
+      spot = {100.0, 50.0, 200.0}
+      slot = %{phase: :abducted, beam_at: 1_000, lift_at: 2_500, top: 6.0}
+      # At 4.5 s the animal is 1.1 m up.
+      now = 4_500
+
+      assert Ik.in_beam(slot, {100.5, 51.2, 200.0}, spot, now) == :air
+      assert Ik.in_beam(slot, {100.0, 52.9, 200.0}, spot, now) == :air
+      assert Ik.in_beam(slot, {100.0, 50.0, 200.0}, spot, now) == :ground
+      assert Ik.in_beam(slot, {100.0, 54.0, 200.0}, spot, now) == :ground
+      assert Ik.in_beam(slot, {102.0, 51.2, 200.0}, spot, now) == nil
+
+      # Before its beam is down, the saucer only warps in; while the beam comes down, a player under
+      # it is in it but breaks nothing.
+      assert Ik.in_beam(slot, {100.0, 51.2, 200.0}, spot, 900) == nil
+      assert Ik.in_beam(slot, {100.0, 51.2, 200.0}, spot, 1_200) == :ground
+      assert Ik.in_beam(%{slot | phase: :grazing}, {100.0, 51.2, 200.0}, spot, now) == nil
+    end
+
+    test "a player breaks a beam on coming in, and again a second later while staying in" do
+      inside = MapSet.new([1_007])
+      assert Ik.breakers([1_007], MapSet.new(), %{}, nil, 5_000) == [1_007]
+      assert Ik.breakers([1_007], inside, %{1_007 => 5_000}, 5_000, 5_700) == []
+      assert Ik.breakers([1_007], inside, %{1_007 => 5_000}, 5_000, 6_000) == [1_007]
+
+      # Out and in again: at once, but not within the beam's least gap.
+      assert Ik.breakers([1_007], MapSet.new(), %{1_007 => 5_000}, 5_000, 5_600) == [1_007]
+      assert Ik.breakers([1_007], MapSet.new(), %{1_007 => 5_000}, 5_000, 5_300) == []
+
+      # Two players: one break a tick.
+      assert Ik.breakers([1_007, 1_008], MapSet.new(), %{}, nil, 5_000) == [1_007]
+    end
+  end
+
+  describe "the Medical Station" do
+    test "its five beds stand on a 1x1 plot, the three of the ward side by side" do
+      area = PlugChallenges.area(@one_by_one_socket)
+      beds = PlugChallenges.layout(1755)
+
+      assert Enum.sort(for b <- beds, do: b.creature_id) == Enum.to_list(56_195..56_199)
+
+      for bed <- beds,
+          do:
+            assert(
+              PlugChallenges.inside?(area, PlugChallenges.place(bed.offset, area)),
+              inspect(bed)
+            )
+
+      # The ward of three: the stretchers' mattresses about 2.75 m apart along z, facing west.
+      ward = for %{offset: {x, _, z}, yaw: yaw} <- beds, x > 4.0, do: {z, yaw}
+      assert length(ward) == 3
+
+      for {{z1, _}, {z2, _}} <- Enum.zip(Enum.sort(ward), tl(Enum.sort(ward))),
+          do: assert(abs(z2 - z1 - 2.75) < 0.3)
+
+      for {_, yaw} <- ward, do: assert_in_delta(yaw, -:math.pi() / 2, 0.01)
+    end
+
+    test "a bed takes a Lightly Wounded Patient half of the time, a Seriously or Critically Wounded one a quarter each" do
+      assert Medic.kinds() == [{56_192, 2}, {56_193, 1}, {56_194, 1}]
+      assert Enum.map(0..3, &Medic.pick/1) == [56_192, 56_192, 56_193, 56_194]
+      assert MapSet.new(1..200, fn _ -> Medic.pick() end) == MapSet.new(Medic.patients())
+    end
+
+    test "each patient has its own lines and lies on its bed, the seriously wounded one sitting" do
+      for kind <- Medic.patients() do
+        %{pain: pain, dying: [_], thanks: thanks} = Patient.lines(kind)
+        assert length(pain) == 5 and length(thanks) >= 5
+      end
+
+      assert Enum.map(Medic.patients(), &Patient.pose/1) == [2, 1, 2]
+
+      # A critically wounded patient perishes first: 22 s in the recording.
+      assert Patient.lifetime_ms(56_194) == 22_000
+      assert Patient.lifetime_ms(56_194) < Patient.lifetime_ms(56_193)
+      assert Patient.lifetime_ms(56_193) < Patient.lifetime_ms(56_192)
+    end
+  end
+
+  describe "the Protostar Hazard Training Course" do
+    test "its console and grav lift stand on the ground by the platform, outside the challenge's area, the platform's floor" do
+      plot = PlugChallenges.area(@plot_six_socket)
+      area = PlugChallenges.area(@plot_six_socket, 1970)
+      layout = PlugChallenges.layout(1970)
+
+      assert Enum.sort(for u <- layout, do: u.creature_id) == [46_991, 47_070]
+
+      for %{offset: {_, dy, _} = offset} <- layout do
+        assert dy == 0.0
+        assert PlugChallenges.inside?(plot, PlugChallenges.place(offset, plot))
+        refute PlugChallenges.inside?(area, PlugChallenges.place(offset, area))
+      end
+
+      # On the platform: the pad, the lift's landing, the end squares' edges and their far ends.
+      for offset <- [
+            EvasiveManeuvers.pad(),
+            EvasiveManeuvers.landing(),
+            EvasiveManeuvers.north_edge(),
+            EvasiveManeuvers.south_edge(),
+            {-1.25, 12.7, -26.5},
+            {-1.25, 12.7, 26.0},
+            {-13.0, 12.7, -1.0},
+            {10.5, 12.7, -1.0}
+          ],
+          do: assert(PlugChallenges.inside?(area, PlugChallenges.place(offset, area)))
+
+      # Under the pad, beside an end square, and below the floor.
+      for offset <- [
+            {-1.2, 0.0, -1.1},
+            {-1.2, 9.0, -1.1},
+            {12.0, 12.7, 20.0},
+            {-14.0, 12.7, -22.0}
+          ],
+          do: refute(PlugChallenges.inside?(area, PlugChallenges.place(offset, area)))
+
+      assert PlugChallenges.inside?(area, PlugChallenges.place({-1.2, 11.0, -1.1}, area))
+
+      # Where the run ends, beside the console: the plot, not the platform.
+      ground = PlugChallenges.place(EvasiveManeuvers.ground(), area)
+      assert PlugChallenges.inside?(plot, ground)
+      refute PlugChallenges.inside?(area, ground)
+    end
+
+    test "the side casters face out of the octagon, and their bars' 3x3 cells, 13.9 m ahead and 6.75 m aside, are on the platform" do
+      area = PlugChallenges.area(@plot_six_socket, 1970)
+      {cx, _, cz} = PlugChallenges.place(EvasiveManeuvers.pad(), area)
+
+      for {edge, yaw} <- [
+            {EvasiveManeuvers.north_edge(), EvasiveManeuvers.north_yaw()},
+            {EvasiveManeuvers.south_edge(), EvasiveManeuvers.south_yaw()}
+          ] do
+        at = PlugChallenges.place(edge, area)
+        {ax, _, az} = BezgelorWorld.Scripts.BossKit.offset(at, yaw, 0, 7.0)
+        {ex, _, ez} = at
+
+        assert :math.sqrt((ax - cx) ** 2 + (az - cz) ** 2) >
+                 :math.sqrt((ex - cx) ** 2 + (ez - cz) ** 2) + 6.0
+
+        for ahead <- [0.5, 7.0, 13.9], aside <- [-6.75, 0.0, 6.75] do
+          point = BezgelorWorld.Scripts.BossKit.offset(at, yaw, aside, ahead)
+
+          assert PlugChallenges.inside?(area, point),
+                 "#{inspect(edge)}: #{ahead} ahead, #{aside} aside"
+        end
+      end
+    end
+
+    test "the sequence: a 15 s countdown, the start, steps in order, the end at 190 s and the way down after" do
+      timeline = EvasiveManeuvers.timeline()
+      times = Enum.map(timeline, &elem(&1, 0))
+      assert times == Enum.sort(times)
+      assert hd(times) == -EvasiveManeuvers.lead_ms()
+      assert {0, :begin} in timeline
+      assert {EvasiveManeuvers.end_ms(), :complete} in timeline
+      assert [{_, :down}] = Enum.filter(timeline, &match?({_, :down}, &1))
+      assert List.last(times) > EvasiveManeuvers.end_ms()
+
+      says = for {at, {:say, text}} <- timeline, do: {at, text}
+      assert says == Enum.zip([-15_000, -10_000, -5_000], EvasiveManeuvers.countdown())
+      assert EvasiveManeuvers.limit() == 7
+    end
+
+    test "a prism laser moves 5 to 5.5 m a step and stays within 9 m of the pad; the orbs spiral out to 9 m and back" do
+      {_, far} = EvasiveManeuvers.prism_radius()
+
+      for _ <- 1..500 do
+        a = :rand.uniform() * 2 * :math.pi()
+        r = 3.0 + 6.0 * :rand.uniform()
+        {x, z} = {r * :math.cos(a), r * :math.sin(a)}
+        {nx, nz} = EvasiveManeuvers.prism_next({x, z})
+        assert :math.sqrt(nx * nx + nz * nz) <= far + 1.0e-9
+      end
+
+      radii = Enum.map(EvasiveManeuvers.spiral(), &elem(&1, 0))
+      assert hd(radii) == 4.0 and Enum.max(radii) == 9.0 and List.last(radii) == 4.0
+    end
+  end
+
+  describe "the Spooky Graveyard, the Anti-Air Defense Tower and the Webbed Wood" do
+    test "the graveyard's patches of dirt lie on its plot, clear of the crypt and the gravestones, more of them than are out at once" do
+      area = PlugChallenges.area(@plot_six_socket)
+      units = for u <- PlugChallenges.layout(1965), do: u.offset
+      assert length(units) == 5
+      assert length(HeartAndSouls.digs()) > HeartAndSouls.dig_count()
+
+      for {dx, _, dz} = dig <- HeartAndSouls.digs() do
+        assert PlugChallenges.inside?(area, PlugChallenges.place(dig, area))
+
+        for {ux, _, uz} <- units,
+            do:
+              assert(:math.sqrt((dx - ux) ** 2 + (dz - uz) ** 2) >= 2.0, inspect({dig, {ux, uz}}))
+      end
+    end
+
+    test "each spirit wants its own item and turns down each of the others with a line of its own" do
+      spirits = HeartAndSouls.spirits()
+      assert map_size(spirits) == 4
+      assert Enum.sort(for {_, s} <- spirits, do: s.wants) == Enum.sort(HeartAndSouls.items())
+
+      for {kind, s} <- spirits do
+        assert Enum.sort(Map.keys(s.refusals)) == Enum.sort(HeartAndSouls.items() -- [s.wants]),
+               "#{kind}"
+
+        assert length(s.requests) == 3
+      end
+
+      lines =
+        for {_, s} <- spirits,
+            line <- s.requests ++ [s.thanks, s.cry] ++ Map.values(s.refusals),
+            do: line
+
+      assert length(lines) == length(Enum.uniq(lines))
+    end
+
+    test "a dig brings up at most two wrong items, each a different one and never the wanted one, then the right one or a Lost Soul" do
+      rolls = for a <- 0..20, b <- 0..20, do: {a / 20.5, b / 20.5}
+
+      for {kind, %{wants: wants}} <- HeartAndSouls.spirits() do
+        for wrong <- [[], [hd(HeartAndSouls.items() -- [wants])]], roll <- rolls do
+          case HeartAndSouls.outcome(kind, wrong, roll) do
+            {:wrong, item} ->
+              assert item != wants and item not in wrong and item in HeartAndSouls.items()
+
+            other ->
+              assert other in [:right, :hostile]
+          end
+        end
+
+        two = Enum.take(HeartAndSouls.items() -- [wants], 2)
+        for roll <- rolls, do: refute(match?({:wrong, _}, HeartAndSouls.outcome(kind, two, roll)))
+
+        # Past the wrong items: a Lost Soul one time in four, else the right item.
+        assert HeartAndSouls.outcome(kind, two, {0.0, 0.1}) == :hostile
+        assert HeartAndSouls.outcome(kind, two, {0.0, 0.3}) == :right
+        assert HeartAndSouls.outcome(kind, [], {0.9, 0.1}) == :hostile
+        assert HeartAndSouls.outcome(kind, [], {0.9, 0.9}) == :right
+        assert match?({:wrong, _}, HeartAndSouls.outcome(kind, [], {0.1, 0.9}))
+      end
+    end
+
+    test "the next spirit is never of the kind just laid to rest, and any of the other three can come" do
+      kinds = Map.keys(HeartAndSouls.spirits())
+
+      for last <- [nil | kinds] do
+        seen = MapSet.new(for _ <- 1..200, do: HeartAndSouls.next_kind(last))
+        refute MapSet.member?(seen, last)
+        assert MapSet.size(seen) == if(last, do: 3, else: 4)
+      end
+    end
+
+    test "a spirit follows a player to a few metres behind them, and stays put when it is that near" do
+      player = {10.0, 2.0, 10.0}
+      assert HeartAndSouls.follow_point(player, {11.0, 0.0, 11.0}) == nil
+
+      {x, y, z} = HeartAndSouls.follow_point(player, {10.0, 0.0, 30.0})
+      assert y == 2.0 and x == 10.0
+      assert_in_delta z - 10.0, HeartAndSouls.follow_m(), 1.0e-9
+    end
+
+    test "the Lost Souls, Anachronondax and her Brood come at the player's level, held within their rows' ranges" do
+      for f <- [&HeartAndSouls.level_in/2, &Eggbeater.level_in/2] do
+        assert f.(20, 6..50) == 20
+        assert f.(3, 6..50) == 6
+        assert f.(60, 6..50) == 50
+        assert f.(nil, 6..50) == 6
+      end
+
+      assert Eggbeater.level_in(60, Eggbeater.levels()) == 60
+    end
+
+    test "the tower's pad is at its foot and the Teleport Destination in the middle of the platform, above it; the launchers on its rim" do
+      area = PlugChallenges.area(@one_by_one_socket)
+      units = PlugChallenges.layout(1767)
+
+      for unit <- units,
+          do: assert(PlugChallenges.inside?(area, PlugChallenges.place(unit.offset, area)))
+
+      [{_, py, _} = pad] =
+        for u <- units, u.creature_id == SteamgliderFlurry.teleporter(), do: u.offset
+
+      [{_, ty, _} = top] =
+        for u <- units, u.creature_id == SteamgliderFlurry.destination(), do: u.offset
+
+      launchers = for u <- units, u.creature_id == SteamgliderFlurry.launcher(), do: u.offset
+
+      assert length(launchers) == 2
+      assert {elem(pad, 0), elem(pad, 2)} == {elem(top, 0), elem(top, 2)}
+      assert ty - py > 25.0
+      for {_, ly, _} <- launchers, do: assert(abs(ly - ty) < 0.5)
+    end
+
+    test "the Ivory Gliders fly their packs' circles round the tower, a lap's pose closing on itself at the gliders' speed" do
+      {ax, az} = {0.79, -0.35}
+      area = PlugChallenges.area(@one_by_one_socket)
+      {cx, gy, cz} = PlugChallenges.place({0.0, 0.0, 0.0}, area)
+      slots = SteamgliderFlurry.ivory_slots()
+      assert length(slots) == length(SteamgliderFlurry.packs()) * SteamgliderFlurry.pack_size()
+
+      for {:ivory, p, i} = slot <- slots, ms <- [0, 1_234, 60_000] do
+        {radius, height, _dir} = Enum.at(SteamgliderFlurry.packs(), p)
+        {_angle, {x, y, z}} = SteamgliderFlurry.flight(slot, ms)
+        assert_in_delta :math.sqrt((x - ax) ** 2 + (z - az) ** 2), radius, 1.0e-9
+        assert y == height + Enum.at(SteamgliderFlurry.heights(), i)
+      end
+
+      for {:ivory, p, _} = slot <- slots do
+        {radius, _height, _dir} = Enum.at(SteamgliderFlurry.packs(), p)
+        {angle, _} = SteamgliderFlurry.flight(slot, 5_000)
+        lap = SteamgliderFlurry.lap(slot, angle, area)
+
+        assert length(lap) == SteamgliderFlurry.lap_points() + 1
+        times = Enum.map(lap, &elem(&1, 0))
+        assert hd(times) == 0 and List.last(times) == SteamgliderFlurry.lap_ms(slot)
+        assert times == Enum.sort(times)
+
+        {_, first, _} = hd(lap)
+        {_, last, _} = List.last(lap)
+
+        for {a, b} <- Enum.zip(Tuple.to_list(first), Tuple.to_list(last)),
+            do: assert_in_delta(a, b, 1.0e-6)
+
+        for {_, {x, y, z}, _} <- lap do
+          assert_in_delta :math.sqrt((x - cx - ax) ** 2 + (z - cz - az) ** 2), radius, 1.0e-6
+          assert y > gy + 10.0
+        end
+
+        # The pose's polygon is a little shorter than the circle: its pace is the gliders' speed or a little less.
+        length =
+          lap
+          |> Enum.map(&elem(&1, 1))
+          |> Enum.chunk_every(2, 1, :discard)
+          |> Enum.map(fn [a, b] -> dist(a, b) end)
+          |> Enum.sum()
+
+        pace = length / (SteamgliderFlurry.lap_ms(slot) / 1000)
+        assert pace <= SteamgliderFlurry.speed() and pace > 0.95 * SteamgliderFlurry.speed()
+      end
+
+      # The packs start a third of a turn apart, the gliders of a pack a few metres behind each other.
+      {a0, _} = SteamgliderFlurry.flight({:ivory, 0, 0}, 0)
+      {a1, _} = SteamgliderFlurry.flight({:ivory, 0, 1}, 0)
+      {radius, _, _} = hd(SteamgliderFlurry.packs())
+      assert_in_delta abs(a1 - a0) * radius, SteamgliderFlurry.spacing(), 1.0e-9
+    end
+  end
+
+  describe "Shardspire Canyon, the Magma Flow and the Strain Maw" do
+    test "the ten fires burn on a 1x2 plot, apart from each other and from the lava's middle" do
+      area = PlugChallenges.area(@plot_six_socket)
+      spots = Map.values(StompingGrounds.spots())
+      assert length(spots) == 10
+
+      for {x, _, z} = spot <- spots do
+        assert PlugChallenges.inside?(area, PlugChallenges.place(spot, area))
+        assert abs(x) >= 5.0
+
+        for {ox, _, oz} = other <- spots, other != spot do
+          assert :math.sqrt((x - ox) ** 2 + (z - oz) ** 2) >= 5.0, inspect({spot, other})
+        end
+      end
+    end
+
+    test "the elemental lights the fire that is out longest, not before its time, one at a time" do
+      wait = StompingGrounds.out_ms()
+      gap = StompingGrounds.light_ms()
+      out = %{49_056 => 1_000, 49_078 => 500, 49_079 => 4_000}
+
+      assert StompingGrounds.next_fire(%{}, nil, 100_000) == nil
+      assert StompingGrounds.next_fire(out, nil, 499 + wait) == nil
+      assert StompingGrounds.next_fire(out, nil, 500 + wait) == 49_078
+      assert StompingGrounds.next_fire(out, nil, 60_000) == 49_078
+      assert StompingGrounds.next_fire(out, 60_000 - gap + 1, 60_000) == nil
+      assert StompingGrounds.next_fire(out, 60_000 - gap, 60_000) == 49_078
+      # (the script clock is monotonic and may be below zero)
+      assert StompingGrounds.next_fire(%{49_056 => -90_000}, nil, -90_000 + wait) == 49_056
+    end
+
+    test "a Primal Blaze comes at the player's level, held within its row's 15 to 50" do
+      for {level, held} <- [{1, 15}, {15, 15}, {30, 30}, {50, 50}, {60, 50}, {nil, 15}] do
+        assert StompingGrounds.blaze_level(level) == held
+        assert held in StompingGrounds.blaze_levels()
+      end
+    end
+
+    test "the box stands on the grass outside the maw's rim, on a 1x1 plot with the jabbits' ring" do
+      area = PlugChallenges.area(@one_by_one_socket)
+      units = PlugChallenges.layout(3036)
+      [{mx, my, mz}] = for u <- units, u.creature_id == GiveEmTheBoot.maw(), do: u.offset
+      [{bx, by, bz}] = for u <- units, u.creature_id == GiveEmTheBoot.box(), do: u.offset
+      assert my < -4.0 and by > 0.0
+      assert :math.sqrt((bx - mx) ** 2 + (bz - mz) ** 2) > GiveEmTheBoot.clear_m()
+
+      {near, far} = GiveEmTheBoot.ring()
+
+      assert near > GiveEmTheBoot.clear_m() and
+               GiveEmTheBoot.clear_m() > GiveEmTheBoot.swallow_m()
+
+      for k <- 0..15, a = k * :math.pi() / 8 do
+        at = {mx + far * :math.cos(a), 0.2, mz + far * :math.sin(a)}
+        assert PlugChallenges.inside?(area, PlugChallenges.place(at, area))
+      end
+    end
+
+    test "a jabbit gets to every place round the maw without crossing the pit" do
+      {near, far} = GiveEmTheBoot.ring()
+
+      point = fn k, r ->
+        {r * :math.cos(k * :math.pi() / 8), r * :math.sin(k * :math.pi() / 8)}
+      end
+
+      for a <- 0..15, b <- 0..15, r <- [near, far], to_r <- [near, far] do
+        {from, to} = {point.(a, r), point.(b, to_r)}
+
+        legs =
+          Enum.reduce_while(1..8, [from], fn _, [at | _] = legs ->
+            next = GiveEmTheBoot.step_toward(at, to)
+            if flat(next, to) < 0.01, do: {:halt, [next | legs]}, else: {:cont, [next | legs]}
+          end)
+
+        assert flat(hd(legs), to) < 0.01, "#{inspect({from, to})}: #{inspect(legs)}"
+
+        for [p, q] <- Enum.chunk_every(legs, 2, 1, :discard), t <- 0..10 do
+          {{px, pz}, {qx, qz}} = {p, q}
+          x = px + (qx - px) * t / 10
+          z = pz + (qz - pz) * t / 10
+
+          assert :math.sqrt(x * x + z * z) > GiveEmTheBoot.swallow_m() + 1.5,
+                 "#{inspect({p, q})} crosses the pit"
+        end
+      end
+    end
+  end
+
+  defp flat({ax, az}, {bx, bz}), do: :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2)
+
+  defp dist({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
 end

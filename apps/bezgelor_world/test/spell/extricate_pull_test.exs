@@ -18,19 +18,27 @@ defmodule BezgelorWorld.Spell.ExtricatePullTest do
   defp distance({x1, _, z1}, {x2, _, z2}), do: :math.sqrt((x1 - x2) ** 2 + (z1 - z2) ** 2)
 
   # A Medic and two others in front of it, each in the telegraph: `mate` is in the Medic's group.
-  defp medic_mate_stranger do
+  defp medic_mate_stranger(mate_faction \\ 166) do
     {zone, _world_id} = start_zone()
     base = 9_460_000 + 10 * System.unique_integer([:positive])
     [medic_id, mate_id, stranger_id] = ids = [base, base + 1, base + 2]
 
-    enter = fn id, class, metres ->
+    enter = fn id, class, metres, faction ->
       at = if metres == 0.0, do: @pos, else: ahead(@pos, 0.0, metres)
-      enter_player(zone, id, position: at, health: 100_000, class: class, level: 50, report: false)
+
+      enter_player(zone, id,
+        position: at,
+        health: 100_000,
+        class: class,
+        level: 50,
+        faction: faction,
+        report: false
+      )
     end
 
-    medic = enter.(medic_id, 4, 0.0)
-    mate = enter.(mate_id, 1, 10.0)
-    stranger = enter.(stranger_id, 1, 8.0)
+    medic = enter.(medic_id, 4, 0.0, 166)
+    mate = enter.(mate_id, 1, 10.0, mate_faction)
+    stranger = enter.(stranger_id, 1, 8.0, 166)
 
     Manager.sync()
     {:ok, group} = Manager.form_group([medic_id, mate_id], medic_id)
@@ -59,6 +67,10 @@ defmodule BezgelorWorld.Spell.ExtricatePullTest do
 
   test "Extricate pulls the group member in its telegraph to the Medic, and leaves a stranger where they stand" do
     assert_pulls_only_the_mate(medic_mate_stranger())
+  end
+
+  test "Extricate pulls a group member of the other faction" do
+    assert_pulls_only_the_mate(medic_mate_stranger(167))
   end
 
   test "Extricate pulls a member of the Medic's raid" do

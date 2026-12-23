@@ -1724,8 +1724,8 @@
         },
         "dataBits05": {
           "name": "share of max",
-          "meaning": "Hypothesis: an amount as a share of the vital's maximum (a float). Not implemented.",
-          "status": "hypothesis",
+          "meaning": "Without a dataBits01, the amount as a share of the vital's maximum (a float: 0.04 is 4%, negative takes). Its use beside a dataBits01, and values between 1 and 100, are not established and not read.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -1744,10 +1744,15 @@
               "note": "\"Instantly restore $(eff=60925.data05pct) of Max Shield Capacity\" (0.5); 49 tooltips use it"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Vital"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/vital_test.exs",
+            "apps/bezgelor_world/test/spell/vital_share_zone_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": "212 rows set it; implement after checking a 60.0 row's tooltip (60.0 is no share)."
+          "next_experiment": "Find what the column means in the 78 rows that also set dataBits01 (60.0 in most), and in the rows holding 10.0 (45398) and 20.0 (31200)."
         },
         "dataBits06": {
           "name": "dataBits06",
@@ -2193,7 +2198,15 @@
         "apps/bezgelor_world/test/spell/auras_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/aura_effects.ex",
+          "match": "@timed_own_slows",
+          "ids": [45479, 46021],
+          "issue": "#1020",
+          "reason": "Of the nine spells for yourself or an ally with a timed Snare on their primary target, only the Webbed Wood's two entrails spells slow their caster: a recording shows it for the entrails. No source we have shows it for the others (Raid Key 69898, Short-Term Fortune 55245, Holding a Spirit Bomb 80449, the Cupcake Disguises 88661 to 88664). Evidence for those would replace the list with the rule."
+        }
+      ],
       "next_experiment": "873 self-targeted rows (targetFlags 1) do nothing: our caster refuses CC on oneself except Moment of Opportunity. Find whether those rows lock the caster (channel locks).",
       "columns": {
         "dataBits00": {
@@ -4232,6 +4245,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@cost_paid_rows",
          "ids": [147518, 148208], "issue": "#2550",
          "reason": "Proc trigger 105 (a cost was paid) is read only for Battle Mastery's rows, whose tooltip grants Empower on spending Suit Power."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/zone/pets.ex", "match": "@mimic_creatures",
+         "ids": [35141, 54277, 54278, 54279, 54280, 54281, 54282, 54283, 54285, 39016, 52897, 38974, 39043], "issue": "#1258",
+         "reason": "The Stalker's Clone pets, its Milestone Clone and the Esper's Fade Out decoy have only the InvisibleMan model (Creature2DisplayInfo 21780); their look is their owner's, which the client's MimicDisguise spells 38974 and 39043 copied and no row casts. The summon copies the owner's race, sex, visuals and bones (designed)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@proc_excluded_source_bases",
          "ids": [210797, 19778, 37163], "issue": "#618",
          "reason": "Build 16042 tooltip 516890 says Whirlwind Empower is consumed by other direct damage. Exclude Whirlwind (base 19778) and its damage proxy (base 37163) only from removal proc 210797, retaining its direct-hit group 333 requirement."},
@@ -5821,7 +5837,11 @@
           ],
           "consumers": [],
           "tests": [],
-          "special_cases": [],
+          "special_cases": [
+            {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/aura_effects.ex", "match": "@delivery_bars",
+             "ids": [1574, 1575], "issue": "#2937",
+             "reason": "The two bars of Dicey Deliveries go to the floating bar (7), not to the engineer's pet bar (1) that their word names: the stock add-ons draw slot 1 for an engineer only. What word 1 meant on retail is open; the answer would settle all 96 rows."}
+          ],
           "next_experiment": ""
         },
         "dataBits03": {
@@ -6233,6 +6253,24 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@tier_passives",
+          "ids": [
+          27736,
+          27784,
+          77184,
+          77186,
+          21056,
+          53001,
+          77240,
+          21650,
+          21677,
+          77226
+         ],
+          "issue": "#2911",
+          "reason": "Arcane Missiles, Rapid Fire and True Shot put on the Tier 4 and Tier 8 passives that no client row casts; a rule would need the client's link from an ability's tier to its passive"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@pulse_links",
           "ids": [
           60920,
@@ -6399,6 +6437,12 @@
           "ids": [34573],
           "issue": "#949",
           "reason": "Watcher's Warning's Horn of Heralding (6629, Spell4 34573) pulses ten times and its Buzzbing proxy (35485) credits challenge 480 once per Dazeroot per channel, which the row's own data (a periodic Proxy) cannot say: the units a channel already hit are spared on its later pulses, keyed to this spell's id."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/mental_boon.ex",
+          "match": "@area_rows",
+          "issue": "#2911",
+          "reason": "Mental Boon's 45 area rows (76609, 76778 to 76781, 133538 to 133577) have no tickTime and their spell in dataBits01 alone; the tooltip and the spells' labels settle what they cast. 136 other rows have that shape, and a rule for all of them would need evidence for theirs."
         }
       ],
       "next_experiment": "Read the 111 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -15693,7 +15737,22 @@
       "tests": [
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/aura_effects.ex",
+          "match": "@weapon_bars",
+          "ids": [47730, 448, 72268, 1532],
+          "issue": "#1020",
+          "reason": "Rocket Launcher Equipped shows ActionBarShortcutSet 448, the one set that holds Target Painting (77109): no row names a bar for it, and the challenge tracker's own ability button is not shown. These Kicks (72268, a Fluff row) shows set 1532, one button with a kick (71680), as no set holds the Strain Maw's kick (72335)."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/aura_effects.ex",
+          "match": "@bar_stand_ins",
+          "ids": [72268, 71680, 72335],
+          "issue": "#1020",
+          "reason": "Under These Kicks (72268), the button of the stand-in bar (71680) casts the challenge's own kick (72335), which no set of the client holds."
+        }
+      ],
       "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 304 spells.",
       "columns": {
         "dataBits00": {

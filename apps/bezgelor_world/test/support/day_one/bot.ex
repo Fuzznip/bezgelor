@@ -2361,6 +2361,9 @@ defmodule BezgelorWorld.DayOne.Bot do
         {:location, places} ->
           for {world, p} <- places, world == s.world, do: p
 
+        {:holdout, %{world: world, position: p}} ->
+          if world == s.world, do: [p], else: []
+
         {:ride, vehicle} ->
           for {_cid, sp} <- Knowledge.spawns_of(s.world, [vehicle]), do: sp.position
 
@@ -2512,6 +2515,30 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  defp hold(s, quest, index, holdout, max, until) do
+    if progress_of(s, quest.id, index) >= max or now_ms() > until do
+      s
+    else
+      s =
+        case nearest_live(s, Knowledge.attackers(holdout), 100.0) do
+          nil -> s |> pump(1_000) |> elem(0)
+          target -> fight(s, target)
+        end
+
+      hold(s, quest, index, holdout, max, until)
+    end
+  end
+
+  # The unit that starts a holdout counts for no step: go to it and use it once.
+  defp start_holdout(s, holdout, creature) do
+    s = travel(s, holdout.world, holdout.position)
+
+    case nearest_live(s, [creature], 60.0) do
+      nil -> s
+      unit -> s |> move_to(near(unit.entity.position, s.position, 3.0), unit.entity.position) |> use_unit(unit, :activate)
+    end
+  end
+
   defp escort_follow(s, quest, index, route, max, until) do
     if progress_of(s, quest.id, index) >= max or now_ms() > until do
       s
@@ -2562,6 +2589,20 @@ defmodule BezgelorWorld.DayOne.Bot do
     else
       s
     end
+  end
+
+  # A holdout (Knowledge.plan's {:holdout, holdout}): use the unit that starts it (its own step may be an
+  # optional one, which the bot passes over), then stand at its place and fight each wave as it comes.
+  defp do_objective(s, quest, objective, index, {:holdout, holdout}) do
+    s =
+      case Knowledge.holdout_start(holdout) do
+        {:unit, creature} -> start_holdout(s, holdout, creature)
+        {o, i} -> if progress_of(s, quest.id, i) > 0, do: s, else: do_objective(s, quest, o, i, Knowledge.plan(o))
+        nil -> s
+      end
+
+    max = BezgelorWorld.Quest.Info.max_progress(objective)
+    s |> travel(holdout.world, holdout.position) |> hold(quest, index, holdout, max, now_ms() + Knowledge.holdout_budget(holdout))
   end
 
   # An escort or a watch (Knowledge.plan's {:escort, route}, BezgelorWorld.Escorts): the server
@@ -6753,8 +6794,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # -- Scientist scans (Scan 2) --------------------------------------------------------------
   #
-  # With the scanbot out, the unit the player has targeted is scanned when it is one of the mission's
-  # target creatures within the scanbot's seek distance (`PathHooks.maybe_start_scan/4`): the scan takes
+  # With the scanbot out, the unit the player has targeted is scanned on the Scan key (0x015F) when it is
+  # one of the mission's target creatures within the scanbot's seek distance (`PathHooks.maybe_start_scan/4`): the scan takes
   # the profile's scanTimeMS, the scanbot then cools down, and each unit is scanned once. The plan
   # (`ScientistPlan.scan_plan/3`) names a mission the data cannot satisfy (no derived target, fewer
   # units than scans) as a gap, without playing it.
@@ -6960,8 +7001,11 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  # Wait for the scan to be credited: the mission's flags change, or it completes.
+  # Press the Scan key and wait for the scan to be credited: the mission's flags change, or it completes.
+  # The key is pressed again each half second, as a player would while the bot cools down (a press
+  # during a scan or the cooldown does nothing).
   defp await_scan(s, id, before, until) do
+    s = send_msg(s, :client_path_scientist_dismiss_scanbot_path_action, <<>>)
     {s, _} = pump(s, 500)
 
     cond do

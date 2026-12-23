@@ -440,7 +440,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @doc """
   Progress objectives of QuestObjectiveType `type` with `data`. A public event's success (CompleteEvent 25,
   `data` the event) also does the in-instance expedition quests' steps that event stands for
-  (`ObjectiveRules.event_success_objectives/0`).
+  (`ObjectiveRules.event_success_objectives/0`), and not a step whose `data` is a holdout of the same
+  number (`BezgelorData.QuestHoldouts`).
   """
   @spec objective(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {map(), outbound()}
@@ -448,7 +449,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   def objective(info, 25 = type, data, progress) do
     events = ObjectiveRules.event_success_objectives()
-    match? = fn _quest_id, o -> (o.type == type and o.data == data) or Map.get(events, o.id) == data end
+
+    match? = fn _quest_id, o ->
+      (o.type == type and o.data == data and not BezgelorData.QuestHoldouts.holdout?(o.id)) or
+        Map.get(events, o.id) == data
+    end
+
     run(info, :objective, type, QuestLog.objective_update_matching(log(info), match?, progress))
   end
 
@@ -466,9 +472,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # advanced for the player does not count its death too (`QuestLog.objective_update_unless_used/4`).
   @spec creature_killed(map(), non_neg_integer(), term()) :: {map(), outbound()}
   def creature_killed(info, creature_id, unit_key \\ nil) do
+    before = log(info)
     {info, out} = kill_event(info, creature_id, unit_key)
     {info, imbued} = complete_imbuements(info)
-    {info, drops} = give_drops(info, creature_id)
+    {info, drops} = give_drops(info, creature_id, nil, before)
     {info, out ++ imbued ++ drops}
   end
 
@@ -592,9 +599,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     do: not Imbuements.quest?(quest_id) or Map.has_key?(Imbuements.next(worn(info)), quest_id)
 
   # `owner`: the guid of the unit the items were collected from (an activation), nil for a kill.
-  defp give_drops(info, creature_id, owner \\ nil) do
+  # `before`: the quest log before the kill or use was counted (`quest_drops/3`).
+  defp give_drops(info, creature_id, owner, before) do
     info
-    |> quest_drops(creature_id)
+    |> quest_drops(creature_id, before)
     |> Enum.reduce({info, []}, fn {item_id, count}, {info, acc} ->
       {info, more} = perform(info, {:quest_drop, item_id, count})
       {info, acc ++ more ++ collected_flight(info, owner, item_id, count, more)}
@@ -695,15 +703,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         ) ::
           {map(), outbound()}
   def activated(info, creature_id, unit_guid \\ nil, checklist_bit \\ nil, owner \\ nil) do
+    before = log(info)
     {info, out} = creature_event(info, {:activate, creature_id}, unit_guid, checklist_bit)
     {info, ordered} = ordered_activation(info, creature_id)
     # Collecting from a source is also a way to get its quest item: the
     # Loftite Crystals of "By Leaps and Bounds" (faction 219, not attackable)
     # are collected "by jumping through" them, never killed. `owner`, the used
     # unit's guid, is where the item flies from (`collected_flight/5`).
-    {info, drops} = give_drops(info, creature_id, owner)
-    {info, defence} = credit_exo_lab_defence(info, creature_id)
-    {info, out ++ ordered ++ drops ++ defence}
+    {info, drops} = give_drops(info, creature_id, owner, before)
+    {info, out ++ ordered ++ drops}
   end
 
   @doc """
@@ -801,29 +809,6 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         {Map.put(info, :activation_orders, Map.put(orders, objective_id, done)), out}
       end
     end)
-  end
-
-  # Last One In, Shut the Door (4853) used a location stand-in for each defence. A player
-  # could finish using either console without moving, so its successful activation also
-  # counted at that console when the quest's location fallback included the room. The waves of
-  # `Scripts.ExoLab14Defence` now do the defences (no stand-in: `ObjectiveRules.event_stand_in?/1`),
-  # so this counts nothing unless that script is taken out.
-  defp credit_exo_lab_defence(info, creature_id) do
-    consoles = %{18_341 => {6_751, 13_337}, 18_342 => {6_852, 13_338}}
-
-    with {objective_id, location_id} <- consoles[creature_id],
-         match? = fn
-           4_853, %{id: ^objective_id, locations: locations} = objective ->
-             location_id in locations and ObjectiveRules.event_stand_in?(objective)
-
-           _, _ ->
-             false
-         end,
-         {:ok, _, [_ | _]} = result <- QuestLog.objective_update_matching(log(info), match?, 1) do
-      run(info, :activate, creature_id, result)
-    else
-      _ -> {info, []}
-    end
   end
 
   @doc """
@@ -1027,10 +1012,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   quest with no giver is a trophy the creature carries (a designed value,
   docs/design/designed-values.md, "Quest starter drops"). It drops once, only
   while the player has neither the item in the bags nor the quest in the log
-  (a Completed quest counts as in the log unless it is repeatable).
+  (a Completed quest counts as in the log unless it is repeatable), and only
+  when the quest's own condition on other quests was met before this kill
+  (`starter_open?/2`, read in `before`, the log of that moment): the kill a
+  bounty asks for does not also drop the trophy of the bounty's twin.
   """
-  @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
-  def quest_drops(info, creature_id) do
+  @spec quest_drops(map(), non_neg_integer(), QuestLog.t() | nil) :: [{non_neg_integer(), pos_integer()}]
+  def quest_drops(info, creature_id, before \\ nil) do
     groups = Relations.target_groups(creature_id)
 
     designed =
@@ -1047,7 +1035,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           do:
             {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}
 
-    Enum.uniq(collect ++ starter_drops(info, creature_id) ++ item_drops(info, creature_id))
+    Enum.uniq(collect ++ starter_drops(info, creature_id, before || log(info)) ++ item_drops(info, creature_id))
   end
 
   # The items a creature drops that no table names (`BezgelorData.Store.creature_item_drops/1`): the
@@ -1071,7 +1059,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   # The starter items of the quests creature `creature_id` drops (one of each).
-  defp starter_drops(info, creature_id) do
+  defp starter_drops(info, creature_id, before) do
     case BezgelorData.Store.quest_starter_drops(creature_id) do
       [] ->
         []
@@ -1083,6 +1071,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         for {quest_id, item_id} <- starter,
             starter_wanted?(log, quest_id),
             starter_suits?(info, quest_id),
+            starter_open?(quest_id, before),
             not MapSet.member?(held, item_id),
             do: {item_id, 1}
     end
@@ -1104,6 +1093,29 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       :error -> false
       nil -> true
     end
+  end
+
+  # The quest's Prerequisite entry, when it asks only for the state of other quests, is met in `before`.
+  # "WANTED: The Crazed Zubblehead" is two quests: 9041 from the wanted board, and 9042 from the tooth the
+  # Zubblehead drops, whose entry asks that 9041 is not Accepted. Read after the kill, 9041 is Achieved, the
+  # tooth dropped, and the same bounty was handed in twice (GitHub #2350). 5477, 5939, 6510 and 7026 are the
+  # item's half of such a pair too; 7349 waits for an earlier quest. Any other kind of condition is left to
+  # the accept.
+  defp starter_open?(quest_id, before) do
+    with {:ok, info_q} <- Info.get(quest_id),
+         id when is_integer(id) and id > 0 <- Info.field(info_q, :prerequisiteId),
+         {:ok, row} <- BezgelorData.Store.get_prerequisite(id),
+         true <- only_quest_states?(row) do
+      Prerequisite.met?(id, %{quests: before})
+    else
+      _ -> true
+    end
+  end
+
+  @prerequisite_quest_state 6
+  defp only_quest_states?(row) do
+    types = for key <- [:prerequisiteTypeId0, :prerequisiteTypeId1, :prerequisiteTypeId2], do: Map.get(row, key) || 0
+    Enum.any?(types, &(&1 != 0)) and Enum.all?(types, &(&1 in [0, @prerequisite_quest_state]))
   end
 
   # The player can still take the quest: it is not in the log, or it is Completed and repeatable.
@@ -2036,6 +2048,29 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {Map.delete(info, :reward_source), out}
   end
 
+  # An account currency's grant names its source in the ledger: a run's (`{:public_event, id}`) or a quest's.
+  defp account_currency_details({:public_event, event_id}),
+    do: %{reason: "public_event", public_event_id: event_id}
+
+  defp account_currency_details(quest_id), do: %{reason: "quest", quest_id: quest_id}
+
+  # The telemetry's metadata: a quest's grant keeps its quest_id; a run's names the event.
+  defp account_currency_meta({:public_event, event_id}), do: %{public_event_id: event_id}
+  defp account_currency_meta(quest_id), do: %{quest_id: quest_id}
+
+  defp source_label({:public_event, event_id}), do: "public event #{event_id}"
+  defp source_label(quest_id), do: "quest #{quest_id}"
+
+  # A run's ColdCash (`Run.payout/2`): a Signature account gets a quarter more, rounded down (20 -> 25, 30 -> 37,
+  # as the recordings show); every other account gets the amount.
+  defp run_amount(account_id, amount) when is_integer(account_id) do
+    if BezgelorWorld.Account.Tier.of(account_id) == 1,
+      do: BezgelorWorld.PublicEvent.Run.signature(amount),
+      else: amount
+  end
+
+  defp run_amount(_account_id, amount), do: amount
+
   # RewardProperty 1 (experience).
   @reward_property_xp 1
 
@@ -2483,6 +2518,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp perform(info, {:xp, amount, reason}), do: grant_xp(info, amount, reason)
 
+  # A run's ColdCash (`Run.payout/2`): a Signature account gets a quarter more, rounded down (20 -> 25, 30 -> 37,
+  # as the recordings show); every other account gets the amount. Quest and store ColdCash are not raised.
+  defp perform(info, {:run_currency, currency_type, amount}) do
+    amount = run_amount(Map.get(info.character, :account_id), amount)
+    perform(info, {:currency, currency_type, amount})
+  end
+
   defp perform(info, {:currency, currency_type, amount}) do
     case character_id(info) do
       nil ->
@@ -2546,31 +2588,31 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   # Account currency reward (Quest2Reward type 7: OmniBits, the Primal Matrix essences).
   # The balance belongs to the account; the client learns of it by ServerAccountCurrencyGrant.
-  defp perform(info, {:account_currency, currency_id, amount, quest_id}) do
+  defp perform(info, {:account_currency, currency_id, amount, source}) do
     case Map.get(info.character, :account_id) do
       account_id when is_integer(account_id) ->
-        case Store.impl().add_account_currency(account_id, currency_id, amount, %{
-               quest_id: quest_id
-             }) do
+        case Store.impl().add_account_currency(
+               account_id,
+               currency_id,
+               amount,
+               account_currency_details(source)
+             ) do
           {:ok, balance, packets} ->
             Logger.info(
-              "[Quest] Character #{Map.get(info.character, :id)} received #{amount} of account currency #{currency_id} for quest #{quest_id}, balance #{balance}"
+              "[Quest] Character #{Map.get(info.character, :id)} received #{amount} of account currency #{currency_id} for #{source_label(source)}, balance #{balance}"
             )
 
             :telemetry.execute(
               [:bezgelor, :quest, :account_currency_reward],
               %{amount: amount},
-              %{
-                quest_id: quest_id,
-                currency_id: currency_id
-              }
+              Map.put(account_currency_meta(source), :currency_id, currency_id)
             )
 
             {info, Enum.map(packets, &player/1)}
 
           {:error, reason} ->
             Logger.warning(
-              "[Quest] Account currency #{currency_id} x#{amount} (quest #{quest_id}) not added: #{inspect(reason)}"
+              "[Quest] Account currency #{currency_id} x#{amount} (#{source_label(source)}) not added: #{inspect(reason)}"
             )
 
             # Inside a turn-in the whole turn-in is undone (`atomically/3`).
@@ -2583,7 +2625,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
       _ ->
         Logger.warning(
-          "[Quest] Character #{Map.get(info.character, :id)} has no account; account currency #{currency_id} x#{amount} (quest #{quest_id}) not added"
+          "[Quest] Character #{Map.get(info.character, :id)} has no account; account currency #{currency_id} x#{amount} (#{source_label(source)}) not added"
         )
 
         {info, []}
@@ -2771,8 +2813,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   @doc """
   Can the unit (`creature_id`, `unit_key`) still advance an objective of an accepted quest
-  for the player: an unfinished activation objective it has not counted for, or a kill
-  objective wanted now?
+  for the player: an unfinished activation objective it has not counted for, a kill
+  objective wanted now, or an unfinished holdout that starts with it (`BezgelorData.QuestHoldouts`: the
+  recordings show the charge of "Ravenous Dusk" and the consoles of "Last One In, Shut the Door" there all
+  through the fight, and a lost one starts again with them)?
   """
   @spec unit_usable?(map(), non_neg_integer(), term()) :: boolean()
   def unit_usable?(info, creature_id, unit_key) do
@@ -2789,6 +2833,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
             (((Info.counts_again?(o) or not QuestLog.unit_used?(quest, o.id, unit_key)) and
                 (ObjectiveRules.matches?(o, {:activate, creature_id}, groups) or
                    BezgelorWorld.Escorts.ride_vehicle(o.id) == creature_id)) or
+               BezgelorData.QuestHoldouts.starter(BezgelorData.QuestHoldouts.get(o.id)) == creature_id or
                kill_wanted_now?(log(info), quest.id, index, o, creature_id))
         end)
     end)
@@ -2803,8 +2848,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # SummonVehicle of 22404) counts for "Get on the bike" (6492) only; the rockets that kill the Murgh
   # (6424) and destroy the huts (6540) are its own, and once spent the bike went out of view for good
   # (#1093, #1735). Designed (docs/design/designed-values.md, "A quest unit that gives a vehicle").
+  #
+  # The Delivery Worker's Uniforms of Dicey Deliveries (9758, 9759) likewise: the gifts are the buttons
+  # of the uniform's bar, and one use counts both of its steps (21177 and 18733 / 21178 and 18730), so a
+  # player who took it off or left the zone had no uniform to put on for five minutes (#2937).
+  @delivery_uniforms [67_652, 67_866]
+
   defp ride_kept?(quest, info_q, creature_id, unit_key) do
-    vehicle_unit?(creature_id) and
+    (creature_id in @delivery_uniforms or vehicle_unit?(creature_id)) and
       Enum.any?(info_q.objectives, &QuestLog.unit_used?(quest, &1.id, unit_key)) and
       info_q.objectives
       |> Enum.with_index()

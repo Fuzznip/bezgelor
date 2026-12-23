@@ -349,6 +349,36 @@ defmodule BezgelorWorld.ScriptCase do
   def damage(zone, guid, attacker, amount),
     do: Instance.damage_creature(zone, guid, attacker, amount)
 
+  @doc """
+  Press the Scientist's Scan key once (ClientPathScientistDismissScanbotPathAction, 0x015F, which
+  the zone takes as `:scan_with_scanbot`): with the scanbot out it scans the player's target. A
+  target is not scanned by being targeted alone.
+  """
+  def press_scan(zone, guid), do: Instance.path_mission(zone, guid, :scan_with_scanbot)
+
+  @doc """
+  Keep pressing the Scan key every 250 ms, as a player who presses it again until a scan starts
+  (through a running scan or the bot's cooldown, where a press does nothing), until
+  `release_scan/1` or the test's end. Returns the presser.
+  """
+  def hold_scan(zone, guid) do
+    test = self()
+    spawn_link(fn -> scan_presses(zone, guid, test) end)
+  end
+
+  @doc "Stop a `hold_scan/2` presser."
+  def release_scan(presser), do: send(presser, :release)
+
+  defp scan_presses(zone, guid, test) do
+    press_scan(zone, guid)
+
+    receive do
+      :release -> :ok
+    after
+      250 -> if Process.alive?(test), do: scan_presses(zone, guid, test), else: :ok
+    end
+  end
+
   @doc "Poll `fun` until it returns a truthy value or `timeout` passes; returns the value (or false)."
   def eventually(fun, timeout) do
     deadline = System.monotonic_time(:millisecond) + timeout

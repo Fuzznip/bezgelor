@@ -24,8 +24,9 @@ defmodule BezgelorWorld.Script.Registry do
   the JSON specs are read again, the index is rebuilt and every zone instance
   is told (`:scripts_reloaded`) so it loads newly bound map scripts, unloads
   unbound ones, refreshes specs and re-enables scripts disabled by errors.
-  Running instances keep their state; module code changes take effect at their
-  next hook, since the zone always calls the current code.
+  Running instances keep their state, except a script loaded on demand (a
+  holdout's run): it is unloaded, and the holdout ends. Module code changes
+  take effect at the next hook, since the zone always calls the current code.
   """
 
   require Logger

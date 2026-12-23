@@ -165,7 +165,7 @@ defmodule BezgelorWorld.Path.MissionRulesTest do
     # GitHub #1823 (Death from Below, 663) and #1501 (Fire in the Sky): the client keeps the status's
     # `delay_time` as time already run (WildStar64.exe 0x1406163a0, 0x140682f40), so a timed holdout's
     # window showed maxEventTime less the time to the next wave, restarting at each wave, apart from
-    # the real end. `wave_index` is the last released wave's index from 0 (0x140616cf0).
+    # the real end. `wave_index` is the last released wave's number in its event's table (0x140616cf0).
     test "the status gives a timed holdout's time run since its start, so its window reaches zero at the end" do
       plan = PathData.holdout(663)
       assert Holdout.timed?(plan) and plan.max_event_time == 180_000
@@ -193,6 +193,54 @@ defmodule BezgelorWorld.Path.MissionRulesTest do
                BezgelorWorld.Scripts.PathHoldout.on_signal({:join, 7}, nil, ctx)
 
       assert {status.delay_time, status.wave_index, status.start_time_offset} == {10_000, 0, 40_000}
+    end
+
+    # The client counts the different PathSoldierEventWave numbers up to the one it is sent (0x140616cf0): for an event
+    # whose waves are numbered from 1, the place in the list left that count one wave behind.
+    test "a wave is sent with the number its event's table gives it" do
+      for mission <- [1336, 1536, 1604, 2279] do
+        plan = PathData.holdout(mission)
+        assert plan, "mission #{mission}"
+        count = Holdout.wave_count(plan)
+        assert Enum.map(1..count, &Holdout.wave_number(plan, &1)) == Enum.to_list(1..count), "mission #{mission}"
+      end
+
+      plan = PathData.holdout(256)
+      count = Holdout.wave_count(plan)
+      assert Enum.map(1..count, &Holdout.wave_number(plan, &1)) == Enum.to_list(0..(count - 1))
+      assert Holdout.wave_number(plan, 0) == 0
+    end
+
+    test "the next wave comes 3 s after a clear, or when the wave clock runs out if that is sooner" do
+      plan = PathData.holdout(256)
+      refute Holdout.timed?(plan)
+
+      for {cleared_at, pause} <- [{10_000, 3_000}, {29_000, 1_000}] do
+        running = %{
+          plan: plan,
+          participants: MapSet.new([7]),
+          killed: MapSet.new(),
+          wave: 1,
+          next_wave_at: 30_000,
+          done: false
+        }
+
+        ctx =
+          BezgelorWorld.Script.Context.new(
+            %{zone_id: 51, instance_id: 0},
+            {:path_holdout, 256},
+            nil,
+            running,
+            %{beacon: 99},
+            %{wave: [5]},
+            cleared_at
+          )
+
+        assert {[{:timer, :wave, ^pause}], %{next_wave_at: next}} =
+                 BezgelorWorld.Scripts.PathHoldout.on_unit_death(%{guid: 5}, nil, ctx)
+
+        assert next == cleared_at + pause
+      end
     end
 
     test "waves appear on a ring around the holdout" do

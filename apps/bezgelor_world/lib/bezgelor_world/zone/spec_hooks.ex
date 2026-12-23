@@ -23,7 +23,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   "On Start" passive (`class_start_passive?/1`). A change is reconciled by removing
   the spells that left the set and casting the ones that joined it (as the
   player, not user initiated) through a `{:spec_auras, ...}` message to the
-  zone, which runs them with its own aura and caster code.
+  zone, which runs them with its own aura and caster code. The same message takes off
+  the passives a press put on that the new loadout does not give (`DesignedLinks.tier_passives/2`).
   """
 
   alias BezgelorCore.Entity
@@ -47,6 +48,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   alias BezgelorWorld.Ability.{Loadout, Persistence, Result, Wallet}
   alias BezgelorWorld.ItemUse
+  alias BezgelorWorld.Spell.DesignedLinks
   alias BezgelorWorld.Zone.{Pets, PlayerPaths, PlayerResources}
 
   require Logger
@@ -993,10 +995,18 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     old_level = Map.get(ctx, :level, level)
     before = aura_spells(info.character, old, old_level)
     after_ = aura_spells(info.character, new, level)
-    remove = before -- after_
+    remove = (before -- after_) ++ (press_passives(old) -- press_passives(new))
     cast = after_ -- before
     if remove != [] or cast != [], do: send(self(), {:spec_auras, guid, remove, cast})
     state
+  end
+
+  # The passives the active set's abilities put on with a press (`DesignedLinks.on_start/1`). A change
+  # only takes them off: True Shot's lasts 8 s, so a lower tier's shot would still set it off.
+  defp press_passives(spec) do
+    for base <- Loadout.action_set(spec),
+        holder <- DesignedLinks.tier_passives(base, Loadout.tier(spec, base)),
+        do: holder
   end
 
   defp send_money(info, structs), do: send_packets(info.connection, Enum.map(structs, &AbilityPackets.encode/1))

@@ -19,6 +19,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
 
   alias BezgelorData.Instances, as: Data
   alias BezgelorWorld.Instances.{Manager, Rules}
+  alias BezgelorWorld.PublicEvent.{Definitions, Run}
   alias BezgelorWorld.Zone.Creatures
 
   require Logger
@@ -81,7 +82,7 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
 
       instance ->
         doc = Data.for_world(state.zone_id)
-        exclude = defeated_creatures(doc, instance)
+        exclude = MapSet.union(defeated_creatures(doc, instance), closed_creatures(doc))
 
         opts =
           if doc != nil and not Data.world_spawns?(doc) and Data.spawns(doc, :normal) != [] do
@@ -101,6 +102,15 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
 
         {count, creatures}
     end
+  end
+
+  # The creatures of the closed stations of the instance's public events (a station the event does not
+  # finish is not spawned, so nothing in its area can be used; `BezgelorWorld.PublicEvent.Run`).
+  defp closed_creatures(doc) do
+    for id <- (doc || %{})["public_event_ids"] || [],
+        creature <- Run.closed_creatures(Definitions.get(id)),
+        into: MapSet.new(),
+        do: creature
   end
 
   # The bosses of encounters already defeated in a saved instance.

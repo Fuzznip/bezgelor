@@ -192,11 +192,23 @@ defmodule BezgelorWorld.LiveEvents.MallTest do
       zone: zone
     } do
       units = units(zone)
-      assert length(units) == length(Data.spawns(Data.for_world(@mall), :normal))
+      # (the units of a station the run does not finish stay out of the mall)
+      closed =
+        BezgelorWorld.PublicEvent.Run.closed_creatures(
+          BezgelorWorld.PublicEvent.Definitions.get(679)
+        )
+
+      placed = Data.spawns(Data.for_world(@mall), :normal)
+      {absent, standing} = Enum.split_with(placed, &(&1.creature_id in closed))
+      assert length(units) == length(standing)
+      assert absent == [] or not Enum.any?(units, &(&1.entity.creature_id in closed))
       ids = MapSet.new(units, & &1.entity.creature_id)
 
-      for id <- [68_635, 68_926, 72_563, 72_564, 68_270, 68_349],
+      for id <- [68_635, 68_926, 72_563, 72_564, 68_349],
           do: assert(id in ids, "creature #{id}")
+
+      # AutoMania's 68270 stands in the mall only while that station is open.
+      assert 68_270 in ids == 68_270 not in closed
     end
 
     test "using the exit portal and answering yes sends the player through it", %{zone: zone} do

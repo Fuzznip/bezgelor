@@ -27,6 +27,12 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
   cell's terrain) and the ground about its Anomaly Scanner (`ice_pond_scanner/0`), each with the
   same margin.
 
+  So is the Protostar Hazard Training Course's: Evasive Maneuvers' row names the trigger volume of
+  its Training Platform ("Return to the Training Platform to complete the challenge!"), so its area
+  is the platform's floor, discs over the octagon and both end squares, and no lower than 2.2 m
+  under that floor (`area/2`'s `floor:`): the ground under the platform, where its console stands,
+  is not in it.
+
   ## Where their units stand
 
   A plug's scenery is a cell of the shared map `Map\\HousingPlugs00`: its World row's
@@ -50,6 +56,19 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
   Celebratory Incense, invisible, beside the hookah where a recording shows it used
   (`incense_spot/0`), and the Bone Pit's Spirit Zapper by the pit's camp where a recording shows
   it; the Bone Pit's three Spirit Trappers stand around the pit by a rule of ours (a **guess**).
+  The Medical Station's five Invisible Spawn Points lie on the mattresses of the cell's five beds,
+  facing along them, and the Flying Saucer's Invisible Signal Point at the centre of the cell's pen.
+  The Garbage Dump's six usable piles stand on its mound's surface and the Hazard Training Course's
+  console and grav lift on the ground beside its platform, where the recordings show them about
+  (a **guess**: no source gives their places). The Spooky Graveyard's crypt and gravestones,
+  invisible, stand beside the cell's props that draw them (which prop is which gravestone: a
+  **guess**); the Anti-Air Defense Tower's Rocket Launchers on the launcher props on the rim of its
+  platform, its Teleporter in the middle of the tower's base and the Teleporter's destination in
+  the middle of the platform; the Webbed Wood's spawn point, where Anachronondax waits, at the far
+  end of its path by the webs and the pumpkins (a **guess**). Shardspire Canyon's Plushie stands at
+  the foot of its rocks and its Vind Plushie on the cell's own plushie at the summit; the Magma Flow's
+  Crazed Fire Elemental over the lava in the middle; the Strain Maw's Maw in the pit's mouth and its
+  Box of Sweet Kicks outside the rim.
   `place/2` puts an offset on a plot. A layout belongs to a plug world
   (`worldIdPlug00..03`, by the plug's facing): a facing whose world has none gets no units.
   """
@@ -182,7 +201,24 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
   # Plug world id => the discs {dx, dz, radius} that are its challenges' area, for a plug whose
   # area is less than its plot (`area/2`). The Ice Pond's: the ice, and the ground within 3 m of
   # its scanner (with the margin, the scanner's 5 m use reaches no farther).
-  @shapes %{1966 => @ice ++ [{elem(@ice_pond_scanner, 0), elem(@ice_pond_scanner, 2), 3.0}]}
+  @shapes %{
+    1966 => @ice ++ [{elem(@ice_pond_scanner, 0), elem(@ice_pond_scanner, 2), 3.0}],
+    1970 => [
+      {-1.25, -0.5, 12.5},
+      {-1.25, -16.5, 7.5},
+      {-1.25, -23.5, 7.5},
+      {-1.25, 16.5, 7.5},
+      {-1.25, 23.5, 7.5}
+    ]
+  }
+
+  # Plug world id => the least height above the plot's ground of its challenges' area (`area/2`), for
+  # a plug whose challenge is played up off the ground. The Protostar Hazard Training Course's: its
+  # Training Platform, whose floor is 12.7 m up (the octagon and both end squares of
+  # PRP_LargeProtostarPlatform_Floating_000, its discs in `@shapes`), from 2.2 m under it: Evasive
+  # Maneuvers' row names the platform's trigger volume ("Return to the Training Platform to complete the
+  # challenge!"), and a player on the ground under it is not on it.
+  @floors %{1970 => 10.5}
 
   # Plug world id => units as {Creature2 id, {dx, dy, dz} from the cell's centre and ground, yaw}.
   # Derived from the props of the plug's cell in Map\HousingPlugs00 (see the moduledoc). East is +x
@@ -283,6 +319,138 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
       {37_868, {4.5, 0.5, 13.5}, 0.0, %{stand_state: @trapper_lit}},
       {37_873, {-12.0, 0.5, -7.5}, 0.0, %{stand_state: @trapper_lit}},
       {37_874, {12.5, 0.5, -8.0}, 0.0, %{stand_state: @trapper_lit}}
+    ],
+    # Garbage Dump (plug 345, facing 2): world 1963, cell x -19744..-19712, z -32544..-32480, ground
+    # -1016.625. Its mound fills the middle of the cell (its top about 16 to 20 m up, x -11..11,
+    # z -14..18) with the chimney, a ship's engine (PRP_Ship_DefianceParts_TransportBackEngine_000),
+    # standing on its north side to 27.5 m; the grass round it is 2.12 m under the cell's ground. The
+    # client has seven piles ("The Pile!", Chua pipes): six that can be used and Med 1 (42374), whose
+    # AnimState prerequisite (level under 1) never lets it be used. The six stand on the mound's
+    # surface: Highest on the chimney's top, High 1 at the chimney's foot on the top, High 2 on the
+    # upper slope above the red armchair, Med 2 on the middle of the west slope, Low by the pipes at
+    # the east foot and Low 2 at the south-west foot. Guess, after the recordings (a pile at the
+    # chimney's top, upper ones by the crates and above the armchair, low ones at the foot); no
+    # source gives their places. Their dives: `BezgelorWorld.Scripts.Housing.DumpDiving`.
+    1963 => [
+      {42_372, {-0.5, 27.52, -12.0}, 0.0},
+      {42_376, {2.0, 17.73, -4.5}, 0.0},
+      {42_377, {-1.5, 14.99, 7.0}, 0.0},
+      {42_375, {-9.0, 6.81, -2.0}, 0.0},
+      {42_276, {9.5, 0.85, 6.5}, 0.0},
+      {42_371, {-5.5, -0.19, 12.0}, 0.0}
+    ],
+    # Flying Saucer (plug 357, every facing): world 1951, cell x -22304..-22272, z -29472..-29440,
+    # ground -1024.125. The pen is the trampled hay in the middle of the cell, inside its ring of six
+    # rope fences about 12 m from the centre (PRP_Fence_RopePellWood_Brown_004), the shack, the bench
+    # and the hay bales outside it. The client gives the plug one unit with no model of its own, the
+    # Invisible Signal Point (51066): it stands at the pen's centre and runs the abductions
+    # (`BezgelorWorld.Scripts.Housing.InterceptTheIkthians`), which bring the animals, the saucers
+    # and their beams.
+    1951 => [
+      {51_066, {0.0, 0.0, 0.0}, 0.0}
+    ],
+    # Medical Station (plug 181, every facing): world 1755, cell x -25376..-25344, z -26912..-26880,
+    # ground -1024.125. Its five beds are the cell's props: three PRP_Bed_CotMedicalIV_Grey_001 side
+    # by side in the ward east of the centre (turned -90 degrees, their mattresses 1.2 to 1.35 m up),
+    # the same bed alone in the west quadrant (turned 18.3 degrees, inclined, 1.3 to 1.45 m) and the
+    # stretcher PRP_Bed_CotMedicalIV_Grey_000 south-east of the centre (turned -26.9 degrees, 1.7 to
+    # 1.8 m). The client has five Invisible Spawn Points for the station (Creature2 56195 to 56199,
+    # "Invisible Spawn Point 1" to "5"): one on each mattress, facing along its bed. The patients
+    # lie there (`BezgelorWorld.Scripts.Housing.Medic`).
+    1755 => [
+      {56_195, {5.31, 1.25, 3.26}, -1.5708},
+      {56_196, {5.79, 1.25, 6.07}, -1.5708},
+      {56_197, {5.02, 1.25, 8.77}, -1.5708},
+      {56_198, {-7.64, 1.4, -4.36}, 0.3194},
+      {56_199, {3.7, 1.75, -3.18}, -0.4695}
+    ],
+    # Protostar Hazard Training Course (plug 375, every facing): world 1970, cell x -18720..-18688,
+    # z -32032..-31968, ground -1024.125. Its Training Platform (PRP_LargeProtostarPlatform_Floating_000)
+    # floats 12.7 m up on four arms: an octagon (x -13.5..11, z -13..12) with the raised round pad of
+    # its emblem in the middle (12.9 m, about 5 m across, at x -1.2, z -1.1) and a square at each end
+    # (x -8.5..6, z 12.5..26.5 and -13.5..-27). The recordings show the Training Console and the
+    # Protostar Grav Lift beside each other on the ground under the platform's edge, the lift throwing
+    # the player up onto it; they stand east of the octagon here, the console facing the lift (a
+    # **guess**: no source gives their places). The hazards' casters: `EvasiveManeuvers`.
+    1970 => [
+      {47_070, {15.0, 0.0, 2.0}, 0.451},
+      {46_991, {13.5, 0.0, -1.1}, 0.0}
+    ],
+    # Spooky Graveyard (plug 348, facing 2): world 1965, cell x -20256..-20224, z -32032..-31968,
+    # ground -1024.375. Its graves are the cell's props: a hill of them at the north end (up to 2.2 m),
+    # a row along the east edge and a hollow at the south end (to 1.2 m down) under the crypt, the
+    # tall monument PRP_GraveStone_GenericCross_Grey_000 (5.12 east, 19.56 south, scale 0.59: 9.5 m
+    # wide, 21 m high). The client's units are drawn as the invisible man (their display group says
+    # so): the props draw what they stand for, and each unit stands on the ground beside its prop, on
+    # the open side (inside a prop the client finds no line of sight to it). The crypt's Call to the
+    # Spirits! in front of the crypt's north face; the four gravestones a player wakes, by four props
+    # spread over the plot (which prop is which gravestone is a **guess**: the recordings show a
+    # horned slab, a rounded one, a cross on a pole and a tilted plank). The spirits, the dig spots
+    # and what is dug up: `BezgelorWorld.Scripts.Housing.HeartAndSouls`.
+    1965 => [
+      {46_384, {5.1, -0.93, 15.0}, 0.0},
+      # Imposing Gravestone: the horned Drakken grave of the east row (PRP_Grave_Drakken_001).
+      {46_503, {7.6, -0.06, -6.1}, 0.0},
+      # Plain Gravestone: the rounded stone on the north hill (PRP_GraveStone_SanctuaryCommon_Grey_002).
+      {46_501, {-0.2, 1.66, -16.2}, 0.0},
+      # Opulent Gravestone: the tall stone in the south hollow (PRP_GraveStone_ImperuimMilitary_Grey_000).
+      {46_361, {-4.74, -0.87, 15.4}, 0.0},
+      # Grimy Gravestone: the small stone at the south of the east row (PRP_GraveStone_SanctuaryCommon_Grey_000).
+      {46_349, {10.0, 0.0, 6.3}, 0.0}
+    ],
+    # Anti-Air Defense Tower (plug 193, every facing): world 1767, cell x -28448..-28416, z
+    # -24864..-24832, ground -1024.375. The tower (PRP_Building_SniperTower_Generic_000, 0.79 east,
+    # 0.35 north) stands in a hollow 3.1 m deep; its round platform's floor is 23.7 m up (the cell's
+    # sandbags on it, PRP_SandbagWall_ImperiumMilitaryCurved_TanBrown_000 at 23.74 m) with the two
+    # rocket launchers on its rim (WPN_Launcher_Generic_019 at 24.03 m). The Rocket Launcher units
+    # (drawn as the invisible man) stand on those props; the Teleporter, a pad of its own model, on
+    # the ground in the middle of the tower's base, and the Teleport Destination in the middle of the
+    # platform, where the recordings show them. The Steamgliders: `BezgelorWorld.Scripts.Housing.SteamgliderFlurry`.
+    1767 => [
+      {49_724, {3.24, 24.03, 0.2}, 0.0},
+      {49_724, {-1.96, 24.03, 0.21}, 0.0},
+      {49_790, {0.79, -3.14, -0.35}, 0.0},
+      {49_791, {0.79, 23.9, -0.35}, 0.0}
+    ],
+    # The Webbed Wood (plug 271, facing 2): world 1910, cell x -23328..-23296, z -29984..-29920,
+    # ground -1024.25. A path runs the plot's length between twisted trees, from the lampposts and the
+    # warning sign at its south end to the webs, the spider's nest eggs and the pumpkins at its north
+    # end. The client's Invisible Spawn Point of the plug (49421) stands there, 4 m east and 18 m north,
+    # between the pumpkins (PRP_Pumpkin_OrangePumpkin_Orange_000 and _002, 6.2 to 7.3 east, 19.4
+    # north) and the nest's egg, facing down the path: Anachronondax waits there ("the far end of
+    # the path by a web and pumpkins" in a recording; the spot is a **guess**).
+    # `BezgelorWorld.Scripts.Housing.Eggbeater`.
+    1910 => [
+      {49_421, {4.0, -0.25, -18.0}, :math.pi()}
+    ],
+    # Shardspire Canyon (plug 353, facing 2): world 1969, cell x -19232..-19200, z -32032..-31968,
+    # ground -1022.5. Rocks and floating loftite climb about 160 m to a summit at the north end. The
+    # cell draws a vind plushie there (PRP_Plushie_Vind_000, 7.0 west, 15.0 north, its collision mesh
+    # 158.8 to 160.7 m up): the Vind Plushie (42407) stands on the top of that mesh, where the client's
+    # sight test reaches it, drawn as the invisible man, as the prop draws the plushie. The Plushie
+    # (42406) that starts the climb stands on the grass at the foot, in front of the small slab at the
+    # north end of the stepped rocks, where a recording shows it; derived from the recording and the
+    # cell's props. `BezgelorWorld.Scripts.Housing.TopOfTheWorld`.
+    1969 => [
+      {42_406, {-4.0, -0.1, -22.0}, 0.0},
+      {42_407, {-7.0, 160.2, -15.0}, 0.0, %{display_info: @invisible_display}}
+    ],
+    # Magma Flow (plug 379, every facing): world 1968, cell x -18720..-18688, z -32544..-32480,
+    # ground -1024.0. A lava stream runs the plot's length, grass and ash beside it. The Crazed Fire
+    # Elemental (49011) floats over the lava in the middle, where a recording shows it. Its fires
+    # and the Primal Blazes: `BezgelorWorld.Scripts.Housing.StompingGrounds`.
+    1968 => [
+      {49_011, {1.0, 0.2, 2.0}, 0.0}
+    ],
+    # Strain Maw (plug 515, every facing): world 3036, cell x -21792..-21760, z -23840..-23808,
+    # ground -1024.0. A pit about 10 m deep with a mouth at its bottom, its rim 7 to 9 m from its middle
+    # (0.8 east, 1.6 south), flat grass round it. The Maw (62586, invisible) is in the mouth and runs
+    # the challenge; the Box of Sweet Kicks (62670) stands on the grass 3 m outside the rim, as a
+    # recording shows it (which side of the maw is a **guess**).
+    # `BezgelorWorld.Scripts.Housing.GiveEmTheBoot`.
+    3036 => [
+      {62_586, {0.8, -6.0, 1.6}, 0.0},
+      {62_670, {0.8, 0.2, 13.0}, 0.0}
     ]
   }
 
@@ -403,14 +571,24 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
 
   @doc """
   The area of the challenges of plug world `world` on a plot (`area/1`): for a plug whose area is
-  less than its plot (the Ice Pond's ice and scanner), with `discs: [{x, z, radius}]` placed on the
-  plot, in which `inside?/2` also wants the position.
+  less than its plot (the Ice Pond's ice and scanner, the Protostar Hazard Training Course's
+  platform), with `discs: [{x, z, radius}]` placed on the plot, in which `inside?/2` also wants the
+  position, and for one played up off the ground (the platform) a `floor:`, the least height above
+  the plot's ground there.
   """
   @spec area(non_neg_integer(), non_neg_integer() | nil) :: map() | nil
   def area(socket_id, world) do
     case {area(socket_id), Map.get(@shapes, world)} do
-      {%{} = area, [_ | _] = discs} -> Map.put(area, :discs, place_discs(discs, area))
-      {area, _} -> area
+      {%{} = area, [_ | _] = discs} ->
+        area = Map.put(area, :discs, place_discs(discs, area))
+
+        case Map.get(@floors, world) do
+          nil -> area
+          floor -> Map.put(area, :floor, floor)
+        end
+
+      {area, _} ->
+        area
     end
   end
 
@@ -424,10 +602,14 @@ defmodule BezgelorWorld.Housing.PlugChallenges do
   end
 
   @doc """
-  Is `position` in the area (`area/1`, `area/2`), its margin included? Height does not matter. An
-  area with discs wants the position within one of them too, the margin added to its radius.
+  Is `position` in the area (`area/1`, `area/2`), its margin included? Height does not matter, but
+  for an area with a `floor:` (no lower than that above its ground). An area with discs wants the
+  position within one of them too, the margin added to its radius.
   """
   @spec inside?(map() | nil, {number(), number(), number()} | nil) :: boolean()
+  def inside?(%{floor: floor, y: ground} = area, {_x, y, _z} = position),
+    do: y >= ground + floor and inside?(Map.delete(area, :floor), position)
+
   def inside?(%{discs: discs} = area, {x, _y, z} = position) do
     inside?(Map.delete(area, :discs), position) and
       Enum.any?(discs, fn {cx, cz, r} -> (x - cx) ** 2 + (z - cz) ** 2 <= (r + @margin) ** 2 end)

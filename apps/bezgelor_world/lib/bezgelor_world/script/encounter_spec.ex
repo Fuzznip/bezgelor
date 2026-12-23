@@ -226,7 +226,22 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   docs/design/designed-values.md).
   """
   @spec engage_range(map()) :: float() | nil
-  def engage_range(%{auto_attack: false, abilities: abilities}) do
+  def engage_range(%{auto_attack: false, abilities: abilities}), do: least_target_range(abilities)
+  def engage_range(_spec), do: nil
+
+  @doc """
+  How close (units) a creature that swings its model's attack (`auto_attack: true`) comes when that attack shoots
+  farther: the least Spell4 `max_range` of the abilities it casts at its current target, as `engage_range/1`. Its
+  script casts them on their timers with no test of range, and a cast beyond it can miss (`Spell.Caster`): Stew-Shaman
+  Tugga's staff shoots from 25 m and his Fire Bolt reaches 12. nil when it casts none at its target with a range, or
+  names its own attacks (`Zone.CreatureCombat` `standoff/5`; designed, docs/design/designed-values.md).
+  """
+  @spec standoff_range(map()) :: float() | nil
+  def standoff_range(%{auto_attack: true, abilities: abilities}), do: least_target_range(abilities)
+  def standoff_range(_spec), do: nil
+
+  # The least Spell4 max_range of the abilities cast at the current target, nil for none.
+  defp least_target_range(abilities) do
     ranges =
       for %{target: :target, hazard: nil, spell4_id: id} when is_integer(id) <- abilities,
           {:ok, %{max_range: range}} when is_number(range) and range > 0 <- [BezgelorData.Store.get(:spells, id)],
@@ -234,8 +249,6 @@ defmodule BezgelorWorld.Script.EncounterSpec do
 
     if ranges != [], do: Enum.min(ranges)
   end
-
-  def engage_range(_spec), do: nil
 
   defp spell_reach(spell4_id) do
     max_range =

@@ -303,7 +303,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
           info.objectives
           |> Enum.with_index()
           |> Enum.any?(fn {o, i} ->
-            o.type == @complete_event and o.data == event_id and
+            o.type == @complete_event and o.data == event_id and not BezgelorData.QuestHoldouts.holdout?(o.id) and
               not complete?(o, Enum.at(quest.objectives, i))
           end)
 

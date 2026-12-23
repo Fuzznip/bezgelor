@@ -29,6 +29,7 @@ defmodule BezgelorWorld.Warmup do
     {:pets, &BezgelorWorld.Zone.Pets.warm/0},
     {:quest_abilities, &BezgelorWorld.Quest.Abilities.warm/0},
     {:self_blocking_spells, &BezgelorWorld.Spell.SelfBlocking.spells/0},
+    {:live_event_auras, &BezgelorWorld.Zone.LiveEventAuras.spells/0},
     {:objective_rules, &BezgelorWorld.Quest.ObjectiveRules.warm/0},
     {:checklist_index, &BezgelorWorld.Quest.ChecklistIndex.objective_keys/0},
     {:scan_steps, &BezgelorWorld.Quest.ScanSteps.all/0},

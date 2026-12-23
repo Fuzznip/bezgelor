@@ -30,6 +30,8 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  import BezgelorWorld.TestHelpers, only: [stop_zone: 1]
+
   # A city's spawns load for longer than a test's 60 s once the respawn periods are waited out.
   @moduletag timeout: 600_000
   @load_timeout 300_000
@@ -98,6 +100,10 @@ defmodule BezgelorWorld.LiveEvents.WinterfestSnowblowerTest do
     Application.put_env(:bezgelor_world, :live_events, ["winterfest"])
     Application.delete_env(:bezgelor_world, :live_event_calendar_on)
     Application.delete_env(:bezgelor_world, :live_event_overrides)
+
+    # A capital that still runs from an earlier test does not hear of the event set here (`put_env` tells no
+    # zone), so it would stand without the event's units: each test starts its own.
+    for %{world: world} <- Map.values(@quests), do: stop_zone(world)
 
     on_exit(fn ->
       for {key, value} <- before do

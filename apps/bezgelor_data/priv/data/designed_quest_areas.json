@@ -1,5 +1,5 @@
 {
- "_comment": "Designed places for EnterArea (22) quest objectives that have neither a map marker nor a QuestDirection location (#400). Retail completed them inside a TriggerVolume2 (a server table that is not in the client data); each record here stands in for that volume with `world_locations` (WorldLocation2 ids: being inside one completes the objective, radius at least 15) or `zones` (WorldZone ids: entering one, or a sub-zone of it, completes it). A record with `\"replace\": true` takes the place of markers the objective does have, for a marker that counts the step somewhere it is not done. `columns` (the ground under a marker the player cannot reach): within `radius` of WorldLocation2 `world_location` sideways, from `depth` below it up to it. Every record is a designed value (docs/design/designed-values.md, Quests); `basis` says what the place comes from. Read by BezgelorWorld.Quest.DesignedAreas.",
+ "_comment": "Designed places for EnterArea (22) quest objectives that have neither a map marker nor a QuestDirection location (#400). Retail completed them inside a TriggerVolume2 (a server table that is not in the client data); each record here stands in for that volume with `world_locations` (WorldLocation2 ids: being inside one completes the objective, radius at least 15) or `zones` (WorldZone ids: entering one, or a sub-zone of it, completes it). A record with `\"replace\": true` takes the place of markers the objective does have, for a marker that counts the step somewhere it is not done. A record with `\"place\": true` is for a step whose `data` is not what the step is about: it is done at the place, not by a unit. `columns` (the ground under a marker the player cannot reach): within `radius` of WorldLocation2 `world_location` sideways, from `depth` below it up to it. Every record is a designed value (docs/design/designed-values.md, Quests); `basis` says what the place comes from. Read by BezgelorWorld.Quest.DesignedAreas.",
  "areas": [
   {
    "objective_id": 10202,
@@ -114,6 +114,46 @@
    "stand_in": true,
    "provenance": "guess",
    "basis": "Better, Faster, Stronger (level 9; issue 1056, reports 1216, 1461, 2374). \"Find the Webwood Queen\" is an ActivateEntity with no data and TargetGroup 6699 (the Webwood Queen, an elite). In retail the Spiderbot Controller turned the player into a Webwood Spiderbot (Spell4 36101) who sneaked up to her. No client table links the controller's spell (36063) to that disguise and the server does not change a player's model yet, so the step could only be done by defeating the elite. Reaching the queen's own marker, WorldLocation2 25100 (radius 7, read as 15 m), also does the step; the objective's other marker, 25101, is the controller and is not used. Defeating her still counts. Interim: it stays until the spiderbot disguise is built and checked in a client."
+  },
+  {
+   "objective_id": 17874,
+   "quest_id": 9185,
+   "world_locations": [
+    43518
+   ],
+   "place": true,
+   "provenance": "derived",
+   "basis": "The Game's Afoot (Dominion, level 50; issue 2742): 'Locate Stephanus the Traitor in the Exanite Resonance Tower' is an ActivateEntity whose `data` 8701 names the placeholder '[PH] Warmaster Vek' in Creature2; as a TargetGroup it is the Explosives of the step before. Neither is in the tower. The step is done at its own marker, WorldLocation2 43518, the tower's centre."
+  },
+  {
+   "objective_id": 17645,
+   "quest_id": 9179,
+   "world_locations": [
+    43518
+   ],
+   "place": true,
+   "provenance": "derived",
+   "basis": "The Game's Afoot (Exile, level 50), the twin of 17874: 'Locate Trinette the Renegade in the Exanite Resonance Tower' has `data` 55057, Trinette's Datachron, which is captured 410 m from the tower. The step is done at its own marker, WorldLocation2 43518, the tower's centre."
+  },
+  {
+   "objective_id": 16621,
+   "quest_id": 9180,
+   "world_locations": [
+    43518
+   ],
+   "place": true,
+   "provenance": "derived",
+   "basis": "Endgame (Exile, level 50): 'Search for Trinette at the Eldan Resonance Tower' has `data` 55061, Trinette herself, who stands in the Control Room under the tower, the place of the next step. Its marker, WorldLocation2 42848, is the tower's centre, as WorldLocation2 43518 is."
+  },
+  {
+   "objective_id": 17877,
+   "quest_id": 9186,
+   "world_locations": [
+    43518
+   ],
+   "stand_in": true,
+   "provenance": "derived",
+   "basis": "Endgame (Dominion, level 50), the twin of 16621: 'Find Stephanus the Traitor at the Eldan Resonance Tower' has no `data` and TargetGroup 8717 (three Epsilon Squad Scientists and a Portable Generator), units that stand in no capture. Its marker, WorldLocation2 43518, is the tower's centre."
   },
   {
    "objective_id": 12734,

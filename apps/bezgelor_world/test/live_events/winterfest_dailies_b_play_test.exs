@@ -32,6 +32,8 @@ defmodule BezgelorWorld.LiveEvents.WinterfestDailiesBPlayTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  import BezgelorWorld.TestHelpers, only: [stop_zone: 1]
+
   alias BezgelorWorld.LiveEvents
 
   alias BezgelorWorld.Quest.{
@@ -117,6 +119,10 @@ defmodule BezgelorWorld.LiveEvents.WinterfestDailiesBPlayTest do
     Application.put_env(:bezgelor_world, :live_events, ["winterfest"])
     Application.delete_env(:bezgelor_world, :live_event_calendar_on)
     Application.delete_env(:bezgelor_world, :live_event_overrides)
+
+    # A capital that still runs from an earlier test does not hear of the event set here (`put_env` tells no
+    # zone), so it would stand without the event's units: each test starts its own.
+    for {_side, world} <- @capital, do: stop_zone(world)
 
     on_exit(fn ->
       for {key, value} <- before do

@@ -192,6 +192,10 @@ defmodule BezgelorWorld.E2E.PathMissionsSessionTest do
     client =
       TestClient.send_packet(client, :client_entity_select, <<crystal.entity.guid::little-32>>)
 
+    # The Scan key (0x015F): targeting alone scans nothing.
+    client =
+      TestClient.send_packet(client, :client_path_scientist_dismiss_scanbot_path_action, <<>>)
+
     {client, {false, 20}} = mission_update(client, 160)
     TestClient.close(client)
   end

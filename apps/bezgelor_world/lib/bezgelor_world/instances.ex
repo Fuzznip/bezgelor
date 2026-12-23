@@ -34,6 +34,7 @@ defmodule BezgelorWorld.Instances do
   alias BezgelorData.Store
   alias BezgelorWorld.Instances.{Manager, Rules}
   alias BezgelorWorld.LiveEvents
+  alias BezgelorWorld.LiveEvents.SafeSpots
 
   alias BezgelorProtocol.Packets.World.{
     ServerGenericError,
@@ -145,7 +146,8 @@ defmodule BezgelorWorld.Instances do
 
     cond do
       not Rules.instanced?(world_id) ->
-        {:ok, Map.merge(location, %{instance_id: @open_world, instance: nil})}
+        # Off a place the live events' decoration takes up (LiveEvents.SafeSpots).
+        {:ok, location |> Map.merge(%{instance_id: @open_world, instance: nil}) |> SafeSpots.arrival()}
 
       # A live event's own world while the event is off.
       not LiveEvents.world_open?(world_id) ->
@@ -308,10 +310,16 @@ defmodule BezgelorWorld.Instances do
   select): its saved place, unless that is in an instanced world. Then the
   instance it logged out in, if it still runs, the character may enter it
   and the relog is within `Rules.relog_grace_ms/0`; otherwise its return
-  location. Returns `{spawn, session_changes}`.
+  location. In the open world, off a place the live events' decoration takes up
+  (`BezgelorWorld.LiveEvents.SafeSpots`). Returns `{spawn, session_changes}`.
   """
   @spec login_spawn(map(), map()) :: {map(), map()}
   def login_spawn(character, spawn) do
+    {spawn, changes} = saved_spawn(character, spawn)
+    {SafeSpots.arrival(spawn), changes}
+  end
+
+  defp saved_spawn(character, spawn) do
     cond do
       # A residence: back into it, or the character's own (BezgelorWorld.Housing).
       Rules.kind(spawn.world_id) == :residence -> BezgelorWorld.Housing.login_spawn(character, spawn)

@@ -1,0 +1,357 @@
+defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
+  @moduledoc """
+  An instance is reset (`Instances.force_reset/2`: `/c instance kill`, Reset on the admin page, a live event that
+  closes, a match that ends) while a player is on the way into it, over a real TCP session with an expedition,
+  Evil from the Ether (world 3404).
+
+  The reset sends out the players who are inside. One on the way in is not inside yet, so the arrival has to do it:
+  whatever the moment, the player ends up where they came from, on the same connection and in a zone that runs.
+
+    * the transfer is being put together;
+    * the client is loading;
+    * the zone stops while it takes the player in (also when it is not a reset and the instance is still known);
+    * a group: one is inside, the other arrives after the zone has stopped or in the two seconds before;
+    * a player who is inside loads the instance again (the wake at the Holo-Crypt).
+
+  A moment inside the server's work is held from outside: a process that is suspended (`:sys.suspend/1`), or the
+  telemetry event of the database query the connection makes at that point.
+  """
+  use BezgelorDb.DataCase
+
+  import BezgelorWorld.TestHelpers, only: [wait_until: 1, wait_until: 2]
+
+  alias BezgelorCore.EntityId
+  alias BezgelorDb.{Accounts, Characters}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.{Instances, ProcessLookup, TestClient, WorldManager}
+  alias BezgelorWorld.Instances.Manager
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, WorldSupervisor}
+
+  @moduletag timeout: 400_000
+
+  @efte 3404
+  # A small open world without spawns to come from.
+  @open 625
+  @home {@open, 1}
+  @from {10.0, 20.0, 30.0}
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :instance_reset_arrival_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:instance_reset_arrival_listener) end)
+    {:ok, port: TcpListener.get_port(:instance_reset_arrival_listener)}
+  end
+
+  setup do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+
+      for {world, id} <- Enum.map(Instances.list(), & &1.key) ++ [@home] do
+        Instances.force_reset({world, id})
+        InstanceSupervisor.stop_instance(world, id)
+      end
+    end)
+  end
+
+  test "reset while the transfer is put together: the player is sent back on arrival", ctx do
+    p = log_in(ctx.port, "Built")
+
+    # The return location is written after the instance is there and the player has left the open world.
+    hold = hold_query(p, "character_instance_returns")
+    p = ask_in(p)
+    held(hold)
+    reset(loading_key())
+    release(hold)
+
+    p |> expect_world(@efte) |> loaded() |> sent_back()
+  end
+
+  test "reset while the client is loading: the player is sent back on arrival", ctx do
+    p = ctx.port |> log_in("Loader") |> go_in()
+    key = loading_key()
+    reset(key)
+    wait_until(fn -> zone_pid(key) == nil end, 5_000)
+    p |> loaded() |> sent_back()
+  end
+
+  test "the zone stops while it takes the player in: still connected, and sent back", ctx do
+    p = ctx.port |> log_in("Arriver") |> go_in()
+    key = loading_key()
+    zone = zone_pid(key)
+
+    :ok = :sys.suspend(zone)
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    wait_until(fn -> asked_by?(zone, p.connection) end)
+    ref = Process.monitor(zone)
+    reset(key)
+    assert_receive {:DOWN, ^ref, :process, _, _}, 5_000
+    %{p | client: client} |> entered() |> sent_back()
+  end
+
+  # Not a reset: the world's supervisor stops the zone (as when another instance of the world keeps crashing), and
+  # the Manager still has the instance.
+  test "the zone goes while it takes the player in, and the instance is still known: sent back",
+       ctx do
+    p = ctx.port |> log_in("Orphan") |> go_in()
+    key = loading_key()
+    zone = zone_pid(key)
+
+    :ok = :sys.suspend(zone)
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    wait_until(fn -> asked_by?(zone, p.connection) end)
+    :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@efte), zone)
+    p = entered(%{p | client: client})
+    assert [%{key: ^key}] = Instances.list()
+    sent_back(p)
+  end
+
+  describe "a group, one inside and one loading" do
+    setup ctx do
+      a = log_in(ctx.port, "Inside")
+      b = log_in(ctx.port, "Outside")
+      {a, b} = group_up(a, b)
+      a = a |> go_in() |> loaded()
+      key = session(a).zone_key
+      b = go_in(b)
+
+      assert [%{key: ^key, occupants: occupants, reserved: reserved}] = Instances.list()
+      assert Map.keys(occupants) == [a.character.id]
+      assert Map.keys(reserved) == [b.character.id]
+      {:ok, a: a, b: b, key: key}
+    end
+
+    test "the second arrives when the zone has gone: both are back", %{a: a, b: b, key: key} do
+      reset(key)
+      sent_back(a)
+      wait_until(fn -> zone_pid(key) == nil end, 10_000)
+      b |> loaded() |> sent_back()
+    end
+
+    test "the second arrives in the two seconds before the zone stops: both are back", ctx do
+      %{a: a, b: b, key: key} = ctx
+      zone = zone_pid(key)
+
+      # The zone has the arrival in hand when the reset comes, and takes the player in after it.
+      :ok = :sys.suspend(zone)
+      client = TestClient.send_packet(b.client, :client_entered_world, <<0::little-16>>)
+      wait_until(fn -> asked_by?(zone, b.connection) end)
+      reset(key)
+      :ok = :sys.resume(zone)
+      b = entered(%{b | client: client})
+
+      wait_until(fn -> zone_pid(key) == nil end, 10_000)
+      sent_back(b)
+      sent_back(a)
+    end
+  end
+
+  test "a player inside who loads the instance again when it is reset (the wake) is sent back",
+       ctx do
+    p = ctx.port |> log_in("Waker") |> go_in() |> loaded()
+    key = session(p).zone_key
+
+    # What the zone asks of the connection for a wake at the Holo-Crypt (`Zone.DeathHooks`).
+    wake = %{world_id: @efte, position: {-420.0, -845.0, 120.0}, source: :holocrypt}
+    send(p.connection, {:teleport_to, Map.put(wake, :world_change, true)})
+    p = expect_world(p, @efte)
+    assert session(p)[:pending_teleport]
+    reset(key)
+    wait_until(fn -> zone_pid(key) == nil end, 10_000)
+    p |> loaded() |> sent_back()
+  end
+
+  # -- the end every one of them must have ---------------------------------------------------------
+
+  # The server sends the player out of the instance's world: the client gets a world change to where the player
+  # came from, loads it, and stands there. What the server is going to do about the arrival it has decided when the
+  # Manager and then the connection have worked off what they had, so nothing is waited for.
+  defp sent_back(p) do
+    _ = Manager.call(:list)
+    session = session(p)
+
+    unless get_in(session, [:pending_teleport, :location, :world_id]) == @open do
+      flunk(
+        "the player is left in world #{session[:world_id]}, instance #{session[:instance_id]}, " <>
+          "whose zone is #{if zone_pid(session[:zone_key]), do: "running", else: "gone"}, " <>
+          "and nothing sends them out"
+      )
+    end
+
+    p = p |> expect_world(@open) |> loaded()
+    assert session(p).zone_key == @home
+    refute session(p)[:pending_teleport]
+    {:ok, entity} = Instance.get_entity(@home, EntityId.player(p.character.id))
+    assert entity.position == @from
+    assert Process.alive?(p.connection)
+    p
+  end
+
+  defp reset(key) do
+    assert :ok = Instances.force_reset(key)
+    assert Instances.list() == []
+  end
+
+  # -- holding a moment ----------------------------------------------------------------------------
+
+  # Has `connection` a call waiting in the mailbox of the suspended process `pid`?
+  defp asked_by?(pid, connection) do
+    {:messages, messages} = Process.info(pid, :messages)
+    Enum.any?(messages, &match?({:"$gen_call", {^connection, _tag}, _request}, &1))
+  end
+
+  # Stop the player's connection at its next query of `source` (the event is raised in the process that asked).
+  defp hold_query(p, source) do
+    {test, connection} = {self(), p.connection}
+    id = "instance-reset-#{System.unique_integer([:positive])}"
+    on_exit(fn -> :telemetry.detach(id) end)
+
+    :ok =
+      :telemetry.attach(
+        id,
+        [:bezgelor_db, :repo, :query],
+        fn _event, _measurements, meta, _config ->
+          if self() == connection and meta[:source] == source do
+            :telemetry.detach(id)
+            send(test, {:held, id})
+
+            receive do
+              {:release, ^id} -> :ok
+            after
+              30_000 -> :ok
+            end
+          end
+        end,
+        nil
+      )
+
+    {id, connection}
+  end
+
+  defp held({id, _connection}), do: assert_receive({:held, ^id}, 10_000)
+  defp release({id, connection}), do: send(connection, {:release, id})
+
+  # -- the player ----------------------------------------------------------------------------------
+
+  defp log_in(port, name) do
+    email = "reset#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+    {x, y, z} = @from
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: ensure_realm().id,
+        name: name <> letters(System.unique_integer([:positive])),
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 167,
+        level: 25,
+        world_id: @open,
+        world_zone_id: 0,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.hello_realm(account.id, session_key, email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    p = loaded(%{client: TestClient.clear(client), character: character, connection: nil})
+    %{connection_pid: connection} = WorldManager.list_sessions()[account.id]
+    %{p | client: TestClient.clear(p.client), connection: connection}
+  end
+
+  # A number as letters: a group invitation names the player, and a name has no digits.
+  defp letters(number),
+    do: number |> Integer.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
+
+  # The client has loaded the world it was sent: ClientEnteredWorld, and the loading screen goes.
+  defp loaded(p) do
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    entered(%{p | client: client})
+  end
+
+  defp entered(p) do
+    {client, _} = TestClient.expect(p.client, :server_player_entered_world, 60_000)
+    %{p | client: client}
+  end
+
+  # `/c instance enter 3404` as the client sends it (ClientCheat).
+  defp ask_in(p) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_wide_string("instance enter #{@efte}")
+      |> PacketWriter.to_binary()
+
+    %{p | client: TestClient.send_packet(p.client, :client_cheat, payload)}
+  end
+
+  # The client has the world change and is loading the instance.
+  defp go_in(p), do: p |> ask_in() |> expect_world(@efte)
+
+  # ServerChangeWorld (its world id is the first 15 bits).
+  defp expect_world(p, world) do
+    {client, <<low, high, _::binary>>} = TestClient.expect(p.client, :server_change_world, 30_000)
+    assert Bitwise.band(low + high * 256, 0x7FFF) == world
+    %{p | client: client}
+  end
+
+  defp group_up(a, b) do
+    invite =
+      PacketWriter.new()
+      |> PacketWriter.write_wide_string(b.character.name)
+      |> PacketWriter.write_wide_string("")
+      |> PacketWriter.to_binary()
+
+    a_client = TestClient.send_packet(a.client, :client_group_invite, invite)
+
+    {b_client, <<group::little-64, _::bits>>} =
+      TestClient.expect(b.client, :server_group_invite_received)
+
+    response =
+      PacketWriter.new()
+      |> PacketWriter.write_uint64(group)
+      |> PacketWriter.write_bits(1, 1)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.to_binary()
+
+    b_client = TestClient.send_packet(b_client, :client_group_invite_response, response)
+    {b_client, _} = TestClient.expect(b_client, :server_group_join)
+    {a_client, _} = TestClient.expect(a_client, :server_group_member_add)
+    BezgelorWorld.Group.Manager.sync()
+    {%{a | client: a_client}, %{b | client: b_client}}
+  end
+
+  # -- what the server has -------------------------------------------------------------------------
+
+  defp session(p), do: :sys.get_state(p.connection, 30_000).session_data
+
+  defp zone_pid(key), do: ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key)
+
+  # The instance somebody is loading into: a place is kept, nobody is inside.
+  defp loading_key do
+    assert [%{key: {@efte, _} = key, occupants: occupants, reserved: reserved}] = Instances.list()
+    assert occupants == %{} and map_size(reserved) == 1
+    key
+  end
+end

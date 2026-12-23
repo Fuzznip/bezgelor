@@ -659,13 +659,24 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
   end
 
-  @doc "The ActionBarShortcutSet an ActionBarSet aura shows in ShortcutSet slot `slot`, or nil."
+  @doc """
+  The ActionBarShortcutSet an ActionBarSet aura shows in ShortcutSet slot `slot`, or nil. Of several, the
+  one applied last: its bar was sent last, so it is the one the client shows.
+  """
   @spec shown_bar(map() | nil, non_neg_integer()) :: non_neg_integer() | nil
   def shown_bar(info, slot) do
-    Enum.find_value(Map.values(auras(info || %{})), fn
-      %{action_bar: %{shortcut_set: ^slot, set_id: id}} -> id
-      _ -> nil
-    end)
+    (info || %{})
+    |> auras()
+    |> Map.values()
+    |> Enum.filter(&match?(%{action_bar: %{shortcut_set: ^slot}}, &1))
+    |> Enum.max_by(
+      &{Map.get(&1, :applied_at, 0), Map.get(&1, :effect_unique_id, 0)},
+      fn -> nil end
+    )
+    |> case do
+      nil -> nil
+      aura -> aura.action_bar.set_id
+    end
   end
 
   defp action_bar_event(_info, guid, {:added, %{action_bar: bar}}),

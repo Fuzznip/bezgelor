@@ -54,7 +54,9 @@ It runs these producers in order, into `--out`:
 3. `tools/tbl_extractor/item_special.py` writes `ItemSpecial.json` and `item_specials.json`.
    With `--client-dir`, `tools/tbl_extractor/model_events.py` then writes `ModelEvents.json`: the time
    each creature's and character's spell animation takes to reach its Hit, read from the models in
-   `ClientData.archive` (the server lands a swing's damage then). Without it the step is skipped.
+   `ClientData.archive` (the server lands a swing's damage then), which spell animations each has, and which
+   kind of weapon each ItemDisplay is (what a creature holds, and so strikes with). Without it the step
+   is skipped.
 4. `tools/terrain/extract_terrain.py` writes the terrain height files, but only when you pass
    `--terrain`. Those go to their own directory (see below), not into `--out`.
 
@@ -130,6 +132,10 @@ python3 -I tools/tbl_extractor/extract_game_data.py --only PositionalRequirement
 
 A server reads it at its next start; copy it to a server's data directory as in
 [docs/deploy/README.md](../../docs/deploy/README.md#game-data).
+
+`ModelEvents.json` is read from the client's models, so `--only` does not write it. Without its `itemweapons` table
+creatures fight as if they held nothing, and the server logs an error at start: run
+`extract_all.py --client-dir <install>/Patch --out <data>` again, which writes the other tables too.
 
 ## Related
 

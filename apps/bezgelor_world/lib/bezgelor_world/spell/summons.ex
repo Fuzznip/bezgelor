@@ -52,6 +52,12 @@ defmodule BezgelorWorld.Spell.Summons do
   """
 
   @effect_summon_creature 0x15
+  # "Create Portal - Capital City" (Spell4Base 38229) puts "Scientist - Invis Unit - Portal to Illium" (68264,
+  # Dominion) or "Scientist -Invis unit - Portal to Thayd" (68259, Exile); neither has an activate spell, so nobody
+  # could use the portal (GitHub #2589, #2574). The zones' portal abilities put the usable portals of the same
+  # capitals, "Scientist - Portal to Illium" (53899, activate 58846 "Portal CSI Teleport - Illium") and "Scientist -
+  # Portal to Thayd" (53902, 58851): the capital ability puts those. Designed (docs/design/designed-values.md).
+  @usable_portals %{68_264 => 53_899, 68_259 => 53_902}
   # A row with no durationTime: designed (none in the data says how long).
   @undated_ms 300_000
 
@@ -119,7 +125,7 @@ defmodule BezgelorWorld.Spell.Summons do
       Enum.min_max([Map.get(effect, :dataBits03) || 0, Map.get(effect, :dataBits04) || 0])
 
     %{
-      creature_id: Map.get(effect, :dataBits00),
+      creature_id: Map.get(@usable_portals, Map.get(effect, :dataBits00), Map.get(effect, :dataBits00)),
       source_spell4_id: Map.get(spell4, :id, 0),
       count: max(Map.get(effect, :dataBits02) || 1, 1),
       position: at.position,

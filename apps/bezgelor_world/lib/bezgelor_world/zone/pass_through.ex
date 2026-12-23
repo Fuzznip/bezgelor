@@ -31,6 +31,21 @@ defmodule BezgelorWorld.Zone.PassThrough do
 
   A step longer than 20 m in one update is a relocation (a teleport, a projector),
   not a run: only where it ends counts.
+
+  ## Units taken by touch
+
+  A few units are not scenery the player passes through but things the player picks up by
+  touching them: the Algoroc Loftite Crystal (13120) and the Golden Plushie of the SuperMall's
+  Bargain Basement (68341). Such a unit is taken for everybody: the first player whose movement
+  crosses it takes it, and it is despawned (`taken_by_touch?/1`). A unit that is `:gated` is taken
+  only while an objective credits it (`BezgelorWorld.Zone.ActivityHooks.crediting/4`): a shopper
+  who runs through the store before the count is open (or after it is done) takes nothing, and the
+  unit stays. Its trigger is a sphere about the spawn point (`touch_trigger/1`), not a column: the
+  Golden Plushies float at every height between the knee and the ceiling, so a column of 8 m would
+  take every plushie above or below the player at once. The sphere's radius is the ring a plushie
+  floats in (about 1.0 m in the recordings) plus the player's own hit radius (1.0 m, the radius the
+  zone gives a player), 2.0 m (designed, docs/design/designed-values.md). A unit taken by touch
+  that is `gated?/1` has no key: a press of it (ClientActivateUnit) is ignored (`touch_only?/1`).
   """
 
   alias BezgelorWorld.Spell.Unit
@@ -41,6 +56,82 @@ defmodule BezgelorWorld.Zone.PassThrough do
   @height 8.0
   # A longer step is a relocation, not movement.
   @max_step 20.0
+
+  # Units taken by touch, and whether an objective has to credit them for the touch to take them.
+  @taken_by_touch %{13_120 => :always, 68_341 => :gated}
+  # Creatures whose trigger is a sphere of the unit's hit radius plus the player's own.
+  @touch_sphere [68_341]
+  # The ring a Golden Plushie floats in, measured in the recordings (about 1.0 m, +-0.4 m), and the
+  # player's own hit radius (1.0 m: the radius the zone gives a player): the touch sphere's radius.
+  @touch_ring 1.0
+  @player_radius 1.0
+
+  @doc "Is creature `creature_id` a unit taken by touch, for everybody (see the moduledoc)?"
+  @spec taken_by_touch?(non_neg_integer()) :: boolean()
+  def taken_by_touch?(creature_id), do: Map.has_key?(@taken_by_touch, creature_id)
+
+  @doc "Is a touch of `creature_id` counted only while an objective credits the unit?"
+  @spec gated?(non_neg_integer()) :: boolean()
+  def gated?(creature_id), do: Map.get(@taken_by_touch, creature_id) == :gated
+
+  @doc "Is `creature_id` taken by touch and by nothing else (a press of it counts for nothing)?"
+  @spec touch_only?(non_neg_integer()) :: boolean()
+  def touch_only?(creature_id), do: gated?(creature_id)
+
+  @doc "The zone's pass-through units without the entry of unit `unit_id`: a plushie taken is not looked at again."
+  @spec drop(map(), non_neg_integer()) :: map()
+  def drop(state, unit_id) do
+    Map.put(
+      state,
+      :inert_units,
+      Enum.reject(Map.get(state, :inert_units) || [], fn {_, {id, _, _}} -> id == unit_id end)
+    )
+  end
+
+  @doc """
+  The trigger of a unit taken by touch that has a sphere of its own (`{:sphere, radius}`), else
+  `nil` (the Loftite Crystal's sphere is `BezgelorWorld.Zone.SpeedPads.radius/1`'s).
+  """
+  @spec touch_trigger(non_neg_integer()) :: {:sphere, float()} | nil
+  def touch_trigger(creature_id) when creature_id in @touch_sphere,
+    do: {:sphere, @touch_ring + @player_radius}
+
+  def touch_trigger(_creature_id), do: nil
+
+  @doc """
+  The zone's pass-through units with the unit `unit_id` of `creature_id` standing at `position`
+  added, when it is one with a touch trigger (`touch_trigger/1`): a unit a script spawns after the
+  zone has loaded (a restocked Golden Plushie) is touched like one placed at the start. The entries
+  of units of that kind that are gone (despawned, or no longer in the zone) are dropped at the same
+  time, so a station restocked again and again does not make every movement step scan the dead.
+  """
+  @spec index_spawned(map(), non_neg_integer(), non_neg_integer(), tuple()) :: map()
+  def index_spawned(state, unit_id, creature_id, position) do
+    case touch_trigger(creature_id) do
+      nil ->
+        state
+
+      trigger ->
+        entry = {position, {unit_id, creature_id, trigger}}
+        live = Enum.reject(Map.get(state, :inert_units) || [], &gone?(state, &1))
+        Map.put(state, :inert_units, [entry | live])
+    end
+  end
+
+  # An entry of a unit with a touch trigger of its own whose unit has gone from the zone.
+  defp gone?(state, {_position, {unit_id, creature_id, _trigger}}) do
+    touch_trigger(creature_id) != nil and
+      case state do
+        %{zone_creatures: %{creatures: creatures}} ->
+          case Map.get(creatures, unit_id) do
+            nil -> true
+            creature -> Map.get(creature, :despawned, false)
+          end
+
+        _ ->
+          false
+      end
+  end
 
   @doc "The radius of the column of pass-through creature `creature_id` (see the moduledoc)."
   @spec radius(non_neg_integer()) :: float()

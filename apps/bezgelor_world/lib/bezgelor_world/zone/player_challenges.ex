@@ -18,6 +18,7 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
   alias BezgelorCore.{Entity, EntityId, Fall}
   alias BezgelorProtocol.{Connection, PacketWriter}
   alias BezgelorWorld.{Challenge, CreatureProperties}
+  alias BezgelorWorld.Challenge.QuestCredit
   alias BezgelorWorld.Group.Manager, as: Groups
   alias BezgelorWorld.PublicEvent.Rewards
   alias BezgelorWorld.Quest.Relations
@@ -511,7 +512,12 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
       BezgelorWorld.Rewards.Tracks.challenge_completed(p.character_id, track, id, tiers)
     end
 
-    effect.(state, {:reward, guid, actions})
+    state = effect.(state, {:reward, guid, actions})
+
+    # The quest steps that ask for it ("Complete the Resonance Runner challenge").
+    Enum.reduce(QuestCredit.objectives(id, tiers), state, fn objective_id, state ->
+      effect.(state, {:quest_advance, guid, objective_id, 1})
+    end)
   end
 
   defp apply_item(state, guid, {:share, id}, effect), do: share(state, guid, id, effect)

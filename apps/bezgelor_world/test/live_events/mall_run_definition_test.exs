@@ -32,10 +32,9 @@ defmodule BezgelorWorld.LiveEvents.MallRunDefinitionTest do
     Data.template(@event).objectives |> Enum.map(& &1.id) |> MapSet.new()
   end
 
-  test "the mall has a definition for its event, started by entering its zone, for the instance" do
+  test "the mall has a definition for its event, started by its map script at an arrival, for the instance" do
     assert definition().id == @event
-    assert definition().start.kind == :zone
-    assert definition().start.zone_id == 4616
+    assert definition().start.kind == :script
     assert definition().scope == :instance
     assert is_binary(definition().label) and definition().label != ""
   end

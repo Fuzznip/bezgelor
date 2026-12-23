@@ -1,5 +1,5 @@
 {
-  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines of two climbs (kind trampoline, on_foot). A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for. The direction arrows (Creature2 72051) are not pads and are not listed. jump_pad: the ramps of the hoverboard courses.",
+  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines of two climbs (kind trampoline, on_foot). A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for; prerequisite_id: the Prerequisite a player must meet for it to fire. The direction arrows (Creature2 72051) are not pads and are not listed. jump_pad: the ramps of the hoverboard courses.",
   "speed_pads": [
     {"creature_id": 71787, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 71787 (HA15 Jump, Single, Apex 15) and Spell4 82607 (HA15 Hoverboard Jump, 15 Apex): the same tag in their internal names; the spell's ForcedMove (kind 11) has the arc height 15.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "The ramp the rider sees: PRP_Racing_JumpPad_002.m3 is 3.16 m to each side by its header bounds, times modelScale 1.25 = 3.95. The generic hit radius is 1.25."}},
     {"creature_id": 72040, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 72040 (HA15 Jump, Double, Apex 15) and Spell4 82607: as 71787.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "As 71787: the single ramp's half width; the wider ramp's edges are outside it."}},
@@ -99,6 +99,21 @@
       "kind": "speed_boost",
       "provenance": "derived",
       "basis": "Creature2 75868 and Spell4 88618: the same tag in their internal names."
+    },
+    {
+      "creature_id": 56509,
+      "spell4_id": 63132,
+      "kind": "holoring",
+      "on_foot": true,
+      "prerequisite_id": 26261,
+      "provenance": "derived",
+      "basis": "Creature2 56509 'Holoring - C1079 Challenge Ring' and Spell4 63132 'Speed Boost - C1079': the same tag in their internal names, the race Resonance Runner (challenge 1079) of Blighthaven. The boost is MoveSpeedMultiplier x1.4 for 4 s in a stack group of up to five. Prerequisite 26261 (challenge 1079 running) is the ring's own visibility prerequisite and the target condition of the telegraph of its aura 63126. Two retail recordings show a racer on foot boosted by each ring crossed.",
+      "trigger": {
+        "radius": 6.0,
+        "center_height": 3.0,
+        "provenance": "derived",
+        "basis": "Spell4 63126, the ring's aura: a telegraph box 10 m wide, 10 m high and 5 m deep. A sphere of 6 m round a point 3 m up covers 10.4 m of the ground."
+      }
     },
     {
       "creature_id": 73416,
@@ -240,6 +255,33 @@
         "center_height": 2.1,
         "provenance": "guess",
         "basis": "The barrel (display 22570, PRP_Barrel_SegmentedPlate_SilverCharcoal_001.m3) is 1.14 m to each side and 2.81 m high by its header bounds, times modelScale 1.5: 1.7 and 4.2 m. A sphere round its middle that holds a player on its top and one on the ground touching its side."
+      }
+    },
+    {"creature_id": 68923, "spell4_id": 78054, "kind": "shop_speed_pad", "script_opened": true, "on_foot": true, "trigger": {"radius": 0.7, "center_height": 0.0, "provenance": "derived", "basis": "Spell4 80273 (the pad's Speed Boost Aura) has telegraphs 15180 and 15181, circles of radius 0.2 m (param00). The player's hit radius is 0.5 m, so 0.2 + 0.5 = 0.7 m: a touch. Centred on the spawn point on the ground."}, "provenance": "derived", "basis": "Creature2 68923 (Shop/Drop speed pad). Its aura Spell4 80273 sits on the pad (effect 212413, type 17, target flag 1 = the caster; effect 212414, type 81 RavelSignal, target flag 4 = everybody in the telegraph). A shopper who touches the 0.7 m trigger sets off the signal, and the rider gets Spell4 78054 (type 11, property 100, 1.5 for 5 s) cast on itself, as the other on-foot pads do. Derived from those rows; the closed-station gating is the Shop's."},
+    {
+      "creature_id": 34260,
+      "spell4_id": 38226,
+      "kind": "leap_rune",
+      "on_foot": true,
+      "spells_at": [
+        {
+          "x": 2461.3,
+          "z": -3028.0,
+          "spell4_id": 38175
+        },
+        {
+          "x": 2592.5,
+          "z": -3165.9,
+          "spell4_id": 38175
+        }
+      ],
+      "provenance": "derived",
+      "basis": "Creature2 34260, 'Q7028 - Torine Leap Rune - Celestion T3 - Godwood tree', captured 8 times: two on each of the four floating islands of Surf's Way Up 7028 (WorldLocation2 26717 to 26720). Each faces one of the two neighbouring islands to within 10 degrees, six of them 161 to 166 m away and two 196 and 199 m. Spell4 38226 'Q7028 - Jumpjets - 300' (ForcedMove kind 14, 300 m, arc 100 m) and 38175 'Q7028 - Jumpjets - 365' (370 m, arc 110 m) are the only leaps named for the quest; each casts the quest's 'Winds of Vitara' 79148 after 4 s (no fall damage). The longer one goes to the two runes with the longer way (spells_at). No table links the rune to either spell, and the captured rune has no activate spell, so the server detects the step.",
+      "trigger": {
+        "radius": 2.5,
+        "center_height": 0.0,
+        "provenance": "guess",
+        "basis": "The runes of one island stand 10 to 17 m apart and 5 to 8 m from its middle: 2.5 m keeps the middle, where a leap should land, free. Half of the spells' 5 m range."
       }
     }
   ]

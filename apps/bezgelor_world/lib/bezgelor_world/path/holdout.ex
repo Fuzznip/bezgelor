@@ -1,7 +1,8 @@
 defmodule BezgelorWorld.Path.Holdout do
   @moduledoc """
-  Soldier holdouts (PathMission type 0), the rules (pure). NexusForever has
-  none; the run itself is the zone script `BezgelorWorld.Scripts.PathHoldout`.
+  Holdouts, the rules (pure): the Soldier's (PathMission type 0) and the quest steps that are
+  one (`BezgelorData.QuestHoldouts`). NexusForever has none; the run itself is the zone script
+  `BezgelorWorld.Scripts.PathHoldout`.
 
   What comes from the client:
 
@@ -28,11 +29,16 @@ defmodule BezgelorWorld.Path.Holdout do
       StopTheThievesTimed) by lasting `maxEventTime`, with waves every
       `maxTimeBetweenWaves`; the others by killing every wave (the next wave
       comes `maxTimeBetweenWaves` after the last, or #{3} s after a wave is
-      cleared), failing when `maxEventTime` runs out. Defend kinds also fail
+      cleared, whichever is sooner), failing when `maxEventTime` runs out. Defend kinds also fail
       when every defend unit died. WhackAMole, StopTheThieves and TowerDefense
       are run as kill waves (their burrows, thieves and towers aren't built);
     * it fails when every participant died or left (#{80} units from the
       holdout's place).
+
+  A quest's holdout brings its own waves and pause (`clear_pause_ms`), read from recordings, and its
+  attackers come in close together, as recorded: their ring has a radius of 3 units, not 20. Where a recording
+  shows them running in from far off, its record has the points they come from (`attackers/2`), and a wave can
+  come a while after it is announced (`wave_delay_ms/2`).
   """
 
   @leave_range 80.0
@@ -41,6 +47,9 @@ defmodule BezgelorWorld.Path.Holdout do
   @default_initial_ms 10_000
   @default_between_ms 30_000
   @spawn_radius 20.0
+  # A quest's attackers with no point of their own come in at the marker, in a group ("Defend the Gate": out from under
+  # its icon on the recording's minimap).
+  @quest_spawn_radius 3.0
 
   @timed [2, 3, 6, 8]
   @defend [1, 3]
@@ -74,11 +83,13 @@ defmodule BezgelorWorld.Path.Holdout do
   @doc "How near a Soldier must be to join when the holdout starts."
   def join_range, do: @join_range
 
-  @doc "Pause after a wave is cleared before the next."
-  def clear_pause_ms, do: scale(@clear_pause_ms)
+  @doc "Pause after a wave is cleared before the next: the plan's own, else designed."
+  def clear_pause_ms(%{clear_pause_ms: ms}) when is_integer(ms), do: scale(ms)
+  def clear_pause_ms(_plan), do: scale(@clear_pause_ms)
 
   # Tests run holdouts faster (`config :bezgelor_world, :holdout_time_scale`).
-  defp scale(ms),
+  @doc false
+  def scale(ms),
     do: max(round(ms * Application.get_env(:bezgelor_world, :holdout_time_scale, 1.0)), 1)
 
   @doc "Delay before the first wave (initialSpawnTime, else designed)."
@@ -96,18 +107,18 @@ defmodule BezgelorWorld.Path.Holdout do
   def max_time_ms(_), do: nil
 
   @doc """
-  Where wave `wave`'s `count` attackers appear: on a ring #{@spawn_radius}
-  units around the holdout, each wave turned a little so they don't stack.
+  Where wave `wave`'s `count` attackers appear: on a ring `radius` units
+  around the holdout (`spawn_radius/1`), each wave turned a little so they
+  don't stack.
   """
-  @spec positions({number(), number(), number()}, non_neg_integer(), pos_integer()) :: [
-          {float(), float(), float()}
-        ]
-  def positions({x, y, z}, wave, count) do
+  @spec positions({number(), number(), number()}, non_neg_integer(), pos_integer(), number()) ::
+          [{float(), float(), float()}]
+  def positions({x, y, z}, wave, count, radius \\ @spawn_radius) do
     offset = wave * 0.7
 
     for i <- 0..(count - 1)//1 do
       angle = offset + 2 * :math.pi() * i / max(count, 1)
-      {x + @spawn_radius * :math.cos(angle), y / 1, z + @spawn_radius * :math.sin(angle)}
+      {x + radius * :math.cos(angle), y / 1, z + radius * :math.sin(angle)}
     end
   end
 
@@ -120,8 +131,46 @@ defmodule BezgelorWorld.Path.Holdout do
     end
   end
 
+  @doc """
+  The creatures of a wave, one `{creature, point}` per creature to spawn: the `{x, z}` or `{x, y, z}` a quest's record
+  gives it, or nil for a place on the ring (`positions/4`).
+  """
+  @spec attackers(map(), non_neg_integer()) :: [
+          {non_neg_integer(), {float(), float()} | {float(), float(), float()} | nil}
+        ]
+  def attackers(plan, wave_index) do
+    from = Map.get(Enum.at(plan.waves, wave_index) || %{}, :from, [])
+    for {creature, i} <- plan |> wave_creatures(wave_index) |> Enum.with_index(), do: {creature, Enum.at(from, i)}
+  end
+
+  @doc "How long after a wave is announced its attackers come (a quest's record), or 0."
+  def wave_delay_ms(plan, wave_index) do
+    case Enum.at(plan.waves, wave_index) do
+      %{delay_ms: ms} when ms > 0 -> scale(ms)
+      _ -> 0
+    end
+  end
+
+  @doc """
+  The client's number of the last wave released, `wave` of them in all: the `waveIndex` of its PathSoldierEventWave row.
+  Most events number theirs 0, 1, 2 and on; 28 do not ("Gallow's Departed": 1, 2, 3, each three times over; the Soldier
+  missions 1336, 1536, 1604 and 2279: from 1). The client's `GetWavesReleased` (WildStar64.exe 0x140616cf0) counts the
+  different numbers up to the one it was sent, so the position in the list would leave that count behind.
+  """
+  @spec wave_number(map(), non_neg_integer()) :: non_neg_integer()
+  def wave_number(plan, wave) do
+    index = max(wave - 1, 0)
+    plan.event |> BezgelorData.Paths.event_waves() |> Enum.map(& &1.waveIndex) |> Enum.dedup() |> Enum.at(index, index)
+  end
+
   @doc "Is wave `wave_index` the boss wave?"
   def boss_wave?(plan, wave_index), do: match?(%{boss: true}, Enum.at(plan.waves, wave_index))
+
+  @doc "How far from the holdout's place its attackers appear."
+  def spawn_radius(plan), do: if(quest?(plan), do: @quest_spawn_radius, else: @spawn_radius)
+
+  @doc "Is the plan a quest step's holdout (`BezgelorData.QuestHoldouts`), not a Soldier mission's?"
+  def quest?(plan), do: is_map_key(plan, :quest_id)
 
   @doc "Number of waves."
   def wave_count(plan), do: length(plan.waves)

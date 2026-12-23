@@ -1359,6 +1359,13 @@
    "basis": "Retail recording: ZaFrostPet, 2014-06-27, https://www.youtube.com/watch?v=YISTZ4z37l4&t=35. Timer at the start: 1:51; started from the Codex (2014 client; the row read 'Race to the Unknown Failed!' before this retry); the tracker appears at 35.375 (none at 35.25, 8 fps) with 01:51, holds it to 36.0, 01:50 at 36.125: limit minus one second, so 112 s. Not a multiple of 5 s, but the client's medal tiers for this race are 45 and 56 s, and 112 s is twice 56."
   },
   {
+   "id": 681,
+   "name": "Eggbeater",
+   "duration_ms": 300000,
+   "provenance": "reference",
+   "basis": "Retail recording: ZaFrostPet, 'Egg-Beater Challenge from Large Spiderland FABkit', https://www.youtube.com/watch?v=6OsHS19R4Ac&t=17. Timer at the start: 4:59; housing challenge; the tracker slides in at 0:17.5 with 04:59 (1/15) as the first Spider Egg dies, 04:58 at 0:18; the first frame shows the limit minus one second, read as 5:00. The same in NERF HOUSING!, '[Challenge Guide] Eggbeater', https://www.youtube.com/watch?v=d10VPLElvtA&t=8 (04:59, 0/15, started from the challenge log)."
+  },
+  {
    "id": 682,
    "name": "Tending the Garden",
    "duration_ms": 300000,
@@ -1457,11 +1464,25 @@
    "basis": "Retail recording: Mirta, 'Let's Play Wildstar - 1 to 50 - Dominion - Part 18', 2018-11-02, https://www.youtube.com/watch?v=XzSjGebK0Xc&t=2284. Timer at the start: 5:00; 5:00 on the first frame at 69% (a kill started it and counted), 4:58 at 2285. The same time in: Kirsti, 'Let's Play WildStar [Part 110] - Home on the Range', 2015-05-11, https://www.youtube.com/watch?v=zj7Ykms7Klo&t=59; Wildstar Academy, 2014-08-24, https://www.youtube.com/watch?v=khGbrtQ5zvE&t=12."
   },
   {
+   "id": 739,
+   "name": "Dump Diving",
+   "duration_ms": 250000,
+   "provenance": "reference",
+   "basis": "Retail recording: Socially Awkward, 'Wildstar FABkit: Garbage Dump (Müllhalde)', 2014-06-23, https://www.youtube.com/watch?v=EHPiBMeXbWU&t=31. Timer at the start: 4:09; housing challenge; the tracker appears at 0:31.25 with 04:09 (0/50) after the first dive; 2014 client, read as 4:10. ZaFrostPet, 'WildStar Dump Diving Challenge from Garbage Dump FABkit', 2014-06-30, https://www.youtube.com/watch?v=9dVmcYGi5aw starts mid-run (04:07 at 0:00)."
+  },
+  {
    "id": 740,
    "name": "Shiny Vind Chase",
    "duration_ms": 75000,
    "provenance": "reference",
    "basis": "Retail recording: Wildstar Academy, 2014-08-21, https://www.youtube.com/watch?v=ucq1H4qGNCg&t=9. Timer at the start: 1:14; HUD at 0:09.0 with 01:14 (0/15), ticks to 01:13 at ~0:09.75; housing challenge."
+  },
+  {
+   "id": 742,
+   "name": "Heart and Souls",
+   "duration_ms": 300000,
+   "provenance": "reference",
+   "basis": "Retail recording: MoebiusGaming, https://www.youtube.com/watch?v=2zxm1r4E-Tw&t=33. Timer at the start: 4:59; housing challenge; the tracker reads 04:59 (0/8) at 0:33, after the cast on the crypt (\"Call to the Spirits!\") at 0:31-0:32; the first frame shows the limit minus one second, read as 5:00. Watch WildStar, https://www.youtube.com/watch?v=lTtF3aFp36I&t=58 shows 04:58 at 0:58.5."
   },
   {
    "id": 743,
@@ -1574,6 +1595,13 @@
    "duration_ms": 180000,
    "provenance": "reference",
    "basis": "Retail recording: FlamingGnats, 'Wildstar Dominion Playthrough - 35 - Trials of the Radiant Legion', 2018-10-31, https://www.youtube.com/watch?v=zzzW24AIrSA&t=3163. Timer at the start: 3:00; 3:00 on two frames, 0/2. The same time in: Mirta, 'Let's Play Wildstar - 1 to 50 - Dominion - Part 16', 2018-10-30, https://www.youtube.com/watch?v=TCXTdQXSVxU&t=1979."
+  },
+  {
+   "id": 988,
+   "name": "Stomping Grounds",
+   "duration_ms": 180000,
+   "provenance": "reference",
+   "basis": "Retail recording: https://www.youtube.com/watch?v=wg1PnfMdeTQ&t=10. Timer at the start: 2:59; housing challenge (Magma Flow); the tracker appears with 02:59 and 1/25 as the player steps on the first fire at about 0:10, and reads 02:57 (2/25) at 0:14; the first frame shows the limit minus one second, read as 3:00."
   },
   {
    "id": 989,
@@ -1728,6 +1756,13 @@
    "duration_ms": 240000,
    "provenance": "reference",
    "basis": "Retail recording: FlamingGnats, 'Wildstar Dominion Playthrough - 07 - Treachery at Owanee Basin', 2018-10-20, https://www.youtube.com/watch?v=F2szcBQY6b4&t=1531. Timer at the start: 4:00; 4:00 on two frames, 1/3 (tiers 3/5/7)."
+  },
+  {
+   "id": 1073,
+   "name": "Medic!",
+   "duration_ms": 115000,
+   "provenance": "reference",
+   "basis": "Player description: the archived Jabbithole page of the challenge gives 1:40, and 1:55 from Drop 3 (2014). The 2014 recordings show 1:40: ZaFrostPet, 'WildStar Medic! Challenge from Medical Station FABkit', 2014-07-07, https://www.youtube.com/watch?v=uLJJd3rLL8w&t=5 (01:39 at 0:05.25 with 1/20, the tracker's first frame, after the first treatment); MoebiusGaming, 'WildStar Medical Station FAB Kit Challenge | Housing Zone', 2014-06-16, https://www.youtube.com/watch?v=riCsIT0bX3I; NERF HOUSING!, 'How To: \"Medic!\" Challenge [Wildstar Housing - Medical Bay]', 2014-07-12, https://www.youtube.com/watch?v=dN_mDmGuYi8. The client this server serves is later than Drop 3, so the later time is used."
   },
   {
    "id": 1076,

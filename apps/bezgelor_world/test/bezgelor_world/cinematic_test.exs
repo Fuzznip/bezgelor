@@ -12,6 +12,7 @@ defmodule BezgelorWorld.CinematicTest do
   alias BezgelorWorld.Cinematic
 
   alias BezgelorWorld.Cinematic.{
+    CalidorsAugmentation,
     CrimsonIsleOnCreate,
     ElderootAwakens,
     ElderootBurns,
@@ -34,7 +35,8 @@ defmodule BezgelorWorld.CinematicTest do
     ElderootAwakens,
     ElderootBurns,
     OpeningDoorsGenesis,
-    OpeningDoorsRescue
+    OpeningDoorsRescue,
+    CalidorsAugmentation
   ]
   @exile %{guid: 0x2000_0042, position: {4100.0, -660.0, -5140.0}, faction: 167, race: 1}
   @dominion %{guid: 0x2000_0043, position: {40.0, -852.0, -530.0}, faction: 166, race: 4}

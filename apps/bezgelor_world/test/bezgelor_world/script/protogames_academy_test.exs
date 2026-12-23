@@ -4389,7 +4389,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert script_errors(zone) == []
     end
 
-    test "the gate of Wrathbone's arena: a door on the map's own gate prop, open from the start, shut for the fight and after it" do
+    test "the gate of Wrathbone's arena: a door on the map's own gate prop, open from the start, shut for the fight, open after it" do
       zone = dungeon_zone()
       assert [gate] = doc()["doors"]
       assert gate["creature_id"] == 68_396 and gate["active_prop_id"] == 6_589_041
@@ -4409,11 +4409,11 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> status_of(zone, 4345) == :active end, 2_000)
       trigger(zone, "ProtogamesAcademy", :on_public_event_objective, [667, 4345, :succeeded, 1])
       assert eventually(fn -> match?([%{door_open: false}], creatures_of(zone, 68_396, at, 1.0)) end, 4_000), "the gate stays open for the fight"
-      # He falls: it stays shut (the group leaves by the exit portal).
+      # He falls: it opens (GitHub #2281). The exit portal stands inside the arena, and a player left outside when
+      # it shut could not reach it.
       boss_down(zone, "wrathbone")
       assert eventually(fn -> creatures_of(zone, 69_790, {-15_760.67, -901.98, -29_638.55}, 1.0) != [] end, 3_000)
-      Process.sleep(300)
-      assert match?([%{door_open: false}], creatures_of(zone, 68_396, at, 1.0)), "the gate opens after the end"
+      assert eventually(fn -> match?([%{door_open: true}], creatures_of(zone, 68_396, at, 1.0)) end, 3_000), "the gate stays shut after the end"
       assert script_errors(zone) == []
     end
 

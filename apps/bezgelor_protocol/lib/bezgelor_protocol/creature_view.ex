@@ -15,7 +15,13 @@ defmodule BezgelorProtocol.CreatureView do
   @compile {:no_warn_undefined, [BezgelorWorld.CreatureManager, BezgelorWorld.CreatureViewers]}
 
   alias BezgelorProtocol.{Connection, CreatureMovement}
-  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy, ServerEntityStandState}
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityBoneUpdate,
+    ServerEntityCreate,
+    ServerEntityDestroy,
+    ServerEntityStandState,
+    ServerEntityVisualUpdate
+  }
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.{CreatureManager, CreatureViewers}
 
@@ -182,8 +188,39 @@ defmodule BezgelorProtocol.CreatureView do
         do: [],
         else: node_pose_packet(create)
 
-    [create_packet | flags ++ effects ++ rest_pose ++ node_pose ++ movement ++ held_stand]
+    [
+      create_packet
+      | mimic_packets(creature_state) ++ flags ++ effects ++ rest_pose ++ node_pose ++ movement ++ held_stand
+    ]
   end
+
+  # A pet that wears its owner's look (BezgelorWorld.Zone.Pets, `:mimic`): the owner's race, sex and
+  # visuals (ServerEntityVisualUpdate, display info 0 as a player's) and face bones
+  # (ServerEntityBoneUpdate), right after its create, so a later viewer sees the copy too.
+  defp mimic_packets(%{mimic: %{} = mimic, entity: entity}) do
+    visual = %ServerEntityVisualUpdate{
+      unit_id: entity.guid,
+      race: mimic.race,
+      sex: mimic.sex,
+      creature_id: Map.get(entity, :creature_id) || 0,
+      item_visuals: mimic.item_visuals
+    }
+
+    {:ok, writer} = ServerEntityVisualUpdate.write(visual, PacketWriter.new())
+    visual_packet = {:server_entity_visual_update, PacketWriter.to_binary(writer)}
+
+    case mimic.bones do
+      [_ | _] = bones ->
+        bone = %ServerEntityBoneUpdate{unit_id: entity.guid, bones: bones}
+        {:ok, writer} = ServerEntityBoneUpdate.write(bone, PacketWriter.new())
+        [visual_packet, {:server_entity_bone_update, PacketWriter.to_binary(writer)}]
+
+      _ ->
+        [visual_packet]
+    end
+  end
+
+  defp mimic_packets(_creature_state), do: []
 
   defp pose_packet(guid, state, emote) do
     packet = %ServerEntityStandState{unit_id: guid, stand_state: state, emote_id: emote}

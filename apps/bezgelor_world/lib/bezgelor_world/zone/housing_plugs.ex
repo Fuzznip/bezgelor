@@ -19,6 +19,14 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
       owner's part is mailed to the owner and the harvester is shown
       ServerHousingHarvestItemsSentToOwner (0x04FE).
 
+  ## Units on the cell's props
+
+  A finished plug whose cell draws a prop the player uses stands its unit on
+  it (`Housing.Plugs.prop_unit_spawns/5`), spawned and removed with the plot's
+  nodes by `sync/1`: the Crafting Kiosk's and the BBQ Pit's crafting stations,
+  near which the client offers its crafting windows and the server's craft
+  check (`BezgelorWorld.Crafting`) accepts them.
+
   ## Decay
 
   A plug with upkeep (`Housing.Plugs.upkeep/1`) runs until its plot's
@@ -117,10 +125,10 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   def sync(state), do: state
 
-  # plot index => plug id of the plots that should have nodes now.
+  # plot index => plug id of the plots that should have nodes (or a prop unit) now.
   defp wanted(r, now) do
     for {index, %{plug_item_id: plug, build_state: @build_complete} = plot} <- r.plots,
-        Plugs.harvest(plug) != nil,
+        Plugs.harvest(plug) != nil or Plugs.prop_unit(plug, facing(plot)) != nil,
         not decayed?(plot, now),
         into: %{},
         do: {index, plug}
@@ -149,7 +157,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
         end
       end)
 
-    Logger.info("[Housing] plot #{index} of residence #{r.id}: #{length(guids)} harvest nodes for plug #{plug}",
+    Logger.info(
+      "[Housing] plot #{index} of residence #{r.id}: #{length(guids)} harvest nodes or prop units for plug #{plug}",
       residence_id: r.id
     )
 
@@ -173,9 +182,13 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   end
 
   defp node_spawns(r, index, plug, gen, anchor) do
-    for spawn_def <- Plugs.node_spawns(r.id, index, plug, anchor, Plugs.plot_socket_id(r.property_info_id, index)),
-        do: put_in(spawn_def.housing[:gen], gen)
+    socket_id = Plugs.plot_socket_id(r.property_info_id, index)
+    nodes = Plugs.node_spawns(r.id, index, plug, anchor, socket_id)
+    units = Plugs.prop_unit_spawns(r.id, index, plug, facing(r.plots[index]), anchor)
+    for spawn_def <- nodes ++ units, do: put_in(spawn_def.housing[:gen], gen)
   end
+
+  defp facing(plot), do: BezgelorWorld.Housing.Rules.facing(Map.get(plot || %{}, :plug_facing))
 
   defp despawn(state, index) do
     guids =

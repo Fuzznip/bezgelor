@@ -1111,6 +1111,16 @@ defmodule BezgelorWorld.Challenge do
 
   defp counts?(%{type: @type_combat, target: tg}, {:kill, _cid, groups}), do: tg in groups
 
+  # Dump Diving: its reward pane (5538) holds the Slime Covered Treasures and the Stinky monsters, but
+  # a find counts by its size (the Massive one 10, the Large 7), which the Garbage Dump's script counts
+  # (Scripts.Housing.DumpDiving).
+  defp counts?(%{id: 739}, {:kill, _cid, _groups}), do: false
+
+  # Heart and Souls: its reward pane (6471) is the Loosely Packed Dirt, but a dig counts nothing by
+  # itself; a spirit counts when it has what it wants and crosses over, which the Spooky
+  # Graveyard's script counts (Scripts.Housing.HeartAndSouls).
+  defp counts?(%{id: 742}, {:activate, _cid, _groups}), do: false
+
   defp counts?(%{type: t, reward_pane: tg}, {:kill, _cid, groups})
        when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
 
@@ -1132,6 +1142,16 @@ defmodule BezgelorWorld.Challenge do
   # each pulse a cast; a spirit counts when it reaches a Spirit Trapper (the client's 40883 "C636
   # Advance Challenge"), which the Bone Pit's script counts (Scripts.Housing.ThatsTheSpirit).
   defp counts?(%{id: 636}, {:cast, _spell}), do: false
+
+  # Steamglider Flurry: its target, Target Painting (77109), is the rocket launcher's volley, cast
+  # whether it hits a Steamglider or not; a glider counts when it is shot down, which the Anti-Air
+  # Defense Tower's script counts (Scripts.Housing.SteamgliderFlurry).
+  defp counts?(%{id: 989}, {:cast, _spell}), do: false
+
+  # Give 'Em the Boot: its target is the kick (72335), cast whether it hits a jabbit or not; a
+  # corrupted jabbit counts when it lands in the maw, which the Strain Maw's script counts
+  # (Scripts.Housing.GiveEmTheBoot).
+  defp counts?(%{id: 1096}, {:cast, _spell}), do: false
 
   defp counts?(%{type: @type_ability, target: spell}, {:cast, spell}), do: true
   defp counts?(%{type: @type_general, target: t}, {:cast, t}) when t > 0, do: true

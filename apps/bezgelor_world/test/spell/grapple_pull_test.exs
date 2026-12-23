@@ -160,4 +160,17 @@ defmodule BezgelorWorld.Spell.GrapplePullTest do
 
     assert moves(timed, target.guid) == []
   end
+
+  # Issue 2577 (report 3113): Grapple on a Whimlarch Tree (Creature2 29503, CreationTypeEnum 5,
+  # "Galeras Tree - Harvesting - Woodcutting - Tier 2") pulled the tree to the Warrior. Hitting a
+  # gathering node is how it is gathered (`Zone.Harvest`), but a HarvestUnit is a fixed object
+  # (Creature2 has no movement for it), so no push or pull moves it.
+  test "Grapple does not move a gathering node (issue 2577)" do
+    unit = player()
+    tree = creature(ahead(5.0), %{entity_type: 5, creature_id: 29_503, faction: 995})
+
+    timed = run(%{spell4_base_id: @grapple, target_id: tree.guid}, unit, [tree])
+
+    assert moves(timed, tree.guid) == []
+  end
 end

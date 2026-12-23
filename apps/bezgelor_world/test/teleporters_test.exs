@@ -472,6 +472,34 @@ defmodule BezgelorWorld.TeleportersTest do
       assert {%{id: "wl19281-wl20393:out"}, _} = Teleporters.step(pads, door.to.position, state)
     end
 
+    test "issue 2711: the teleport pad at the XAS Campsite carries a player into Exo-Lab K58 and back" do
+      at = fn id ->
+        {:ok, l} = BezgelorData.Store.get_world_location(id)
+        {l.position0, l.position1, l.position2}
+      end
+
+      near = fn {x1, y1, z1}, {x2, y2, z2} ->
+        :math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2)
+      end
+
+      pads = Teleporters.for_world(51)
+      way_in = Teleporters.get("exo-lab-k58:in")
+      way_out = Teleporters.get("exo-lab-k58:out")
+
+      # The mission's own surface marker (PathExplorerDoorEntrance 13), and the exit marker of the lab's first hall.
+      assert near.(way_in.position, at.(15_605)) < 1.0
+      assert near.(way_in.to.position, at.(24_925)) < 1.0
+      assert way_in.reverse == way_out.id and way_out.reverse == way_in.id
+
+      for {from, to} <- [{way_in, way_out}, {way_out, way_in}] do
+        {x, y, z} = from.position
+        {nil, state} = Teleporters.step(pads, {x + 12.0, y, z}, nil)
+        {fired, _state} = Teleporters.step(pads, {x, y, z}, state)
+        assert fired.id == from.id
+        assert near.(fired.to.position, to.position) < 0.5
+      end
+    end
+
     test "both factions' Opening Doors quests list both Genesis Chamber pads" do
       for quest <- [8869, 8870] do
         ids = Enum.map(Teleporters.for_quest(quest), & &1.id)

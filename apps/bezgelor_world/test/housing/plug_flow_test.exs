@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
-  alias BezgelorWorld.{Housing, Instances, Tradeskills}
+  alias BezgelorWorld.{Crafting, Housing, Instances, Tradeskills}
   alias BezgelorWorld.Housing.Commands
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Zone.{HousingPlugs, Instance, InstanceSupervisor}
@@ -388,6 +388,67 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert [_] = companions(key, plant.position)
     assert sent_alive?(key, plant.guid), "the grown plant is sent without health"
     assert sent_faction(key, plant.guid) == 994
+  end
+
+  # Report 1862 (#1020): the Crafting Kiosk's table and the BBQ Pit's grill are crafting stations. A finished plug
+  # stands its station unit on the prop, and the server's craft check (the unit the client names, within reach,
+  # serving the schematic's tradeskill) accepts it.
+  defp stations(key), do: Enum.filter(nodes(key), &(&1.kind == :station))
+
+  defp craft_ctx(owner, {world, instance}, position),
+    do: %{
+      character: %{id: owner.id, name: owner.name, level: 14},
+      session: %{world_id: world, instance_id: instance, entity: %{position: position}}
+    }
+
+  test "a Crafting Kiosk stands a crafting station on its table, a BBQ Pit a Cooking Grill; unplugging removes it (#1020)",
+       %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    {:ok, _} = Tradeskills.learn(%{id: owner.id, name: owner.name, level: 14}, 16, 0)
+    Tradeskills.enter_world(owner.id, 50)
+    {:ok, _} = Tradeskills.teach_schematic(owner.id, 1098, :admin)
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "92"], state)
+    wait_until(fn -> length(stations(key)) == 1 end, 3_000)
+
+    assert [%{creature_id: 23_172, plug_item_id: 92, guid: kiosk, position: {x, _y, z} = at}] =
+             stations(key)
+
+    assert nodes(key) == stations(key)
+
+    # On the cell's table: the plot's centre plus the table's offset.
+    property = Housing.residence_of(owner.id).property_info_id
+    {ax, _ay, az} = BezgelorWorld.Housing.Plugs.anchor(property, @mining_plot)
+    assert_in_delta x, ax + 2.09, 0.01
+    assert_in_delta z, az + 2.71, 0.01
+
+    assert %{entity_type: 10, display_info: 21_780, faction1: 219} =
+             ServerEntityCreate.from_creature(Instance.get_creature(key, kiosk))
+
+    # Within reach the kiosk serves a Technologist schematic: the craft gets past the station to the materials.
+    technologist = %{schematic_id: 2958, station_unit_id: kiosk, count: 1}
+    near = craft_ctx(owner, key, at)
+    assert {:error, :missing_materials} = Crafting.auto_craft(near, technologist)
+    # Out of reach it does not.
+    away = craft_ctx(owner, key, {x + 30.0, elem(at, 1), z})
+    assert {:error, :no_station} = Crafting.auto_craft(away, technologist)
+
+    # Unplugged, the station goes; a BBQ Pit stands a Cooking Grill, which serves Cooking and nothing else.
+    {_, state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> stations(key) == [] end, 3_000)
+    {_, _state} = Commands.run(["plug", "#{@mining_plot}", "93"], state)
+    wait_until(fn -> length(stations(key)) == 1 end, 3_000)
+    assert [%{creature_id: 6_999, plug_item_id: 93, guid: grill, position: at}] = stations(key)
+
+    ctx = craft_ctx(owner, key, at)
+    cooking = %{schematic_id: 1098, station_unit_id: grill, catalyst_item_id: 0}
+    assert {:error, :missing_materials} = Crafting.start(ctx, cooking)
+
+    assert {:error, :no_station} =
+             Crafting.auto_craft(ctx, %{technologist | station_unit_id: grill})
+
+    # The kiosk's unit is gone from the zone.
+    assert {:error, :no_station} = Crafting.start(ctx, %{cooking | station_unit_id: kiosk})
   end
 
   test "!house decay runs a plug out at once; !house here lists the position and the anchors", %{owner: owner, state: state} do
