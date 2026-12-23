@@ -23825,8 +23825,8 @@ the 679 entry of `public_event_definitions.json`, and the engine's public-event 
 - **Fall damage: gravity** (2026-12-22). An aura on GravityMultiplier exempts only while the player's gravity is below
   normal, all such auras multiplied: the Halon Ring's low gravity (x0.25) with the control room's override (x4) is
   normal gravity, and a pull to the ground (62631, x3) is more than normal. **Client data**: of the spells that raise
-  gravity some carry an immunity of their own (FallingDamageMultiplier with no value: 62709, 69904, 71091, 71223), which
-  a raised gravity would not need if it exempted. An aura that holds an amount or nothing in place of a multiplier (the
+  gravity some carry an immunity of their own (FallingDamageMultiplier with no value: 62709, 69904, 71091; 71223 has a
+  flat -1.0 there), which a raised gravity would not need if it exempted. An aura that holds an amount or nothing in place of a multiplier (the
   anti-gravity stimpacks 32032 and 32033, the slow fall of 46150) exempts as before: how the client counts the amount is
   not settled. Status: derived.
 - **Fall damage: mounts** (2026-12-13). A mounted player takes falls like one on foot; the earlier mount exemption had
