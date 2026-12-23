@@ -271,13 +271,17 @@ defmodule BezgelorDb.Housing do
 
   @doc """
   Reset a residence to a new one's state: decor deleted (or, with `keep_decor:
-  true`, crated), `attrs` (the default remodel and name) applied and the plots
-  given `plots` (`[%{index, plug_item_id, plug_facing, build_state}]`).
+  true`, crated, all but the interior options), `attrs` (the default remodel and
+  name) applied and the plots given `plots` (`[%{index, plug_item_id,
+  plug_facing, build_state}]`).
   """
   @spec reset(integer(), map(), [map()], keyword()) :: :ok | {:error, term()}
   def reset(residence_id, attrs, plots, opts \\ []) do
     Repo.transaction(fn ->
       if Keyword.get(opts, :keep_decor, false) do
+        # An interior option (type 3) is a HousingWallpaperInfo id: in the crate it would be another decor.
+        Repo.delete_all(from(d in ResidenceDecor, where: d.residence_id == ^residence_id and d.decor_type == 3))
+
         from(d in ResidenceDecor, where: d.residence_id == ^residence_id)
         |> Repo.update_all(
           set: [
