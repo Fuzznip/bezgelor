@@ -68,9 +68,16 @@ defmodule BezgelorWorld.Zone.ZoneAurasTest do
         character: [world_zone_id: zone_id]
       )
 
+  # The zone auras a player has. The zone keeps an aura for every effect row of a spell (87500 has two), so a
+  # spell is named once for all its rows, and once more for each row that is on the player twice.
   defp held(zone, player) do
-    for(%{spell4_id: s} <- Instance.spell_state(zone, player)[:auras] || [], s in @ours, do: s)
-    |> Enum.sort()
+    rows =
+      for %{spell4_id: s} = aura <- Instance.spell_state(zone, player)[:auras] || [],
+          s in @ours,
+          do: {s, aura[:effect_id]}
+
+    twice = for {s, _row} <- rows -- Enum.uniq(rows), do: s
+    Enum.sort(Enum.uniq(for {s, _row} <- rows, do: s) ++ twice)
   end
 
   defp info({world_id, instance_id}, player),
