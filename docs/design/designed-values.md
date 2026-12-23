@@ -24369,3 +24369,25 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
 - **Known limit.** A player who is dead when the event starts and wakes in place sees the sky at the next zone change
   or login.
 - Code: `BezgelorWorld.Zone.LiveEventAuras`. Tests: `test/live_events/winterfest_skies_test.exs`.
+
+## Zone auras: the low gravity and helmets of Farside, the Halon Ring and Palaver Point (2026-12-22)
+
+| Spell4 | Where it holds | Provenance | Basis |
+|---|---|---|---|
+| 34329 EVA XR-51 (helmet) | Farside Surface 1412, Walker's Landing 2086, Virtue's Landing 2087, not in the Dustrunner's hold 3016 | `reference` | Its own cast and persistence row, Prerequisite 29365 with 30088 |
+| 32477 Farside Low Gravity (GravityMultiplier x0.25) | the same places | `guess` for leaving out the Bio-Domes; `reference` for the hold | Its own row (29369) says only "not in 3016", which would give the closed Bio-Domes low gravity too. The zones are those the helmet's row names as airless. The row 9915 of the Halon Ring's override, which leaves out the Bio-Domes 1413 and the Derelict Silo E23 1430, points the same way; the silo keeps both auras, as neither spell's own row leaves it out |
+| 72576 EVA XR-51 (helmet) | Halon Ring 866, not in The Avenger 2113, the Augmentation Control Room 68 2061 or Moragg's Vault 2095 | `reference` for the three exceptions, `derived` for the zone | Prerequisite 30984 with 30986; the zone is in the spell's description |
+| 51514 Halon Ring Low Gravity (x0.25) | Halon Ring 866 | `derived` that it is low; `guess` for the spell and the extent | Quests 6250 (Graylight) and 7808 and 7809 (Apex-9) speak of the low gravity there. 51514 is the housing plot's spell, the only one with the Halon Ring's name; it has no zone row. Every place of the zone has it, indoors too, but for the next line |
+| 45404 Halon Ring Gravity (x4) | Augmentation Control Room 68 2061 | `reference` | Spell4Base 29446 worldZoneIdZoneRequired 2061, "Low Gravity Override": a quarter times four is normal gravity |
+| 87500 Palaver Point Low Gravity (x0.25, no falling damage) | Palaver Point 6016 | `derived` | The spell's name and tooltip; its own row is 29369 |
+
+- **Who puts them on** is our choice (`guess`): no client table names a caster, and no world or zone row has a gravity.
+  The server does it when a player joins the map and when the client reports another WorldZone. An aura goes within
+  250 ms of the player leaving its places. Only on the worlds themselves (1421, 1068, 3519), not on missions and
+  adventures that use the same zones.
+- **Falls.** Any aura on GravityMultiplier exempts from falling damage by our existing rule (`Zone.FallDamage`), so
+  falls cost nothing while the low gravity is on. Of the three only Palaver Point's spell says so itself (a
+  FallingDamageMultiplier with no value, added with the 2016-09-14 patch: "now protects against falling damage"),
+  which suggests that Farside and the Halon Ring did not protect at first. Open.
+- **Not used:** 33664 Farside Low Gravity Immunity. Nothing in the client says who had it.
+- Code: `BezgelorWorld.Zone.ZoneAuras`. Tests: `test/bezgelor_world/zone/zone_auras_test.exs`.
