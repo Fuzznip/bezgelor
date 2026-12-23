@@ -294,14 +294,15 @@ defmodule BezgelorWorld.Trade.Server do
     end
   end
 
-  # A crafted item shows its chosen stats in the trade window as it does in the bags: the window
-  # builds its item from the entry's circuit, core and multipliers with the same stat calculation
-  # (WildStar64 0x14074b1d0 calls 0x14040c310).
-  defp crafted_fields(%{circuit: %{} = circuit}) do
-    circuit |> NetworkItem.circuit_fields() |> NetworkItem.mark_circuit_present()
+  # An item shows its chosen stats and its rune slots in the trade window as it does in the bags: the
+  # window builds its item from the entry's circuit, slots, core and multipliers with the same stat
+  # calculation (WildStar64 0x14074b1d0 calls 0x14040c310). The message has no place for the runes
+  # in the slots.
+  defp crafted_fields(item) do
+    item
+    |> NetworkItem.from_db()
+    |> Map.take([:random_circuit_data, :random_glyph_data, :core_item_id, :microchips])
   end
-
-  defp crafted_fields(_item), do: %{}
 
   defp bag_slot_item(character_id, slot) when slot < 1024 do
     Inventory.get_item_at(character_id, :bag, 0, slot)
