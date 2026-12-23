@@ -165,3 +165,9 @@ flyer's patrol within 64 m: the corpse falls to the next surface the files know.
 blocking volumes are left out. No recording shows a flyer that died over a steep rock or a spire; it lies on it here.
 Beside a ramp or stairs the floor can be more than 0.6 m over a flyer that fights at its target's height; the corpse
 then falls past it.
+
+**Client test (2026-12-23).** A Wired Buzzard killed 8 m over the station's floor falls to it and lies there, as in the
+recording; a Reprogrammed Augmentor (25997) lies on the platform of Augment Facility X426; a Honeysting Striker killed 9 m
+over the open ground of Galeras falls to the ground as before. On a floor 1.6 m over the terrain (world 51, 4587.4, -1107.9,
+-3688.3) the state bit 0x100 made the client draw the corpse on the terrain, with only its top above the floor. The fall to a
+floor is therefore sent with state 0, and the whole corpse then lies on it.

@@ -139,13 +139,35 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
                  speed: speed
                }
              ] =
-               CorpseFall.commands({1.0, -835.0, 3.0}, {1.0, -855.0, 3.0}, 2000, {1.5, 0.0, 0.0})
+               CorpseFall.commands(
+                 {1.0, -835.0, 3.0},
+                 {1.0, -855.0, 3.0},
+                 2000,
+                 {1.5, 0.0, 0.0},
+                 :terrain
+               )
 
       assert_in_delta speed, 10.0, 0.001
     end
 
+    # With it the client drew the corpse on the terrain 1.6 m under the floor (seen 2026-12-23).
+    test "on a floor without the ground bit, the rest as on the terrain" do
+      commands =
+        &CorpseFall.commands({1.0, -835.0, 3.0}, {1.0, -855.0, 3.0}, 2000, {1.5, 0.0, 0.0}, &1)
+
+      assert [%{type: :set_state, state: 0} | rest] = commands.(:floor)
+      assert [_ | ^rest] = commands.(:terrain)
+    end
+
+    test "from half a metre over a floor, from 2 m over the terrain" do
+      assert CorpseFall.fall_to(-855.0, {1.0, -854.5, 3.0}, :floor) == :stay
+      assert {:fall, _, _, :floor} = CorpseFall.fall_to(-855.0, {1.0, -854.4, 3.0}, :floor)
+      assert CorpseFall.fall_to(-855.0, {1.0, -853.1, 3.0}) == :stay
+      assert {:fall, _, _, :terrain} = CorpseFall.fall_to(-855.0, {1.0, -852.9, 3.0})
+    end
+
     test "falls more than 2 m to the terrain, at free-fall pace" do
-      assert {:fall, {1.0, -855.0, 3.0}, ms} = CorpseFall.fall_to(-855.0, {1.0, -835.0, 3.0})
+      assert {:fall, {1.0, -855.0, 3.0}, ms, :terrain} = CorpseFall.fall_to(-855.0, {1.0, -835.0, 3.0})
       # sqrt(2 * 20 / 9.8) s
       assert_in_delta ms, 2020, 5
     end
@@ -158,7 +180,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
 
     test "landing/4 only for flyers" do
       ground = fn _x, _z -> -855.0 end
-      assert {:fall, _, _} = CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0}, ground)
+      assert {:fall, _, _, :terrain} = CorpseFall.landing(@galeras, @striker, {1.0, -835.0, 3.0}, ground)
       assert CorpseFall.landing(@galeras, 22_610, {1.0, -835.0, 3.0}, ground) == :stay
     end
   end
@@ -169,7 +191,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
 
     defp rest(y) do
       case CorpseFall.landing(@galeras, @striker, {@x, y, @z}) do
-        {:fall, {@x, height, @z}, _ms} -> Float.round(height, 2)
+        {:fall, {@x, height, @z}, _ms, _surface} -> Float.round(height, 2)
         :stay -> :stay
       end
     end
@@ -245,6 +267,15 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert rest(-890.0) == -900.0
     end
 
+    test "it says which of the two it lands on" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-870.0])
+      landing = &CorpseFall.landing(@galeras, @striker, {@x, &1, @z})
+
+      assert {:fall, _, _, :floor} = landing.(-860.0)
+      assert {:fall, _, _, :terrain} = landing.(-880.0)
+    end
+
     test "a ground creature stays, whatever is under it" do
       flat_terrain(@x, @z, -900.0)
       flat_floors(@x, @z, [-870.0])
@@ -275,7 +306,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       # payload as CorpseFall.commands/4 encodes it, with the packet's time).
       terrain = BezgelorData.Terrain.height_at(@galeras, c.x, c.z)
       assert_in_delta terrain, ground, 0.2
-      assert {:fall, landing, ms} = CorpseFall.fall_to(terrain, {c.x, c.y, c.z})
+      assert {:fall, landing, ms, :terrain} = CorpseFall.fall_to(terrain, {c.x, c.y, c.z})
       rotation = Creatures.get(cs, guid, now()).entity.rotation
       <<_guid::binary-size(4), time::little-32, _::binary>> = fall
 
@@ -285,7 +316,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
             guid: guid,
             time: time,
             server_controlled: true,
-            commands: CorpseFall.commands({c.x, c.y, c.z}, landing, ms, rotation)
+            commands: CorpseFall.commands({c.x, c.y, c.z}, landing, ms, rotation, :terrain)
           },
           PacketWriter.new()
         )
@@ -323,7 +354,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       floor = round((c.y - 8.0 + 2048) * 8) / 8 - 2048
       assert Creatures.get(cs, guid, now()).entity.position == {c.x, floor, c.z}
 
-      assert {:fall, landing, ms} = CorpseFall.fall_to(floor, {c.x, c.y, c.z})
+      assert {:fall, landing, ms, :floor} = CorpseFall.fall_to(floor, {c.x, c.y, c.z}, :floor)
       rotation = Creatures.get(cs, guid, now()).entity.rotation
       <<_guid::binary-size(4), time::little-32, _::binary>> = fall
 
@@ -333,7 +364,7 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
             guid: guid,
             time: time,
             server_controlled: true,
-            commands: CorpseFall.commands({c.x, c.y, c.z}, landing, ms, rotation)
+            commands: CorpseFall.commands({c.x, c.y, c.z}, landing, ms, rotation, :floor)
           },
           PacketWriter.new()
         )

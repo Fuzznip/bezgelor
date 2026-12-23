@@ -1626,14 +1626,9 @@ defmodule BezgelorWorld.Zone.Creatures do
     end_auras_on_death(creature_state)
 
     position =
-      case CorpseFall.landing(
-             world_id,
-             creature_state.entity.creature_id,
-             died_at,
-             own_floor(creature_state)
-           ) do
-        {:fall, landing, fall_ms} ->
-          fall_corpse(creature_state, world_id, died_at, landing, fall_ms)
+      case CorpseFall.landing(world_id, creature_state.entity.creature_id, died_at) do
+        {:fall, landing, fall_ms, surface} ->
+          fall_corpse(creature_state, world_id, died_at, landing, fall_ms, surface)
 
         :stay ->
           # Stop it, and stop it turning to face its target (a corpse would keep following the player round): it
@@ -1716,12 +1711,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A flyer's corpse comes down to the surface below (Zone.CorpseFall); returns where it lands.
-  defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms) do
+  defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms, surface) do
     drop = elem(died_at, 1) - elem(landing, 1)
 
     broadcast_entity_commands(
       entity.guid,
-      CorpseFall.commands(died_at, landing, fall_ms, CreatureCombat.death_rotation(creature_state, died_at))
+      CorpseFall.commands(died_at, landing, fall_ms, CreatureCombat.death_rotation(creature_state, died_at), surface)
     )
 
     Logger.debug(

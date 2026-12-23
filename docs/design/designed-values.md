@@ -3425,9 +3425,11 @@ Within each area the most gameplay-relevant entries come first.
   `BEZGELOR_TERRAIN_DIR`; without one (logged once per map), or outside its cells, only the
   terrain file counts. Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
-  path at constant speed, sent with state 0x100 (the client's own ground
-  correction); the corpse turns to its spawn facing. Where: `CorpseFall`
-  `@gravity`, `@min_fall_ms`, `commands/4`. Status: guess (no capture of a
+  path at constant speed; the corpse turns to its spawn facing. On the terrain it is sent
+  with state 0x100 (the client's own ground correction), on a floor with state 0: the
+  correction knows the terrain only, and drew a corpse on a floor 1.6 m over the terrain
+  that much too low (seen in the client 2026-12-23). Where: `CorpseFall`
+  `@gravity`, `@min_fall_ms`, `commands/5`. Status: guess (no capture of a
   retail fall).
 - **Swimmers stay where they die; objects (nests, crystals) too.** Where:
   `CorpseFall.flyer_row?/1`. Status: guess.
