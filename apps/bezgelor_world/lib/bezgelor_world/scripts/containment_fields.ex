@@ -7,24 +7,29 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
 
   The field is a door object (entity type 4) on a map prop. The zone left it unspawned, so the client kept the map's
   shut prop and blocked the way for good. The switch's activate spell opens nothing, it signals (RavelSignal rows: one
-  to the units within 100 m, 200 m for a console, as the cast ends and, for the circuits, one to the circuit itself 15 s later), so a script
-  has to answer it. `Zone.Creatures` spawns the fields shut (`@scripted_doors`), and here:
+  to the units within 100 m, 200 m for a console, as the cast ends and, for the circuits, one to the circuit itself 15
+  s later), so a script has to answer it. `Zone.Creatures` spawns the fields shut (`@scripted_doors`), and here:
 
-    * a used switch lowers its field for everybody. While a field stands, what it holds is out of every fight: nobody
-      can target, hurt or pull it, and it notices nobody. Lowered, it is an ordinary creature again;
-    * a circuit's lamps turn from red to green, and it is shown as in use to the players round it for 15 s. A console,
-      whose spell has no such second signal, is shown so until the field is back. A player who comes into view
-      meanwhile is offered it, and a further use starts the times of the switch and of the field again;
+    * a used switch lowers its field for everybody: StandState State2, the pillars as they were and no field (the
+      recordings; State1, a door's open one, folds the pillars together). While a field stands, what it holds is out
+      of every fight: nobody can target, hurt or pull it, and it notices nobody. Lowered, it is an ordinary creature
+      again;
+    * a used circuit is gone for 15 s for everybody in the zone: the map's own circuit it stands on shows then, with
+      green lamps and nothing to use, as in the recordings; the unit has red ones, whatever StandState it is sent
+      (seen in the client). A console, whose spell has no second signal, is shown as in use to the players round it
+      until the field is back. A player who comes meanwhile is offered either, and a further use starts the times of
+      the switch and of the field again;
+    * the pipe from a circuit to its field is lit green (StandState State0; the captured one shows it red);
     * the field comes back `open_ms/0` after the last use, but not while its creature fights or runs home from a
       fight, nor while a player, alive or dead, is within `clearance/0` of its middle. It looks again every 5 s until
       then.
 
   Two recordings from the retail servers ([2018](https://www.youtube.com/watch?v=xZeLIMBL320&t=1709),
-  [2017](https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=1053)) show the order and the times: the cast of 3 s, the lamps, the field
-  gone 2.5 s later, the lamps seen red again 20 s after the use, a field still down 63 s after its use and one back 82 s after.
-  Designed (docs/design/designed-values.md, "Containment fields of Western Grimvault"): the time between those two,
-  the clearance, and that a standing field keeps its creature out of every fight. No recording of 8583 was found: its
-  fields follow those of 8600 ("Cages of Big Game Hunters").
+  [2017](https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=1053)) show the order and the times: the cast of 3 s, the
+  lamps, the field gone 2.5 s later, the lamps green, and seen red again 20 s after the use, a field still down 63 s
+  after its use and one back 82 s after. Designed (docs/design/designed-values.md, "Containment fields of Western
+  Grimvault"): the time between those two, the clearance, and that a standing field keeps its creature out of every
+  fight. No recording of 8583 was found: its fields follow those of 8600 ("Cages of Big Game Hunters").
 
   Logs `[Field]`.
   """
@@ -36,19 +41,18 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
   alias BezgelorProtocol.Packets.World.ServerUnitInUse
   alias BezgelorWorld.Script.Context
 
-  # field: the door object; holds: the creature behind it; switch: what lowers it; lamps: {ready, used}, the
-  # StandStates of a switch that shows its state; rearm_ms: how long after a use the players round the switch are
-  # told that it is free again (nil: as the field comes back).
+  # field: the door object; holds: the creature behind it; switch: what lowers it; away_ms: how long a used switch is
+  # gone (nil: it stays, shown as in use until the field is back); pipe: the lit pipes between the two.
   @fields [
     # Power Corrupts (8600): Megawatt behind Circuit Alpha, Gigawatt behind Circuit Beta.
-    %{field: 51_768, holds: 51_559, switch: 51_758, lamps: {3, 4}, rearm_ms: 15_000},
-    %{field: 51_770, holds: 51_771, switch: 51_765, lamps: {3, 4}, rearm_ms: 15_000},
+    %{field: 51_768, holds: 51_559, switch: 51_758, away_ms: 15_000, pipe: 51_766},
+    %{field: 51_770, holds: 51_771, switch: 51_765, away_ms: 15_000, pipe: 51_767},
     # Big Game Hunters (8583): the clones of the Darkspeaker, the Bosun, the Forgemaster and the Invoker. Each kind of
     # cage stands on a second platform too, empty and with no console.
-    %{field: 51_713, holds: 51_818, switch: 51_715, lamps: nil, rearm_ms: nil},
-    %{field: 51_827, holds: 43_075, switch: 51_824, lamps: nil, rearm_ms: nil},
-    %{field: 51_828, holds: 51_819, switch: 51_825, lamps: nil, rearm_ms: nil},
-    %{field: 51_829, holds: 51_823, switch: 51_826, lamps: nil, rearm_ms: nil}
+    %{field: 51_713, holds: 51_818, switch: 51_715, away_ms: nil, pipe: nil},
+    %{field: 51_827, holds: 43_075, switch: 51_824, away_ms: nil, pipe: nil},
+    %{field: 51_828, holds: 51_819, switch: 51_825, away_ms: nil, pipe: nil},
+    %{field: 51_829, holds: 51_823, switch: 51_826, away_ms: nil, pipe: nil}
   ]
   @by_switch Map.new(@fields, &{&1.switch, &1})
 
@@ -57,6 +61,12 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
   @clearance 8.0
   # A field's middle and the creature in it are up to 5.2 m apart in the captures.
   @beside 10.0
+  # A field's StandStates: State0 with the field, State2 without it, the pillars as they were (the recordings; State1, a
+  # door's open one, folds the pillars together).
+  @standing 3
+  @lowered 5
+  # StandState State0, a pipe's green look.
+  @lit 3
   @held %{
     passive: true,
     never_fights: true,
@@ -66,7 +76,7 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     ambient_emotes: true
   }
 
-  @doc "The fields: `[%{field, holds, switch, lamps, rearm_ms}]`, by Creature2 id."
+  @doc "The fields: `[%{field, holds, switch, away_ms, pipe}]`, by Creature2 id."
   def fields, do: @fields
 
   @doc "How long a field stays down after its switch is used (ms)."
@@ -82,8 +92,9 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     actions =
       for {_switch, %{creature: creature}} <- placed, do: {:set_flags, creature, @held}
 
-    {actions ++ for(f <- @fields, a <- lamps(f, :ready), do: a),
-     %{placed: placed, uses: %{}, used: %{}}}
+    pipes = for %{pipe: pipe} when pipe != nil <- @fields, do: {:keep_stand_state, {:creature_id, pipe}, @lit}
+
+    {actions ++ pipes, %{placed: placed, uses: %{}, used: %{}}}
   end
 
   @impl true
@@ -104,10 +115,10 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
         )
 
         {[
-           {:door, field, :open},
+           {:keep_stand_state, field, @lowered},
            {:clear_flags, creature, Map.keys(@held)},
            {:timer, {:raise, switch}, @open_ms, uses}
-         ] ++ lamps(f, :used) ++ offered(guid, at, false, ctx) ++ rearm(f, uses),
+         ] ++ used(f, guid, at, uses, ctx),
          %{s | uses: Map.put(s.uses, switch, uses), used: Map.put(s.used, switch, {guid, at})}}
     end
   end
@@ -130,14 +141,14 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
       true ->
         Logger.info("[Field] field #{@by_switch[switch].field} (#{field}) is back")
 
-        [{:door, field, :close}, {:set_flags, creature, @held}] ++
-          ready(@by_switch[switch], s, ctx)
+        [{:keep_stand_state, field, @standing}, {:set_flags, creature, @held}] ++ free(@by_switch[switch], s, ctx)
     end
   end
 
-  def on_timer({:rearm, switch}, uses, ctx) do
+  def on_timer({:back, switch}, uses, ctx) do
     s = Context.state(ctx)
-    if s.uses[switch] == uses, do: ready(@by_switch[switch], s, ctx), else: :ok
+    {guid, _at} = s.used[switch]
+    if s.uses[switch] == uses, do: [{:show_to, :players, guid}], else: :ok
   end
 
   def on_timer(_name, _data, _ctx), do: :ok
@@ -178,22 +189,18 @@ defmodule BezgelorWorld.Scripts.ContainmentFields do
     end)
   end
 
-  defp rearm(%{rearm_ms: nil}, _uses), do: []
-  defp rearm(%{rearm_ms: ms} = f, uses), do: [{:timer, {:rearm, f.switch}, ms, uses}]
+  defp used(%{away_ms: nil}, guid, at, _uses, ctx), do: offered(guid, at, false, ctx)
 
-  # The switch is ready again: its lamps, and the client offers it.
-  defp ready(f, s, ctx) do
-    {guid, at} = s.used[f.switch]
-    lamps(f, :ready) ++ offered(guid, at, true, ctx)
+  defp used(%{away_ms: ms, switch: switch}, guid, _at, uses, _ctx),
+    do: [{:hide_from, :players, guid}, {:timer, {:back, switch}, ms, uses}]
+
+  # The field is back: a console can be used again.
+  defp free(%{away_ms: nil, switch: switch}, s, ctx) do
+    {guid, at} = s.used[switch]
+    offered(guid, at, true, ctx)
   end
 
-  defp lamps(%{lamps: nil}, _state), do: []
-
-  defp lamps(%{lamps: {ready, _}} = f, :ready),
-    do: [{:keep_stand_state, {:creature_id, f.switch}, ready}]
-
-  defp lamps(%{lamps: {_, used}} = f, :used),
-    do: [{:keep_stand_state, {:creature_id, f.switch}, used}]
+  defp free(_f, _s, _ctx), do: []
 
   # The client takes the mark, the highlight and the prompt off a unit in use. Told to everybody whose client can know
   # the switch, the dead too: it is said once.

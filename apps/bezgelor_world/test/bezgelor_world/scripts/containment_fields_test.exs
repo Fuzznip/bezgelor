@@ -75,7 +75,15 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     guid
   end
 
-  defp open?(zone, field), do: Instance.get_creature(zone, field)[:door_open] == true
+  # (StandState State2, which who comes into view later is sent with the unit)
+  defp open?(zone, field), do: kept_stand_state(zone, field) == 5
+
+  defp kept_stand_state(zone, unit) do
+    overrides = Instance.get_creature(zone, unit).spawn_def[:stat_overrides] || []
+    Enum.find_value(overrides, fn %{stat_id: id, value: value} -> id == 12 && value end)
+  end
+
+  defp hidden?(zone, player, unit), do: MapSet.member?(Instance.hidden_units(zone, player), unit)
 
   defp held?(zone, creature),
     do: Instance.get_creature(zone, creature)[:script_flags][:untargetable] == true
@@ -183,32 +191,33 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       refute in_combat?(zone, held)
 
       use_switch(zone, player, switch, field)
-      # The field drops, the lamps turn (State1 both) and the switch is not offered.
-      await_unit(:server_entity_stand_state, field, 4, 4)
+      # The field drops, and the switch is not offered: a circuit is gone, a console shown as in use.
+      await_unit(:server_entity_stand_state, field, 5, 4)
       f = Enum.find(ContainmentFields.fields(), &(&1.switch == switch_id))
-      if f.lamps, do: await_unit(:server_entity_stand_state, switch, 4, 4)
-      await_unit(:server_unit_in_use, switch, 1, 1)
+
+      if f.away_ms,
+        do: assert(eventually(fn -> hidden?(zone, player, switch) end, 3_000)),
+        else: await_unit(:server_unit_in_use, switch, 1, 1)
 
       assert_action(zone, {:timer, {:raise, ^switch_id}, 75_000, 1})
-      if f.rearm_ms, do: assert_action(zone, {:timer, {:rearm, ^switch_id}, 15_000, 1})
+      if f.away_ms, do: assert_action(zone, {:timer, {:back, ^switch_id}, 15_000, 1})
 
       # An ordinary creature now; the other field still stands.
       refute Map.has_key?(Instance.get_creature(zone, held), :script_flags)
       refute open?(zone, other_field)
       assert held?(zone, other_held)
 
-      # A circuit is ready again before its field is back; a console with it.
-      if f.rearm_ms do
-        trigger(zone, @script, :on_timer, [{:rearm, switch_id}, 1])
-        await_unit(:server_entity_stand_state, switch, 3, 4)
-        await_unit(:server_unit_in_use, switch, 0, 1)
+      # A circuit is back before its field; a console is free with it.
+      if f.away_ms do
+        trigger(zone, @script, :on_timer, [{:back, switch_id}, 1])
+        refute hidden?(zone, player, switch)
         assert open?(zone, field)
       end
 
       trigger(zone, @script, :on_timer, [{:raise, switch_id}, 1])
       assert eventually(fn -> not open?(zone, field) and held?(zone, held) end, 3_000)
       assert {:error, :invulnerable} = damage(zone, held, player, 500)
-      await_unit(:server_unit_in_use, switch, 0, 1)
+      unless f.away_ms, do: await_unit(:server_unit_in_use, switch, 0, 1)
     end
   end
 
@@ -337,6 +346,15 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
     end
   end
 
+  test "the pipes from the circuits to their fields are lit" do
+    {zone, _player, _conn} = visit(@captured |> hd() |> elem(4) |> elem(1))
+
+    for pipe <- [51_766, 51_767] do
+      assert [_, _] = pipes = creatures_of(zone, pipe, {-1023.0, -831.0, -4096.0}, 100.0)
+      for %{entity: %{guid: guid}} <- pipes, do: assert(kept_stand_state(zone, guid) == 3)
+    end
+  end
+
   test "each line is a text of the client" do
     for {id, %{fight: fight, death: death}} <- Lines.lines(), text <- death ++ fight do
       assert {:ok, line} = BezgelorData.get_text(text)
@@ -351,8 +369,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
         do: assert({Lines, nil} in BezgelorWorld.Script.Registry.lookup(:creature, id))
   end
 
-  test "each switch's spell signals the units round it, and a circuit itself after its rearm time" do
-    for %{switch: switch, rearm_ms: rearm} <- ContainmentFields.fields() do
+  test "each switch's spell signals the units round it, and a circuit itself as it comes back" do
+    for %{switch: switch, away_ms: away} <- ContainmentFields.fields() do
       {:ok, %{spell4IdActivate00: spell}} = BezgelorData.Store.get_creature_full(switch)
 
       signals =
@@ -362,8 +380,8 @@ defmodule BezgelorWorld.Scripts.ContainmentFieldsTest do
       # (dataBits00 2: to the units within a range)
       assert {1, 2, 0} in signals
 
-      if rearm,
-        do: assert({2, 1, rearm} in signals),
+      if away,
+        do: assert({2, 1, away} in signals),
         else: refute(Enum.any?(signals, &(elem(&1, 2) > 0)))
     end
   end
