@@ -145,6 +145,8 @@ defmodule BezgelorWorld.Script.Actions do
       creature whose script set any flag otherwise gives up: a unit a script only walks out and turns hostile)
       `vanished` (`true`: it keeps the players it fights while hidden from them, `{:hide_from, ...}`; without it a
       creature its players no longer see drops them and resets, `Zone.CreatureCombat`)
+    * `{:clear_flags, who, [name]}` - take flags of `:set_flags` off again; a unit left with none is an ordinary
+      creature once more (one with any flag, even a `false` one, has no threat timeout and is ticked with nobody near)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its

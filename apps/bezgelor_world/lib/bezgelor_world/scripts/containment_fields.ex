@@ -1,0 +1,199 @@
+defmodule BezgelorWorld.Scripts.ContainmentFields do
+  @moduledoc """
+  Creatures held behind a force field that a switch lowers (Western Grimvault, world 1061). GitHub #3228 (player
+  report 3654): "Power Corrupts" (8600), whose Eldan Circuits Alpha and Beta did not lower the fields round Megawatt
+  and Gigawatt.
+
+  The field is a door object (entity type 4) on a map prop. The zone left it unspawned, so the client kept the map's
+  shut prop and blocked the way for good. The switch's activate spell does nothing but signal (RavelSignal rows: one
+  to the units within 100 m as the cast ends and, for the circuits, one to the circuit itself 15 s later), so a script
+  has to answer it. `Zone.Creatures` spawns the fields shut (`@scripted_doors`), and here:
+
+    * a used switch lowers its field for everybody. While a field stands, what it holds is out of every fight: nobody
+      can target, hurt or pull it, and it notices nobody. Lowered, it is an ordinary creature again;
+    * a circuit's lamps turn from red to green, and it is not offered again for 15 s (`rearm_ms/0`);
+    * the field comes back `open_ms/0` after the last use, but not while its creature fights or a player stands within
+      `clearance/0` of its middle: nobody is shut in. It looks again every 5 s until then.
+
+  Two recordings from the retail servers show the order and the times: the cast of 3 s, the lamps, the field gone
+  2.5 s later, the lamps red again 20 s after the use, a field still down 63 s after its use and one back 82 s after.
+  Designed (docs/design/designed-values.md, "Containment fields of Western Grimvault"): the time between those two,
+  the clearance, and that a standing field keeps its creature out of every fight.
+
+  Logs `[Field]`.
+  """
+  use BezgelorWorld.Script, map: 1061
+
+  require Logger
+
+  alias BezgelorProtocol.Packets.World.ServerUnitInUse
+  alias BezgelorWorld.Script.Context
+
+  # field: the door object; holds: the creature behind it; switch: what lowers it; lamps: {ready, used}, the
+  # StandStates of a switch that shows its state; rearm_ms: how long the switch is not offered again.
+  @fields [
+    # Power Corrupts (8600): Megawatt behind Circuit Alpha, Gigawatt behind Circuit Beta.
+    %{field: 51_768, holds: 51_559, switch: 51_758, lamps: {3, 4}, rearm_ms: 15_000},
+    %{field: 51_770, holds: 51_771, switch: 51_765, lamps: {3, 4}, rearm_ms: 15_000}
+  ]
+  @by_switch Map.new(@fields, &{&1.switch, &1})
+
+  @open_ms 75_000
+  @look_again_ms 5_000
+  @clearance 8.0
+  # A field's middle and the creature in it are up to 5.2 m apart in the captures.
+  @beside 10.0
+  # The reach of the switch spells' signal (RavelSignal dataBits05).
+  @signal_range 100.0
+  @held %{passive: true, never_fights: true, invulnerable: true, untargetable: true}
+
+  @doc "The fields: `[%{field, holds, switch, lamps, rearm_ms}]`, by Creature2 id."
+  def fields, do: @fields
+
+  @doc "How long a field stays down after its switch is used (ms)."
+  def open_ms, do: @open_ms
+
+  @doc "How near its middle a player keeps a field from coming back (m)."
+  def clearance, do: @clearance
+
+  @impl true
+  def on_load(ctx) do
+    placed = for f <- @fields, unit = place(f, ctx), into: %{}, do: {f.switch, unit}
+
+    actions =
+      for {_switch, %{creature: creature}} <- placed, do: {:set_flags, creature, @held}
+
+    {actions ++ for(f <- @fields, a <- lamps(f, :ready), do: a), %{placed: placed, uses: %{}}}
+  end
+
+  @impl true
+  def on_activate(player, %{creature_id: switch, guid: guid, position: at}, kind, ctx) when kind != :scan do
+    s = Context.state(ctx)
+
+    case s.placed[switch] do
+      nil ->
+        :ok
+
+      %{field: field, creature: creature} ->
+        f = @by_switch[switch]
+        uses = Map.get(s.uses, switch, 0) + 1
+        Logger.info("[Field] #{Map.get(player, :name)} lowers field #{f.field} (#{field}) with #{switch}")
+
+        {[
+           {:door, field, :open},
+           {:clear_flags, creature, Map.keys(@held)},
+           {:timer, {:raise, switch}, @open_ms, uses}
+         ] ++ used(f, guid, at, uses, ctx), %{s | uses: Map.put(s.uses, switch, uses)}}
+    end
+  end
+
+  def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  # Only the latest use of a switch raises its field again.
+  @impl true
+  def on_timer({:raise, switch}, uses, ctx) do
+    s = Context.state(ctx)
+    %{field: field, creature: creature, middle: middle} = s.placed[switch]
+
+    cond do
+      s.uses[switch] != uses ->
+        :ok
+
+      busy?(creature, ctx) or beside?(middle, ctx) ->
+        [{:timer, {:raise, switch}, @look_again_ms, uses}]
+
+      true ->
+        Logger.info("[Field] field #{@by_switch[switch].field} (#{field}) is back")
+        [{:door, field, :close}, {:set_flags, creature, @held}]
+    end
+  end
+
+  def on_timer({:rearm, switch}, {uses, guid, at}, ctx) do
+    if Context.state(ctx).uses[switch] == uses,
+      do: lamps(@by_switch[switch], :ready) ++ offered(guid, at, true, ctx),
+      else: :ok
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  # The field and the creature in it: the pair that stands together (the "Big Game Cages" have a second, empty one).
+  defp place(f, ctx) do
+    pairs =
+      for %{guid: field, position: middle} <- Context.creatures(ctx, f.field),
+          %{guid: creature, position: at} <- Context.creatures(ctx, f.holds),
+          distance = Context.distance(middle, at),
+          distance <= @beside,
+          do: {distance, %{field: field, creature: creature, middle: middle}}
+
+    case Enum.min_by(pairs, &elem(&1, 0), fn -> nil end) do
+      nil ->
+        Logger.warning("[Field] field #{f.field} or its creature #{f.holds} is not in the zone")
+        nil
+
+      {_distance, unit} ->
+        unit
+    end
+  end
+
+  # In a fight, or on its way home from one.
+  defp busy?(creature, ctx) do
+    case Context.creature(ctx, creature) do
+      %{ai_state: state} -> state in [:combat, :evade]
+      nil -> false
+    end
+  end
+
+  # A living player within the clearance, as seen from above: a field's middle can be some metres over the floor.
+  defp beside?({x, y, z}, ctx) do
+    ctx
+    |> Context.players_in_range({x, y, z}, @clearance + @beside)
+    |> Enum.any?(fn %{position: {px, _py, pz}} -> Context.distance({px, y, pz}, {x, y, z}) <= @clearance end)
+  end
+
+  defp used(%{rearm_ms: nil}, _guid, _at, _uses, _ctx), do: []
+
+  defp used(%{rearm_ms: ms} = f, guid, at, uses, ctx),
+    do: lamps(f, :used) ++ offered(guid, at, false, ctx) ++ [{:timer, {:rearm, f.switch}, ms, {uses, guid, at}}]
+
+  defp lamps(%{lamps: nil}, _state), do: []
+  defp lamps(%{lamps: {ready, _}} = f, :ready), do: [{:keep_stand_state, {:creature_id, f.switch}, ready}]
+  defp lamps(%{lamps: {_, used}} = f, :used), do: [{:keep_stand_state, {:creature_id, f.switch}, used}]
+
+  # The client takes the mark, the highlight and the prompt off a unit in use.
+  defp offered(guid, at, offered?, ctx) do
+    for %{guid: player} <- Context.players_in_range(ctx, at, @signal_range),
+        do: {:packet, player, %ServerUnitInUse{unit_id: guid, in_use: not offered?}}
+  end
+
+  defmodule Lines do
+    @moduledoc """
+    What Megawatt and Gigawatt say as a fight starts and as they die: the texts of their Creature2ActionText rows
+    (960, 961), each with a chance of 100 %. A speech bubble only: the recording's chat log has "[NPC Say]" lines
+    of others and none of theirs.
+    """
+    use BezgelorWorld.Script, creature: [51_559, 51_771]
+
+    alias BezgelorWorld.Script.Context
+
+    @lines %{
+      51_559 => %{fight: [558_918, 558_919], death: 558_920},
+      51_771 => %{fight: [558_922, 558_923, 558_925], death: 558_924}
+    }
+
+    @doc "The lines by Creature2 id: `%{fight: [text ids, one of which is said], death: text id}`."
+    def lines, do: @lines
+
+    @impl true
+    def on_enter_combat(_target, ctx), do: say(ctx, &Enum.random(&1.fight))
+
+    @impl true
+    def on_death(_killer, ctx), do: say(ctx, & &1.death)
+
+    defp say(ctx, pick) do
+      case Context.owner(ctx) do
+        %{creature_id: id} -> [{:say, :self, {:line, pick.(@lines[id])}}]
+        nil -> :ok
+      end
+    end
+  end
+end

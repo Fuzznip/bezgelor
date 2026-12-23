@@ -11069,6 +11069,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   9 to 10 m from it and the next door is more than 60 m away (derived). A door shuts 60 seconds after the last use, as
   the Botcave Door does (our choice; retail's delay is not known). Nothing holds it open while a player stands in
   the doorway. Where: `scripts/panel_doors.ex`. Status: derived (the pairing) / designed (the time).
+- **Containment fields of Western Grimvault** (2026-12-23, issue 3228). The fields round Megawatt (51559) and
+  Gigawatt (51771) of "Power Corrupts" (8600) are captured door objects (Creature2 51768 and 51770), spawned shut on
+  their map props. Eldan Circuit Alpha (51758) and Beta (51765) lower them: which circuit belongs to which field is in
+  the unit descriptions ("Pipe A", "Cage A"), and the circuits' spells (52973, 52971) signal the units within 100 m as
+  the cast ends and the circuit itself 15 s later (reference: the client's rows). Two recordings (2017 and 2018) show
+  the field gone about 2.5 s after the cast, the circuit's lamps green meanwhile and red again within 20 s, a field
+  still down 63 s after its use and one back 82 s after. A field comes back 75 seconds after the last use (our choice
+  between the two), and not while its creature fights or a player stands within 8 m of its middle, so that nobody is
+  shut in (our choice; it looks again every 5 s). While a field stands its creature cannot be targeted, hurt or pulled
+  and notices nobody (our choice, from the quest's text, "so you can penetrate their force fields"; no recording shows
+  an attack through a standing field). The two speak the lines of their Creature2ActionText rows (960, 961) as a fight
+  starts and as they die, in a bubble and not in the chat (reference: the rows and the 2017 recording). Where:
+  `scripts/containment_fields.ex`. Status: reference (the times seen, the lines) / designed (75 s, 8 m, the immunity).
 - **Exo-Lab 22's Dreg Room Door** (2026-12-13, issue 1550). Crimson Isle's Dreg Room Door (Creature2 33410,
   captured on map prop 1408750353303) is spawned shut. The keypad outside (33408, ClientSideInteraction 407,
   code 3734, the code in the journal "Dead Men Tell No Tales") opens it when the client answers the right code,
