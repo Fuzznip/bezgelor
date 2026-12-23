@@ -43,7 +43,7 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   corpse. A floor counts up to 0.6 m over it, since its height is that of the
   middle of a 1 m square. A steep rock or a spire is a surface like any other
   (no recording shows one). The floors are in a generated file per map
-  (`tools/terrain/extract_floors.py`). Without it, or outside its areas, the
+  (`tools/terrain/extract_floors.py`). Without it, or outside its cells, the
   terrain is the only surface, and a flyer killed over a building falls through
   its floor; without a terrain file either it stays in the air.
 

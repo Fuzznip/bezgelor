@@ -5,10 +5,10 @@ The terrain files (extract_terrain.py) hold the ground only. This writes one `<M
 heights of everything else a body can lie on, read by `BezgelorData.Floors`: a dead flyer comes to rest on the
 highest surface at or under it (`BezgelorWorld.Zone.CorpseFall`).
 
-For every 512 m area of a map with a unit in it or within 64 m of it (captured, designed, an event's or an
-instance's), the scene is read with the readers of tools/placement_check: every placed prop's collision mesh and every
-sector of every placed building. The file keeps, at the middle of each 1 m square, the heights of all faces that look
-up, floors above one another included. Of surfaces less than 0.5 m apart it keeps the upper one. Left out:
+Read are the 32 m cells of a map within 64 m of a unit (captured, designed, an event's or an instance's) or of the path
+a captured flyer patrols, with the readers of tools/placement_check: every placed prop's collision mesh and every sector
+of every placed building. The file keeps, at the middle of each 1 m square, the heights of all faces that look up,
+floors above one another included. Of surfaces less than 0.5 m apart it keeps the upper one. Left out:
 
 * doors, which are open or shut (geometry.py);
 * the client's invisible blocking volumes (`collision_*`): a body on one would lie in the air;
@@ -17,7 +17,7 @@ up, floors above one another included. Of surfaces less than 0.5 m apart it keep
   number is printed.
 
     "BZFL" | version u32 = 1 | 128 * 128 u32 grid offsets (index z * 128 + x, 0 = not read)
-    per grid: 256 u32 cell offsets (index z * 16 + x, 0 = no surface)
+    per grid: 256 u32 cell offsets (index z * 16 + x, 0 = not read, 1 = no surface there)
     per cell: u32 bytes | zlib of: 32 * 32 u8 number of heights in each square (z outer, x inner)
               | the low bytes of all heights, square by square, upwards | their high bytes
 
@@ -31,7 +31,7 @@ Usage:
 
 It needs Python 3.11 or newer with NumPy (tools/traversal/requirements.txt). --out and --patch are those of
 extract_terrain.py ($BEZGELOR_TERRAIN_DIR and $WILDSTAR_PATCH). --jobs reads N areas at once, each in a process of its
-own. A run that was stopped goes on where it was, and a later run reads only the areas a file does not have yet;
+own. A run that was stopped goes on where it was, and a later run reads only the cells a file does not have yet;
 delete a `.bzf` to make it anew. The files are generated from the client installation and are not part of the
 repository. Each file is checked when it is written; --check does only that. See tools/extract/README.md, "Floors".
 """
@@ -67,7 +67,8 @@ GRIDS = terrain.GRIDS
 AREA = 512
 BLOCK = 256       # metres of an area read at once: a whole one can take more than 4 GB
 CELL = 32
-REACH = 64        # an area this near a unit is read too: a fight moves
+REACH = 64        # cells this near a unit are read: a fight moves
+NOTHING = 1       # the offset of a cell without a surface
 SAME = 0.5        # surfaces closer than this are one
 TERRAIN = 0x8000
 HEADER = 8 + GRIDS * GRIDS * 4
@@ -160,29 +161,38 @@ def pack_cells(squares, heights, ground, n):
     return out
 
 
-def pack_grid(cells):
-    """An area's bytes from {cell index: bytes}: offsets (from the area's start), then the cells."""
+def pack_grid(cells, start=0):
+    """An area's bytes at offset `start` of a file, from {cell index: bytes, b'' for a cell without a surface}."""
     table, body = [0] * 256, bytearray()
     for index in sorted(cells):
-        table[index] = 256 * 4 + len(body)
+        table[index] = start + 256 * 4 + len(body) if cells[index] else NOTHING
         body += cells[index]
     return struct.pack('<256I', *table) + body
 
 
+def unpack_grid(data, start=0):
+    """The cells of an area that lies at `start` of `data` (`pack_grid`)."""
+    out = {}
+    for index, at in enumerate(struct.unpack_from('<256I', data, start)):
+        if at > NOTHING:
+            out[index] = data[at:at + 4 + struct.unpack_from('<I', data, at)[0]]
+        elif at:
+            out[index] = b''
+    return out
+
+
 def write_map(path, grids):
-    """grids: {(gx, gz): an area's bytes (`pack_grid`)}."""
-    offsets, at = [0] * (GRIDS * GRIDS), HEADER
-    for gx, gz in sorted(grids):
-        offsets[gz * GRIDS + gx] = at
-        at += len(grids[gx, gz])
-    if at >= 1 << 32:
-        raise ValueError('a map of more than 4 GB')
+    """grids: {(gx, gz): an area's cells (`pack_grid`)}."""
+    offsets = [0] * (GRIDS * GRIDS)
     with open(path + '.tmp', 'wb') as f:
+        f.seek(HEADER)
+        for gx, gz in sorted(grids):
+            offsets[gz * GRIDS + gx] = f.tell()
+            f.write(pack_grid(grids[gx, gz], f.tell()))
+        if f.tell() >= 1 << 32:
+            raise ValueError('a map of more than 4 GB')
+        f.seek(0)
         f.write(MAGIC + struct.pack('<I', VERSION) + struct.pack('<%dI' % len(offsets), *offsets))
-        for key in sorted(grids):
-            start, data = f.tell(), grids[key]
-            table = [start + c if c else 0 for c in struct.unpack_from('<256I', data)]
-            f.write(struct.pack('<256I', *table) + data[256 * 4:])
     os.replace(path + '.tmp', path)
 
 
@@ -198,16 +208,8 @@ class Floors:
         self.cells = {}
 
     def grids(self):
-        """{(gx, gz): an area's bytes}, as `write_map` takes them."""
-        starts = sorted(o for o in self.offsets if o)
-        ends = dict(zip(starts, [*starts[1:], len(self.data)]))
-        out = {}
-        for number, start in enumerate(self.offsets):
-            if start:
-                table = [c - start if c else 0 for c in struct.unpack_from('<256I', self.data, start)]
-                out[number % GRIDS, number // GRIDS] = (struct.pack('<256I', *table)
-                                                        + self.data[start + 256 * 4:ends[start]])
-        return out
+        """{(gx, gz): an area's cells}, as `write_map` takes them."""
+        return {(n % GRIDS, n // GRIDS): unpack_grid(self.data, at) for n, at in enumerate(self.offsets) if at}
 
     def cell(self, gx, gz, index):
         """(number of heights of each square, where each square's start, raw heights) of a cell, or None."""
@@ -215,7 +217,7 @@ class Floors:
         if key not in self.cells:
             grid = self.offsets[gz * GRIDS + gx]
             at = struct.unpack_from('<I', self.data, grid + 4 * index)[0] if grid else 0
-            if not at:
+            if at <= NOTHING:
                 self.cells[key] = None
             else:
                 size, = struct.unpack_from('<I', self.data, at)
@@ -242,45 +244,82 @@ class Floors:
         return [(int(h & (TERRAIN - 1)) / 8 - 2048, bool(h & TERRAIN)) for h in some]
 
 
-# ---- the areas to read ----
+# ---- the cells to read ----
 
 def places():
     """[(world id, creature id, (x, y, z))] of every unit of the captured world and of those the project places; the
     creature is None for the latter, whose heights are ours and prove nothing."""
     import units
-    out = []
+    out, flying = [], creatures(flies)
     with open(os.path.join(terrain.DATA, 'creature_spawns.json')) as f:
-        for zone in json.load(f)['zone_spawns']:
-            out += [(zone['world_id'], s['creature_id'], s['position']) for s in zone.get('creature_spawns') or []]
+        zones = json.load(f)['zone_spawns']
+    patrols = {}
+    for zone in zones:
+        for s in zone.get('creature_spawns') or []:
+            out.append((zone['world_id'], s['creature_id'], s['position']))
+            if s.get('patrol_path_id') and s['creature_id'] in flying:
+                patrols.setdefault(s['patrol_path_id'], set()).add(zone['world_id'])
+    for path, points in paths(patrols).items():
+        out += [(world, None, point) for world in sorted(patrols[path]) for point in points]
     return out + [(u['world'], None, u['pos']) for u in units.collect(units.working_tree())]
 
 
+def paths(wanted):
+    """{path id: [(x, y, z)]} of the client's splines `wanted`, a point at least every CELL metres."""
+    nodes = {}
+    for row in rows('Spline2Node_part%d.json', 'splineId'):
+        if row['splineId'] in wanted:
+            nodes.setdefault(row['splineId'], []).append(
+                (row['ordinal'], [row['position%d' % n] for n in range(3)]))
+    return {path: along([point for _, point in sorted(points)]) for path, points in nodes.items()}
+
+
+def along(points):
+    out = points[:1]
+    for a, b in zip(points, points[1:]):
+        steps = max(1, math.ceil(math.dist(a, b) / CELL))
+        out += [[p + (q - p) * n / steps for p, q in zip(a, b)] for n in range(1, steps + 1)]
+    return out
+
+
 def by_map(found, names):
-    """{map name: (one of its worlds, {(gx, gz)} of the areas to read, [(captured creature's id, position)])}."""
+    """{map name: (one of its worlds, {(gx, gz): {cell index}} to read, [(captured creature's id, position)])}."""
     out = {}
     for world, creature, position in found:
         if world in names:
-            _, areas, stand = out.setdefault(names[world], (world, set(), []))
-            x, _, z = position
-            for a in (x - REACH, x + REACH):
-                for b in (z - REACH, z + REACH):
-                    gx, gz = (math.floor(v / AREA) + GRIDS // 2 for v in (a, b))
-                    if 0 <= gx < GRIDS and 0 <= gz < GRIDS:
-                        areas.add((gx, gz))
+            _, areas, stand = out.setdefault(names[world], (world, {}, []))
+            x, _, z = (math.floor(v / CELL) + GRIDS * 8 for v in position)
+            reach = REACH // CELL
+            for cx in range(max(0, x - reach), min(GRIDS * 16, x + reach + 1)):
+                for cz in range(max(0, z - reach), min(GRIDS * 16, z + reach + 1)):
+                    areas.setdefault((cx // 16, cz // 16), set()).add(cz % 16 * 16 + cx % 16)
             if creature is not None:
                 stand.append((creature, position))
     return out
 
 
-def ground_creatures():
-    """The creatures that walk: no flyer, hoverer or swimmer (Creature2 flags 0x20, 0x1000, 0x200), no object
-    (archetype 29), of the plain kind (CreationTypeEnum 0)."""
-    out = set()
+def rows(parts, key):
+    """The rows of a client table that is extracted in four parts."""
     for part in range(1, 5):
-        with open(terrain.data_file('creatures_part%d.json' % part)) as f:
-            out |= {r['ID'] for r in json.load(f)['creature2']
-                    if not r['flags'] & 0x1220 and r['creature2ArcheTypeId'] != 29 and not r['CreationTypeEnum']}
-    return out
+        with open(terrain.data_file(parts % part)) as f:
+            for value in json.load(f).values():
+                if isinstance(value, list) and value and key in value[0]:
+                    yield from value
+
+
+def creatures(kind):
+    """The ids of the Creature2 rows that are of a kind."""
+    return {r['ID'] for r in rows('creatures_part%d.json', 'creature2ArcheTypeId') if kind(r)}
+
+
+def flies(row):
+    """As BezgelorWorld.Zone.CorpseFall.flyer_row?/1: flags 0x20 or 0x1000, no swimmer (0x200), no object (29)."""
+    return bool(row['flags'] & 0x1020) and not row['flags'] & 0x200 and row['creature2ArcheTypeId'] != 29
+
+
+def walks(row):
+    """No flyer, hoverer, swimmer or object, of the plain kind (CreationTypeEnum 0)."""
+    return not row['flags'] & 0x1220 and row['creature2ArcheTypeId'] != 29 and not row['CreationTypeEnum']
 
 
 # ---- reading ----
@@ -319,34 +358,40 @@ def open_client(index):
 
 
 def read_area(task):
-    """(area, its bytes, seconds, [name of a piece that could not be read]) of one area; an error as text instead
-    of the bytes when the reading failed as such: such an area is not kept."""
-    world, (gx, gz), with_terrain = task
+    """(area, {cell index: bytes}, seconds, [name of a piece that could not be read]) of the wanted cells of one area;
+    an error as text instead of the cells when the reading failed as such: such an area is not kept."""
+    world, (gx, gz), wanted, with_terrain = task
     start = time.time()
-    cells, unread = {}, set()
+    cells, unread = dict.fromkeys(wanted, b''), set()
     try:
         for bx in range(0, AREA, BLOCK):
             for bz in range(0, AREA, BLOCK):
+                if not any(c % 16 // 8 == bx // BLOCK and c // 16 // 8 == bz // BLOCK for c in wanted):
+                    continue
                 x0, z0 = (gx - GRIDS // 2) * AREA + bx, (gz - GRIDS // 2) * AREA + bz
                 scene, names, bad = _geometry.scene(world, (x0, -2048, z0), (x0 + BLOCK, 2048, z0 + BLOCK))
                 for piece in bad:
                     # (An area file, or a disk or memory error: everything there would be missing.)
                     if piece.name.endswith('.area') or piece.why.startswith('[Errno'):
                         raise ValueError('%s: %s' % (piece.name, piece.why))
+                # (A sector of boundaries only has no floor to miss.)
+                bad = [p for p in bad if p.why != 'empty interior sector']
                 unread |= {(p.name, None if p.center is None else tuple(np.round(p.center, 2))) for p in bad}
                 if scene is None:
                     continue
                 found = surfaces(scene, names, x0, z0, BLOCK, with_terrain)
                 for (cx, cz), data in pack_cells(*found, BLOCK).items():
-                    cells[(bz // CELL + cz) * 16 + bx // CELL + cx] = data
+                    index = (bz // CELL + cz) * 16 + bx // CELL + cx
+                    if index in cells:
+                        cells[index] = data
     except (ValueError, MemoryError) as error:
         return (gx, gz), str(error) or 'out of memory', time.time() - start, []
-    return (gx, gz), pack_grid(cells), time.time() - start, [name for name, _ in unread]
+    return (gx, gz), cells, time.time() - start, [name for name, _ in unread]
 
 
 def make_map(name, world, areas, out, results, with_terrain):
-    """Write `<name>.bzf` with `areas`: those of an earlier file and of a stopped run are kept. `results`: a function
-    from tasks to an iterable of `read_area`'s answers. True when every area is there."""
+    """Write `<name>.bzf` with the cells of `areas`: those of an earlier file and of a stopped run are kept.
+    `results`: a function from tasks to an iterable of `read_area`'s answers. True when every cell is there."""
     path = os.path.join(out, name + '.bzf')
     work = os.path.join(out, '.work-floors-v%d-%s' % (VERSION, name))
     grids = {}
@@ -355,35 +400,36 @@ def make_map(name, world, areas, out, results, with_terrain):
             grids = Floors(path).grids()
         except ValueError as error:
             print('%s: made anew (%s)' % (name, error))
-    kept = len(grids)
+    old = bool(grids)
     os.makedirs(work, exist_ok=True)
     for part in os.listdir(work):
         if part.endswith('.part'):
             with open(os.path.join(work, part), 'rb') as f:
-                grids[int(part[2:4], 16), int(part[:2], 16)] = f.read()
-    todo = sorted(areas - set(grids))
-    print('%s: %d areas, %d there already, %d to read' % (name, len(areas | set(grids)), len(grids), len(todo)),
-          flush=True)
+                grids.setdefault((int(part[2:4], 16), int(part[:2], 16)), {}).update(unpack_grid(f.read()))
+                old = False
+    todo = {area: cells - set(grids.get(area, ())) for area, cells in sorted(areas.items())}
+    todo = {area: cells for area, cells in todo.items() if cells}
+    print('%s: %d areas, %d to read' % (name, len(areas), len(todo)), flush=True)
     start, failed, unread = time.time(), 0, collections.Counter()
     for done, ((gx, gz), data, seconds, bad) in enumerate(
-            results([(world, area, with_terrain) for area in todo]), 1):
+            results([(world, area, cells, with_terrain) for area, cells in todo.items()]), 1):
         if isinstance(data, str):
             failed += 1
             print('  area %02x%02x could not be read: %s' % (gz, gx, data), flush=True)
             continue
         part = os.path.join(work, '%02x%02x.part' % (gz, gx))
         with open(part + '.tmp', 'wb') as f:
-            f.write(data)
+            f.write(pack_grid(data))
         os.replace(part + '.tmp', part)
-        grids[gx, gz] = data
+        grids.setdefault((gx, gz), {}).update(data)
         unread.update(bad)
         left = (time.time() - start) / done * (len(todo) - done)
         print('  %d of %d: area %02x%02x, %d KB, %.0f s, about %d min left'
-              % (done, len(todo), gz, gx, len(data) // 1024, seconds, math.ceil(left / 60)), flush=True)
+              % (done, len(todo), gz, gx, sum(map(len, data.values())) // 1024, seconds, math.ceil(left / 60)), flush=True)
     if failed:
         print('%s: NOT WRITTEN, %d areas could not be read; run the same command again' % (name, failed))
         return False
-    if len(grids) > kept or not os.path.exists(path):
+    if todo or not old:
         write_map(path, grids)
     shutil.rmtree(work)
     if unread:
@@ -394,16 +440,16 @@ def make_map(name, world, areas, out, results, with_terrain):
 
 # ---- the check of a file ----
 
-def check_map(name, areas, stand, walks, out):
+def check_map(name, areas, stand, walkers, out):
     """Reads the whole file back, and sees whether the captured ground creatures that stand over the terrain have a
     floor in it. Prints one line. True when all is well."""
     path = os.path.join(out, name + '.bzf')
     try:
         floors = Floors(path)
-        have = {(n % GRIDS, n // GRIDS) for n, o in enumerate(floors.offsets) if o}
+        have = {area: set(cells) for area, cells in floors.grids().items()}
         cells = heights = 0
-        for gx, gz in sorted(have):
-            for index in range(256):
+        for (gx, gz), indexes in have.items():
+            for index in indexes:
                 cell = floors.cell(gx, gz, index)
                 if cell is not None:
                     cells, heights = cells + 1, heights + len(cell[2])
@@ -414,20 +460,20 @@ def check_map(name, areas, stand, walks, out):
     ground = Terrain(ground) if os.path.exists(ground) else None
     over = on = 0
     for creature, (x, y, z) in stand:
-        if creature not in walks:
+        if creature not in walkers:
             continue
         here = floors.levels(x, z)
         soil = ground.height(x, z) if ground else max((h for h, t in here if t and h <= y + NEAR), default=None)
         if soil is not None and y - soil > RAISED:
             over += 1
             on += any(abs(h - y) <= NEAR for h, t in here if not t)
-    missing = len(areas - have)
+    missing = sum(len(wanted - have.get(area, set())) for area, wanted in areas.items())
     well = not missing and (over < FEW or on >= SHARE * over)
     print('%s: %s, %d areas, %d cells, %d heights, %.1f MB%s%s' % (
         name, 'ok' if well else 'FAILED', len(have), cells, heights, os.path.getsize(path) / 1e6,
         '; of %d captured ground creatures over the terrain %d stand on a floor of the file' % (over, on)
         if over else '; no captured ground creature over the terrain to tell by',
-        '; %d areas are missing' % missing if missing else ''), flush=True)
+        '; %d cells are missing' % missing if missing else ''), flush=True)
     return well
 
 
@@ -450,12 +496,12 @@ def main():
     if not args.check and not os.path.exists(index):
         parser.error('no client in %s: name its Patch folder with --patch' % args.patch)
     os.makedirs(args.out, exist_ok=True)
-    walks, own_terrain = ground_creatures(), set(terrain.maps_with_spawns())
+    walkers, own_terrain = creatures(walks), set(terrain.maps_with_spawns())
     start, wrong = time.time(), []
 
     if args.check:
         for name in sorted(maps):
-            if not check_map(name, *maps[name][1:], walks, args.out):
+            if not check_map(name, *maps[name][1:], walkers, args.out):
                 wrong.append(name)
     else:
         with multiprocessing.get_context('spawn').Pool(max(1, args.jobs), open_client, (index,)) as pool:
@@ -466,9 +512,9 @@ def main():
                     print('%s: not in the client' % name)
                     maps.pop(name)
                     continue
-                areas &= with_map[world]
+                areas = {area: cells for area, cells in areas.items() if area in with_map[world]}
                 if not (make_map(name, world, areas, args.out, lambda t: pool.imap_unordered(read_area, t),
-                                 name not in own_terrain) and check_map(name, areas, stand, walks, args.out)):
+                                 name not in own_terrain) and check_map(name, areas, stand, walkers, args.out)):
                     wrong.append(name)
 
     size = sum(os.path.getsize(os.path.join(args.out, n + '.bzf')) for n in maps

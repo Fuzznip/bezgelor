@@ -35,7 +35,7 @@ def answers(world, area, pieces, with_terrain=False):
     names = {i: 'prop' for i, _ in pieces if i}
     found = floors.surfaces(scene(pieces), names, 0, 0, 256, with_terrain)
     cells = {z * 16 + x: data for (x, z), data in floors.pack_cells(*found, 256).items()}
-    return area, floors.pack_grid(cells), 0.0, []
+    return area, dict.fromkeys(range(256), b'') | cells, 0.0, []
 
 
 class Columns(unittest.TestCase):
@@ -103,6 +103,10 @@ class File(unittest.TestCase):
         self.out = folder.name
         self.path = os.path.join(self.out, 'Test.bzf')
 
+    @staticmethod
+    def wanted(*areas):
+        return {area: set(range(256)) for area in areas}
+
     def make(self, areas, results):
         with contextlib.redirect_stdout(io.StringIO()) as text:
             well = floors.make_map('Test', 1, areas, self.out, results, False)
@@ -110,7 +114,7 @@ class File(unittest.TestCase):
 
     def test_written_and_read_back(self):
         pieces = [(1, plate(40, 70, 42, 72, -1004.7)), (2, plate(40, 70, 41, 71, 12.5)), (0, plate(0, 0, 1, 1, 3))]
-        well, _ = self.make({self.AREA}, lambda tasks: [answers(1, area, pieces, True) for _, area, _ in tasks])
+        well, _ = self.make(self.wanted(self.AREA), lambda tasks: [answers(1, area, pieces, True) for _, area, *_ in tasks])
         self.assertTrue(well)
         found = floors.Floors(self.path)
         self.assertEqual(found.levels(40.9, 70.1), [(-1004.75, False), (12.5, False)])
@@ -122,51 +126,65 @@ class File(unittest.TestCase):
 
     def test_a_later_run_reads_only_new_areas(self):
         first = [(1, plate(0, 0, 1, 1, 7))]
-        self.make({self.AREA}, lambda tasks: [answers(1, a, first) for _, a, _ in tasks])
+        self.make(self.wanted(self.AREA), lambda tasks: [answers(1, a, first) for _, a, *_ in tasks])
         read = []
 
         def results(tasks):
-            for _, area, _ in tasks:
+            for _, area, *_ in tasks:
                 read.append(area)
                 yield answers(1, area, [(1, plate(0, 0, 1, 1, 9))])
-        self.make({self.AREA, (3, 2)}, results)
+        self.make(self.wanted(self.AREA, (3, 2)), results)
         self.assertEqual(read, [(3, 2)])
         found = floors.Floors(self.path)
         self.assertEqual(found.levels(.5, .5), [(7.0, False)])
         self.assertEqual(found.levels((3 - 64) * 512 + .5, (2 - 64) * 512 + .5), [(9.0, False)])
         # Nothing new: the file is not touched.
         before = os.stat(self.path)
-        self.make({self.AREA}, lambda tasks: self.assertEqual(tasks, []) or [])
+        self.make(self.wanted(self.AREA), lambda tasks: self.assertEqual(tasks, []) or [])
         self.assertEqual((os.stat(self.path).st_ino, os.stat(self.path).st_mtime_ns),
                          (before.st_ino, before.st_mtime_ns))
+
+    def test_a_later_run_reads_only_new_cells_of_an_area(self):
+        self.make({self.AREA: {0, 1}}, lambda tasks: [(self.AREA, {
+            0: answers(1, self.AREA, [(1, plate(0, 0, 1, 1, 7))])[1][0], 1: b''}, 0.0, [])])
+        read = []
+
+        def results(tasks):
+            read.extend(tasks)
+            return [(self.AREA, {2: answers(1, self.AREA, [(1, plate(64, 0, 65, 1, 9))])[1][2]}, 0.0, [])]
+        self.make({self.AREA: {0, 1, 2}}, results)
+        self.assertEqual(read, [(1, self.AREA, {2}, False)])
+        found = floors.Floors(self.path)
+        self.assertEqual([found.levels(x + .5, .5) for x in (0, 32, 64)], [[(7.0, False)], [], [(9.0, False)]])
+        self.assertEqual(set(found.grids()[self.AREA]), {0, 1, 2})
 
     def test_a_stopped_run_goes_on(self):
         def stopped(tasks):
             yield answers(1, (3, 2), [(1, plate(0, 0, 1, 1, 9))])
             raise KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
-            self.make({self.AREA, (3, 2)}, stopped)
+            self.make(self.wanted(self.AREA, (3, 2)), stopped)
         self.assertFalse(os.path.exists(self.path))
         read = []
-        self.make({self.AREA, (3, 2)}, lambda tasks: [read.append(a) or answers(1, a, [(1, plate(0, 0, 1, 1, 7))])
-                                                      for _, a, _ in tasks])
+        self.make(self.wanted(self.AREA, (3, 2)), lambda tasks: [read.append(a) or answers(1, a, [(1, plate(0, 0, 1, 1, 7))])
+                                                      for _, a, *_ in tasks])
         self.assertEqual(read, [self.AREA])
         self.assertEqual(floors.Floors(self.path).levels((3 - 64) * 512 + .5, (2 - 64) * 512 + .5), [(9.0, False)])
 
     def test_an_area_that_cannot_be_read_leaves_the_map_unwritten(self):
-        well, text = self.make({self.AREA}, lambda tasks: [(self.AREA, 'out of memory', 0.0, [])])
+        well, text = self.make(self.wanted(self.AREA), lambda tasks: [(self.AREA, 'out of memory', 0.0, [])])
         self.assertFalse(well)
         self.assertIn('4040 could not be read: out of memory', text)
         self.assertFalse(os.path.exists(self.path))
 
     def check(self, stand, areas=None):
         with contextlib.redirect_stdout(io.StringIO()) as text:
-            well = floors.check_map('Test', areas or {self.AREA}, stand, {1}, self.out)
+            well = floors.check_map('Test', areas or self.wanted(self.AREA), stand, {1}, self.out)
         return well, text.getvalue()
 
     def test_the_check(self):
         pieces = [(0, plate(0, 0, 32, 32, 0)), (1, plate(0, 0, 8, 32, 10))]
-        self.make({self.AREA}, lambda tasks: [answers(1, area, pieces, True) for _, area, _ in tasks])
+        self.make(self.wanted(self.AREA), lambda tasks: [answers(1, area, pieces, True) for _, area, *_ in tasks])
         on = [(1, (x + .5, 10.2, z + .5)) for x in range(8) for z in range(10)]
         off = [(1, (x + 8.5, 10.2, z + .5)) for x in range(8) for z in range(20)]
         low = [(1, (.5, 0.0, .5)), (2, (20.5, 10.0, .5))]
@@ -176,12 +194,12 @@ class File(unittest.TestCase):
         well, text = self.check(on + off)
         self.assertFalse(well)
         self.assertIn('of 240 captured ground creatures over the terrain 80 stand', text)
-        well, text = self.check(on, {self.AREA, (1, 1)})
+        well, text = self.check(on, self.wanted(self.AREA, (1, 1)))
         self.assertFalse(well)
-        self.assertIn('1 areas are missing', text)
+        self.assertIn('256 cells are missing', text)
 
     def test_the_check_of_a_broken_file(self):
-        self.make({self.AREA}, lambda tasks: [answers(1, a, [(1, plate(0, 0, 9, 9, 1))]) for _, a, _ in tasks])
+        self.make(self.wanted(self.AREA), lambda tasks: [answers(1, a, [(1, plate(0, 0, 9, 9, 1))]) for _, a, *_ in tasks])
         with open(self.path, 'r+b') as f:
             f.truncate(os.path.getsize(self.path) - 3)
         self.assertFalse(self.check([])[0])
@@ -189,11 +207,19 @@ class File(unittest.TestCase):
         self.assertFalse(self.check([])[0])
 
 
-class Areas(unittest.TestCase):
-    def test_the_areas_round_the_units(self):
-        found = [(5, 1, (100.0, 0.0, 300.0)), (6, None, (500.0, 0.0, 300.0)), (7, 3, (0.0, 0.0, 0.0))]
-        self.assertEqual(floors.by_map(found, {5: 'A', 6: 'A'}), {
-            'A': (5, {(64, 64), (65, 64)}, [(1, (100.0, 0.0, 300.0))])})
+class Cells(unittest.TestCase):
+    def test_the_cells_round_the_units(self):
+        found = [(5, 1, (40.0, 0.0, 300.0)), (6, None, (500.0, 0.0, 300.0)), (7, 3, (0.0, 0.0, 0.0))]
+        (name, (world, areas, stand)), = floors.by_map(found, {5: 'A', 6: 'A'}).items()
+        self.assertEqual((name, world, stand), ('A', 5, [(1, (40.0, 0.0, 300.0))]))
+        rows = range(7, 12)
+        self.assertEqual(areas, {(63, 64): {z * 16 + 15 for z in rows},
+                                 (64, 64): {z * 16 + x for z in rows for x in (0, 1, 2, 3, 13, 14, 15)},
+                                 (65, 64): {z * 16 + x for z in rows for x in (0, 1)}})
+
+    def test_the_points_along_a_path(self):
+        self.assertEqual(floors.along([[0, 5, 0], [96, 5, 0], [96, 5, 10]]),
+                         [[0, 5, 0], [32, 5, 0], [64, 5, 0], [96, 5, 0], [96, 5, 10]])
 
 
 if __name__ == '__main__':

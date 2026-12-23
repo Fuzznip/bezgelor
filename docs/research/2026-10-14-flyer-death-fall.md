@@ -156,6 +156,6 @@ keeps the heights of the faces that look up at the middle of each 1 m square, fl
 On a sample of 84 tiles of 128 m the kept height was within 1 m of the mesh at 94 % of the points with one surface and at
 92 % of those with several; with squares of 2 m, at 91 % and 85 %. The rest are edges and steep rocks.
 
-**Not covered.** The decoration of a live event, props the server spawns as units, and areas with no unit within 64 m: the
+**Not covered.** The decoration of a live event, props the server spawns as units, and places with no unit or flyer's patrol within 64 m: the
 corpse falls to the next surface the files know. Doors are left out. No recording shows a flyer that died over a steep rock
 or a spire; it lies on it here.

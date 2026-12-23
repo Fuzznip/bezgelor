@@ -4,12 +4,12 @@ defmodule BezgelorData.Floors do
   meshes: what `BezgelorData.Terrain`, the ground alone, does not have.
 
   `tools/terrain/extract_floors.py` writes them as one `<Map>.bzf` per map into the terrain directory
-  (`BezgelorData.Terrain.dir/0`). It holds, for the 512 m areas round every unit, the heights of all surfaces at the
-  middle of each 1 m square, floors above one another included. A height is within 1 m of the mesh at about nine
+  (`BezgelorData.Terrain.dir/0`). It holds, for the 32 m cells within 64 m of a unit or of a flyer's patrol, the heights
+  of all surfaces at the middle of each 1 m square, floors above one another included. A height is within 1 m of the mesh at about nine
   points of ten; at an edge or on a steep rock it can be the neighbour's.
 
   The files are generated from a client installation and are not part of the repository. Where a map has no file, or
-  the point lies outside its areas, `below/2` gives nothing and callers keep what they did without.
+  the point lies outside its cells, `below/2` gives nothing and callers keep what they did without.
 
   A lookup opens the file and reads three small blocks (area, cell, the cell's packed heights): no process, no memory
   held. It is made once per death of a flyer (`BezgelorWorld.Zone.CorpseFall`).
@@ -28,6 +28,8 @@ defmodule BezgelorData.Floors do
   @squares @cell_size * @cell_size
   # The top bit of a height: the terrain, in the files of maps `extract_terrain.py` does not write by itself.
   @terrain 0x8000
+  # The offset of a cell that was read and has no surface.
+  @nothing 1
 
   @typedoc "The highest surface of a building or prop, and the highest terrain, at or under a point (nil: none known)."
   @type below :: %{floor: float() | nil, terrain: float() | nil}
@@ -99,12 +101,12 @@ defmodule BezgelorData.Floors do
 
     with {:ok, <<@magic, @version::little-32>>} <- :file.pread(fd, 0, 8),
          {:ok, grid_at} when grid_at > 0 <- read_u32(fd, 8 + grid * 4),
-         {:ok, cell_at} when cell_at > 0 <- read_u32(fd, grid_at + cell * 4),
+         {:ok, cell_at} when cell_at > @nothing <- read_u32(fd, grid_at + cell * 4),
          {:ok, size} <- read_u32(fd, cell_at),
          {:ok, <<packed::binary-size(^size)>>} <- :file.pread(fd, cell_at + 4, size) do
       unpack(packed)
     else
-      {:ok, 0} -> :none
+      {:ok, offset} when offset in [0, @nothing] -> :none
       {:ok, <<_::binary-size(8)>>} -> {:error, :bad_version}
       {:error, reason} -> {:error, reason}
       _ -> {:error, :cut_short}

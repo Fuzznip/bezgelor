@@ -3413,9 +3413,9 @@ Within each area the most gameplay-relevant entries come first.
   `CorpseFall` `@min_floor_drop`, `@step`. Status: designed.
 - **Floors file: heights 1 m apart; the upper of two surfaces less than 0.5 m apart;
   the client's invisible blocking volumes (`collision_*`) left out, as a corpse on
-  one would lie in the air; the 512 m areas within 64 m of a unit.** Generated from
+  one would lie in the air; the 32 m cells within 64 m of a unit or a flyer's patrol.** Generated from
   the client (`tools/terrain/extract_floors.py`), not committed, in
-  `BEZGELOR_TERRAIN_DIR`; without one, or outside its areas, a flyer falls to the
+  `BEZGELOR_TERRAIN_DIR`; without one, or outside its cells, a flyer falls to the
   terrain (logged once per map). Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
   path at constant speed; state 0x100 so the client puts it on its terrain at

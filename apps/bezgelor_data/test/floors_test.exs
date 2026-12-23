@@ -105,9 +105,13 @@ defmodule BezgelorData.FloorsTest do
     assert Floors.map_below("House", {5.0, 0.0, 700.0}) == none
     assert Floors.map_below("House", {40.0, 0.0, 7.0}) == none
     assert Floors.map_below("House", {1.0e9, 0.0, 7.0}) == none
+    # The cell beside it was read and has no surface.
+    path = Path.join(@tmp, "House.bzf")
+    <<head::binary-size(8 + 128 * 128 * 4 + 4), _::32, rest::binary>> = File.read!(path)
+    File.write!(path, [head, <<1::little-32>>, rest])
+    assert Floors.map_below("House", {40.0, 0.0, 7.0}) == none
     assert Floors.below(nil, {5.0, 0.0, 7.0}) == none
 
-    path = Path.join(@tmp, "House.bzf")
     whole = File.read!(path)
     File.write!(path, binary_part(whole, 0, byte_size(whole) - 4))
     assert Floors.map_below("House", {5.0, 0.0, 7.0}) == none
