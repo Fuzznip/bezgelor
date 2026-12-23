@@ -14,8 +14,8 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
   Then `BezgelorProtocol.Connection` handles ClientEnteredWorld again, and the held messages after it,
   in order (`resume/2`). The same happens when an instance's zone is stopped during the wait (a reset,
   a live event that closes): the player is sent back to where they came from, or enters it anew when
-  the server still has the instance. When the zone crashes, or takes longer than a minute, the
-  connection is closed. Nothing of the entry has happened by then. A logout that comes due ends the
+  the server still has the instance. When the zone crashes, takes longer than a minute, or is an
+  open world's that ends, the connection is closed. Nothing of the entry has happened by then. A logout that comes due ends the
   wait (`cancel/1`).
   """
 
