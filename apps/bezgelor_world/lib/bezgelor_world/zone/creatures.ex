@@ -1618,7 +1618,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature killed: dead AI (no more patrol or wandering), stopped where it
-  # is (a flyer falls to the terrain below, Zone.CorpseFall),
+  # is (a flyer falls to the floor or the terrain below, Zone.CorpseFall),
   # ServerEntityDeathState to its viewers, respawn timer.
   defp kill(creature_state, world_id, now) do
     guid = creature_state.entity.guid
@@ -1715,11 +1715,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  # The floor its script spawned it on (`floor`), where the terrain lies under a building.
-  defp own_floor(%{spawn_def: %{floor: y}}) when is_number(y), do: fn _x, _z -> y end
-  defp own_floor(_creature_state), do: nil
-
-  # A flyer's corpse comes down to the terrain (Zone.CorpseFall); returns where it lands.
+  # A flyer's corpse comes down to the surface below (Zone.CorpseFall); returns where it lands.
   defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms) do
     drop = elem(died_at, 1) - elem(landing, 1)
 

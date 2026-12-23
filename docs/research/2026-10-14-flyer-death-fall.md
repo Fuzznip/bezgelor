@@ -118,8 +118,8 @@ short).
   ground correction covers 2 m); their death animation should lower the model.
   If a corpse still floats a metre or two up, the death animation isn't doing
   it and we need another look.
-* A hovering unit (0x1000) killed over a building falls to the terrain under
-  the building.
+* A flyer killed over a building falls to the terrain under the building.
+  Answered 2026-12-23: see "Floors of buildings" below.
 * Swimmers stay where they die (designed; retail behaviour not known).
 
 ## Client test checklist (#405)
@@ -134,3 +134,28 @@ short).
 5. Kill a ground creature nearby: nothing changes for it.
 6. Optional: kill a Pollinating Buzzbing (they fly 10 to 50 m up, e.g. around
    `!teleport coordinates 4540 -860 -2130 51`); it should fall the whole way.
+
+## Floors of buildings (2026-12-23)
+
+**Retail.** A Wired Buzzard (51528) killed in the station of "We Built This Sentry" lies on the station's floor for six
+seconds and fades (https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855, 14:15 to 14:21). The terrain is 105 m below. Over
+open ground King Honeygrave (29688, 0x1000) lies on the terrain about a second after his death
+(https://www.youtube.com/watch?v=Ta8Te4EOONU&t=168). Neither shows whether the server moved the unit or its death
+animation did.
+
+**How many places.** Of 4,612 flyers placed in the world and the instances, 1,195 are more than 2 m over the terrain with a
+surface of the client's map in between. It counts places, not deaths, and some of these units cannot be killed.
+
+**Rule.** The corpse comes to rest on the highest surface at or under the place of death; the terrain is one of the surfaces.
+Heights known without the client's map do not answer it: the nearest ground creature gives the right floor for 3 to 9 %
+of these places, the flyer's own spawn height for 71 % of them, but for none of the 1,129 flyers in open air.
+
+**The heights.** `tools/terrain/extract_floors.py` reads the collision meshes of all placed props and building sectors and
+keeps the heights of the faces that look up at the middle of each 1 m square, floors above one another included
+(`<Map>.bzf`, beside the `.bzt` files; the layout is in the script). `BezgelorData.Floors` looks a point up once per death.
+On a sample of 84 tiles of 128 m the kept height was within 1 m of the mesh at 94 % of the points with one surface and at
+92 % of those with several; with squares of 2 m, at 91 % and 85 %. The rest are edges and steep rocks.
+
+**Not covered.** The decoration of a live event, props the server spawns as units, and areas with no unit within 64 m: the
+corpse falls to the next surface the files know. Doors are left out. No recording shows a flyer that died over a steep rock
+or a spire; it lies on it here.

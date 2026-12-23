@@ -3387,23 +3387,36 @@ Within each area the most gameplay-relevant entries come first.
   corpse stood as if alive and kept blocking (A Fiery Escape's Fallen Trees at the Embertrees' entrances); the
   same unit pressed or gathered already goes at once (`Zone.Harvest`). Where: `zone/creatures.ex` `@corpse_ms`,
   `corpse_ms/1`, `kill/3`. Status: designed; not tried in a client.
-- **A dead flyer falls to the terrain straight below it** (#405; retail: dying
-  flyers came down; the client never lowers a dead unit itself, and
-  NexusForever's OnDeath sends nothing about movement). The landing height is
-  the client's own terrain (`BezgelorData.Terrain`, from the map files), or the
-  floor of a building where its spawn names one (`floor`).
-  Where: `zone/corpse_fall.ex`. Status: designed (behaviour reference, the
-  rest below guess).
+- **A dead flyer falls to the highest surface at or under it, straight below: the
+  terrain, or the floor of a building, platform or bridge, or a prop** (#405;
+  retail: dying flyers came down, a Wired Buzzard of "We Built This Sentry" onto
+  the station's floor, https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855; the
+  client never lowers a dead unit itself, and NexusForever's OnDeath sends
+  nothing about movement). The heights are the client's own terrain
+  (`BezgelorData.Terrain`, from the map files) and collision meshes
+  (`BezgelorData.Floors`). Steep rocks and spires count as surfaces too: ours, no
+  recording shows one. Where: `zone/corpse_fall.ex`. Status: designed (behaviour
+  reference, the rest below guess).
 - **Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not
   archetype 29 (objects).** No table names a movement type; on the captured
   spawns of three maps, non-object creatures with 0x20/0x1000 are more than
   3 m above the terrain in 2,059 of 4,113 spawns, those without in 2,482 of
-  37,341; 0x200 is on the swimmers. Ground creatures never fall (a bridge or an
-  upper floor isn't in the terrain). Where: `CorpseFall.flyer_row?/1`.
+  37,341; 0x200 is on the swimmers. Ground creatures never fall: they die where
+  they stand. Where: `CorpseFall.flyer_row?/1`.
   Status: guess (derived from the capture).
 - **Falls only from more than 2 m above the terrain** (less is the client's
   own ground correction with state bit 0x100). Where: `CorpseFall` `@min_drop`.
   Status: derived (client movement tick 0x1405b5070).
+- **Over a floor it falls from more than 0.5 m; a floor up to 0.6 m over it is the
+  one it lies on.** The heights of the floors' file are those of the middle of
+  each 1 m square, so they are off by a little where a floor slopes. Where:
+  `CorpseFall` `@min_floor_drop`, `@step`. Status: designed.
+- **Floors file: heights 1 m apart; the upper of two surfaces less than 0.5 m apart;
+  the client's invisible blocking volumes (`collision_*`) left out, as a corpse on
+  one would lie in the air; the 512 m areas within 64 m of a unit.** Generated from
+  the client (`tools/terrain/extract_floors.py`), not committed, in
+  `BEZGELOR_TERRAIN_DIR`; without one, or outside its areas, a flyer falls to the
+  terrain (logged once per map). Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
   path at constant speed; state 0x100 so the client puts it on its terrain at
   the end; the corpse turns to its spawn facing. Where: `CorpseFall`
@@ -3413,7 +3426,8 @@ Within each area the most gameplay-relevant entries come first.
   `CorpseFall.flyer_row?/1`. Status: guess.
 - **Terrain files are generated from the client (`tools/terrain/extract_terrain.py`),
   not committed: `BEZGELOR_TERRAIN_DIR`, default `$XDG_DATA_HOME/bezgelor/terrain`;
-  without one, nothing falls** (as before, logged once per map). Where:
+  without one a flyer falls to a floor of the floors' file only, and without
+  either nothing falls** (logged once per map). Where:
   `BezgelorData.Terrain.dir/0`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.

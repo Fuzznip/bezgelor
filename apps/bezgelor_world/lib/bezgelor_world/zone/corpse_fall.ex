@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Zone.CorpseFall do
   @moduledoc """
-  A flying creature that dies comes down to the terrain below it.
+  A flying creature that dies comes to rest on the highest surface at or under it: the terrain, or the floor of a
+  building, platform or bridge, or a prop.
 
   ## Why the server has to do it
 
@@ -13,8 +14,11 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   UnitEntity.OnDeath sends nothing about movement either. So a creature that
   died 20 m up stayed 20 m up until its corpse went (seen in the client
   2026-10-14: two Honeysting Strikers in Galeras). In retail a dying flyer fell
-  to the ground; the server knew the terrain, we take it from the client's own
-  map files (`BezgelorData.Terrain`).
+  to the ground, and over a building onto its floor (a Wired Buzzard of "We
+  Built This Sentry", https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). The
+  server knew both; we take the terrain from the client's own map files
+  (`BezgelorData.Terrain`) and the floors from its collision meshes
+  (`BezgelorData.Floors`).
 
   ## Who falls (designed)
 
@@ -31,29 +35,34 @@ defmodule BezgelorWorld.Zone.CorpseFall do
       they die, in the water;
     * objects (archetype 29: nests, crystals, crates) stay where they are.
 
-  A ground creature never falls, so a creature killed on a bridge or an upper
-  floor doesn't drop through it (the terrain heights have no buildings). A
-  flyer killed over a structure does, unless its spawn names the height of the
-  floor there (`floor`, a script's `:spawn` option: the attackers of a holdout
-  that come in on one): it comes down to that.
+  A ground creature never falls: it dies where it stands.
+
+  ## Where to
+
+  One rule for all of them: the highest known surface that is not above the
+  corpse. A floor counts up to 0.6 m over it, since its height is that of the
+  middle of a 1 m square. A steep rock or a spire is a surface like any other
+  (no recording shows one). The floors are in a generated file per map
+  (`tools/terrain/extract_floors.py`). Without it, or outside its areas, the
+  terrain is the only surface, and a flyer killed over a building falls through
+  its floor; without a terrain file either it stays in the air.
 
   ## How
 
-  When the corpse is more than 2 m above the terrain (less is the
-  client's own correction), it is sent along a straight path to the terrain
-  below at free-fall pace (time sqrt(2h/g), g 9.8 m/s²), its state with the
-  ground bit 0x100 so that the client puts it on its own terrain at the end,
-  turning to its spawn facing (as a creature does after a fight,
-  `CreatureCombat.facing_commands/2`; a corpse would otherwise keep turning to
-  its last target, and a vertical path gives no direction to face along). The entity's
-  position is the landing point at once: a player who comes into view later and
-  the corpse's despawn use it, and so does the loot, unless it would lie out of
-  the party's reach there (`BezgelorWorld.Zone.Loot`).
+  When the corpse is more than 2 m above the terrain (less is the client's own
+  correction), or more than half a metre above a floor, it is sent along a
+  straight path to that surface at free-fall pace (time sqrt(2h/g), g 9.8 m/s²),
+  its state with the ground bit 0x100 so that the client puts it on its own
+  ground at the end, turning to its spawn facing (as a creature does after a
+  fight, `CreatureCombat.facing_commands/2`; a corpse would otherwise keep
+  turning to its last target, and a vertical path gives no direction to face
+  along). The entity's position is the landing point at once: the loot, a player who comes into
+  view later and the corpse's despawn all use it.
   """
 
   import Bitwise
 
-  alias BezgelorData.{Store, Terrain}
+  alias BezgelorData.{Floors, Store, Terrain}
 
   # Creature2.flags
   @flag_flying 0x20
@@ -64,6 +73,10 @@ defmodule BezgelorWorld.Zone.CorpseFall do
 
   # The client lowers a unit with state bit 0x100 by up to 2 m itself.
   @min_drop 2.0
+  # Over a floor the server does not rely on that: only the file's own error is left out.
+  @min_floor_drop 0.5
+  # How far a floor of the file may lie over the feet of a unit that stands on it (`geometry.STEP`).
+  @step 0.6
   @gravity 9.8
   @min_fall_ms 250
   # NexusForever StateFlags.Unknown100: the client's ground bit
@@ -94,8 +107,9 @@ defmodule BezgelorWorld.Zone.CorpseFall do
 
   @doc """
   Where a creature that died at `position` in world `world_id` comes to rest:
-  `{:fall, landing, fall_ms}` for a flyer above the terrain, else `:stay`.
-  `height_fun` (`fn x, z -> y | nil end`) defaults to the world's terrain.
+  `{:fall, landing, fall_ms}` for a flyer above a surface, else `:stay`.
+  `height_fun` (`fn x, z -> y | nil end`) names the only surface there is;
+  left out, it is the highest of the world's floors and its terrain.
   """
   @spec landing(
           non_neg_integer() | nil,
@@ -111,8 +125,9 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   def landing(world_id, creature_id, {x, y, z}, height_fun)
       when is_number(x) and is_number(y) and is_number(z) do
     if flyer?(creature_id) do
-      height_fun = height_fun || fn hx, hz -> world_id && Terrain.height_at(world_id, hx, hz) end
-      fall_to(height_fun.(x, z), {x, y, z})
+      if height_fun,
+        do: fall_to(height_fun.(x, z), {x, y, z}),
+        else: fall_in(world_id, {x, y, z})
     else
       :stay
     end
@@ -120,16 +135,35 @@ defmodule BezgelorWorld.Zone.CorpseFall do
 
   def landing(_world_id, _creature_id, _position, _height_fun), do: :stay
 
-  @doc "The fall from `{x, y, z}` to terrain height `ground` (nil: no terrain known)."
-  @spec fall_to(number() | nil, {number(), number(), number()}) ::
+  defp fall_in(nil, _position), do: :stay
+
+  defp fall_in(world_id, {x, y, z} = position) do
+    below = Floors.below(world_id, {x, y + @step, z})
+    # (The terrain's own file is finer than the floors' and goes first. Terrain over the corpse, in a cave or a
+    # cellar, is not under it.)
+    ground = Terrain.height_at(world_id, x, z) || below.terrain
+    ground = if ground && ground <= y + @step, do: ground
+
+    if below.floor && (ground == nil or below.floor > ground),
+      do: fall_to(below.floor, position, @min_floor_drop),
+      else: fall_to(ground, position)
+  end
+
+  @doc """
+  The fall from `{x, y, z}` to a surface at height `ground` (nil: none known), when it is more than `min_drop`
+  metres down; the default is the terrain's.
+  """
+  @spec fall_to(number() | nil, {number(), number(), number()}, number()) ::
           {:fall, {float(), float(), float()}, pos_integer()} | :stay
-  def fall_to(ground, {x, y, z}) when is_number(ground) and y - ground > @min_drop do
+  def fall_to(ground, position, min_drop \\ @min_drop)
+
+  def fall_to(ground, {x, y, z}, min_drop) when is_number(ground) and y - ground > min_drop do
     drop = y - ground
     fall_ms = max(round(:math.sqrt(2 * drop / @gravity) * 1000), @min_fall_ms)
     {:fall, {x / 1, ground / 1, z / 1}, fall_ms}
   end
 
-  def fall_to(_ground, _position), do: :stay
+  def fall_to(_ground, _position, _min_drop), do: :stay
 
   @doc """
   The ServerEntityCommand payload of the fall: face `rotation` (`{yaw, pitch,

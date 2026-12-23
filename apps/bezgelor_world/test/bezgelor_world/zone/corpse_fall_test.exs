@@ -1,9 +1,9 @@
 defmodule BezgelorWorld.Zone.CorpseFallTest do
   @moduledoc """
-  A flyer that dies comes down to the terrain below it (`Zone.CorpseFall`):
+  A flyer that dies comes down to the floor or terrain below it (`Zone.CorpseFall`):
   who falls, how far and how fast, and the packets a Honeysting Striker killed
   in the air sends (fall, then death state), each checked against the client's
-  parser. The terrain is a flat test map at the Striker's spawn.
+  parser. The terrain is a flat test map at the Striker's spawn, the floors are flat ones over it.
   """
   use ExUnit.Case, async: false
 
@@ -58,6 +58,42 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       grid_index,
       cell_index,
       :binary.copy(cell, 256)
+    ])
+  end
+
+  # Floors on the Eastern map: the whole 32 m cell under {x, z} has the surfaces `heights`, upwards ({y, :terrain}: the
+  # terrain, as in the file of an instance).
+  defp flat_floors(x, z, heights) do
+    File.mkdir_p!(@tmp)
+    {tx, tz} = {floor(x) + 64 * 512, floor(z) + 64 * 512}
+    grid_at = 8 + 128 * 128 * 4
+
+    raw =
+      for h <- heights do
+        case h do
+          {y, :terrain} -> round((y + 2048) * 8) + 0x8000
+          y -> round((y + 2048) * 8)
+        end
+      end
+
+    cell =
+      :zlib.compress([
+        :binary.copy(<<length(raw)>>, 1024),
+        :binary.copy(for(h <- raw, into: <<>>, do: <<rem(h, 256)>>), 1024),
+        :binary.copy(for(h <- raw, into: <<>>, do: <<div(h, 256)>>), 1024)
+      ])
+
+    offsets = fn number, count, at ->
+      for i <- 0..(count - 1), into: <<>>, do: <<if(i == number, do: at, else: 0)::little-32>>
+    end
+
+    File.write!(Path.join(@tmp, "Eastern.bzf"), [
+      "BZFL",
+      <<1::little-32>>,
+      offsets.(div(tz, 512) * 128 + div(tx, 512), 128 * 128, grid_at),
+      offsets.(div(rem(tz, 512), 32) * 16 + div(rem(tx, 512), 32), 256, grid_at + 1024),
+      <<byte_size(cell)::little-32>>,
+      cell
     ])
   end
 
@@ -127,6 +163,75 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
     end
   end
 
+  describe "the surface it comes to rest on" do
+    @x 4100.5
+    @z -2100.5
+
+    defp rest(y) do
+      case CorpseFall.landing(@galeras, @striker, {@x, y, @z}) do
+        {:fall, {@x, height, @z}, _ms} -> Float.round(height, 2)
+        :stay -> :stay
+      end
+    end
+
+    test "the highest floor at or under it, else the terrain" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-890.0, -870.0])
+
+      assert rest(-860.0) == -870.0
+      assert rest(-875.0) == -890.0
+      assert rest(-895.0) == -900.0
+    end
+
+    test "no floor file, or a place outside its areas: the terrain, as before" do
+      flat_terrain(@x, @z, -900.0)
+      assert rest(-860.0) == -900.0
+
+      flat_floors(@x + 1000, @z, [-870.0])
+      assert rest(-860.0) == -900.0
+    end
+
+    test "on a floor it stays; a metre over one it comes down, a metre over the terrain the client lowers it" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-870.0])
+
+      # (the file's floor may be a little over its feet)
+      assert rest(-870.4) == :stay
+      assert rest(-869.6) == :stay
+      assert rest(-869.0) == -870.0
+      assert rest(-899.0) == :stay
+    end
+
+    test "a floor under the ground is no place for one killed over the ground, the ground none for one under it" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-950.0])
+
+      assert rest(-890.0) == -900.0
+      assert rest(-940.0) == -950.0
+    end
+
+    test "without a terrain file: the terrain in the floors' file, or the floor" do
+      flat_floors(@x, @z, [-950.0, {-900.0, :terrain}, -870.0])
+
+      assert rest(-860.0) == -870.0
+      assert rest(-890.0) == -900.0
+      assert rest(-940.0) == -950.0
+      assert rest(-960.0) == :stay
+    end
+
+    test "the terrain file's height goes before the one in the floors' file" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [{-899.0, :terrain}])
+      assert rest(-890.0) == -900.0
+    end
+
+    test "a ground creature stays, whatever is under it" do
+      flat_terrain(@x, @z, -900.0)
+      flat_floors(@x, @z, [-870.0])
+      assert CorpseFall.landing(@galeras, 22_610, {@x, -860.0, @z}) == :stay
+    end
+  end
+
   describe "a Honeysting Striker killed in the air" do
     setup do
       spawn = spawn_def(@striker)
@@ -173,18 +278,28 @@ defmodule BezgelorWorld.Zone.CorpseFallTest do
       assert is_binary(dead)
     end
 
-    test "stays on the floor of a building its spawn names, the terrain far below", c do
-      flat_terrain(c.x, c.z, c.y - 15.0)
+    test "over a building it falls to the floor: the path, the corpse and its loot's place", c do
+      flat_terrain(c.x, c.z, c.y - 60.0)
+      flat_floors(c.x, c.z, [c.y - 60.0, c.y - 8.0, c.y + 5.0])
+      {guid, cs} = loaded(c.spawn)
+      CreatureViewers.add(guid, self())
+      test = self()
 
-      for {floor, rest} <- [{c.y - 1.0, c.y}, {c.y - 5.0, c.y - 5.0}] do
-        {guid, cs} = loaded(Map.put(c.spawn, :floor, floor))
+      :telemetry.attach(
+        "corpse-fall-floor",
+        [:bezgelor, :corpse_fall, :fall],
+        fn _, m, meta, _ -> send(test, {:fell, m, meta}) end,
+        nil
+      )
 
-        assert {{:ok, :killed, _}, cs} =
-                 Creatures.damage(cs, guid, 0x2000_0001, 10_000_000, now())
+      on_exit(fn -> :telemetry.detach("corpse-fall-floor") end)
 
-        {_, y, _} = Creatures.get(cs, guid, now()).entity.position
-        assert_in_delta y, rest, 0.2
-      end
+      assert {{:ok, :killed, _}, cs} = Creatures.damage(cs, guid, 0x2000_0001, 10_000_000, now())
+      assert_receive {:fell, %{drop: drop}, %{creature_id: @striker}}
+      assert_in_delta drop, 8.0, 0.1
+      assert_receive {:"$gen_cast", {:send_packet, :server_entity_command, _}}
+      {_, y, _} = Creatures.get(cs, guid, now()).entity.position
+      assert_in_delta y, c.y - 8.0, 0.1
     end
 
     # The client's own parser takes the fall and the death state as sent (and
