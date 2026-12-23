@@ -11062,7 +11062,8 @@ script.
   `instances/sanctuary-of-the-swordmaiden.json`, `Instances.portal_interact/2`. Status: derived (the place),
   designed (that the whole strip counts, the circles); not tried in the client.
 - **The service reach stays 20 m from the unit's position for units that are pressed.** The client offers a press
-  within the range of its activation table (0x140c48150: 6 m for portals, vendors, banks and most others) of the
+  within the range of its activation table (0x140c48150: 6 m for portals, vendors, banks and most others; a unit
+  with an activate spell uses that spell's range, 0x1403ebe80) of the
   distance between the two units less both hit radii, never below 0 (WildStar64.exe 0x1403ad690: three
   dimensions, each height less the unit's hover offset). A press can so come from farther than 20 m only at a
   unit of more than about 13 m hit radius; no spawned portal, vendor, banker or crafting station is that large
