@@ -321,6 +321,9 @@ defmodule BezgelorWorld.Script.Actions do
       black shutter, 19 the black vignette, 7 the white shutter; the UI stays), until
       `{:screen_effect_end, who, id}`
     * `{:visual_effect_end, who, visual_effect_id}` - end one that lasts until it is ended (a sky)
+    * `{:creation_effects_end, who}` - end the lasting effects a creature is created with
+      (`BezgelorData.CreatureVisualEffects`: it lies, cowers, has hearts over it), for those who see it now; a
+      player who comes into view later sees it as created
     * `{:visual, who, spell4_id}` - players cast the spell on themselves for its visuals alone
       (no effect of it runs: a staged scene's dissolve); `{:visual, who, spell4_id, as_target: true}`
       also lists each player as the cast's target, with no effect, so the spell's target visuals (a
@@ -365,7 +368,7 @@ defmodule BezgelorWorld.Script.Actions do
             set_faction set_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
             evade set_health kill door advance_objective reset_objective quest_objective teleport objective_teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
-            path_mission finish keep_used companion dismiss_companion start_script quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
+            path_mission finish keep_used companion dismiss_companion start_script quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect creation_effects_end fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
             set_max_health set_damage_scale talking_head use_unit spent give_item give_credits mail stand_state keep_stand_state keep_scale
             award touch settle pose face turn mount dismount halt_platform launch_platform)a
 
