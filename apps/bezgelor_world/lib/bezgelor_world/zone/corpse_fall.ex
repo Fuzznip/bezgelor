@@ -139,6 +139,7 @@ defmodule BezgelorWorld.Zone.CorpseFall do
 
   defp fall_in(world_id, {x, y, z} = position) do
     below = Floors.below(world_id, {x, y + @step, z})
+
     # (The terrain's own file is finer than the floors' and goes first. Terrain over the corpse, in a cave or a
     # cellar, is not under it.)
     ground = Terrain.height_at(world_id, x, z) || below.terrain

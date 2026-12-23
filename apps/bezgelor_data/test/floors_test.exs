@@ -67,7 +67,12 @@ defmodule BezgelorData.FloorsTest do
   test "the highest floor at or under a point, of floors above one another" do
     write_map("House", %{{5, 7} => [raw(-20.0), raw(-10.5), raw(300.25)], {6, 7} => [raw(-15.0)]})
 
-    assert Floors.levels("House", 5.2, 7.9) == [{-20.0, :floor}, {-10.5, :floor}, {300.25, :floor}]
+    assert Floors.levels("House", 5.2, 7.9) == [
+             {-20.0, :floor},
+             {-10.5, :floor},
+             {300.25, :floor}
+           ]
+
     assert Floors.map_below("House", {5.2, 0.0, 7.9}) == %{floor: -10.5, terrain: nil}
     # On the floor is at it; just under it is on the one below.
     assert Floors.map_below("House", {5.2, -10.5, 7.9}).floor == -10.5

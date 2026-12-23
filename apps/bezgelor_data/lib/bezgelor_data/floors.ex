@@ -134,8 +134,12 @@ defmodule BezgelorData.Floors do
     before = for <<n <- binary_part(counts, 0, number)>>, reduce: 0, do: (sum -> sum + n)
 
     case :binary.at(counts, number) do
-      0 -> []
-      n -> for i <- before..(before + n - 1), do: level(:binary.at(low, i) + 256 * :binary.at(high, i))
+      0 ->
+        []
+
+      n ->
+        for i <- before..(before + n - 1),
+            do: level(:binary.at(low, i) + 256 * :binary.at(high, i))
     end
   end
 
