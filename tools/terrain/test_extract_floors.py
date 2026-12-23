@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -109,7 +110,7 @@ class File(unittest.TestCase):
 
     def make(self, areas, results):
         with contextlib.redirect_stdout(io.StringIO()) as text:
-            well = floors.make_map('Test', 1, areas, self.out, results, False)
+            well = floors.make_map('Test', 1, areas, {self.AREA, (3, 2)}, self.out, results, False)
         return well, text.getvalue()
 
     def test_written_and_read_back(self):
@@ -158,6 +159,14 @@ class File(unittest.TestCase):
         self.assertEqual([found.levels(x + .5, .5) for x in (0, 32, 64)], [[(7.0, False)], [], [(9.0, False)]])
         self.assertEqual(set(found.grids()[self.AREA]), {0, 1, 2})
 
+    def test_an_area_the_client_does_not_have_is_empty_and_not_read(self):
+        read = []
+        areas = self.wanted(self.AREA, (9, 9))
+        self.make(areas, lambda tasks: [read.append(a) or answers(1, a, [(1, plate(0, 0, 1, 1, 7))])
+                                        for _, a, *_ in tasks])
+        self.assertEqual(read, [self.AREA])
+        self.assertTrue(self.check([], areas)[0])
+
     def test_a_stopped_run_goes_on(self):
         def stopped(tasks):
             yield answers(1, (3, 2), [(1, plate(0, 0, 1, 1, 9))])
@@ -170,6 +179,17 @@ class File(unittest.TestCase):
                                                       for _, a, *_ in tasks])
         self.assertEqual(read, [self.AREA])
         self.assertEqual(floors.Floors(self.path).levels((3 - 64) * 512 + .5, (2 - 64) * 512 + .5), [(9.0, False)])
+
+    def test_an_area_is_tried_again(self):
+        answers_ = [(self.AREA, '[Errno 12]', 0.0, []), (self.AREA, {}, 0.0, [])]
+        with mock.patch.object(floors, 'read_once', side_effect=answers_ + answers_[:1]) as once, \
+                mock.patch.object(floors.time, 'sleep'):
+            self.assertEqual(floors.read_area(None), (self.AREA, {}, 0.0, []))
+            self.assertEqual(once.call_count, 2)
+        with mock.patch.object(floors, 'read_once', return_value=answers_[0]) as once, \
+                mock.patch.object(floors.time, 'sleep'):
+            self.assertEqual(floors.read_area(None), answers_[0])
+            self.assertEqual(once.call_count, 3)
 
     def test_an_area_that_cannot_be_read_leaves_the_map_unwritten(self):
         well, text = self.make(self.wanted(self.AREA), lambda tasks: [(self.AREA, 'out of memory', 0.0, [])])

@@ -72,6 +72,7 @@ NOTHING = 1       # the offset of a cell without a surface
 SAME = 0.5        # surfaces closer than this are one
 TERRAIN = 0x8000
 HEADER = 8 + GRIDS * GRIDS * 4
+PAUSES = 5, 30    # seconds before an area that could not be read is tried again
 CANDIDATES = 2_000_000  # points tried at once
 NEAR = 1.0        # how right a height is to be
 # The check: a ground creature this far over the terrain stands on something.
@@ -358,6 +359,17 @@ def open_client(index):
 
 
 def read_area(task):
+    """`read_once`, tried again after a while: a disk that is reached over a network, or a Windows disk from WSL, can
+    refuse a large file for a moment when memory is short."""
+    for pause in PAUSES:
+        answer = read_once(task)
+        if not isinstance(answer[1], str):
+            return answer
+        time.sleep(pause)
+    return read_once(task)
+
+
+def read_once(task):
     """(area, {cell index: bytes}, seconds, [name of a piece that could not be read]) of the wanted cells of one area;
     an error as text instead of the cells when the reading failed as such: such an area is not kept."""
     world, (gx, gz), wanted, with_terrain = task
@@ -389,9 +401,10 @@ def read_area(task):
     return (gx, gz), cells, time.time() - start, [name for name, _ in unread]
 
 
-def make_map(name, world, areas, out, results, with_terrain):
+def make_map(name, world, areas, there, out, results, with_terrain):
     """Write `<name>.bzf` with the cells of `areas`: those of an earlier file and of a stopped run are kept.
-    `results`: a function from tasks to an iterable of `read_area`'s answers. True when every cell is there."""
+    `results`: a function from tasks to an iterable of `read_area`'s answers. True when every cell is there. `there`: the
+    areas the client's map has; the cells of any other have nothing."""
     path = os.path.join(out, name + '.bzf')
     work = os.path.join(out, '.work-floors-v%d-%s' % (VERSION, name))
     grids = {}
@@ -408,7 +421,10 @@ def make_map(name, world, areas, out, results, with_terrain):
                 grids.setdefault((int(part[2:4], 16), int(part[:2], 16)), {}).update(unpack_grid(f.read()))
                 old = False
     todo = {area: cells - set(grids.get(area, ())) for area, cells in sorted(areas.items())}
-    todo = {area: cells for area, cells in todo.items() if cells}
+    changed = any(todo.values()) or not old
+    for area in set(todo) - there:
+        grids.setdefault(area, {}).update(dict.fromkeys(todo[area], b''))
+    todo = {area: cells for area, cells in todo.items() if cells and area in there}
     print('%s: %d areas, %d to read' % (name, len(areas), len(todo)), flush=True)
     start, failed, unread = time.time(), 0, collections.Counter()
     for done, ((gx, gz), data, seconds, bad) in enumerate(
@@ -429,7 +445,7 @@ def make_map(name, world, areas, out, results, with_terrain):
     if failed:
         print('%s: NOT WRITTEN, %d areas could not be read; run the same command again' % (name, failed))
         return False
-    if todo or not old:
+    if changed:
         write_map(path, grids)
     shutil.rmtree(work)
     if unread:
@@ -512,9 +528,9 @@ def main():
                     print('%s: not in the client' % name)
                     maps.pop(name)
                     continue
-                areas = {area: cells for area, cells in areas.items() if area in with_map[world]}
-                if not (make_map(name, world, areas, args.out, lambda t: pool.imap_unordered(read_area, t),
-                                 name not in own_terrain) and check_map(name, areas, stand, walkers, args.out)):
+                made = make_map(name, world, areas, with_map[world], args.out,
+                                lambda tasks: pool.imap_unordered(read_area, tasks), name not in own_terrain)
+                if not (made and check_map(name, areas, stand, walkers, args.out)):
                     wrong.append(name)
 
     size = sum(os.path.getsize(os.path.join(args.out, n + '.bzf')) for n in maps
