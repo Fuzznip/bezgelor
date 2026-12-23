@@ -4043,7 +4043,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state =
       with true <- impact_target?(state, target),
            %{} = info <- Map.get(state.player_info, guid) do
-        landed = impact_actions(state, guid, target, landed, blocked)
+        {state, landed} = impact_actions(state, guid, target, landed, blocked)
         {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
@@ -4057,14 +4057,12 @@ defmodule BezgelorWorld.Zone.Instance do
   # A creature's missile reached its target: as for a player's, from a creature still in the zone.
   def handle_info({:creature_spell_impact, guid, target, landed, blocked}, state) do
     state =
-      if impact_target?(state, target) and is_map_key(state.zone_creatures.creatures, guid),
-        do:
-          perform_creature_actions(
-            state,
-            guid,
-            impact_actions(state, guid, target, landed, blocked)
-          ),
-        else: state
+      if impact_target?(state, target) and is_map_key(state.zone_creatures.creatures, guid) do
+        {state, actions} = impact_actions(state, guid, target, landed, blocked)
+        perform_creature_actions(state, guid, actions)
+      else
+        state
+      end
 
     {:noreply, complete_impact_results(state, guid, landed, &update_creature_caster/3)}
   end
@@ -6087,14 +6085,84 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # The nearest unit within `radius` of a trap at `position` that its owner may heal, the owner included,
+  # and that meets the trap's prerequisite with the owner as the other unit (Zone.Traps). Never a trap: it is
+  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off.
+  defp trap_ally(state, owner, position, radius, prerequisite) do
+    traps = Traps.traps(state)
+
+    with %{} = info <- Map.get(state.player_info, owner),
+         %Entity{} = entity <- Map.get(state.entities, owner),
+         [_ | _] = reached <-
+           spell_world(state).units_near_where.(position, radius + 2.0, fn u ->
+             not FieldUnit.field_unit?(u) and not is_map_key(traps, u.guid) and
+               distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0)
+           end) do
+      owner_unit = spell_unit(state, entity, info)
+
+      reached
+      |> Enum.filter(fn u ->
+        BezgelorWorld.Spell.SupportEffects.healable?(u, owner_unit) and
+          BezgelorWorld.Spell.Prerequisite.met?(prerequisite, u, owner_unit)
+      end)
+      |> Enum.min_by(&distance(&1.position, position), fn -> nil end)
+      |> case do
+        nil -> nil
+        u -> u.guid
+      end
+    else
+      _ -> nil
+    end
+  end
+
   # What a timed hit does as it lands: `landed`, or for a targeted hit (`blocked` not nil,
   # `Spell.Caster.targeted_hit?/2`) whose line from the caster to the target the terrain now
   # covers (BezgelorWorld.Sight.clear?/3, where both stand now), `blocked` instead: the hit
-  # misses. Telegraph hits have no check. A unit no longer found counts as clear.
+  # misses. Telegraph hits have no check. A unit no longer found counts as clear. Returns the state too
+  # (the closing heals that landed).
   defp impact_actions(state, caster, target, landed, blocked) do
-    if damage_impact_allowed?(state, caster, target, landed),
-      do: impact_in_sight(state, caster, target, landed, blocked),
-      else: []
+    {closing, landed} = Enum.split_with(landed, &match?({:closing_heal, _, _, _, _, _}, &1))
+
+    if damage_impact_allowed?(state, caster, target, landed) and
+         not Enum.any?(closing, &(heal_renewed?(state, &1) or heal_closed?(state, &1))),
+       do: {
+         Enum.reduce(closing, state, &heal_closes(&2, &1)),
+         impact_in_sight(state, caster, target, landed, blocked)
+       },
+       else: {state, []}
+  end
+
+  # Did a closing heal of the same spell, caster and unit land less than the heal over time's length ago?
+  # Two of them are never due so close: the later cast renewed the heal over time of the earlier. It happens
+  # when the zone ran late, so that several come due at once with every heal over time already over.
+  defp heal_closed?(state, {:closing_heal, target, caster, spell4_id, _cast_id, _ms}) do
+    case Map.get(state, :closed_heals) do
+      %{{^target, ^caster, ^spell4_id} => until} -> now() < until
+      _ -> false
+    end
+  end
+
+  # Kept in the zone's state under `:closed_heals` until that length has passed.
+  defp heal_closes(state, {:closing_heal, target, caster, spell4_id, _cast_id, ms}) do
+    at = now()
+    kept = Map.reject(Map.get(state, :closed_heals) || %{}, fn {_, until} -> until <= at end)
+    Map.put(state, :closed_heals, Map.put(kept, {target, caster, spell4_id}, at + ms))
+  end
+
+  # Has another cast renewed the heal over time a closing heal waited for (Spell.Caster
+  # `closing_heal_delay/2`)? That cast is a later one, as its heal over time replaced this cast's, and its
+  # closing heal lands instead. Told by the cast, not by the time left: the heal over time is put on after
+  # the closing heal's timer starts, so the cast's own can still run for a moment when the timer fires.
+  defp heal_renewed?(state, {:closing_heal, target, caster, spell4_id, cast_id, _ms}) do
+    auras =
+      case state.player_info[target] do
+        nil -> Creatures.auras(state.zone_creatures, target)
+        info -> Map.get(info, :auras, %{})
+      end
+
+    Enum.any?(Map.values(auras), fn aura ->
+      aura.spell4_id == spell4_id and aura[:caster_guid] == caster and aura[:cast_id] != cast_id
+    end)
   end
 
   # Admission at launch does not protect an in-flight attack from a truce,
@@ -6224,7 +6292,9 @@ defmodule BezgelorWorld.Zone.Instance do
     {state, pet_casts} = Pets.tick(state, now)
 
     # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
-    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
+    {state, trap_casts} =
+      Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4), &trap_ally(state, &1, &2, &3, &4))
+
     # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
     state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
     # Tether anchors whose unit, caster or player is gone end (Zone.TetherAnchors).

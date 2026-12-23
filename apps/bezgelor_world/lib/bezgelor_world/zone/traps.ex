@@ -8,7 +8,9 @@ defmodule BezgelorWorld.Zone.Traps do
       it never wanders, aggroes or comes back.
     * **Armed** after the row's delay, it watches its reach every creature tick (`tick/3`): the
       first unit the owner may hurt within it (`Spell.Caster.damageable?/2`, the nearest) sets it
-      off, when it meets the trap's prerequisite (`dataBits05`: not a class pet, for Tether Mine).
+      off, when it meets the trap's prerequisite (`dataBits05`: not a class pet, for Tether Mine). A
+      trap whose spell is for allies (`for: :allies`: Mirage, Rejuvenator) watches for the nearest
+      unit the owner may heal instead (`Spell.SupportEffects.healable?/2`), the owner included.
       The owner casts the trap's spell at that unit, placed at the trap
       (`ground_position`), from the trap (`origin_unit`: a Tether it lands is anchored on it,
       `Spell.Tether`), parented to the spell that placed it.
@@ -81,15 +83,17 @@ defmodule BezgelorWorld.Zone.Traps do
   end
 
   @doc """
-  Every trap's tick: an expired trap goes; an armed one whose reach holds a foe of its owner goes
-  off. `foe.(owner, position, radius, prerequisite)` is the guid of the nearest unit the owner may
-  hurt within `radius` of `position` that meets the trap's `prerequisite`, or nil. Returns the
-  state and the casts (`{owner_guid, request}`) for the zone to run with the owners' casters.
+  Every trap's tick: an expired trap goes; an armed one whose reach holds a unit it waits for (a foe
+  of its owner, or an ally when its spell is for allies) goes off. `foe.(owner, position, radius,
+  prerequisite)` is the guid of the nearest unit the owner may hurt within `radius` of `position`
+  that meets the trap's `prerequisite`, or nil; `ally` is asked the same for a trap whose spell is for
+  allies (`for: :allies`), of the units the owner may heal. Returns the state and the casts
+  (`{owner_guid, request}`) for the zone to run with the owners' casters.
   """
-  @spec tick(map(), integer(), (non_neg_integer(), tuple(), float(), non_neg_integer() ->
-                                  non_neg_integer() | nil)) ::
-          {map(), [{non_neg_integer(), map()}]}
-  def tick(state, now, foe) do
+  @spec tick(map(), integer(), search, search) :: {map(), [{non_neg_integer(), map()}]}
+        when search: (non_neg_integer(), tuple(), float(), non_neg_integer() ->
+                        non_neg_integer() | nil)
+  def tick(state, now, foe, ally \\ fn _owner, _position, _radius, _prerequisite -> nil end) do
     Enum.reduce(traps(state), {state, []}, fn {guid, trap}, {state, casts} ->
       cond do
         is_integer(trap.expires_at) and trap.expires_at <= now ->
@@ -98,7 +102,13 @@ defmodule BezgelorWorld.Zone.Traps do
         trap.armed_at > now or Map.get(trap, :spent, false) ->
           {state, casts}
 
-        target = foe.(trap.owner, trap.position, trap.radius, Map.get(trap, :prerequisite, 0)) ->
+        target =
+            if(Map.get(trap, :for) == :allies, do: ally, else: foe).(
+              trap.owner,
+              trap.position,
+              trap.radius,
+              Map.get(trap, :prerequisite, 0)
+            ) ->
           Logger.debug("[Traps] trap #{guid} of #{trap.owner} went off on #{target}")
           {spent(state, guid, now), casts ++ [{trap.owner, request(trap, target)}]}
 

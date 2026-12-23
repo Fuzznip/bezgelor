@@ -2017,6 +2017,7 @@ defmodule BezgelorWorld.Spell.Caster do
             else: caster
 
         params = %{
+          cast_id: cast_id,
           taxi_node: Map.get(cast, :taxi_node),
           visual_only: Map.get(cast, :visual_only, false),
           phase: step.phase,
@@ -5548,7 +5549,8 @@ defmodule BezgelorWorld.Spell.Caster do
         effect_id = next_effect_id(world)
         timing = HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4)
         {timing, calc_opts} = shield_heal_timing(timing, effect, spell4, calc_opts)
-        timing = go_timing(timing, effect, params)
+        closing_ms = closing_heal_delay(effect, spell4)
+        timing = timing |> closing_heal_timing(closing_ms) |> go_timing(effect, params)
 
         targets
         |> Enum.with_index()
@@ -5578,7 +5580,8 @@ defmodule BezgelorWorld.Spell.Caster do
                   caster_unit,
                   opts,
                   acc
-                ),
+                )
+                |> closing_heal(closing_ms, t, caster_unit, spell4, params[:cast_id]),
                 timing,
                 t,
                 caster_unit,
@@ -5652,6 +5655,37 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp shield_heal_timing(timing, _effect, _spell4, opts), do: {timing, opts}
+
+  # An instant Heal row that comes due as the spell's own heal over time runs out (Rejuvenator tier 8's
+  # 77067: a 3000 ms Heal over time and a Heal at 3000 ms, "when Rejuvenator expires") closes it. It
+  # lands at its own delay, and only if no later cast has renewed that heal over time by then
+  # (`{:closing_heal, target, caster, spell4_id, cast_id, ms}` in the impact, which the zone checks): the
+  # field casts the spell again every 500 ms, and landed with each cast the row healed at every pulse.
+  defp closing_heal_delay(%{effectType: @effect_heal} = effect, spell4) do
+    late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
+
+    closes? =
+      late > 0 and (Map.get(effect, :durationTime) || 0) == 0 and
+        Enum.any?(Store.get_spell4_effects(spell4.id), fn row ->
+          Map.get(row, :effectType) == @effect_heal and (Map.get(row, :tickTime) || 0) > 0 and
+            Map.get(row, :durationTime) == late
+        end)
+
+    if closes?, do: late, else: 0
+  end
+
+  defp closing_heal_delay(_effect, _spell4), do: 0
+
+  defp closing_heal_timing(timing, 0), do: timing
+  defp closing_heal_timing(nil, ms), do: %{missile: nil, animation_ms: ms}
+  defp closing_heal_timing(timing, ms), do: %{timing | animation_ms: timing.animation_ms + ms}
+
+  defp closing_heal(result, 0, _t, _caster_unit, _spell4, _cast_id), do: result
+
+  defp closing_heal({targets, actions, proxies}, ms, t, caster_unit, spell4, cast_id) do
+    closing = {:closing_heal, t.unit.guid, caster_unit.guid, spell4.id, cast_id, ms}
+    {targets, actions ++ [closing], proxies}
+  end
 
   defp shield_heal_impact?({:impact, _, _, [{:resolve_shield_heal, _, _}], _}), do: true
   defp shield_heal_impact?(_action), do: false
