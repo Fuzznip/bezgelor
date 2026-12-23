@@ -179,6 +179,21 @@ defmodule BezgelorWorld.Zone.ZoneAurasTest do
     end
   end
 
+  # A dead player casts nothing, so the zone they moved to while dead gave them no aura.
+  test "a player who changes zone while dead has the place's auras on waking" do
+    zone = zone(@farside)
+    player = player_in(zone, @bio_dome, 9_527)
+    settle(zone, player)
+    assert held(zone, player) == []
+
+    assert {:ok, :killed} = Instance.death_admin(zone, player, :kill)
+    Instance.zone_entered(zone, player, @virtues_landing)
+    Instance.resurrect(zone, player, BezgelorWorld.Death.flag(:wake_here))
+
+    outside = [@farside_helmet, @farside_gravity]
+    assert_held(zone, player, outside, "on waking at Virtue's Landing")
+  end
+
   test "Palaver Point: low gravity, and a player who rejoins has it again" do
     zone = zone(@palaver_point)
     player = player_in(zone, 6019, 9_523)

@@ -9454,6 +9454,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
       state = put_in(state.player_info[guid].ghost, nil)
 
+      # The auras of the event and of the place: a dead player who changed zone could cast none.
+      send(self(), {:live_event_auras, guid})
+
       # Out of combat, the movement mode's sprint comes back (Zone.Mobility): a player who died in a fight lost it when
       # the fight began, and the fight's end, while dead, gave none (GitHub #2169).
       if MapSet.member?(state.players_in_combat, guid),
