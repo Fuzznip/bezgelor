@@ -6600,8 +6600,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
         victim ->
           # A damage tick is announced to the clients only while its caster is in the zone
-          # (they drop the cast with the unit): `Caster.periodic_tick/3`.
-          caster_unit = unit_of(state, aura.caster_guid, now)
+          # (they drop the cast with the unit): `Caster.periodic_tick/3`. A periodic Proxy's caster
+          # prerequisite reads the player as its own casts do, in combat or not: Sprint's Kinetic
+          # Drive row (73046, prerequisite 24579) never ticked while that was missing.
+          caster_unit = proc_unit(state, aura.caster_guid, now)
           present? = Map.has_key?(state.player_info, aura.caster_guid) or caster_unit != nil
 
           attacker = periodic_attacker(state, victim, aura)
