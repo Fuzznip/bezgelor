@@ -42,12 +42,13 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   One rule for all of them: the highest known surface that is not above the
   corpse. A floor counts up to 0.6 m over it, since its height is that of the
   middle of a 1 m square. Terrain up to 5 m over it is its ground, and it stays:
-  a melee flyer fights at its target's height, which beside a slope can be inside
-  the hill. Higher terrain, the roof of a cave, does not count. A steep rock or a spire is a surface like any other
-  (no recording shows one). The floors are in a generated file per map
-  (`tools/terrain/extract_floors.py`). Without it, or outside its cells, the
-  terrain is the only surface, and a flyer killed over a building can fall
-  through its floor; without a terrain file either it stays in the air.
+  a melee flyer fights at its target's height, which beside a slope can be
+  inside the hill. Higher terrain, the roof of a cave, does not count. A steep
+  rock or a spire is a surface like any other (no recording shows one). The
+  floors are in a generated file per map (`tools/terrain/extract_floors.py`).
+  Without it, or outside its cells, the terrain is the only surface, and a flyer
+  killed over a building can fall through its floor; without a terrain file
+  either it stays in the air.
 
   ## How
 
@@ -58,8 +59,8 @@ defmodule BezgelorWorld.Zone.CorpseFall do
   ground at the end, turning to its spawn facing (as a creature does after a
   fight, `CreatureCombat.facing_commands/2`; a corpse would otherwise keep
   turning to its last target, and a vertical path gives no direction to face
-  along). The entity's position is the landing point at once: the loot, a player who comes into
-  view later and the corpse's despawn all use it.
+  along). The entity's position is the landing point at once: the loot, a player
+  who comes into view later and the corpse's despawn all use it.
   """
 
   import Bitwise
