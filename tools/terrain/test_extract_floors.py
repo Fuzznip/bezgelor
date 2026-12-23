@@ -7,8 +7,10 @@ import contextlib
 import io
 import math
 import os
+import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 import warnings
@@ -260,9 +262,10 @@ class Archive:
     """Stands in for the client: plates in world coordinates, and the pieces that could not be read."""
 
     def __init__(self, plates=(), bad=(), error=None):
-        self.plates, self.bad, self.error = plates, list(bad), error
+        self.plates, self.bad, self.error, self.calls = plates, list(bad), error, 0
 
     def scene(self, world, lower, upper):
+        self.calls += 1
         if self.error:
             raise self.error
         faces = np.concatenate(self.plates)
@@ -278,7 +281,7 @@ class Reading(unittest.TestCase):
 
     def test_every_cell_of_an_area_is_at_its_place(self):
         x0, z0 = (3 - 64) * 512, (2 - 64) * 512
-        at = {(10, 20): 1, (300, 40): 2, (50, 400): 3, (500, 270): 4, (100, 200): 5}
+        at = {(10, 20): 1, (300, 40): 2, (50, 400): 3, (500, 270): 4, (100, 200): 5, (400, 40): 6}
         archive = Archive([plate(x0 + x, z0 + z, x0 + x + 1, z0 + z + 1, y) for (x, z), y in at.items()])
         area, cells, _, bad = self.read(archive)
         self.assertEqual((area, set(cells), bad), (self.AREA, set(range(256)), []))
@@ -289,9 +292,12 @@ class Reading(unittest.TestCase):
         self.assertEqual({p: found.levels(x0 + p[0] + .5, z0 + p[1] + .5) for p in at},
                          {p: [(float(y), False)] for p, y in at.items()})
         self.assertEqual(sum(1 for data in cells.values() if data), len(at))
-        # Some cells of the second block alone: 9 has the plate at (300, 40), nothing else is read or given.
+        self.assertEqual(archive.calls, 4)
+        # Two cells of the second block: 9 has the plate at (300, 40). The one at (400, 40), in cell 12, was not asked
+        # for, and no other block is read.
         cells = self.read(archive, {16 + 9, 16 + 10})[1]
         self.assertEqual({i: bool(data) for i, data in cells.items()}, {16 + 9: True, 16 + 10: False})
+        self.assertEqual(archive.calls, 5)
 
     def test_an_area_file_that_cannot_be_read_is_an_error_and_a_piece_is_not(self):
         plates = [plate(0, 0, 1, 1, 0)]
@@ -340,6 +346,29 @@ class Pool(unittest.TestCase):
         self.assertLess(time.time() - start, 10)
 
 
+    @unittest.skipIf(os.name == 'nt', 'a reading process may not have the output there')
+    def test_a_killed_command_leaves_no_reading_process(self):
+        command = subprocess.Popen([sys.executable, '-I', os.path.abspath(__file__), 'killed'], stdout=subprocess.PIPE)
+        with command, command.stdout as output:
+            self.assertEqual(output.readline(), b'reading\n')
+            command.kill()
+            # The reading process has the same output: it closes when that one has ended too.
+            ended = threading.Thread(target=output.read, daemon=True)
+            ended.start()
+            ended.join(15)
+            self.assertFalse(ended.is_alive(), 'a reading process is left')
+
+
+def killed():
+    """Run by the test above in a process of its own: a reading process at work on a long task."""
+    with floors.readers(nothing, None, 1) as pool:
+        pool.submit(slow, 0).result()
+        pool.submit(slow, 60)
+        time.sleep(1)
+        print('reading', flush=True)
+        time.sleep(60)
+
+
 class Choice(unittest.TestCase):
     def test_who_flies_and_who_walks(self):
         def row(flags, archetype=1, creation=0):
@@ -381,4 +410,7 @@ class Cells(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    if sys.argv[1:] == ['killed']:
+        killed()
+    else:
+        unittest.main()

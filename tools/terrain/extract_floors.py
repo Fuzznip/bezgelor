@@ -48,6 +48,7 @@ import os
 import shutil
 import struct
 import sys
+import threading
 import time
 import zlib
 from concurrent.futures.process import BrokenProcessPool
@@ -527,11 +528,24 @@ def check_map(name, areas, stand, walkers, out):
     return well
 
 
+def _begin(start, argument):
+    """In a reading process: end with the command that started it, also when that was killed (only the command writes
+    files), and begin."""
+    def follow():
+        multiprocessing.parent_process().join()
+        os._exit(1)
+
+    threading.Thread(target=follow, daemon=True).start()
+    start(argument)
+
+
 @contextlib.contextmanager
 def readers(start, argument, jobs):
-    """A pool of `jobs` processes that each begin with `start(argument)`. Unlike multiprocessing.Pool it tells when one
-    cannot start or is ended (BrokenProcessPool). On an error the tasks that still wait are dropped."""
-    pool = concurrent.futures.ProcessPoolExecutor(max(1, jobs), multiprocessing.get_context('spawn'), start, (argument,))
+    """A pool of `jobs` processes that each begin with `start(argument)` and end with this one. Unlike
+    multiprocessing.Pool it tells when one cannot start or is ended (BrokenProcessPool). On an error the tasks that
+    still wait are dropped."""
+    pool = concurrent.futures.ProcessPoolExecutor(max(1, jobs), multiprocessing.get_context('spawn'), _begin,
+                                                  (start, argument))
     try:
         yield pool
     finally:
