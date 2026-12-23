@@ -140,7 +140,7 @@ defmodule BezgelorWorld.StartUpTest do
                [:quest_relations, :pass_through_units, :challenge, :step_forms]
     end
 
-    test "with it the objective and faction tables and the live events' quests follow, in that order" do
+    test "with it the objective and faction tables, the live events' quests and the datacubes follow, in that order" do
       assert Enum.map(StartUp.tables(true), &elem(&1, 0)) ==
                [
                  :quest_relations,
@@ -149,7 +149,8 @@ defmodule BezgelorWorld.StartUpTest do
                  :step_forms,
                  :objective_rules,
                  :faction,
-                 :live_event_quests
+                 :live_event_quests,
+                 :datacubes
                ]
     end
 

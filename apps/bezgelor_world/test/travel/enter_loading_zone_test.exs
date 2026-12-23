@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Travel.EnterLoadingZoneTest do
 
   alias BezgelorDb.Accounts
   alias BezgelorProtocol.{PacketWriter, TcpListener}
-  alias BezgelorWorld.{ProcessLookup, TestClient, WorldManager}
+  alias BezgelorWorld.{ProcessLookup, StartUp, TestClient, WorldManager}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @moduletag timeout: 180_000
@@ -122,6 +122,30 @@ defmodule BezgelorWorld.Travel.EnterLoadingZoneTest do
     assert [{1, _zone}] = InstanceSupervisor.list_instances_for_zone(@world)
     assert Instance.player_count({@world, 1}) == 2
     Enum.each(clients, &TestClient.close/1)
+  end
+
+  test "a player who comes in while the server still builds its start-up tables waits, and enters", %{port: port} do
+    # The server's own, should they still be under way.
+    StartUp.await_tables(:infinity)
+    InstanceSupervisor.stop_instance(@world, 1)
+    test = self()
+
+    slow = fn ->
+      send(test, {:building, self()})
+      receive do: (:built -> :ok)
+    end
+
+    {:ok, _} = StartUp.start([{:slow, slow}], fn -> :ok end)
+    assert_receive {:building, step}, 5_000
+
+    {client, connection} = select(port, player())
+    client = loaded(client)
+    wait_until(fn -> waits?(connection) end, 5_000)
+
+    send(step, :built)
+    client = entered(client)
+    assert Instance.player_count({@world, 1}) == 1
+    TestClient.close(client)
   end
 
   test "a player who disconnects while waiting is gone at once and can log in again", %{port: port} do

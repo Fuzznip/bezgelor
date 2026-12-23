@@ -38,7 +38,10 @@ defmodule BezgelorWorld.StartUp do
     {:objective_rules, &BezgelorWorld.Quest.ObjectiveRules.warm/0},
     {:faction, &BezgelorWorld.Faction.warm/0},
     # A zone asks it for the gate of every creature it loads (`Zone.VisibilityGates.gate/1`).
-    {:live_event_quests, &BezgelorWorld.Quest.LiveEventGivers.warm/0}
+    {:live_event_quests, &BezgelorWorld.Quest.LiveEventGivers.warm/0},
+    # `Zone.Manager.initialize_zones/0` asks for it too, for the zones it starts: a zone started by a player
+    # before that would build it itself, and keep the garbage of every world's spawns.
+    {:datacubes, &BezgelorWorld.Lore.DatacubeSpawns.warm/0}
   ]
 
   # The steps read only the loaded tables and data files shipped with the server: about 0.1 to 2 s each
