@@ -349,14 +349,15 @@ class Pool(unittest.TestCase):
     @unittest.skipIf(os.name == 'nt', 'a reading process may not have the output there')
     def test_a_killed_command_leaves_no_reading_process(self):
         command = subprocess.Popen([sys.executable, '-I', os.path.abspath(__file__), 'killed'], stdout=subprocess.PIPE)
-        with command, command.stdout as output:
-            self.assertEqual(output.readline(), b'reading\n')
-            command.kill()
-            # The reading process has the same output: it closes when that one has ended too.
-            ended = threading.Thread(target=output.read, daemon=True)
-            ended.start()
-            ended.join(15)
-            self.assertFalse(ended.is_alive(), 'a reading process is left')
+        self.assertEqual(command.stdout.readline(), b'reading\n')
+        command.kill()
+        command.wait()
+        # The reading process has the same output: it closes when that one has ended too.
+        ended = threading.Thread(target=command.stdout.read, daemon=True)
+        ended.start()
+        ended.join(10)
+        self.assertFalse(ended.is_alive(), 'a reading process is left')
+        command.stdout.close()
 
 
 def killed():
