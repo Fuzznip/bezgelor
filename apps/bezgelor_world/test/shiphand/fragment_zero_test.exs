@@ -822,12 +822,15 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
             4430,
             4443,
             4444,
-            4445,
-            4446
+            4445
           ] do
         :ok = activity(zone, {:advance, @event, id, 60})
       end
 
+      # The step before Hugo's is done by the group being there, not by a count.
+      await_status(zone, @event, 4446, :active)
+      move(zone, player, wl(48_682))
+      await_status(zone, @event, 4446, :succeeded)
       await_status(zone, @event, 4641, :active)
 
       assert eventually(fn -> count_of(zone, 68_886) == 1 end, 10_000),
