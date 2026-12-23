@@ -48,6 +48,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 12 | the holder dealt damage | Psychic Frenzy's "Focus Add" (36163 -> +1 Psi per hit), Eradication ExoSuit's damage proc |
   | 16 | the holder took damage | "On Get Damaged Any ..." rows; Stealth On cancels stealth (38784 -> 72838); Healing Salve heals |
   | 20 | the holder landed a heal (on itself or another unit; a tick of a heal over time too) | the item specials named "On Heal Other ..." (8798-8845, their spells cast at the healed unit, target 4); the AMPs' tooltips: "When healing, you have a chance to summon a Companion" (Companion), "Landing a direct heal grants Savior to the target" (Savior, target 12), "Landing a heal grants ..." (Scalpel! Forceps!), "Your heals have a chance to grant a Defense" (Hard to Hit); "direct" ones name group 248 (Emission, Triage, Runic Healing; not Mending Probes' heal over time) |
+  | 21 | the holder took a heal (target 12: the healer) | Ripsaw's Tier 8 tooltip: a foe that heals a Wounded foe takes 175% Assault Power technology damage, once every 3 s for each Wounded foe (row 212306 on the Wound 80247, its spell 80248). Only that row listens; the table's other rows on 21 are not wired |
   | 26 | the holder was hit (fired for Sigil of Recovery's marks only) | the tooltip: "Allies that attack that target will be healed" (767145); its rows cast the heal at the attacker (target 12) while the attacker is not under it (Prerequisite 44231 and one per rank) |
   | 44 | the holder left combat | "On Exit Combat: Stealth - Cooldown" (63366) |
   | 51 | the holder avoided (deflected) an attack | Nano Skin: Evasive's "Deflect Addition" (87860) |
@@ -107,6 +108,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @dealt_damage 12
   @took_damage 16
   @dealt_heal 20
+  @took_heal 21
   @hit_taken 26
   @left_combat 44
   @avoided 51
@@ -189,6 +191,9 @@ defmodule BezgelorWorld.Spell.Procs do
   # The Stalker AMPs that listen for a paid cost (Battle Mastery, the 25% Suit Power regeneration).
   @cost_paid_rows [147_518, 148_208]
 
+  # Only the verified row listens for a heal taken: the Wound of Ripsaw's Tier 8 (80247).
+  @took_heal_rows [212_306]
+
   # Only verified automatic shutoffs listen for this event.
   @vital_changed_rows [210_339, 210_455, 210_642]
 
@@ -206,6 +211,7 @@ defmodule BezgelorWorld.Spell.Procs do
       took_damage: @took_damage,
       hit_taken: @hit_taken,
       dealt_heal: @dealt_heal,
+      took_heal: @took_heal,
       left_combat: @left_combat,
       avoided: @avoided,
       vital_changed: @vital_changed,
@@ -386,6 +392,7 @@ defmodule BezgelorWorld.Spell.Procs do
 
   defp enabled?(%{spell4_id: @medic_start} = aura, @dealt_damage), do: gamma_rays_refund?(aura)
 
+  defp enabled?(aura, @took_heal), do: Map.get(aura, :effect_id) in @took_heal_rows
   defp enabled?(aura, @vital_changed), do: Map.get(aura, :effect_id) in @vital_changed_rows
 
   # Trigger 4 (the holder finished casting a spell) is read for the rows checked against a tooltip only.

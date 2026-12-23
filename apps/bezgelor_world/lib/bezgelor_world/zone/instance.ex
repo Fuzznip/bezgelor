@@ -5439,9 +5439,13 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:dealt_crit, attacker, victim, source}),
     do: attacker_procs(state, attacker, :dealt_crit, victim, source)
 
-  # A heal landed: the healer's procs on a heal (Spell.Procs trigger 20).
-  defp apply_state_action(state, _guid, {:dealt_heal, healer, target, source}),
-    do: attacker_procs(state, healer, :dealt_heal, target, source)
+  # A heal landed: the healer's procs on a heal (Spell.Procs trigger 20), then the healed
+  # unit's on a heal taken (21: Ripsaw's Tier 8 Wound strikes the healer).
+  defp apply_state_action(state, _guid, {:dealt_heal, healer, target, source}) do
+    state
+    |> attacker_procs(healer, :dealt_heal, target, source)
+    |> heal_taken_procs(target, healer, source)
+  end
 
   # A Multi-Hit: the attacker's procs on a Multi-Hit (Spell.Procs).
   defp apply_state_action(state, _guid, {:dealt_multi_hit, attacker, victim, source}),
@@ -6567,6 +6571,10 @@ defmodule BezgelorWorld.Zone.Instance do
       {:heal, _target, _amount} = action, state ->
         apply_state_action(state, guid, action)
 
+      # That heal's procs, as a tick of its heal over time sets them off (run_periodic_auras/2).
+      {:dealt_heal, _healer, _target, _source} = action, state ->
+        apply_state_action(state, guid, action)
+
       _other, state ->
         state
     end)
@@ -7333,6 +7341,13 @@ defmodule BezgelorWorld.Zone.Instance do
     if hit_from_proc?(state, attacker, source),
       do: state,
       else: fire_unit_procs(state, victim, :avoided, attacker, source: source)
+  end
+
+  # A heal one of the healer's own procs cast sets off none (Spell.Procs).
+  defp heal_taken_procs(state, healed, healer, source) do
+    if hit_from_proc?(state, healer, source),
+      do: state,
+      else: fire_unit_procs(state, healed, :took_heal, healer, source: source)
   end
 
   defp hit_from_proc?(state, attacker, source) do
