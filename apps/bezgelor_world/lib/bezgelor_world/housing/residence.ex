@@ -7,13 +7,14 @@ defmodule BezgelorWorld.Housing.Residence do
   (`BezgelorWorld.Zone.HousingHooks`) does the writes and the broadcasts.
 
   Decor maps: `%{id, decor_info_id, decor_type, plot_index, scale, position:
-  {x, y, z}, rotation: {x, y, z, w}, parent_id, colour_shift}`.
+  {x, y, z}, rotation: {x, y, z, w}, parent_id, colour_shift, mannequin}`
+  (`mannequin`: `Housing.Mannequins`, nil for other decor).
   """
 
   import Bitwise, only: [|||: 2]
 
   alias BezgelorData.Housing, as: Data
-  alias BezgelorWorld.Housing.{Exterior, Rules}
+  alias BezgelorWorld.Housing.{Exterior, Mannequins, Rules}
 
   # The HousingWallpaperInfo flags of interior wallpaper (`set_wallpaper/3`).
   @interior_wallpaper 0x1 ||| 0x4 ||| 0x8 ||| 0x10 ||| 0x20 ||| 0x80
@@ -75,7 +76,7 @@ defmodule BezgelorWorld.Housing.Residence do
       owner_name: owner_name,
       owner_level: owner_level,
       plots: plots,
-      decor: Map.new(loaded(row.decor), &{&1.id, decor_from_db(&1)}),
+      decor: row.decor |> loaded() |> Map.new(&{&1.id, decor_from_db(&1)}) |> Mannequins.number(),
       neighbours: neighbours
     })
   end
@@ -96,7 +97,8 @@ defmodule BezgelorWorld.Housing.Residence do
       position: {d.x, d.y, d.z},
       rotation: {d.qx, d.qy, d.qz, d.qw},
       parent_id: d.decor_parent_id,
-      colour_shift: d.colour_shift_id
+      colour_shift: d.colour_shift_id,
+      mannequin: Mannequins.from_db(d)
     }
   end
 
@@ -121,6 +123,7 @@ defmodule BezgelorWorld.Housing.Residence do
       decor_parent_id: d.parent_id,
       colour_shift_id: d.colour_shift
     }
+    |> Map.merge(Mannequins.to_db(Map.get(d, :mannequin)))
   end
 
   @doc "A new crated decor of HousingDecorInfo `decor_info_id` (NexusForever `Decor(residence, id, entry)`)."
@@ -135,7 +138,8 @@ defmodule BezgelorWorld.Housing.Residence do
       position: {0.0, 0.0, 0.0},
       rotation: {0.0, 0.0, 0.0, 1.0},
       parent_id: 0,
-      colour_shift: 0
+      colour_shift: 0,
+      mannequin: Mannequins.new(decor_info_id)
     }
   end
 
@@ -238,6 +242,7 @@ defmodule BezgelorWorld.Housing.Residence do
       residence_id: r.id,
       id: d.id,
       decor_type: d.decor_type,
+      mannequin: Mannequins.packed(d),
       hook_index: Map.get(d, :hook_index, 0),
       plot_index: d.plot_index,
       scale: d.scale,
@@ -283,8 +288,10 @@ defmodule BezgelorWorld.Housing.Residence do
       true ->
         with :ok <- Rules.placement_limits(r, info, placed_infos(r)),
              {:ok, u} <- Rules.validate_placement(r, info, Map.put(update, :id, nil)) do
+          new = new_crated(info.id)
+
           decor = %{
-            new_crated(info.id)
+            new
             | decor_type: u.decor_type,
               plot_index: u.plot_index,
               hook_index: Map.get(u, :hook_index, 0),
@@ -292,7 +299,8 @@ defmodule BezgelorWorld.Housing.Residence do
               position: u.position,
               rotation: u.rotation,
               parent_id: Map.get(u, :parent_id, 0),
-              colour_shift: colour(update)
+              colour_shift: colour(update),
+              mannequin: Mannequins.place(r.decor, new, update)
           }
 
           {:ok, decor, Rules.decor_price(info)}
@@ -309,9 +317,11 @@ defmodule BezgelorWorld.Housing.Residence do
   A ClientHousingDecorUpdate Change: a crated decor goes into the world, a
   placed one moves (or goes back to the crate when the update says Crate).
   `{:ok, r, decor}` or `{:error, result}` (Decor_InvalidDecor 31 for an unknown
-  decor, then the placement checks).
+  decor, `{:dressed, Decor_CannotModifyDecor (29)}` for a dressed mannequin that would
+  go back to the crate, then the placement checks).
   """
-  @spec change_decor(t(), map()) :: {:ok, t(), map()} | {:error, non_neg_integer()}
+  @spec change_decor(t(), map()) ::
+          {:ok, t(), map()} | {:error, non_neg_integer() | {:dressed, non_neg_integer()}}
   def change_decor(r, update) do
     case Map.get(r.decor, update.id) do
       nil ->
@@ -323,7 +333,7 @@ defmodule BezgelorWorld.Housing.Residence do
             {:ok, r, decor}
 
           update.decor_type == Rules.crate() ->
-            crate_decor(r, decor.id)
+            if Mannequins.dressed?(decor), do: {:error, {:dressed, 29}}, else: crate_decor(r, decor.id)
 
           true ->
             place(r, decor, update)
@@ -350,14 +360,18 @@ defmodule BezgelorWorld.Housing.Residence do
           position: u.position,
           rotation: u.rotation,
           parent_id: Map.get(u, :parent_id, 0),
-          colour_shift: colour(update)
+          colour_shift: colour(update),
+          mannequin: Mannequins.place(r.decor, decor, update)
       }
 
       {:ok, put_decor(r, moved), moved}
     end
   end
 
-  @doc "Put a placed decor back in the crate (NexusForever `Decor.Crate`); its children lose their parent."
+  @doc """
+  Put a placed decor back in the crate (NexusForever `Decor.Crate`); its children lose their parent. A
+  mannequin keeps its clothes there: whether a player may put a dressed one away is `change_decor/2`'s.
+  """
   @spec crate_decor(t(), integer()) :: {:ok, t(), map()} | {:error, non_neg_integer()}
   def crate_decor(r, id) do
     case Map.get(r.decor, id) do
@@ -365,7 +379,13 @@ defmodule BezgelorWorld.Housing.Residence do
         {:error, 31}
 
       decor ->
-        crated = %{new_crated(decor.decor_info_id) | id: id, colour_shift: decor.colour_shift}
+        crated = %{
+          new_crated(decor.decor_info_id)
+          | id: id,
+            colour_shift: decor.colour_shift,
+            mannequin: Mannequins.crate(decor)
+        }
+
         {:ok, put_decor(r, crated), crated}
     end
   end
@@ -422,7 +442,8 @@ defmodule BezgelorWorld.Housing.Residence do
         {:error, 31}
 
       true ->
-        decor = %{new_crated(info.id) | decor_type: 3, hook_index: hook}
+        # (A HousingWallpaperInfo id, which may be a mannequin's HousingDecorInfo id.)
+        decor = %{new_crated(info.id) | decor_type: 3, hook_index: hook, mannequin: nil}
         {:ok, r2, old, decor, Rules.decor_price(info)}
     end
   end

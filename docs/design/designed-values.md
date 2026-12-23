@@ -13294,9 +13294,9 @@ are not listed.
   the house's plot (plot index 0: around the house and everything inside it) is read
   from the house's building instead, as the client does (`0x1404c27a0`): each house's
   own place, turn and scale, from its plug world's area props (`Rules.decor_axes/2`;
-  derived, not yet looked at in a client; the Construction Yard keeps the
-  residence's axes, and which ones the client uses there is open). It is sent
-  with its Creature2's own faction, Friendly To All (219) for all but the five
+  derived; in the Spacious Granok House within 2 cm of the place a client reported; the
+  Construction Yard keeps the residence's axes, and which ones the client uses there is
+  open). It is sent with its Creature2's own faction, Friendly To All (219) for all but the five
   Holo-Targets (65803 to 65807, #2557), whose faction 1277 the players may
   attack: those are training dummies (Combat: creatures, "A training dummy").
   The client draws both the decor and its unit, so one of the two is sent unseen
@@ -15982,8 +15982,32 @@ as choices; only what we picked is here.
 - **A costume piece must fit its slot** (UnusableItem otherwise): NF has this as a
   TODO and accepts anything unlocked. Where: `Appearance.Costumes`. Status: NF
   deviation. Class and race restrictions of the item are not checked.
-- **Mannequin costumes are refused** (UnknownMannequinError): NF throws. They
-  belong to housing. Status: designed gap.
+- **A mannequin's costume is saved by its home and priced as a character's** (#153):
+  a ClientCostumeSave of type 1 is for the zone of the residence. The owner and the
+  roommates may dress it (UnknownMannequinError for anyone else), though the client
+  offers a mannequin to the owner only (Prerequisite 22570); the pieces come from
+  the wardrobe of who dresses it, and a piece or a dye that is on it already needs no
+  unlock, for the client sends the whole costume every time. The dyes of an empty slot
+  are dropped and cost nothing: the client's editor starts from the dyes of the gear the
+  player wears, and shows a price for them that is not taken. NF throws on type 1. Where:
+  `Zone.HousingHooks`, `Housing.Mannequins`, `Appearance.Costumes.check/3`. Status:
+  designed; client check.
+- **A dressed mannequin can't be put in the crate or destroyed by a player**: the
+  client's texts 477005 "Cannot Remove Mannequin" and 477001 "Items are still equipped on
+  the mannequin." state the rule. The stock Housing addon opens a window with them on
+  `HousingLib.HousingResult_Mannequin_NotEmpty`, a result this client build does not
+  define, so the server answers with Decor_CannotModifyDecor (29) or
+  Decor_CannotDeleteDecor (30) and shows text 477001 in a story panel. Any slot with an
+  item counts, a hidden one too. "Crate All" leaves the dressed ones standing. Where:
+  `Housing.Residence.change_decor/2`, `Zone.HousingHooks`. Status: the rule is the
+  client's, the answer designed.
+- **A dressed mannequin on a plot whose plug is removed goes to the crate with its
+  clothes on**, and wears them when it is placed again; so does one of a home that is
+  reset with its decor kept. Nothing the player chose or paid for is lost. Where:
+  `Housing.Residence.crate_decor/2`. Status: designed.
+- **A mannequin from before this, or with a pose the client has no row for, stands in
+  pose 1 "Stand"** (HousingMannequinPose 1 to 3), the one the client places it in.
+  Status: designed.
 - **The costume swap cooldown (15 s) is enforced per session and a refused change
   keeps the stored costume**; the client has already switched by then and gets no
   message to revert. Where: `Handler.CostumeHandler.Set`. Status: designed.

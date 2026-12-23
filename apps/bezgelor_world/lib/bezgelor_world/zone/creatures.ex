@@ -3704,6 +3704,35 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
+  @doc """
+  Give a unit other visuals (`{item_slot, display_id, colour_set_id, dye_data}`, the whole set) and show them to
+  everyone who sees it (ServerEntityVisualUpdate, which names the model's `race` and `sex` too); its spawn keeps
+  them, for whoever sees it later. Does nothing for an unknown unit.
+  """
+  @spec show_visuals(t(), non_neg_integer(), {non_neg_integer(), 0..1}, [tuple()]) :: t()
+  def show_visuals(%__MODULE__{} = cs, guid, {race, sex}, visuals) do
+    case Map.get(cs.creatures, guid) do
+      nil ->
+        cs
+
+      %{entity: entity, spawn_def: spawn_def} = creature_state ->
+        broadcast_to_viewers(
+          guid,
+          {:server_entity_visual_update,
+           encode_packet(%BezgelorProtocol.Packets.World.ServerEntityVisualUpdate{
+             unit_id: guid,
+             race: race,
+             sex: sex,
+             creature_id: entity.creature_id,
+             display_info: spawn_def[:display_info] || 0,
+             item_visuals: visuals
+           })}
+        )
+
+        put(cs, %{creature_state | spawn_def: Map.put(spawn_def, :visible_items, visuals)})
+    end
+  end
+
   @doc "Tell everyone who sees unit `guid` its StandState and emote (ServerEntityStandState)."
   @spec show_stand_state(t(), non_neg_integer(), non_neg_integer(), non_neg_integer()) :: t()
   def show_stand_state(%__MODULE__{} = cs, guid, stand_state, emote) do
