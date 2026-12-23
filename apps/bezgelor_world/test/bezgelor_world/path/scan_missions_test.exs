@@ -213,4 +213,61 @@ defmodule BezgelorWorld.Path.ScanMissionsTest do
     end
   end
 
+  test "Power of the Resonator (3242): seven units, the panel last" do
+    row = Paths.mission(3242)
+    assert Enum.sort(Scientist.targets(row)) == [56_558, 56_563, 56_579, 64_849]
+
+    bits = for u <- units(row), do: {u.creature_id, u.quest_checklist_idx}
+
+    assert Enum.sort(bits) ==
+             [
+               {56_558, 0},
+               {56_558, 1},
+               {56_558, 2},
+               {56_558, 3},
+               {56_563, 5},
+               {56_579, 11},
+               {64_849, 4}
+             ]
+
+    # The panel and the controllers stand for the map's consoles: unbound, the client draws both.
+    consoles =
+      for u <- units(row), u.creature_id != 56_558, do: {u.creature_id, u[:active_prop_id]}
+
+    assert Enum.sort(consoles) == [
+             {56_563, 4_483_352},
+             {56_579, 4_459_480},
+             {64_849, 4_480_711}
+           ]
+
+    progress = Missions.new(row)
+    assert Scientist.scan_step(row, progress, 56_579, 11) == nil
+    assert Scientist.scan_step(row, %{progress | objective_flags: 0b011111}, 56_579, 11) == nil
+
+    powered = %{progress | objective_flags: 0b111111}
+    assert Scientist.scan_step(row, powered, 56_579, 11) == {:check, 11}
+    assert Missions.advance(powered, row, {:check, 11}).completed
+  end
+
+  test "the Data Screens' hints leave one code, the keypad's" do
+    hints = BezgelorWorld.Scripts.PowerOfTheResonator.Screens.hints()
+    assert hints |> Map.values() |> Enum.sort() == [619_610, 619_612, 619_614, 619_616]
+
+    for text <- Map.values(hints),
+        line = BezgelorWorld.Scripts.PowerOfTheResonator.Screens.one_line(text) do
+      assert line != ""
+      refute line =~ "\\n"
+    end
+
+    codes =
+      for a <- 0..9,
+          b <- 0..9,
+          c <- 0..9,
+          a + c < 12 and abs(b - c) == 2,
+          b + c > 6 and abs(a - b) == 6,
+          b * c > 49 and a + b < 9,
+          do: a * 100 + b * 10 + c
+
+    assert codes == [179]
+  end
 end

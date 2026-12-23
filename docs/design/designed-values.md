@@ -10315,7 +10315,7 @@ messages; everything below is ours.
   them change, and 390 name-guessed targets no longer count; 41 with an archive keep the guess. Moodie Mojo (1725)
   counts only its Darkloam Totem (31161), not the Moodie drums, masks and corpses. Where: `path_mission_targets.py`
   (the rule). A Specimen Survey (five of the 113) counts the creatures of its objectives instead ("Scan markers and
-  bits" below). Status: reference, derived or guess per mission
+  bits" below), and 3242 has its list by hand (`SCAN_TARGETS`). Status: reference, derived or guess per mission
   (labelled in the JSON).
 - **Scanning** (which units count: Scan targets above): with the scanbot (a passive pet that follows) out, the
   player's target is scanned on the Scan key or button (the path action with the bot out,
@@ -10356,6 +10356,26 @@ messages; everything below is ours.
   Where: `path/scientist.ex`, `path/missions.ex`, `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived
   from the client; designed (missions with too few units in their episode); guess (the creatures of "The Elements of
   Creation").
+- **Power of the Resonator** (3242, the Defile; 2026-12-23, GitHub #3081, player report 3545): the client's conditions
+  give the chain: four Resonator Tower Controllers (bits 0 to 3), then two Eldan Generator Controllers (56563 west,
+  64849 east; visibility 31856; bits 5 and 4), then the Power Infuser Control Panel (56579, interaction 32902: both).
+  The capture has no generator controller, so the mission could not be done as its text says; they stand on the map's
+  two consoles, under 1 m from where Jabbithole's users saw them (derived), bound to those consoles as the captured
+  panel is to its own (`prop_bindings.json`), and are shown by their own visibility condition
+  (`Zone.VisibilityGates.path_index/1`). Designed: the seventh of the seven scans is the panel (six others are named,
+  and 32902 opens it after them); the Data Screens are not scanned. With the mission done the panel opens its keypad
+  (63147, ClientSideInteraction 1037, code 179). Designed, with no recording: the panel's lines (619607 offline,
+  619609 online) are whispers; the Data Screens whisper their hints (619610, 619612, 619614, 619616, which leave 179
+  alone) to a scientist with the mission done within 12 m of a screen's foot, and which screen has which hint is a
+  guess; the right code brings two Power Augmentors (63306) on the pillars where Jabbithole's users saw them; after
+  the 5 s of their build-up the invisible caster (63311), midway between them, casts Amplified Augmentation (72998, 2
+  s), whose Augmented Strength (75430) lasts up to 30 minutes and ends outside the Defile (72998's Proxy row, 188874,
+  names it in dataBits02, which the server does not read for a Proxy: `spell_effect_overrides.json` sets dataBits00);
+  then the Augmentors go (75447). The sparks (63785, 65757) lie on the loose wire of the map nearest to each
+  controller (guess). Left out: the Tower Beam (63789), Source Beam (64821), Eldan Generator (63786) and Sparking Wire
+  (63765): no table, sighting or map prop says where or when they stood. Where: `scripts/power_of_the_resonator.ex`,
+  `path/lore_scans.ex`, `tools/designed_spawns/generate.py` (`MISSION_UNITS`). Status: guess (which screen has which
+  hint, where the sparks lie), derived (the controllers' places), designed (the parts marked so).
 - **Scientist scanbot scan visual** (#1297, player reports 855, 1127, 1294, 1460): a scan counted
   but showed nothing, because the server sent nothing when a scan began. Retail screenshots show the
   scanbot hovering beside the scanned unit and a glow on the unit while it scans. Now, for the scan,

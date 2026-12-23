@@ -641,6 +641,23 @@ CACHE_CLUES = {
          "on one of the four crystals of the client's map round Tech-Cache Omega (which of them: in turn): guess"),
     ],
 }
+# Units of a path mission the captures lack whose place the client's map gives: mission -> (world, creature, position, yaw,
+# zone, checklist index, provenance, why). "Power of the Resonator" (3242, Scientist, The Defile) scans four towers (indices
+# 0 to 3, captured), then two Eldan Generator Controllers (5 west, 4 east: Prerequisite 33679 and 33680 of the two), which the
+# capture, taken before a tower was scanned, does not have. A spawn on a console of the map faces half round from the prop, as
+# the captured Power Infuser Control Panel (56579) does on its own.
+MISSION_UNITS = {
+    3242: [
+        (1061, 56563, (4214.28, -985.929, -4738.605), -1.508, 4181, 5, 'derived',
+         "on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.6 m from Jabbithole's sighting (4214, -4738)"),
+        (1061, 64849, (4261.244, -985.93, -4788.777), -3.0915, 4181, 4, 'derived',
+         "on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.8 m from Jabbithole's sighting (4261, -4788)"),
+        (1061, 65757, (4212.79, -984.28, -4734.71), 0.0, 4181, None, 'guess',
+         'on the loose wire of the map nearest to the western controller (prp_wire_eldanwireparts_002): guess'),
+        (1061, 63785, (4265.67, -984.29, -4793.95), 0.0, 4181, None, 'guess',
+         'on the loose wire of the map nearest to the eastern controller (prp_wire_eldanwireparts_008): guess'),
+    ],
+}
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
 # (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
@@ -3255,6 +3272,19 @@ def main():
                     out[-1]['keep_height'] = True
 
     place_cache_clues()
+
+    def place_mission_units():
+        for mid, units in sorted(MISSION_UNITS.items()):
+            for world, cid, pos, yaw, zone, index, provenance, why in units:
+                if not place(world, cid, pos, zone, 0, 'activate', 'path mission %d: %s' % (mid, why), 0, repeat=True,
+                             provenance=provenance):
+                    sys.exit('MISSION_UNITS: creature %d of mission %d has no room at its place' % (cid, mid))
+                out[-1]['rotation'] = [yaw, 0.0, 0.0]
+                out[-1]['keep_height'] = True
+                if index is not None:
+                    out[-1]['quest_checklist_idx'] = index
+
+    place_mission_units()
 
     # A creature none of the client's rows places, where Jabbithole's users saw it for that quest
     # (jabbithole_positions.json, tools/ground_truth/jabbithole_positions.py: the median of its
