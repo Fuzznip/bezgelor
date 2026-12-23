@@ -14,8 +14,9 @@ defmodule BezgelorWorld.StartUp do
   never leave a server without zones. A table that was not built is then built lazily by the first
   zone that needs it, as it always was.
 
-  The application's own start does not wait for this: `BezgelorWorld.Application` runs it in a task,
-  after the world listener is up. The function it passes to `run/3` starts the zones and, beside them at
+  The application's own start does not wait for this: `BezgelorWorld.Application` starts it (`start/3`)
+  after the world listener is up. A player may come in before the tables are built: their zone is started at
+  once, but loads after them. The function it passes to `start/3` starts the zones and, beside them at
   low priority, the lookup tables that can wait (`BezgelorWorld.Warmup`), so that none is built twice.
   """
 
@@ -45,9 +46,53 @@ defmodule BezgelorWorld.StartUp do
   # start without its table.
   @step_limit_ms 20_000
 
+  # How long a zone that is started meanwhile waits for them: with its own loading well under the 60 s a player
+  # waits on the loading screen (docs/design/designed-values.md, "Instanced maps (F4) and world entry (F7)").
+  @zone_wait_ms 25_000
+
   @doc "The tables to build before the zones, in order: `[{name, fun}]`."
   @spec tables(boolean()) :: [{atom(), (-> term())}]
   def tables(warmup? \\ true), do: if(warmup?, do: @always ++ @with_warmup, else: @always)
+
+  @doc """
+  Build `tables` in the background (`run/3`), then call `then`. A zone that is started meanwhile, by a player
+  who came in as soon as the port was open, loads only when they are built (`await_tables/0`).
+  """
+  @spec start([{atom(), (-> term())}], (-> term()), keyword()) :: {:ok, pid()}
+  def start(tables, then, opts \\ []) do
+    builder = spawn(fn -> receive do: (:go -> run(tables, nil, opts)) end)
+    Process.register(builder, __MODULE__)
+    send(builder, :go)
+
+    Task.start(fn ->
+      await_tables(:infinity)
+      then.()
+    end)
+  end
+
+  @doc """
+  For a zone about to load: wait until the tables of `start/3` are built or given up; at once when none are being
+  built (every zone that starts later). After `limit_ms` it stops waiting, says so in the log, and the zone
+  builds what it lacks itself.
+  """
+  @spec await_tables(timeout()) :: :ok | :timeout
+  def await_tables(limit_ms \\ @zone_wait_ms) do
+    ref = Process.monitor(__MODULE__)
+
+    receive do
+      {:DOWN, ^ref, :process, _, _} -> :ok
+    after
+      limit_ms ->
+        Process.demonitor(ref, [:flush])
+
+        Logger.warning(
+          "[StartUp] the lookup tables were not built within #{limit_ms} ms: a zone loads without them and " <>
+            "builds what it needs"
+        )
+
+        :timeout
+    end
+  end
 
   @doc """
   Build each of `tables` (in the order given, each in its own process), then call `then` (a

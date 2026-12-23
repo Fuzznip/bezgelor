@@ -12088,6 +12088,12 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   20-player raids (the research's `group_size`); the rest are placeholders
   until matching and housing set them. Where: `Instances.Rules` `@max_players`.
   Status: designed (PvP/housing to tune).
+- **A zone started while the server still builds its start-up tables waits up to 25 s for them.** The world
+  listener opens before those tables are built, and a player who comes in then has their zone started at once.
+  After 25 s the zone loads without them and builds what it needs itself, as every zone did before. Basis: the
+  tables took 4 to 5 s on a busy test machine (the "[StartUp]" log line, 2026-12-23); 25 s leaves the zone more
+  than half of a minute to load. Where: `BezgelorWorld.StartUp` (`@zone_wait_ms`). Test:
+  `bezgelor_world/start_up_wait_test.exs`. Status: designed.
 - **Map locks: one instance per group (or per player outside a group), world
   and difficulty; it lasts while the instance does.** Basis: NF keeps a solo
   lock per character and world and leaves the group lock a TODO; WildStar groups

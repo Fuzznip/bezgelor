@@ -1772,6 +1772,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_continue(:load_spawns, state) do
+    # Started by a player while the server still builds the tables every zone reads: they come first.
+    BezgelorWorld.StartUp.await_tables()
+
     # Creatures are this instance's own (a large world takes well under a
     # second).
     loading_started_ms = System.monotonic_time(:millisecond)
