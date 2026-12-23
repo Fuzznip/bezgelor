@@ -5676,8 +5676,25 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (those replaced by their text's units, below, do not). Of the 41 objectives of quests that
   use a type 9 group, 30 name groups none of whose members spawn in the captured world data. Where:
   `BezgelorData.UnitNameGroups` (`@recorded_units`), read by `Quest.Relations` and
-  `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units); the entity-create
-  value that would let the client mark them is not changed.
+  `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units).
+- **A creature that stands in for the members of a type 9 TargetGroup sends one of the ids the group lists**
+  as its unit name id (2026-12-23, GitHub 2893, report 3395). Basis: for a quest step of any type the client
+  (Unit:GetRewardInfo 0x140655100, 0x140550c50) looks for the unit in the group of its
+  `targetGroupIdRewardPane`, and for the objective types 8, 16 and 23 also in the group of its `data`; for a
+  Combat challenge it looks in the group of its `target` (0x14065582e). A type 9 group is matched only by the
+  unit name id, so the Toxic Fraz and Frizlets gave credit and had no quest icon. A recording of Neurotoxin
+  Samples (5348; https://www.youtube.com/watch?v=JaUbqyEfnLE&t=744, 2016-07-10) shows the icon on both, with
+  the "+" of a second quest while Toxin Feeders (5347) wants them too. The ids are handed out in the order of
+  both lists, from the start again where the creatures are more: any listed id makes the match, and for the
+  Fraz and the Frizlet (22680, 22681 for 23301, 23302) and the Icemaw yetis (16040-16042 for 16630-16632) both
+  lists run in consecutive numbers. It holds for the units of Toxin Feeders, Neurotoxin Samples, Yeti
+  Extermination (4536), Xenophobia (7896, 8040), Purging the Truth(bound) (5397) and the challenge Cavern
+  Clearing (44, group 1609 lists the same ids as Yeti Extermination's). Units that a public event's definition
+  credits for such a group (`credit`; for example the Sanctuary of the Swordmaiden's objective 501, group
+  3375) still send none. The creature whose own id a replaced list named no longer sends it, whatever other
+  group lists it: the three "Cave Entrance" units. Where: `BezgelorData.UnitNameGroups.stand_ins/0`,
+  `name_id/1`. Status: client-derived (the match), reference (the mark on the Fraz and Frizlets), guess (which
+  id belongs to which unit).
 - **A TalkToTargetGroup objective whose type 9 group lists one id and whose text names one other
   creature: that creature carries the id.** "The Calmwater Ritual" (5853), objective 8895 ("Give the
   scales to the $m(creature=34846)", count 3): group 2787 lists only 25575, a Graveyard wheelbarrow,
@@ -5705,7 +5722,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   creatures). No other objective uses these groups. The members dropped this way no longer send their id
   in the entity-create packet, so the client does not mark them for the quest. Xenophobia keeps its
   members. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`). Status: reference (the
-  units), designed (that they replace the members); not checked in a client.
+  units), designed (that they replace the members). Checked in the client on 2026-12-23: the marks are on the
+  Toxic Fraz, the Toxic Frizlets, the Icemaw Frostclaw and Alpha, and not on Blackfrost Security.
 - **ActivateEntity counts a member of its TargetGroup** whatever `data` names
   (NF matches `data` only). Basis: the client's marker matcher (0x140550c50)
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
