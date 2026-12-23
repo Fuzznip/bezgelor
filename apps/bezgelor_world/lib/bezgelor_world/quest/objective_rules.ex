@@ -2042,7 +2042,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   Is `creature_id` the means, not a target, of the objectives of TargetGroup `group`? It is when an
   objective of that group says to do it "using a $(creature=X)" for X in the group, and the group also
   holds inert scenery (`inert_scenery?/1`: nothing to press, cast at or fight), the targets the means
-  reaches. "Bringing in the Harvest" (2581, QuestObjective 3050, and the Exile twin 3892, 5061):
+  reaches. "Bringing in the Harvest" (2581, QuestObjective 3050, and its daily 3892, 5061, both Dominion):
   "Collect Bingberries using a Gravitic Destabilizer in the Bingberry Orchard", TargetGroup 7556 = the
   Gravitic Destabilizer 25167 (activate spell 24580, two 45 s unit property modifiers on the player:
   the low gravity) and the Ripe Bingberry 25214, a Simple entity high in the orchard trees. The quest
@@ -2097,6 +2097,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         uniq: true,
         do: String.to_integer(id)
   end
+
+  @doc """
+  Is `creature_id` a target that an objective's means reaches (`means_unit?/2`): the Ripe Bingberry
+  25214? It counts when the player touches it, not in the column about it
+  (`BezgelorWorld.Zone.PassThrough`).
+  """
+  @spec means_target?(non_neg_integer()) :: boolean()
+  def means_target?(creature_id), do: MapSet.member?(means_targets(), creature_id)
 
   # The inert scenery of a group whose objective names its means (`means_unit?/2`): the targets the
   # means reaches, used by moving into them (`pass_through_unit?/1`).
