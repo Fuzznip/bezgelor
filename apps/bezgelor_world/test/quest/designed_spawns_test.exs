@@ -42,6 +42,42 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert Enum.sort(cages) == [{5899.805, -144.358}, {5950.71, -175.349}]
   end
 
+  test "Sim Core: Bay of Betrayal (9956) has an interface on each marker of its step 18994, facing the hall" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(2979)
+    interfaces = for s <- defs, s.creature_id == 70_221, do: s
+    assert length(interfaces) == 4
+
+    # WorldLocation2 49779 to 49782, radius 1; the hall's middle is at (172.7, 121.5).
+    for {mx, mz} <- [{146.09, 128.5}, {156.23, 114.57}, {189.21, 114.58}, {199.28, 128.6}] do
+      near =
+        for %{position: [x, _y, z]} = s <- interfaces,
+            :math.sqrt((x - mx) ** 2 + (z - mz) ** 2) < 1.0,
+            do: s
+
+      assert length(near) == 1, "marker #{mx}, #{mz}"
+      [%{position: [x, _y, z], rotation: [yaw | _]}] = near
+      {dx, dz} = {172.7 - x, 121.5 - z}
+      ahead = -:math.sin(yaw) * dx - :math.cos(yaw) * dz
+      assert ahead / :math.sqrt(dx * dx + dz * dz) > 0.8, "marker #{mx}, #{mz} faces #{yaw}"
+    end
+  end
+
+  test "The Journey Ahead (8791, 8792): each camp has its own three pieces of Expedition Gear" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(1421)
+
+    # The steps' markers, WorldLocation2 37707 and 37706
+    for {units, {mx, mz}} <- [
+          {54_513..54_515, {2937.1, -1111.8}},
+          {54_517..54_519, {2896.1, -2055.4}}
+        ],
+        unit <- units do
+      places = for s <- defs, s.creature_id == unit, do: s.position
+      assert length(places) == 1, "#{unit}"
+      [[x, _y, z]] = places
+      assert :math.sqrt((x - mx) ** 2 + (z - mz) ** 2) < 8.7, "#{unit}"
+    end
+  end
+
   test "every designed spawn says where its position comes from and names a real creature" do
     # 1658 (Northern Wastes), 2997 (Crimson Badlands) and 3335 (Arcterra) have no captured spawns: their
     # designed units are the derived ways back of the one-way ships, each at its ship's arrival marker

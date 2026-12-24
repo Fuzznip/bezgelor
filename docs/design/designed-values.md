@@ -9245,6 +9245,35 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Checked by `test/bezgelor_world/path/mission_units_test.exs` for the activation missions of the ten worlds it
   loads; 2450, whose target 48878 has no Creature2 row, has none of its units. Status: reference (the
   places), derived (the heights, the panels' props).
+- **Four names of the Jabbithole import get the right unit** (2026-12-24). The archive does not name a creature's
+  Creature2 row, and of the rows with these names the import took the lowest id. Step 7 of
+  `tools/spawn_importer/jabbithole_spawns.py` (`WRONG_ROWS`) corrects them. The Transimulator Interfaces of Star-Comm
+  Basin are the adventure hub's 70221, not the Thayd sim core's 53480: "Sim Core: Bay of Betrayal" (9956) counts four
+  of them and has a marker of 1 m on each of the four places the archive saw. One stands on each marker now and
+  faces as its row does, into the hall; before, the marker 49782 had none. The Bio-Dome Expedition Gear of "The Journey Ahead" is three units for the Exiles (54513 to
+  54515, quest 8791) and three for the Dominion (54517 to 54519, 8792), and the archive saw three places in each camp;
+  the import had one 54513 in each. The Meteorite Falls of Bio-Dome 4 are 45961 ("Farside - Tract 1"); 45161 is Tract
+  2's, the moon's, and the one "Shallow Impact" (427) counts. The two Supply Crates (9875) of the Arid Sands are gone:
+  with 13,523 health in the archive they are not the level 1 crate 9875. One stood 3 m from the holdout marker of
+  "Staying Hydrated" (7744), whose crate is 38980, the other 5 m from that of "Surveyor Support" (7745). Status:
+  derived; which of a camp's three pieces of gear stands on which of its three places is a guess.
+- **374 places of 45 objects the Jabbithole import had merged are back** (2026-12-24). The import takes one place for
+  all sightings within 25 m (35 m for collectables), so objects of Farside, the Northern Wastes, Star-Comm Basin and
+  the Crimson Badlands that a quest, path mission or challenge counts lost those nearer than that to another: Venombite
+  Pass had 18 Toxic Eggs of 29. Step 6 of `tools/spawn_importer/jabbithole_spawns.py` (`CLOSE_UNITS`) puts them back
+  where the archive saw them. Basis: in seven captured worlds a sighting of an object that stands still lies on a
+  captured spawn of it as often when another is 3 to 25 m away (eight in ten) as when the next one is 25 to 35 m away;
+  [a recording of the live game](https://www.youtube.com/watch?v=vJ6zW65HGVA) (Crimson Badlands, 2015) shows six Toxic
+  Eggs in one view (7:42) and two Sticky Supplies side by side (9:06); a prop of the unit's own model lies under each
+  place put back of the conduits, control points, cage doors, the crystal and the incubator controls in the client's
+  map. Units that walk or land at random, harvest nodes and places whose height is not known are left out; the tool's
+  docstring names them. Our choices, applied when the places were picked: sightings within 2.5 m of each other are one
+  object, unless each has a map prop of its own; and where several floors lie over one another, the floor is our pick by
+  the heights of units around, or the place is left out. Height is the prop's or the client's floor. A unit on
+  such a prop faces as the prop does; the others face 0, as every sighted unit without a prop, because no source has
+  their facing (of 285 captured mines of the same model a third face exactly half round and the rest every way). Status:
+  reference (the places), derived (that they stood at once, the heights), guess (the facing of a unit without a prop,
+  and the level where several floors lie over one another).
 - **Givers, receivers and objective targets the captures lack get the client's
   own pointer** (2026-10-16, the level 1-15 coverage audit): the sweep found
   121 quest creatures and path mission targets no world data spawns. A receiver
@@ -9683,7 +9712,7 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   "Wield the Lightning", 6169: the power drills cannot be reached). The worlds without a capture (Farside 1421,
   Northern Wastes 1658, Star-Comm Basin 2979, Crimson Badlands 2997) are placed from sightings in whole metres, without
   an ActivePropId. A unit within 1.5 m of a map prop of its own model is bound to that prop and moved onto it, the
-  nearest pairs first, one unit to a prop: 208 units of 49 creatures. Basis: of the captured units that stand
+  nearest pairs first, one unit to a prop: 237 units of 55 creatures. Basis: of the captured units that stand
   on a map prop of their own model, 2,033 of 2,053 carry that prop's id. Our choice: the 1.5 m (a whole-metre
   position is up to 0.87 m off by rounding; the sightings' median against the captures is 1.1 m). Units further off
   stay where the sighting put them. Where: `tools/research/npe/prop_bindings.py` (`sighted_bindings`). Status: derived
