@@ -22426,7 +22426,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     Starblight Pests, three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
     own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Which wave comes from which of
     the client's points round the platform is a guess.
-  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`.
+  - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it with one of the
+    client's lines, or an infested one that attacks: a recording of the live game shows one of each (status: reference).
+    That an enemy comes out of one pod in two, and that a freed one stays for 10 s, is ours: designed.
+  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`.
 
 ## The jump pads of the crashed ships
 
