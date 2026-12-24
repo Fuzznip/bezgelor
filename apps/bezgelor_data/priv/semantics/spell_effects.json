@@ -4232,6 +4232,7 @@
         "apps/bezgelor_world/test/pvp/combat_state_zone_test.exs",
         "apps/bezgelor_world/test/spell/augmented_blade_cutoff_test.exs",
         "apps/bezgelor_world/test/spell/whirlwind_empower_test.exs",
+        "apps/bezgelor_world/test/spell/shock_pulse_t4_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
@@ -4339,7 +4340,7 @@
          "reason": "Proc trigger 27 is read on a direct heal or shield heal for the AMPs whose rows name heals only."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@damage_type_amps",
          "ids": [57178, 43211, 56609, 58962, 59148], "issue": "#2590",
-         "reason": "Proc triggers 229 to 234 (dealt or took physical, technology or magic damage) are read for the five AMPs whose tooltips name the type; Shock Pulse's tier 5 rows stay off."},
+         "reason": "Proc triggers 229 to 234 (dealt or took physical, technology or magic damage) are read for the five AMPs whose tooltips name the type."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@took_heal_amps",
          "ids": [57332], "issue": "#2590",
          "reason": "Proc trigger 21 (took a heal) is read for Boosted Armor, \"On Taking a Heal\"; tier rows and creature rows stay off."},
@@ -4379,6 +4380,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@cast_any_rows",
          "ids": [210374], "issue": "#2588",
          "reason": "Proc trigger 4 (any cast finished) is read only for the Medic's On Start row that casts Annihilation - T4 CDR/T8 Proc on casting the spells of group 509, the tooltip's \"casting other abilities\"."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@shock_pulse_cdr",
+         "ids": [69487], "issue": "#2911",
+         "reason": "Beside the AMPs, proc triggers 229 and 230 (a direct hit dealt physical / technology damage) are read for Shock Pulse - CDR Proc, whose rows 228626 and 174297 name Thresher's (group 491) and Particle Ejector's (group 492) damage."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@cost_paid_rows",
          "ids": [147518, 148208], "issue": "#2550",
          "reason": "Proc trigger 105 (a cost was paid) is read only for Battle Mastery's rows, whose tooltip grants Empower on spending Suit Power."},
