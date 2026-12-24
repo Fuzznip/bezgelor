@@ -799,7 +799,8 @@ defmodule BezgelorProtocol.Connection do
 
   @impl GenServer
   def handle_cast({:send_packet, opcode, payload}, state) do
-    if stale_creature_command?(opcode, payload, state) or stale_plug?(opcode, payload, state) do
+    if stale_creature_command?(opcode, payload, state) or stale_plug?(opcode, payload, state) or
+         stale_bar?(opcode, payload, state) do
       {:noreply, state}
     else
       # A communicator call just after an in-world teleport waits for the client to reach the zone
@@ -849,6 +850,19 @@ defmodule BezgelorProtocol.Connection do
   end
 
   defp stale_plug?(_opcode, _payload, _state), do: false
+
+  # An action bar (ServerShowActionBar) in a slot where the map entry has just shown one (`:entry_bars`, the house's),
+  # for a player who is in no zone: the zone it just left hid or changed its own bar there, and that waited here while
+  # the teleport was handled. Sent now, it would take the destination's bar away. In any other slot, and where the map
+  # entry shows no bar, it is still passed on: it takes the left zone's bar off.
+  defp stale_bar?(:server_show_action_bar, <<_::4, slot::4, _::bitstring>>, %{
+         connection_type: :world,
+         session_data: session_data
+       }) do
+    session_data[:entity_guid] == nil and slot in (session_data[:entry_bars] || [])
+  end
+
+  defp stale_bar?(_opcode, _payload, _state), do: false
 
   # Private functions
 
@@ -1560,6 +1574,7 @@ defmodule BezgelorProtocol.Connection do
         :instance_id,
         :zone_key,
         :map_entry_ref,
+        :entry_bars,
         :entered_map_entry_ref,
         :visible_creatures,
         :hidden_creatures,

@@ -233,6 +233,9 @@ defmodule BezgelorProtocol.MapEntry do
         live_plugs: live_plugs,
         # Every inventory rebuild starts a new slot layout, even on the same map.
         map_entry_ref: make_ref(),
+        # The action bar slots this entry shows a bar in (the house's), which a late message of the zone left
+        # behind must not touch (`BezgelorProtocol.Connection`).
+        entry_bars: bar_slots(housing.residence),
         # Ability inventory order: a cast's BagIndex indexes this list.
         abilities: AbilityPackets.abilities(character, AbilityPackets.active_amp_ids(spec)),
         # Unlocked mount spells, from Ability slot AbilityPackets.mount_slot_base().
@@ -241,6 +244,10 @@ defmodule BezgelorProtocol.MapEntry do
 
     {packets, %{state | session_data: session_data}}
   end
+
+  # The ShortcutSet slot of each ServerShowActionBar: its first 4 bits.
+  defp bar_slots(packets),
+    do: for({:server_show_action_bar, <<_::4, slot::4, _::bitstring>>} <- packets, uniq: true, do: slot)
 
   # ServerQuestInit: at login only, in the same burst as ServerPlayerCreate. The client
   # indexes its communicator calls from the quest states it has: rows 2187 and 7423

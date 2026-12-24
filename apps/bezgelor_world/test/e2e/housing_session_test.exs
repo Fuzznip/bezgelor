@@ -405,4 +405,70 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
     TestClient.close(o)
   end
+
+  # A bar in the floating slot, where the house's own bar is: the spell's, on the player.
+  defp with_bar(client, key, character_id, spell4_id, set) do
+    guid = BezgelorCore.EntityId.player(character_id)
+    Instance.cast_spell(key, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false})
+    {client, bin} = TestClient.expect(client, :server_show_action_bar, 10_000)
+    assert shown(bin) == {7, set}
+    client
+  end
+
+  defp shown(bin) do
+    r = BezgelorProtocol.PacketReader.new(bin)
+    {:ok, slot, r} = BezgelorProtocol.PacketReader.read_bits(r, 4)
+    {:ok, set, _} = BezgelorProtocol.PacketReader.read_bits(r, 14)
+    {slot, set}
+  end
+
+  # A change of world by a chat command: the bars the client is sent for the floating slot, in order (0 hides it), from
+  # the command until it is in the world.
+  defp trip(client, command, world) do
+    client = client |> TestClient.clear() |> chat(command)
+    {client, ^world} = change_world(client)
+    # The client is loading: what the zone it left still had for it comes now.
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    {client, inbox} = TestClient.collect(client, 500)
+    {client, for({:server_show_action_bar, bin} <- inbox, {7, set} <- [shown(bin)], do: set)}
+  end
+
+  test "whoever arrives at a house with another bar in the floating slot has the house's bar; outside, the slot is hidden",
+       ctx do
+    id = ctx.owner.character.id
+    {:ok, _} = Housing.ensure_residence(ctx.neighbour.character)
+    {o, _} = enter(ctx.port, ctx.owner)
+    start_world = ctx.owner.character.world_id
+    # Project FEARS (26722) and the Training Grounds' computer (41371).
+    {fears, computer} = {{26_722, 138}, {41_371, 373}}
+    raise_bar = fn o, key, {spell, set} -> with_bar(TestClient.clear(o), key, id, spell, set) end
+
+    o = raise_bar.(o, {start_world, 1}, fears)
+    {o, bars} = trip(o, "!house", @house)
+    assert bars == [1553], "home from the open world: #{inspect(bars)}"
+
+    o = raise_bar.(o, key_of(id), computer)
+    {o, bars} = trip(o, "!house", @house)
+    assert bars == [1553], "home from home: #{inspect(bars)}"
+
+    home = key_of(id)
+    o = raise_bar.(o, home, computer)
+    {o, bars} = trip(o, "!house visit #{ctx.neighbour.character.name}", @house)
+    assert key_of(id) != home
+    assert bars == [1553], "to a neighbour's from home: #{inspect(bars)}"
+
+    o = raise_bar.(o, key_of(id), computer)
+    {o, bars} = trip(o, "!house", @house)
+    assert key_of(id) == home
+    assert bars == [1553], "home from a neighbour's: #{inspect(bars)}"
+
+    # The open world has no bar for the slot: the message that hides it is not dropped.
+    o = raise_bar.(o, home, computer)
+    {o, bars} = trip(o, "!house leave", start_world)
+    assert bars == [0], "to the open world: #{inspect(bars)}"
+
+    TestClient.close(o)
+  end
 end
