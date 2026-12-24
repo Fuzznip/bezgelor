@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Housing.Rules do
   # HousingLib.NeighborPermissionLevel / NeighbourPermissionLevel.
   @neighbour 0
   @roommate 1
+  # NeighbourPermissionLevel.Account: a character of the owner's account.
+  @account 2
 
   # DecorType (NexusForever; "related to but completely different values from
   # HousingLib_CodeEnumDecorHookType").
@@ -123,16 +125,21 @@ defmodule BezgelorWorld.Housing.Rules do
   def privacy_level?(level), do: level in [@public, @neighbours_only, @roommates_only, @private]
 
   @doc """
-  The relation of a character to a residence: `:owner`, `:roommate`,
-  `:neighbour` or `:visitor`, from the residence's owner id and its
-  neighbours (`%{character_id => %{permission: n}}`).
+  The relation of a character (`%{id, account_id}`) to a residence: `:owner`,
+  `:roommate`, `:neighbour` or `:visitor`, from the residence's owner id, the
+  owner's account and its neighbours (`%{character_id => %{permission: n}}`).
+  The owner's other characters are roommates, listed or not: they can't be
+  invited, one account has one character online.
   """
-  @spec relation(map(), non_neg_integer()) :: :owner | :roommate | :neighbour | :visitor
-  def relation(%{owner_id: owner_id}, character_id) when owner_id == character_id, do: :owner
+  @spec relation(map(), map()) :: :owner | :roommate | :neighbour | :visitor
+  def relation(%{owner_id: owner_id}, %{id: owner_id}), do: :owner
 
-  def relation(residence, character_id) do
+  def relation(%{owner_account_id: account_id}, %{account_id: account_id}) when is_integer(account_id),
+    do: :roommate
+
+  def relation(residence, %{id: character_id}) do
     case Map.get(Map.get(residence, :neighbours, %{}), character_id) do
-      %{permission: @roommate} -> :roommate
+      %{permission: permission} when permission in [@roommate, @account] -> :roommate
       %{} -> :neighbour
       nil -> :visitor
     end
@@ -163,6 +170,12 @@ defmodule BezgelorWorld.Housing.Rules do
   exterior decor"; NexusForever's `CanModifyResidence` has the roommate TODO).
   """
   def may_decorate?(relation), do: relation in [:owner, :roommate]
+
+  @doc """
+  May a character with `relation` destroy decor? The owner only (WildStar's Strain patch notes: "Roommates can no longer
+  delete decor."); a roommate puts it in the crate.
+  """
+  def may_destroy?(relation), do: relation == :owner
 
   @doc "May a character with `relation` remodel, rename, set privacy and plugs? The owner only."
   def may_manage?(relation), do: relation == :owner

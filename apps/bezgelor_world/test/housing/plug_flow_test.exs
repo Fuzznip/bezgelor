@@ -39,7 +39,10 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
       List.first(Realms.list_realms()) ||
         elem(Realms.create_realm(%{name: "PlugRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
 
-    make = fn prefix ->
+    # (a visitor of another account: the owner's other characters are roommates)
+    {:ok, other} = Accounts.create_account("plugv#{System.unique_integer([:positive])}@test.com", "password123")
+
+    make = fn prefix, account ->
       {:ok, c} =
         Characters.create_character(account.id, %{
           realm_id: realm.id,
@@ -59,8 +62,8 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
       c
     end
 
-    owner = make.("Owner")
-    visitor = make.("Visitor")
+    owner = make.("Owner", account)
+    visitor = make.("Visitor", other)
 
     # Fast builds and a short upkeep for the test, a quick interior tick, a rest tick worth an hour.
     env = [housing_build_ms: 40, housing_buff_tick_ms: 40, housing_rest_seconds_per_tick: 3600]

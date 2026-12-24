@@ -471,8 +471,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   @spec permit(map(), non_neg_integer(), map()) :: :ok | {:error, atom()}
   def permit(%{housing: %{residence: r}} = state, guid, %{housing: %{kind: kind}}) do
     case state.player_info[guid] do
-      %{character: %{id: cid}} ->
-        case Residence.relation(r, cid) do
+      %{character: character} ->
+        case Residence.relation(r, character) do
           :owner ->
             :ok
 

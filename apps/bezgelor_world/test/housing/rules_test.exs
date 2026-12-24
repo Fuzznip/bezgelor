@@ -94,15 +94,24 @@ defmodule BezgelorWorld.Housing.RulesTest do
         residence(
           neighbours: %{
             5 => %{character_id: 5, permission: 1},
-            6 => %{character_id: 6, permission: 0}
+            6 => %{character_id: 6, permission: 0},
+            8 => %{character_id: 8, permission: 2}
           }
         )
+        |> Map.put(:owner_account_id, 900)
 
-      assert Rules.relation(r, 100) == :owner
-      assert Rules.relation(r, 5) == :roommate
-      assert Rules.relation(r, 6) == :neighbour
-      assert Rules.relation(r, 7) == :visitor
+      assert Rules.relation(r, %{id: 100, account_id: 900}) == :owner
+      assert Rules.relation(r, %{id: 5, account_id: 901}) == :roommate
+      assert Rules.relation(r, %{id: 6, account_id: 901}) == :neighbour
+      assert Rules.relation(r, %{id: 7, account_id: 901}) == :visitor
+      # The owner's other characters, listed (permission 2) or not.
+      assert Rules.relation(r, %{id: 8, account_id: 900}) == :roommate
+      assert Rules.relation(r, %{id: 9, account_id: 900}) == :roommate
+      # An owner whose account is not known has no other characters.
+      assert Rules.relation(%{r | owner_account_id: nil}, %{id: 7, account_id: nil}) == :visitor
       assert Rules.may_decorate?(:roommate)
+      assert Rules.may_destroy?(:owner)
+      refute Rules.may_destroy?(:roommate)
       refute Rules.may_decorate?(:neighbour)
       assert Rules.may_manage?(:owner)
       refute Rules.may_manage?(:roommate)
