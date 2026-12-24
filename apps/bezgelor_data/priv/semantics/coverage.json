@@ -4645,8 +4645,8 @@
         "escort": 1,
         "event": 1056,
         "location": 5,
-        "quest_ability": 21,
-        "quest_script": 4,
+        "quest_ability": 18,
+        "quest_script": 7,
         "spell_effect": 56
       },
       "rows": 1187,
@@ -5037,16 +5037,16 @@
     },
     "32": {
       "errors": [],
-      "handled": 644,
+      "handled": 645,
       "routes": {
-        "event": 584,
+        "event": 585,
         "loot": 8,
         "purchase": 1,
         "spell_effect": 22,
         "undriven": 29
       },
       "rows": 709,
-      "unhandled_count": 65,
+      "unhandled_count": 64,
       "unhandled_sample": [
         6807,
         8037,
@@ -5310,14 +5310,14 @@
       "handled": 1073,
       "routes": {
         "equip": 12,
-        "escort": 10,
-        "event": 504,
+        "escort": 11,
+        "event": 500,
         "follows_previous": 6,
         "launch": 2,
-        "location": 311,
+        "location": 310,
         "purchase": 1,
         "quest_ability": 18,
-        "quest_script": 22,
+        "quest_script": 26,
         "redeem": 1,
         "reputation": 3,
         "ride": 10,
@@ -6015,18 +6015,14 @@
     },
     "138": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 5,
+      "routes": {
+        "action": 5
+      },
       "rows": 5,
       "static_handled": 0,
-      "unhandled_count": 5,
-      "unhandled_sample": [
-        216605,
-        216612,
-        216620,
-        216649,
-        217698
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "139": {
       "errors": [],
