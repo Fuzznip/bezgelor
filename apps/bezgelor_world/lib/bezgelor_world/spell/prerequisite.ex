@@ -128,6 +128,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
       (e.g. "[AUTO-ATTACK](ct) Yeti": 0.55 scaling below difficulty 6, 0.8
       above 7). Players have no difficulty, so it never holds for them.
+    * 115 (NexusForever "Unit") - the unit's UnitProperty2 `objectId` compared with
+      its UnitProperty2 `value`. Read from the data, not from the client's code: the
+      spell that uses 6411 and 6412 is named "Unit Property Compare Prereq test"
+      (Spell4 28339), and the other rows name pairs of ratings, 36 SupportRating
+      against 35 AssaultRating in 43986, the prerequisite of Bolster's Psi Point
+      ("If your Support Power is greater than your Assault Power").
     * 117 PublicEvent - the public event `objectId` is one the client knows (the
       player is in it: `:public_events`, a set of event ids); NotEqual: it isn't.
       The client's function (WildStar64.exe FUN_1404a0540) looks the event up and
@@ -222,9 +228,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Other ids stay unhandled. The client's own check fails this type, so the server decides.
 
     * 27 InTriggerVolume ("You are out of bounds") - the player is in the trigger volume `value` (Equal), or
-      is not (NotEqual). The server has no volumes, so it answers for two alone, 8222 and 8457, as "in the zone
-      the same rows name beside it" (`@volume_zones`): the boost zones of Snowblower Stoppage in Illium and
-      Thayd. Every other volume stays unhandled, and so does the type for `handled?/1`.
+      is not (NotEqual). The server has no volumes, so it answers for four alone, each read as a zone
+      (`@volume_zones`): 8222 and 8457, the boost zones of Snowblower Stoppage in Illium and Thayd, as the zone the
+      same rows name beside them, 8011, the bounds of the rowsdower of "Crafty Critter", as Southern Wilderrun,
+      and 5467, the jetpack of Mutually Assured Destruction, as the Blasted Fields (a guess).
+      Every other volume stays unhandled, and so does the type for `handled?/1`.
 
     * 27's other volumes, 160 Challenge160 and 293 Unknown293 stay unhandled (see the
       registry entries): 27's slot in the client's manager is an empty stub that returns 0
@@ -304,9 +312,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_in_sub_zone 26
   @type_in_trigger_volume 27
   # The trigger volumes read as a WorldZone (designed-values.md, "The boost of Snowblower Stoppage's suits"). The four
-  # rows that name them (37925, 37943, 39804, 39805) all name this zone beside the volume, with the same comparison:
-  # 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
-  @volume_zones %{8_222 => 2_194, 8_457 => 2_554}
+  # rows that name 8222 and 8457 (37925, 37943, 39804, 39805) all name the zone beside the volume, with the same
+  # comparison: 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
+  # 8011 bounds the rowsdower of "Crafty Critter" (47578: Prerequisite 36553, and 36447, which nothing names). The speed
+  # row of the same spell, and of the quest's other potion, names zone 1405, Southern Wilderrun, for the same purpose.
+  # 5467 is where the jetpack of Mutually Assured Destruction (5707, 5727) thrusts (rows 18259 and 18260 of Spell4 44428) and
+  # the area of the challenges up the Terraformer (979, 981). No prerequisite row names a zone beside it, and the two
+  # challenges are restricted to 143, Central Whitevale, around it: read as 1242, the Blasted Fields, with the two camps at
+  # its edge, which are zones inside it (designed-values.md, "Mutually Assured Destruction").
+  @volume_zones %{8_222 => 2_194, 8_457 => 2_554, 8_011 => 1_405, 5_467 => 1_242}
   @type_random_percent 37
   @type_quest_objective 68
   @type_spell_effect 102
@@ -334,6 +348,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown64 64
   @type_script_counter 76
   @type_in_party 106
+  @type_unit_property 115
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
@@ -432,6 +447,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   #     58620): the damage rows of the Flank Tank's Ring of Fire 41118, 80% of the target's health and 20% for the Mauler,
   #     and Propane Blast 57794's. Unchecked, everybody took both of the Ring's; recordings show one number (#963). No
   #     other row names them.
+  #   * 22151 (any unit but 42682, the Repairbot): the Defense rows 133445 and 133446 of the Repairbot's Shield Boost
+  #     (55919), for the allies round the bot and not the bot. Unchecked, the rows landed on no one (#2911). Else only
+  #     the shield rows of 35658, 55872, 55873, 55876 to 55881 and 77251 name it, which nothing casts yet.
   @type_is_creature 38
   # (22204 and 38919: on Blitz's damage and Taunt rows)
   @checked_is_creature [
@@ -450,7 +468,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     43_920,
     20_339,
     20_340,
-    33_930
+    33_930,
+    22_151
   ]
 
   # Spell233 (client 0x14049d820) compares the selected rank against the required Spell4's rank.
@@ -526,6 +545,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_vital_percent,
                    @type_dead_state,
                    @type_world,
+                   @type_unit_property,
                    @type_stealth,
                    @type_public_event,
                    @type_public_event_objective,
@@ -899,6 +919,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :vitals,
         :tradeskills,
         :in_combat?,
+        :properties,
         :stealthed?,
         :public_events,
         :public_event_objectives,
@@ -1237,6 +1258,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_casting_spell, comparison, _object_id, value}, unit)
        when comparison in [@equal, @not_equal],
        do: compare_value(comparison, Map.get(unit, :casting_spell4_id) || 0, value)
+
+  # Unit property (115): UnitProperty2 `objectId` compared with UnitProperty2 `value` (the moduledoc).
+  defp condition_met?({@type_unit_property, comparison, property, other}, unit) do
+    case Map.get(unit, :properties) do
+      %{} = properties -> compare_value(comparison, property(properties, property), property(properties, other))
+      _ -> :unhandled
+    end
+  end
 
   # Stealth (116): the unit is (not) stealthed.
   defp condition_met?({@type_stealth, comparison, _object_id, _value}, unit) do
@@ -2258,6 +2287,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       nil -> (Map.get(unit, :health) || 1) <= 0
     end
   end
+
+  # A property the unit does not list has the default of its UnitProperty2 row.
+  defp property(properties, id), do: Map.get(properties, id) || Store.unit_property_default(id)
 
   defp compare_value(@equal, actual, value), do: actual == value
   defp compare_value(@not_equal, actual, value), do: actual != value

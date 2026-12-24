@@ -216,14 +216,12 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
 
       {_caster, actions} = Caster.execute(caster, cast_id(actions), player(), 1_000, world(units))
 
-      # The Proxy (108390, telegraph targets, up to 5) casts 46291 on each Moodie, not on the field unit.
+      # The Proxy (108390, telegraph targets, up to 5) casts 46291 on each Moodie, not on the field unit, as the
+      # water ball reaches them (flags 0x1, 20 m/s: 10 and 14 m, and minMissileSpeed 20 ms).
       children =
-        for {_, :server_spell_start, bin} <- actions,
-            s = Decode.start(bin),
-            s.spell4_id == @fear_fetish,
-            do: s
+        for {:delayed_cast, ms, %{spell4_id: @fear_fetish, target_id: guid}} <- actions, do: {guid, ms}
 
-      assert length(children) == 2
+      assert Enum.sort(children) == Enum.sort([{hd(moodies).guid, 520}, {List.last(moodies).guid, 721}])
 
       [success] = for {:spell_success, @fear_fetish_mojo, hit} <- actions, do: hit
       assert Enum.sort(success) == Enum.sort(Enum.map(moodies, & &1.guid))
@@ -355,13 +353,13 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
       assert Enum.all?(gos, &(drawn_at(&1) == {field.guid, @point}))
     end
 
-    # Row 2120 is drawn for 1 s (telegraphTimeEndMs), at a unit the client knows.
+    # Row 2120 is drawn for 1 s (telegraphTimeEndMs), at a unit the client knows, once the goop has flown 12 m at 35 m/s.
     test "the field unit stays for as long as the circle of the shot is drawn" do
       {caster, actions} = cast(%{spell4_id: @goop_cannon, ground_position: @point})
       field = field(actions)
       all = play(caster, actions, world([FieldUnit.unit(field)]))
 
-      assert [{:despawn_field_unit, field.guid, 1_000}] ==
+      assert [{:despawn_field_unit, field.guid, 1_343}] ==
                Enum.filter(all, &(is_tuple(&1) and elem(&1, 0) == :despawn_field_unit))
     end
 
@@ -416,7 +414,11 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
 
       {caster, actions} = Caster.execute(caster, cast_id(actions), player(), 3_000, world(units))
 
-      # The proxied pulse: aimed at the field unit, placed at the point.
+      # The proxied pulse, as the thrown device arrives: aimed at the field unit, placed at the point.
+      [{ms, request}] = for {:delayed_cast, ms, %{spell4_id: 34_169} = r} <- actions, do: {ms, r}
+      assert ms > 0
+      {caster, actions} = Caster.cast(caster, request, player(), 3_000 + ms)
+
       [pulse] =
         for {_, :server_spell_start, bin} <- actions,
             s = Decode.start(bin),
@@ -427,7 +429,7 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
       assert pulse.field_position == @point
 
       {_caster, actions} =
-        Caster.execute(caster, pulse.server_unique_id, player(), 3_000, world(units))
+        Caster.execute(caster, pulse.server_unique_id, player(), 3_000 + ms, world(units))
 
       damaged = for {:damage, guid, _, _} <- actions, uniq: true, do: guid
       cc = for {:apply_aura, guid, %{cc_state: 9}} <- actions, uniq: true, do: guid

@@ -3674,8 +3674,15 @@ defmodule BezgelorWorld.Zone.Instance do
            BezgelorData.Store.action_bar_shortcut(set_id, b.index) do
       request = %{
         spell4_id: BezgelorWorld.Spell.AuraEffects.bar_spell(info[:auras], spell4_id),
-        # (from a vehicle that fights the client names that vehicle, which here is its pilot)
-        target_id: if(Mounts.fights?(info[:mount]) and b.target == info.mount.guid, do: guid, else: b.target),
+        # (the pilot: when the client names the vehicle they fight or fly, and for a spell of its bar for "yourself or an ally")
+        target_id:
+          if(
+            Mounts.vehicle?(info[:mount]) and
+              (b.target == info.mount.guid or
+                 (spell4_id in Mounts.bar_spells(info.mount) and Caster.self_or_ally_spell?(spell4_id))),
+            do: guid,
+            else: b.target
+          ),
         ground_position: b.position,
         client_cast_id: b.client_cast_id,
         bar_button: true
@@ -4341,8 +4348,8 @@ defmodule BezgelorWorld.Zone.Instance do
           now = System.monotonic_time(:millisecond)
 
           {:noreply,
-           update_caster(state, guid, fn caster ->
-             Caster.recharge(caster, base, now, ability_tiers(info))
+           update_caster(state, guid, fn caster, unit ->
+             Caster.recharge(caster, base, now, ability_tiers(info), unit)
            end)}
         end
 
@@ -4381,9 +4388,10 @@ defmodule BezgelorWorld.Zone.Instance do
        update_finishing_caster(state, guid, &BezgelorWorld.Zone.SpellFinish.due(state, &1, guid, cast_id))}
 
   # A player's delayed Proxy (Spell.Caster `{:delayed_cast, ...}`): cast from where the player
-  # is now (Leap's landing). A player who left, logged out or died meanwhile casts nothing
-  # (update_caster/3 skips them).
-  def handle_info({:spell_delayed_cast, guid, request}, state) do
+  # is now (Leap's landing). A player who left or logged out meanwhile casts nothing; nor does one who is dead, whose
+  # parent cast still finishes. A returning player can have the same guid, but has a new monitor.
+  # Remove an old shot's field unit without touching the new visit's caster.
+  def handle_info({:spell_delayed_cast, guid, visit_ref, request}, state) do
     now = System.monotonic_time(:millisecond)
     spell4 = Map.get(request, :spell4_id) || Map.get(request, :spell4_base_id)
 
@@ -4397,7 +4405,21 @@ defmodule BezgelorWorld.Zone.Instance do
       parent_spell4_id: Map.get(request, :parent_spell4_id)
     })
 
-    {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+    case {state.player_info[guid], request} do
+      {%{monitor: ^visit_ref} = info, _} ->
+        # The same player may have boarded a different drone before a flight's timer fires.
+        if info.ghost != nil or Map.get(request, :ride) not in [nil, get_in(info, [:mount, :guid])] do
+          {:noreply, update_finishing_caster(state, guid, &Caster.drop_delayed(&1, request))}
+        else
+          {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+        end
+
+      {_, %{places_field_unit: true, field_unit: %{guid: unit}}} ->
+        {:noreply, despawn_field_unit(state, unit)}
+
+      _ ->
+        {:noreply, state}
+    end
   end
 
   # A player's missile reached its target (Spell.Caster `{:impact, ...}`): the hit lands now on a
@@ -5397,6 +5419,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:thrown, _, _, _}), do: true
   defp state_action?({:carry_unit, _, _, _}), do: true
   defp state_action?({:teleport_unit, _, _}), do: true
+  defp state_action?({:swap_positions, _, _}), do: true
   defp state_action?({:unit_activated, _, _}), do: true
   defp state_action?({:fuel_tank_blast, _}), do: true
 
@@ -5421,12 +5444,18 @@ defmodule BezgelorWorld.Zone.Instance do
   # owner's target when they may be sent at it (`pet_cast_target/5`), else at the unit the owner's
   # cast took (`taken`), else at themselves. A spell that takes its targets round its caster (the
   # Companion's heal 42223, for the ally missing the most health) is cast at the pet whatever the
-  # owner has targeted. A pet that is gone or dead does nothing.
+  # owner has targeted, and one that calls the pet back at the owner (`DesignedLinks.owner_command?/1`).
+  # A pet that is gone or dead does nothing.
   defp apply_state_action(state, _guid, {:pet_cast, owner, summon_spell4_id, spell4_id, taken}) do
     case state.player_info[owner] do
       %{} = info ->
-        round_pet? = Caster.round_caster_spell?(spell4_id)
-        target = if round_pet?, do: 0, else: pet_cast_target(state, owner, info, summon_spell4_id, taken)
+        target =
+          cond do
+            Caster.round_caster_spell?(spell4_id) -> 0
+            # Shield Boost: "return to you".
+            DesignedLinks.owner_command?(spell4_id) -> owner
+            true -> pet_cast_target(state, owner, info, summon_spell4_id, taken)
+          end
 
         info
         |> Map.get(:pets, %{})
@@ -6054,6 +6083,20 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, guid, {:on_hit, cast_id, damage}),
     do: apply_creature_damage(state, guid, damage, cast_id)
 
+  # A PositionSwitch (Spatial Shift): the caster and its target change places, from where both stand
+  # now. Both or neither: a target that died, left or cannot be moved (aboard a platform, stood in
+  # place by its script) keeps the caster where it is.
+  defp apply_state_action(state, _guid, {:swap_positions, caster, target}) do
+    with true <- impact_target?(state, caster) and impact_target?(state, target),
+         {_, _, _} = from <- unit_position(state, caster),
+         {_, _, _} = to <- unit_position(state, target),
+         {:ok, state} <- put_in_place(state, target, from) do
+      carry(state, caster, to, [])
+    else
+      _ -> state
+    end
+  end
+
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
        when is_map_key(state.player_info, target_guid) do
     state = damage_player(state, target_guid, amount, guid, 0, source)
@@ -6124,7 +6167,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state =
       if is_integer(aura[:cc_state]) and
            BezgelorWorld.Spell.InterruptArmor.interrupt?(aura.cc_state),
-         do: interrupt_creature_cast(state, target_guid, by),
+         do: interrupt_creature_cast(state, target_guid, by, aura[:spell4_id]),
          else: state
 
     # A stun that landed: its caster's procs on stunning a foe (proc trigger 156).
@@ -6908,6 +6951,7 @@ defmodule BezgelorWorld.Zone.Instance do
       Enum.any?(landed, fn
         # A pull's delayed Root lands separately, without a damage row of its own.
         {:apply_aura, ^target, %{cc_state: @cc_root}} -> true
+        {:swap_positions, ^caster, ^target} -> true
         {:resolve_hit, ^target, _hit} -> true
         {:damage, ^target, _amount, _source} -> true
         {:avoided, ^target, _attacker, _source} -> true
@@ -7886,15 +7930,63 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # An interrupting CC that got through stops the player's cast.
     state =
-      if Enum.any?(Map.get(changes, :cc, []), &BezgelorWorld.Spell.InterruptArmor.interrupt?/1),
-        do: interrupt_player_cast(state, guid, cc_caster(Map.get(changes, :events, []))),
-        else: state
+      if Enum.any?(Map.get(changes, :cc, []), &BezgelorWorld.Spell.InterruptArmor.interrupt?/1) do
+        {by, spell4_id} = cc_source(Map.get(changes, :events, []))
+        interrupt_player_cast(state, guid, by, spell4_id)
+      else
+        state
+      end
 
     # Crowd control from another unit landed or ended: the AMPs that act on it (proc triggers 41, 46, 159,
     # 197). After the interrupt above, which would otherwise stop the casts these procs start.
     state = Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
-    Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
+    state = Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
+    state = absorbs_ended(state, guid, Map.get(changes, :events, []))
+    aura_ended_procs(state, guid, Map.get(changes, :events, []))
   end
+
+  # Absorbs on `guid` ended: spent by a hit, run out, or taken off (a dispel, a cancel, another
+  # caster's spell in its place). What their casters' passives give the holder
+  # (`Spell.DesignedLinks.on_absorb_end/1`, Enhanced Shields) is cast at it, once for each
+  # application. A recast by the same caster renews the absorb and ends nothing; a dead holder gets
+  # nothing.
+  defp absorbs_ended(state, guid, events) do
+    ended =
+      for {:removed, %{absorb: amount} = aura, reason} when amount > 0 <- events,
+          not (reason == :replaced and renewed?(aura, events)),
+          uniq: true,
+          do: {aura.cast_key, aura.spell4_id}
+
+    if ended != [] and living_player?(state, guid),
+      do: Enum.reduce(ended, state, &absorb_ended(&2, guid, &1)),
+      else: state
+  end
+
+  defp absorb_ended(state, guid, {{caster, _cast_id} = cast_key, spell4_id}) do
+    held = get_in(state.player_info, [guid, :auras]) || %{}
+
+    # A sibling absorb row of the same application still holds.
+    still? =
+      Enum.any?(held, fn {_id, aura} ->
+        Map.has_key?(aura, :absorb) and aura.cast_key == cast_key and aura.spell4_id == spell4_id
+      end)
+
+    case state.player_info[caster] do
+      %{auras: auras} when not still? ->
+        auras
+        |> Auras.spell_ids()
+        |> DesignedLinks.on_absorb_end()
+        |> Enum.reduce(state, &cast_for(&2, caster, %{spell4_id: &1, target_id: guid}, now()))
+
+      _ ->
+        state
+    end
+  end
+
+  # Its caster's own spell took its place: the same absorb again, or another of its stack group (Runes
+  # of Protection's normal and Spell Surged absorbs are two Spell4Bases in group 1838, cap 1).
+  defp renewed?(%{caster_guid: caster}, events),
+    do: Enum.any?(events, &match?({:added, %{caster_guid: ^caster}}, &1))
 
   # An aura of a living player ran out: the spells its tooltip promises "on expiration"
   # (`DesignedLinks.on_expire/1`). One a recast replaced after its deadline, before the zone's sweep
@@ -8423,8 +8515,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # `by`: the other unit whose interrupt or crowd control it was, or nil (the player's own flight). When a
   # cast stopped, the player's procs on its cast being interrupted (proc trigger 236) and the
   # interrupter's on interrupting a foe (206) go off. Only a cast with a duration counts, as for a creature
-  # (`interrupt_creature_cast/3`): an instant one that waits for its execution was no cast anybody saw.
-  defp interrupt_player_cast(state, guid, by \\ nil) do
+  # (`interrupt_creature_cast/4`): an instant one that waits for its execution was no cast anybody saw.
+  # `spell4_id`: the spell of the crowd control that did it, when it was one (`interrupt_links/3`).
+  defp interrupt_player_cast(state, guid, by \\ nil, spell4_id \\ nil) do
     seen? = Caster.under_way?(state.player_info[guid][:caster])
 
     {state, stopped} =
@@ -8436,10 +8529,21 @@ defmodule BezgelorWorld.Zone.Instance do
       state
       |> foe_proc(guid, by, :cast_interrupted, nil)
       |> foe_proc(by, guid, :interrupted_foe, nil)
+      |> interrupt_links(by, spell4_id)
     else
       state
     end
   end
+
+  # What a player's spell casts on the player when it stopped a foe's cast (`DesignedLinks.on_interrupt/1`:
+  # Tier 8 False Retreat's cooldown reduction).
+  defp interrupt_links(state, by, spell4_id) when is_map_key(state.player_info, by) do
+    Enum.reduce(DesignedLinks.on_interrupt(spell4_id), state, fn id, state ->
+      cast_for(state, by, %{spell4_id: id, target_id: by}, now())
+    end)
+  end
+
+  defp interrupt_links(state, _by, _spell4_id), do: state
 
   # A player's procs on an event with another unit (`other`), when it has a proc that listens.
   defp foe_proc(state, guid, other, trigger, source) do
@@ -8581,8 +8685,9 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # `by`: the unit whose interrupt it was, or nil. A player's interrupt that stopped a cast sets off its
-  # procs on interrupting a foe (proc trigger 206).
-  defp interrupt_creature_cast(state, guid, by \\ nil) do
+  # procs on interrupting a foe (proc trigger 206) and the links of `spell4_id`, the spell of the crowd
+  # control that did it (`interrupt_links/3`).
+  defp interrupt_creature_cast(state, guid, by \\ nil, spell4_id \\ nil) do
     case Map.get(state.creature_casters, guid) do
       nil ->
         state
@@ -8598,6 +8703,7 @@ defmodule BezgelorWorld.Zone.Instance do
             state
             |> creature_cast_interrupted(guid, caster, stopped)
             |> foe_proc(by, guid, :interrupted_foe, nil)
+            |> interrupt_links(by, spell4_id)
         end
     end
   end
@@ -8670,7 +8776,8 @@ defmodule BezgelorWorld.Zone.Instance do
       }
   end
 
-  # An interrupting CC met interrupt armor: its points go (as many as are left), the CC is blocked.
+  # An interrupting CC met interrupt armor: its points go (as many as are left; none for a row that
+  # takes none, `InterruptArmor.points/1`), the CC is blocked.
   defp aura_action(state, _guid, {:interrupt_armor_hit, target, caster, spell4_id, cc, points}) do
     Logger.debug(
       "[InterruptArmor] #{target}: CC #{cc} from #{caster} (spell #{spell4_id}) blocked"
@@ -8679,9 +8786,9 @@ defmodule BezgelorWorld.Zone.Instance do
     :telemetry.execute([:bezgelor, :spell, :interrupt_armor], %{count: 1}, %{cc: cc})
 
     # The combat log: blocked by infinite armor (Target_InfiniteInterruptArmor, no point taken),
-    # or by armor that took points (Target_InterruptArmorReduced, the points taken: the row's,
-    # at most what was left). Sent where the unit's CC packets go: a player's to all, a
-    # creature's to its viewers.
+    # by armor that lost nothing (Target_InterruptArmorBlocked) or by armor that took points
+    # (Target_InterruptArmorReduced, the points taken: the row's, at most what was left). Sent
+    # where the unit's CC packets go: a player's to all, a creature's to its viewers.
     player? = Map.has_key?(state.player_info, target)
 
     armor =
@@ -8695,10 +8802,11 @@ defmodule BezgelorWorld.Zone.Instance do
       AuraPackets.cc_log(target, caster, spell4_id, cc,
         result:
           AuraPackets.cc_result(
-            if(infinite?,
-              do: :target_infinite_interrupt_armor,
-              else: :target_interrupt_armor_reduced
-            )
+            cond do
+              infinite? -> :target_infinite_interrupt_armor
+              points == 0 -> :target_interrupt_armor_blocked
+              true -> :target_interrupt_armor_reduced
+            end
           ),
         interrupt_armor: if(infinite?, do: 0, else: min(points, max(armor, 1)))
       )
@@ -8711,18 +8819,24 @@ defmodule BezgelorWorld.Zone.Instance do
           do: Connection.send_packet(c, opcode, data)
         )
 
-    if Map.has_key?(state.player_info, target) do
-      case PlayerAuras.interrupt_armor_hit(state.player_info[target], target, points) do
-        {_result, info, outbound} ->
-          state = put_in(state.player_info[target], info)
-          deliver(state, target, outbound)
-          state
-      end
-    else
-      {_result, zone_creatures} =
-        Creatures.interrupt_armor_hit(state.zone_creatures, target, points)
+    cond do
+      # (nothing taken: the recharge timer does not start either)
+      points == 0 ->
+        state
 
-      %{state | zone_creatures: zone_creatures}
+      player? ->
+        {_result, info, outbound} =
+          PlayerAuras.interrupt_armor_hit(state.player_info[target], target, points)
+
+        state = put_in(state.player_info[target], info)
+        deliver(state, target, outbound)
+        state
+
+      true ->
+        {_result, zone_creatures} =
+          Creatures.interrupt_armor_hit(state.zone_creatures, target, points)
+
+        %{state | zone_creatures: zone_creatures}
     end
   end
 
@@ -9049,6 +9163,9 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  @move_speed_multiplier 100
+  @launch_ms 400
+
   # A property a modifier aura changed: its base and current value, to the player (a maximum its
   # nameplate shows, to everyone who has it).
   defp send_modified_property(state, guid, property) do
@@ -9069,6 +9186,11 @@ defmodule BezgelorWorld.Zone.Instance do
       if property in @shown_maxima,
         do: send_packet_to_players(state, packet),
         else: send_packet_to_player(state, guid, packet)
+
+      # The client moves the unit its player controls at that unit's own MoveSpeedMultiplier (WildStar64 0x1405b4758), so
+      # what speeds the pilot of a drone up or slows them is the drone's too (Speed Boost 57291).
+      if property == @move_speed_multiplier and Mounts.flies?(info[:mount]),
+        do: send_packet_to_player(state, guid, %{packet | unit_id: info.mount.guid})
 
       # The movement check's allowed speed (BezgelorProtocol.MovementCheck).
       if property in BezgelorProtocol.MovementCheck.speed_properties() and
@@ -9183,6 +9305,7 @@ defmodule BezgelorWorld.Zone.Instance do
           mounted?: info[:mount] != nil,
           mount_sprint?: Mounts.sprint_follows_mode?(info[:mount]),
           board?: Mounts.trail?(info[:mount]),
+          flies?: Mounts.flies?(info[:mount]),
           dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid]),
           now: now()
         }
@@ -10280,6 +10403,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:extra_rolls, BezgelorWorld.Spell.ForcedAction.extra_rolls(own_auras, at))
     # The attacks it is certain to deflect (Sentinel's Guard, Spell.Caster).
     |> Map.put(:forced_deflects, BezgelorWorld.Spell.ForcedAction.deflects(own_auras, at))
+    # "Your next Rive is a guaranteed critical hit" (`Spell.Caster` `execute/5`).
+    |> Map.put(:next_crits, BezgelorWorld.Spell.ForcedAction.next_crits(own_auras, at))
     |> Map.put(
       :runic_stationary?,
       BezgelorWorld.Spell.RunicHealing.stationary?(info[:runic_moved_at], at)
@@ -10514,16 +10639,35 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Spells' auras on the player ended, however they did (switched off, a failed persistence condition, their
+  # time): its procs on that (`Spell.Procs` trigger 69, the ended spell as the source; Readiness on Spell
+  # Surge's buff). A dead player casts nothing (`update_caster_actions/4`).
+  defp aura_ended_procs(state, _guid, []), do: state
+
+  defp aura_ended_procs(state, guid, events) do
+    with %{auras: held} when map_size(held) > 0 <- state.player_info[guid],
+         true <- Procs.watches?(held, :aura_ended) do
+      events
+      |> PlayerAuras.ended_spells(held)
+      |> Enum.reduce(state, fn spell4_id, state ->
+        fire_player_procs(state, guid, :aura_ended, nil, source: %{spell4_id: spell4_id, root_spell4_id: 0})
+      end)
+    else
+      _ -> state
+    end
+  end
+
   # Crowd control from another unit on the player (`Spell.Procs` triggers 41 and 46 for the states that
   # interrupt, 159 for a Root, 197 for a Snare; the other unit is the CC's caster). A state the player
   # put on itself (a vehicle's Disable) is not crowd control done to it.
   @cc_snare 21
 
-  # The unit whose interrupting crowd control just landed (`player_aura_changes/4` events), or nil.
-  defp cc_caster(events) do
-    Enum.find_value(events, fn
-      {:added, %{cc_state: cc, caster_guid: caster}} when is_integer(cc) ->
-        if BezgelorWorld.Spell.InterruptArmor.interrupt?(cc), do: caster
+  # The unit whose interrupting crowd control just landed (`player_aura_changes/4` events) and the
+  # Spell4 it came from, or nils.
+  defp cc_source(events) do
+    Enum.find_value(events, {nil, nil}, fn
+      {:added, %{cc_state: cc, caster_guid: caster} = aura} when is_integer(cc) ->
+        if BezgelorWorld.Spell.InterruptArmor.interrupt?(cc), do: {caster, Map.get(aura, :spell4_id)}
 
       _ ->
         nil
@@ -10800,6 +10944,20 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # The target of a position swap put at `position` at once: `{:ok, state}`, or `:stays` for a
+  # creature that is not moved. A player is carried: nothing is known to make its own client follow.
+  defp put_in_place(state, guid, position) when is_map_key(state.player_info, guid),
+    do: {:ok, carry(state, guid, position, [])}
+
+  defp put_in_place(state, guid, position) do
+    moved = Creatures.forced_move(state.zone_creatures, guid, position, now(), blend: false)
+
+    case Map.get(moved.creatures, guid) do
+      %{entity: %{position: ^position}} -> {:ok, %{state | zone_creatures: moved}}
+      _ -> :stays
+    end
+  end
+
   # A flown player: what they were casting stops, and they cast nothing until they have landed
   # (`handle_cast({:cast_spell, ...})`).
   defp grounded(state, guid, %{ms: ms})
@@ -10888,13 +11046,20 @@ defmodule BezgelorWorld.Zone.Instance do
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 
-  # A field unit whose cast is over, with a circle still drawn at it (`Caster.field_circle_ms/2`).
+  # A field unit whose cast is over, with a proxied cast still to come or a circle still drawn at it
+  # (`Caster.field_circle_ms/2`).
   defp perform_spell_action(_state, _guid, _info, {:despawn_field_unit, unit_id, delay_ms}),
     do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
 
-  # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
-  defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
-    do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
+  # A Proxy effect that waits (its own delay, as Leap's landing hit, or its spell's missile): cast when that runs out.
+  defp perform_spell_action(_state, guid, info, {:delayed_cast, delay_ms, request}) do
+    request =
+      if Mounts.flight_spell?(Map.get(request, :parent_spell4_id)),
+        do: Map.put(request, :ride, get_in(info, [:mount, :guid]) || 0),
+        else: request
+
+    Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, request}, max(delay_ms, 0))
+  end
 
   # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
   defp perform_spell_action(_state, guid, info, {:impact, delay_ms, target, landed, blocked}) do
@@ -12002,7 +12167,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A quest unit that hands the player the tag its quest's other units ask for (Quest.TagAuras: the AI
+  # A quest unit that puts the player under a spell when it is used (Quest.TagAuras; for example the AI
   # Module Generator of Quarantine 5646 and Spell4 30972): the player casts the spell on itself, as a
   # script's `{:apply_aura, player, spell}` does. `quests`: the log before the use.
   defp tag_auras(state, guid, unit_id, quests) do
@@ -14426,7 +14591,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # shows the rider standing in the model).
   defp script_effect(state, {:mount, guid, creature_id}), do: script_effect(state, {:mount, guid, creature_id, []})
 
-  # With `returns: true` the mount keeps where the rider is now (`return_to`), for `return_pilot/4`.
+  # With `returns: true` the mount keeps where the rider is now (`return_to`), for `return_pilot/4`; `at: position` has it
+  # stand there and not at the rider.
   defp script_effect(state, {:mount, guid, creature_id, opts}) do
     back =
       with true <- Keyword.get(opts, :returns, false),
@@ -14436,6 +14602,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state
     |> script_effect({:leave_vehicle, guid})
+    |> mount_at(guid, Keyword.get(opts, :at))
     |> summon_mount(guid, %{
       spell4_id: 0,
       creature_id: creature_id,
@@ -14533,6 +14700,14 @@ defmodule BezgelorWorld.Zone.Instance do
         |> run_mobility(guid, {:mount, true})
 
       send_modified_property(state, guid, Mounts.mount_speed_property())
+      if flight = Mounts.flight_spell(mount) do
+        # What already changes the pilot's speed counts from the start: the drone was created without it. The flight's
+        # spell comes when the client has the drone (a recording: half a second after the boarding).
+        send_modified_property(state, guid, @move_speed_multiplier)
+        launch = %{spell4_id: flight, user_initiated: false, ride: mount.guid}
+        Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, launch}, @launch_ms)
+      end
+
       state
     else
       _ -> state
@@ -14640,19 +14815,23 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Puts the pilot of a remote-controlled probe (`Quest.RemoteProbes`) back where they took it over. Not a dead one,
-  # whose body lies where it fell, nor one a taxi takes away (`control_back: false`).
-  defp return_pilot(state, guid, %{return_to: {position, {yaw, _, _}}}, opts) do
-    case state.entities[guid] do
-      %Entity{health: health} when health > 0 ->
-        if Keyword.get(opts, :control_back, true), do: carry(state, guid, position, yaw: yaw), else: state
-
-      _ ->
-        state
+  # Puts the pilot of a remote-controlled probe (`Quest.RemoteProbes`) or a drone (`Quest.PsiDrones`) back where they took
+  # it over. Not a dead one of a probe, whose body lies where it fell (a drone's would lie in the air), nor one a taxi takes away (`control_back: false`).
+  defp return_pilot(state, guid, %{return_to: {position, {yaw, _, _}}} = mount, opts) do
+    with %Entity{health: health} when health > 0 <- state.entities[guid] || :gone do
+      if Keyword.get(opts, :control_back, true), do: carry(state, guid, position, yaw: yaw), else: state
+    else
+      %Entity{} -> if Mounts.flies?(mount), do: carry(state, guid, position, yaw: yaw), else: state
+      :gone -> state
     end
   end
 
   defp return_pilot(state, _guid, _mount, _opts), do: state
+
+  defp mount_at(%{entities: entities} = state, guid, {_, _, _} = at) when is_map_key(entities, guid),
+    do: put_in(state.entities[guid].position, at)
+
+  defp mount_at(state, _guid, _at), do: state
 
   # A player's facing lock on a unit (SetRotationFaceUnit), until its next SetRotation.
   defp set_face_unit(state, guid, unit) do
@@ -14937,7 +15116,7 @@ defmodule BezgelorWorld.Zone.Instance do
       cond do
         flight -> ride_route(state, guid, unit_id, creature_id, flight)
         VehicleSeats.taxi?(vehicle) or Mounts.vehicle_bar(vehicle_entity) == nil -> seat_in_vehicle(state, guid, creature, vehicle, seat)
-        true -> ride_parked(state, guid, unit_id, creature_id)
+        true -> ride_parked(state, guid, vehicle_entity)
       end
     else
       {reason, _} ->
@@ -14966,12 +15145,15 @@ defmodule BezgelorWorld.Zone.Instance do
   # A parked Vehicle whose bar is how its pilot acts (`Mounts.vehicle_bar/1`: Hycrest's Securitybots): the
   # player rides one of its own of that kind at once, and has used the parked one. It is not seated in the
   # parked one first: the ride is its own unit, which the client moves.
-  defp ride_parked(state, guid, unit_id, creature_id) do
+  defp ride_parked(state, guid, %{guid: unit_id, creature_id: creature_id} = parked) do
     Logger.info("Player #{guid} rides off on vehicle #{unit_id} (creature #{creature_id})")
+
+    # (one that flies starts where the parked one hangs; `returns: true` keeps the place its pilot boarded from)
+    opts = if Mounts.flies?(parked), do: [returns: true, at: parked.position], else: []
 
     state
     |> dismount_player(guid)
-    |> script_effect({:mount, guid, creature_id})
+    |> script_effect({:mount, guid, creature_id, opts})
     |> unit_activated(guid, unit_id)
   end
 

@@ -487,6 +487,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         |> listed(t, index, effect, effect_id)
         |> add_action({:interrupt_cast, t.unit.guid})
         |> cc_move(cc, effect, effect_id, t, spell4)
+        |> position_switch(cc, effect, t, caster)
 
       true ->
         acc |> listed(t, index, effect, effect_id) |> cc_move(cc, effect, effect_id, t, spell4)
@@ -1135,6 +1136,28 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp cc_move(acc, _cc, _effect, _effect_id, _t, _spell4), do: acc
 
+  # A PositionSwitch (19) of a player's spell on its primary target (Spatial Shift, "Position Swap a
+  # foe", text 196088): the two change places. The row holds no place, so the zone reads both when the
+  # swap lands. Not a gathering node (entity type 5, a fixed object). Creatures' rows are left alone:
+  # some take every unit of a telegraph (Face in the Crowd 44447), and which one changes places is not
+  # known. Designed (docs/design/designed-values.md, "Spatial Shift").
+  @cc_position_switch 19
+  @primary_target 0x02
+
+  defp position_switch(
+         acc,
+         @cc_position_switch,
+         %{targetFlags: @primary_target},
+         %{unit: unit},
+         %{type: :player} = caster
+       ) do
+    if Map.get(unit, :alive?, true) and Map.get(unit, :entity_type) != 5,
+      do: add_action(acc, {:swap_positions, caster.guid, unit.guid}),
+      else: acc
+  end
+
+  defp position_switch(acc, _cc, _effect, _t, _caster), do: acc
+
   defp moves_targets_itself?(spell_id) when is_integer(spell_id) do
     spell_id
     |> BezgelorData.Store.get_spell4_effects()
@@ -1165,7 +1188,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # row names its state (`dataBits00`) and it is timed (`durationTime` > 0: an until-removed row
   # would hold the player until something removed it). The other 408 spells with such a row are
   # class abilities (Savage Strike's Grounded), action bar sets (gourds, Disable 60 s), toys,
-  # disguises and titles: those stay as before, but for Acerbic Injection's Root (`own_root?/4`).
+  # disguises and titles: those stay as before, but for those with a rule of their own (`own_root?/4`,
+  # `plug_cc?/3`, `polymorph_cc?/4`, and the ride spells below).
   # Such a row lands also when the spell is one its ride's summoning spell casts on the player
   # (`:ride_spells` of the unit, `Zone.Mounts.ride_spells/1`), timed or until removed: the ride's
   # end removes it. The tutorial hoverboard's "Ability Disable" (85563) holds its rider's abilities
@@ -1173,7 +1197,60 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   defp own_cc?(t, effect, spell4, caster),
     do:
       own_slow?(t, effect, spell4, caster) or activate_cc?(t, effect, spell4, caster) or
-        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster) or tank_root?(t, spell4, caster)
+        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster) or tank_root?(t, spell4, caster) or
+        polymorph_cc?(t, effect, spell4, caster)
+
+  # A player turned into a creature cannot use their abilities: the AbilityRestriction (27) row aimed at the caster of
+  # a spell with a Disguise row, both until removed, lands only if the spell itself ends when its holder
+  # enters combat (its Spell4 `prerequisiteIdTargetPersistence` asks for no combat), so it never leaves a player
+  # unable to fight back. Two spells have all of it, the splorg 47545 and the rowsdower 47578 of "Crafty Critter"
+  # (8910), whose recording shows the action bar grey for as long as the player is one. The Veggie
+  # Disguise 34861 and the Hobo Disguise 47019 have such a row and do not end in combat: they stay out as before.
+  @cc_ability_restriction 27
+  @type_in_combat 28
+  @not_equal 2
+  defp polymorph_cc?(t, effect, spell4, caster),
+    do:
+      t.unit.guid == caster.guid and Map.get(caster, :type) == :player and
+        ability_restriction?(effect) and combat_disguise?(Map.get(spell4, :id))
+
+  @doc "Whether a disguise locks the player's abilities until combat removes it."
+  @spec combat_polymorph?(integer()) :: boolean()
+  def combat_polymorph?(spell4_id) do
+    combat_disguise?(spell4_id) and
+      Enum.any?(BezgelorData.Store.get_spell4_effects(spell4_id), &ability_restriction?/1)
+  end
+
+  defp ability_restriction?(effect),
+    do:
+      Map.get(effect, :effectType) == @effect_cc_state_set and
+        Map.get(effect, :dataBits00) == @cc_ability_restriction and
+        Map.get(effect, :targetFlags) == 1 and
+        (Map.get(effect, :durationTime) || 0) == 0
+
+  defp combat_disguise?(spell4_id),
+    do: until_removed_disguise?(spell4_id) and ends_in_combat?(spell4_id)
+
+  defp until_removed_disguise?(spell4_id),
+    do:
+      Enum.any?(
+        BezgelorData.Store.get_spell4_effects(spell4_id),
+        &(Map.get(&1, :effectType) == @effect_disguise and (Map.get(&1, :durationTime) || 0) == 0 and lasting?(&1))
+      )
+
+  defp ends_in_combat?(spell4_id) do
+    with %{prerequisiteIdTargetPersistence: id} when is_integer(id) and id > 0 <-
+           BezgelorData.Store.get_spell4_aura(spell4_id),
+         {:ok, row} <- BezgelorData.Store.get_prerequisite(id) do
+      Enum.any?(
+        0..2,
+        &(Map.get(row, :"prerequisiteTypeId#{&1}") == @type_in_combat and
+            Map.get(row, :"prerequisiteComparisonId#{&1}") == @not_equal)
+      )
+    else
+      _ -> false
+    end
+  end
 
   # The Root of the Medic's Acerbic Injection (AMP 767; 60841, row 147526, 2 s) lands on the Medic: "When
   # dropping below 30% health you become Rooted and restore ... health" (text 532905). Its row has the same

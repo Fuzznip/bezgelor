@@ -15,6 +15,7 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{Abilities, FlankTanks, MemoryStore}
   alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Script.Registry
@@ -413,11 +414,15 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     # Both in Ring of Fire's band, 10 to 20 m off: a Leacher, and one of the strain that is in no group of the tank's spells.
     act(zone, [
       {:spawn, @leacher, beside(tank.arrival, 14.0), tag: :strain, level: 46},
-      {:spawn, 37_963, beside(tank.arrival, -14.0), tag: :other}
+      {:spawn, 37_963, beside(tank.arrival, -14.0), tag: :other},
+      {:set_flags, {:spawned, :strain}, %{passive: true, stationary: true}},
+      {:set_flags, {:spawned, :other}, %{passive: true, stationary: true}}
     ])
 
     [%{entity: %{guid: strain}}] = creatures_of(zone, @leacher, tank.arrival, 30.0)
     [%{entity: %{guid: other}}] = creatures_of(zone, 37_963, tank.arrival, 20.0)
+    disable_deflection(zone, strain)
+    disable_deflection(zone, other)
     start = state(zone).zone_creatures.creatures
 
     act(zone, [{:player_cast, low, 41_118, low}])
@@ -435,12 +440,62 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     at = FlankTanks.tank(@exile).arrival
     {_id, guid} = player(zone, @exile, [1, 0, 0], at)
     seat(zone, guid, @exile)
-    act(zone, [{:spawn, @leacher, beside(at, 14.0), tag: :strain, level: 46}])
+    act(zone, [
+      {:spawn, @leacher, beside(at, 14.0), tag: :strain, level: 46},
+      {:set_flags, {:spawned, :strain}, %{passive: true, stationary: true}}
+    ])
+
     [%{entity: %{guid: strain, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
+
+    disable_deflection(zone, strain)
 
     press = %{set: @vehicle_slot, index: 1, target: riding(zone, guid).guid, position: nil, client_cast_id: 1}
     assert Instance.bar_button(zone, guid, press) == :cast
     assert eventually(fn -> state(zone).zone_creatures.creatures[strain].entity.health < full end, 8_000)
+  end
+
+  # The bug: the client moves Tank Wave's shockwave to the vehicle of the unit the packets name, and a tank named itself has none.
+  test "Tank Wave and Ring of Fire name the pilot, Propane Blast the tank" do
+    zone = zone()
+
+    for {quest, wave} <- [{@dominion, 40_918}, {@exile, 47_598}] do
+      {_id, guid} = player(zone, quest, [1, 0, 0], FlankTanks.tank(quest).arrival)
+      seat(zone, guid, quest)
+      tank = riding(zone, guid).guid
+
+      for {index, spell, caster} <- [{0, wave, guid}, {1, 41_118, guid}, {2, 57_794, tank}] do
+        assert Instance.bar_button(zone, guid, %{set: @vehicle_slot, index: index, target: tank, position: nil, client_cast_id: 0}) == :cast
+        assert start_caster(await_spell_start(spell)) == caster
+
+        if index < 2 do
+          assert eventually(
+                   fn ->
+                     caster = state(zone).player_info[guid].caster
+                     until = BezgelorWorld.Spell.Caster.global_cooldown_until(caster)
+                     is_nil(until) or until <= System.monotonic_time(:millisecond)
+                   end,
+                   1_600
+                 )
+        end
+      end
+    end
+  end
+
+  # A deflection could hide a hit on the wrong group or look like a missed target.
+  defp disable_deflection(zone, guid) do
+    :ok =
+      Instance.update_creature(zone, guid, fn creature ->
+        update_in(creature.entity, &Map.put(&1, :properties, %{33 => 0.0, 101 => 0.0}))
+      end)
+  end
+
+  # ServerSpellStart's CasterId.
+  defp start_caster(packet) do
+    r = PacketReader.new(packet)
+    {:ok, _cast, r} = PacketReader.read_uint32(r)
+    r = Enum.reduce(1..3, r, fn _, r -> r |> PacketReader.read_bits(18) |> elem(2) end)
+    {:ok, caster, _} = PacketReader.read_uint32(r)
+    caster
   end
 
   for ride <- [:intact, :destroyed, :replaced] do
