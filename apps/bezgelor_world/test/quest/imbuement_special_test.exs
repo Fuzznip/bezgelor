@@ -100,11 +100,18 @@ defmodule BezgelorWorld.Quest.ImbuementSpecialTest do
     everyone = [guid, near, far]
 
     :sys.replace_state(via, fn state ->
+      # Compare two ordinary heals. The spell rolls crit independently per recipient.
+      healer = state.entities[guid]
+      properties = Map.merge(Map.get(healer, :properties) || %{}, %{34 => 0.0, 102 => 0.0})
+      state = put_in(state.entities[guid], Map.put(healer, :properties, properties))
+
       Enum.reduce(everyone, state, fn g, state ->
         update_in(state.entities[g], &%{&1 | health: 100, max_health: 1_000_000, faction: 166})
       end)
     end)
 
+    caster = Instance.spell_world(:sys.get_state(via)).unit.(guid)
+    assert DamageCalculator.rating_percent(caster, 34) == 0.0
     Instance.cast_spell(zone, guid, %{spell4_id: @protective, target_id: guid, user_initiated: false})
     assert eventually(fn -> hurt(via, guid) > 200 and hurt(via, near) > 200 end, 3_000), inspect(Enum.map(everyone, &hurt(via, &1)))
     assert_in_delta hurt(via, guid), hurt(via, near), 0.5 * hurt(via, near)
