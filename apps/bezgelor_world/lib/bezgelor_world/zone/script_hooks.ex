@@ -1750,6 +1750,16 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         &Map.update(&1, :script_flags, Map.new(flags), fn f -> Map.merge(f, Map.new(flags)) end)
       )
 
+  # (with the last flag gone the unit is no scripted one any more: `CreatureCombat` asks for the key itself)
+  defp apply_action(state, key, {:clear_flags, who, names}, _e) do
+    update_creatures(state, units(state, key, who), fn c ->
+      case Map.drop(Map.get(c, :script_flags) || %{}, names) do
+        left when left == %{} -> Map.delete(c, :script_flags)
+        left -> Map.put(c, :script_flags, left)
+      end
+    end)
+  end
+
   defp apply_action(state, key, {:set_leash, who, range}, _e),
     do: update_creatures(state, units(state, key, who), &Map.put(&1, :leash_range, range / 1))
 

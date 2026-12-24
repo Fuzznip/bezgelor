@@ -133,6 +133,8 @@ defmodule BezgelorWorld.Script.Actions do
       `stationary` (never chases), `aggro_range` (units), `attack_range` (units: the most its swings reach,
       whatever their spells' range), `armor_recharge`
       (`false`: interrupt armor that was taken does not come back),
+      `ambient_emotes` (`true`: it plays its ambient emotes and rests, as no other unit with flags does,
+      `Zone.Creatures.may_emote?/2`),
       `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
       turning to its target under a crowd control that stops it acting; every other creature
       holds its facing then, a Moment of Opportunity included),
@@ -145,6 +147,8 @@ defmodule BezgelorWorld.Script.Actions do
       creature whose script set any flag otherwise gives up: a unit a script only walks out and turns hostile)
       `vanished` (`true`: it keeps the players it fights while hidden from them, `{:hide_from, ...}`; without it a
       creature its players no longer see drops them and resets, `Zone.CreatureCombat`)
+    * `{:clear_flags, who, [name]}` - take flags of `:set_flags` off again; a unit left with none is an ordinary
+      creature once more (one with any flag, even a `false` one, has no threat timeout and is ticked with nobody near)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:set_run_speed, who, metres_per_second}` - the pace it chases and runs home at, in place of its
@@ -362,7 +366,7 @@ defmodule BezgelorWorld.Script.Actions do
   """
 
   @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol pause_patrol stop stop_casting hold
-            set_faction set_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
+            set_faction set_flags clear_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
             evade set_health kill door advance_objective reset_objective quest_objective teleport objective_teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish keep_used companion dismiss_companion start_script quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push

@@ -433,7 +433,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # BezgelorWorld.Scripts.ExplorerSurfaceDoors), the Eldan Door of Blighthaven's Nursery Tower (54035, "Scorched
   # Wings" 9229), opened by its own activation (BezgelorWorld.Scripts.NurseryTowerDoor), and eight kinds of doors a
   # panel or switch beside them opens (16927, 28556, 30039, 31244, 31746, 36981, 39765, 65769,
-  # BezgelorWorld.Scripts.PanelDoors).
+  # BezgelorWorld.Scripts.PanelDoors), and the force fields of Western Grimvault (51768 and 51770, "Power Corrupts"
+  # 8600; 51713 and 51827 to 51829, "Big Game Hunters" 8583), lowered by their switches (BezgelorWorld.Scripts.ContainmentFields).
   @scripted_doors [
     10_772,
     11_276,
@@ -457,6 +458,12 @@ defmodule BezgelorWorld.Zone.Creatures do
     36_981,
     39_765,
     48_216,
+    51_713,
+    51_768,
+    51_770,
+    51_827,
+    51_828,
+    51_829,
     54_035,
     59_086,
     65_769
@@ -2648,8 +2655,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature out of combat plays its ambient emotes (BezgelorData.AmbientEmotes, scheduled by
-  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted or busy unit, one under crowd
-  # control, or a quest scene's (its pose is the scene).
+  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted unit without the
+  # `ambient_emotes` flag, a busy unit, one under crowd control, or a quest scene's (its pose is the scene).
   defp ambient_emote(cs, guid, now) do
     cs |> end_emote(guid, now) |> play_ambient_emote(guid, now)
   end
@@ -2722,7 +2729,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   @doc false
   # Public for the tests.
   def may_emote?(c, now) do
-    not Map.has_key?(c, :script_flags) and Map.get(c, :busy) != true and
+    match?(%{ambient_emotes: true}, Map.get(c, :script_flags, %{ambient_emotes: true})) and Map.get(c, :busy) != true and
       not CreatureCombat.incapacitated?(c, now) and not CreatureCombat.scene_creature?(c)
   end
 
