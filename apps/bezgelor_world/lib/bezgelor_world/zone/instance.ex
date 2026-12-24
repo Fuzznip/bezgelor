@@ -5190,6 +5190,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:heal_landed, _, _, _}), do: true
   defp state_action?({:heal_crit, _, _, _}), do: true
   defp state_action?({:damage, _, _, _}), do: true
+  defp state_action?({:on_hit, _}), do: true
   defp state_action?({:node_refused, _, _, _}), do: true
   defp state_action?({:dealt_multi_hit, _, _, _}), do: true
   defp state_action?({:dealt_multi_heal, _, _, _}), do: true
@@ -5870,6 +5871,9 @@ defmodule BezgelorWorld.Zone.Instance do
             Creatures.forced_move(state.zone_creatures, target, position, now(), blend: false)
       }
   end
+
+  defp apply_state_action(state, guid, {:on_hit, cast_id}),
+    do: update_caster(state, guid, &Caster.cast_on_hit(&1, cast_id, &2, now()))
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
        when is_map_key(state.player_info, target_guid) do
@@ -6742,6 +6746,12 @@ defmodule BezgelorWorld.Zone.Instance do
     else
       _ -> resolve_impact_actions(state, landed)
     end
+  end
+
+  # Only a settled damage action earns the shot's grant. A forced deflect leaves :avoided.
+  defp resolve_impact_actions(state, [{:on_hit, _} = grant | landed]) do
+    actions = resolve_impact_actions(state, landed)
+    if List.keymember?(actions, :damage, 0), do: actions ++ [grant], else: actions
   end
 
   defp resolve_impact_actions(state, landed) do

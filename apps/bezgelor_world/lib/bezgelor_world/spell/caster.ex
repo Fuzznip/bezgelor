@@ -397,13 +397,15 @@ defmodule BezgelorWorld.Spell.Caster do
   hasn't had its ServerSpellFinish yet: `due` once its effects have run their course and
   its auras are gone, `held` while a threshold window it opened is open, `children` the
   casts it proxied that haven't finished, `impact_results` results that still need the cast
-  on the client, `parent` the cast that proxied it, `aura_targets` units it put auras on.
+  on the client, `on_hit` proxies waiting for the first landed damage, `parent` the cast
+  that proxied it, `aura_targets` units it put auras on.
   """
   @type finishing :: %{
           required(:due) => boolean(),
           required(:held) => boolean(),
           required(:children) => non_neg_integer(),
           optional(:impact_results) => non_neg_integer(),
+          optional(:on_hit) => [map()],
           required(:parent) => pos_integer() | nil,
           optional(:aura_targets) => [non_neg_integer()]
         }
@@ -2297,6 +2299,10 @@ defmodule BezgelorWorld.Spell.Caster do
             do: Enum.map(DesignedLinks.on_cast(spell4), &%{spell4_id: &1}) ++ designed,
             else: designed
 
+        # ... and on the first landed damage of this shot (Quick Draw's Tier 4 Swiftness).
+        {designed, effect_actions} =
+          hit_links(DesignedLinks.on_hit(spell4), designed, effect_actions, cast_id)
+
         # Barrier's proc row 228564 calls this self-removal spell on the next Crisis Wave.
         # Dispatch it for the successful modified cast only, not for a refused press.
         designed =
@@ -2382,6 +2388,12 @@ defmodule BezgelorWorld.Spell.Caster do
               # from a helper unit standing at the point (Zone.OreWurms.spew_helper/3), whatever its delay.
               helper_point?(unit, proxied) ->
                 {caster, acc ++ [{:delayed_cast, delay, request}], children}
+
+              Map.get(proxied, :on_hit, false) ->
+                entry = Map.get(caster.finishing, cast_id, new_finishing())
+                request = Map.delete(request, :on_hit)
+                entry = Map.update(entry, :on_hit, [request], &(&1 ++ [request]))
+                {put_in(caster.finishing[cast_id], entry), acc, children}
 
               delay > 0 ->
                 {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
@@ -2850,7 +2862,54 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec finishing(t()) :: %{pos_integer() => finishing()}
   def finishing(%__MODULE__{finishing: finishing}), do: finishing
 
+  # A timed shot can carry either precomputed damage or a roll still subject to Sentinel.
+  # Mark each impact of the shot, keeping one set of proxy requests on its finishing cast.
+  # An immediate hit takes the ordinary proxy path and leaves nothing for later victims.
+  defp hit_links([], designed, actions, _cast_id), do: {designed, actions}
+
+  defp hit_links(ids, designed, actions, cast_id) do
+    if List.keymember?(actions, :damage, 0) do
+      {Enum.map(ids, &%{spell4_id: &1}) ++ designed, actions}
+    else
+      {actions, pending?} =
+        Enum.map_reduce(actions, false, fn
+          {:impact, ms, target, landed, blocked} = impact, pending? ->
+            if List.keymember?(landed, :damage, 0) or List.keymember?(landed, :resolve_hit, 0),
+              do: {{:impact, ms, target, [{:on_hit, cast_id} | landed], blocked}, true},
+              else: {impact, pending?}
+
+          action, pending? ->
+            {action, pending?}
+        end)
+
+      links = for id <- ids, pending?, do: %{spell4_id: id, on_hit: true}
+      {links ++ designed, actions}
+    end
+  end
+
+  # All three shots can share one attack for Sentinel. Each has its own cast id.
   @doc false
+  def cast_on_hit(caster, cast_id, unit, now) do
+    case caster.finishing[cast_id] do
+      %{on_hit: requests} = entry ->
+        entry = Map.delete(entry, :on_hit)
+        entry = %{entry | children: entry.children + length(requests)}
+        caster = put_in(caster.finishing[cast_id], entry)
+
+        Enum.reduce(requests, {caster, []}, fn request, {caster, actions} ->
+          {caster, more} = cast(caster, request, unit, now)
+          {caster, actions ++ more}
+        end)
+
+      _ ->
+        {caster, []}
+    end
+  end
+
+  # Hold Finish through each marked impact, including one without a result announcement.
+  @doc false
+  def impact_result_ids([{:on_hit, cast_id} | _]), do: [cast_id]
+
   def impact_result_ids(actions) do
     for {kind, _, %{announce_cast_id: id}} <- actions,
         kind in [:resolve_hit, :resolve_health_heal],
