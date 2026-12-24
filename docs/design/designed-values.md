@@ -1024,6 +1024,7 @@ Within each area the most gameplay-relevant entries come first.
   | Preparation | 145187 | 514986 |
   | Ruin | 229864–229866 | 627036 |
   | Razor Disk | 221395 | 739364 |
+  | Illusion (Tier 8 Illusionary Blades) | 219304 | 507503, 726693 |
   | Evasive | 229930 | 766311 |
   | Gunslinger | 149167 | 525554 |
   | Swiftness (Speed Burst) | 148125 | 550335 |

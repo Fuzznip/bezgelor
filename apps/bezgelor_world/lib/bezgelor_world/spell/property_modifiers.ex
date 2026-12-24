@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
     229_866,
     229_930
   ]
-  @verified_stack_multipliers [137_162, 137_224, 137_226, 217_981, 221_395]
+  @verified_stack_multipliers [137_162, 137_224, 137_226, 217_981, 219_304, 221_395]
 
   # Siege Morale's six auras write their one outgoing damage penalty to both
   # attack categories and damage types. Keep the category auras but count
