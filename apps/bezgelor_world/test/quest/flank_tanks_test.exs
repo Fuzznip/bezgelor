@@ -15,6 +15,7 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{Abilities, FlankTanks, MemoryStore}
   alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts
@@ -409,12 +410,45 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     at = FlankTanks.tank(@exile).arrival
     {_id, guid} = player(zone, @exile, [1, 0, 0], at)
     seat(zone, guid, @exile)
-    act(zone, [{:spawn, @leacher, beside(at, 14.0), tag: :strain, level: 46}])
+    act(zone, [
+      {:spawn, @leacher, beside(at, 14.0), tag: :strain, level: 46},
+      {:set_flags, {:spawned, :strain}, %{passive: true, stationary: true}}
+    ])
+
     [%{entity: %{guid: strain, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
 
     press = %{set: @vehicle_slot, index: 1, target: riding(zone, guid).guid, position: nil, client_cast_id: 1}
-    assert Instance.bar_button(zone, guid, press) == :cast
-    assert eventually(fn -> state(zone).zone_creatures.creatures[strain].entity.health < full end, 8_000)
+    # (one hit in twenty is deflected)
+    assert Enum.any?(1..3, fn _ ->
+             assert Instance.bar_button(zone, guid, press) == :cast
+             eventually(fn -> state(zone).zone_creatures.creatures[strain].entity.health < full end, 4_000)
+           end)
+  end
+
+  # The bug: the client moves Tank Wave's shockwave to the vehicle of the unit the packets name, and a tank named itself has none.
+  test "Tank Wave and Ring of Fire name the pilot, Propane Blast the tank" do
+    zone = zone()
+
+    for {quest, wave} <- [{@dominion, 40_918}, {@exile, 47_598}] do
+      {_id, guid} = player(zone, quest, [1, 0, 0], FlankTanks.tank(quest).arrival)
+      seat(zone, guid, quest)
+      tank = riding(zone, guid).guid
+
+      for {index, spell, caster} <- [{0, wave, guid}, {1, 41_118, guid}, {2, 57_794, tank}] do
+        assert Instance.bar_button(zone, guid, %{set: @vehicle_slot, index: index, target: tank, position: nil, client_cast_id: 0}) == :cast
+        assert start_caster(await_spell_start(spell)) == caster
+        Process.sleep(1_600)
+      end
+    end
+  end
+
+  # ServerSpellStart's CasterId.
+  defp start_caster(packet) do
+    r = PacketReader.new(packet)
+    {:ok, _cast, r} = PacketReader.read_uint32(r)
+    r = Enum.reduce(1..3, r, fn _, r -> r |> PacketReader.read_bits(18) |> elem(2) end)
+    {:ok, caster, _} = PacketReader.read_uint32(r)
+    caster
   end
 
   test "the pilot fights with the stats of the tank, whatever their level" do

@@ -127,6 +127,12 @@ defmodule BezgelorWorld.Zone.Mounts do
   # here with a recording or a table that says so (docs/design/designed-values.md, "Flank Tanks (7664, 8054)").
   @fighting_vehicles %{38_378 => [42_050, 40_961], 40_233 => [42_050, 40_961]}
 
+  # Spells whose own visuals the client moves to the vehicle of the unit the packets name (Spell4Visual targetTypeFlags 0x20,
+  # which only spells of vehicles, hoverboards and disguises have), so they name the pilot: named itself, the vehicle has
+  # none, and nothing is drawn. Tank Wave's two and Ring of Fire. Propane Blast 57794 is not one: its flames have the plain
+  # flag for the caster (0x1). The server does not load that table, so the spells are listed.
+  @moved_to_vehicle [40_918, 47_598, 41_118]
+
   @type mount :: %{
           guid: non_neg_integer(),
           owner: non_neg_integer(),
@@ -246,15 +252,18 @@ defmodule BezgelorWorld.Zone.Mounts do
   (`Spell.Caster` `as_shown/3`): those of its bar and those its script puts on it. nil for a ride whose pilot is seen.
   """
   @spec shown_spells(map() | nil) :: [non_neg_integer()] | nil
-  def shown_spells(%{creature_id: creature_id} = mount) when is_map_key(@fighting_vehicles, creature_id),
+  def shown_spells(mount), do: with(spells when is_list(spells) <- vehicle_spells(mount), do: spells -- @moved_to_vehicle)
+
+  # The spells of a vehicle whose pilot is not seen, or nil.
+  defp vehicle_spells(%{creature_id: creature_id} = mount) when is_map_key(@fighting_vehicles, creature_id),
     do: bar_spells(mount) ++ @fighting_vehicles[creature_id]
 
-  def shown_spells(%{return_to: {_, _}} = mount), do: bar_spells(mount)
-  def shown_spells(_mount), do: nil
+  defp vehicle_spells(%{return_to: {_, _}} = mount), do: bar_spells(mount)
+  defp vehicle_spells(_mount), do: nil
 
   @doc "The spells that end with the ride: those of the bar, and what a script put on a fighting vehicle."
   @spec ending_spells(map() | nil) :: [non_neg_integer()]
-  def ending_spells(mount), do: shown_spells(mount) || bar_spells(mount)
+  def ending_spells(mount), do: vehicle_spells(mount) || bar_spells(mount)
 
   @doc """
   The pilot's spell unit as it fights in `mount`: with the health, the level and the properties of a fighting vehicle,

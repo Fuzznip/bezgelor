@@ -8238,6 +8238,17 @@
           },
           {
             "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",
+            "match": "@moved_to_vehicle",
+            "ids": [
+              40918,
+              47598,
+              41118
+            ],
+            "issue": "#963",
+            "reason": "Spells whose own visuals have Spell4Visual targetTypeFlags 0x20, for the vehicle of the unit the packets name: they name the pilot. The server does not load Spell4Visual."
+          },
+          {
+            "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",
             "match": "@fighting_vehicles",
             "ids": [
               38378,
