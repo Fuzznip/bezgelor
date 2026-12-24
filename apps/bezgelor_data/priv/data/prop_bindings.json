@@ -292,6 +292,46 @@
    "basis": "Designed spawn of 36247 (quest 7540 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 40355), after quest 6302); the unit is drawn as the whole tree and the map prop 1616496 (Cine_EverstarGrove_ElderrootAwakened_EXPORT_elderoot.m3), 49.7 m away, is that tree: it is bound to it and moved onto it, so the client draws one tree, the unit"
   },
   {
+   "world_id": 1061,
+   "creature_id": 56563,
+   "position": [
+    4214.28,
+    -985.929,
+    -4738.605
+   ],
+   "active_prop_id": 4483352,
+   "prop": 4483352,
+   "prop_model": "PRP_ControlPanel_Eldan_towermonitor_000.m3",
+   "move_to": [
+    4214.28,
+    -985.929,
+    -4738.605
+   ],
+   "yaw": -1.508,
+   "provenance": "derived",
+   "basis": "Designed spawn of 56563 (path mission 3242: on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.6 m from Jabbithole's sighting (4214, -4738)); the unit is drawn as the console and the map prop 4483352 (PRP_ControlPanel_Eldan_towermonitor_000.m3), 0.0 m away, is that console: it is bound to it and moved onto it, so the client draws one console, the unit"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64849,
+   "position": [
+    4261.244,
+    -985.93,
+    -4788.777
+   ],
+   "active_prop_id": 4480711,
+   "prop": 4480711,
+   "prop_model": "PRP_ControlPanel_Eldan_towermonitor_000.m3",
+   "move_to": [
+    4261.244,
+    -985.93,
+    -4788.777
+   ],
+   "yaw": -3.0915,
+   "provenance": "derived",
+   "basis": "Designed spawn of 64849 (path mission 3242: on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.8 m from Jabbithole's sighting (4261, -4788)); the unit is drawn as the console and the map prop 4480711 (PRP_ControlPanel_Eldan_towermonitor_000.m3), 0.0 m away, is that console: it is bound to it and moved onto it, so the client draws one console, the unit"
+  },
+  {
    "world_id": 51,
    "creature_id": 20787,
    "position": [

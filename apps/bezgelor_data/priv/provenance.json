@@ -224,6 +224,12 @@
     "events"
    ]
   },
+  "specimen_survey_objectives.json": {
+   "area": "Quests and paths: Path missions",
+   "sections": [
+    "missions"
+   ]
+  },
   "path_mission_targets.json": {
    "area": "Quests and paths: Path missions",
    "sections": [

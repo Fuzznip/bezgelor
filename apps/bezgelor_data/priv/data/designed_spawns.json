@@ -44474,6 +44474,33 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 56563,
+   "entity_type": 32,
+   "position": [
+    4214.28,
+    -985.929,
+    -4738.605
+   ],
+   "rotation": [
+    -1.508,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 23102,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "path mission 3242: on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.6 m from Jabbithole's sighting (4214, -4738)",
+   "provenance": "derived",
+   "keep_height": true,
+   "quest_checklist_idx": 5
+  },
+  {
+   "world_id": 1061,
    "creature_id": 56611,
    "entity_type": 10,
    "position": [
@@ -45396,6 +45423,85 @@
    "role": "activate",
    "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26793)",
    "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63785,
+   "entity_type": 10,
+   "position": [
+    4265.67,
+    -984.29,
+    -4793.95
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 24322,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "path mission 3242: on the loose wire of the map nearest to the eastern controller (prp_wire_eldanwireparts_008): guess",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64849,
+   "entity_type": 32,
+   "position": [
+    4261.244,
+    -985.93,
+    -4788.777
+   ],
+   "rotation": [
+    -3.0915,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 23102,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "path mission 3242: on the console prop (prp_controlpanel_eldan_towermonitor_000) 0.8 m from Jabbithole's sighting (4261, -4788)",
+   "provenance": "derived",
+   "keep_height": true,
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65757,
+   "entity_type": 10,
+   "position": [
+    4212.79,
+    -984.28,
+    -4734.71
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 24322,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "path mission 3242: on the loose wire of the map nearest to the western controller (prp_wire_eldanwireparts_002): guess",
+   "provenance": "guess",
+   "keep_height": true
   },
   {
    "world_id": 1061,

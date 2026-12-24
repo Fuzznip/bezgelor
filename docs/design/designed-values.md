@@ -5736,21 +5736,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/quest_log.ex` `wire_progress/3`, `zone/player_quests.ex`
   `checklist_shown?/3`. Status: reference (client) for the mask; designed
   for the fill and for units that share an index.
-- **Checklist units without a captured index get distinct ones**: where every
-  spawn of a checklist objective's units in a world reads index 0 (imported
-  zones without the column, e.g. the twelve Signal Flares 26016 of Levian
-  Bay; the three Primal Manifestations 73500 of the New Player Experience), the
-  zone numbers them 0, 1, 2, ... in spawn id order (255, "none", past 32).
-  Where some carry a captured index, a spawn without one (a designed spawn: the
-  designed file gives none) takes the lowest bit no other unit of any of its
-  objectives holds (the two designed Potential Recruits 18876 of 4944 get 3 and 4 beside
-  the captured 0, 1 and 2); captured units that share an index keep it. Which
-  unit had which bit in retail is unknown; any distinct numbering behaves the
-  same. Since 2026-12-08 the soldier-activate checklists (types 27 and 28) are numbered too, by their
-  TargetGroup: of those, only the four designed Cage Panels 35249 of Caged Science (5261, report 1791)
-  change. Where: `quest/checklist_index.ex`, `zone/creatures.ex`
-  `world_spawn_defs/1`; checked for levels 1-15 by
-  `test/quest/checklist_indices_data_test.exs`. Status: derived.
+- **Checklist units without a captured index get distinct ones**: where every spawn of a checklist objective's units
+  in a world reads index 0 (imported zones without the column, e.g. the twelve Signal Flares 26016 of Levian Bay; the
+  three Primal Manifestations 73500 of the New Player Experience), the zone numbers them 0, 1, 2, ... in spawn id
+  order (255, "none", past 32; a unit that only Scientist scan checklists count shares a bit instead, "Scan markers
+  and bits"). Where some carry a captured index, a spawn without one (a designed spawn: the designed file gives none)
+  takes the lowest bit no other unit of any of its objectives holds (the two designed Potential Recruits 18876 of 4944
+  get 3 and 4 beside the captured 0, 1 and 2); captured units that share an index keep it. Which unit had which bit in
+  retail is unknown; any distinct numbering behaves the same. Since 2026-12-08 the soldier-activate checklists (types
+  27 and 28) are numbered too, by their TargetGroup: of those, only the four designed Cage Panels 35249 of Caged
+  Science (5261, report 1791) change. Where: `quest/checklist_index.ex`, `zone/creatures.ex` `world_spawn_defs/1`;
+  checked for levels 1-15 by `test/quest/checklist_indices_data_test.exs`. Status: derived.
 - **Defense Breach (4753), the Groundswell Drills in Tempest Refuge.** Creature2 20414 names the
   quest and town. Its animation prerequisite 26533 reads the bit of the Chua Tunnel Entrance
   (17549, objective 6596). Both use visibility prerequisite 26535, which reads the same bit of
@@ -10378,40 +10374,86 @@ messages; everything below is ours.
   and modes Inactive 0 ... Active 3 are read from the client's Lua enum
   registration (`0x67ac55`, `0x67b1ae`); Success = 9 is inferred from the
   register holding it. Status: derived (Success to confirm in client).
-- **Scan targets:** creatures tagged `M<mission id>` in the client's table that spawn
-  in the episode's world (derived), plus the archived ones. With no tag, the archived
-  list takes the place of the name guess: where Jabbithole's database recorded a
-  mission's creatures (`scan_targets_reference.json`), every one of them has a spawn in
-  our data, and enough of them for the mission's scans (five for a Scan, the
-  checklist's entries for the other kinds; a unit is scanned once a visit) stand within
-  600 units of the mission place, the mission counts exactly that list (reference). The
-  distance is there because the archive names a creature by name, so its id can be a
-  namesake's elsewhere: 709's list is three control panels a kilometre or more away,
-  not its four puzzle buttons. Otherwise the list is the name guess plus the archived
-  ones: creatures within 600 units of the mission place whose name holds the title's
-  first capitalised word (then the summary's). Result: 113 of 245 scan missions use the
-  archive alone, 60 of them change, and 390 name-guessed targets no longer count; 41
-  with an archive keep the guess. Moodie Mojo (1725) counts only its Darkloam Totem
-  (31161), not the Moodie drums, masks and corpses. Where: `path_mission_targets.py`
-  (the rule). Status: reference, derived or guess per mission (labelled in the JSON).
+- **Scan targets:** creatures tagged `M<mission id>` in the client's table that spawn in the episode's world
+  (derived), plus the archived ones. With no tag, the archived list takes the place of the name guess: where
+  Jabbithole's database recorded a mission's creatures (`scan_targets_reference.json`), every one of them has a spawn
+  in our data, and enough of them for the mission's scans (five for a Scan, the checklist's entries for the other
+  kinds; a unit is scanned once a visit) stand within 600 units of the mission place, the mission counts exactly that
+  list (reference). The distance is there because the archive names a creature by name, so its id can be a namesake's
+  elsewhere: 709's list is three control panels a kilometre or more away, not its four puzzle buttons. Otherwise the
+  list is the name guess plus the archived ones: creatures within 600 units of the mission place whose name holds the
+  title's first capitalised word (then the summary's). Result: 113 of 245 scan missions use the archive alone, 60 of
+  them change, and 390 name-guessed targets no longer count; 41 with an archive keep the guess. Moodie Mojo (1725)
+  counts only its Darkloam Totem (31161), not the Moodie drums, masks and corpses. Where: `path_mission_targets.py`
+  (the rule). A Specimen Survey (five of the 113) counts the creatures of its objectives instead ("Scan markers and
+  bits" below), and 3242 has its list by hand (`SCAN_TARGETS`). Status: reference, derived or guess per mission
+  (labelled in the JSON).
 - **Scanning** (which units count: Scan targets above): with the scanbot (a passive pet that follows) out, the
   player's target is scanned on the Scan key or button (the path action with the bot out,
-  ClientPathScientistDismissScanbotPathAction 0x015F, sent by client function 0x140571200) when
-  it is a scan target within the profile's maxSeekDistance (30; 28.9 m measured in the client),
-  taking scanTimeMS (3.2 s), then minCooldownTimeMs
-  (5 s) cooldown; each unit once per player per session; Scan missions +20%
-  per scan (five scans), checklist kinds one bit per scan; the scan buff
-  (PathScientistCreatureInfo.spell4IdBuff00) is cast on the player. While the
-  bot is out, the units a scan would count are marked scannable
-  (ServerPathScientistAddCreatureInfoToCreature): those in view at the summon,
-  then, at each 1 s tick, any unit the player's client has and was not marked
-  since (it came into view, came back, or a mission opened). The client keeps
-  the mark only for a unit it has and loses it with the unit (handler
-  0x1403edbae). Units the player has scanned are not marked again. Targeting
-  a unit alone scans nothing, as live ("Scientist Scan" is a non-combat ability
-  of its own); until 2026-12 the bot scanned the target at its next tick, by
-  itself, because the key's message was not known, and the key did nothing.
-  Where: `path/scientist.ex`, `zone/path_hooks.ex`. Status: designed.
+  ClientPathScientistDismissScanbotPathAction 0x015F, sent by client function 0x140571200) when it is a scan target
+  within the profile's maxSeekDistance (30; 28.9 m measured in the client), taking scanTimeMS (3.2 s), then
+  minCooldownTimeMs (5 s) cooldown; each unit once per player per session; Scan missions +20% per scan (five scans),
+  checklist kinds at most one bit per scan (whose bit: "Scan markers and bits" below; the scanbot's next tick after a
+  scan or after the summon completes a mission with too few units); the scan buff
+  (PathScientistCreatureInfo.spell4IdBuff00) is cast on the player. While the bot is out, the units a scan would count
+  are marked scannable (the message of the mission's type, "Scan markers and bits" below): those in view at the
+  summon, then, at each 1 s tick, any unit the player's client has and was not marked since (it came into view, came
+  back, or a mission opened). The client keeps the mark only for a unit it has and loses it with the unit (handler
+  0x1403edbae). Units the player has scanned are not marked again. Targeting a unit alone scans nothing, as live
+  ("Scientist Scan" is a non-combat ability of its own); until 2026-12 the bot scanned the target at its next tick, by
+  itself, because the key's message was not known, and the key did nothing. Where: `path/scientist.ex`,
+  `zone/path_hooks.ex`. Status: designed.
+- **Scan markers and bits** (2026-12-23, GitHub #3081, #3082, player reports 3545 and 3547): the client keeps three
+  lists for a creature and looks a mission of each type up in its own (0x140570c90): PathScientistCreatureInfo for a
+  Scan or ScanChecklist (ServerPathScientistAddCreatureInfoToCreature), PathScientistFieldStudy for a Field Study
+  (ServerPathScientistAddFieldStudyToCreature) and PathScientistSpecimenSurvey with the objective's index for a
+  Specimen Survey (ServerPathScientistAddSpecimenSurveyToCreature). The server sent the first alone, with info 0 for
+  the other two types, so no survey's target was offered for a scan; one with uiFlags 0x80, as the six Greater
+  Primals, could not even be selected. Now each type has its own message. The client also asks for one bit of the
+  mission before it offers the scan: a ScanChecklist's unit its own (QuestChecklistIdx, 0x140573dc0), a survey's
+  creature its objective's (0x140574160). The server set the lowest free bit, which showed another unit done and left
+  the scanned one open; it now sets the bit the client asks for, except for a ScanChecklist's unit whose index is not
+  0 to 31 (as the four units of "Exanite Extraction", 3227, which read 33 and 34), which still takes the lowest free
+  bit. Units of a ScanChecklist the capture does not number get distinct bits (`Quest.ChecklistIndex`; in worlds 22
+  and 1421 all read 0); where more than 32 stand they share, and a datacube or journal object keeps its captured
+  index, as a pickup unlocks the entry of that bit. A Field Study still takes the lowest free bit: what the subject
+  does while it is scanned is not looked at. Texts that are empty are not counted (0x14056d4eb, 0x1405726f0,
+  0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client. Which creature belongs to which
+  objective is in no table: `specimen_survey_objectives.json` lists it per mission, read from the objectives' texts
+  and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168, guess). Designed: in some
+  missions only some of the objectives or bits have a unit in the mission's own episode (surveys 2085, 2341, 3071,
+  3168; checklists 1738, 1854, 2007, 3122, 3156, 3218, 3225); such a mission is complete once every bit that a unit
+  there holds is set. "The Starblight Spreads" (3118, 3119) has no target in its episode and cannot be completed.
+  Where: `path/scientist.ex`, `path/missions.ex`, `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived
+  from the client; designed (missions with too few units in their episode); guess (the creatures of "The Elements of
+  Creation").
+- **Power of the Resonator** (3242, the Defile; 2026-12-23, GitHub #3081, player report 3545): the client's conditions
+  give the chain: four Resonator Tower Controllers (bits 0 to 3), then two Eldan Generator Controllers (56563 west,
+  64849 east; visibility 31856; bits 5 and 4), then the Power Infuser Control Panel (56579, interaction 32902: both).
+  The capture has no generator controller, so the mission could not be done as its text says; they stand on the map's
+  two consoles, under 1 m from where Jabbithole's users saw them (derived), bound to those consoles as the captured
+  panel is to its own (`prop_bindings.json`), and are shown by their own visibility condition
+  (`Zone.VisibilityGates.path_index/1`). Designed: the seventh of the seven scans is the panel (six others are named,
+  and 32902 opens it after them); the Data Screens are not scanned. With the mission done the panel opens its keypad
+  (63147, ClientSideInteraction 1037, code 179). Designed, with no recording: the panel's lines (619607 offline,
+  619609 online) are whispers; the Data Screens whisper their hints (619610, 619612, 619614, 619616, which leave 179
+  alone) to a scientist with the mission done within 12 m of a screen's foot, and which screen has which hint is a
+  guess; the right code brings two Power Augmentors (63306) on the pillars where Jabbithole's users saw them; after
+  the 5 s of their build-up the invisible caster (63311), midway between them, casts Amplified Augmentation (72998, 2
+  s), whose Augmented Strength (75430) lasts up to 30 minutes and ends outside the Defile (72998's Proxy row, 188874,
+  names it in dataBits02, which the server does not read for a Proxy: `spell_effect_overrides.json` sets dataBits00);
+  then the Augmentors go (75447). The sparks (63785, 65757) lie on the loose wire of the map nearest to each
+  controller (guess). Left out: the Tower Beam (63789), Source Beam (64821), Eldan Generator (63786) and Sparking Wire
+  (63765): no table, sighting or map prop says where or when they stood. Where: `scripts/power_of_the_resonator.ex`,
+  `path/lore_scans.ex`, `tools/designed_spawns/generate.py` (`MISSION_UNITS`). Status: guess (which screen has which
+  hint, where the sparks lie), derived (the controllers' places), designed (the parts marked so).
+- **Power of the Primal Elements** (3247, the Defile; 2026-12-23, GitHub #3082, player report 3547): a scan of a
+  Greater Primal also infuses the scientist with its element (63162, 63167, 63172, 63176, 63180, 63185: two minutes of
+  a bar with an orb to throw). The spells are named for a raw scan of this mission; the six share a stack group that
+  holds one (1798), so a new one replaces the old, and have no cooldown. That the Primals carry the raw scan info 755
+  is read from its buff's text (63211, "You are infused with Elemental Power"). Designed, with no recording: every
+  scan infuses, before and after the survey, and a throw uses the orb up (the client's "Lose Water Ball" and its
+  siblings take the infusion away). Where: `scripts/primal_infusions.ex`, `path/lore_scans.ex`. Status: designed.
 - **Scientist scanbot scan visual** (#1297, player reports 855, 1127, 1294, 1460): a scan counted
   but showed nothing, because the server sent nothing when a scan began. Retail screenshots show the
   scanbot hovering beside the scanned unit and a glow on the unit while it scans. Now, for the scan,

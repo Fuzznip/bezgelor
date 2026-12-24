@@ -1817,6 +1817,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # Units only one faction sees: the derived returns of the one-way ships, and the Soldier beacons
     # with visibility prerequisite 18 or 19.
     state = Map.put(state, :faction_limited, VisibilityGates.faction_limited(zone_creatures))
+    # Units shown by the bits of a path mission.
+    state = Map.put(state, :path_gates, VisibilityGates.path_index(zone_creatures))
 
     state = SpeedPads.install(state, SpeedPads.index(zone_creatures))
 
@@ -10701,6 +10703,7 @@ defmodule BezgelorWorld.Zone.Instance do
         end
 
       old_quests = get_in(state.player_info, [guid, :quests])
+      old_path = get_in(state.player_info, [guid, :path])
 
       # A quest just Achieved that the client cannot hand in.
       {info, handed} =
@@ -10754,7 +10757,8 @@ defmodule BezgelorWorld.Zone.Instance do
       state = refresh_hidden(state, guid)
 
       state =
-        if info[:quests] != old_quests or not Map.has_key?(info, :gated_units),
+        if info[:quests] != old_quests or not Map.has_key?(info, :gated_units) or
+             path_gates_changed?(state, old_path, info[:path]),
           do: refresh_gates(state, guid),
           else: state
 
@@ -13374,6 +13378,7 @@ defmodule BezgelorWorld.Zone.Instance do
           VisibilityGates.faction_hidden(Map.get(state, :faction_limited, %{}), faction)
         )
         |> MapSet.union(VisibilityGates.hand_in_hidden(Map.get(state, :event_hand_ins, %{}), log))
+        |> MapSet.union(path_hidden(state, info))
         |> MapSet.union(
           VisibilityGates.datacube_hidden(
             Map.get(state, :datacube_gates, %{}),
@@ -13409,6 +13414,20 @@ defmodule BezgelorWorld.Zone.Instance do
     else
       _ -> state
     end
+  end
+
+  defp path_hidden(state, info) do
+    case Map.get(state, :path_gates, %{}) do
+      gates when map_size(gates) == 0 -> MapSet.new()
+      gates -> VisibilityGates.path_hidden(gates, PlayerPaths.unit_view(info))
+    end
+  end
+
+  # What a path gate reads changed: the missions' progress, the episode or the active path.
+  defp path_gates_changed?(state, old_path, new_path) do
+    map_size(Map.get(state, :path_gates, %{})) > 0 and
+      Map.take(old_path || %{}, [:active, :episode, :missions]) !=
+        Map.take(new_path || %{}, [:active, :episode, :missions])
   end
 
   defp show_gate_changes(state, info, connection, old, new) do
