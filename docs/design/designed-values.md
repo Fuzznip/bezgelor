@@ -801,6 +801,18 @@ Within each area the most gameplay-relevant entries come first.
   `launch_passives/4`, `Zone.SpecHooks` `press_passives/1`. Status: client (spells, procs, amounts, durations),
   designed (the link, its moment and its end with a loadout change), not checked in a client.
 
+- **Quick Draw's Tier 4 Swiftness and Tier 8 Empower** (2026-12-23, issue 2911). Text 506142: "Each hit grants a
+  Swiftness for $(eff=84403.durationMS)s", the row of "Quick Draw - Speed Buff" (Spell4 38940: 20% for 1 s). Text
+  506143: "On channel end, grants an Empower for $(eff=177990.durationMS)s", a row of "Quick Draw - Damage Dealt
+  Buff" (70264: 5% for 6 s). No row of Quick Draw casts either. The one row that casts 38940 (95816) is in the
+  deprecated Precision Fire (34606), which has a damage row of its own and is not used. Ours: from tier index 5 (Tier
+  4) up, normal or surged, each of the three shots whose damage lands on a unit casts 38940 on the Spellslinger, once
+  however many units it strikes; a shot that strikes nothing or is deflected gives none. From tier index 9 (Tier 8)
+  up, the cast's last phase, at 1000 ms, casts 70264, hit or not; a cast stopped before it gives none. The shots'
+  own damage is unchanged. Where: `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `on_finish/1`, `Spell.Caster`
+  `damage_landed?/1`. Status: client (spells, amounts, durations, texts), designed (the link and its moments), not
+  checked in a client.
+
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
   tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its
