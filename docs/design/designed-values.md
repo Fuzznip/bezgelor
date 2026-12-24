@@ -4919,8 +4919,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   A unit whose activate spell plays a visual on it (a Fluff row on the target with a duration of
   up to **2 s**; the limit is ours) is hidden no sooner than that after its use: the cocoons of "An
   Eight-Legged Heel-Turn" (56175 and 56364) after 1 s.
+  The hit of a SpellSuccess step's spell does not spend a unit the player can fight (`foe?/4`; player report 3709,
+  "GOOPed!" 6975): the hit can count, and the unit can still leave by its death or by a DespawnUnit row of the spell
+  (35436 of 6647). A [beta recording](https://www.youtube.com/watch?v=32X1tSERU98&t=181), 2014-01-17, shows an N22
+  Protector hit by the GOOP Cannon with the quest's kills done: it stays and fights. This replaces two exceptions by
+  spell (30832, 34435). No foe in this sense: a hazard (`Zone.Hazards`: the Strain Mines of 8939 and 8940); a unit that
+  is dead when a spell hits it that does no damage, nor the ability that casts it (Spell4 38090 on the dead Augmented of
+  7090 and 7091); and a unit whose faction the spell sets with no duration (43164 on the Defiled Protectors of 8604),
+  since the zone sets the faction of players only. The hit can spend these.
   Where: `Spell.Caster` `unit_activated/3`, `zone/instance.ex`
-  `hide_spent_unit/4`, `show_gate_changes/5`, `protocol/creature_view.ex`. Status: designed.
+  `hide_spent_unit/4`, `show_gate_changes/5`, `credit_spell_success/4`, `foe?/4`, `protocol/creature_view.ex`. Status:
+  designed.
 - **A door is never spent: a unit whose own activate spell moves the player stays in view** (2026-12-15, report 2757
   on 1.2.3, "Portside of Starboard" 5578, Whitevale). The Hull Door of Fortune's Fool (24438, Spell4 38645: Activate and
   Teleport to WorldLocation2 17979) credits "Enter the Fortune's Fool through the hull door" (8232) and was then hidden
@@ -6269,6 +6278,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handler), `scripts/call_of_the_guardian.ex`. Status: designed, client check
   pending (the guardian's model and swing, the wreck's transition, the refusal
   message).
+- **The GOOP Cannon's panel ("GOOPed!" 6975, `BezgelorWorld.Scripts.GoopCannon`).** Its spell 69964 signals a server
+  script of retail's (RavelSignal 18189) that we do not have. A beta recording of 2014-01-17
+  ([part 1](https://www.youtube.com/watch?v=RmmguYW-61w&t=286), [part 2](https://www.youtube.com/watch?v=32X1tSERU98))
+  shows a story panel with the hit, for **5 s**: text 483200 for a clone, 483186 for a construct. Nine of the
+  thirteen shots that hit a unit show one. The other four hit 24 to 44 s after the last shot that showed one. Seven of
+  the nine hit 45 s or more after it; the first one of each recording has no known gap. So a player gets no new panel
+  for **45 s**. Status: reference (texts, 5 s), derived (45 s, the default window). Designed: a shot that hits both
+  shows the text of the first unit hit, and one at a Glitchbyte or a Razortusk, which the recording does not show, none.
 - **A spell cast at the units of SucceedCSI objectives is their quest ability
   (Dominion Reserves 6440, "Create a projection of the Dominion Corporal").**
   QuestObjectives 9915-9917 are SucceedCSI (12) on units with no activate spell
