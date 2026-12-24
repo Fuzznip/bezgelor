@@ -11676,8 +11676,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # soldiers" (8855, the soldiers 47687/47688 inside Exile Stasis Fields 47684),
   # "Jump through Primal Manifestations" (10520/10523) are the client's mechanic:
   # the client sends no message for it, so the movement between two position
-  # updates is checked against the unit's column (`Zone.PassThrough`, player
-  # report 60). Credited like an activation, once per unit per player (bez-6t8;
+  # updates is checked against the unit's trigger, a column or a sphere
+  # (`inert_unit_trigger/1`, `Zone.PassThrough`, player report 60). Credited like
+  # an activation, once per unit per player (bez-6t8;
   # a designed reading, docs/design/designed-values.md, Quests). Other inert
   # units (emote targets, tour guides, escorts, combatants with no auto attack)
   # are not credited by coming near them (bez-ie6), but for the few units whose
@@ -12844,7 +12845,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The zone's pass-through units (spawn position + the unit they belong to and
-  # the radius and height of its column, `Zone.PassThrough`), built once at zone load.
+  # its trigger: the radius and height of a column, or the radius of a sphere,
+  # `inert_unit_trigger/1`), built at zone load.
   # These units never move (no AI, no auto attack), and the units a step is done at by
   # coming up to them (`ObjectiveRules.approach_radius/1` and `approach_height/1`) are
   # read at their spawn.
@@ -12872,6 +12874,11 @@ defmodule BezgelorWorld.Zone.Instance do
       ObjectiveRules.stand_in_pickup?(creature_id) ->
         # The supply rows' 1 m activation reach past the unit and a ground-level height.
         {PassThrough.hit_radius(creature_id) + 1.0, 1.5}
+
+      # A Ripe Bingberry high in its tree: touched, not passed above or below.
+      ObjectiveRules.pass_through_unit?(creature_id) and
+          ObjectiveRules.means_target?(creature_id) ->
+        {:sphere, PassThrough.radius(creature_id)}
 
       ObjectiveRules.pass_through_unit?(creature_id) or
         PrimalLifeEnergy.anomaly?(creature_id) or

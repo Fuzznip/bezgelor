@@ -5020,17 +5020,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   962, 1043, 1114): when an objective's text says to do it "using a $(creature=X)", X is in its
   TargetGroup and the group also holds inert scenery (nothing to press, cast at or fight), X's use,
   kill or talk counts for no objective of that group, and the group's inert scenery are pass-through
-  units, collected by moving into their column (as above, once per unit per player, and hidden from
+  units, collected by touching them (once per unit per player, and hidden from
   that player then) (`ObjectiveRules.means_unit?/2`). Two objectives in the client tables qualify, both
   "Collect Bingberries using a Gravitic Destabilizer" of "Bringing in the Harvest" (2581, 3050; the
-  Exile 3892, 5061), with the hidden VirtualCollects of the same TargetGroup 7556 (14706, 14705): the
-  Gravitic Destabilizer 25167 gives the player 45 s of low gravity (Spell4 24580, unit property
+  daily 3892, 5061; both Dominion), with the hidden VirtualCollects of the same TargetGroup 7556
+  (14706, 14705): the Gravitic Destabilizer 25167 gives the player 45 s of low gravity (Spell4 24580, unit property
   modifiers 129 and 130) and the Ripe Bingberry 25214 hangs in the orchard trees. Basis: the objective
   text names the Destabilizer as the means and the berries as what is collected; the quest text says
   "Use the Gravitic Destabilizer to jump into the trees and harvest bingberries". How retail detected
-  the touch is not in the client tables (the berry has nothing to press and no spell), so the
-  pass-through column stands in. The column reaches 8 m below a berry: on the lowest branches a
-  normal jump from the ground can reach one without the low gravity. Where: `quest/objective_rules.ex`.
+  the touch is not in the client tables (the berry has nothing to press and no spell), so a sphere
+  about the berry stands in: the unit's hit radius and 2.0 m, the pass-through column's radius
+  (2.75 m for the berry). Not the column's 8 m up and down: on a recording of 2016-06-04
+  (https://www.youtube.com/watch?v=SmNwsCNnzAQ, 25:47 to 25:50) a player hanging above a berry gets
+  nothing until the fall takes them into it; the sphere's size is ours. Where:
+  `quest/objective_rules.ex`, `zone/instance.ex`.
   Status: designed.
 - **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
   Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
@@ -18529,7 +18532,7 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   get none.** NF has only the Exile capture and never plays it. Where:
   `Tutorial.completed/5`. Status: designed.
 - **A Primal Manifestation credits the "Jump through" objective when the
-  player's movement goes through its column, as every pass-through unit does
+  player's movement goes through its column
   (Quests, "Passing through a unit ..."); each credit casts its Primal Power
   buff, obj0/1/2 in the order passed.** The client sends nothing for touching
   a unit without an activate spell. Until 2026-10-22 the script checked a 4
