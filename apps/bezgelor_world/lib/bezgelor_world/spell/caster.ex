@@ -2459,6 +2459,13 @@ defmodule BezgelorWorld.Spell.Caster do
         {designed, effect_actions} =
           hit_links(DesignedLinks.on_hit(spell4), designed, effect_actions, cast_id)
 
+        # ... and once its move is done (Shield Boost's Defense). The zone moves the caster after this
+        # execution, so the cast waits a moment: made now, its telegraph would lie where the caster was.
+        designed =
+          if last?,
+            do: designed ++ Enum.map(DesignedLinks.after_move(spell4), &%{spell4_id: &1, spread_ms: 1}),
+            else: designed
+
         # Barrier's proc row 228564 calls this self-removal spell on the next Crisis Wave.
         # Dispatch it for the successful modified cast only, not for a refused press.
         designed =

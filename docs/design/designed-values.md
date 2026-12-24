@@ -2253,6 +2253,17 @@ Within each area the most gameplay-relevant entries come first.
   walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
   Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
   designed (the order of the links, and who the field Snares), not checked in a client.
+- **The Repairbot's Shield Boost brings it back, and grants the Tier 8 Defense** (#2911). The spell the button has the
+  bot cast (Spell4Base 47607), whose proxy is the move (47609), is cast at the Engineer whatever they have targeted.
+  Basis: the tooltips of every tier (284889, 490474 to 490481), "Command the" Repairbot "to return to you". Text 491770
+  gives Tier 8 "a Defense: Technology and Magic Damage Taken reduced by" 17%, a row of Spell4 55919: properties 160 and
+  161 times 0.83 for 4 s, on up to 5 allies within 10 m of its caster (constraints 266, TelegraphDamage 5923), the bot
+  itself left out (prerequisite 22151, now checked: `Spell.Prerequisite:@checked_is_creature`). No row casts 55919.
+  Ours: the bot casts it once, when the Tier 8 move (70651) is done, and those in the circle then have it for its 4 s.
+  With more than 5 allies there the client's selection is random, so the Engineer may be left out. The shield it
+  restores to allies (35658 and its tiers) is not linked yet. Where: `spell/designed_links.ex` (`@owner_commands`,
+  `@after_move`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`). Status: client (the numbers, the recipients),
+  derived (whom the bot returns to), designed (the link, and when it is cast).
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's

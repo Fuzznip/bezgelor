@@ -432,6 +432,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   #     58620): the damage rows of the Flank Tank's Ring of Fire 41118, 80% of the target's health and 20% for the Mauler,
   #     and Propane Blast 57794's. Unchecked, everybody took both of the Ring's; recordings show one number (#963). No
   #     other row names them.
+  #   * 22151 (any unit but 42682, the Repairbot): the Defense rows 133445 and 133446 of the Repairbot's Shield Boost
+  #     (55919), for the allies round the bot and not the bot. Unchecked, the rows landed on no one (#2911). Else only
+  #     the shield rows of 35658, 55872, 55873, 55876 to 55881 and 77251 name it, which nothing casts yet.
   @type_is_creature 38
   # (22204 and 38919: on Blitz's damage and Taunt rows)
   @checked_is_creature [
@@ -450,7 +453,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     43_920,
     20_339,
     20_340,
-    33_930
+    33_930,
+    22_151
   ]
 
   # Spell233 (client 0x14049d820) compares the selected rank against the required Spell4's rank.

@@ -89,6 +89,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the move executes is still placed where the bot was. Tier 8's pull (text 491783, spell 56076) is not
       linked here. Collapse uses the same pull (72356), but this chain only adds the Snare field.
 
+    * Shield Boost (Spell4Base 21307, the Repairbot's button; issue 2911): its tooltips (284889,
+      490474 to 490481) "command the" Repairbot "to return to you". The spell its PetCastSpell has
+      the bot cast (Spell4Base 47607), whose proxy is the move (47609), is cast at the owner
+      (`owner_command?/1`): at the owner's target, as the other bots' commands are, the bot went to
+      the foe. Displayed Tier 8 (text 491770) "grants a Defense: Technology and Magic Damage Taken
+      reduced by `$(eff=133445.data02pctSub)`", a row of 55919 (4 s, 5 allies within 10 m of its
+      caster), which no row casts: cast by the bot when that tier's move (70651) is done
+      (`after_move/1`).
+
     * Preparation (Spell4Base 32921, Stalker; issue 2050): its tooltips (463323 and one per tier)
       say "At the end of the channel, gain an Empower and a Defense for
       `$(eff=119526.durationMS)`s", the rows of "Preparation - Proxy Buff" (Spell4Base 32954, the
@@ -211,6 +220,24 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   # Strobe's move -> its base, which proxies the damage -> its Snare field (see the moduledoc).
   @strobe_chain %{47_622 => 27_143, 27_143 => 35_782}
+
+  # The Repairbot's Shield Boost (see the moduledoc): the command its bot casts at its owner, by
+  # Spell4Base, and what the last tier's move casts once it is done, by Spell4.
+  @owner_commands [47_607]
+  @after_move %{70_651 => [55_919]}
+
+  @doc "Does a bot cast this spell of its owner's command at the owner, whatever the owner has targeted?"
+  @spec owner_command?(non_neg_integer()) :: boolean()
+  def owner_command?(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, %{base_spell_id: base}} -> base in @owner_commands
+      _ -> false
+    end
+  end
+
+  @doc "Spell4 ids to cast on the caster once the move of a Spell4 is done, from where it then stands."
+  @spec after_move(map()) :: [non_neg_integer()]
+  def after_move(spell4), do: Map.get(@after_move, Map.get(spell4, :id), [])
 
   @doc "Is what a Spell4Base's cast casts when it finishes (`on_finish/1`) cast at the unit it took?"
   @spec aimed_command?(map()) :: boolean()
@@ -456,7 +483,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       List.wrap(bot_buff_of(spell4)) ++
         on_cast(spell4) ++
         on_hit(spell4) ++
-        on_finish(spell4) ++ on_finish_around(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
+        on_finish(spell4) ++ on_finish_around(spell4) ++ after_move(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
