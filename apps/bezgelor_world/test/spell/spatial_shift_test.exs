@@ -239,6 +239,53 @@ defmodule BezgelorWorld.Spell.SpatialShiftTest do
     assert near?(player(ctx.zone, rival).position, @pos)
   end
 
+  # Deliver the delayed row after the change so scheduling cannot decide
+  # which side of the 300 ms boundary is exercised.
+  for state <- [:active, :ended, :left] do
+    test "Spatial Shift checks both players at impact (#{state})", ctx do
+      check_swap(ctx, unquote(state))
+    end
+  end
+
+  defp check_swap(ctx, status) do
+    {id, caster} = slinger(ctx)
+    {rival_id, rival} = slinger(ctx, position: @foe_pos)
+    duel(ctx, caster, rival)
+    {world, instance} = ctx.zone
+    pid = GenServer.whereis(Instance.via_tuple(world, instance))
+
+    case status do
+      :active ->
+        :ok
+
+      :ended ->
+        Instance.duel(ctx.zone, rival, :forfeit)
+        assert_receive {:sent, ^id, :server_duel_result, _}, 2_000
+
+      :left ->
+        assert {:ok, _} = Instance.leave(ctx.zone, rival)
+    end
+
+    send(pid, {:spell_impact, caster, rival, [{:swap_positions, caster, rival}], nil})
+    snapshot = :sys.get_state(pid)
+
+    if status == :active do
+      assert near?(snapshot.entities[caster].position, @foe_pos)
+      assert near?(snapshot.entities[rival].position, @pos)
+      assert_receive {:carried, ^id, _}, 2_000
+      assert_receive {:carried, ^rival_id, _}, 2_000
+    else
+      assert near?(snapshot.entities[caster].position, @pos)
+
+      if status == :ended,
+        do: assert(near?(snapshot.entities[rival].position, @foe_pos)),
+        else: refute(Map.has_key?(snapshot.entities, rival))
+
+      refute_received {:carried, ^id, _}
+      refute_received {:carried, ^rival_id, _}
+    end
+  end
+
   test "a player who is no foe is not swapped", ctx do
     {id, player} = slinger(ctx)
     {other_id, other} = slinger(ctx, position: @foe_pos)
