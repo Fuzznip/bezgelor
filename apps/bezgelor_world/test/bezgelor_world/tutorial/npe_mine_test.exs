@@ -34,9 +34,8 @@ defmodule BezgelorWorld.Tutorial.NpeMineTest do
   # Build the same lookups as Warmup before arming a mine. Otherwise the first
   # Dismantle can block the zone until after the explosion, before the player moves.
   setup_all do
-    BezgelorWorld.Spell.SelfBlocking.spells()
-    BezgelorWorld.Quest.TagAuras.givers()
-    BezgelorWorld.Quest.Relations.warm_faction_groups()
+    BezgelorWorld.StartUp.run()
+    BezgelorWorld.Warmup.run()
     :ok
   end
 

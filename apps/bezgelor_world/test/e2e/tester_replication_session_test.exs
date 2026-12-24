@@ -39,6 +39,12 @@ defmodule BezgelorWorld.E2E.TesterReplicationSessionTest do
   @railgun 6938
 
   setup_all do
+    # The first setup command can otherwise spend its reply window building
+    # quest and zone indexes while the character enters the world.
+    BezgelorWorld.StartUp.run()
+    BezgelorWorld.Quest.Info.warm()
+    BezgelorWorld.Warmup.run()
+
     {:ok, _} =
       TcpListener.start_link(
         port: 0,
