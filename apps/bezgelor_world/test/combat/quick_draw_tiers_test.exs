@@ -12,6 +12,7 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Spell.{Caster, DesignedLinks}
+  alias BezgelorWorld.Test.SpellPacketDecode
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 120_000
@@ -134,6 +135,108 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
     assert length(impacts(started, @normal, 5)) == 3
     refute hit?(ctx), "the creature did not deflect"
     refute @swiftness in started, "a Swiftness for a deflected shot: #{inspect(started)}"
+  end
+
+  # A single Tier 4 shot (row 115828) reaches players at the model's Hit event. Sentinel's
+  # Guard (row 205420) spends its deflect then, after the launch roll has succeeded.
+  @shot 49_036
+  @guard 58_472
+
+  @tag foes: 0
+  test "Sentinel deflects the only impact and gives no Swiftness", ctx do
+    {target, _} = opponents(ctx, guard: true, second: false)
+    assert shoot(ctx, target) == []
+    assert guard_spent?(ctx, target)
+  end
+
+  @tag foes: 0
+  test "one deflect and one landed impact give one Swiftness after the hit", ctx do
+    {target, other} = opponents(ctx, guard: true, second: true)
+    assert shoot(ctx, target) == [other, :swiftness]
+    assert guard_spent?(ctx, target)
+  end
+
+  @tag foes: 0
+  test "two landed player impacts share one Swiftness", ctx do
+    {target, other} = opponents(ctx, guard: false, second: true)
+    events = shoot(ctx, target)
+    assert Enum.sort(events) == Enum.sort([target, other, :swiftness])
+    refute hd(events) == :swiftness
+  end
+
+  test "one creature and one player struck by the same shot share one Swiftness", ctx do
+    {target, _} = opponents(ctx, guard: false, second: false)
+    assert Enum.sort(shoot(ctx, target)) == [target, :swiftness]
+    assert hit?(ctx)
+  end
+
+  defp opponents(%{zone: zone} = ctx, opts) do
+    target = enter_player(zone, @id + 1, level: 50, position: ahead(@pos, 0.0, 3.0))
+    distance = if opts[:second], do: 5.0, else: -3.0
+    warrior = enter_player(zone, @id + 2, level: 50, position: ahead(@pos, 0.0, distance))
+
+    for guid <- [target, warrior] do
+      update_player(%{ctx | player: guid}, fn info ->
+        update_in(info.properties, &Map.merge(&1, %{33 => 0.0, @deflect_chance => 0.0}))
+      end)
+    end
+
+    if opts[:guard] do
+      cast(zone, warrior, {:spell4, @guard}, target)
+      eventually(fn -> aura?(%{ctx | player: target}, @guard) end)
+    end
+
+    teams = %{@id => 0, (@id + 1) => 1, (@id + 2) => 1}
+
+    Instance.pvp(
+      zone,
+      {:setup,
+       %{
+         match_id: 61,
+         map_id: 27,
+         world_id: 797,
+         teams: teams,
+         names: Map.new(teams, fn {id, _} -> {id, "Fighter#{id}"} end),
+         prep_ms: 1_000,
+         match_ms: 60_000,
+         wave_ms: 30_000
+       }}
+    )
+
+    Instance.pvp(zone, {:state, :in_progress})
+    eventually(fn -> zone_state(zone).player_info[target][:pvp_active] end)
+    {target, warrior}
+  end
+
+  defp guard_spent?(ctx, target) do
+    Enum.any?(zone_state(ctx.zone).player_info[target].auras, fn
+      {_, %{forced_action: {:deflect_attacks, 1, [_]}}} -> true
+      _ -> false
+    end)
+  end
+
+  defp shoot(ctx, target) do
+    flush_sent()
+    cast(ctx.zone, ctx.player, {:spell4, @shot}, target)
+    packets = collect(1_000, @id)
+    assert Enum.any?(packets, fn
+             {:server_spell_start, data} -> start_of(data) == {@shot, ctx.player}
+             _ -> false
+           end)
+
+    Enum.flat_map(packets, fn
+      {:server_spell_effect_result_announce, data} ->
+        case SpellPacketDecode.effect_result_announce(data) do
+          %{spell4_effect_id: 115_828, target_id: guid} -> [guid]
+          _ -> []
+        end
+
+      {:server_spell_start, data} ->
+        if start_of(data) == {@swiftness, ctx.player}, do: [:swiftness], else: []
+
+      _ ->
+        []
+    end)
   end
 
   test "a cast stopped before its end gives no Empower" do
