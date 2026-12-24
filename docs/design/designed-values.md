@@ -14284,9 +14284,13 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   `meterChangeRate` and `minDistanceToUnit` are not used. Status: guess.
 - **The dig bar**: the threshold's spell (50, Spell4 44477, ActionBarSet 410,
   the one button "Dig for Treasure!" 44479) is on the player while the meter is
-  at or above 50 (within 25 m of a treasure), and taken off below it, when the
-  step is done, or when the player dies. Status: derived (the threshold and its
-  spell are the table's).
+  at or above 50 % (within 37.5 m of a treasure), and taken off below it, when
+  the step is done, or when the player dies. The threshold is a percentage: the
+  client's window writes the meter in percent of its maximum and draws the
+  threshold's mark at that percentage of the bar (`UI/Hazards/hazards.lua`),
+  and 60 of the 66 Hazard rows with thresholds and a maximum under 100 have one
+  above that maximum (the Game Huntresses: 60, thresholds 1, 70 and 100).
+  Status: derived (the threshold and its spell are the table's).
 - **The dig** (Spell4 44479, ClientSideInteraction 807, its only effect a
   RavelSignal to retail's script): when the cast completes, a player within
   5 m of a treasure gets one Wigwalli Buried Shiny (Item2 27373, the item the
