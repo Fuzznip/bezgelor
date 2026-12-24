@@ -156,7 +156,8 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     # The players stand still and cannot deflect a tick. The boss still chooses each target.
     {zone, boss, guid, players} =
       fight([{0.0, -20.0}, {40.0, 0.0}], auto_attack: false, luck: false)
-    pid = watch_damage(zone)
+
+    {session, pid} = watch_damage(zone)
     before = Map.new(players, &{&1, health(zone, &1)})
 
     fire(zone, guid, {:ability, index_of(boss, 41_304)})
@@ -171,6 +172,8 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     # The cast draws it (1.5 s); then every 1.9 s the players inside are burned: Plasma Burns is a DoT (2 s ticks).
     assert_action(zone, {:apply_aura, ^aimed_at, 40_793, _}, 9_000)
 
+    deadline = System.monotonic_time(:millisecond) + 9_000
+
     assert_receive {:trace, ^pid, :call, {Instance, :apply_player_damage, 6},
                     [^aimed_at, amount, ^guid, %{spell4_id: 40_793, periodic: true}]},
                    9_000
@@ -181,6 +184,11 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     # The second beam picks its own target. A player missed by both must take no burn.
     if other not in beam_targets(zone) do
       assert health(zone, other) == before[other]
+
+      # Include every trace through the health read, within the same damage deadline.
+      ref = :trace.delivered(session, pid)
+      remaining = max(deadline - System.monotonic_time(:millisecond), 0)
+      assert_receive {:trace_delivered, ^pid, ^ref}, remaining
 
       refute_received {:trace, ^pid, :call, {Instance, :apply_player_damage, 6},
                        [^other, _, ^guid, %{spell4_id: 40_793}]}
@@ -200,7 +208,7 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     spec = [{[:_, :"$1", :"$2", :"$3", :_, :"$4"], [], [{:message, fields}]}]
     1 = :trace.function(session, {Instance, :apply_player_damage, 6}, spec, [:local])
     1 = :trace.process(session, pid, true, [:call, :arity])
-    pid
+    {session, pid}
   end
 
   test "Release Drones: three Defender Drones on each side, the second three 3.8 s after the first, and they go" do
