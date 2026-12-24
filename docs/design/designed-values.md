@@ -801,6 +801,22 @@ Within each area the most gameplay-relevant entries come first.
   `launch_passives/4`, `Zone.SpecHooks` `press_passives/1`. Status: client (spells, procs, amounts, durations),
   designed (the link, its moment and its end with a loadout change), not checked in a client.
 
+- **Meditate halves the damage taken while it channels, from Tier 4 up** (2026-12-24, issues 1122 and 2911). The
+  tooltips of Meditate's Tier 4 to Tier 8 say "Damage taken while channeling reduced by" effect 131893, a row of
+  "Esper - Meditate - T4 Damage Reduction" (Spell4 55281: damage taken from physical, tech and magic times 0.5 for
+  5 s), which no Spell4Effects row casts. Ours: the player's own press casts it on the player as the channel starts,
+  from tier index 5 up, and it is taken off when the channel ends: at the last pulse, or at once when the player
+  stops it, moves away, casts another ability, is interrupted or dies. Basis for the moment: the tooltip's "while
+  channeling", and the row's 5 s, which is the length of the channel from its start (its first pulse comes at 1 s);
+  the channel of Tier 8 is 2 s long. Open: 55281's own Spell4 row has a caster persistence, prerequisite 43670 (type
+  191 equal to 0). The server reads type 191 as the Spell4 the unit is casting, a channel included (18228 names Bosun
+  Octog's 45 s channel 41872), so 43670 asks for a caster that casts nothing and would take the reduction off within
+  250 ms of the channel's start, against the tooltip. That row is not asked for this spell; the reading of type 191 is
+  unchanged. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, `while_channeling/1` and `while_channeling?/1`,
+  `Spell.Caster` `tier_passives/5` and `channel_passives_gone/2`, `Spell.AuraEffects` `persistence/2`. Status: client
+  (the spell, its amount and duration), designed (the link, its moment, its end with the channel, and the persistence
+  row that is not asked), not checked in a client.
+
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
   tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its

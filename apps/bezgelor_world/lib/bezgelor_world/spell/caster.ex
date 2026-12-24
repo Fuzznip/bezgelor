@@ -1540,8 +1540,27 @@ defmodule BezgelorWorld.Spell.Caster do
         Map.get(cast, :parent_cast_id)
       )
 
-    {caster, actions ++ release ++ field_unit_gone(cast)}
+    {caster, passives} = channel_passives_gone(caster, cast)
+    {caster, actions ++ release ++ field_unit_gone(cast) ++ passives}
   end
+
+  # A channel ended, at its last pulse or before: the passives that last only while it channels
+  # (`DesignedLinks.while_channeling/1`) go with it. One whose own cast still waits to land is
+  # dropped, or it would land with no channel left to end it.
+  defp channel_passives_gone(caster, %{channel_passives: [_ | _] = passives, caster_guid: guid}) do
+    {waiting, pending} =
+      Map.split_with(caster.pending, fn {_id, cast} ->
+        not cast.user_initiated and cast.spell4.id in passives
+      end)
+
+    {%{caster | pending: pending},
+     Enum.flat_map(waiting, fn {id, _cast} ->
+       ended_early(id, @cast_result_spell_cancelled, guid)
+     end) ++
+       for(id <- passives, do: {:remove_auras, guid, {:spell4, id}, :removed, []})}
+  end
+
+  defp channel_passives_gone(caster, _cast), do: {caster, []}
 
   # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
   # ServerSpellFinish, or when it ends without running to its end. (`entry` is a cast or its
@@ -2343,7 +2362,8 @@ defmodule BezgelorWorld.Spell.Caster do
             # proxy of his cast, was taken down at its last execution, before the rock landed, a tester, 2026-12-11)
             Map.get(cast, :kind, :single) != :single and script_finish_hold(cast) == [] ->
               {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
+              {caster, passives} = channel_passives_gone(caster, cast)
+              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast) ++ passives}
 
             true ->
               schedule_finish(caster, cast_id, cast, spell4, effect_actions, children)
@@ -3170,7 +3190,8 @@ defmodule BezgelorWorld.Spell.Caster do
   defp release_parents(caster, casts, actions) do
     Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
       {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-      {caster, acc ++ release ++ field_unit_gone(cast)}
+      {caster, passives} = channel_passives_gone(caster, cast)
+      {caster, acc ++ release ++ field_unit_gone(cast) ++ passives}
     end)
   end
 
@@ -3223,7 +3244,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec interrupt(t(), non_neg_integer(), map(), integer()) :: {t(), [action()]}
   def interrupt(%__MODULE__{} = caster, cast_result, unit, now) do
     {caster, close} = cancel_charges(caster, unit, now, cast_result, fn _open -> true end)
-    {caster, actions} = interrupt_pending(caster, cast_result, unit.guid)
+    {caster, actions} = interrupt_pending(caster, caster.pending, %{}, cast_result, unit.guid)
     {caster, actions ++ close}
   end
 
@@ -3243,16 +3264,18 @@ defmodule BezgelorWorld.Spell.Caster do
         not Map.get(cast, :user_initiated, false) and CastMethod.duration(cast.spell4) == 0
       end)
 
-    {caster, actions} = interrupt_pending(%{caster | pending: stopped}, cast_result, unit.guid)
-    {%{caster | pending: Map.merge(caster.pending, kept)}, actions ++ close}
+    {caster, actions} = interrupt_pending(caster, stopped, kept, cast_result, unit.guid)
+    {caster, actions ++ close}
   end
 
-  defp interrupt_pending(%__MODULE__{pending: pending} = caster, cast_result, guid) do
+  # The `stopped` casts are interrupted and the `kept` ones go on, but for a passive that waits to land
+  # and whose channel is among the stopped (`channel_passives_gone/2` looks for it in the kept).
+  defp interrupt_pending(caster, stopped, kept, cast_result, guid) do
     why = "interrupted (CastResult 0x#{Integer.to_string(cast_result, 16)})"
-    for {id, cast} <- pending, do: log_ended(guid, id, cast, why)
+    for {id, cast} <- stopped, do: log_ended(guid, id, cast, why)
 
-    actions = Enum.flat_map(pending, fn {id, _cast} -> ended_early(id, cast_result, guid) end)
-    release_parents(%{caster | pending: %{}}, Map.values(pending), actions)
+    actions = Enum.flat_map(stopped, fn {id, _cast} -> ended_early(id, cast_result, guid) end)
+    release_parents(%{caster | pending: kept}, Map.values(stopped), actions)
   end
 
   @doc """
@@ -3315,8 +3338,8 @@ defmodule BezgelorWorld.Spell.Caster do
   def interrupt_matching(%__MODULE__{pending: pending} = caster, match?, cast_result, guid \\ nil) do
     {stopped, kept} = Map.split_with(pending, fn {_id, cast} -> match?.(cast.spell4) end)
 
-    {caster, actions} = interrupt_pending(%{caster | pending: stopped}, cast_result, guid)
-    {%{caster | pending: Map.merge(caster.pending, kept)}, actions, stopped}
+    {caster, actions} = interrupt_pending(caster, stopped, kept, cast_result, guid)
+    {caster, actions, stopped}
   end
 
   # A cancelled charge must not fire at key-up, on its timer, or from a held-key repeat.
@@ -3938,6 +3961,9 @@ defmodule BezgelorWorld.Spell.Caster do
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # false: set off by the server (a proxy, a periodic, a script), not pressed by the player.
       user_initiated: user_initiated?(request),
+      # The passives its press puts on that end with its channel (`channel_passives_gone/2`).
+      caster_guid: unit.guid,
+      channel_passives: DesignedLinks.while_channeling(spell4),
       # The spell the press named when this cast is its class-mechanic alternate (`with_pressed/3`).
       pressed_spell4_id: Map.get(request, :pressed_spell4_id),
       periodic_origin: Map.get(request, :periodic_origin, false),

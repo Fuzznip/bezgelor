@@ -111,7 +111,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Path.Settler
   alias BezgelorWorld.Spell.{CCResilience, InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
-  alias BezgelorWorld.Spell.{ForcedAction, PersonalSpellModifiers, SpellModification}
+  alias BezgelorWorld.Spell.{DesignedLinks, ForcedAction, PersonalSpellModifiers, SpellModification}
   alias BezgelorWorld.Spell.ThreatControl
 
   # Scene states a script puts on its players until it takes them off: the client's own flavor
@@ -1061,11 +1061,17 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   defp persistence(effect, spell4) do
     row = BezgelorData.Store.get_spell4_aura(spell4.id)
 
+    # A passive its ability's channel holds (Meditate's 55281) ends with the channel, not by this row.
+    row_caster =
+      if DesignedLinks.while_channeling?(spell4.id),
+        do: 0,
+        else: Map.get(row, :prerequisiteIdCasterPersistence, 0)
+
     [
       Map.get(effect, :prerequisiteIdTargetPersistence, 0),
       Map.get(effect, :prerequisiteIdCasterPersistence, 0),
       Map.get(row, :prerequisiteIdTargetPersistence, 0),
-      Map.get(row, :prerequisiteIdCasterPersistence, 0)
+      row_caster
     ]
     |> Enum.filter(&(is_integer(&1) and &1 > 0))
     |> Enum.uniq()
