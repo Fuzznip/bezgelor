@@ -205,6 +205,36 @@ defmodule BezgelorWorld.Spell.CarriedBuffsTest do
     assert auras[2].expires_at == 10_000
   end
 
+  test "a periodic buff keeps its next tick across two transfers without catching up missed ticks" do
+    aura = %{
+      caster_guid: 7,
+      spell4_id: @statue,
+      effect_id: 1,
+      effect_unique_id: 2,
+      periodic: %{tick_ms: 2_500, kind: :heal},
+      duration: 12_000,
+      type: 4
+    }
+
+    restore = fn auras, left, arrived ->
+      [buff] = CarriedBuffs.of(auras, left)
+      request = CarriedBuffs.request(buff, 7, arrived)
+      marked = CarriedBuffs.mark(aura, request)
+      {restored, _} = BezgelorWorld.Spell.Auras.add(%{}, marked, arrived, marked.carried)
+      restored
+    end
+
+    {start, _} = BezgelorWorld.Spell.Auras.add(%{}, aura, 0)
+    assert start[2].next_tick_at == 2_500
+    first = restore.(start, 500, 1_100)
+    assert first[2].next_tick_at == 2_500
+    second = restore.(first, 2_000, 8_100)
+    assert second[2].next_tick_at == 10_000
+    assert second[2].expires_at == 12_000
+    assert {^second, []} = BezgelorWorld.Spell.Auras.advance_ticks(second, 9_999)
+    assert {_, [_]} = BezgelorWorld.Spell.Auras.advance_ticks(second, 10_000)
+  end
+
   test "a queued restoration belongs only to the visit that requested it", %{id: id} do
     zone = start_zone([])
     guid = arrive(zone, id)
