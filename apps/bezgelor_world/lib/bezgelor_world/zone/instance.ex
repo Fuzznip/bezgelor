@@ -7929,7 +7929,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # 197). After the interrupt above, which would otherwise stop the casts these procs start.
     state = Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
     state = Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
-    absorbs_ended(state, guid, Map.get(changes, :events, []))
+    state = absorbs_ended(state, guid, Map.get(changes, :events, []))
+    aura_ended_procs(state, guid, Map.get(changes, :events, []))
   end
 
   # Absorbs on `guid` ended: spent by a hit, run out, or taken off (a dispel, a cancel, another
@@ -10611,6 +10612,24 @@ defmodule BezgelorWorld.Zone.Instance do
       fire_player_procs(state, target, trigger, caster,
         source: %{spell4_id: aura.spell4_id, root_spell4_id: Map.get(aura, :root_spell4_id, 0)}
       )
+    else
+      _ -> state
+    end
+  end
+
+  # Spells' auras on the player ended, however they did (switched off, a failed persistence condition, their
+  # time): its procs on that (`Spell.Procs` trigger 69, the ended spell as the source; Readiness on Spell
+  # Surge's buff). A dead player casts nothing (`update_caster_actions/4`).
+  defp aura_ended_procs(state, _guid, []), do: state
+
+  defp aura_ended_procs(state, guid, events) do
+    with %{auras: held} when map_size(held) > 0 <- state.player_info[guid],
+         true <- Procs.watches?(held, :aura_ended) do
+      events
+      |> PlayerAuras.ended_spells(held)
+      |> Enum.reduce(state, fn spell4_id, state ->
+        fire_player_procs(state, guid, :aura_ended, nil, source: %{spell4_id: spell4_id, root_spell4_id: 0})
+      end)
     else
       _ -> state
     end

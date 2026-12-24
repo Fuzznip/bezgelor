@@ -87,6 +87,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 150 / 152 | the holder's Focus changed / went down (`Zone.Instance`: a paid cost, a spell's change, regeneration) | every row on them reads Focus (vital 15) in its conditions: the rune specials "Life Force" (150, Focus at least / below 30%) and "Reserve Capacitor" (150, below 30%), the crafted item specials on 152 (Focus between 70-75%, 45-50%, 20-25%: a drop through the band), the Medic and Spellslinger Insight rows (152, Focus below 100%); the AMPs' tooltips: "While at or above ? Focus gain 5% Intensity. While below ? Focus gain 0.1% Focus Recovery" (Fury: two rows on 150, Focus at least / below 50%, each buff lasting while its caster persistence holds), "When your Focus drops below ?, generate 150 Focus every ?s for 8s. Can only occur every 120s" (Desperation, 152: Focus below 15% and not under its 120 s cooldown 61168). Only the two AMPs listen (`@focus_changed_amps`, `@focus_spent_amps`); a Fury buff already on or one its own persistence would take off at once is not cast again (as on trigger 40) |
   | 95 | the holder's Resource1 went up through a spell (`Zone.Instance`): the Esper's Psi Points, the Warrior's Kinetic Energy | the AMPs' tooltips: "Building Kinetic Energy grants you an Empower and a Defense for 5s" (Kinetic Amplifier, its row's 1 s window being the "Can only occur every" of the tooltip), True Sight (Esper). Only these two AMPs listen |
   | 29 | the holder gained an aura (`Zone.Instance`, any caster; the source is the aura's spell) | Void Stone's tooltip: "Entering the Void or casting Gather Focus conjures a Void Stone" (row 138494, filter group 739: exactly the Void Slip and Gather Focus buffs of Spell4Aura); the old Esper Bulwark milestone names Phantasmal Armor's group 244. Only Void Stone listens (`@aura_gained_amps`); the Esper rune set and the deprecated milestone stay off |
+  | 69 | a spell's aura on the holder ended, however it ended (`Zone.Instance`; the source is the aura's spell) | Readiness' row 136274 names Spell Surge's buff (Spell4 47439), holds in combat (condition 903) and casts the same 57139 as its trigger-57 row: "While in combat and Spell Surge is inactive, restore an additional 3 Spell Power every ?s"; That's All You Got?'s Defense (41141) names the AMP's own spell (base 25342) and casts "Remove Buff" (42314), Grapple's "T8 Proc" (74553) names Grapple (49514) and casts "T8 Snare". Only Readiness listens (`@aura_ended_amps`); those two, the rune sets, the Levian Bay copy and the deprecated rows stay off |
   | 2 | the holder (or its pet) killed a player (`Zone.Instance`; a duel's defeat is none) | the AMPs' tooltips: "Killing a player grants an Empower" (Antigen Isolation), "Killing an enemy player restores 10 Spell Power" (Headhunter); the PvP item set "BEAX" and the crafted shoulder specials. Only the two AMPs listen (`@killed_player_amps`) |
   | 11 / 214 | the holder moved / stood still again (fired for the Esper's Tactician and the procs that remove a server-shown action bar, 31317, only; `Spell.EsperProcs`) | Tactician (57745): trigger 11 force-removes its buff "while standing still" (text 500957), trigger 214 casts the "Standing still for 1s" proxy again (text 500944); "Remove if moving" rows (31317) carry trigger 11 |
 
@@ -212,6 +213,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @focus_changed 150
   @focus_spent 152
   @aura_gained 29
+  @aura_ended 69
 
   # Esper events (Spell.EsperProcs) are limited to the named proc spells.
   # The paid Actuator event reuses trigger 10 but has its own exact-row gate.
@@ -595,6 +597,13 @@ defmodule BezgelorWorld.Spell.Procs do
   @affinity_carriers [79_078, 79_079] ++ Enum.to_list(79_113..79_128)
   @affinity_casts [39_063] ++ Enum.to_list(49_739..49_746)
   @affinity_spells @affinity_carriers ++ @affinity_casts
+
+  # Trigger 69 (a spell's aura on the holder ended).
+  @aura_ended_amps [
+    # Spellslinger, Readiness: "While in combat and Spell Surge is inactive ..." (row 136274 -> 57139 when Spell
+    # Surge's buff 47439 ends in combat; its trigger-57 row starts it on entering combat, `@combat_amps`)
+    57_138
+  ]
   @only_spells %{
     @attack_deflected => @deflected_amps,
     @took_crit => @took_crit_amps,
@@ -637,6 +646,7 @@ defmodule BezgelorWorld.Spell.Procs do
     @focus_changed => @focus_changed_amps,
     @focus_spent => @focus_spent_amps,
     @aura_gained => @aura_gained_amps,
+    @aura_ended => @aura_ended_amps,
     # True Sight (Esper) and Kinetic Amplifier (Warrior: "Building Kinetic Energy grants you an Empower and a
     # Defense for 5s", row 141706 -> 60877)
     @resource_gained => [57_786, 59_051],
@@ -822,6 +832,7 @@ defmodule BezgelorWorld.Spell.Procs do
       focus_changed: @focus_changed,
       focus_spent: @focus_spent,
       aura_gained: @aura_gained,
+      aura_ended: @aura_ended,
       heal_landed: @spell_landed
     }
 

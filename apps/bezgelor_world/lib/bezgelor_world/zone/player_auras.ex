@@ -585,6 +585,18 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     {:to_all, :server_unit_stealth, PacketWriter.to_binary(writer)}
   end
 
+  @doc """
+  The spells whose last aura on the player `events` took away, `held` being the auras now on it. A spell
+  recast or refreshed (its old aura `:replaced`) is still held, so it has not ended.
+  """
+  @spec ended_spells([Auras.event()], map()) :: [non_neg_integer()]
+  def ended_spells(events, held) do
+    for {:removed, %{spell4_id: spell4_id}, _reason} <- events,
+        not Enum.any?(held, fn {_id, aura} -> aura.spell4_id == spell4_id end),
+        uniq: true,
+        do: spell4_id
+  end
+
   @doc "What `events` changed (see the module doc)."
   @spec changes(map(), map(), [Auras.event()]) :: map()
   def changes(before, after_auras, events) do

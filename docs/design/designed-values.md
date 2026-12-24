@@ -1408,6 +1408,14 @@ Within each area the most gameplay-relevant entries come first.
   Debilitative Armor's "apply an Expose to your attacker"); for 145, the
   tooltips of the 117 rows that use it (Pyropulse, Probing Strike, Reactive
   Armor: "critical hit or heal"). Where: `spell/procs.ex`. Status: designed.
+- **Proc trigger 69 is a spell's aura on the holder ending, for Readiness only** (2026-12-24, GitHub #2911). No
+  source names the trigger. Readiness' row 136274 names Spell Surge's buff (Spell4 47439), needs combat
+  (Prerequisite 903) and casts the buff 57139 its trigger-57 row casts on entering combat; the tooltip says "While in
+  combat and Spell Surge is inactive". That's All You Got?'s Defense (41141, "Remove Buff") and Grapple's "T8 Proc"
+  (74553, "T8 Snare") name the spell that ended in the same way, but do not listen. It fires once for a spell whose last
+  aura left the player, whatever ended it; a recast that replaces the aura is no end. Where: `spell/procs.ex`
+  `@aura_ended_amps`, `zone/player_auras.ex` `ended_spells/2`, `Zone.Instance` `aura_ended_procs/3`. Test:
+  `test/combat/readiness_rearm_test.exs`. Status: derived.
 - **A caster persistence condition on another unit reads the caster** (2026-12-14, GitHub #2142). A
   condition that compares the unit with another (type 60, the stacks of an aura that unit put on it) in an
   aura's caster persistence (Spell4Effects prerequisiteIdCasterPersistence), on landing and on every check
