@@ -492,6 +492,33 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     refute Enum.any?(bag(p2.character.id), &(&1.item_id == green.drop.item_id))
   end
 
+  test "a Need for a piece only the other faction can wear counts as Greed", ctx do
+    config = Application.get_env(:bezgelor_world, :loot)
+    Application.put_env(:bezgelor_world, :loot, Map.put(config, :roll_time_ms, 60_000))
+    a = join(ctx.zone, player("Exo", level: 10), :a)
+    b = join(ctx.zone, player("Domi", level: 10), :b, @position, 166)
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 2, loot_threshold: 3, harvest_rule: 0})
+    exile_only = &(elem(BezgelorData.get_item(&1.drop.item_id), 1).faction_required == 167)
+
+    # About one kill in four of Pusbelly gives such a piece.
+    piece =
+      Enum.find_value(1..100, fn _ ->
+        kill(ctx.world_id, spawn_creature(ctx.world_id, 54_868, 50), a)
+        Enum.find(drops(ctx.pid), &(&1.state == :rolling and &1.drop.kind == :item and exile_only.(&1)))
+      end)
+
+    assert piece, "no Exile piece in 100 kills"
+    Instance.loot(ctx.zone, b.guid, {:roll, piece.id, :need})
+    kept = Enum.find(drops(ctx.pid), &(&1.id == piece.id))
+    assert {:greed, _value} = kept.rolls[b.guid]
+
+    # The Exile's Need stays one, and wins whatever the numbers are.
+    flush(:a)
+    Instance.loot(ctx.zone, a.guid, {:roll, piece.id, :need})
+    {{winner, _}, _rolls} = decode_winner(packet(:a, :server_loot_winner))
+    assert winner == a.cid
+  end
+
   # The client prints a roll ("X rolled N for <item>", the LootRoll event) only for the entries of
   # ServerLootWinner's roll list (FUN_1403db610 loops over OtherRolls and calls FUN_140428ac0, which
   # fires LootRoll with the value); the winner's own LootRoll only fires LootRollWon, which carries no

@@ -107,7 +107,7 @@ defmodule BezgelorWorld.Loot.RollerTest do
       assert faction_of(id) in [0, elem(looter, 1)]
     end
 
-    # A mixed group: each piece is one of the two can use, by both.
+    # A mixed group: one of the two can use each piece, by class and by faction.
     pair = [{@warrior, @exile}, {@esper, @dominion}]
     for kill <- kills(profile, 400, classes: pair), id <- gear_of(kill), do: assert(Enum.any?(pair, &Loot.usable_by?(Loot.gear_item(id), &1)))
   end
@@ -142,7 +142,7 @@ defmodule BezgelorWorld.Loot.RollerTest do
     assert Enum.any?(kills(gargantua, 200, classes: [@warrior, @esper]), &(only.(gear_of(&1), @warrior) and only.(gear_of(&1), @esper)))
   end
 
-  test "every boss with a list of its own stands in Malgrave's world once; Gargantua comes with his event" do
+  test "every boss with a list of its own stands in world 1061 once; Gargantua comes with his event" do
     {:ok, %{creature_spawns: captured}} = BezgelorData.Store.get_creature_spawns(1061)
     ids = Enum.map(captured, & &1.creature_id) ++ Enum.map(BezgelorWorld.DesignedSpawns.for_world(1061), & &1.creature_id)
     tables = Application.app_dir(:bezgelor_data, "priv/data/loot/imbuements.json") |> File.read!() |> Jason.decode!()

@@ -99,7 +99,7 @@ defmodule BezgelorWorld.Loot.Inspect do
       family_meat: meats,
       sign: Enum.any?(Loot.signs(), &(&1.id == item_id)),
       gear: if(bosses == [], do: Loot.gear_item(item_id)),
-      bosses: for(id <- bosses, do: %{creature_id: id, name: Map.get(Profile.for_creature(id, 50) || %{}, :name)})
+      bosses: for(id <- bosses, do: %{creature_id: id, name: BezgelorData.Names.name(:creature, id)})
     }
   end
 

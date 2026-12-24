@@ -3766,17 +3766,17 @@ table or NF data has drop rates) and **to tune**.
   none of the captures and are placed for this (next entry). Where: `tools/loot/imbuement_drops.py` ->
   `loot/imbuements.json`; `Loot.boss_items/1`; `Loot.Roller`. Status: reference (who drops what, the weights), derived
   (the pool), designed (the number of pieces).
-- **Six rares of Malgrave's north are placed: Maldak, Flametongue, Slab, Final Flight, Growth and Fool's Gold**
-  (2026-12-24; Creature2 54876, 54928, 54929, 54930, 54932 and 59851). NexusForever's captures have the other fifteen
-  rares with a list of their own but none of these, so 45 imbuement items could not be had, all 20 of quest 9529 among
-  them. Each stands once, where Jabbithole's users saw it most ([Datacube](https://datacube.nexus): the densest 8 m of
-  21 to 98 sightings). For the captured rares that stand still (Flood, The Enlightened, Bogus Fraz, Wretch the Impure)
-  the middle of the sightings lies 1 to 5 m from the capture. Flametongue and Final Flight stand beside and on the
-  rock that is there. Maldak was seen over 200 m, so he walked; his way is not known and he stands still. Respawn: 5
-  minutes, as every captured rare of the two zones. They fight with their auto attack alone, as the captured ones do:
-  what the archive lists for them (Fool's Gold: Explosive Debris, Smash, Crush, Brow Beat, Maelstrom, Rock Swipe) is
-  in no table here. Where: `designed_scenery.json`. Status: reference (the places), derived (the respawn), guess
-  (heights, facings, that each stands still).
+- **Six rares of The Defile and Blighthaven are placed: Maldak, Flametongue, Slab, Final Flight, Growth and Fool's
+  Gold** (2026-12-24; Creature2 54876, 54928, 54929, 54930, 54932 and 59851). NexusForever's captures have the other
+  fifteen rares with a list of their own but none of these, so 45 imbuement items could not be had, all 20 of quest
+  9529 among them. Each stands once, where Jabbithole's users saw it most ([Datacube](https://datacube.nexus): the
+  densest 8 m of 21 to 98 sightings). For the captured rares that stand still (Flood, The Enlightened, Bogus Fraz,
+  Wretch the Impure) the middle of the sightings lies 1 to 5 m from the capture. Flametongue and Final Flight stand
+  beside and on the rock that is there. Maldak was seen over 200 m, so he walked; his way is not known and he stands
+  still. Respawn: 5 minutes, as every captured rare of the two zones. They fight with their auto attack alone, as the
+  captured ones do: what the archive lists for them (Fool's Gold: Explosive Debris, Smash, Crush, Brow Beat,
+  Maelstrom, Rock Swipe) is in no table here. Where: `designed_scenery.json`. Status: reference (the places), derived
+  (the respawn), guess (heights, facings, that each stands still).
 - **Smart loot:** 100% of gear rolls pick from what the looter can use, by class (Item2Category.itemProficiencyId ->
   ItemProficiency bit against Class.startingItemProficiencies) and by faction (Item2.faction2IdRequired); for a group,
   one random member's class and faction. Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
@@ -3836,8 +3836,8 @@ table or NF data has drop rates) and **to tune**.
   Round robin: one member per drop in turn (counter per group), exclusive for
   60 s then free for all. Need before greed: 60 s to roll; need beats greed,
   then the higher 1-100 roll, ties by a draw; a missed roll or a leaver is a
-  pass; all pass -> free for all; Need from a class that can't use the item
-  counts as Greed. Master: the group leader assigns to a member within 100
+  pass; all pass -> free for all; Need from a member who can't
+  use the item, by class or by faction, counts as Greed. Master: the group leader assigns to a member within 100
   units; after 120 s or if the master leaves, free for all. Master
   assignments are announced with ServerLootWinner value 0xFFFFFFFF. Where:
   `Loot.Config` `roll_time_ms`, `round_robin_ffa_after_ms`,

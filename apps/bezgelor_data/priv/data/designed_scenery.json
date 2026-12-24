@@ -7442,7 +7442,7 @@
    "quest_id": 0,
    "stand_in": false,
    "role": "kill",
-   "basis": "The rare Final Flight, in none of the captures. Reference: the place, the densest of the 27 places where Jabbithole's users saw it (creature 26761 on https://datacube.nexus; 13 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain, aside of a prop) and the facing. Whether it walked is not known: one unit stands still.",
+   "basis": "The rare Final Flight, in none of the captures. Reference: the place, the densest of the 27 places where Jabbithole's users saw it (creature 26761 on https://datacube.nexus; 13 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the rock that is there, 0.7 m above the terrain) and the facing. Whether it walked is not known: one unit stands still.",
    "provenance": "guess"
   },
   {

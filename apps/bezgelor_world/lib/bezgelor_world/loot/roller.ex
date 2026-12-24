@@ -252,7 +252,7 @@ defmodule BezgelorWorld.Loot.Roller do
   def looter(%{class: class}), do: class
   def looter(_character), do: nil
 
-  @doc "A gear item of `quality` for a profile and its looters' classes, or nil."
+  @doc "A gear item of `quality` for a profile and its looters (`looter/1` or a class id), or nil."
   @spec gear_item(Profile.t(), pos_integer(), map(), [Loot.looter()], (-> float())) :: map() | nil
   def gear_item(%Profile{level: level}, quality, config, classes, rand) do
     band = config.gear_level_band
