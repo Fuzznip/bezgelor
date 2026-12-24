@@ -1189,11 +1189,24 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   defp polymorph_cc?(t, effect, spell4, caster),
     do:
       t.unit.guid == caster.guid and Map.get(caster, :type) == :player and
+        ability_restriction?(effect) and combat_disguise?(Map.get(spell4, :id))
+
+  @doc "Whether a disguise locks the player's abilities until combat removes it."
+  @spec combat_polymorph?(integer()) :: boolean()
+  def combat_polymorph?(spell4_id) do
+    combat_disguise?(spell4_id) and
+      Enum.any?(BezgelorData.Store.get_spell4_effects(spell4_id), &ability_restriction?/1)
+  end
+
+  defp ability_restriction?(effect),
+    do:
+      Map.get(effect, :effectType) == @effect_cc_state_set and
         Map.get(effect, :dataBits00) == @cc_ability_restriction and
         Map.get(effect, :targetFlags) == 1 and
-        (Map.get(effect, :durationTime) || 0) == 0 and
-        until_removed_disguise?(Map.get(spell4, :id)) and
-        ends_in_combat?(Map.get(spell4, :id))
+        (Map.get(effect, :durationTime) || 0) == 0
+
+  defp combat_disguise?(spell4_id),
+    do: until_removed_disguise?(spell4_id) and ends_in_combat?(spell4_id)
 
   defp until_removed_disguise?(spell4_id),
     do:

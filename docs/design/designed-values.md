@@ -725,12 +725,13 @@ Within each area the most gameplay-relevant entries come first.
   the last step, since nothing says the player walked back to the giver in their own look.
   Where: `Scripts.VeggingOut`. Status: reference (that it is taken off, and its visual), designed (the moment).
 
-- **A Disguise row lands at its own delay** (2026-12-24, GitHub #3324). A Disguise row (Spell4Effects 31) with a
-  `delayTime` later than its spell's earliest row puts its aura on that much after the cast; it was put on with the
-  first row. The splorg and the rowsdower of "Crafty Critter" (47545, 47578: 500 ms) play their flash at once and
-  change the player under it, as the quest's recording shows (youtube ARysIPJ9RPw, 20:15.8 to 20:16.2). 34 rows of the
-  544 have such a delay. Where: `Spell.Caster` (`disguise_delay/2`). Status: established (the rows; the two recorded),
-  derived for the others.
+- **A polymorph that ends in combat plays its flash first** (2026-12-24, GitHub #3324). The splorg and
+  rowsdower potions in "Crafty Critter" (47545 and 47578) play their flash at once. The Disguise row
+  (Spell4Effects 31) changes the player 500 ms later, using the row's delay relative to the first effect.
+  The recording shows the change under the flash (YouTube ARysIPJ9RPw, 20:15.8 to 20:16.2). This timing
+  applies to disguises that lock the player's abilities and end in combat. Other player disguises keep
+  the existing 800 ms lead for model changes, including Clone Blackheart Detonator.
+  Where: `Spell.Caster.late_look/5`. Status: recorded sequence, timing derived from the effect rows.
 
 - **A polymorph that a fight ends holds its player's abilities** (2026-12-24, GitHub #3324). An AbilityRestriction (27)
   row aimed at the caster alone, until removed, lands when its spell also has a Disguise until removed and the spell's

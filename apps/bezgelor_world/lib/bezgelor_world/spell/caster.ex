@@ -6538,9 +6538,13 @@ defmodule BezgelorWorld.Spell.Caster do
     late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
     landed = Enum.drop(actions, length(before))
 
-    if late > 0 and landed != [] and Map.get(t.unit, :type) == :player,
-      do: {targets, before ++ [{:impact, max(late - @look_lead_ms, 0), t.unit.guid, landed, nil}], proxies},
-      else: acc
+    if late > 0 and landed != [] and Map.get(t.unit, :type) == :player do
+      # A combat polymorph plays a flash first. Applying the model lead would erase that gap.
+      delay = if AuraEffects.combat_polymorph?(spell4.id), do: late, else: max(late - @look_lead_ms, 0)
+      {targets, before ++ [{:impact, delay, t.unit.guid, landed, nil}], proxies}
+    else
+      acc
+    end
   end
 
   defp late_look(acc, _before, _effect, _t, _spell4), do: acc
