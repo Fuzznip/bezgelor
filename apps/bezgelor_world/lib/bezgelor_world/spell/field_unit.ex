@@ -44,8 +44,9 @@ defmodule BezgelorWorld.Spell.FieldUnit do
 
   **Designed** (docs/design/designed-values.md, "Spells: auras and effects"):
 
-    * the unit goes with its cast: when the cast's ServerSpellFinish goes out, or when the cast
-      ends without running (interrupted, cancelled); at the latest `max_lifetime_ms/0` after it
+    * the unit goes with its cast: when the cast's ServerSpellFinish goes out, or as long after it as
+      the client still draws a circle of a cast proxied at the unit (GOOP Cannon's shot, 1 s); at
+      once when the cast ends without running (interrupted, cancelled); at the latest `max_lifetime_ms/0` after it
       appeared (a caster who left the zone);
     * it is never one of the units a telegraph or an AoE takes (it is the point itself), never a
       unit the spell is said to have hit (quest SpellSuccess credit), and it can't be attacked

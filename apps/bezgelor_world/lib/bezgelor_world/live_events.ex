@@ -81,6 +81,15 @@ defmodule BezgelorWorld.LiveEvents do
   def active, do: for(%{id: id} <- definitions(), active?(id), do: id)
 
   @doc """
+  The PublicEvent ids of the events that are on: the ones every client is told
+  (ServerPublicEventTriggerUiUpdates), and what a prerequisite of type PublicEvent (117) that names a
+  live event asks for.
+  """
+  @spec public_event_ids() :: [non_neg_integer()]
+  def public_event_ids,
+    do: for(event <- definitions(), active?(event.id), id <- event.public_event_ids, do: id)
+
+  @doc """
   Does one of our events carry the client's live event id `live_event_id`? Winterfest and the SuperMall
   both carry 14.
   """

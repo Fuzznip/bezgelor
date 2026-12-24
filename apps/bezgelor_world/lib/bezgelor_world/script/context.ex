@@ -80,6 +80,14 @@ defmodule BezgelorWorld.Script.Context do
 
   # -- players ---------------------------------------------------------------------
 
+  @doc "Is `unit_id` a unit the player's client is not sent: used up, hidden by a script or by its own visibility gate?"
+  def unseen?(%__MODULE__{z: z}, player_guid, unit_id),
+    do: BezgelorWorld.Zone.Instance.unseen?(z.player_info[player_guid] || %{}, unit_id)
+
+  @doc "Is the player still in this script's range since its last on_enter_range, on the same visit?"
+  def in_range?(%__MODULE__{z: z, key: key}, guid),
+    do: MapSet.member?(z.scripts.instances[key].in_range, guid)
+
   @doc "Every player in the zone."
   def players(%__MODULE__{z: z}) do
     for {guid, info} <- z.player_info, %Entity{} = e <- [z.entities[guid]], do: player_view(e, info)
@@ -168,6 +176,14 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "The unit id of this ride on `creature_id`, or nil if the player is not riding one."
+  def mount_guid(%__MODULE__{z: z}, guid, creature_id) do
+    case z.player_info[guid] do
+      %{mount: %{creature_id: ^creature_id, guid: ride}} -> ride
+      _ -> nil
+    end
+  end
+
   @doc "Live players within `range` of `position`."
   # Tested alive, then in range, on the entity and its info before each player's view is built (the
   # view's `alive?` and position are these): the same players, in the same order, as `players/1`
@@ -243,7 +259,7 @@ unit the player already used (a taken flag) checks this before acting on the pla
   @doc "The holdout beacon visible to this participant, or zero if there is none."
   def holdout_beacon(%__MODULE__{z: z}, player, beacon, ids) when is_integer(beacon) and beacon > 0 do
     limited = Map.get(z, :faction_limited, %{})
-    faction = get_in(Map.get(z, :player_info, %{}), [player, :character, :faction_id])
+    faction = get_in(Map.get(z, :player_info, %{}), [player, :character, Access.key(:faction_id)])
 
     if is_integer(faction) and Map.get(limited, beacon, faction) != faction do
       index = Creatures.units_by_creature(z.zone_creatures)
@@ -327,6 +343,17 @@ unit the player already used (a taken flag) checks this before acting on the pla
         c.ai.state == :dead,
         not Map.get(c, :despawned, false),
         do: creature_view(c)
+  end
+
+  @doc """
+  The units (guids) of a Creature2 id that were placed within `range` metres of `{x, z}`, wherever they are now: one that
+  fights elsewhere, a body and one waiting to come back count as well.
+  """
+  def placed_at(%__MODULE__{z: z}, creature_id, {px, pz}, range) do
+    for {guid, true} <- Map.get(Creatures.units_by_creature(z.zone_creatures), creature_id, %{}),
+        %{spawn_position: {x, _y, z}} <- [z.zone_creatures.creatures[guid]],
+        :math.sqrt((x - px) ** 2 + (z - pz) ** 2) <= range,
+        do: guid
   end
 
   @doc "Live creatures within range of a position."
