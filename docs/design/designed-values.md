@@ -20499,11 +20499,12 @@ Sources: [D4] the Drop 4 patch notes (2015-02-03, the Wayback copy of the forum 
 - **Damage scale 0.08.** Basis: #169. Status: designed.
 - **Soft enrage after 10 minutes (damage scale x3) on every boss.** Basis: guess (no source; the longest optional time of a
   room is Chronophobia's 10 minutes). Where: `enrage`. Status: guess.
-- **The run: rooms 2 and 4 are Bev-O-Rage and Slimy Feast in either order, room 6 is Hut-Hut; rooms 1, 3, 5 are three
+- **The run: room 2 is Slimy Feast, room 4 Bev-O-Rage, room 6 Hut-Hut; rooms 1, 3, 5 are three
   distinct draws from the seven built event rooms; Proto-Plunge is not drawn.** Basis: reference for "6 rooms, 1/3/5 random"
   and "randomly selected event rooms" ([D4]), derived for the three boss slots ("Boss 1/2/3 Medal Holder", 4660-4662),
-  reference for Hut-Hut being the final boss, reference for Slimy Feast before Bev-O-Rage in one run (a 2016 run,
-  https://www.youtube.com/watch?v=eZsj02Rm_NA, Bev-O-Rage at 23:46); that the two are drawn is a guess. Where: `routes.order`, `Scripts.UltimateProtogames.plan/1`. Status: guess.
+  reference for Hut-Hut being the final boss, reference for Slimy Feast always before Bev-O-Rage (a player who ran it on retail; a 2016 run,
+  https://www.youtube.com/watch?v=eZsj02Rm_NA, Bev-O-Rage at 23:46). The same player says the event rooms come in three
+  groups, one per event slot; until the groups are known, each slot draws from the whole pool (guess). Where: `routes.order`, `Scripts.UltimateProtogames.plan/1`. Status: guess.
 - **Between rooms: the group is put at the next start 20 s after a boss room is done (6 s after an event room); the room
   begins when a living player steps out of the starter ring (10 m around the start), checked from 6 s after arrival; the
   turnstile objectives 3271-3275 count the transfers.** Basis: reference for the ring starting the room ("someone ran out

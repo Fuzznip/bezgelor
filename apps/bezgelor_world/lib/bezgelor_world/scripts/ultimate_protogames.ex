@@ -7,8 +7,8 @@ defmodule BezgelorWorld.Scripts.UltimateProtogames do
 
     * the group starts in the **lobby** with a Start Button (Creature2 65900, objective 3250); activating it begins the run
       (the signal `"start"` does too: GM, tests);
-    * a **run** is six rooms. Rooms 2, 4 and 6 are the boss rooms: Bev-O-Rage and Slimy Feast in either order, then
-      Hut-Hut; rooms 1, 3 and 5 are drawn from the seven event rooms that are built (`routes.order`; `Application` env
+    * a **run** is six rooms. Rooms 2, 4 and 6 are the boss rooms: Slimy Feast, Bev-O-Rage, then Hut-Hut (`routes.order`'s
+      order); rooms 1, 3 and 5 are drawn from the seven event rooms that are built (`routes.order`; `Application` env
       `:protogames_event_rooms` fixes the draw, the boss rooms then in the data's order, for tests and GMs);
     * a **room** (`Rooms`' data) is a start position, waves of creatures (timed, or each after the one before is down),
       bosses (the phase of the instance spawns), a way to be done (the boss down, the waves cleared, a timer, a kill count)
@@ -57,18 +57,17 @@ defmodule BezgelorWorld.Scripts.UltimateProtogames do
   def routes, do: (Instances.for_world(@world) || %{})["routes"] || %{}
 
   @doc """
-  The six rooms of a run: three event rooms drawn from the pool, between the boss rooms; the first two boss rooms come in
-  either order and the last is Hut-Hut. The `:protogames_event_rooms` env fixes the whole draw: those event rooms, and the
-  boss rooms in the data's order.
+  The six rooms of a run: three event rooms drawn from the pool, between the boss rooms, which come in the data's order
+  (Slimy Feast, Bev-O-Rage, Hut-Hut). The `:protogames_event_rooms` env fixes the event rooms.
   """
   def plan(pool \\ nil) do
     order = routes()["order"]
-    [first, second, last] = order["boss_rooms"]
+    bosses = order["boss_rooms"]
 
-    {events, bosses} =
+    events =
       case Application.get_env(:bezgelor_world, :protogames_event_rooms) do
-        keys when is_list(keys) and keys != [] -> {Enum.map(keys, &to_string/1), [first, second, last]}
-        _ -> {Enum.take_random(pool || order["event_pool"], 3), Enum.shuffle([first, second]) ++ [last]}
+        keys when is_list(keys) and keys != [] -> Enum.map(keys, &to_string/1)
+        _ -> Enum.take_random(pool || order["event_pool"], 3)
       end
 
     [e1, e2, e3] = Enum.take(events ++ events, 3)

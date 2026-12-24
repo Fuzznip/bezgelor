@@ -13,7 +13,7 @@ Of the **29,926** pieces of generated data on this page, **5,635** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,295 | 47.8% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,996 | 33.4% |
 
-Besides the data, 3,093 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 786 of them are guesses or still to be tuned.
+Besides the data, 3,095 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 786 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -124,10 +124,10 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 36 | 1.5% | 60 / 394 |
+| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 36 | 1.5% | 60 / 395 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 304 | 375 | 300 | 30.6% | 66 / 385 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 621 | 2,820 | 994 | 22.4% | 59 / 321 |
+| [Open world and spawns](#open-world-and-spawns) | 621 | 2,820 | 994 | 22.4% | 59 / 322 |
 | [Instances and bosses](#instances-and-bosses) | 1,898 | 10,506 | 6,948 | 35.9% | 53 / 277 |
 | [PvP](#pvp) | 4 | 23 | 31 | 53.4% | 24 / 64 |
 | [Economy and items](#economy-and-items) | 503 | 56 | 1,573 | 73.8% | 29 / 216 |
@@ -135,7 +135,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 6 | 447 | 6 | 1.3% | 41 / 88 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 110 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 415 / 1,102 |
-| **All** | 5,635 | 14,295 | 9,996 | 33.4% | 786 / 3,093 |
+| **All** | 5,635 | 14,295 | 9,996 | 33.4% | 786 / 3,095 |
 
 ## Combat and classes
 
@@ -177,7 +177,7 @@ The guesses, from `creature_pre_fight_look.json`:
 
 ### Combat and classes: chosen in code
 
-394 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 237 designed with a stated basis, 17 deviations from NexusForever, 80 taken from the client.
+395 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 238 designed with a stated basis, 17 deviations from NexusForever, 80 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -185,7 +185,7 @@ The guesses, from `creature_pre_fight_look.json`:
 | Classes and resources | 23 | 4 | 17 | 0 | 2 |
 | Combat: creatures | 61 | 8 | 44 | 0 | 9 |
 | Combat: player | 60 | 2 | 36 | 8 | 14 |
-| Death, corpses, respawn | 23 | 5 | 10 | 3 | 5 |
+| Death, corpses, respawn | 24 | 5 | 11 | 3 | 5 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 17 | 8 | 5 | 2 | 2 |
 | Movement: position save | 6 | 4 | 2 | 0 | 0 |
 | Movement: search squares | 4 | 1 | 3 | 0 | 0 |
@@ -1365,13 +1365,13 @@ The guesses, from `wurm_tunnels.json`:
 
 ### Open world and spawns: chosen in code
 
-321 entries in the [designed-values register](../design/designed-values.md): 59 guess or to tune, 178 designed with a stated basis, 8 deviations from NexusForever, 76 taken from the client.
+322 entries in the [designed-values register](../design/designed-values.md): 59 guess or to tune, 179 designed with a stated basis, 8 deviations from NexusForever, 76 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Designed spawns (#102) | 100 | 15 | 58 | 0 | 27 |
 | Mounts | 20 | 2 | 10 | 3 | 5 |
-| Public events | 102 | 24 | 54 | 4 | 20 |
+| Public events | 103 | 24 | 55 | 4 | 20 |
 | Travel and taxis | 21 | 3 | 14 | 1 | 3 |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 78 | 15 | 42 | 0 | 21 |
 
@@ -8517,7 +8517,7 @@ The guesses and the values still to tune:
 | Truthbound Exo-Lab (quest 5398, "The Ascendant Champion") | Vindicator Cyros (22461, level 24) stands 12.8 m in front of the Harbinger, and one group of three Truthbound (Initiate 23381, Vindicator 23383, Evocator 233... | guess |
 | Ultimate Protogames (dungeon, Level 1 and 2) | Boss health (one difficulty): Hut-Hut 2,400,000; Bev-O-Rage 2,538,856; Slimy Feast 2,500,014; Elemental Master 1,302,657; Warden 830,314; Mondo's Monstrosity... | reference / guess (untuned: Level 3, #250) |
 | Ultimate Protogames (dungeon, Level 1 and 2) | Soft enrage after 10 minutes (damage scale x3) on every boss. | guess |
-| Ultimate Protogames (dungeon, Level 1 and 2) | The run: rooms 2 and 4 are Bev-O-Rage and Slimy Feast in either order, room 6 is Hut-Hut; rooms 1, 3, 5 are three distinct draws from the seven built event r... | guess |
+| Ultimate Protogames (dungeon, Level 1 and 2) | The run: room 2 is Slimy Feast, room 4 Bev-O-Rage, room 6 Hut-Hut; rooms 1, 3, 5 are three distinct draws from the seven built event rooms; Proto-Plunge is n... | guess |
 | Ultimate Protogames (dungeon, Level 1 and 2) | Between rooms: the group is put at the next start 20 s after a boss room is done (6 s after an event room); the room begins when a living player steps out of... | guess |
 | Ultimate Protogames (dungeon, Level 1 and 2) | A room that fails (the Derby's 180 s, the marauders' 300 s) does not end the run; it gives no points. | guess |
 | Ultimate Protogames (dungeon, Level 1 and 2) | A wipe: the group is put back at the room's start 15 s after the last player died. | guess |

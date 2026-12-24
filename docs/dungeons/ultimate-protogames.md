@@ -703,7 +703,7 @@ fight order is therefore a guess, said so in each record.
 | Part | Level | Built | Not built (issues) |
 |---|---|---|---|
 | Lobby, entry, exit | 1 | `!instance enter 2980`, portal 68506 in, Start Button 65900 (activate or signal `start`), exit portal 67513 in the lobby and by the last room, no lockout | the teleporter creatures (#247) |
-| The run | 2 | six rooms: boss rooms 2, 4, 6 (Bev-O-Rage and Slimy Feast in either order, Hut-Hut last), three event rooms drawn from seven, transfers after the loot time, a room begins when a player leaves the starter ring, turnstile objectives counted, wipe regroup | which rooms fill the slots is a guess (#250) |
+| The run | 2 | six rooms: boss rooms 2, 4, 6 (Slimy Feast, Bev-O-Rage, Hut-Hut: a retail player), three event rooms drawn from seven, transfers after the loot time, a room begins when a player leaves the starter ring, turnstile objectives counted, wipe regroup | which rooms fill the slots is a guess (#250) |
 | Bev-O-Rage | 2 | Sparks and Beverage Barrage from hazard units, Tri Burst, Lazer Spark, Steam Blast, Carbonated Destruction (armor 0, MoO 79329, completes: half health), Reboot, burst of 20% | Anti-Theft shield (75 s cast), the gauntlet's obstacle course, coins (#249) |
 | Slimy Feast | 2 | food and bombs (eat or destroy), four buffs, Gastric Rupture (armor 0, MoO 72392), Acid Reflux, Heat Wave, Sputter, Splattered Parts, Devour; no soup, binge, purge, one of each | Hangry buffs (#249) |
 | Hut-Hut | 2 | Swipe, Tackle, linemen and special teams (fuse), Going All The Way as a shield to break (Fumble, Touchdown Vulnerability) or a score (Celebration Dance) | the football, Teamwork, Slick Moves, Extra Point (#247) |
@@ -752,7 +752,7 @@ A tester reaches any room by its name, whatever the draw was: `/c script signal 
 
 ## Open questions
 
-1. The room order rules (which rooms can be slots 1/3/5, and what fills 2/4/6): we run the three bosses as 2, 4, 6 (guess).
+1. The room order rules: the bosses are 2, 4, 6 (Slimy Feast, Bev-O-Rage, Hut-Hut, a retail player); the event rooms come in three groups, one per slot 1/3/5 (the same player), but which rooms are in which group is unknown, so each slot draws from all seven.
 2. Score values per objective and medal thresholds: designed (`docs/design/designed-values.md`, "Ultimate Protogames").
 3. Teleporter positions between room islands (the transfer is automatic).
 4. Most boss rotations: only ability names are documented; every order and cadence is a guess.
