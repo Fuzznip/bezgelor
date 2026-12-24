@@ -6471,6 +6471,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@absorb_end_links",
+          "ids": [
+            57044,
+            57656
+          ],
+          "issue": "#2911",
+          "reason": "Enhanced Shields (57044, only a Fluff) gives its Defense (57656) to the holder of its caster's absorb when the absorb ends (text 532584). The client's OnAbsorbEnd proxy (57655, row 137916) names both spells, but no client row casts it; a rule would need the client's link from an absorb to its proxy"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@channel_end_buffs",
           "ids": [
             32921,
