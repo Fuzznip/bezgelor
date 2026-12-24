@@ -152,6 +152,20 @@ defmodule BezgelorWorld.Quest.DominionReservesTest do
     refute_packet(:server_story_panel_custom_show, 300)
   end
 
+  test "the last projection cannot end a new connection to the same model" do
+    zone = zone()
+    {_id, guid} = pilot(zone, [1, 1, 1, 2])
+    first = state(zone).player_info[guid].mount.guid
+    trigger(zone, "Hand", :on_signal, [:do, [{:dismount, guid}, {:mount, guid, @probe}]])
+    second = state(zone).player_info[guid].mount.guid
+    refute first == second
+
+    trigger(zone, "DominionReserves", :on_timer, [{:end, guid}, first])
+    assert %{guid: ^second} = state(zone).player_info[guid].mount
+    refute_packet(:server_story_panel_custom_show, 300)
+    assert script_errors(zone) == []
+  end
+
   test "a projection made before its turn makes no copy and does not swallow the one made in its turn" do
     zone = zone()
     {id, guid} = pilot(zone, [1, 0, 0, 0])
