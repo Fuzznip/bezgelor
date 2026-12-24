@@ -198,6 +198,114 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     assert Registry.lookup(BezgelorProtocol.AbilityEntryGuard, p.character.id) == []
   end
 
+  for character <- [:other, :same], rejection <- [:expiry, :shutdown] do
+    test "a queued login (#{character} character, #{rejection}) leaves the account with its player",
+         ctx do
+      p = log_in(ctx.port, "Playing")
+      # On shutdown, keep the first player in a different, surviving zone.
+      # A second login of that character is offered the open-world return.
+      p = playing_during(p, unquote(rejection))
+      q = second_selection(ctx.port, p, unquote(character))
+      assert session(q).spawn_location.world_id == @open
+      zone = zone_pid(@home)
+      timer = session(q).ability_entry.timer
+      down = Process.monitor(q.connection)
+      asks_to_enter(q, zone)
+
+      owner = WorldManager.get_session(p.character.account_id).connection_pid
+      reject_login(unquote(rejection), zone, q.connection, timer)
+      assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+
+      assert owner == p.connection, "account changed hands before the zone took the login"
+      assert WorldManager.get_session(p.character.account_id).connection_pid == p.connection
+      assert Registry.lookup(BezgelorProtocol.AbilityEntryGuard, q.character.id) == []
+      if q.character.id != p.character.id, do: refute(BezgelorDb.WriteBehind.session?(q.character.id))
+      assert_active(p)
+      move_and_log_out(p)
+    end
+  end
+
+  test "an accepted login takes over the character and survives the old connection's logout", ctx do
+    p = log_in(ctx.port, "Playing")
+    q = second_selection(ctx.port, p, :same) |> loaded()
+    log_out(p)
+    assert_active(q)
+    move_and_log_out(q)
+  end
+
+  defp playing_during(p, :shutdown), do: p |> go_in() |> loaded()
+  defp playing_during(p, :expiry), do: p
+
+  defp second_selection(port, p, :same), do: select_character(port, p.character)
+
+  defp second_selection(port, p, :other) do
+    other = new_character(p.character.account_id, "Other")
+    select_character(port, other)
+  end
+
+  defp reject_login(:shutdown, zone, _, _) do
+    :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@open), zone)
+  end
+
+  defp reject_login(:expiry, zone, connection, timer) do
+    try do
+      assert is_integer(Process.cancel_timer(timer))
+      send(connection, {:timeout, timer, :ability_entry})
+    after
+      :ok = :sys.resume(zone)
+    end
+  end
+
+  defp assert_active(p) do
+    id = p.character.id
+    assert WorldManager.get_session_by_character(id).connection_pid == p.connection
+    assert :sys.get_state(BezgelorWorld.Progress.whereis(id)).connection == p.connection
+    assert BezgelorDb.WriteBehind.session?(id)
+
+    # Travel checks the caller's ownership of both the account and the exact visit.
+    ref = make_ref()
+    check = fn state -> {WorldManager.owns_entry?(:active, state.session_data), [], state} end
+    send(p.connection, {:run, self(), ref, check})
+    assert_receive {^ref, true}, 5_000
+  end
+
+  defp move_and_log_out(p) do
+    %{zone_key: {world, _} = key, entity_guid: guid} = session(p)
+    assert :sys.get_state(zone_pid(key)).player_info[guid].connection == p.connection
+    assert {:ok, %{position: {x, y, z}}} = Instance.get_entity(key, guid)
+    client = BezgelorWorld.GroupRun.move(p.client, {x + 1.0, y, z})
+
+    wait_until(fn ->
+      {:ok, %{position: {at, _, _}}} = Instance.get_entity(key, guid)
+      abs(at - (x + 1.0)) < 0.001
+    end)
+
+    # Only the zone knows this last step. The logout must save it even if
+    # the connection has already saved the position reported by the client.
+    Instance.player_moved(key, guid, {x + 2.0, y, z}, nil)
+    assert {:ok, %{position: {at, _, _}}} = Instance.get_entity(key, guid)
+    assert_in_delta at, x + 2.0, 0.001
+    log_out(%{p | client: client})
+    assert Instance.player_count(key) == 0
+    assert %{world_id: ^world, location_x: saved} = Characters.get_character(p.character.id)
+    assert_in_delta saved, x + 2.0, 0.001
+
+    if world == @efte do
+      assert %{logged_out_at: %DateTime{}} = BezgelorDb.Instances.get_return(p.character.id)
+    end
+
+    refute BezgelorDb.WriteBehind.session?(p.character.id)
+    wait_until(fn -> WorldManager.get_session(p.character.account_id) == nil end)
+  end
+
+  defp log_out(p) do
+    token = make_ref()
+    :sys.replace_state(p.connection, &put_in(&1.session_data[:logout], %{token: token, due: 0}))
+    send(p.connection, {:logout_due, token})
+    {client, _} = TestClient.expect(p.client, :server_logout)
+    TestClient.close(client)
+  end
+
   test "the zone stops while it takes the player in: still connected, and sent back", ctx do
     p = ctx.port |> log_in("Arriver") |> go_in()
     key = loading_key()
@@ -416,7 +524,17 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
         :ok = :sys.resume(manager)
       end
 
-    wait_until(fn -> asked_by?(zone, p.connection) end, 5_000)
+    connection = p.connection
+
+    wait_until(fn ->
+      {:messages, messages} = Process.info(zone, :messages)
+
+      Enum.any?(messages, fn
+        {:"$gen_call", {^connection, _}, {:enter, _, _, ^connection, _, _, _}} -> true
+        _ -> false
+      end)
+    end, 5_000)
+
     %{p | client: client}
   end
 
@@ -478,33 +596,35 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     %{p | client: TestClient.clear(p.client), connection: connection}
   end
 
-  defp select_character(port, name) do
-    email = "reset#{System.unique_integer([:positive])}@test.com"
-    {:ok, account} = Accounts.create_account(email, "password123")
-    session_key = :crypto.strong_rand_bytes(16)
-    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+  defp new_character(account_id, name) do
     {x, y, z} = @from
 
-    {:ok, character} =
-      Characters.create_character(account.id, %{
-        realm_id: ensure_realm().id,
-        name: name <> letters(System.unique_integer([:positive])),
-        sex: 0,
-        race: 1,
-        class: 1,
-        faction_id: 167,
-        level: 25,
-        world_id: @open,
-        world_zone_id: 0,
-        location_x: x,
-        location_y: y,
-        location_z: z
-      })
+    create_character!(account_id, %{
+      name: name <> letters(System.unique_integer([:positive])),
+      level: 25,
+      world_id: @open,
+      world_zone_id: 0,
+      location_x: x,
+      location_y: y,
+      location_z: z
+    })
+  end
+
+  defp select_character(port, name) when is_binary(name) do
+    account = create_account("reset")
+    select_character(port, new_character(account.id, name))
+  end
+
+  defp select_character(port, character) do
+    account = Accounts.get_by_id(character.account_id)
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+    before = Registry.lookup(BezgelorWorld.AccountConnections, account.id)
 
     client =
       port
       |> TestClient.connect()
-      |> TestClient.hello_realm(account.id, session_key, email)
+      |> TestClient.hello_realm(account.id, session_key, account.email)
       |> TestClient.send_packet(:client_character_list, <<>>)
       |> TestClient.expect(:server_character_list)
       |> elem(0)
@@ -514,7 +634,7 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
-    [{connection, _}] = Registry.lookup(BezgelorWorld.AccountConnections, account.id)
+    [{connection, _}] = Registry.lookup(BezgelorWorld.AccountConnections, account.id) -- before
     %{client: TestClient.clear(client), character: character, connection: connection}
   end
 
