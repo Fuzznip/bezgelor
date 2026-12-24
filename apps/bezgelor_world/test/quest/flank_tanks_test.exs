@@ -414,11 +414,15 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     # Both in Ring of Fire's band, 10 to 20 m off: a Leacher, and one of the strain that is in no group of the tank's spells.
     act(zone, [
       {:spawn, @leacher, beside(tank.arrival, 14.0), tag: :strain, level: 46},
-      {:spawn, 37_963, beside(tank.arrival, -14.0), tag: :other}
+      {:spawn, 37_963, beside(tank.arrival, -14.0), tag: :other},
+      {:set_flags, {:spawned, :strain}, %{passive: true, stationary: true}},
+      {:set_flags, {:spawned, :other}, %{passive: true, stationary: true}}
     ])
 
     [%{entity: %{guid: strain}}] = creatures_of(zone, @leacher, tank.arrival, 30.0)
     [%{entity: %{guid: other}}] = creatures_of(zone, 37_963, tank.arrival, 20.0)
+    disable_deflection(zone, strain)
+    disable_deflection(zone, other)
     start = state(zone).zone_creatures.creatures
 
     act(zone, [{:player_cast, low, 41_118, low}])
@@ -443,11 +447,7 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
 
     [%{entity: %{guid: strain, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
 
-    # Test the target on the first press without a random deflection.
-    :ok =
-      Instance.update_creature(zone, strain, fn creature ->
-        update_in(creature.entity, &Map.put(&1, :properties, %{33 => 0.0, 101 => 0.0}))
-      end)
+    disable_deflection(zone, strain)
 
     press = %{set: @vehicle_slot, index: 1, target: riding(zone, guid).guid, position: nil, client_cast_id: 1}
     assert Instance.bar_button(zone, guid, press) == :cast
@@ -479,6 +479,14 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
         end
       end
     end
+  end
+
+  # A deflection could hide a hit on the wrong group or look like a missed target.
+  defp disable_deflection(zone, guid) do
+    :ok =
+      Instance.update_creature(zone, guid, fn creature ->
+        update_in(creature.entity, &Map.put(&1, :properties, %{33 => 0.0, 101 => 0.0}))
+      end)
   end
 
   # ServerSpellStart's CasterId.
