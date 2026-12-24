@@ -11606,7 +11606,9 @@
    "tests": []
   },
   "93": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -11625,26 +11627,34 @@
     },
     {
      "kind": "data-correlation",
-     "note": "5 conditions; comparisons {1: 5}",
+     "note": "5 conditions; comparisons {1: 5}; objectId 38 in 23731 and 43043, 36 in 23732, 24119 and 43044; value 0 in all",
      "source": "Prerequisite.tbl"
-    }
-   ],
-   "hypotheses": [
+    },
     {
-     "confidence": "low",
-     "counter_evidence": [],
-     "evidence": [
-      "PrerequisiteType.tbl 93"
-     ],
-     "statement": "The condition tests what the failure text names ('Spell conditions not met'); which field (objectId or value) it compares, and how, is not known"
+     "kind": "client-table",
+     "note": "36 and 38 are the Spell4Base.spellClass values BuffDispellable and DebuffDispellable, the classes the SpellDispel rows beside these prerequisites take: Antidote 52480 (row 124056 class 38, refund row 144208 gated on 23731), Expulsion 50262 (cleanse 139681 class 38 and extra hit 119602 on 23731; purge 177346 class 36 and extra hit 139679 on 23732)",
+     "source": "Spell4Effects.tbl, Spell4Base.tbl"
+    },
+    {
+     "kind": "client-table",
+     "note": "Expulsion's tier text 517443: extra damage 'if you successfully cleanse a debuff' and again 'if you successfully purge a buff from a foe'; Antidote's 514550: 'Dispelling a debuff ... will refund the focus cost'",
+     "source": "LocalizedText 517443, 514550"
+    },
+    {
+     "kind": "client-table",
+     "note": "43043 and 43044 are the preferred targets of Antidote, Catharsis and Purify, chosen before any dispel runs, so the condition reads the spells on the unit and not the result of a dispel",
+     "source": "Spell4.tbl prerequisiteIdAoePreferredTarget"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Spell conditions not met'.",
+   "hypotheses": [],
+   "meaning": "The unit is under an active spell whose Spell4Base.spellClass is `objectId` (Equal), or under none (NotEqual); `value` is 0 in every row and is not read. Inferred from the tables; the client's inline case has not been read.",
    "name": "SpellCondition93",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares: the reading holds if it walks the unit's spells (+0x15c8) and compares each one's Spell4Base.spellClass with objectId.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_spell_class_test.exs"
+   ]
   },
   "94": {
    "consumers": [
