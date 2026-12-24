@@ -5190,7 +5190,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:heal_landed, _, _, _}), do: true
   defp state_action?({:heal_crit, _, _, _}), do: true
   defp state_action?({:damage, _, _, _}), do: true
-  defp state_action?({:on_hit, _}), do: true
+  defp state_action?({:on_hit, _, _}), do: true
   defp state_action?({:node_refused, _, _, _}), do: true
   defp state_action?({:dealt_multi_hit, _, _, _}), do: true
   defp state_action?({:dealt_multi_heal, _, _, _}), do: true
@@ -5872,8 +5872,13 @@ defmodule BezgelorWorld.Zone.Instance do
       }
   end
 
-  defp apply_state_action(state, guid, {:on_hit, cast_id}),
-    do: update_caster(state, guid, &Caster.cast_on_hit(&1, cast_id, &2, now()))
+  defp apply_state_action(state, guid, {:on_hit, cast_id, {:damage, target, _, _} = damage})
+       when is_map_key(state.player_info, target) do
+    state |> apply_state_action(guid, damage) |> grant_hit(guid, cast_id)
+  end
+
+  defp apply_state_action(state, guid, {:on_hit, cast_id, damage}),
+    do: apply_creature_damage(state, guid, damage, cast_id)
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
        when is_map_key(state.player_info, target_guid) do
@@ -5964,7 +5969,15 @@ defmodule BezgelorWorld.Zone.Instance do
     do: BezgelorWorld.Zone.Harvest.refused(state, attacker, target, reason)
 
   # Damage to a creature: health, threat, combat and death, told to its viewers.
-  defp apply_state_action(state, guid, {:damage, target_guid, amount, source}) do
+  defp apply_state_action(state, guid, {:damage, _, _, _} = damage),
+    do: apply_creature_damage(state, guid, damage, nil)
+
+  defp grant_hit(state, _guid, nil), do: state
+
+  defp grant_hit(state, guid, cast_id),
+    do: update_caster(state, guid, &Caster.cast_on_hit(&1, cast_id, &2, now()))
+
+  defp apply_creature_damage(state, guid, {:damage, target_guid, amount, source}, cast_id) do
     node? = BezgelorWorld.Zone.Harvest.node?(state, target_guid)
 
     case damage_creature_in_zone(state, target_guid, guid, amount) do
@@ -5984,13 +5997,17 @@ defmodule BezgelorWorld.Zone.Instance do
             else: dealt_damage_type_procs(state, guid, target_guid, source)
 
         # "Killing a foe ..." (proc trigger 1): a broken gathering node is no foe.
-        if node?, do: state, else: fire_unit_procs(state, guid, :killed_foe, target_guid, source: source)
+        state =
+          if node?, do: state, else: fire_unit_procs(state, guid, :killed_foe, target_guid, source: source)
 
-      {_result, state} ->
+        grant_hit(state, guid, cast_id)
+
+      {{:ok, :damaged, _}, state} ->
         state
         |> pending_source(target_guid, source)
         |> damage_procs(guid, target_guid, source)
         |> ServiceHooks.dealt_hit(guid)
+        |> grant_hit(guid, cast_id)
     end
   end
 
@@ -6748,10 +6765,13 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Only a settled damage action earns the shot's grant. A forced deflect leaves :avoided.
-  defp resolve_impact_actions(state, [{:on_hit, _} = grant | landed]) do
-    actions = resolve_impact_actions(state, landed)
-    if List.keymember?(actions, :damage, 0), do: actions ++ [grant], else: actions
+  # A forced deflect leaves :avoided. Even after the roll, a creature can refuse
+  # damage, so keep the grant with the hit until the zone accepts it.
+  defp resolve_impact_actions(state, [{:on_hit, cast_id} | landed]) do
+    Enum.map(resolve_impact_actions(state, landed), fn
+      {:damage, _, _, _} = damage -> {:on_hit, cast_id, damage}
+      action -> action
+    end)
   end
 
   defp resolve_impact_actions(state, landed) do
