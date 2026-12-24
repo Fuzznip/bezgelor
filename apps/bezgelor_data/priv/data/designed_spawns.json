@@ -29137,6 +29137,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 45445,
+   "entity_type": 10,
+   "position": [
+    3833.91,
+    -992.25,
+    188.299
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1242,
+   "display_info": 27006,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 5707,
+   "role": "cast",
+   "basis": "objective 13421 marker (WorldLocation2 37311): the fallen soldier whose jetpack the step tells the player to use (#3349)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 25120,
    "entity_type": 0,
    "position": [
@@ -29208,6 +29233,31 @@
    "quest_id": 5726,
    "role": "receiver",
    "basis": "quest 5726 alternate receiver location (WorldLocation2 18997), marked while prerequisite 8399 holds: no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 45446,
+   "entity_type": 10,
+   "position": [
+    3638.891,
+    -995.829,
+    230.657
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1242,
+   "display_info": 27006,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 5727,
+   "role": "cast",
+   "basis": "objective 13414 marker (WorldLocation2 37309): the fallen soldier whose jetpack the step tells the player to use (#3349)",
    "provenance": "derived"
   },
   {

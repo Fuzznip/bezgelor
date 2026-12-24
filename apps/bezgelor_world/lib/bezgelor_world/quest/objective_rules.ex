@@ -2417,10 +2417,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   #
   # Further audited rows of the class, each a scene retail played after the step before it (2026-12-06; our design,
   # not retail evidence): "Wait for Sergeant Kara's arrival in Stormwing Fortress" (Secure Landing 4676, objective 6459,
-  # after "Move to a safe spot"), "Escape from the Terraformer in the Blasted Fields" (Mutually Assured Destruction
-  # 5727, 13692, after decrypting the Terraformer's data) and "Behold the Thought Forge activation in Shiverskull
-  # Tower" (Forging Ahead 10425 and 10431, 21183 and 21182, after accessing the Thought Forge).
-  @follow_up_stand_ins [13_062, 6459, 13_692, 21_182, 21_183]
+  # after "Move to a safe spot") and "Behold the Thought Forge activation in Shiverskull Tower" (Forging Ahead 10425 and
+  # 10431, 21183 and 21182, after accessing the Thought Forge).
+  @follow_up_stand_ins [13_062, 6459, 21_182, 21_183]
 
   # Nothing to use: an ActivateEntity with no `data`, no TargetGroup, no place (marker or direction) and no
   # reputation threshold.
@@ -2783,15 +2782,18 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
   markers are points with radius 1; for an EnterArea that says to move through its
   target, the radius plus the pass-through reach and no floor) horizontally, and within its
-  maxVerticalDistance (or the radius, at least #{@min_height}) vertically.
+  maxVerticalDistance (or the radius, at least #{@min_height}) vertically; a designed area may give a radius
+  and a height of its own (`Quest.DesignedAreas`).
   """
   def at_location?(objective, world_id, {x, y, z}) do
     Enum.any?(Map.get(objective, :locations, []), fn id ->
       case Store.get_world_location(id) do
         {:ok, %{worldId: ^world_id} = l} ->
-          radius = marker_radius(objective, l.radius || 0.0)
+          radius = Map.get(objective, :area_radius) || marker_radius(objective, l.radius || 0.0)
           vertical = Map.get(l, :maxVerticalDistance) || 0.0
-          height = if vertical > 0, do: vertical, else: max(radius, @min_height)
+          height =
+            Map.get(objective, :area_height) ||
+              if(vertical > 0, do: vertical, else: max(radius, @min_height))
 
           dx = x - l.position0
           dz = z - l.position2

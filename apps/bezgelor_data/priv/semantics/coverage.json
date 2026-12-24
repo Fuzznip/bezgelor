@@ -2344,12 +2344,12 @@
     },
     "27": {
       "errors": [],
-      "handled": 4,
+      "handled": 6,
       "routes": {
-        "evaluated": 4
+        "evaluated": 6
       },
       "rows": 386,
-      "unhandled_count": 382,
+      "unhandled_count": 380,
       "unhandled_sample": [
         319,
         606,
@@ -5297,11 +5297,11 @@
         "equip": 12,
         "escort": 10,
         "event": 510,
-        "follows_previous": 6,
-        "location": 310,
+        "follows_previous": 5,
+        "location": 309,
         "purchase": 1,
         "quest_ability": 18,
-        "quest_script": 19,
+        "quest_script": 21,
         "redeem": 1,
         "reputation": 3,
         "ride": 10,
@@ -7579,8 +7579,8 @@
       "errors": [],
       "handled": 5261,
       "routes": {
-        "gated": 235,
-        "listed": 5026
+        "gated": 234,
+        "listed": 5027
       },
       "rows": 5262,
       "static_handled": 5262,

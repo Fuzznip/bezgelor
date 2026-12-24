@@ -1,5 +1,5 @@
 {
- "_comment": "Designed places for EnterArea (22) quest objectives that have neither a map marker nor a QuestDirection location (#400). Retail completed them inside a TriggerVolume2 (a server table that is not in the client data); each record here stands in for that volume with `world_locations` (WorldLocation2 ids: being inside one completes the objective, radius at least 15) or `zones` (WorldZone ids: entering one, or a sub-zone of it, completes it). A record with `\"replace\": true` takes the place of markers the objective does have, for a marker that counts the step somewhere it is not done. A record with `\"place\": true` is for a step whose `data` is not what the step is about: it is done at the place, not by a unit. Every record is a designed value (docs/design/designed-values.md, Quests); `basis` says what the place comes from. Read by BezgelorWorld.Quest.DesignedAreas.",
+ "_comment": "Designed places for EnterArea (22) quest objectives that have neither a map marker nor a QuestDirection location (#400). Retail completed them inside a TriggerVolume2 (a server table that is not in the client data); each record here stands in for that volume with `world_locations` (WorldLocation2 ids: being inside one completes the objective, radius at least 15) or `zones` (WorldZone ids: entering one, or a sub-zone of it, completes it). A record with `\"replace\": true` takes the place of markers the objective does have, for a marker that counts the step somewhere it is not done. On such a record `\"radius\"` and `\"height\"` (metres) are how far from, and above and below, its places it reaches. A record with `\"place\": true` is for a step whose `data` is not what the step is about: it is done at the place, not by a unit. Every record is a designed value (docs/design/designed-values.md, Quests); `basis` says what the place comes from. Read by BezgelorWorld.Quest.DesignedAreas.",
  "areas": [
   {
    "objective_id": 10202,
@@ -153,6 +153,26 @@
    "also": true,
    "provenance": "derived",
    "basis": "Fade from Black (level 11; issue 2746, report 3299): 'Find the Augmentation wing of the Recombination Complex' (EnterArea) has no marker, only QuestDirection 110, whose first two entries lie on the same floor (WorldZone 406): WorldLocation2 25459 (radius 25), the west wing, which the server takes as the place, and 25993 (radius 30), the east wing. Each wing holds four Holding Cell Monitors (32827) and one of each of the four Augmented creatures (32981 to 32984), the units of the quest's other steps. A player who entered the east wing found the same room and the step did not count until they crossed to the west one."
+  },
+  {
+   "objective_id": 13421,
+   "quest_id": 5707,
+   "world_locations": [27839, 27840],
+   "radius": 8.0,
+   "height": 3.0,
+   "replace": true,
+   "provenance": "guess",
+   "basis": "Mutually Assured Destruction (5707, level 25; issue 3349, report 3745): 'Get to the top of the Terraformer' (EnterArea, data = TriggerVolume2 4180) has only WorldLocation2 37311, where the fallen soldier with the jetpack lies on the crater's floor, 75 m under the top, so the step was done there. WorldLocation2 27839 and 27840 are the middles of the two platforms at the top, where the Terraformer Consoles (24943) of the next step stand; a platform reaches 7 m from its middle and not 9 m (measured in the client), hence the radius of 8 m. Two recordings of the Dominion quest: the step is done as the player lands on the platform (youtube uueIsInCGe8, 47:33), not in the air 14 m and 6 m from the console. The height of 3 m is our choice; a measurement of the volume would settle it."
+  },
+  {
+   "objective_id": 13414,
+   "quest_id": 5727,
+   "world_locations": [27839, 27840],
+   "radius": 8.0,
+   "height": 3.0,
+   "replace": true,
+   "provenance": "guess",
+   "basis": "Mutually Assured Destruction (5727, level 25; issue 3349, report 3745): 'Get to the top of the Terraformer' (EnterArea, data = TriggerVolume2 4180) has only WorldLocation2 37309, where the fallen soldier with the jetpack lies on the crater's floor, 79 m under the top, so the step was done there. WorldLocation2 27839 and 27840 are the middles of the two platforms at the top, where the Terraformer Consoles (24943) of the next step stand; a platform reaches 7 m from its middle and not 9 m (measured in the client), hence the radius of 8 m. Two recordings of the Dominion quest: the step is done as the player lands on the platform (youtube uueIsInCGe8, 47:33), not in the air 14 m and 6 m from the console. The height of 3 m is our choice; a measurement of the volume would settle it."
   }
  ]
 }

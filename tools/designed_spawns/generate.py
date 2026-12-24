@@ -239,7 +239,15 @@ ON_UNIT_OBJECTIVES = {
 # "No Refunds" (6779, Ellevar; #2807), objectives 10594-10597: "Use Prototype Veggie Cannon N.0 to shoot veggies at the
 # target near Glitterfur Caravan". The rows have no `data` and no TargetGroup; the target is 31716 ("Veggie Cannon Marker -
 # Personal Phase - Q6779" in its description), never captured. All four mark WorldLocation2 24474 (radius 1).
-TEXT_TARGETS = {6779: (31716, 10594, 'the target of the four Veggie Cannon steps (#2807)')}
+# "Mutually Assured Destruction" (5707, 5727; #3349): "Find the fallen trooper and use his jetpack, or find another way to get
+# to the top of the Terraformer" is an EnterArea; the soldier with the jetpack (45445 for the Exiles, 45446 for the Dominion,
+# never captured) lies at its marker.
+FALLEN_JETPACK = 'the fallen soldier whose jetpack the step tells the player to use (#3349)'
+TEXT_TARGETS = {
+    6779: (31716, 10594, 'the target of the four Veggie Cannon steps (#2807)'),
+    5707: (45445, 13421, FALLEN_JETPACK),
+    5727: (45446, 13414, FALLEN_JETPACK),
+}
 # Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
 # the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
 # 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why), or (list of positions, why) for

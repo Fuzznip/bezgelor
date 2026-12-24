@@ -7896,18 +7896,19 @@
      "statement": "The condition tests what the failure text names ('You are out of bounds'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'You are out of bounds'. The client always fails it: a server-side condition. The server has no trigger volumes; it reads two of them, 8222 and 8457, as the WorldZone the same rows name beside them (2194 and 2554).",
+   "meaning": "Probably what the client's failure text says: 'You are out of bounds'. The client always fails it: a server-side condition. The server has no trigger volumes; it reads three of them as a WorldZone: 8222 and 8457 as the one the same rows name beside them (2194 and 2554), and 5467 as 1242, the Blasted Fields, which is a guess.",
    "name": "InTriggerVolume",
-   "next_experiment": "Extract the trigger volumes from the map files; until then the condition is not evaluated (the client's own manager answers 0 for it, so it only has meaning on a server).",
+   "next_experiment": "Extract the trigger volumes from the map files; until then only the volumes of `@volume_zones` are evaluated (the client's own manager answers 0 for the condition, so it only has meaning on a server).",
    "special_cases": [
     {
      "ids": [
       8222,
-      8457
+      8457,
+      5467
      ],
      "issue": "#322",
      "match": "@volume_zones",
-     "reason": "The boost zones of Snowblower Stoppage's power suits in Illium and Thayd: each of the four rows that name the volume (37925, 37943, 39804, 39805) names a WorldZone beside it with the same comparison, so the volume is read as that zone. The other volumes have no place in our data.",
+     "reason": "The boost zones of Snowblower Stoppage's power suits in Illium and Thayd: each of the four rows that name the volume (37925, 37943, 39804, 39805) names a WorldZone beside it with the same comparison, so the volume is read as that zone. 5467 (rows 18259 and 18260, the thrust of the jetpack of Mutually Assured Destruction, 5707 and 5727, #3349) has no zone beside it in those rows: read as 1242, the Blasted Fields, a guess. The other volumes have no place in our data.",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],

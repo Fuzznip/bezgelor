@@ -214,9 +214,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Other ids stay unhandled. The client's own check fails this type, so the server decides.
 
     * 27 InTriggerVolume ("You are out of bounds") - the player is in the trigger volume `value` (Equal), or
-      is not (NotEqual). The server has no volumes, so it answers for two alone, 8222 and 8457, as "in the zone
-      the same rows name beside it" (`@volume_zones`): the boost zones of Snowblower Stoppage in Illium and
-      Thayd. Every other volume stays unhandled, and so does the type for `handled?/1`.
+      is not (NotEqual). The server has no volumes, so it answers for three alone (`@volume_zones`): 8222 and
+      8457 as "in the zone the same rows name beside it", the boost zones of Snowblower Stoppage in Illium and
+      Thayd, and 5467 as the Blasted Fields, where the jetpack of Mutually Assured Destruction flies. Every other volume stays unhandled, and so does the type for `handled?/1`.
 
     * 27's other volumes, 160 Challenge160 and 293 Unknown293 stay unhandled (see the
       registry entries): 27's slot in the client's manager is an empty stub that returns 0
@@ -288,9 +288,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_in_sub_zone 26
   @type_in_trigger_volume 27
   # The trigger volumes read as a WorldZone (designed-values.md, "The boost of Snowblower Stoppage's suits"). The four
-  # rows that name them (37925, 37943, 39804, 39805) all name this zone beside the volume, with the same comparison:
+  # rows that name 8222 and 8457 (37925, 37943, 39804, 39805) all name this zone beside the volume, with the same comparison:
   # 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
-  @volume_zones %{8_222 => 2_194, 8_457 => 2_554}
+  # 5467 is where the jetpack of Mutually Assured Destruction (5707, 5727) thrusts (rows 18259 and 18260 of Spell4 44428) and
+  # the area of the challenges up the Terraformer (979, 981). No prerequisite row names a zone beside it, and the two
+  # challenges are restricted to 143, Central Whitevale, around it: read as 1242, the Blasted Fields, with the two camps at
+  # its edge, which are zones inside it (designed-values.md, "Mutually Assured Destruction").
+  @volume_zones %{8_222 => 2_194, 8_457 => 2_554, 5_467 => 1_242}
   @type_random_percent 37
   @type_quest_objective 68
   @type_spell_effect 102

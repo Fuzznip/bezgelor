@@ -11394,7 +11394,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A quest unit that hands the player the tag its quest's other units ask for (Quest.TagAuras: the AI
+  # A quest unit that puts the player under a spell when it is used (Quest.TagAuras; for example the AI
   # Module Generator of Quarantine 5646 and Spell4 30972): the player casts the spell on itself, as a
   # script's `{:apply_aura, player, spell}` does. `quests`: the log before the use.
   defp tag_auras(state, guid, unit_id, quests) do

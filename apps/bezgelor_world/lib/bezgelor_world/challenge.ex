@@ -975,13 +975,16 @@ defmodule BezgelorWorld.Challenge do
   defp put_record(s, id, changes),
     do: %{s | records: Map.put(s.records, id, Map.merge(record(s, id), changes))}
 
+  # Challenge => the spell that bars it (`barred?/2`).
+  @barred_by %{979 => 44_437, 981 => 44_437}
+
   # -- starting -------------------------------------------------------------------------------
 
   @doc """
   ClientChallengeChoice Activate (or a GM): `ctx` = `%{position, zones}`
   (`force: true` skips the start location and area checks). Refusals: cooldown
   (Result 11), outside the start location or area (Result 7), the completion
-  limit (GenericFail). Another challenge of the type is abandoned first
+  limit or a spell the challenge forbids (GenericFail). Another challenge of the type is abandoned first
   (Result 10).
   """
   def activate(%__MODULE__{} = s, id, now, ctx \\ %{}) do
@@ -998,6 +1001,11 @@ defmodule BezgelorWorld.Challenge do
 
       not r.unlocked and not force and not Map.get(ctx, :shared, false) ->
         {s, [result(id, :generic_fail), {:log, :warning, "activate #{id} refused: not unlocked"}]}
+
+      # (before another challenge is given up for it)
+      barred?(id, ctx) and not force ->
+        {s,
+         [result(id, :generic_fail), {:log, :warning, "activate #{id} refused: under spell #{@barred_by[id]}"}]}
 
       is_integer(r.cooldown_until) and r.cooldown_until > now and not force ->
         {s, [result(id, :cooldown_active), {:log, :warning, "activate #{id} refused: cooldown"}]}
@@ -1436,7 +1444,8 @@ defmodule BezgelorWorld.Challenge do
   locate arrow point at), within the location's radius (at least #{@start_radius} units). It
   starts on the way in only (the first check after a login or zone entry only records where
   the player stands, so standing inside at login is not a walk in), and only when it could be started from the log without a refusal:
-  not active, no other challenge of its type running, off cooldown, under its completion limit.
+  not active, no other challenge of its type running, off cooldown, under its completion limit,
+  the player not under a spell it forbids.
   Only for a challenge with flag 0x04: one without it starts on its first counted event
   (`event/5`).
 
@@ -1492,7 +1501,7 @@ defmodule BezgelorWorld.Challenge do
         |> MapSet.intersection(in_area)
         |> Enum.sort()
         |> Enum.reduce({s, []}, fn id, {s, out} ->
-          if startable?(s, id, now) do
+          if startable?(s, id, now) and not barred?(id, ctx) do
             {s, more} = activate(s, id, now, Map.put(ctx, :auto, true))
             {s, out ++ more}
           else
@@ -1669,8 +1678,8 @@ defmodule BezgelorWorld.Challenge do
   @doc """
   Once a second: timers (expiry: TimerExpired, completed with the tiers
   reached or failed), the area (leaving: LeftAreaWarning and the area timer;
-  its end: LeftArea), reaching a General challenge's indicator, share offers
-  that timed out. `ctx` = `%{position, zones, fall_pending?}`.
+  its end: LeftArea), a spell the challenge forbids, reaching a General challenge's indicator, share offers
+  that timed out. `ctx` = `%{position, zones, spells, fall_pending?}`.
   """
   def tick(%__MODULE__{} = s, now, ctx) do
     {s, out} =
@@ -1678,6 +1687,10 @@ defmodule BezgelorWorld.Challenge do
         info = info(run.id)
 
         cond do
+          barred?(run.id, ctx) ->
+            {s, more} = fail(s, run.id, :generic_fail, now)
+            {s, out ++ more}
+
           now >= run.deadline ->
             {s, more} =
               if run.tier >= 1 and not info.time_tiered do
@@ -1721,6 +1734,18 @@ defmodule BezgelorWorld.Challenge do
          [{:send, %BezgelorProtocol.Packets.World.ServerChallengeShareTimeout{challenge_id: id}}]}
     end)
   end
+
+  # "Doing Things The Hard Way" (979 Dominion, 981 Exile): "Reach the Terraformer platform without using a Jetpack". The
+  # jetpack of Mutually Assured Destruction puts its wearer under Spell4 44437, and three of the client's prerequisites
+  # (19313, 19316, 19317: not under 44437 and in a trigger volume) fit its start and its goal, though no table we have
+  # names them. That the pack bars the start is our reading of that text: a recording of the quest passes beside the
+  # start place with the pack, and no challenge shows. That a pack taken during the run ends it is ours, from the
+  # text (docs/design/designed-values.md, "Mutually Assured Destruction").
+
+  defp barred?(id, ctx) when is_map_key(@barred_by, id),
+    do: Map.fetch!(@barred_by, id) in Map.get(ctx, :spells, [])
+
+  defp barred?(_id, _ctx), do: false
 
   # The finish radius can be entered before the fall detector sees the landing.
   defp reached?(%{id: @careful_descent}, %{fall_pending?: true}), do: false
