@@ -201,6 +201,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
          ObjectiveRules.virtual_collect_text_units(o) ++
          (o |> ObjectiveRules.virtual_collect_reference() |> Map.values() |> Enum.concat()) ++
          faction_members ++
+         BezgelorWorld.Quest.KillClusters.units(o) ++
          ObjectiveRules.event_use_units(o) ++
          ObjectiveRules.designed_use_units(o.id) ++
          List.wrap(ObjectiveRules.ride_steps()[o.id]))

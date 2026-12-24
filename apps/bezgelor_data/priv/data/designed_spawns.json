@@ -23308,37 +23308,12 @@
   },
   {
    "world_id": 51,
-   "creature_id": 17173,
-   "entity_type": 0,
-   "position": [
-    5118.131,
-    -892.875,
-    -2638.886
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1004,
-   "display_info": 27135,
-   "faction1": 586,
-   "faction2": 586,
-   "level": 20,
-   "respawn_time_ms": 60000,
-   "quest_id": 4961,
-   "role": "kill",
-   "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 17532,
    "entity_type": 0,
    "position": [
-    5113.631,
-    -892.852,
-    -2641.485
+    5112.131,
+    -892.758,
+    -2638.886
    ],
    "rotation": [
     0.0,
@@ -23353,7 +23328,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 4961,
    "role": "kill",
-   "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
+   "basis": "objective 7396 marker WorldLocation2 15061 (kill of 2)",
    "provenance": "derived"
   },
   {
@@ -23361,9 +23336,9 @@
    "creature_id": 20230,
    "entity_type": 0,
    "position": [
-    5113.631,
-    -892.666,
-    -2636.288
+    5118.131,
+    -892.875,
+    -2638.886
    ],
    "rotation": [
     0.0,
@@ -23378,7 +23353,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 4961,
    "role": "kill",
-   "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
+   "basis": "objective 7396 marker WorldLocation2 15061 (kill of 2)",
    "provenance": "derived"
   },
   {
@@ -33712,10 +33687,10 @@
   },
   {
    "world_id": 51,
-   "creature_id": 42286,
+   "creature_id": 41565,
    "entity_type": 0,
    "position": [
-    157.361,
+    160.361,
     -834.384,
     2871.892
    ],
@@ -33725,14 +33700,39 @@
     0.0
    ],
    "area_id": 2253,
-   "display_info": 21333,
-   "faction1": 1132,
-   "faction2": 1132,
-   "level": 30,
+   "display_info": 24569,
+   "faction1": 691,
+   "faction2": 691,
+   "level": 38,
    "respawn_time_ms": 60000,
    "quest_id": 8181,
    "role": "kill",
-   "basis": "objective 15167 marker WorldLocation2 34283 (kill of 1)",
+   "basis": "objective 15167 marker WorldLocation2 34283 (kill of 2)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 41572,
+   "entity_type": 0,
+   "position": [
+    154.361,
+    -834.384,
+    2871.892
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2253,
+   "display_info": 24569,
+   "faction1": 691,
+   "faction2": 691,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8181,
+   "role": "kill",
+   "basis": "objective 15167 marker WorldLocation2 34283 (kill of 2)",
    "provenance": "derived"
   },
   {
@@ -62344,12 +62344,6 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
-   "creature_id": 15175,
-   "role": "kill",
-   "quest_id": 4355,
-   "reason": "objective 5914 has no map marker in a world the server spawns"
-  },
-  {
    "creature_id": 15181,
    "role": "kill",
    "quest_id": 4463,
@@ -62804,12 +62798,6 @@
    "role": "kill",
    "quest_id": 4356,
    "reason": "objective 5923 has no map marker in a world the server spawns"
-  },
-  {
-   "creature_id": 15996,
-   "role": "kill",
-   "quest_id": 4501,
-   "reason": "objective 6133 has no map marker in a world the server spawns"
   },
   {
    "creature_id": 16062,

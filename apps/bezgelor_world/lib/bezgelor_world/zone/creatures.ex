@@ -1496,13 +1496,14 @@ defmodule BezgelorWorld.Zone.Creatures do
         new_entity = %{
           creature_state.entity
           | health: BezgelorWorld.Zone.WoundedUnits.rest_health(creature_state),
-            position: creature_state.spawn_position
+            position: creature_state.spawn_position,
+            rotation: respawn_rotation(creature_state)
         }
 
         broadcast_entity_commands(
           guid,
           CreatureMovement.stop_commands(new_entity.position) ++
-            CreatureCombat.facing_commands(creature_state, false)
+            CreatureCombat.facing_commands(%{creature_state | entity: new_entity}, false)
         )
 
         broadcast_to_viewers(guid, death_state(guid, false, new_entity.health))
@@ -1545,6 +1546,12 @@ defmodule BezgelorWorld.Zone.Creatures do
         )
     end
   end
+
+  # It stands as it was placed, not as its last fight or a script's `{:face, ...}` left it.
+  defp respawn_rotation(%{spawn_def: %{rotation: rotation}}) when rotation != nil,
+    do: spawn_rotation(rotation)
+
+  defp respawn_rotation(creature_state), do: creature_state.entity.rotation
 
   @doc """
   A DespawnUnit effect (`Spell.UnitEffects`): a living creature leaves. Its viewers are sent

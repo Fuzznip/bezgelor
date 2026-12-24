@@ -949,6 +949,9 @@ def entity_type(creature):
 
 KILL = (2, 46)
 KILL_GROUP = (8, 16)
+# Kill cluster steps (type 15) whose units the text names in plain words only: objective id => creature ids.
+# "Kill Gorash and Borash atop the tower at Zogg's Slip" (Bringing Down the Hammer 8181).
+KILL_CLUSTERS = {15167: [41565, 41572]}
 ACTIVATE = (5, 9, 12)
 ACTIVATE_GROUP = (14, 23)
 
@@ -1195,6 +1198,17 @@ def main():
             ids = [i for i in ids if not after_hand_in(i)] or ids
         return role, ids
 
+    def cluster_units(o):
+        """The units of a kill cluster step (type 15), as the server counts them (BezgelorWorld.Quest.KillClusters.units/1):
+        `data` is the number of a cluster of the retail server, not a creature, so a Creature2 of that number is another
+        unit (17173 of "Double Trouble", 7396, a Thundercall Channeler). The TargetGroup's members, of these only the ones
+        the text names when it names one of them; without a TargetGroup those the text names, or KILL_CLUSTERS."""
+        text = ' '.join(texts.get(str(o.get(k) or 0)) or '' for k in ('localizedTextIdFull', 'localizedTextIdShort'))
+        named_in_text = [int(c) for c in re.findall(r'\$[mp]?\(?creature=(\d+)', text)]
+        group = members(o.get('targetGroupIdRewardPane', 0))
+        units = [m for m in group if m in named_in_text] or group or named_in_text or KILL_CLUSTERS.get(o['ID'], [])
+        return list(dict.fromkeys(units))
+
     def objective_targets(o):
         """(role, creature ids) an objective needs, like the day-one bot's plan."""
         t, data, tg = o['type'], o['data'], o.get('targetGroupIdRewardPane', 0)
@@ -1207,9 +1221,7 @@ def main():
         if t in KILL_GROUP:
             return 'kill', members(data)
         if t == 15:
-            # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets
-            real = data in creatures and not (name(data) or '').startswith('[TEMPLATE]')
-            return 'kill', list(dict.fromkeys(([data] if real else members(data)) + members(tg)))
+            return 'kill', cluster_units(o)
         if t == 5 and tg != 0 and (linked_vehicles(o) or tour_groups().get(tg)):
             # Boarding the vehicle the text names is how it is done, and the ride objective after it
             # with the same TargetGroup is done when the ride ends (escort_routes.json `ride`): the

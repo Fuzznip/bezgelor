@@ -104,7 +104,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Arrival
   alias BezgelorWorld.Quest.{LiveEventGivers, PrimalLifeEnergy, QuestLog, Relations}
   alias BezgelorWorld.Zone.PathHooks
-  alias BezgelorWorld.Zone.QuestFoes
+  alias BezgelorWorld.Zone.{KillClusters, QuestFoes}
   alias BezgelorWorld.Progress.{ReputationCache, ReputationOverrides}
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.TradeHooks
@@ -4366,27 +4366,12 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  # A unit of a kill cluster comes back with the others of it (Zone.KillClusters).
   def handle_info({:respawn_creature, guid}, state) do
-    state = release_riders(state, guid)
-    state = %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}
-
-    # Its next life starts with no caster: the last life's cooldowns, charges and casts go with it, and the
-    # zone does not keep a caster for every creature that ever cast. (A dead creature keeps its own until
-    # now, for its casts still waiting for their finish. Casts not gone off yet were interrupted at death.)
-    state = %{state | creature_casters: Map.delete(state.creature_casters, guid)}
-    state = QuestFoes.respawned(state, guid)
-
-    # Its next life: a player who had used it up sees it again unless it is still spent for them
-    # (`unit_done?/4`: an uncovered discovery); one it is kept from by a gate or a script does not
-    # (`introduce_creature/2`).
-    state =
-      for {player_guid, %{hidden_units: hidden}} <- state.player_info,
-          MapSet.member?(hidden, guid),
-          reduce: state,
-          do: (state -> refresh_hidden(state, player_guid))
-
-    introduce_creature(state, guid)
-    {:noreply, state}
+    case KillClusters.hold_respawn(state, guid) do
+      nil -> {:noreply, respawn_creature(state, guid)}
+      held -> {:noreply, held}
+    end
   end
 
   # How long a due DespawnUnit waits at most for the unit's own casts to end, and how often it
@@ -5865,6 +5850,29 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  defp respawn_creature(state, guid) do
+    state = release_riders(state, guid)
+    state = %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}
+
+    # Its next life starts with no caster: the last life's cooldowns, charges and casts go with it, and the
+    # zone does not keep a caster for every creature that ever cast. (A dead creature keeps its own until
+    # now, for its casts still waiting for their finish. Casts not gone off yet were interrupted at death.)
+    state = %{state | creature_casters: Map.delete(state.creature_casters, guid)}
+    state = QuestFoes.respawned(state, guid)
+
+    # Its next life: a player who had used it up sees it again unless it is still spent for them
+    # (`unit_done?/4`: an uncovered discovery); one it is kept from by a gate or a script does not
+    # (`introduce_creature/2`).
+    state =
+      for {player_guid, %{hidden_units: hidden}} <- state.player_info,
+          MapSet.member?(hidden, guid),
+          reduce: state,
+          do: (state -> refresh_hidden(state, player_guid))
+
+    introduce_creature(state, guid)
+    state
+  end
+
   # A creature's death: the killing blow's charges, and its death procs (a player's debuff on it).
   defp creature_killed(state, attacker, source, info) do
     state = award_killing_blow_charges(state, attacker, source)
@@ -6079,12 +6087,14 @@ defmodule BezgelorWorld.Zone.Instance do
     # combat.kill on the event stream; achievements count it for every credited player (Progress.Feed).
     BezgelorWorld.Zone.EventHooks.killed(state, killer, credited, creature)
 
+    standing = KillClusters.standing(state, creature.guid, creature_id)
+
     Enum.reduce(quest_credited, state, fn guid, state ->
       key = unit_key(state, creature.guid, creature_id)
       # What it leaves for their collecting steps, read before the kill moves their quests: a step this kill opens
       # wants the next one.
       bags = PlayerQuests.kill_drops(state.player_info[guid], creature_id, key)
-      state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id, key))
+      state = update_quests(state, guid, &PlayerQuests.creature_killed(&1, creature_id, key, standing))
       state = Loot.virtual_killed(state, guid, creature, bags)
       state = refresh_imbued(state, guid)
       state = update_quests(state, guid, &PlayerPaths.creature_killed(&1, creature_id))

@@ -43,12 +43,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       client is not in the client tables (the QuestObjective names the CSI,
       the cage's own spell doesn't), so activating a unit of the TargetGroup
       is the designed reading: it counts like ActivateEntity does.
-    * **Unknown15 (15)**, "kill named creatures": like KillCreature, with data
-      a creature or a TargetGroup. The objective's own TargetGroup counts as
-      well: in 4 of the 9 objectives of this type that have one, `data` is a
-      deleted creature or a "[TEMPLATE]" row and the group holds the named
-      creatures ("What Must Be Done" 5922: data 32739, TargetGroup 7097 =
-      Lord Venator 26124). Designed reading, as for ActivateEntity.
+    * **Unknown15 (15)**, "kill a cluster": the units of a group that stand
+      together, all of which have to be dead (`BezgelorWorld.Quest.KillClusters`
+      says which and why; `data`, a cluster of the retail server, names none).
+      `matches?/3` says that a unit is one of them; whether it was the last is the
+      zone's to say (`BezgelorWorld.Zone.KillClusters.standing/3`).
 
   `event` is `{:kill | :activate | :interact, creature_id}`; `groups` the
   TargetGroups the creature belongs to, directly or through a group of groups
@@ -59,6 +58,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   """
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Quest.KillClusters
 
   # QuestObjectiveType
   @kill_creature 2
@@ -499,7 +499,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp text_creature?(objective, creature_id, pattern),
     do: creature_id in text_units(objective, pattern)
 
-  defp text_units(%{id: objective_id}, pattern) do
+  @doc "The creature ids `pattern` (with one capture) finds in an objective's full and short text."
+  @spec text_units(map(), Regex.t()) :: [non_neg_integer()]
+  def text_units(%{id: objective_id}, pattern) do
     case Store.get_quest_objective(objective_id) do
       {:ok, row} ->
         for key <- [:localizedTextIdFull, :localizedTextIdShort],
@@ -512,6 +514,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         []
     end
   end
+
+  def text_units(_objective, _pattern), do: []
 
   @doc "Is `objective` one that an emote credits (its text names an emote, `emote_matches?/4`)?"
   @spec emote_objective?(map()) :: boolean()
@@ -1701,8 +1705,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         in_group?.(data) or
           (data != 0 and data in BezgelorWorld.Quest.Relations.faction_groups(creature_id))
 
+      # (`data` is a cluster of the retail server, not a creature: `Quest.KillClusters`)
       {:kill, @unknown15} ->
-        data == creature_id or in_group?.(data) or in_group?.(tg)
+        creature_id in KillClusters.units(objective)
 
       {:kill, @virtual_collect} ->
         # A unit that drops the item as loot (`looted?/1`) is left to the loot, as for the text units.

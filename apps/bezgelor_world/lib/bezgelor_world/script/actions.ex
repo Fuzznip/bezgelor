@@ -126,6 +126,9 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:settle, who, :idle}` - the same, but it attacks no one: it starts a fight only by the usual rules (a player
       within its notice range, or one who hits it)
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
+    * `{:turn_foes, who, player}` - quest foes turn on the player as `BezgelorWorld.Zone.QuestFoes` turns them for a
+      kill step: Faction2 218 "Hates Player" and, within 30 m, the fight. They take their own faction back at their
+      respawn, or with `{:turn_back, who}`. The script names them in its binding (`turns:`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
       `never_fights` (`true`: a hit does not put it in combat either, so it goes on with what its script has it do: an

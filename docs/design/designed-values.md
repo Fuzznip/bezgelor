@@ -3135,8 +3135,10 @@ Within each area the most gameplay-relevant entries come first.
   creature some content asks the player to kill stays fightable: one whose kill
   advances a quest objective (`ObjectiveRules.matches?/3` with a kill), counts
   for a challenge (`Challenge.creature_groups/1`) or a public event's kill
-  objective (KillTargetGroup, KillClusterTargetGroup), or that a Soldier holdout
-  or a quest's sends (its waves and bosses). Friendly To All (219) is such a faction too (its
+  objective (KillTargetGroup, KillClusterTargetGroup), is a unit of the event that our definition of it credits for a
+  kill of such units (2026-12-24: the Overbot 23809 and 52097 of Crimelords of Whitevale, which is spawned as 219; he
+  could be fought on normal only because a kill cluster of "Portside of Starboard" has his id for a number), or that a
+  Soldier holdout or a quest's sends (its waves and bosses). Friendly To All (219) is such a faction too (its
   own rows are Beloved towards 165, the players' parent), so of its 4,119
   spawned creature ids only those kill targets can be fought (2026-10-22,
   report 26: a Medic's Discharge at a yeti hit the Crash Survivor 11172 beside
@@ -3315,12 +3317,17 @@ Within each area the most gameplay-relevant entries come first.
   seconds", "1-2 minutes"; normal mobs about every minute; raid trash 4 h;
   reference, docs/research/2026-10-11-combat-audit.md). Where:
   `zone/respawn.ex`. Status: designed from reference, to tune.
+- **A respawned creature is turned as it was placed** (2026-12-24, GitHub #3322), as it is at its captured place, not as its
+  last telegraphed cast or a script's `{:face, ...}` left it. Basis: Agent Zero and Agent Lazilo come back in the
+  recording of "Kill the Double Agent" as they stood at first. Where: `zone/creatures.ex` `respawn/2`. Status: reference
+  (for the two), designed (for every creature).
 - **Per-creature respawn delays:** a creature listed in
   `apps/bezgelor_data/priv/data/creature_respawns.json` comes back after its own delay instead of its rank's
   range, when its spawn carries the importer's placeholder. Basis: delays reported by a contributor from retail
   packet captures; the captures and the script are not published, so we have not checked them. One delay per
-  creature, applied every time (retail used ranges). Where: `zone/respawn.ex` `for_creature/4`. Status: reference
-  (on the contributor's account).
+  creature, applied every time (retail used ranges). Those of Agent Lazilo 20305 and Agent Zero 20306 (40 s) are read from
+  a recording (Quests, "Kill clusters"). Where: `zone/respawn.ex` `for_creature/4`. Status: reference (on the
+  contributor's account; the two agents' from the recording).
 - **Creature unit flags** (ServerUnitFlags 0x0889): a living creature listed in `creature_unit_flags.json` is sent
   its two flag words right after its create: the client's `Creature2` columns with the listed bits added or removed.
   Corpses get none. Basis: bits reported by a contributor from retail captures, not published or checked. Two bits'
@@ -4780,14 +4787,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`Faction.units_hostile?/2`) and which is no service NPC, takes Faction2 **218** "Hates Player" (its spawn
   definition and entity; ServerEntityFaction to its viewers) and, within **30** units of the player, starts its
   fight with that player. It stays so until it dies and takes its own faction back at its respawn, unless a
-  player in the zone still needs it turned. "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
+  player in the zone still needs it turned. A creature a script turns itself (`turns:` of its binding) is left to the
+  script ("Kill the Double Agent"). "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
   Evil Guy - Script Spawned", Faction2 170 "Dominion NPC", Beloved to Dominion players) turns when the
   confrontation (objective 16170) is done. Basis: the creature's own row says it was a script's combat copy and
   the quest asks for the kill; 218 is the client's own hostile faction (its rows: level 0 towards 165, the
   players' parent; no player row names it, so players see it as attackable); the captures show retail spawning
   units on a faction other than their Creature2 row (Air Bursterbot 53057: 218 captured on 170). Which faction
   and moment the retail script used is not known. Of the level 1-15 quests only 6591 is in the levelling scope;
-  3012, 3555, 3752 and 3834 (untitled rows) and 3731 (a test quest) have the same shape. A quest for both sides
+  3012, 3752 and 3834 (untitled rows) have the same shape. A quest for both sides
   is left alone. Where: `quest/foes.ex`, `zone/quest_foes.ex`. Status: designed (client check: Pyrius's name
   turns red after the confrontation and he attacks).
 - **A quest foe waits for an earlier scan of the same creature** (2026-12-16, report 2677). A kill objective does
@@ -6098,14 +6106,41 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
-- **Unknown15 ("kill named creatures") also counts a member of its own
-  TargetGroup**, as ActivateEntity does. Basis: in 4 of the 9 objectives of this
-  type that have a TargetGroup, `data` is a deleted creature or a "[TEMPLATE]"
-  Creature2 row and the group holds the named creatures ("What Must Be Done"
-  5922: data 32739, TargetGroup 7097 = Lord Venator 26124); the client's code for
-  this type was not read, so this is the designed reading. Where:
-  `quest/objective_rules.ex` (the designed-spawn tool and the day-one bot read
-  it the same way). Status: designed (found by the Dominion day-one run, #308).
+- **Kill clusters: an Unknown15 (15) step is done when all of its units are dead, and they come back together**
+  (2026-12-24, GitHub #3322). "Kill Agent Lazilo and Agent Zero" (Kill the Double Agent 5080, 7409, count 1) in a
+  recording of the retail game (<https://www.youtube.com/watch?v=NuFSMnbOvRQ&t=1008>, November 2014): Zero dies and the
+  step stays open, Lazilo dies 1.7 s later and it is done; both are back at the same moment, 40 s after Lazilo's death.
+  `data` is the number of a cluster of the retail server, not a creature: the client compares it with a number the unit
+  carries (0x140550c50, unit+0x138), its public event objective types have a "KillCluster" of their own, unreleased rows
+  of the type read "Kill 3 Girrok Clusters", and 19959 of 7409 is no Creature2. It was read as a Creature2 before, so 7409
+  had no target at all, and by chance a Thundercall Channeler (17173) and a Blue Holovind (42286) stood beside the units of
+  7396 and in place of those of 15167. The units (`Quest.KillClusters.units/1`): the members of the step's TargetGroup, of
+  these only those its text names when it names one of them (Lord Venator of 8908, without his thugs); without a
+  TargetGroup those the text names; Gorash 41565 and Borash 41572 for 15167, which names them in plain words. Clusters of more than one:
+  7409, 7396 "Kill Inventor Migo and Inventor Mogi" (Double Trouble 4961), 7750 "Defeat both the Damaged Eldan Augmentor
+  and Professor Digstone" (4851), 8354 "Kill First Mate Darugna and Blackbeak" (5578), 14233 "Kill the Ulgar Brewsisters"
+  (7908, three) and 15167 (8181); one kill completed the four in the middle until now. A kill counts when no other unit of
+  the cluster lives in the zone, for whoever a kill counts for (the last death's participants and their group near it):
+  units others killed before are dead for everybody. A dead unit waits for one of its cluster whose own return is later
+  (within 50 ms is the same moment), so all come back with the last of them, and while one still fights (looked at every
+  second); when the others live and nobody fights them, it comes back by itself. Where: `quest/kill_clusters.ex`,
+  `zone/kill_clusters.ex`, `tools/designed_spawns/generate.py` (`cluster_units`). Status: reference (all of them dead, the common return; seen for 7409), derived (the same for the
+  other clusters, from their type and text), designed (who is credited, the wait for a unit that still fights, the return
+  after a fight nobody finished).
+- **Kill the Double Agent (5080): Agent Zero and Agent Lazilo talk before they attack** (2026-12-24, GitHub #3322, report
+  3719). From three recordings: Kirsti 2014 (the link above, from 16:20), a group in 2015
+  (<https://www.youtube.com/watch?v=pMD7xT6GlF4&t=2363>) and the beta (<https://www.youtube.com/watch?v=gkLQ3a0kVe4&t=212>).
+  They are friends of the Exiles until a player with the kill step to do comes within 16 m (the radius of the step's
+  marker, WorldLocation2 15096, measured from Zero, 1.6 m from it); then the lines 352710 (Zero), 352711 (Lazilo) and
+  352712 (Zero) 4.5 s apart, each with its gesture (VisualEffect 131), and at 13.5 s both turn (Faction2 218) and attack.
+  Both turn to the player at the first line, and Zero to Lazilo at the second. Coming starts it: in the group's recording a
+  player who took the quest there stood beside them for 95 s without a word. They come back after 40 s
+  (`creature_respawns.json`). Where: `scripts/double_agents.ex`; a script's binding names the foes it turns (`turns:`),
+  which `Quest.Foes` then leaves to it. Status: reference (lines, times, facing, respawn), designed (faction 218; a player
+  who waits for their return starts the talk; they let it be when nobody on the step is within 16 m at its end; friends
+  again after a fight nobody won, each turned as at first; a talk that a death or a fight breaks off starts again from its
+  first line; a turn takes 0.5 s; whether both are back is looked at every
+  second), derived (the 16 m, from the marker's radius).
 - **Unknown10 with `data` 0 reads its own TargetGroup, and a kill counts as
   well as an activation.** Basis: "Caretaker Showdown" (6972) "Destroy the
   Power Core" is type 10 with data 0 and TargetGroup 4021 = Power Core 33721,

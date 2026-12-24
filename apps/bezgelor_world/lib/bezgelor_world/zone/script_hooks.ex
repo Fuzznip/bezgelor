@@ -37,7 +37,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.{Cinematic, CreatureViewers}
   alias BezgelorWorld.Script.{Actions, Context}
-  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Instance, Platforms, Scripts}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Instance, Platforms, QuestFoes, Scripts}
 
   @max_depth 8
   # NF WorldEntity.NpcSay / NpcYell ranges; ChatChannelType NPCSay, NPCYell, NPCWhisper
@@ -1741,6 +1741,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       %{c | entity: %{c.entity | faction: faction}} |> Map.put(:spawn_def, spawn_def)
     end)
   end
+
+  defp apply_action(state, key, {:turn_foes, who, player}, _e),
+    do: QuestFoes.turn_on(state, units(state, key, who), player)
+
+  defp apply_action(state, key, {:turn_back, who}, _e),
+    do: QuestFoes.turn_back(state, units(state, key, who))
 
   defp apply_action(state, key, {:set_flags, who, flags}, _e),
     do:
