@@ -36,11 +36,9 @@ defmodule BezgelorWorld.Quest.ImbuementSpecialTest do
     end)
 
     # A foe beside the wearer and one out of the 10 m of the discharge.
-    {:ok, near} = Instance.spawn_creature(zone, 1, {4.0, 0.0, 4.0})
-    {:ok, far} = Instance.spawn_creature(zone, 1, {30.0, 0.0, 0.0})
+    near = discharge_target(zone, {4.0, 0.0, 4.0})
+    far = discharge_target(zone, {30.0, 0.0, 0.0})
     whole = health(via, near)
-    # (the dummies are no one's foe: faction 171 is, to a Dominion player)
-    for c <- [near, far], do: :ok = Instance.update_creature(zone, c, &Map.put(&1, :spawn_def, %{faction1: 171, faction2: 171, entity_type: 0}))
 
     strike(zone, via, guid, @capacity - 1)
     assert info(via, guid).shield == 1
@@ -122,6 +120,26 @@ defmodule BezgelorWorld.Quest.ImbuementSpecialTest do
     # Walatiki Temple
     state = :sys.get_state(via)
     assert BezgelorWorld.EquipmentRefresh.sync_set_spells(%{state | zone_id: 797}, guid).player_info[guid].set_spells == []
+  end
+
+  # Check the radius with stationary enemies that cannot deflect. A deflect on the
+  # far dummy would also hide a discharge that reached beyond its intended range.
+  defp discharge_target(zone, position) do
+    {:ok, id} = Instance.spawn_creature(zone, 1, position)
+
+    :ok =
+      Instance.update_creature(zone, id, fn creature ->
+        properties = Map.merge(Map.get(creature.entity, :properties) || %{}, %{33 => 0.0, 101 => 0.0})
+        entity = %{creature.entity | position: position, rotation: {0.0, 0.0, 0.0}}
+
+        # Faction 171 is hostile to the Dominion wearer.
+        creature
+        |> Map.put(:entity, Map.put(entity, :properties, properties))
+        |> Map.put(:ai, BezgelorCore.AI.new(position, wander_enabled: false))
+        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+      end)
+
+    id
   end
 
   # A settled creature hit that the shield takes `amount` of; the creature is the passive training dummy.
