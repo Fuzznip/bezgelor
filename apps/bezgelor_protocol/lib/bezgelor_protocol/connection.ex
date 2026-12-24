@@ -589,29 +589,16 @@ defmodule BezgelorProtocol.Connection do
   # The player boarded a quest vehicle with a route (BezgelorWorld.VehicleRoutes): the zone
   # asks for its flight, flown as a taxi's (BezgelorProtocol.TaxiFlight). Already flying: nothing.
   def handle_info({:vehicle_route, flight}, state) do
-    {packets, state} =
+    run_flight(state, fn ->
       if BezgelorProtocol.TaxiFlight.flying?(state.session_data),
         do: {[], state},
         else: BezgelorProtocol.TaxiFlight.start(state, flight)
-
-    state =
-      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
-        do_send_encrypted_world_packet(acc, opcode, payload)
-      end)
-
-    {:noreply, state}
+    end)
   end
 
   # A taxi flight's timers (hop end, position tick): see BezgelorProtocol.TaxiFlight.
   def handle_info({:taxi_flight, _ref, _event} = msg, state) do
-    {packets, state} = BezgelorProtocol.TaxiFlight.handle(msg, state)
-
-    state =
-      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
-        do_send_encrypted_world_packet(acc, opcode, payload)
-      end)
-
-    {:noreply, state}
+    run_flight(state, fn -> BezgelorProtocol.TaxiFlight.handle(msg, state) end)
   end
 
   # Work that must happen in this player's own process, serialised with the
@@ -673,6 +660,21 @@ defmodule BezgelorProtocol.Connection do
     Logger.warning(
       "[#{server_name(state.connection_type)}] Unhandled message: #{inspect(msg, limit: 10)}"
     )
+
+    {:noreply, state}
+  end
+
+  # A queued ride or tick can outlive this connection's ownership of the unit.
+  defp run_flight(state, fun) do
+    {packets, state} =
+      with_world_lock(state.session_data, fn ->
+        if owns_world_session?(state.session_data), do: fun.(), else: {[], state}
+      end)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
 
     {:noreply, state}
   end
@@ -1329,13 +1331,17 @@ defmodule BezgelorProtocol.Connection do
   def with_world_lock(session, fun),
     do: :global.trans({{__MODULE__, session[:account_id]}, self()}, fun, [node()])
 
+  @doc "Record the server-side map reference while holding the account lock."
+  @spec track_map_entry(:selection | :visit, map()) :: :ok
+  def track_map_entry(kind, session), do: BezgelorWorld.WorldManager.track_entry(kind, session)
+
   @doc "Is this connection still the registered player for the account?"
   @spec owns_world_session?(map()) :: boolean()
-  def owns_world_session?(%{account_id: account, character_id: id, character: %{id: id}}) do
+  def owns_world_session?(%{account_id: account, character_id: id, character: %{id: id}} = session) do
     match?(
       %{character_id: ^id, connection_pid: pid} when pid == self(),
       BezgelorWorld.WorldManager.get_session(account)
-    )
+    ) and BezgelorWorld.WorldManager.owns_entry?(:visit, session)
   end
 
   def owns_world_session?(_session), do: false
@@ -1396,35 +1402,39 @@ defmodule BezgelorProtocol.Connection do
   def leave_world(state, reason \\ :logout)
 
   def leave_world(%{connection_type: :world} = state, reason) do
-    if get_in(state.session_data, [:entity_guid]) != nil do
+    if state.session_data[:entity_guid] || state.session_data[:pending_teleport] do
       session_logout(state.session_data, reason)
       BezgelorProtocol.MovementCheck.log_totals(state.session_data)
 
       state = save_played(state)
 
-      # Leave the zone first: the zone instance owns the player's world state, so
-      # its final entity is what gets persisted.
-      # Mid-flight on a taxi: land at the destination first, so that's saved.
-      state = state |> BezgelorProtocol.TaxiFlight.land() |> leave_zone()
-      character = get_in(state.session_data, [:character])
+      character = state.session_data[:character]
 
-      # The player's progression tracker (achievements, titles, reputation) ends
-      # with the session; its changes were written as they happened. A newer
-      # connection for the character (back in the game before this one dropped)
-      # has taken it over, and keeps it.
-      if character && character.id, do: BezgelorWorld.Progress.stop(character.id, self())
+      # A different character can own the account now. Only a newer visit by
+      # this character supersedes its final position and instance departure.
+      with_world_lock(state.session_data, fn ->
+        if BezgelorWorld.WorldManager.owns_entry?(:visit, state.session_data) do
+          # Landing moves the unit by GUID. Do it while a replacement cannot
+          # enter, then take the zone's authoritative position for the save.
+          state = state |> BezgelorProtocol.TaxiFlight.land() |> leave_zone()
+          BezgelorDb.WriteBehind.flush(character.id)
+          BezgelorDb.WriteBehind.close_session(character.id)
 
-      if character && character.id do
-        # When a relog has already left this zone too, leave_zone/1 has only
-        # the old connection's copy. Keep the new session's cache and position.
-        with_world_lock(state.session_data, fn ->
-          if owns_world_session?(state.session_data) do
-            BezgelorDb.WriteBehind.flush(character.id)
-            BezgelorDb.WriteBehind.close_session(character.id)
+          # In transit there is no unit. The transfer already saved its destination.
+          if state.session_data[:entity_guid] do
             persist_position_on_logout(character, state.session_data)
             BezgelorWorld.Instances.logged_out(state.session_data)
           end
-        end)
+
+          BezgelorWorld.WorldManager.release_entry(:visit, state.session_data)
+        else
+          # leave_status only removes a unit belonging to this connection.
+          leave_zone(state)
+        end
+      end)
+
+      if character && character.id do
+        BezgelorWorld.Progress.stop(character.id, self())
 
         # Friends are told, channels forgotten (BezgelorWorld.Social.Presence).
         BezgelorWorld.Social.Presence.offline(character.id, self())
@@ -1487,6 +1497,8 @@ defmodule BezgelorProtocol.Connection do
   defp flush_latency(state), do: state
 
   defp abandon_ability_entry(%{session_data: %{ability_entry: _} = session} = state) do
+    BezgelorWorld.WorldManager.release_entry(:selection, session)
+
     # A queued ClientEnteredWorld must not be able to join the old map after another owner edits it.
     session =
       Map.drop(session, [:character, :character_id, :character_name, :spawn_location, :map_entry_ref])
