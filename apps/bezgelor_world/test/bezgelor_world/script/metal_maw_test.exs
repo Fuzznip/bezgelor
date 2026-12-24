@@ -56,11 +56,18 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     assert [{MetalMaw, %{creature_id: @boss}}] = Registry.lookup(:creature, @boss)
   end
 
-  defp warriors(zone, boss, offsets) do
+  defp warriors(zone, boss, offsets, opts \\ []) do
     {x, y, z} = boss.position
 
     for {{dx, dz}, i} <- Enum.with_index(offsets, 1) do
-      enter(zone, connection(), id: 7_950 + i, position: {x + dx, y, z + dz}, login: false, health: 50_000_000, character: [level: 50, class: 1])
+      enter(zone, connection(),
+        id: 7_950 + i,
+        position: {x + dx, y, z + dz},
+        login: false,
+        health: 50_000_000,
+        luck: Keyword.get(opts, :luck, true),
+        character: [level: 50, class: 1]
+      )
       |> tough(zone)
     end
   end
@@ -87,7 +94,7 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     encounter = %{boss.encounter | abilities: abilities, auto_attack: auto_attack}
     boss = %{boss | arrival_ms: 200, encounter: encounter}
     zone = start_zone(scripts: [{:map, :all, WorldBoss, boss}, {:creature, [@boss], MetalMaw, encounter}])
-    players = warriors(zone, boss, offsets)
+    players = warriors(zone, boss, offsets, opts)
     guid = summon(zone, boss)
     for p <- players, do: {:ok, :damaged, _} = damage(zone, guid, p, 1)
     {zone, boss, guid, players}
@@ -146,7 +153,9 @@ defmodule BezgelorWorld.Script.MetalMawTest do
   test "Plasma Beam: a burning line toward a player for 12 s, cast a second time right after; Plasma Burns on whoever is in it" do
     # Two players at a right angle seen from him: each beam is aimed at one of them, picked at random, and misses the other.
     # A swing (63334) can hurt either player before the first burn. Keep it out of this fight.
-    {zone, boss, guid, players} = fight([{0.0, -20.0}, {40.0, 0.0}], auto_attack: false)
+    # The players stand still and cannot deflect a tick. The boss still chooses each target.
+    {zone, boss, guid, players} =
+      fight([{0.0, -20.0}, {40.0, 0.0}], auto_attack: false, luck: false)
     pid = watch_damage(zone)
     before = Map.new(players, &{&1, health(zone, &1)})
 
