@@ -537,7 +537,7 @@
   },
   "5": {
    "name": "ActivateEntity",
-   "meaning": "Use (activate) something: data = a Creature2, or 0 with the TargetGroup naming the units, or 0 with neither and a map marker (go there), or a reputation threshold.",
+   "meaning": "Use (activate) something: data = a Creature2, or 0 with the TargetGroup naming the units, or 0 with neither and a map marker (go there), or a reputation threshold, or in two rows (9811, 14506) the Spell4 of a pad, whose launch does the step.",
    "status": "probable",
    "hypotheses": [
     {
@@ -588,6 +588,16 @@
      ],
      "counter_evidence": [
       "the item is named only in the text; nothing in the row says what retail's script listened for"
+     ]
+    },
+    {
+     "statement": "data a Spell4 that a pad casts, the pad's unit in the TargetGroup (9811 and 14506 \"Jump on the Airshroom\", Gotta Bounce 6385 and 8027: Spell4 32685): done by the launch, not by a use of the unit",
+     "confidence": "high",
+     "evidence": [
+      "two retail recordings, youtube qIj2TrJiHzk (7:24) and zzzW24AIrSA (45:12 to 45:18): the step is done 0.3 s after the launch, and in the second a press of the Airshroom with the quest open only shows the quest's line to choose and credits nothing"
+     ],
+     "counter_evidence": [
+      "two rows of 1,556"
      ]
     },
     {
@@ -1098,7 +1108,7 @@
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
-   "coverage": "a :kill/:activate/:interact of data or of a TargetGroup member matches, or a map marker exists, or it is a reputation objective, or its text names an item to equip"
+   "coverage": "a :kill/:activate/:interact of data or of a TargetGroup member matches, or a map marker exists, or it is a reputation objective, or its text names an item to equip, or the launch of a pad does it (launch_step?/2)"
   },
   "8": {
    "name": "KillTargetGroups",

@@ -395,8 +395,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # Other object-only types (portals) have models of their own and stay unspawned.
   # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts, and every one
   # with a captured path, BezgelorWorld.Zone.Platforms), except the
-  # open-state props (`@open_state_props`), the exit pads (`@exit_pads`) and the ones that stand still
-  # (`@standing_platforms`).
+  # open-state props (`@open_state_props`), the exit pads (`@exit_pads`), the ones that stand still
+  # (`@standing_platforms`) and those with a record in `speed_pads.json`.
   # Doors stay unspawned too, except the ones a script opens (`@scripted_doors`): a door is
   # shut on spawn (StandState State0) and the client blocks the way where the door's world
   # prop stands (its ActivePropId) until a unit of the door says open, so a door nothing
@@ -524,6 +524,14 @@ defmodule BezgelorWorld.Zone.Creatures do
     end)
   end
 
+  @doc """
+  The captured Platform units of a world's spawns (`zone_data`) that the zone places by name (`placed_platform?/1`),
+  for whoever asks where a creature stands (`BezgelorWorld.TeleportShortcuts`).
+  """
+  @spec placed_platforms(map()) :: [map()]
+  def placed_platforms(zone_data),
+    do: Enum.filter(Map.get(zone_data, :object_spawns, []), &placed_platform?/1)
+
   defp collectables(zone_data) do
     known =
       MapSet.new(zone_data.creature_spawns, fn s -> {s.creature_id, rounded(s.position)} end)
@@ -573,8 +581,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp portal_door?(%{entity_type: @door, creature_id: id}), do: id in @portal_doors
   defp portal_door?(_), do: false
 
+  # One with a record in `speed_pads.json` too: the Airshrooms of Wilderrun (28047, 28417), which launch whoever
+  # jumps on them (`Zone.SpeedPads`).
   defp placed_platform?(%{entity_type: @platform, creature_id: id}),
-    do: id in @open_state_props or id in @exit_pads or id in @standing_platforms
+    do:
+      id in @open_state_props or id in @exit_pads or id in @standing_platforms or
+        match?({:ok, _}, Store.get_speed_pad(id))
 
   defp placed_platform?(_), do: false
 
