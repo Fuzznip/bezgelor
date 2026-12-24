@@ -4347,8 +4347,8 @@
          "ids": [43207], "issue": "#2590",
          "reason": "Proc trigger 50 (took a critical direct hit) is read for Reflexive Actions, \"Taking critical damage restores ... Dash Token\"."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@shield_depleted_amps",
-         "ids": [57191], "issue": "#2590",
-         "reason": "Proc trigger 115 (a hit took the last shield) is read for the Esper's Feedback, \"When your shields become depleted\"."},
+         "ids": [57191, 82323, 82325], "issue": "#2590",
+         "reason": "Proc trigger 115 (a hit took the last shield) is read for the Esper's Feedback, \"When your shields become depleted\", and for the item specials Volatile Discharge and Protective Discharge an imbuement gives, \"When your shields are destroyed\" (texts 702684, 702687)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@actuators_consumed_amps",
          "ids": [58882], "issue": "#2590",
          "reason": "Proc trigger 103 (spent the class resource) is read for Core Damage, \"Consuming an Actuator grants an Empower\"."},
@@ -17865,7 +17865,7 @@
     },
     "138": {
       "name": "DamageShields",
-      "meaning": "Damage to shields only (by name); its value uses the client's formula with dataBits00/01 and no 1x floor on the multiplier. Not dispatched by our caster.",
+      "meaning": "Damage to shields only (by name); its value uses the client's formula with dataBits00/01 and no 1x floor on the multiplier. All five rows are aimed at the caster: what a shield's item special (82315, 82319, 82322, 82337) or the Warrior's Energized Arms set (82710) costs its wearer. The zone takes it from the player's shield, unmitigated (designed).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -17893,10 +17893,12 @@
         }
       ],
       "consumers": [
-        "BezgelorWorld.Spell.DamageCalculator.base_value/3"
+        "BezgelorWorld.Spell.DamageCalculator.base_value/3",
+        "BezgelorWorld.Spell.Caster (apply_effect)"
       ],
       "tests": [
-        "apps/bezgelor_world/test/semantics/effect_differential_test.exs"
+        "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
+        "apps/bezgelor_world/test/quest/imbuement_special_test.exs"
       ],
       "special_cases": [],
       "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 5 spells.",

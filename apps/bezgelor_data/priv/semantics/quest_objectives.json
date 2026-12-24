@@ -890,9 +890,9 @@
      ],
      "issue": "#1346",
      "reason": "Designed (docs/design/designed-values.md, Rowsdower at Stake): Rowsdower Roundup 36312 is refused on a unit already friendly to the player, as one it rounded up is (its target prerequisite 12467 asks that the target is not under 46151 \"Rowsdower Rounded Up\"; the recording shows a rounded-up Rowsdower friendly). No effect row of 36312 or 46151 changes a unit's faction, so their effect rows do not give this rule."
-     },
-     {
-      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
      "match": "@reaches",
      "ids": [
       80406,
@@ -2073,6 +2073,32 @@
      ],
      "issue": "#2962",
      "reason": "Designed after recordings: the four Marauder pieces of So, Ye Wanna Be a Pirate (10587, 10592) are thrown out by their unit and count when they are picked up. No table says which virtual items drop as loot."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@virtual_named",
+     "ids": [
+      17780,
+      17911,
+      17913,
+      17741,
+      53556,
+      53558,
+      53568,
+      53569
+     ],
+     "issue": "#3327",
+     "reason": "The text of 17780 (Preventative Medicine 9298) names the Antidote Vial by id and the \"Toxiplast Chua\" only by name: the Biotech 17911 and the Microchemist 17913 of the same site. 17741 (Incongruous Implications 9276) names nothing: the four objects called \"Incongruous ...\", whose visibility prerequisite 23703 names the quest (both derived; docs/design/designed-values.md, Imbuements)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@nests",
+     "ids": [
+      53549,
+      53550
+     ],
+     "issue": "#3327",
+     "reason": "The client names the nests of Eager Egg Hunt (9304) \"Vind Eggs (1)\", \"(2)\" and \"(3)\" (Creature2 53548 to 53550); the archive's four places of the first and six of the others, taken as the second, hold the 16 eggs of 17787 (derived; docs/design/designed-values.md, Imbuements)."
     }
    ],
    "next_experiment": "",

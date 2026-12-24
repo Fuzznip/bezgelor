@@ -6929,6 +6929,781 @@
    "role": "scenery",
    "basis": "Trilius Pates's Journal, in the alcove of \"Light at the End\" (7674) beside Trilius (39407): Jabbithole's users saw it at (1885, 381), whole metres (Datacube creatures/10290 and 27351), and a recording on the retail servers has it there (youtube ruuZRgLYlWQ, 15:30 and 15:47). The capture has its Exile twin, Moris Dustland's Journal 53687, beside Moris, and not this one. Height: Trilius's, 10 m away; display: the twin's.",
    "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 54885,
+   "entity_type": 8,
+   "position": [
+    -2582.0,
+    -864.19,
+    -1949.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 857,
+   "display_info": 23220,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9306,
+   "role": "activate",
+   "basis": "The Cassian Urn of \"An Earnest Request\" (9306), step 17790: where Jabbithole's users saw it (jabbithole_positions.json; creature 23791 on https://datacube.nexus), 1.4 m from the step's marker WorldLocation2 43265, on the terrain. Its gate (Prerequisite 24842) shows it while that step is open. Reference: the place; guess: the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 54883,
+   "entity_type": 0,
+   "position": [
+    -2577.0,
+    -863.88,
+    -1950.0
+   ],
+   "rotation": [
+    1.7682,
+    0.0,
+    0.0
+   ],
+   "area_id": 857,
+   "display_info": 27259,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9306,
+   "role": "scenery",
+   "basis": "The Ghost of Lady Maxia beside her urn in \"An Earnest Request\" (9306): the place of hers nearest the urn in Jabbithole's archive (creature 23936 on https://datacube.nexus), on the terrain. The archive does not tell her Creature2 rows apart; this one (\"Cassian Ghost\") has the urn's own gate (Prerequisite 24842: step 17790 open). Reference: the place; guess: the facing, towards the urn.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1257.0,
+    -788.81,
+    -2804.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1202.0,
+    -789.12,
+    -2800.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1169.0,
+    -785.75,
+    -2736.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1250.0,
+    -787.88,
+    -2724.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1255.5,
+    -789.62,
+    -2777.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain, half a metre aside of a prop), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1297.0,
+    -788.0,
+    -2754.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1183.0,
+    -787.06,
+    -2722.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1192.5,
+    -790.28,
+    -2776.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain, half a metre aside of a prop), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1227.0,
+    -791.38,
+    -2753.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1241.0,
+    -790.5,
+    -2787.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1169.0,
+    -788.06,
+    -2772.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1289.0,
+    -788.25,
+    -2753.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1248.0,
+    -790.94,
+    -2781.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1243.0,
+    -786.62,
+    -2707.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1300.0,
+    -787.5,
+    -2795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1185.0,
+    -788.94,
+    -2795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1264.0,
+    -786.44,
+    -2707.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1265.0,
+    -789.06,
+    -2793.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1195.0,
+    -787.31,
+    -2725.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1260.0,
+    -786.5,
+    -2716.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1180.0,
+    -788.25,
+    -2794.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1188.0,
+    -788.94,
+    -2799.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1266.0,
+    -789.25,
+    -2788.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1306.0,
+    -787.88,
+    -2792.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1190.0,
+    -787.06,
+    -2723.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1247.0,
+    -789.88,
+    -2796.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1246.0,
+    -788.56,
+    -2807.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1173.0,
+    -787.0,
+    -2743.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1259.0,
+    -786.69,
+    -2709.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
   }
  ]
 }

@@ -164,6 +164,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   TargetGroup 8632 = 34983) is the one such in the client tables (player reports 730, 1542, 1601).
   The reward pane of an Item or Collect challenge that holds only such units names a challenge one:
   the Data Beacon (33085) of "Record Time" (315, pane 5336), the one such (issue #982).
+  So is a unit that `@virtual_named` gives an objective and that has nothing to press: the Incongruous Plushie (53556).
   It is collected by running into it, and by a press should the client send one. Designed
   (docs/design/designed-values.md, Quests).
   """
@@ -176,7 +177,12 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     case :persistent_term.get({__MODULE__, :touch_collectables}, nil) do
       nil ->
         objectives = Store.list(:quest_objectives)
-        units = MapSet.union(build_touch_collectables(objectives), challenge_touch_collectables())
+
+        units =
+          build_touch_collectables(objectives)
+          |> MapSet.union(challenge_touch_collectables())
+          |> MapSet.union(named_touch_collectables())
+
         # Static data not loaded yet (a test without the Store): don't cache.
         if objectives != [], do: :persistent_term.put({__MODULE__, :touch_collectables}, units)
         units
@@ -442,18 +448,54 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp virtual_text_names?(objective, creature_id),
     do: not looted?(objective) and creature_id in virtual_collect_text_units(objective)
 
+  @nests %{53_549 => 2, 53_550 => 3}
+
+  @doc """
+  How many of its virtual item a used object gives a VirtualCollect (32) step: 1, but for the nests of "Eager Egg Hunt"
+  (9304), whose Creature2 rows the client describes as "Vind Eggs (1)", "(2)" and "(3)" (53548, 53549, 53550). The
+  archive has four places of the first and six of the others, which share the name "Vind Eggs"; taken as the second they
+  make the sixteen eggs the step asks for (derived).
+  """
+  @spec pieces(non_neg_integer()) :: pos_integer()
+  def pieces(creature_id), do: Map.get(@nests, creature_id, 1)
+
   @doc """
   The units Jabbithole recorded for the quest of a VirtualCollect (32) objective that names none (no
   TargetGroup, no creature in its text): `%{kill: [Creature2], use: [Creature2]}`, the creatures killed
   and the objects used for its virtual item (`virtual_collect_reference.json`, written by
   `tools/ground_truth/jabbithole_virtual_collect.py`; provenance reference, the ids matched by name).
-  Empty lists for any other objective.
+  Two objectives are listed here instead (derived). "Preventative Medicine" (9298, 17780) names its vials by id and the
+  "Toxiplast Chua" only by name: the Biotech and the Microchemist of the Focus of Air Control Site. "Incongruous
+  Implications" (9276, 17741) names its items not at all: the four objects "Incongruous ..." of the West Glen, whose
+  visibility prerequisite (23703) names the quest.
+  Empty lists for an objective in neither.
   """
+  @virtual_named %{
+    17_780 => %{kill: [17_911, 17_913], use: []},
+    17_741 => %{kill: [], use: [53_556, 53_558, 53_568, 53_569]}
+  }
+
   @spec virtual_collect_reference(map()) :: %{kill: [non_neg_integer()], use: [non_neg_integer()]}
   def virtual_collect_reference(%{id: id, type: @virtual_collect}),
-    do: Map.get(virtual_references(), id, %{kill: [], use: []})
+    do: Map.get(@virtual_named, id) || Map.get(virtual_references(), id, %{kill: [], use: []})
 
   def virtual_collect_reference(_objective), do: %{kill: [], use: []}
+
+  # The units `@virtual_named` gives an objective that names none: the "Incongruous Plushie" (53556) of 9276 has nothing
+  # to press, its three fellows have an activate spell. The client writes "Activate" beside it and sends nothing for the key
+  # (seen in the client, 2026-12-24), as for the pages of The Burned Journal: it is taken by running into it.
+  defp named_touch_collectables do
+    for {_objective, %{use: units}} <- @virtual_named, unit <- units, bare_collectable?(unit), into: MapSet.new(), do: unit
+  end
+
+  @doc "The units used for virtual item `virtual_item_id` in a step that names none (`@virtual_named`), else none."
+  @spec named_units(non_neg_integer()) :: [non_neg_integer()]
+  def named_units(virtual_item_id) do
+    for {objective_id, %{use: units}} <- @virtual_named,
+        {:ok, %{data: ^virtual_item_id}} <- [Store.get(:quest_objectives, objective_id)],
+        unit <- units,
+        do: unit
+  end
 
   @virtual_reference_file "virtual_collect_reference.json"
 
@@ -1711,8 +1753,12 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
       {:kill, @virtual_collect} ->
         # A unit that drops the item as loot (`looted?/1`) is left to the loot, as for the text units.
+        # The TargetGroup can also be a FactionIdGroup ("Collect Ancient Embers from Flamewalker Pell", 17755 of 9284:
+        # faction 1115; the souls of Arcterra, 19165, 19166 and 19322).
         in_group?.(tg) or virtual_text_names?(objective, creature_id) or
-          (not looted?(objective) and creature_id in virtual_collect_reference(objective).kill)
+          (not looted?(objective) and creature_id in virtual_collect_reference(objective).kill) or
+          (BezgelorWorld.Quest.Relations.faction_group?(tg) and
+             tg in BezgelorWorld.Quest.Relations.faction_groups(creature_id))
 
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects. A step that says to
       # defeat its own unit counts that unit's kill (`defeat_step?/1`).

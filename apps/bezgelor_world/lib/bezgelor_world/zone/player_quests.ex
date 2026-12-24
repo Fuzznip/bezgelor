@@ -524,9 +524,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec imbuements_changed(map()) :: {map(), outbound()}
   def imbuements_changed(info) do
-    # With nothing worn that has an imbuement quest there is nothing to give or to finish, and
-    # the equipment is not read: this runs in the zone for every looted item.
-    if Enum.any?(worn_item_ids(info), &Imbuements.offered?/1), do: give_and_complete(info), else: {info, []}
+    # With nothing worn that asks for an imbuement quest, or none but quests that are under way, there is nothing to
+    # give or to finish, and the equipment is not read: this runs in the zone for every looted item.
+    accepted = QuestLog.state(:accepted)
+    log = log(info)
+
+    if Enum.any?(worn_items(info), fn item ->
+         quest_id = Imbuements.next_quest(item)
+         quest_id != nil and QuestLog.quest_state(log, quest_id) != accepted
+       end),
+       do: give_and_complete(info),
+       else: {info, []}
   end
 
   defp give_and_complete(info) do
@@ -616,10 +624,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  # The Item2 ids worn, from `BezgelorDb.WornCache`; [] without a character or on error, as `worn/1`.
-  defp worn_item_ids(info) do
+  # The Item2 ids worn (`worn_items/1`).
+  defp worn_item_ids(info), do: Enum.map(worn_items(info), & &1.item_id)
+
+  # What is worn, from `BezgelorDb.WornCache`; [] without a character or on error, as `worn/1`.
+  defp worn_items(info) do
     case character_id(info) do
-      id when is_integer(id) -> Enum.map(BezgelorDb.WornCache.equipped(id), & &1.item_id)
+      id when is_integer(id) -> BezgelorDb.WornCache.equipped(id)
       _ -> []
     end
   rescue
@@ -744,12 +755,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     before = log(info)
     {info, out} = creature_event(info, {:activate, creature_id}, unit_guid, checklist_bit)
     {info, ordered} = ordered_activation(info, creature_id)
+    {info, imbued} = complete_imbuements(info)
     # Collecting from a source is also a way to get its quest item: the
     # Loftite Crystals of "By Leaps and Bounds" (faction 219, not attackable)
     # are collected "by jumping through" them, never killed. `owner`, the used
     # unit's guid, is where the item flies from (`collected_flight/5`).
     {info, drops} = give_drops(info, creature_id, owner, before)
-    {info, out ++ ordered ++ drops}
+    {info, out ++ ordered ++ imbued ++ drops}
   end
 
   @doc """
@@ -1017,10 +1029,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
+  defp use_progress(creature_id) do
+    case ObjectiveRules.pieces(creature_id) do
+      1 -> 1
+      n -> {:pieces, n}
+    end
+  end
+
   defp credit_unit(info, kind, creature_id, match?, unit_key, checklist_bit) do
     # A kill carries its creature: a dynamic kill objective weighs it by the creature's
-    # rank, its XpMultiplier (`BezgelorWorld.Quest.KillCredit`); everything else counts it as 1.
-    progress = if kind == :kill, do: {:kill, creature_id}, else: 1
+    # rank, its XpMultiplier (`BezgelorWorld.Quest.KillCredit`); everything else counts it as 1, but for a used
+    # object that holds several of a virtual item (`ObjectiveRules.pieces/1`).
+    progress = if kind == :kill, do: {:kill, creature_id}, else: use_progress(creature_id)
 
     result =
       if unit_key == nil,
@@ -1834,14 +1854,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec objective_advanced(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def objective_advanced(info, objective_id, amount) do
-    match? = fn _q, o -> o.id == objective_id end
+    match? = fn quest_id, o -> o.id == objective_id and imbuement_worn?(info, quest_id) end
 
-    run(
-      info,
-      :advance,
-      objective_id,
-      QuestLog.objective_update_matching(log(info), match?, max(amount, 1))
-    )
+    result = QuestLog.objective_update_matching(log(info), match?, max(amount, 1))
+    {info, out} = run(info, :advance, objective_id, result)
+    {info, imbued} = complete_imbuements(info)
+    {info, out ++ imbued}
   end
 
   @doc """
@@ -2989,15 +3007,19 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @doc """
   The player picked up `count` of virtual item `virtual_id`: the VirtualCollect (32) steps that collect it progress. What
   a kill left (`source` `:kill`) counts only for the steps that are done this way: a hidden step of the same item (the
-  tallies of "Scrolls of Flamedancer Lore", 7380) has counted the kill already.
+  tallies of "Scrolls of Flamedancer Lore", 7380) has counted the kill already. An imbuement's item is worn for the
+  pickup too, and the last one finishes the imbuement ("Waste Not, Want Not", 9281).
   """
   @spec virtual_looted(map(), non_neg_integer(), pos_integer(), atom()) :: {map(), outbound()}
   def virtual_looted(info, virtual_id, count, source) do
-    match? = fn _quest_id, o ->
-      o.type == 32 and o.data == virtual_id and (source != :kill or KillDrops.drops?(o))
+    match? = fn quest_id, o ->
+      o.type == 32 and o.data == virtual_id and (source != :kill or KillDrops.drops?(o)) and
+        imbuement_worn?(info, quest_id)
     end
 
-    run(info, :objective, 32, QuestLog.objective_update_matching(log(info), match?, count))
+    {info, out} = run(info, :objective, 32, QuestLog.objective_update_matching(log(info), match?, count))
+    {info, imbued} = complete_imbuements(info)
+    {info, out ++ imbued}
   end
 
   @doc """

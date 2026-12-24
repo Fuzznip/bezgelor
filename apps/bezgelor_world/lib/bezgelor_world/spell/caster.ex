@@ -257,6 +257,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # SpellEffectType
   @effect_vital_modifier 0x01
   @effect_sap_vital 0x1E
+  @effect_damage_shields 0x8A
   @effect_damage 0x08
   # Heal (Spell.SupportEffects): a cast's damage or heal effect that selected no target is logged.
   @effect_heal 0x0A
@@ -457,6 +458,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:vital_share, non_neg_integer(), non_neg_integer(), float()}
           | {:sap_vital, non_neg_integer(), non_neg_integer(), float()}
+          | {:drain_shield, non_neg_integer(), pos_integer()}
           | {:schedule_queued, non_neg_integer(), channel()}
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
           | {:drop_held_cast, non_neg_integer()}
@@ -5884,6 +5886,7 @@ defmodule BezgelorWorld.Spell.Caster do
       type in [
         @effect_vital_modifier,
         @effect_sap_vital,
+        @effect_damage_shields,
         @effect_damage,
         @effect_proxy,
         @effect_proxy_linear_ae,
@@ -6602,6 +6605,19 @@ defmodule BezgelorWorld.Spell.Caster do
         else: []
 
     {targets, actions ++ action, proxies}
+  end
+
+  # DamageShields: the target's shield alone loses the row's value (`DamageCalculator.base_damage/3`, the client's own
+  # formula). All five rows of the client are aimed at the caster. Three are what an imbuement's item special costs its
+  # wearer (82315, 82319, 82337); nothing casts the other two yet: Reserve Capacitor (82322) and the Warrior's Energized
+  # Arms set (82710) wait for triggers the server does not read for them (150, and 10 of 82706). Not rolled, not mitigated
+  # (designed: docs/design/designed-values.md, "Imbuements"). The zone applies it.
+  defp apply_effect(@effect_damage_shields, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id}
+    targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+    amount = DamageCalculator.base_damage(attacker(caster_unit), attacker(t.unit), effect)
+    {targets, actions ++ if(amount > 0, do: [{:drain_shield, t.unit.guid, amount}], else: []), proxies}
   end
 
   # Damage over time (a tickTime and a duration): an aura on the target that
