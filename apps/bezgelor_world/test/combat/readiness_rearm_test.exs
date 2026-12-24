@@ -46,6 +46,7 @@ defmodule BezgelorWorld.Combat.ReadinessRearmTest do
       Process.sleep(600)
       refute has?(ctx, player, @buff), "Readiness came back under Spell Surge"
 
+      flush_sent()
       surge(ctx, player)
       await_no_aura(ctx, player, @surge_buff, "Spell Surge did not end")
 
@@ -57,6 +58,7 @@ defmodule BezgelorWorld.Combat.ReadinessRearmTest do
       )
 
       assert in_combat?(ctx, player)
+      assert_one_restart(2651)
     end
 
     test "Spell Surge running out of Spell Power starts Readiness again", ctx do
@@ -67,9 +69,11 @@ defmodule BezgelorWorld.Combat.ReadinessRearmTest do
       await_no_aura(ctx, player, @buff, "Readiness stayed on under Spell Surge")
 
       # Below 25 Spell Power the Surge buff's persistence (36425) fails.
+      flush_sent()
       set_spell_power(ctx, [player], 0.0)
       await_no_aura(ctx, player, @surge_buff, "Spell Surge did not end without Spell Power")
       await_aura(ctx, player, @buff, "Readiness did not start again when Spell Surge ran out")
+      assert_one_restart(2652)
     end
 
     test "a fight begun under Spell Surge gets Readiness when Spell Surge ends", ctx do
@@ -218,6 +222,12 @@ defmodule BezgelorWorld.Combat.ReadinessRearmTest do
 
   defp await_no_aura(ctx, player, spell4, message),
     do: eventually(fn -> not has?(ctx, player, spell4) end, 3_000, message)
+
+  # A second application would replace the first in the aura list. Count the starts on the wire.
+  defp assert_one_restart(id) do
+    starts = for {:server_spell_start, packet} <- collect(600, id), do: BezgelorWorld.AmpWire.start_spell(packet)
+    assert Enum.count(starts, &(&1 == @buff)) == 1
+  end
 
   defp started?(sent, spell4),
     do:
