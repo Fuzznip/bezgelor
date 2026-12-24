@@ -80,6 +80,10 @@ defmodule BezgelorWorld.Script.Context do
 
   # -- players ---------------------------------------------------------------------
 
+  @doc "Is the player still in this script's range since its last on_enter_range, on the same visit?"
+  def in_range?(%__MODULE__{z: z, key: key}, guid),
+    do: MapSet.member?(z.scripts.instances[key].in_range, guid)
+
   @doc "Every player in the zone."
   def players(%__MODULE__{z: z}) do
     for {guid, info} <- z.player_info, %Entity{} = e <- [z.entities[guid]], do: player_view(e, info)

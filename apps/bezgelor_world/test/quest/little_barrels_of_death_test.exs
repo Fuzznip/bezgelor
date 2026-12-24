@@ -158,6 +158,14 @@ defmodule BezgelorWorld.Quest.LittleBarrelsOfDeathTest do
       assert PoisonBarrels.on_timer(:pulse, nil, ctx(%{9 => 5.0})) == {[], %{}}
     end
 
+    test "a player back elsewhere on the map before the next pulse leaves the puddle behind" do
+      context = ctx(%{1 => 20.0, 2 => 1.0}, [2])
+      assert Context.player(context, 1)
+      assert {actions, %{2 => 2.0} = meters} = PoisonBarrels.on_timer(:pulse, nil, context)
+      refute Map.has_key?(meters, 1)
+      refute Enum.any?(actions, &match?({:hurt, 1, _, _}, &1))
+    end
+
     test "in the zone: the spells land on the player who stands there, and go as they walk out" do
       zone =
         start_zone(
@@ -240,19 +248,22 @@ defmodule BezgelorWorld.Quest.LittleBarrelsOfDeathTest do
   end
 
   # A script context with players 1 and 2 in the world.
-  defp ctx(state) do
+  defp ctx(state, nearby \\ [1, 2]) do
     entity = fn guid ->
       %BezgelorCore.Entity{guid: guid, type: :player, name: "P", position: @at, health: 1}
     end
 
+    key = {:creature, 7, PoisonBarrels}
+
     zone = %{
       zone_id: 51,
       instance_id: 1,
+      scripts: %{instances: %{key => %{in_range: MapSet.new(nearby)}}},
       entities: %{1 => entity.(1), 2 => entity.(2)},
       player_info: %{1 => %{}, 2 => %{}}
     }
 
-    Context.new(zone, {:creature, 7, PoisonBarrels}, 7, state, nil, %{}, 0)
+    Context.new(zone, key, 7, state, nil, %{}, 0)
   end
 
   defp meter(actions),
