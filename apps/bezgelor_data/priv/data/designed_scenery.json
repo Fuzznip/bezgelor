@@ -7372,9 +7372,9 @@
    "creature_id": 54928,
    "entity_type": 0,
    "position": [
-    4976.5,
-    -877.09,
-    -5377.0
+    4980.0,
+    -865.2,
+    -5381.0
    ],
    "rotation": [
     0.0,
@@ -7389,8 +7389,9 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "stand_in": false,
+   "keep_height": true,
    "role": "kill",
-   "basis": "The rare Flametongue, in none of the captures. Reference: the place, the densest of the 21 places where Jabbithole's users saw it (creature 26781 on https://datacube.nexus; 7 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain, aside of a prop) and the facing. Whether it walked is not known: one unit stands still.",
+   "basis": "The rare Flametongue, in none of the captures. Reference: the place, the densest of the 21 places where Jabbithole's users saw it (creature 26781 on https://datacube.nexus; 7 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the flat top of the rock that 9 of the places lie on, 12 m above the terrain; the archive has no heights) and the facing. Whether it walked is not known: one unit stands still.",
    "provenance": "guess"
   },
   {
