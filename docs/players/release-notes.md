@@ -10,6 +10,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 > 🔧 **Hotfix 1.2.10.2** (2026-12-24)
 >
 > - Correcting a mistake on the sign-up page no longer uses up your sign-up attempts, and more people can sign up from a shared connection.
+> - Entering, leaving or remodeling a house with a lot of decor no longer disconnects you or leaves you stuck on a loading screen.
 
 > 🔧 **Hotfix 1.2.10.1** (2026-12-24)
 >
