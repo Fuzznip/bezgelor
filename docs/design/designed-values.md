@@ -8158,16 +8158,25 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   The client tables do not say what retail did; the pairing with the visible talk step is the reading. Characters
   already stuck talk to Ram once more. Of the 14 hidden VirtualCollects with a TargetGroup, only 8340 follows a TalkTo.
   Status: designed, not checked in a client.
-- **Where Have All the Groomsmen Gone? (5539): the caravan is found by coming up to it** (2026-12-08, reports 462,
-  469 and 2261). Objective 8204 "Find the wedding party caravan" is an ActivateEntity over TargetGroup 7645, Lopp Groomsman
-  24218 alone, on the step's marker WorldLocation2 17755. He has no activate spell and no gossip, and nothing in the
-  client data says how retail ended the step. A walk that passed 3.4 m from report 2261 stayed 6.3 m from the
-  groomsman and missed discovery. The chosen 7 m radius around his spawn (1.2 m hit radius plus 5.8 m reach)
-  covers that approach. Only 8204 advances. Killing him still counts. The next step, "Find the groomsmen"
-  (8307), still waits for discovery, so players who talked to the groomsmen early talk to them again.
-  Code: `quest/objective_rules.ex` `@designed_approach_units`. The quest is above level 15, where whether
-  coming up to a unit counts is an open question; the rule applies there too (owner, 2026-12-12). Status: designed,
-  not checked in a client.
+- **Where Have All the Groomsmen Gone? (5539): the groomsmen's scenes** (2026-12-23, GitHub #2905 and #2564; before,
+  2026-12-08, reports 462, 469 and 2261: only the caravan's 7 m). `BezgelorWorld.Scripts.LoppGroomsmen` plays them from
+  a recording of the retail quest (youtube mHBc_VcrU2Q, 24:04 to 32:38). From the recording: the lines and their 6 s,
+  the sick groomsman's cry 1 s before each next line, the run 6 s after the last, the snoglug that dies 0.5 s after it is
+  inspected, is gone 4.5 s later and does not count, the caravan groomsman's first line 1 s after he is found, the pumera that runs off, the caravan found by coming up to its groomsman. From the client's
+  tables: each player has their own groomsmen and snoglug (their descriptions say "Personal"), and the places (the
+  markers of the steps; WorldLocation2 19131 and 19121, which no table names, for the snoglug and the pumera: a reading).
+  Our choice: 7 m for the caravan (it covers where the reporters stood) and 15 m for the pumera, the run of 35 m at 10
+  m/s towards Wigwalli Village, gone after 3 s, the pumera's way. The count of step 8307 follows the hidden talks
+  (8239-8242), so talks made before the caravan is found count then, and a count that came from kills waits for the
+  talks still open. A groomsman gets up and looks at the player as he starts to speak (the effects he is created with
+  end: 24119 lies, 24121 and 24218 cower), the hearts over 24122 end at his third line, each line has its talk gesture
+  (VisualEffect 131, the tag of the lines). The scenery beside them (`designed_scenery.json`, 13 units with visibility
+  prerequisite 8632: sent to a player whose quest has the caravan found and is not handed in) is placed by eye from the recording, a guess of about half a metre;
+  the Granok women lie as Emotes 46 (State_Dead) and wear the dress the recording shows (outfit 8919 of their two). The client draws
+  sleep letters over them (their row's Spell4VisualGroup 6104), which the recording does not have. The Frozen Hand 25631
+  and the Snowball 30790 of the same prerequisite are not in the recording and are not placed. Tests:
+  `test/quest/lopp_groomsmen_test.exs`, `zone/wedding_caravan_test.exs`. Status: designed; the scenes, the hand-in and
+  the scenery checked in a client (2026-12-23).
 - **Walking on Eggshells (5536 objective 8282, and 5723 objective 8538): a squash of the Squirg Egg counts** (2026-12-12).
   Both objectives are ActivateEntity rows with no `data` and no TargetGroup. The text says "Squash $m(creature=24352)
   in the Squirg Cave". The Squirg Egg 24352 (Creature2, Faction2 372, tier 1, difficulty 2, level 29) has no activate
@@ -8244,7 +8253,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   live client; a quest giver or receiver counts as such a unit (Elderoot gives 8784 and its step was reported
   impossible twice). Unless another rule completes it (moving through the unit, an emote, an escort or ride, a
   tutorial unit, a unit's animation, a designed credit, a step that counts expeditions or matches (flag 0x400),
-  or a short text that names a creature that is none of its units, a tool to do it with), it is done, for the
+  or a short text that names a creature that is none of its units, a tool to do it with; since 2026-12-23 also a step
+  a zone script does, and Watcher's Warning's 10304, whose horn does it), it is done, for the
   quests up to level 15 (the band the sweep read; above it the shape also holds turret placements, a reputation
   threshold and steps done with a tool named in words, 28 steps, left alone): with no
   TargetGroup and a map marker, by being in the marker (its `data` is a stand-in for the place: "Investigate the
@@ -8367,6 +8377,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and the text says the captors harass it; of the client's ActivateEntity rows with a group in `data`, only 6150
   and the two sprays of 14227 and 14383 have one. Where: `quest/objective_rules.ex` `captive?/4`. Test:
   `test/quest/urgent_rescue_captives_test.exs`. Status: designed.
+- **A unit the quest talks to is not killed for its ActivateEntity step** (2026-12-23, GitHub #2905, player report
+  3403). "Find the Lopp Groomsmen" ("Where Have All the Groomsmen Gone?" 5539, 8307) names the groomsmen 24119-24122
+  by TargetGroup 6249, and the hidden, required steps 8239-8242 (TalkTo) name one each. A kill counted for 8307, so
+  the groomsmen could be attacked, and it did not do the talk step. A unit that a TalkTo step of the quest names does
+  not count when killed for an ActivateEntity step of the same quest, and that step makes it no kill target, unless a
+  kill step of the quest names the unit too. Ten steps have such units: 7089 (4907), 7452 (5070), 7525 (4766),
+  7722 (5257), 8307 (5539), 8872 (5832), 10291 (6619), 10421 (6588), 13589 (7419) and 16170 (6591, whose Pyrius
+  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525 and 8307, the
+  escort's arrival does 10421, and a talk to the unit counts for the other seven. Where a step counts one creature
+  several times there is a unit for each count (8872: three Game Show Hosts; 13589: four Formbots). Basis: a
+  recording of the retail quest shows the groomsmen friendly and answering to a talk (youtube mHBc_VcrU2Q, 26:58 to
+  32:35); for the other quests, their texts. Where: `quest/objective_rules.ex` `talked_to?/2`. Test:
+  `test/quest/talked_to_units_test.exs`. Status: designed. With it, `Faction.kill_target?/1` tests each step with its id,
+  so the rules that go by the step hold there too: a step its script does (the Escaped Ravenok 33483), an escort or a
+  ride (Sera Melfield 19720) makes no kill target of its unit, and a step that says to defeat its unit (Mercenary Arkos
+  33767, the Augmented Kevo 36265) does.
 - **A captive freed by moving through its trap is passed through and cannot be fought** (2026-12-14, GitHub
   #1070, player reports 1595, 1778, 2279, 2360). A unit a move-through objective names (`pass_through_text?/1`)
   with nothing to use (no activate spell, prompt, datacube or seat) whose own faction is friendly (level 8 or
@@ -9271,7 +9297,9 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   wide); the ring put all four in one cluster 23 m across. Each groomsman is the data of a hidden step "Find
   Lopp Groomsman" (8239-8242) whose 1 m marker (17756-17759) is his own place, 150 to 330 m from the
   others. A unit that several steps name (it moves between their points) keeps the old placement.
-  Across the client data the rule moves only these four. Basis: derived (the hidden steps' markers).
+  Across the client data the rule moves only these four. Since 2026-12-23 the generator leaves them out of its
+  output: `BezgelorWorld.Scripts.LoppGroomsmen` spawns each player's own on the same markers, which the test checks.
+  Basis: derived (the hidden steps' markers).
   Status: designed.
 - **A unit out of reach above the ground the creatures around it stand on stands on that ground**
   (2026-12-13, `on_floor`; `quest_units_on_ground_test.exs`, #1271). A unit placed on a marker or

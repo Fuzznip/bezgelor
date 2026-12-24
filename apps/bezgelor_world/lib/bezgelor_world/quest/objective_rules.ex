@@ -12,8 +12,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       ActivateEntity, data 0, TargetGroup 7261 = Imprisoned Survivor 14124).
       In the starting zones 89 ActivateEntity objectives are like this; 27 of
       the groups are activatable objects, 62 are creatures to kill, escort or
-      talk to, so activation, a kill and an interaction all count. Where the
-      text names a creature it is in the group (42 of 54; the others name the
+      talk to, so activation, a kill and an interaction all count,
+      but not the kill of a unit that a TalkTo step of the quest names and no
+      KillCreature step does (`talked_to?/2`). Where the text names a creature it is in the group (42 of 54; the others name the
       quest giver).
     * **`data` a TargetGroup for a creature type** (QuestObjective 4880:
       ActivateEntity, data = targetGroupIdRewardPane = 2143, the Captive Exile
@@ -270,8 +271,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   defp event_matches?(%{id: id}, _event, _groups) when id in @mapjabbit_steps, do: false
 
-  # Watcher's Warning counts the horn's activation of a hypnotized animal.
-  defp event_matches?(%{id: 10_304}, {kind, _}, _groups) when kind in [:kill, :interact], do: false
+  # Watcher's Warning counts the horn's activation of a hypnotized animal, not coming up to it either
+  # (`other_rule?/2`).
+  @horn_step 10_304
+  defp event_matches?(%{id: @horn_step}, {kind, _}, _groups) when kind in [:kill, :interact], do: false
 
   # A kill step whose group holds units that come one after the other, where only the last ends it
   # (`@last_kill_only`).
@@ -592,7 +595,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @doc """
   Build the lookup tables below now (each reads a client table whole), not in the zone that first
   needs them: the touch collectables, the animation stand-ins, the inert steps, the expedition
-  success objectives and the emote commands.
+  success objectives, the emote commands and the units a quest talks to.
   """
   @spec warm() :: :ok
   def warm do
@@ -604,6 +607,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     prime_event_success_objectives()
     BezgelorWorld.Quest.ContentSteps.veteran_adventure_steps()
     emote_ids(%{id: 0})
+    talk_units()
     :ok
   end
 
@@ -1133,7 +1137,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   factions), that no other rule completes: not a step done by moving through its unit
   (`pass_through_text?/1`), an emote (`emote_objective?/1`), an escort or a ride
   (`BezgelorWorld.Escorts.on_arrival?/1`), a tutorial unit (`BezgelorWorld.Tutorial.unit_objective?/1`),
-  a unit's animation (`anim_stand_in?/2`) or a designed credit unit. The client sends nothing for it,
+  a unit's animation (`anim_stand_in?/2`), a designed credit unit, Watcher's Warning's horn
+  or a script (`BezgelorWorld.Script.Registry.owned_objective?/1`). The client sends nothing for it,
   so as it stands no player can do it.
 
   For the quests up to level 15 (`inert_steps/0`), it is done where it happens: by coming up to its unit (`approach_radius/1`), or, when it has no
@@ -1206,6 +1211,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       pass_through_text?(o.id) or emote_objective?(o) or arrival_only?(o) or
       BezgelorWorld.Tutorial.unit_objective?(o.id) or designed_credit_objective?(o.id) or
       BezgelorWorld.Quest.Abilities.spell_advanced?(o.id) or
+      o.id == @horn_step or BezgelorWorld.Script.Registry.owned_objective?(o.id) or
       Enum.any?(units, &anim_stand_in?(o, &1))
   end
 
@@ -1291,7 +1297,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   `inert_units_moved/4`, the column of `BezgelorWorld.Zone.PassThrough`), or nil when coming near
   it does nothing: a unit of an `inert_step?/1` that is not a `marker_step?/1`. The column's radius is
   the unit's hit radius (`BezgelorWorld.Spell.Unit.hit_radius/1`) plus the approach reach
-  (`#{@approach_reach}` m by default, 5.8 m for the wedding caravan). Its height is
+  (`#{@approach_reach}` m by default; a unit of `@watch_units` has its own). Its height is
   `approach_height/1`.
 
   The first such step was designed by hand: "Break up the fighting at The Emperor's Blessing"
@@ -1364,14 +1370,6 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   defp listed_approach_unit?(creature_id), do: creature_id in @listed_units
 
-  # Units a step is done at by coming up to them though the client could do something with them, by
-  # objective: our choice, not retail evidence (docs/design/designed-values.md, Quests). "Find the wedding
-  # party caravan" (Where Have All the Groomsmen Gone? 5539, 8204): Lopp Groomsman 24218 alone, on the
-  # step's marker, with no activate spell or gossip; players can attack him, so he is not an
-  # `inert_step?/1` unit. His 1.2 m hit radius plus 5.8 m covers the walk that passed 6.3 m
-  # from him near report 2261.
-  @designed_approach_units %{8_204 => {24_218, 5.8}}
-
   # ("Wait as the Teleporter is constructed", Horizon 6959, 13760, is done by its construction's script,
   # `BezgelorWorld.Scripts.HorizonTeleporter`, not by coming up to the invisible Building Teleporter 36601.)
 
@@ -1385,15 +1383,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # (docs/design/designed-values.md, Quests).
   @watch_units %{7_315 => {20_499, 10.0}}
 
-  @designed_reaches Map.new(Map.values(@designed_approach_units))
-
   @watch_reaches Map.new(Map.values(@watch_units))
 
   defp approach_reach(creature_id),
-    do: @designed_reaches[creature_id] || @watch_reaches[creature_id] || @approach_reach
+    do: @watch_reaches[creature_id] || @approach_reach
 
   defp designed_approach_unit?(creature_id),
-    do: Map.has_key?(@designed_reaches, creature_id) or Map.has_key?(@watch_reaches, creature_id)
+    do: Map.has_key?(@watch_reaches, creature_id)
 
   # Steps done by standing in their unit, only while that step is the open one, by creature:
   # `{quest id, objective index}`. "Stand in the Flames of the Righteous" (Trial of Purity 6341, 9749) is
@@ -1534,6 +1530,60 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       end
   end
 
+  # "Find the Lopp Groomsmen" ("Where Have All the Groomsmen Gone?" 5539, QuestObjective 8307, GitHub #2905):
+  # ActivateEntity over a group of the snoglug 25644 and the four groomsmen; each groomsman is also the unit of a TalkTo
+  # step of the quest
+  # (8239-8242, hidden and required). A kill counted for 8307, which made them kill targets
+  # (`Faction.kill_target?/1`) a player could hurt, and did not do the talk step the quest still waited for. A unit
+  # that a TalkTo step of the quest names is there to be talked to: its kill does not count for an ActivateEntity step
+  # of that quest, unless a kill step of the quest names it too (Pyrius Octavian 51440, 6591). Ten steps of the
+  # client's tables have such units (docs/design/designed-values.md, Quests).
+  defp talked_to?(objective_id, creature_id),
+    do: MapSet.member?(talk_units(), {objective_id, creature_id})
+
+  # {ActivateEntity objective id, Creature2 id} of those units, built once from the client tables.
+  defp talk_units do
+    case :persistent_term.get({__MODULE__, :talk_units}, nil) do
+      nil ->
+        quests = Store.list(:quests)
+        units = build_talk_units(quests)
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if quests != [], do: :persistent_term.put({__MODULE__, :talk_units}, units)
+        units
+
+      units ->
+        units
+    end
+  end
+
+  defp build_talk_units(quests) do
+    for quest <- quests,
+        rows = quest_objective_rows(quest),
+        talked = for(%{type: @talk_to, data: unit} when unit not in [0, nil] <- rows, do: unit),
+        talked != [],
+        killed =
+          for(
+            %{type: t, data: unit} when t in [@kill_creature, @kill_creature2] <- rows,
+            do: unit
+          ),
+        %{type: @activate_entity} = row <- rows,
+        group = Map.get(row, :targetGroupIdRewardPane) || 0,
+        group != 0,
+        members = BezgelorData.Paths.target_group_creatures(group),
+        unit <- talked -- killed,
+        unit in members,
+        into: MapSet.new(),
+        do: {row.id, unit}
+  end
+
+  defp quest_objective_rows(quest) do
+    for key <- @quest_objective_keys,
+        id = Map.get(quest, key),
+        id not in [0, nil],
+        {:ok, row} <- [Store.get_quest_objective(id)],
+        do: row
+  end
+
   defp unit_names?(objective, {kind, creature_id}, groups) do
     data = objective.data
     tg = Map.get(objective, :target_group, 0)
@@ -1579,7 +1629,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:kill, @activate_entity} ->
         ((data != creature_id and activate_names?) or
            (data == creature_id and defeat_step?(Map.get(objective, :id)))) and
-          not captive?(data, tg, creature_id, in_group?)
+          not captive?(data, tg, creature_id, in_group?) and
+          not talked_to?(Map.get(objective, :id), creature_id)
 
       {:kill, @gather_resource} ->
         data == creature_id

@@ -6156,6 +6156,346 @@
    "provenance": "guess"
   },
   {
+   "world_id": 51,
+   "creature_id": 25648,
+   "entity_type": 10,
+   "position": [
+    3905.47,
+    -955.909,
+    -743.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1245,
+   "display_info": 21420,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Icky Goo', the puddle under the first groomsman (24119), shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 26:47 against the marker of the groomsman 24119, on which the puddle lies.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3906.92,
+    -955.544,
+    -744.66
+   ],
+   "rotation": [
+    2.14,
+    1.5,
+    0.0
+   ],
+   "area_id": 1245,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 26:47 against the marker of the groomsman 24119, on which the puddle lies.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30786,
+   "entity_type": 10,
+   "position": [
+    3677.9,
+    -936.006,
+    -695.4
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 25232,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Lovely Snowlopp', which the groomsman 24122 courts, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30785,
+   "entity_type": 10,
+   "position": [
+    3678.18,
+    -934.476,
+    -695.33
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26762,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Snow Bow', at one ear of the snow lopp, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30785,
+   "entity_type": 10,
+   "position": [
+    3677.67,
+    -934.306,
+    -695.3
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26762,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Snow Bow', at the other ear of the snow lopp, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 31077,
+   "entity_type": 10,
+   "position": [
+    3677.65,
+    -935.388,
+    -696.2
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26776,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Bra', on the snow lopp's tail, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:28 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3678.55,
+    -936.228,
+    -693.8
+   ],
+   "rotation": [
+    3.44,
+    0.15,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25632,
+   "entity_type": 0,
+   "position": [
+    3676.35,
+    -921.506,
+    -846.85
+   ],
+   "rotation": [
+    3.05,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 30744,
+   "outfit_info": 8919,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Female Granok', passed out, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25632,
+   "entity_type": 0,
+   "position": [
+    3673.42,
+    -921.9,
+    -847.34
+   ],
+   "rotation": [
+    0.19,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 30744,
+   "outfit_info": 8919,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Female Granok', passed out, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3674.46,
+    -921.711,
+    -847.7
+   ],
+   "rotation": [
+    3.67,
+    1.5,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 31077,
+   "entity_type": 10,
+   "position": [
+    3676.85,
+    -921.446,
+    -846.32
+   ],
+   "rotation": [
+    1.32,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26776,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Bra', shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3800.9,
+    -926.08,
+    -540.3
+   ],
+   "rotation": [
+    4.53,
+    1.4,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle in the hay, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 32:06 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3803.15,
+    -926.18,
+    -541.1
+   ],
+   "rotation": [
+    3.47,
+    1.4,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle in the hay, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 32:06 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
    "world_id": 22,
    "creature_id": 75489,
    "entity_type": 0,

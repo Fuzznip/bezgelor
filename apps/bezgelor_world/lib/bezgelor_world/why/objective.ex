@@ -354,6 +354,16 @@ defmodule BezgelorWorld.Why.Objective do
     {"Using the Crimson Legion Battle Flag starts the attack. This step counts when you have held out.", false}
   end
 
+  # "Where Have All the Groomsmen Gone?" (`BezgelorWorld.Scripts.LoppGroomsmen`).
+  defp counts_text(%{id: 8204}, _ids) do
+    {"It counts when you come up to the Lopp Groomsman on the rock beside the broken caravan.", false}
+  end
+
+  defp counts_text(%{id: 8307}, _ids) do
+    {"Talk to all four Lopp Groomsmen. One of them lies under a Sickly Snoglug: " <>
+       "inspect the snoglug first. Killing one does not count.", false}
+  end
+
   defp counts_text(o, ids) do
     cond do
       item = Info.collect_item(o) ->

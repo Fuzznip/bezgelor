@@ -2485,6 +2485,17 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
+  # The effects a creature is created with (`BezgelorData.CreatureVisualEffects`) end for who sees it.
+  defp apply_action(state, key, {:creation_effects_end, who}, _effect) do
+    for guid <- units(state, key, who),
+        %{entity: %{creature_id: creature_id}} <- [creature(state, guid)],
+        {opcode, data} <- BezgelorProtocol.CreatureView.visual_effects_remove_packet(guid, creature_id),
+        pid <- CreatureViewers.viewers(guid),
+        do: Connection.send_packet(pid, opcode, data)
+
+    state
+  end
+
   # A FullScreenEffect row over a player's screen (the UI stays): `{:screen_effect, who, full_screen_effect_id}`, until
   # `{:screen_effect_end, who, id}`. The client draws one for a spell's FullScreenEffect effect (95) while its aura
   # lasts, so the player is given a spell that has that effect and nothing else: Spell4 56620 (row 2, the black
