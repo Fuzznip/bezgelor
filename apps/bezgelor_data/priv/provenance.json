@@ -104,6 +104,12 @@
     "spawns"
    ]
   },
+  "crashed_ships.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "sections": [
+    "spawns"
+   ]
+  },
   "designed_scenery.json": {
    "area": "Open world and spawns: Quest spawns",
    "sections": [

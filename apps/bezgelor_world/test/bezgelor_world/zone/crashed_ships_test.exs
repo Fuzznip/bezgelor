@@ -83,6 +83,21 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     end
   end
 
+  test "the pod of the escape stands on the platform of the exit door" do
+    # {pod, the WorldLocation2 of the ship's exit}: another deck lies 5 m below the platform.
+    for {pod, exit} <- [{42_057, 31_082}, {46_952, 32_448}] do
+      [%{position: [x, y, z]}] = spawns([pod])
+      {:ok, at} = BezgelorData.Store.get_world_location(exit)
+      assert abs(y - at.position1) < 2.0
+      assert :math.sqrt((x - at.position0) ** 2 + (z - at.position2) ** 2) < 15.0
+    end
+  end
+
+  test "no two enemies stand on one point" do
+    places = Enum.map(enemies(), & &1.position)
+    assert places -- Enum.uniq(places) == []
+  end
+
   test "Ashella Sunfell, who only calls (59879), stands nowhere" do
     assert spawns([59_879]) == []
   end

@@ -210,7 +210,7 @@ defmodule BezgelorWorld.DesignedSpawns do
   # An InstancePortal (14) is one other kind: the way into an instanced map, as the captured
   # object spawns of a portal carry it (a training room's entrance teleporter, `role` "entrance"). And a Platform (11):
   # the Utility Platforms (39989) inside the crashed ships of Western Grimvault, which the client lets a player fall
-  # through as any other type, and the Dominion's power pipes there.
+  # through when they are spawned as another type, and the power pipes of that type there.
   @instance_portal 14
 
   defp entity_type(type) do

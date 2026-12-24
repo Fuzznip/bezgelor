@@ -3177,9 +3177,9 @@
    "creature_id": 42057,
    "entity_type": 10,
    "position": [
-    1533.5,
-    -1535.83,
-    -4279.5
+    1530.91,
+    -1530.8,
+    -4277.74
    ],
    "rotation": [
     0.0,
@@ -3194,7 +3194,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7685,
    "role": "activate",
-   "basis": "Vacant Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there",
+   "basis": "Vacant Cryo Pod: at the client's own direction for the step (QuestDirection 469, WorldLocation2 33788), on the platform of the exit door, where recording Bfzosh-Ny0w (2017) shows it at 11:13",
    "provenance": "derived",
    "keep_height": false
   },
@@ -9692,7 +9692,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1932.5,
+    1934.5,
     -1535.83,
     -4101.5
    ],
@@ -9709,7 +9709,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -9717,7 +9717,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1432.5,
+    1434.5,
     -1535.83,
     -4101.5
    ],
@@ -9734,7 +9734,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -10292,7 +10292,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    2025.5,
+    2023.5,
     -1535.83,
     -4126.5
    ],
@@ -10309,7 +10309,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -10317,7 +10317,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1525.5,
+    1523.5,
     -1535.83,
     -4126.5
    ],
@@ -10334,7 +10334,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -11044,7 +11044,7 @@
    "position": [
     1859.5,
     -1535.83,
-    -4085.5
+    -4087.5
    ],
    "rotation": [
     -1.052,
@@ -11059,7 +11059,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Officer: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Officer: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -11069,7 +11069,7 @@
    "position": [
     1359.5,
     -1535.83,
-    -4085.5
+    -4087.5
    ],
    "rotation": [
     -1.052,
@@ -11084,7 +11084,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Officer: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Officer: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "derived"
   },
   {
@@ -11542,7 +11542,7 @@
    "creature_id": 50497,
    "entity_type": 0,
    "position": [
-    1813.5,
+    1815.5,
     -1535.83,
     -4213.5
    ],
@@ -11559,7 +11559,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Officer: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Officer: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "guess"
   },
   {
@@ -11567,7 +11567,7 @@
    "creature_id": 50497,
    "entity_type": 0,
    "position": [
-    1313.5,
+    1315.5,
     -1535.83,
     -4213.5
    ],
@@ -11584,7 +11584,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Officer: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Officer: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known; 2 m beside its place, where another stands",
    "provenance": "guess"
   },
   {

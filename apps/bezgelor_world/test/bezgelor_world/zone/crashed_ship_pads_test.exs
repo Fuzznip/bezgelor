@@ -7,6 +7,7 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Spell.SupportEffects
   alias BezgelorWorld.Zone.SpeedPads
 
   @moduletag timeout: 300_000
@@ -72,7 +73,8 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
 
   for {name, at} <- @ships do
     test "each jump pad of #{name} throws a player who steps on it" do
-      zone = start_zone(world_id: @world, instance_id: instance())
+      {world, instance} = zone = start_zone(world_id: @world, instance_id: instance())
+      trace_launches(GenServer.whereis(Instance.via_tuple(world, instance)))
       at = unquote(Macro.escape(at))
       id = 76_000 + System.unique_integer([:positive])
 
@@ -89,9 +91,39 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
 
         collect_packets(200)
         Instance.player_moved(zone, guid, {x, y, z + 1.0}, nil)
-        await_packet(:server_spell_go, @wait)
+        # (Not any ServerSpellGo: enemies stand by three of the pads.)
+        assert launched(guid) == @mid, "the pad at #{inspect(pad.entity.position)} did not launch"
+        Instance.leave(zone, guid)
       end
     end
+  end
+
+  # The ForcedMove rows (effect type 3) the zone works out.
+  defp trace_launches(pid) do
+    {:module, _} = Code.ensure_loaded(SupportEffects)
+    forced_move = [3 | List.duplicate(:_, 8)]
+    :erlang.trace_pattern({SupportEffects, :apply, 9}, [{forced_move, [], [{:return_trace}]}], [])
+    :erlang.trace(pid, true, [:call])
+    on_exit(fn -> :erlang.trace_pattern({SupportEffects, :apply, 9}, false, []) end)
+  end
+
+  # The spell of the next launch (a ForcedMove of kind 11) of player `guid`, or nil.
+  defp launched(guid) do
+    receive do
+      {:trace, _, :return_from, {SupportEffects, :apply, 9}, {targets, _, _}} -> launch_spell(targets, guid) || launched(guid)
+    after
+      @wait -> nil
+    end
+  end
+
+  defp launch_spell(targets, guid) do
+    Enum.find_value(targets, fn %{unit: unit, effects: effects} ->
+      unit.guid == guid and
+        Enum.find_value(effects, fn
+          %{entry: %{effectType: 3, dataBits00: 11, spellId: spell}} -> spell
+          _ -> nil
+        end)
+    end)
   end
 
   defp instance, do: 860_000 + System.unique_integer([:positive])

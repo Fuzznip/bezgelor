@@ -61,8 +61,9 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   of a spout is its spell's longest effect duration (`cooldown/1`).
 
   **Trampolines.** The jump pads of the Explorer vista A View of Thayd (53187, 53189, 53190) and the
-  Airbooms of Explosive Ascent (39097), records of kind "trampoline", launch any player who steps on
-  one with the spell of their own tag. They work whether or not the Maintenance Platform Control
+  Airbooms of Explosive Ascent (39097), and the jump pads aboard the crashed ships of Western Grimvault (38965 and
+  its kin), records of kind "trampoline", launch any player who steps on
+  one with the spell of their record. They work whether or not the Maintenance Platform Control
   (61394) beside the first was used (designed-values.md, "The vista and challenge trampolines").
 
   **Leap runes.** The eight Torine Leap Runes of Surf's Way Up (7028; Creature2 34260, kind "leap_rune")

@@ -7879,7 +7879,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited for such a run (5724, 6919, 7068, 7069, 7095, 7372, 7426, 7464, 7670, 7753, 8075, 8095, 8568, 9493,
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
-  Generator Epsilon"). Two of them, 7372 and 8568, are not done by their marker: their step is a quest holdout
+  Generator Epsilon"). Four of them, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a quest holdout
   ("Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
   the 2015-05-05 patch notes call it an open-world holdout of five, then three, waves, and since 2026-12-22 it runs as
   one ("In Too Deep, Dominion" above). Since 2026-12-20 the same holds for an
@@ -8555,7 +8555,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Farside, Arcterra and Star-Comm Basin units. Known limits (terrain review, `tools/terrain` heights and zones against
   the captures): about 130 entries stand inside interior areas 50 to 4,087 m below the terrain (Integral Functions Lab,
   Bio-Mech Facility Alpha, the Primal chambers, Fist of Azrion, Widowmaker), where the markers put them, with no
-  captured unit near and no teleporter on the server into them yet; a few markers stand well above the terrain with no
+  captured unit near and no teleporter on the server into them yet (the two crashed ships have one since
+  2026-12-24: "Objective teleports: the crashed ships of Western Grimvault, in and out"); a few markers stand well above the terrain with no
   captured floor (Zogg's Slip, 8180 and 8181, 38-148 m; 8168, 54 m; the receiver of 7413 at Scourwind Peak, 273 m, with
   one captured unit at its height); Murkmire has no captured creatures at all, so its quest units stand alone; "Buzzkill"
   (8435), a kill objective with neither marker nor direction, is listed unplaced. Status: designed (the rules), derived
@@ -22408,8 +22409,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   height. `crashed_ships.json` holds them.
   - **One map.** The two ships are the same rooms 500 m apart, so a place seen in one stands for both. The dead crew are
     Troopers aboard the Widowmaker and Legionnaires aboard the Fist of Azrion, in the same places.
-  - **Height.** The floor of the client's map under the place. Where several decks lie over each other, the one its kind
-    is seen on where there is only one: status guess, else derived.
+  - **Height.** The floor of the client's map under the place: derived where there is one. Where several decks lie over
+    each other, the one where most of its kind were seen: guess. Some stand at the nearest free spot beside the place.
   - **Enemies.** One spawn for all sightings within 25 m, on the spot with the most sightings within 5 m, as for Farside:
     234 a ship. They respawn after 5 minutes, as the captured ones outside do. Their facing is not known.
   - **Quest targets.** The map markers of these quests show the ship's door, or a place aboard the other ship, and the
@@ -22424,21 +22425,28 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     client's tables and stay plain props there. The repair step's TargetGroup (4685) holds one circuit of the Dominion's;
     that any of a ship's six counts follows from the groups its reward pane shows (7753, 7461). Status: derived.
   - **"Come Out and Play" (8095, 7681).** The Luring Flare inside, at the exit, starts a holdout (`QuestHoldouts`): four
-    Starblight Pests, three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
+    Starblight Pests (at least four are seen), three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
     own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Each wave comes from one of the
     client's points round the platform, read from where one recording aboard the Widowmaker shows it coming in (derived);
     mirrored aboard the Fist of Azrion (guess).
-  - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it with one of the
-    client's lines, or an infested one that attacks: a recording of the live game shows one of each (status: reference).
-    A used pod stays open, as there. That an enemy comes out of one pod in two, and that a freed one stays for 10 s, is
-    ours: designed.
+  - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it, an Exile one with one of
+    the client's lines, or an infested one that attacks: a recording aboard the Widowmaker shows one of each (status:
+    reference). They stand 4.5 m before an upright pod, and 2 m before and 3 m to the right of a lying one, near where
+    Jabbithole's users saw troopers (derived). A used pod stays open, as on the recording. Ours: an enemy comes out of one pod in
+    two, a freed one stays for 10 s, an enemy that nobody fights goes after 60 s, and a pod answers the same player again
+    after its respawn time, 60 s. Status: designed.
   - **The captains (8823, 8539).** Commander Vaxul cowers on the upper deck, stands up when talked to, runs to the rail along
     the client's path (Spline2 16024) and, on the lower deck, runs off along 16025: from a recording of the live game
     (status: reference). Captain Sabes is mirrored with his own rows, paths and lines (guess). Ours: a complaint every 8 s
-    while a player of the quest is within 12 m, a pace of 4.7 m/s, and that the copy at the rail goes after 2 minutes.
+    while a player of the quest is within 12 m, a pace of 4.7 m/s, that the copy at the rail goes after 2 minutes, and
+    that the one on the lower deck goes 1 s after the end of his way. The jump to the lower deck (15120, Sabes's) is done
+    at WorldLocation2 34064 there and not at its marker, the ship's door (`designed_quest_areas.json`; derived). The Vaxul
+    at the helm, the same creature, is out of view while he is to be found on the upper deck: designed; whether the live
+    game showed both is not known.
   - **The refrigerators of "Refrigerator Raiders" (8848, 8025).** A Corrupted Fridgelet (51027) comes out of an opened one and
-    attacks: Jabbithole's users saw most of them just in front of a refrigerator (status: derived). That each opening
-    brings one, 1 s later, and none for 60 s after it, is ours: designed. The Filled Sample Tube in each has its
+    attacks: Jabbithole's users saw most of them just in front of a refrigerator (status: derived); it
+    appears 2 m before it (designed). That an opening brings one, 1 s later, but none for 60 s after it or while one still
+    lives, and that one nobody fights goes after 60 s, is ours: designed. The Filled Sample Tube in each has its
     refrigerator's QuestChecklistIdx, by which the client shows it once that one is open (derived).
   Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`,
   `Scripts.CrashedShipCaptains`, `Scripts.CrashedShipRefrigerators`.
@@ -22467,7 +22475,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
     client's floor there. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
-  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move.
+  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. No way up from the cargo hold under
+    the main deck is known.
   Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
 
 ## The end of the crashed ships
@@ -22479,7 +22488,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     is set: both players have it done before they touch anything. By the general rule for a step done by going somewhere
     its marker, the entrance outside the ship, would do it. The reach is ours. Status: designed.
   - **The scene.** Getting into the pod (15847, 15027) sets the player down at WorldLocation2 44886 or 34146, beside the
-    wreck, and the scene starts when the client is there. Its camera is Spline2 19811 or 12652: the client's map, drawn
+    wreck, and the scene can be sent once the server has the player outside, or 8 s after the pod was used (designed). Its camera is Spline2 19811 or 12652: the client's map, drawn
     from the path's end, lies on the recording's picture. The explosions stand on the captured Transport Ship FX Emitters
     (42090, 42222, 42545), where the flashes of both recordings are, at the Dominion recording's times to 0.25 s. The pod
     comes down 11.2 s in, and the picture is black after 15 s. Status: derived.
@@ -22501,7 +22510,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - Taking "The Weapon" (8105, 7691) plays a scene and opens the paddock's force field (46982, 42455), as two recordings
     of the live game show (iut8KFnDgkQ from 9:02, Bfzosh-Ny0w from 9:33). The camera is the client's (Spline2 20029 and
     20028), the beast the unit made for it (59233, 59232). Status: derived. That the field is open for everyone meanwhile,
-    and closes when nobody is on the quest any more, is ours: designed.
+    and closes when no player still has the beast to kill and nobody is inside, 41.5 m round it, looked
+    at every 3 s, is ours: designed. It opens too for a player who comes back into the world inside the paddock.
   - Not done: the beast's movements in the scene, and the red light of the room until it is dead; nothing found names them.
   Where: `Scripts.ShipDepartments`, `Cinematic.DepartmentWeapon`, `Zone.ShipDepartmentsTest`.
 
