@@ -105,13 +105,13 @@ defmodule BezgelorWorld.Zone.Mounts do
   @vehicle_slot 0
   # Hycrest's Securitybot ("Clearance", public event 429) 48438: sets 440 and 1572 are alike, and the only ones with
   # Spell4 46792 "Security Clearance - PE429 Merciful 4", the scan (which of the two: guess).
-  @vehicle_bars %{22_404 => 320, 26_359 => 249, 48_438 => 440, 28_230 => 265}
+  @vehicle_bars %{22_404 => 320, 26_359 => 249, 48_438 => 440, 28_230 => 265, 29_059 => 271}
 
   # Vehicles whose pilot idle creatures leave alone until the ride ends. The Securitybot's own spell does it:
   # "Piloting Security Bot" 49814, an AggroImmune (77) row until removed. The projectionbots have no such spell: a
   # recording has one among the fighting Blackhearts at Gildgrass Manor's gate and in their village, and none turns to
   # it (the bot's faction and that of the detonator's look, 219, is nobody's foe).
-  @aggro_immune_vehicles [48_438, 28_230]
+  @aggro_immune_vehicles [48_438, 28_230, 29_059]
 
   @type mount :: %{
           guid: non_neg_integer(),

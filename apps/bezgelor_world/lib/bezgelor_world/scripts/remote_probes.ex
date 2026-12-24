@@ -3,7 +3,7 @@ defmodule BezgelorWorld.Scripts.RemoteProbes do
   The Projectionbot Supplies (`BezgelorWorld.Quest.RemoteProbes`): using one with its quest accepted puts the player in
   the probe, and `BezgelorWorld.Scripts.RemoteProbes.Quests` ends the connection when the quest is no longer held.
   """
-  use BezgelorWorld.Script, creature: [29_491]
+  use BezgelorWorld.Script, creature: [29_491, 28_231]
 
   alias BezgelorWorld.Quest.{QuestLog, RemoteProbes}
   alias BezgelorWorld.Script.Context
@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Scripts.RemoteProbes.Quests do
   The end of a projectionbot's connection with its quest: abandoned, failed or handed in, the pilot is put back beside
   the supply. The quests' own scripts end it after their last step, which achieves the quest.
   """
-  use BezgelorWorld.Script, quest: [6346]
+  use BezgelorWorld.Script, quest: [6346, 6440]
 
   alias BezgelorWorld.Quest.{QuestLog, RemoteProbes}
   alias BezgelorWorld.Script.Context

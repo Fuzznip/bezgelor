@@ -6302,8 +6302,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     ring. The "Fire Unit" 28337, visible from the quest's achievement on, burns on the same spot: the recording passes
     the fire after the hand-in, and the camera of two of its frames, solved from the map's props in view, puts it on the
     marker rather than on one of the three huts round it.
+  - *The projections of 6440.* From the recording: the copy (29398, 29400, 29401) appears 2.3 s after the cast, model
+    and copy say their lines 0.7 s later (LocalizedText 251095/251061, 251120/251119, 251205 or 251208 with 251204,
+    251206 or 251207; which goes with which Defender is not known, so it is random), the panels 251087 and 251133 come
+    8.7 s after the cast, 251450 with the third Defender, 255368 with the return. Designed: a panel stays 5 s, the copy
+    stands 4 m to the model's side (the recording: 3 to 5 m) and 20 s (longer than any the recording follows).
   Where: `quest/remote_probes.ex`, `scripts/remote_probes.ex`, `scripts/detonator_duplicates.ex`,
-  `zone/mounts.ex` (`@vehicle_bars`, `bar_spells/1`, `@aggro_immune_vehicles`),
+  `scripts/dominion_reserves.ex`, `zone/mounts.ex` (`@vehicle_bars`, `bar_spells/1`, `@aggro_immune_vehicles`),
   `zone/instance.ex` (`return_pilot/4`). Status: reference for the recorded times, derived for the links, designed (how
   long a panel and the copy stay, where the copy stands, how early the look is sent).
 - **Blackheart Detonators (27456, Gildgrass Battlefront; quests 6332 and 6346).** They run from the village to the
@@ -6315,30 +6320,6 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   hits it and everyone who hit it shares its kill, and one held up on its way (a stun) blows up when it reaches the
   wall, up to 20 s late. Before, the four captured units ran once or not at all. Where:
   `scripts/blackheart_detonators.ex`. Status: reference (routes, speed, period), designed (the rest).
-- **A spell cast at the units of SucceedCSI objectives is their quest ability
-  (Dominion Reserves 6440, "Create a projection of the Dominion Corporal").**
-  QuestObjectives 9915-9917 are SucceedCSI (12) on units with no activate spell
-  (a right-click on them sends nothing: `Quest.ClientActivation`), so a player
-  can only reach them with Spell4 33665 "Target Projection Creator" (tag
-  "Q6440_Create Projection", tooltip, 8 s cooldown, 30 m). Basis: its
-  Spell4Base `targetGroupIdCastGroup` is TargetGroup 3243, exactly the
-  creatures of the three objectives (29056, 29057, 29058); it sits with the
-  probe's Dismount in ActionBarShortcutSet 271, the bar of the probe vehicle
-  the player boards (Creature2 29059, Booting up the probe 28231 is the first
-  objective). No table puts that bar on the player and the server models no
-  vehicle bars, so the spell is put on the quest tracker like the Call of the
-  Guardian: the same press, the same reach rule (30 m, the spell's
-  `targetMaxRange`), the nearest unused unit counts as activated. The rule is
-  in `tools/quest_zone_abilities.py` (second rule). On a successful cast, the
-  quest script creates a copy (Creature2 29398, 29400 or 29401) next to the
-  credited unit. The copies' action set 503 supplies the persistent blue
-  hologram effects 12398 and 12401 (Creature2Action rows 930 and 931). Spell4
-  visual group 5493 would play the same assets on the caster at the Go stage,
-  so that packet is omitted for this spell. Confirmation, cooldown and finish
-  still go out. The copy stands 1.5 m to the side for 3 s (designed, based on
-  the spell's 3 s RavelSignal); the original remains in view and cannot be
-  credited twice. Status: designed placement and lifetime, derived effects,
-  client check pending.
 - **A spell whose cast group is an ActivateTargetGroup objective's own group is
   its quest ability (Rowsdower at Stake 7000, "Round up some Rowsdowers").**
   QuestObjective 12751 is ActivateTargetGroup (23) on TargetGroup 4015: Rowsdower

@@ -167,7 +167,7 @@ defmodule BezgelorWorld.Quest.DetonatorDuplicatesTest do
   end
 
   test "the client's rows of the two projectionbots" do
-    for {supply, quest, probe, bar} <- [{29_491, 6346, 28_230, 265}] do
+    for {supply, quest, probe, bar} <- [{29_491, 6346, 28_230, 265}, {28_231, 6440, 29_059, 271}] do
       assert RemoteProbes.probe(supply) == %{quest: quest, vehicle: probe}
       assert RemoteProbes.for_quest(quest) == probe
       assert Mounts.vehicle_bar(%{creature_id: probe}) == bar

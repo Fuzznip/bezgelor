@@ -15,7 +15,8 @@ defmodule BezgelorWorld.Quest.RemoteProbes do
   """
 
   @probes %{
-    29_491 => %{quest: 6346, vehicle: 28_230}
+    29_491 => %{quest: 6346, vehicle: 28_230},
+    28_231 => %{quest: 6440, vehicle: 29_059}
   }
 
   @type probe :: %{quest: non_neg_integer(), vehicle: non_neg_integer()}
