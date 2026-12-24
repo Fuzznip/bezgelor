@@ -2061,7 +2061,7 @@
       53568,
       53569
      ],
-     "issue": "#2763",
+     "issue": "#3327",
      "reason": "The text of 17780 (Preventative Medicine 9298) names the Antidote Vial by id and the \"Toxiplast Chua\" only by name: the Biotech 17911 and the Microchemist 17913 of the same site. 17741 (Incongruous Implications 9276) names nothing: the four objects called \"Incongruous ...\", whose visibility prerequisite 23703 names the quest (both derived; docs/design/designed-values.md, Imbuements)."
     },
     {
@@ -2071,7 +2071,7 @@
       53549,
       53550
      ],
-     "issue": "#2763",
+     "issue": "#3327",
      "reason": "The client names the nests of Eager Egg Hunt (9304) \"Vind Eggs (1)\", \"(2)\" and \"(3)\" (Creature2 53548 to 53550); the archive's four places of the first and six of the others, taken as the second, hold the 16 eggs of 17787 (derived; docs/design/designed-values.md, Imbuements)."
     }
    ],
