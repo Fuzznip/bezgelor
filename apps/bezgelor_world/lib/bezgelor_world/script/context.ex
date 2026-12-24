@@ -243,7 +243,7 @@ unit the player already used (a taken flag) checks this before acting on the pla
   @doc "The holdout beacon visible to this participant, or zero if there is none."
   def holdout_beacon(%__MODULE__{z: z}, player, beacon, ids) when is_integer(beacon) and beacon > 0 do
     limited = Map.get(z, :faction_limited, %{})
-    faction = get_in(Map.get(z, :player_info, %{}), [player, :character, :faction_id])
+    faction = get_in(Map.get(z, :player_info, %{}), [player, :character, Access.key(:faction_id)])
 
     if is_integer(faction) and Map.get(limited, beacon, faction) != faction do
       index = Creatures.units_by_creature(z.zone_creatures)
