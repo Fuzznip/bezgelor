@@ -84,17 +84,17 @@ defmodule BezgelorPortalWeb.Admin.MetricsLiveTest do
   # Keep this snapshot stable for both the HTTP render and the connected mount.
   defp show_alert(alert) do
     writer = Process.whereis(Alerts)
+    # Register first so even a late suspension is paired with a resume.
+    # ExUnit runs the snapshot cleanup below before this callback.
+    on_exit(fn ->
+      if Process.alive?(writer), do: :sys.resume(writer)
+    end)
+
     :ok = :sys.suspend(writer)
     previous = Alerts.active()
 
     on_exit(fn ->
-      if Process.alive?(writer) do
-        try do
-          :ets.insert(:bezgelor_alerts, {:active, previous})
-        after
-          :sys.resume(writer)
-        end
-      end
+      if Process.alive?(writer), do: :ets.insert(:bezgelor_alerts, {:active, previous})
     end)
 
     :ets.insert(:bezgelor_alerts, {:active, [alert]})
