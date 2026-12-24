@@ -748,10 +748,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       Map.get(spell4 || %{}, :id) in Map.get(caster_unit, :scripted_moves, [])
   end
 
-  # For Tier 8 Whirlwind, text 516891 gives the direction of kind 3 on another unit.
-  # Other moves of that kind still have no reading on a target.
+  # For Tier 8 Whirlwind (53596), text 516891 gives the direction of kind 3 on another unit. Collapse's
+  # Pull (texts 320951 and 514611 to 514618) names 72356, "Generic Pull - 10m", the same row but for its
+  # dataBits05. Other moves of that kind still have no reading on a target.
   @move_ahead 3
-  @ahead_pulls [53_596]
+  @ahead_pulls [53_596, 72_356]
 
   # `aimed_at`: where a creature's cast was aimed when it started (nil for a player's).
   defp move_unit(effect, effect_id, t, index, caster_unit, aimed_at, acc) do
