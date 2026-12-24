@@ -693,6 +693,16 @@ Within each area the most gameplay-relevant entries come first.
   Other kind 3 pulls still move nothing. See `Spell.DesignedLinks.on_cast/1`, `Spell.AuraEffects.cc_move/6` and
   `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from the client. The link, timing,
   direction and stop are designed and have not been checked in a client.
+- **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
+  490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
+  or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
+  (32714; 117263) of the same tier. No client row links the two: the one row that names an Absorb is 179343 of "Delay
+  Death" (70562), which nothing casts. Ours: the Engineer casts the Absorb on themselves when the Defense's time is up,
+  within the zone's 250 ms aura sweep or as a new Defense replaces one whose time was up. A Defense removed early
+  (Stun, Knockdown, a cancel, death) or renewed before its end gives none. 70562 stays uncast: no tooltip of the
+  ability speaks of surviving a fatal hit. Where: `Spell.DesignedLinks.on_expire/1`, `Zone.Instance` `expiry_casts/3`.
+  Status: client (spells, amounts, durations, "on expiration"), designed (the link, and which ends count), not checked in
+  a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that

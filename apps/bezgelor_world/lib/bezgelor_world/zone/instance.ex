@@ -7411,8 +7411,25 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Crowd control from another unit landed or ended: the AMPs that act on it (proc triggers 41, 46, 159,
     # 197). After the interrupt above, which would otherwise stop the casts these procs start.
-    Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
+    state = Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
+    Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
   end
+
+  # An aura of a living player ran out: the spells its tooltip promises "on expiration"
+  # (`DesignedLinks.on_expire/1`). One a recast replaced after its deadline, before the zone's sweep
+  # saw it, had run out too; one taken off early (crowd control, a cancel, death) had not.
+  defp expiry_casts(state, guid, {:removed, aura, reason}) when reason in [:expired, :replaced] do
+    now = now()
+
+    if (reason == :expired or BezgelorWorld.Spell.Auras.expired?(aura, now)) and living_player?(state, guid),
+      do:
+        aura
+        |> DesignedLinks.on_expire()
+        |> Enum.reduce(state, &cast_for(&2, guid, %{spell4_id: &1, target_id: guid}, now)),
+      else: state
+  end
+
+  defp expiry_casts(state, _guid, _event), do: state
 
   # A crowd control on `guid` was taken off before its time (a Tether's anchor destroyed, a Subdue's
   # weapon recovered, a script's release): the cast that applied it stops when it is still running and

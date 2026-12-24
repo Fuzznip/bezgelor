@@ -90,6 +90,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Personal Defense Unit (Spell4Base 28614, Engineer, issue 2911): its tooltips (419979 and
+      490219-490226) say "Gain a Defense for `$(eff=102711.durationMS)`s and on expiration gain
+      `$(eff=117263.input0pct)` Absorb for `$(eff=117263.durationMS)`s", a row of its Buff (28664)
+      and the one row of its Absorb (32714), each in the ability's tier. Only "Delay Death" (70562,
+      row 179343) names an Absorb, and nothing casts that. Cast on the Engineer when the
+      Defense runs out (`on_expire/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -207,6 +214,24 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @spec on_finish_self(map()) :: [non_neg_integer()]
   def on_finish_self(%{id: id}), do: Map.get(@self_links, id, [])
   def on_finish_self(_spell4), do: []
+
+  # Spell4Base of an aura => the Spell4Base its running out casts, tier for tier (Personal Defense
+  # Unit's Buff and Absorb, see the moduledoc).
+  @expiry_links %{28_664 => 32_714}
+  # The property of the row those tooltips time (102711 and its tiers). One row stands for the
+  # aura, so its three rows give one cast, and Tier 8's heal over time (133879) gives none.
+  @expiry_property 160
+
+  @doc "Spell4 ids to cast on the holder of `aura` (one effect row, `Spell.Auras`) when it runs out."
+  @spec on_expire(map()) :: [non_neg_integer()]
+  def on_expire(%{spell4_id: id, modifier: %{property: @expiry_property}}) do
+    case Store.get(:spells, id) do
+      {:ok, spell4} -> same_tier(@expiry_links, spell4)
+      :error -> []
+    end
+  end
+
+  def on_expire(_aura), do: []
 
   # -- the Spellslinger's tier passives ------------------------------------------------------
 
@@ -335,7 +360,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do: [@assassinate_refill | on_finish(spell4)]
 
   def reachable(spell4),
-    do: List.wrap(bot_buff_of(spell4)) ++ on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
+    do:
+      List.wrap(bot_buff_of(spell4)) ++
+        on_cast(spell4) ++
+        on_finish(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
