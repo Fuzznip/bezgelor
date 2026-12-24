@@ -728,7 +728,8 @@ Within each area the most gameplay-relevant entries come first.
   each time the ability executes, normal or surged, after its cooldown has started: 83946 from tier index 5 (Tier 4) and
   78232 from tier index 9 (Tier 8). So the first cast's cooldown starts and is set to 0 at once, and a second cast
   within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
-  from the client. The link and its moment are designed and have not been checked in a client.
+  from the client. The window keeps its original deadline across a map change, following the same rule as the
+  ability cooldown. The transfer rule, link and timing of the link are designed and have not been checked in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb

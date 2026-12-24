@@ -963,6 +963,32 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   end
 
   @tag class: 7
+  test "Regenerative Pulse keeps the original window on the new unit across worlds",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    guid = EntityId.player(character.id)
+    source = {@world_a, 1}
+    {:ok, _} = InstanceSupervisor.get_or_start_instance(@world_b, 1)
+
+    Instance.cast_spell(source, guid, %{spell4_id: 78_082, target_id: guid, user_initiated: false})
+
+    TestHelpers.wait_until(fn -> has_aura?(source, guid, 78_082) end)
+
+    [deadline] =
+      for {_, %{spell4_id: 78_082} = row} <- live_info(source, guid).auras, do: row.expires_at
+
+    assert {:ok, _, state} =
+             Teleport.teleport_to(state, %{world_id: @world_b, position: {-5.0, 1.0, 7.0}})
+
+    new = enter_world(state).session_data.entity_guid
+    refute new == guid
+    assert System.monotonic_time(:millisecond) < deadline
+
+    assert [%{expires_at: ^deadline, caster_guid: ^new}] =
+             for({_, %{spell4_id: 78_082} = row} <- live_info({@world_b, 1}, new).auras, do: row)
+  end
+
+  @tag class: 7
   test "active shared cooldown resets keep their original deadlines across a world transfer",
        %{character: character, state: state} do
     state = log_in(state, character)

@@ -3235,6 +3235,7 @@ defmodule BezgelorWorld.Zone.Instance do
           shared_cooldown_resets:
             Map.filter(caster.shared_cooldown_resets, fn {_, deadline} -> deadline > now end),
           cooldown_auras: CooldownModifier.active_effects(Map.get(info, :auras, %{}), guid, now),
+          cooldown_windows: CooldownModifier.windows(Map.get(info, :auras, %{}), guid, now),
           charges: caster.charges,
           # (A mount licence's buff comes back by itself.)
           carried_buffs: CarriedBuffs.of(Map.get(info, :auras, %{}), now, BezgelorWorld.Zone.RentalMountHooks.spells())
@@ -3359,6 +3360,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Resources that start full and abilities with charges (Zone.PlayerResources).
     {info, resource_packets} = PlayerResources.enter(%{info | caster: caster}, entity.guid)
+
+    info =
+      CooldownModifier.restore_windows(info, Map.get(spell_state, :cooldown_windows, %{}), now())
 
     state = %{
       state

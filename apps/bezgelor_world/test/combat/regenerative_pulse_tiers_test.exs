@@ -95,6 +95,70 @@ defmodule BezgelorWorld.Combat.RegenerativePulseTiersTest do
       refute third.healed?
     end
 
+    for trip <- [:reload, :world_change] do
+      test "the second cast keeps its deadline through #{trip}", ctx do
+        equip(ctx, 5)
+        assert press(ctx, 1).started == [51_695, @window_check, @mark]
+        deadline = window(ctx).expires_at
+        ctx = travel_with_cooldowns(ctx, unquote(trip))
+        assert window(ctx).expires_at == deadline
+        assert window(ctx).caster_guid == ctx.player
+        assert_no_cooldown(ctx)
+
+        second = press(ctx, 2)
+        assert second.started == [51_695, @window_check, @mark_off]
+        assert second.healed?
+        refute mark?(ctx)
+        assert_cooldown(ctx)
+        assert press(ctx, 3).started == []
+      end
+    end
+
+    test "loading time counts against the window", ctx do
+      equip(ctx, 5)
+      press(ctx, 1)
+      deadline = window(ctx).expires_at
+
+      ctx =
+        travel_with_cooldowns(ctx, :reload, fn ->
+          eventually(
+            fn -> System.monotonic_time(:millisecond) >= deadline end,
+            7_000,
+            "window still open"
+          )
+        end)
+
+      refute mark?(ctx)
+      assert press(ctx, 2).started == [51_695, @window_check, @mark]
+      assert_no_cooldown(ctx)
+    end
+
+    test "a reload without a first cast opens no window, and logout ends an open one", ctx do
+      equip(ctx, 5)
+      ctx = travel_with_cooldowns(ctx, :reload)
+      refute mark?(ctx)
+      assert press(ctx, 1).started == [51_695, @window_check, @mark]
+      assert mark?(ctx)
+
+      assert {:ok, _} = Instance.leave(ctx.zone, ctx.player)
+      player = enter_player(ctx.zone, @id, class: 7, level: 50, position: @pos, health: 1_000_000)
+      ctx = %{ctx | player: player}
+      refute mark?(ctx)
+      assert press(ctx, 2).started == [51_695, @window_check, @mark]
+      assert_no_cooldown(ctx)
+    end
+
+    test "a reload after expiry leaves the next cast as the first", ctx do
+      equip(ctx, 5)
+      press(ctx, 1)
+      assert mark?(ctx)
+      eventually(fn -> not mark?(ctx) end, 7_000, "the window did not end")
+      ctx = travel_with_cooldowns(ctx, :reload)
+      refute mark?(ctx)
+      assert press(ctx, 2).started == [51_695, @window_check, @mark]
+      assert_no_cooldown(ctx)
+    end
+
     test "a cast after the 5 s are over is a first cast again", ctx do
       equip(ctx, 5)
       press(ctx, 1)
@@ -199,6 +263,37 @@ defmodule BezgelorWorld.Combat.RegenerativePulseTiersTest do
   end
 
   # -- the player ------------------------------------------------------------------------------
+
+  defp window(ctx), do: Enum.find(Map.values(info(ctx).auras), &(&1.spell4_id == @mark))
+
+  defp travel_with_cooldowns(ctx, trip, loading \\ fn -> :ok end) do
+    character = Map.put(info(ctx).character, :login, false)
+    zone = if trip == :reload, do: ctx.zone, else: elem(start_zone(), 0)
+
+    assert {:ok, entity, spells, _} =
+             Instance.transfer_out(ctx.zone, ctx.player, :with_spec, trip == :reload)
+
+    guid = BezgelorCore.EntityId.next_player(@id)
+    on_exit(fn -> BezgelorCore.EntityId.next_player(@id) end)
+    assert guid != ctx.player
+    loading.()
+
+    session = %{pending_teleport: spells, carried_cooldowns: spells.cooldowns}
+    carried = BezgelorProtocol.Teleport.carried_spell_state(session)
+
+    assert :ok =
+             Instance.enter(
+               zone,
+               %{entity | guid: guid},
+               character,
+               connection(@id),
+               %{},
+               nil,
+               carried
+             )
+
+    %{ctx | zone: zone, player: guid}
+  end
 
   defp equip(ctx, tier) do
     packet = %ClientRequestActionSetChanges{

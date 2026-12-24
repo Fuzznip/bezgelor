@@ -341,6 +341,7 @@ defmodule BezgelorProtocol.Teleport do
       shared_cooldowns: spell_state.shared_cooldowns,
       shared_cooldown_resets: spell_state.shared_cooldown_resets,
       cooldown_auras: spell_state.cooldown_auras,
+      cooldown_windows: Map.get(spell_state, :cooldown_windows, %{}),
       # The persistent buffs (`BezgelorWorld.Spell.CarriedBuffs`): their time runs on too.
       carried_buffs: Map.get(spell_state, :carried_buffs, [])
     }
@@ -821,6 +822,7 @@ defmodule BezgelorProtocol.Teleport do
       shared_cooldowns: Map.get(pending, :shared_cooldowns, %{}),
       shared_cooldown_resets: Map.get(pending, :shared_cooldown_resets, %{}),
       cooldown_auras: Map.get(pending, :cooldown_auras, %{}),
+      cooldown_windows: Map.get(pending, :cooldown_windows, %{}),
       carried_buffs: Map.get(pending, :carried_buffs, []),
       charges: Map.get(pending, :charges, %{})
     }
