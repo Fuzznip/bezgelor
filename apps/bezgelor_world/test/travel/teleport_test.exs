@@ -528,6 +528,37 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert enter_world(loading).session_data.entity_guid == changed_to(packets)
     end
 
+    # A quest vehicle is requested by the zone and flown by the connection. A
+    # world change can already be ahead of that request in the connection's mailbox.
+    defp stinger_ride(state) do
+      unit = %{position: {4619.56, -846.473, -2291.065}}
+      flight = BezgelorWorld.VehicleRoutes.flight(51, 20_169, 288, unit)
+      {:vehicle_route, Map.put(flight, :map_entry_ref, state.session_data.map_entry_ref)}
+    end
+
+    test "a queued quest ride cannot start while a world change is loading", ctx do
+      state = log_in(ctx.state, ctx.character)
+      ride = stinger_ride(state)
+      assert {:ok, _, loading} = Teleport.teleport_to(state, to(@world_b))
+      assert {:noreply, ^loading} = Connection.handle_info(ride, loading)
+    end
+
+    test "a queued quest ride cannot take a player back to the old route after entry", ctx do
+      state = log_in(ctx.state, ctx.character)
+      ride = stinger_ride(state)
+      assert {:ok, _, loading} = Teleport.teleport_to(state, to(@world_b))
+      entered = %{enter_world(loading) | client: self()}
+      assert {:noreply, ^entered} = Connection.handle_info(ride, entered)
+      assert {:ok, %{position: {1.0, 2.0, 3.0}}} = Instance.get_entity({@world_b, 1}, entered.session_data.entity_guid)
+    end
+
+    test "an admitted player can start a ride from the current visit", ctx do
+      state = %{log_in(ctx.state, ctx.character) | client: self()}
+      assert {:noreply, riding} = Connection.handle_info(stinger_ride(state), state)
+      assert riding.session_data.taxi_flight.guid == state.session_data.entity_guid
+      Connection.leave_world(riding)
+    end
+
     test "a waiting login expires even when two world changes restore its announced id", ctx do
       current = log_in(ctx.state, ctx.character)
       first = current.session_data.entity_guid
