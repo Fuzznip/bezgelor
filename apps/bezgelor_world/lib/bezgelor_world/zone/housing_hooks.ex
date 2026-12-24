@@ -17,8 +17,13 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     plug entities (EntityType Plug), ServerHousingResidences,
     ServerHousingPlots, ServerHousingResidenceDecor (100 per message,
     MessagesRemaining down to 0) and the housing action bar;
-  - on world entry (`entered/3`): ServerHousingOwnership;
+  - on world entry (`entered/3`): ServerHousingOwnership and what the
+    mannequins wear (ServerCostume);
   - on every change: the residence, its plots or the changed decor.
+
+  A mannequin's costume (ClientCostumeSave, type 1) is saved here too: checked
+  and priced as a character's (`BezgelorWorld.Appearance.Costumes`), stored with
+  the decor and shown to everyone (`Housing.Mannequins`).
 
   Logs are tagged `[Housing]`; telemetry `[:bezgelor, :housing, :decor |
   :remodel | :plug | :privacy | :rename]`.
@@ -27,10 +32,16 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   alias BezgelorCore.EntityId
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.{Connection, PacketWriter}
-  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityDestroy}
+  alias BezgelorProtocol.Packets.World.{
+    ServerCostumeSaveResult,
+    ServerEntityCreate,
+    ServerEntityDestroy,
+    ServerStoryPanelCustomShow
+  }
   alias BezgelorProtocol.Packets.World.Housing, as: P
   alias BezgelorData.Housing, as: Data
-  alias BezgelorWorld.Housing.{PlugPayment, Plugs, Residence, Rules}
+  alias BezgelorWorld.Appearance.Costumes
+  alias BezgelorWorld.Housing.{Mannequins, PlugPayment, Plugs, Residence, Rules}
   alias BezgelorWorld.Spell.Unit, as: Spell
   alias BezgelorWorld.Zone.{HousingBuffs, HousingDoors, HousingMicrophone, HousingPlugs, HousingProps}
 
@@ -48,6 +59,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   # Unit ids of plug entities: object ids above any other object counter.
   @plug_guid_base 0x0F00_0000
+  # Currency type of credits.
+  @credits 1
   # The residence columns that keep bought remodel options (`Rules.remodel/2`), not remodel choices.
   @unlock_keys [:unlocked_wallpapers, :unlocked_decor]
 
@@ -189,6 +202,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
         send_to(connection, [
           %P.ServerHousingOwnership{residence_id: r.id, ownership: Rules.ownership(relation)}
+          | Mannequins.costume_packets(r.decor)
         ])
 
         Logger.info("[Housing] #{name} entered residence #{r.id} (#{relation})")
@@ -273,7 +287,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   `BezgelorWorld.Handler.HousingHandler`): `{:decor_update, op, entries}`,
   `{:crate_all, residence}`, `{:remodel, request}`, `{:flags, request}`,
   `{:rename, name}`, `{:privacy, level}`, `{:plug, request}`, `{:edit_mode,
-  enabled}`.
+  enabled}`, `{:dress_mannequin, request}` (a ClientCostumeSave).
   """
   @spec cast(map(), non_neg_integer() | {:arriving, map()}, tuple()) :: map()
   # A client that is still loading into the residence: it reports the house's doors as soon as it has
@@ -311,7 +325,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   defp reconcile_props(state, decor_before) do
     case residence(state) do
       %{decor: ^decor_before} -> state
-      _ -> HousingProps.reconcile(state)
+      _ -> HousingProps.reconcile(state, decor_before)
     end
   end
 
@@ -327,12 +341,17 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         state
 
       true ->
+        before = r.decor
+
         {r, changed, deleted, errors} =
           Enum.reduce(entries, {r, [], [], []}, &decor_entry(op, ctx, &1, &2))
 
         for {code, entry} <- Enum.reverse(errors) do
           refuse(ctx, r, code, "decor #{op} #{entry.id}/#{entry.decor_info_id}")
         end
+
+        # (Before the decor: the client looks a mannequin's costume up by the index its entry names.)
+        broadcast(state, Mannequins.costume_packets(r.decor, before))
 
         resync(ctx, r, for({_code, e} <- errors, e.id > 0, do: e))
 
@@ -362,7 +381,34 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         refuse(ctx, r, 14, "crate all without permission") && state
 
       true ->
-        crate(state, r, ctx.character.name, &(&1.decor_type != 0), :crate_all)
+        if r |> Residence.placed() |> Enum.any?(&Mannequins.dressed?/1),
+          do: refuse(ctx, r, {:dressed, 29}, "crate all: a dressed mannequin stays")
+
+        crate(state, r, ctx.character.name, &(&1.decor_type != 0 and not Mannequins.dressed?(&1)), :crate_all)
+    end
+  end
+
+  defp handle(state, r, ctx, {:dress_mannequin, request}) do
+    decor = Map.get(r.decor, request.mannequin_decor_id)
+    account = %{account_id: Map.get(ctx.character, :account_id), character: ctx.character}
+    request = Mannequins.request(request)
+
+    with :ok <- may_dress(ctx, decor, request.index),
+         {:ok, items, cost} <- Costumes.check(account, request, Mannequins.costume(decor.mannequin)),
+         dressed = Mannequins.dress(decor, request.visibility_mask, items),
+         :ok <- pay_costume(ctx, account, cost, request.use_service_token, r.id, dressed) do
+      Logger.info("[Housing] #{ctx.character.name} dressed mannequin #{decor.id} in residence #{r.id} (#{cost} credits of dye)")
+      :telemetry.execute([:bezgelor, :housing, :mannequin], %{count: 1}, %{action: :dressed})
+      r2 = Residence.put_decor(r, dressed)
+      broadcast(state, Mannequins.costume_packets(r2.decor, r.decor))
+      send_to(ctx.connection, [%ServerCostumeSaveResult{index: request.index, type: request.type, result: :saved}])
+      put_residence(state, r2)
+    else
+      {:error, result} ->
+        Logger.warning("[Housing] #{ctx.character.name} refused in residence #{r.id}: mannequin #{request.mannequin_decor_id}: #{result}")
+        :telemetry.execute([:bezgelor, :housing, :mannequin], %{count: 1}, %{action: :refused, reason: result})
+        send_to(ctx.connection, [%ServerCostumeSaveResult{index: max(request.index, 0), type: request.type, result: result}])
+        state
     end
   end
 
@@ -593,6 +639,33 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   defp op_name(@op_delete), do: :delete
   defp op_name(other), do: other
 
+  defp may_dress(ctx, decor, index) do
+    cond do
+      not Rules.may_decorate?(ctx.relation) -> {:error, :unknown_mannequin_error}
+      not match?(%{mannequin: %{index: i}} when is_integer(i), decor) -> {:error, :unknown_mannequin_error}
+      decor.mannequin.index != index -> {:error, :invalid_mannequin_index}
+      true -> :ok
+    end
+  end
+
+  # Store a mannequin's costume and take the price of its dyes: credits with the write, service tokens before it.
+  defp pay_costume(ctx, account, cost, true, residence_id, decor) when cost > 0 do
+    with {:ok, charged, _effects} <- Costumes.charge_service_tokens(account) do
+      with {:tokens, _amount, packets} <- charged, do: send_to(ctx.connection, packets)
+      pay_costume(ctx, account, 0, false, residence_id, decor)
+    end
+  end
+
+  defp pay_costume(ctx, _account, cost, _use_tokens, residence_id, decor) do
+    prices = if cost > 0, do: [{@credits, cost}], else: []
+
+    case pay(ctx, prices, fn -> Db.update_decor(residence_id, [{decor.id, Residence.decor_to_db(decor)}]) end, :dye) do
+      :ok -> :ok
+      {:error, 21} -> {:error, :insufficient_funds}
+      _ -> {:error, :unknown_error}
+    end
+  end
+
   defp target({_realm, id}), do: id
   defp target(id), do: id
 
@@ -639,7 +712,9 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   end
 
   defp decor_entry(@op_delete, ctx, entry, {r, changed, deleted, errors}) do
-    case Residence.delete_decor(r, entry.id) do
+    dressed? = Mannequins.dressed?(Map.get(r.decor, entry.id))
+
+    case if(dressed?, do: {:error, {:dressed, 30}}, else: Residence.delete_decor(r, entry.id)) do
       {:ok, r2} ->
         safe_db(fn -> Db.delete_decor(r.id, [entry.id]) end)
 
@@ -705,7 +780,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   # Run `write` and take `prices` (`[{currency, amount}]`) from the player in
   # one transaction; the player gets its currency updates. `{:error, 21}`
   # (Decor_CannotAfford) when it can't pay.
-  defp pay(ctx, prices, write) do
+  defp pay(ctx, prices, write, reason \\ :housing) do
     cid = ctx.character.id
     totals = Enum.reduce(prices, %{}, fn {c, a}, acc -> Map.update(acc, c, a, &(&1 + a)) end)
 
@@ -719,7 +794,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
             BezgelorWorld.Vendor.apply_currency(
               cid,
               Enum.map(totals, fn {c, a} -> {c, -a} end),
-              :housing
+              reason
             )
 
           case write.() do
@@ -1398,7 +1473,15 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   defp put_residence(state, r), do: %{state | housing: %{state.housing | residence: r}}
 
-  # A refused request: ServerHousingResult to the player, with the reason logged.
+  # A refused request: ServerHousingResult to the player, with the reason logged. For a dressed mannequin its
+  # code (Decor_CannotModifyDecor, Decor_CannotDeleteDecor) doesn't say why, and the client's own window for it
+  # opens on a result this client build doesn't have: the window's text is shown as well.
+  defp refuse(ctx, r, {:dressed, code}, what) do
+    refuse(ctx, r, code, "#{what} (dressed)")
+    send_to(ctx.connection, [ServerStoryPanelCustomShow.new(:urgent, Mannequins.dressed_text())])
+    true
+  end
+
   defp refuse(ctx, r, code, what) do
     Logger.warning(
       "[Housing] #{ctx.character.name} refused in residence #{r.id}: #{what} (result #{code})"
