@@ -4400,7 +4400,14 @@ table or NF data has drop rates) and **to tune**.
 - **"Interrupted" for the interrupt AMPs (proc triggers 236 and 206: Concerted Effort, Payback, Shock & Awe) means a cast with
   a duration was stopped, on a player as on a creature.** An instant cast that only waits for its execution does not count.
   Basis: ours, the rule a creature's interrupt already had. Where: `Spell.Caster.under_way?/1`, `zone/instance.ex`
-  `interrupt_player_cast/3`. Status: designed.
+  `interrupt_player_cast/4`. Status: designed.
+- **Tier 8 False Retreat's cooldown reduction is rolled when its own Knockdown stops a foe's cast** (2026-12-24, #2911).
+  Text 515310 gives a 50% chance of 6 s off False Retreat's cooldown "if you successfully interrupt a foe's spell cast".
+  The chance (row 145697, spell 60340) and the 6 s (row 145698, spell 60341) are the client's; no row casts 60340. Ours:
+  the link from the Knockdown (60313) to it, that another ability's interrupt does not count, and one roll for each foe
+  interrupted. "Interrupted" is read as in the entry above. Basis: the tooltip, and texts 40280 and 51072, where the same
+  words mean the ability's own interrupt; no recording was found. Where: `spell/designed_links.ex` `on_interrupt/2`,
+  `zone/instance.ex` `interrupt_links/3`. Status: client (chance, amount), designed (link, which interrupts count, rolls).
 - **The class AMPs on using an ability act once a cast** (2026-12-22, #2874). Their procs name trigger 10 too, and
   it is fired for them once for each Spell4 the holder casts, not with each of its phases or pulses: one Runic
   Healing (four phases, 500 ms apart) gives Holy Roller one stack and rolls Clarity's 10% once. Mental Overflow and
