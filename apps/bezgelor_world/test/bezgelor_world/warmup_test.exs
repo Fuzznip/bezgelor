@@ -137,6 +137,18 @@ defmodule BezgelorWorld.WarmupTest do
     SettlerStructures.units(Paths.row(:improvement_group, 733), 0)
   end
 
+  # The cold controls clear the same keys that the application built before its zones.
+  # Leave the next test module the tables it would have had without this one.
+  setup_all do
+    :ok = BezgelorWorld.StartUp.await_tables(:infinity)
+    saved = for {key, value} <- :persistent_term.get(), owned?(key), do: {key, value}
+
+    on_exit(fn ->
+      reset_tables()
+      for {key, value} <- saved, do: :persistent_term.put(key, value)
+    end)
+  end
+
   setup do
     reset_tables()
     on_exit(&reset_tables/0)
