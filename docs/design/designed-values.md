@@ -271,6 +271,23 @@ Within each area the most gameplay-relevant entries come first.
   that analogy; no client code or retail record says which rows retail hit with.
   Where: `spell/telegraph_rows.ex` `hit_areas/2`. Status: designed (a retail
   recording or combat log of Crushing Rush would settle it).
+- **A player's Multiphase cast keeps its field rows where it began.**
+  TelegraphDamage rows with targetTypeFlags 0x8 are placed, in every phase,
+  where the caster stood and faced when the cast started; rows on the caster
+  (0x1) or on a target (0x2) are placed at each execution, as before. Tier 8 Bum
+  Rush (58512) Snares with four 5 m segments, one per phase, 0 to 15 m ahead of
+  the start, and moves the caster 20 m in the first: placed again at the caster,
+  the other three lay past the landing point and the foes in the middle of the
+  rush were not Snared. The rule also holds the waves of Medic's Fissure (41844)
+  and Annihilation (41625, 41627) in place while the Medic walks. A foe where two
+  segments meet is taken in both phases, and Snares do not add up. Basis: the
+  client draws the 0x8 rows at the spell's field position (0x140541130 ->
+  0x140543630, mode 3;
+  docs/research/2026-10-21-ground-targeted-casts.md), which ServerSpellStart
+  gives as the caster's place at the start. Where: `spell/caster.ex`
+  `field_rows_at_origin/5`; tests `test/spell/field_position_telegraphs_test.exs`.
+  Status: derived (the client's placement); that the server hit there too is
+  inferred.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision
