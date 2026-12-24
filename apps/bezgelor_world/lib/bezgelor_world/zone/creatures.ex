@@ -435,6 +435,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   # panel or switch beside them opens (16927, 28556, 30039, 31244, 31746, 36981, 39765, 65769,
   # BezgelorWorld.Scripts.PanelDoors), and the force fields of Western Grimvault (51768 and 51770, "Power Corrupts"
   # 8600; 51713 and 51827 to 51829, "Big Game Hunters" 8583), lowered by their switches (BezgelorWorld.Scripts.ContainmentFields).
+  # The switches in the ships also control the paddock fields (42455, 46982, BezgelorWorld.Scripts.ShipDepartments).
   @scripted_doors [
     10_772,
     11_276,
@@ -457,6 +458,8 @@ defmodule BezgelorWorld.Zone.Creatures do
     36_236,
     36_981,
     39_765,
+    42_455,
+    46_982,
     48_216,
     51_713,
     51_768,

@@ -1,5 +1,5 @@
 {
-  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines of two climbs (kind trampoline, on_foot). A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for; targets_unit: the player casts the spell at the pad's unit, not on itself; prerequisite_id: the Prerequisite a player must meet for it to fire. The direction arrows (Creature2 72051) are not pads and are not listed. jump_target_id and jumps: the unit each platform (at x, z) throws the player to (at to). jump_pad: the ramps of the hoverboard courses.",
+  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines (kind trampoline, on_foot) of two climbs and of the crashed ships of Western Grimvault. A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis says why the pad casts that spell, most by a shared tag in their names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for; targets_unit: the player casts the spell at the pad's unit, not on itself; prerequisite_id: the Prerequisite a player must meet for it to fire. The direction arrows (Creature2 72051) are not pads and are not listed. jump_target_id and jumps: the unit each platform (at x, z) throws the player to (at to). jump_pad: the ramps of the hoverboard courses.",
   "speed_pads": [
     {"creature_id": 71787, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 71787 (HA15 Jump, Single, Apex 15) and Spell4 82607 (HA15 Hoverboard Jump, 15 Apex): the same tag in their internal names; the spell's ForcedMove (kind 11) has the arc height 15.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "The ramp the rider sees: PRP_Racing_JumpPad_002.m3 is 3.16 m to each side by its header bounds, times modelScale 1.25 = 3.95. The generic hit radius is 1.25."}},
     {"creature_id": 72040, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 72040 (HA15 Jump, Double, Apex 15) and Spell4 82607: as 71787.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "As 71787: the single ramp's half width; the wider ramp's edges are outside it."}},
@@ -327,6 +327,90 @@
         "center_height": 0.0,
         "provenance": "derived",
         "basis": "The pad the player sees: PRP_Quest_JumpPad_003.m3 is 3.08 m to each side by its header bounds, times modelScale 0.8 = 2.5. The generic hit radius is 0.8."
+      }
+    },
+    {
+      "creature_id": 38965,
+      "spell4_id": 41115,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 38965 'Jump Pad' and Spell4 41115 'Custodial Jump Pad Mid Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 45 m, doubled by its GravityMultiplier 0.5 to 90 m; the ship's decks lie 42 and 62 m apart.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39001,
+      "spell4_id": 41115,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39001 'Jump Pad Delux' has the model and scale of 38965 and no spell of its own name, so it takes that pad's 'Mid' spell, 41115. One of the jump pads aboard the crashed ships of Western Grimvault.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39048,
+      "spell4_id": 41209,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39048 'Jump Pad Junior' and Spell4 41209 'Custodial Jump Pad Junior Mid Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 10 m, doubled to 20 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39156,
+      "spell4_id": 41143,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39156 'Jump Pad 45' and Spell4 41143 'Custodial Jump Pad 45 Top Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 60 m, doubled to 120 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 40163,
+      "spell4_id": 41861,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 40163 'C700 C1006 - Mega Jump Pad' and Spell4 41861 'C700 - Mega Jump Pad 45': the challenge Might as Well Jump (700, 1006). Kind 11 arc 50 m, doubled to 100 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 53787,
+      "spell4_id": 58694,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 53787 'C700 C1006 - Big Jump Pad' and Spell4 58694 'C700 - Big Jump Pad': the challenge Might as Well Jump (700, 1006). Kind 11 arc 36 m, doubled to 72 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
       }
     },
     {
