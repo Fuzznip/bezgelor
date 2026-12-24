@@ -3728,9 +3728,9 @@
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
           "match": "@verified_stack_multipliers",
-          "ids": [137162, 137224, 137226, 217981, 221395],
+          "ids": [137162, 137224, 137226, 217981, 219304, 221395],
           "issue": "#618",
-          "reason": "Build 16042 tooltips 551308, 551343, 679906 and 739364 express these changes as a percentage bonus per stack. Add the bonus rather than compounding the multiplier."
+          "reason": "Build 16042 tooltips 551308, 551343, 679906, 726693 and 739364 express these changes as a percentage bonus per stack. Add the bonus rather than compounding the multiplier."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
