@@ -841,6 +841,16 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     }
   end
 
+  test "a deleted character is no neighbour of anyone: it does not count toward the limit", %{owner: owner, visitor: visitor} do
+    {:ok, own} = Housing.ensure_residence(owner)
+    {:ok, theirs} = Housing.ensure_residence(visitor)
+    :ok = Db.link(own.id, owner.id, theirs.id, visitor.id)
+    assert Db.neighbour_count(own.id) == 1
+    {:ok, _} = Characters.delete_character(visitor.account_id, visitor.id)
+    assert Db.neighbours(own.id) == []
+    assert Db.neighbour_count(own.id) == 0
+  end
+
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:harvest_refused])
     {state, key, pid} = at_home(state, owner)
