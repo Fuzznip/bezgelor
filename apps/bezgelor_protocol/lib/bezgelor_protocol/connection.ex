@@ -347,6 +347,12 @@ defmodule BezgelorProtocol.Connection do
     handle_cast({:send_packet, opcode, payload}, state)
   end
 
+  # A send waited for the send timeout and the socket closed with it (handle_send_error/2):
+  # stop normally, so terminate/2 runs the logout path.
+  def handle_info(:send_timeout, state) do
+    {:stop, :normal, disconnect_reason(state, :send_timeout)}
+  end
+
   # A sustained flood over the rate limits (BezgelorProtocol.RateLimit, :reject mode):
   # stop normally, so terminate/2 runs the logout path.
   def handle_info({:disconnect, :packet_flood}, state) do
@@ -838,6 +844,8 @@ defmodule BezgelorProtocol.Connection do
     state
   end
 
+  defp do_send_packet(%{state: :disconnected} = state, _opcode, _payload), do: state
+
   defp do_send_packet(
          %{socket: socket, transport: transport, connection_type: conn_type} = state,
          opcode,
@@ -855,8 +863,7 @@ defmodule BezgelorProtocol.Connection do
         state
 
       {:error, reason} ->
-        Logger.warning("[#{server_name(conn_type)}] Failed to send packet: #{inspect(reason)}")
-        state
+        handle_send_error(state, reason)
     end
   end
 
@@ -1058,6 +1065,22 @@ defmodule BezgelorProtocol.Connection do
   # Handle send errors - mark connection as dead for fatal errors to prevent log floods
   defp handle_send_error(%{connection_type: conn_type} = state, reason) do
     case reason do
+      # The send waited for the listener's send timeout (ConnectionLimits, send_timeout_ms): the
+      # client is not reading, and the socket has been closed (send_timeout_close). Nothing more
+      # is sent, and the connection ends once it has been through what is already in its mailbox.
+      :timeout ->
+        if state.state != :disconnected do
+          Logger.info(
+            "[#{server_name(conn_type)}] Closing: the client took nothing for " <>
+              "#{div(BezgelorProtocol.ConnectionLimits.get(:game, :send_timeout_ms), 1000)} s " <>
+              "(#{state.session_data[:client_addr]})"
+          )
+
+          send(self(), :send_timeout)
+        end
+
+        %{state | state: :disconnected}
+
       fatal when fatal in [:enotconn, :closed, :econnreset, :epipe, :etimedout] ->
         # Only log once for fatal errors, mark as disconnected
         if state.state != :disconnected do
