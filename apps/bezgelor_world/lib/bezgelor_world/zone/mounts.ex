@@ -242,6 +242,14 @@ defmodule BezgelorWorld.Zone.Mounts do
   def fights?(_mount), do: false
 
   @doc """
+  Can the client leave this ride by disembarking or toggling the mount key?
+  A fighting vehicle keeps its pilot aboard. In the Flank Tank recordings Call in
+  Flank Tank (61038) stays barred where a client free to leave gets out to cast it.
+  """
+  @spec can_disembark?(map() | nil) :: boolean()
+  def can_disembark?(mount), do: not fights?(mount)
+
+  @doc """
   The spells of `mount` the client is to play on it and not on its pilot, who sits inside and is not drawn
   (`Spell.Caster` `as_shown/3`): those of its bar and those its script puts on it. nil for a ride whose pilot is seen.
   """

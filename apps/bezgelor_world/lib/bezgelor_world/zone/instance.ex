@@ -2026,6 +2026,7 @@ defmodule BezgelorWorld.Zone.Instance do
   #     player leaving the mount (ClientVehicleDisembark), only dismounts. The key is
   #     a toggle; whether the client also sends the disembark is not known, so either
   #     order of the two packets leaves the player on foot instead of mounting again.
+  #     A vehicle that refuses disembark keeps the pilot aboard in either order.
   #
   # `released` comes only from ClientCastSpell, never with a held key's `hold`.
   @impl true
@@ -2038,6 +2039,9 @@ defmodule BezgelorWorld.Zone.Instance do
         cond do
           Caster.charging?(caster, base) ->
             handle_cast({:release_spell, guid, base}, state)
+
+          mount_slot? and not Mounts.can_disembark?(info[:mount]) ->
+            {:noreply, state}
 
           mount_slot? and mount_key_dismounts?(info) ->
             {:noreply, dismount_player(state, guid)}
@@ -2207,12 +2211,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:dismount, guid}, state) do
-    # The client's exit does not let the pilot out of a vehicle that fights (`Mounts.fights?/1`): in recordings a spell that a
-    # pilot may not cast (Call in Flank Tank 61038) stays barred on the client's tracker, where a client that can leave
-    # does so by itself to cast it.
-    if Mounts.fights?(get_in(state.player_info, [guid, :mount])),
-      do: {:noreply, state},
-      else: handle_cast({:take_off_ride, guid}, state)
+    if Mounts.can_disembark?(get_in(state.player_info, [guid, :mount])),
+      do: handle_cast({:take_off_ride, guid}, state),
+      else: {:noreply, state}
   end
 
   def handle_cast({:take_off_ride, guid}, state) do
