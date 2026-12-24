@@ -6471,6 +6471,18 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@tier_links",
+          "ids": [
+            23959,
+            31034,
+            83946,
+            78232
+          ],
+          "issue": "#2911",
+          "reason": "Regenerative Pulse, normal and surged, casts its cooldown window (83946) from Tier 4 and its Spell Power (78232) at Tier 8; only its tooltips (506197, 506198) name their effects, no client row casts them, so a rule would need the client's link from an ability's tier to its spells"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@channel_end_buffs",
           "ids": [
             32921,
