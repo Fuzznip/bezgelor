@@ -10,9 +10,9 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
   alias BezgelorWorld.Zone.ClientSideInteractions
 
   # (The refrigerator's activate spell, 51348, reaches 2 m.)
-  for {quest, unit, faction, at} <- [
-        {8848, 51_176, 167, {1769.2, -1426.0, -4396.4}},
-        {8025, 50_989, 166, {1269.2, -1426.0, -4396.4}}
+  for {quest, unit, content, faction, at} <- [
+        {8848, 51_176, 51_319, 167, {1769.2, -1426.0, -4396.4}},
+        {8025, 50_989, 51_030, 166, {1269.2, -1426.0, -4396.4}}
       ] do
     test "#{quest}: opening a refrigerator brings one Fridgelet, before it" do
       quest = unquote(quest)
@@ -38,6 +38,10 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
         )
 
       [refrigerator] = creatures_of(zone, unquote(unit), at, 6.0)
+      # What is in it is out of view, and not to be taken, until it is open.
+      [content] = creatures_of(zone, unquote(content), at, 6.0)
+      shown? = fn -> not MapSet.member?(Instance.hidden_units(zone, guid), content.entity.guid) end
+      assert eventually(fn -> not shown?.() end, 5_000)
       out = fn -> creatures_of(zone, CrashedShipRefrigerators.fridgelet(), at, 12.0) end
       assert out.() == []
 
@@ -49,6 +53,7 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
           do: Instance.client_side_interaction(zone, guid, cast_id, ClientSideInteractions.code(answer))
 
       assert eventually(fn -> length(out.()) == 1 end, 10_000)
+      assert eventually(shown?, 5_000)
       [fridgelet] = out.()
       assert_in_delta BezgelorWorld.Script.Context.distance(fridgelet.spawn_position, refrigerator.entity.position), 2.0, 1.0
 
