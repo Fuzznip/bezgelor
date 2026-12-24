@@ -301,11 +301,17 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
     row
     |> BezgelorWorld.Path.Scientist.targets()
     |> Enum.reduce(keys, fn creature, acc ->
-      Map.update(acc, {:creature, creature}, [{:scan, row.id}], &[{:scan, row.id} | &1])
+      key = {:scan, scan_group(row.id, creature)}
+      Map.update(acc, {:creature, creature}, [key], &[key | &1])
     end)
   end
 
   defp add_scan_checklist(keys, _row), do: keys
+
+  # The four Eldan Buttons all read zero. The name search also finds panels with
+  # indices elsewhere in the world. Number the puzzle on its own, keeping all targets.
+  defp scan_group(709, creature) when creature in 19_627..19_630, do: {709, :buttons}
+  defp scan_group(mission, _creature), do: mission
 
   # What a checklist objective's units are (ObjectiveRules.matches?/3 for these types).
   defp keys_of(%{type: type, data: data}) when type in @group_checklists and data > 0,

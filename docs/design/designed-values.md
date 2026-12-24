@@ -10732,6 +10732,12 @@ messages; everything below is ours.
   ("Scientist Scan" is a non-combat ability of its own); until 2026-12 the bot scanned the target at its next tick, by
   itself, because the key's message was not known, and the key did nothing. Where: `path/scientist.ex`,
   `zone/path_hooks.ex`. Status: designed.
+- **Eldan Buttons in Galeras** (2026-12-24). Mission 709 asks for four scans. The four buttons
+  (Creature2 19627 to 19630) stand together at the puzzle and all have checklist index zero in the
+  capture. The broader target list includes numbered units elsewhere in the world. The buttons form
+  their own group for numbering, so scanning one leaves the other three available. Other targets keep
+  their indices. The order of the four bits follows spawn ID and is a design choice. The original
+  order is unknown. See `Quest.ChecklistIndex` and `ScanMissionsTest`.
 - **Scan markers and bits** (2026-12-23, GitHub #3081, #3082, player reports 3545 and 3547): the client keeps three
   lists for a creature and looks a mission of each type up in its own (0x140570c90): PathScientistCreatureInfo for a
   Scan or ScanChecklist (ServerPathScientistAddCreatureInfoToCreature), PathScientistFieldStudy for a Field Study

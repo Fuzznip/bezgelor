@@ -230,7 +230,11 @@ defmodule BezgelorWorld.Path.ScanMissionsTest do
           assert {:check, ^bit} = Scientist.scan_step(row, progress, unit.creature_id, bit)
           next = Missions.advance(progress, row, {:check, bit})
           assert next.objective_flags == (progress.objective_flags ||| 1 <<< bit)
-          unless next.completed, do: assert(Scientist.scan_step(row, next, unit.creature_id, bit) == nil)
+
+          unless next.completed do
+            assert Scientist.scan_step(row, next, unit.creature_id, bit) == nil
+          end
+
           next
         end)
 
