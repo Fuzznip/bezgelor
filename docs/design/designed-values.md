@@ -14815,10 +14815,13 @@ environment in `config/runtime.exs`.
   whole /64 (RFC 6177's smallest end-site assignment), so a limit per IPv6 address was no limit;
   the same keys as the login counts. Where: `BezgelorPortalWeb.ClientIp.rate_limit_key/2`.
   Status: designed.
-- **At most 120 new accounts an hour across the whole site.** Counted only for a sign-up form
-  that would create an account, just before it does, so failed attempts do not use the cap up.
-  Over it: "Sign-up is very busy right now". Why: a backstop against mass account creation from
-  many addresses, which the per-address limit (5 an hour) cannot stop; 120 an hour (two a minute)
+- **20 valid sign-up forms an hour per IPv4 address or IPv6 /64.** Several people may share
+  an address at a residence hall or through a mobile carrier or VPN. Correcting a mistake on
+  the form uses none of the allowance. An email already in use counts like a new one and gets
+  the same reply. `BezgelorPortal.RateLimiter.check_registration/1` uses the `signup` entry
+  in `:rate_limits` when configured. Status: designed, to tune.
+- **At most 120 sign-ups an hour across the whole site.** Only valid forms within the
+  per-address allowance count. This limits account creation across many networks. The cap
   is meant to sit well above a launch day's honest sign-ups, but no sign-up rate has been
   measured yet. Where: `BezgelorPortal.RateLimiter.check_registration_global/0` (env
   `SIGNUP_LIMIT_PER_HOUR`). Status: designed, to tune.
