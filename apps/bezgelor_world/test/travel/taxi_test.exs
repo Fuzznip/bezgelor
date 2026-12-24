@@ -523,6 +523,46 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert_in_delta character.location_z, wz, 0.01
   end
 
+  test "a late mid-flight logout cannot land a replacement on the old taxi's pad", ctx do
+    state = open_map(ctx.state, ctx.markus)
+    {:reply_multi_world_encrypted, _, flying} = TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
+    assert %{vehicle: vehicle} = flying.session_data.taxi_flight
+    assert is_integer(vehicle)
+    parent = self()
+
+    replacement =
+      Task.async(fn ->
+        fresh = %Connection{
+          connection_type: :world,
+          state: :authenticated,
+          buffer: <<>>,
+          session_data: %{account_id: state.session_data.account_id}
+        }
+
+        {:reply_multi_world_encrypted, _, selected} =
+          CharacterSelectHandler.handle(<<ctx.character.id::little-64>>, fresh)
+
+        {:reply_multi_world_encrypted, _, current} = WorldEntryHandler.handle(<<>>, selected)
+        send(parent, {:entered, self(), current.session_data.entity.position})
+
+        receive do
+          :logout -> Connection.leave_world(current)
+        end
+      end)
+
+    pid = replacement.pid
+    assert_receive {:entered, ^pid, position}, 5_000
+    refute position == flying.session_data.taxi_flight.destination.position
+    assert {:ok, %{position: ^position}} = Instance.get_entity({@gallow, 1}, ctx.guid)
+    Connection.leave_world(flying)
+    assert {:ok, %{position: ^position}} = Instance.get_entity({@gallow, 1}, ctx.guid)
+
+    send(pid, :logout)
+    Task.await(replacement)
+    saved = Characters.get_character(ctx.character.id)
+    assert {saved.location_x, saved.location_y, saved.location_z} == position
+  end
+
   test "logging out after a flight that landed keeps the destination", ctx do
     state = open_map(ctx.state, ctx.markus)
     {:reply_multi_world_encrypted, _, state} = TaxiHandler.handle(purchase([@to_tremor_ridge]), state)

@@ -209,6 +209,61 @@ defmodule BezgelorWorld.Instances.FlowTest do
     assert state.session_data.zone_key == {@open, 1}
   end
 
+  test "another character on the account keeps its session while this one logs out inside",
+       %{character: character, state: state} do
+    account = state.session_data.account_id
+    other =
+      create_character!(account, %{
+        world_id: @open,
+        world_zone_id: 0,
+        location_x: 10.0,
+        location_y: 20.0,
+        location_z: 30.0
+      })
+    {_, first} = log_in(state, character)
+    {_, loading} = Commands.run(["enter", "#{@efte}"], first)
+    inside = enter_world(loading)
+    key = inside.session_data.zone_key
+    guid = inside.session_data.entity_guid
+    {:ok, %{position: {x, y, z}}} = Instance.get_entity(key, guid)
+    Instance.player_moved(key, guid, {x + 1.0, y, z}, nil)
+    assert BezgelorDb.WriteBehind.session?(character.id)
+    assert [%{key: ^key, occupants: occupants}] = Instances.list()
+    assert Map.has_key?(occupants, character.id)
+
+    parent = self()
+
+    second =
+      Task.async(fn ->
+        {_, current} = log_in(state, other)
+        send(parent, {:entered, self()})
+
+        receive do
+          :logout -> Connection.leave_world(current)
+        end
+      end)
+
+    pid = second.pid
+    assert_receive {:entered, ^pid}, 5_000
+    assert {:error, :not_in_world, [], ^inside} =
+             Teleport.teleport_to(inside, %{world_id: @open, position: {1.0, 2.0, 3.0}})
+
+    # The connection remains open at character select. No process exit cleans up for it.
+    Connection.leave_world(inside)
+    assert Instance.player_count(key) == 0
+    assert_in_delta Characters.get_character(character.id).location_x, x + 1.0, 0.001
+    assert %{logged_out_at: %DateTime{}} = BezgelorDb.Instances.get_return(character.id)
+    refute BezgelorDb.WriteBehind.session?(character.id)
+    assert [%{key: ^key, occupants: remaining}] = Instances.list()
+    refute Map.has_key?(remaining, character.id)
+    assert %{connection_pid: ^pid} = BezgelorWorld.WorldManager.get_session(account)
+    assert BezgelorDb.WriteBehind.session?(other.id)
+
+    send(pid, :logout)
+    Task.await(second)
+    refute BezgelorDb.WriteBehind.session?(other.id)
+  end
+
   test "log out inside, log back in inside; after a GM reset, log in at the return location",
        %{character: character, state: state} do
     {_, state} = log_in(state, character)
