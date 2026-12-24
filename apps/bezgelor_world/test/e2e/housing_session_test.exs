@@ -629,14 +629,18 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
              BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
 
     # The zone was handed every report of this burst, once, in the order they were sent, for
-    # this residence and the house's door decor: the 300 distinct outside reports, each at the
-    # outside door's place, then the inside one under the last of those ids.
+    # this residence, the house's door decor and the operation the client reported (0), the 300
+    # distinct outside reports each at the outside door's place, then the inside one under the
+    # last of those ids.
     assert length(collected) == 301
 
     assert Enum.map(collected, & &1.decor_id) == @distinct_ids ++ [@last_id]
     assert Enum.uniq(Enum.map(collected, & &1.decor_id)) == @distinct_ids
 
-    assert Enum.all?(collected, &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor))
+    assert Enum.all?(
+             collected,
+             &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor and &1.operation == 0)
+           )
 
     outside = Enum.take(collected, 300)
     assert Enum.all?(outside, &(&1.position == @outside_door))
@@ -739,20 +743,23 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
       _ = TestClient.send_packet(o, :client_housing_edit_mode, edit_mode(rid, true))
 
       # The zone received all six, in the order they were sent, for this residence and the
-      # house's door decor. What they leave on the two sides of the door is not what this case
-      # says: the deliveries are.
+      # house's door decor, under the id, operation and place each was sent with. What they
+      # leave on the two sides of the door is not what this case says: the deliveries are.
       collected = collect_reports(zone, guid, rid, [a, b])
 
-      assert Enum.map(collected, &{&1.decor_id, &1.position}) == [
-               {a, @outside_door},
-               {b, @inside_door},
-               {a, @outside_door},
-               {b, @inside_door},
-               {a, @outside_door},
-               {b, @inside_door}
+      assert Enum.map(collected, &{&1.decor_id, &1.operation, &1.position}) == [
+               {a, 0, @outside_door},
+               {b, 0, @inside_door},
+               {a, 1, @outside_door},
+               {b, 2, @inside_door},
+               {a, 0, @outside_door},
+               {b, 0, @inside_door}
              ]
 
-      assert Enum.all?(collected, &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor))
+      assert Enum.all?(
+               collected,
+               &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor)
+             )
     end)
 
     TestClient.close(o)
@@ -869,8 +876,8 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
   # The place_decor casts this owner's connection sends the residence's zone before the trailing
   # edit-mode message: this guid, this residence and these ids. Each is returned as the request
-  # the zone received (its residence, decor id, decor info and place), oldest first. A trace
-  # message that is not one of those is skipped; the wait for the marker is bounded, and its
+  # the zone received (its residence, decor id, decor info, operation and place), oldest first. A
+  # trace message that is not one of those is skipped; the wait for the marker is bounded, and its
   # failure says how many of the reports had arrived.
   defp collect_reports(zone, guid, rid, ids) do
     deadline = System.monotonic_time(:millisecond) + 30_000
@@ -889,6 +896,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
             residence: request.residence,
             decor_id: request.decor_id,
             decor_info_id: request.decor_info_id,
+            operation: request.operation,
             position: {x, y, z}
           }
 
