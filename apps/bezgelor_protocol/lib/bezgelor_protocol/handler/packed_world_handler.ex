@@ -20,6 +20,11 @@ defmodule BezgelorProtocol.Handler.PackedWorldHandler do
 
   @impl true
   def handle(payload, state) do
+    # A wrapper too many wrappers deep is dropped unread (BezgelorProtocol.RateLimit.wrapper/2).
+    BezgelorProtocol.RateLimit.wrapper(state, fn -> open(payload, state) end)
+  end
+
+  defp open(payload, state) do
     case parse_and_dispatch(payload, state) do
       {:error, reason} ->
         Logger.warning("PackedWorldHandler: failed to process - #{inspect(reason)}")

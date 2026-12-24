@@ -13846,6 +13846,16 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
 - **`:reject`: 200 messages over a limit within 10 s disconnect** (`flood_drops`,
   `flood_window_ms`; disconnect reason `packet_flood`). Basis: designed. Status:
   designed.
+- **A message may be at most 8 wrappers deep (ClientEncrypted, ClientPacked,
+  ClientPackedWorld); a deeper one is dropped unread, in every mode.** Basis: designed. The
+  deepest nesting known from a client is two, ClientPackedWorld inside ClientEncrypted; that
+  the client never nests deeper was not verified in its writer, so the limit is four times
+  that. Without a limit one frame of the largest size (131,076 bytes) holds 21,844 nested
+  ClientEncrypted, each decrypted in full: 9.8 s of work in the connection process (measured
+  in the test harness), counted by no family. With it a frame costs at most eight decryptions
+  of its bytes. The first drop on a connection is logged, later ones are counted
+  (`:wrapper_depth_drops`); there is no disconnect. Where:
+  `BezgelorProtocol.RateLimit.wrapper/2` (`@max_wrapper_depth`). Status: designed.
 - **A pickup (ClientLootItem) of the same loot id repeated within `loot_repeat_ms` 1 s is
   dropped at the connection**: not sent to the zone, not counted against the interaction
   limit, in every mode; the window runs from the request that was sent on, so a retry after
