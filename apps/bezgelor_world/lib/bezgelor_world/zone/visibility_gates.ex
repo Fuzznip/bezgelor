@@ -59,6 +59,13 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   condition the server does not read; and a gate that shows a unit only once its bit is set (the
   Power Conduits of 8785, which the step itself uses).
 
+  A gate can also read the bits of a path mission (PlayerPathMissionObjectiveIsCompleted, 220): the
+  Eldan Generator Controllers (56563, 64849) of the Scientist's "Power of the Resonator" (3242) are
+  there once its four towers are scanned (31856). Such a gate is applied when it reads nothing else
+  (`path_index/1`, `path_hidden/2`); for a player whose client does not have the mission no bit is
+  set. Gates on a mission's state (54, 67, 155) or on the unit's own bit in it (107) stay unapplied:
+  most hide a unit whose copy for the next state the zone does not have.
+
   The zone indexes its creatures' gates when it loads (`index/1`, the creature ids that
   have one; `checklist_index/1`, those with a gate on a checklist bit) and works out, for a
   player's quest log, which of its units that player does not see (`hidden/3`,
@@ -928,6 +935,64 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
           end)
 
       :error ->
+        false
+    end
+  end
+
+  @mission_bit 220
+
+  @doc """
+  The units of `zone_creatures` whose client gate reads only bits of path missions,
+  `%{unit_id => prerequisite}`. The zone indexes them when it loads.
+  """
+  @spec path_index(map()) :: %{non_neg_integer() => non_neg_integer()}
+  def path_index(%{creatures: creatures}) do
+    gates =
+      for id <- creatures |> Enum.map(fn {_, c} -> creature_id(c) end) |> Enum.uniq(),
+          id != nil,
+          {:ok, row} <- [Store.get_creature_full(id)],
+          gate = Map.get(row, :prerequisiteIdVisibility, 0),
+          is_integer(gate) and gate > 0 and mission_bits_only?(gate, @max_depth),
+          into: %{},
+          do: {id, gate}
+
+    for {unit_id, creature} <- creatures,
+        gate = gates[creature_id(creature)],
+        into: %{},
+        do: {unit_id, gate}
+  end
+
+  def path_index(_zone_creatures), do: %{}
+
+  @doc """
+  The units of `gates` (`path_index/1`) a player does not see; `view` is what the player's path holds
+  (`BezgelorWorld.Zone.PlayerPaths.unit_view/1`).
+  """
+  @spec path_hidden(map(), map()) :: MapSet.t()
+  def path_hidden(gates, view) do
+    view = Map.put_new(view, :path_missions, %{})
+
+    for {unit_id, gate} <- gates,
+        not Prerequisite.met?(gate, view),
+        into: MapSet.new(),
+        do: unit_id
+  end
+
+  defp mission_bits_only?(_id, 0), do: false
+
+  defp mission_bits_only?(id, depth) do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        conditions = conditions(entry)
+
+        conditions != [] and
+          Enum.all?(conditions, fn
+            {@mission_bit, _comparison, _mission, _bit} -> true
+            {@nested, _comparison, nested, _value} -> mission_bits_only?(nested, depth - 1)
+            _ -> false
+          end)
+
+      _ ->
         false
     end
   end

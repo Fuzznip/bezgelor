@@ -42,6 +42,42 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert Enum.sort(cages) == [{5899.805, -144.358}, {5950.71, -175.349}]
   end
 
+  test "Sim Core: Bay of Betrayal (9956) has an interface on each marker of its step 18994, facing the hall" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(2979)
+    interfaces = for s <- defs, s.creature_id == 70_221, do: s
+    assert length(interfaces) == 4
+
+    # WorldLocation2 49779 to 49782, radius 1; the hall's middle is at (172.7, 121.5).
+    for {mx, mz} <- [{146.09, 128.5}, {156.23, 114.57}, {189.21, 114.58}, {199.28, 128.6}] do
+      near =
+        for %{position: [x, _y, z]} = s <- interfaces,
+            :math.sqrt((x - mx) ** 2 + (z - mz) ** 2) < 1.0,
+            do: s
+
+      assert length(near) == 1, "marker #{mx}, #{mz}"
+      [%{position: [x, _y, z], rotation: [yaw | _]}] = near
+      {dx, dz} = {172.7 - x, 121.5 - z}
+      ahead = -:math.sin(yaw) * dx - :math.cos(yaw) * dz
+      assert ahead / :math.sqrt(dx * dx + dz * dz) > 0.8, "marker #{mx}, #{mz} faces #{yaw}"
+    end
+  end
+
+  test "The Journey Ahead (8791, 8792): each camp has its own three pieces of Expedition Gear" do
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(1421)
+
+    # The steps' markers, WorldLocation2 37707 and 37706
+    for {units, {mx, mz}} <- [
+          {54_513..54_515, {2937.1, -1111.8}},
+          {54_517..54_519, {2896.1, -2055.4}}
+        ],
+        unit <- units do
+      places = for s <- defs, s.creature_id == unit, do: s.position
+      assert length(places) == 1, "#{unit}"
+      [[x, _y, z]] = places
+      assert :math.sqrt((x - mx) ** 2 + (z - mz) ** 2) < 8.7, "#{unit}"
+    end
+  end
+
   test "every designed spawn says where its position comes from and names a real creature" do
     # 1658 (Northern Wastes), 2997 (Crimson Badlands) and 3335 (Arcterra) have no captured spawns: their
     # designed units are the derived ways back of the one-way ships, each at its ship's arrival marker
@@ -113,7 +149,8 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
           Map.get(a, :designed, false) or Map.get(b, :designed, false),
           not poxbrew_cage_pair?(world, a, b),
           not exo_lab_cage_pair?(world, a, b),
-          not exo_lab_hologram_pair?(world, a, b) do
+          not exo_lab_hologram_pair?(world, a, b),
+          not blackheart_hut_pair?(world, a, b) do
         {world, a.creature_id, Map.get(a, :designed, false), b.creature_id,
          Map.get(b, :designed, false), Float.round(distance(a.position, b.position), 3)}
       end
@@ -173,6 +210,11 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
         Enum.any?(@exo_lab_holograms, &(MapSet.member?(&1, a) and MapSet.member?(&1, b)))
 
   defp exo_lab_hologram_pair?(_world, _a, _b), do: false
+
+  # Detonator Duplicates (6346): the hut's target unit, shown while its step is open, and the fire that burns in its
+  # place once the quest is achieved. Their gates exclude each other.
+  defp blackheart_hut_pair?(22, %{creature_id: a}, %{creature_id: b}), do: Enum.sort([a, b]) == [28_280, 28_337]
+  defp blackheart_hut_pair?(_world, _a, _b), do: false
 
   defp overlaps_within(defs, radius) do
     defs
@@ -1347,14 +1389,14 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       end
     end
 
-    test "the Bomb Marker (5532), the Lopp Groomsman and receiver (5539) and the Dawngrazer (5546) stand on their markers" do
+    test "the Bomb Marker (5532), the receiver of 5539 and the Dawngrazer (5546) stand on their markers" do
       assert [m] = whitevale(24_343, 5532)
       assert_in_delta Enum.at(m.position, 0), 3823.77, 0.01
       assert_in_delta Enum.at(m.position, 2), 811.093, 0.01
       assert m.label =~ "marker WorldLocation2 17938"
 
-      assert [g] = whitevale(24_218, 5539)
-      assert g.label =~ "marker WorldLocation2 17755"
+      # the groomsmen and the snoglug of 5539 are each player's own (`BezgelorWorld.Scripts.LoppGroomsmen`)
+      for unit <- [24_119, 24_120, 24_121, 24_122, 24_218, 25_644], do: assert(whitevale(unit, 5539) == [])
       # the receiver of 5539 is the giver of 5540: one unit at the receiver location, placed once
       assert [r] = whitevale(24_241, 5540)
       assert r.label =~ "receiver location (WorldLocation2 17809)"

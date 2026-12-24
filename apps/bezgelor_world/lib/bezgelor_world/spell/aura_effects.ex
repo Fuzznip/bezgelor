@@ -998,6 +998,11 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # second" (text 640364).
   defp force_remove_opts(%{id: 203_763}, _caster), do: [stacks: 1]
 
+  # Affinity's removal (79085, effect 207532) takes one stack: "Remove a stack from yourself and the
+  # ally with each heal" (text 316675). The Spellslinger casts both removals. Another Spellslinger's
+  # stacks on the same ally are a separate application (stack groups 1463 and 1865, both type 0).
+  defp force_remove_opts(%{id: 207_532}, caster), do: [stacks: 1, caster_guid: caster.guid]
+
   defp force_remove_opts(effect, caster) do
     case force_remove_prerequisite(effect) do
       nil -> []

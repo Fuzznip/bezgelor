@@ -36,6 +36,7 @@ defmodule BezgelorWorld.WarmupTest do
     ObjectiveRules,
     BezgelorWorld.Quest.ChecklistIndex,
     BezgelorWorld.Quest.DesignedCalls,
+    BezgelorWorld.Quest.KillClusters,
     ScanSteps,
     TagAuras,
     StarterItems,
@@ -117,6 +118,7 @@ defmodule BezgelorWorld.WarmupTest do
     ObjectiveRules.inert_steps()
     ObjectiveRules.touch_collectables()
     ObjectiveRules.event_success_objectives()
+    BezgelorWorld.Quest.KillClusters.mates(1)
     ScanSteps.unit?(1)
     TagAuras.for_activation(1, QuestLog.new())
     StarterItems.items(1)

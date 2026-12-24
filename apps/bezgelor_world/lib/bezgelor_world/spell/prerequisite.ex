@@ -44,6 +44,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       unit's spells. A rider also has the spell that summoned its ride (`:ride_summon`): group 638
       holds the hoverboards' summon spells. NexusForever names the type but has no check. Sprint's
       speed modifiers depend on it (group 539, the Sprinter item special).
+    * 93 (NexusForever "SpellCondition93", "Spell conditions not met") - the unit has an active
+      spell whose Spell4Base.spellClass is `objectId` (Equal) or none (NotEqual). Read from the
+      client's tables, not from its function: the five rows hold 36 (BuffDispellable) or 38
+      (DebuffDispellable), `value` 0, and sit beside dispels of that same class. They say whether
+      the dispel has something to take: Antidote's Focus refund (23731, "Dispelling a debuff"),
+      Expulsion's two extra hits (23731 on the Warrior, "cleanse a debuff"; 23732 on the foe,
+      "purge a buff"), Dematerialize's 24119, and the allies Antidote, Catharsis and Purify take
+      first (43043, 43044). The gates run before the dispel, so they see what is about to go.
     * 130 (NexusForever "Spell130") - the unit has an active spell of Spell4Group `objectId`
       cast by the other unit of the check (Equal) or none (NotEqual). The client (case 130 of
       the switch, 0x1404a2bd8) passes the other unit's id to 0x140469a70, which walks the unit's
@@ -249,6 +257,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     * 60 the unit's stacks of the aura Spell4 `objectId` that the other unit (`met?/3`)
       put on it, compared with `value` (stacks < 2, = 2, ...). Only that caster's
       applications count. With no other unit, Equal fails and NotEqual holds.
+    * 106 (NexusForever "Unknown106") - the unit is in the party of the other unit (`met?/3`), Equal or
+      NotEqual. Derived from the client's tables; its function (0x14049e900) has not been read.
+      Prerequisite 14680 is this condition alone and its failure text (349234) is "Your target is not
+      in your party"; the traps of Mirage and Rejuvenator name it (40682, 40653) and their tooltips
+      say "party member". All ten conditions are Equal. With no other unit it is not decided. Not in
+      `@handled_types` (see its clause).
     * 108 PositionalRequirement - where the other unit (`met?/3`) stands round the unit:
       the PositionalRequirement row `objectId` (`angleCenter`, `angleRange`, degrees;
       `flags` bit 0 measures the unit round the other unit instead). The bearing is
@@ -272,11 +286,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ">= 15" and "< 25".
   """
 
+  alias BezgelorCore.EntityId
   alias BezgelorData.Store
+  alias BezgelorWorld.Group.Manager, as: Groups
   alias BezgelorWorld.LiveEvents
   alias BezgelorWorld.Path.Missions
   alias BezgelorWorld.Quest.QuestLog
-  alias BezgelorWorld.Spell.{Unit, Vital}
+  alias BezgelorWorld.Spell.{Auras, Unit, Vital}
 
   require Logger
 
@@ -307,6 +323,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_base_faction 250
   @type_purchased_title 288
   @type_under_spell 15
+  @type_under_spell_class 93
   @type_spell_obj 129
   @type_spell_obj_by_other 130
   @type_in_target_group 44
@@ -316,6 +333,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown50 50
   @type_unknown64 64
   @type_script_counter 76
+  @type_in_party 106
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
@@ -467,6 +485,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # `:casting_spell4_id` (`Spell.Caster.casting_spell4_id/1`); a unit without it casts nothing.
   @type_casting_spell 191
 
+  # SpellEffect103 ("Spell effect requirements not met"): the unit is (Equal) or is not (NotEqual) under
+  # Spell4Effects row `objectId` put on it by the other unit. The caster part is derived, not read in the
+  # client: 10333 and 37424 pair 103 with type 50 on the same spell, and the client's type 50 compares the
+  # aura's caster (0x1404699f0, aura +0x154). Only checked for the prerequisites listed here:
+  #   * 37296 (not under 209687), the target of Cheap Shot's proc spell 60887. Its tooltip (526986) says "Can
+  #     only occur once per" that effect's 6 s "per target", and the effect raises only its caster's damage.
+  @type_spell_effect_by_other 103
+  @checked_spell_effect_by_other [37_296]
+
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
   @handled_types Enum.sort([
@@ -479,6 +506,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_achievement_state,
                    @type_other_prerequisite,
                    @type_under_spell,
+                   @type_under_spell_class,
                    @type_spell_obj,
                    @type_spell_obj_by_other,
                    @type_tradeskill_profession,
@@ -640,6 +668,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  @doc """
+  Is prerequisite `id`, as the target prerequisite of a spell's cast, also checked for a cast no player
+  started (a proc's)? Only for those that are the proc's own limit per target (`Spell.Caster`).
+  """
+  @spec limits_triggered_cast?(non_neg_integer() | nil) :: boolean()
+  def limits_triggered_cast?(id), do: id in @checked_spell_effect_by_other
+
   @doc "Whether a cast check uses only the caster's own auras, combat state or vitals."
   @spec caster_only?(non_neg_integer()) :: boolean()
   def caster_only?(id) do
@@ -670,6 +705,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
             @type_other_prerequisite -> handled?(Map.get(entry, :"objectId#{i}", 0), depth + 1)
             @type_is_creature -> id in @checked_is_creature
             @type_spell_rank -> id in @checked_spell_rank
+            @type_spell_effect_by_other -> id in @checked_spell_effect_by_other
             type -> type in @handled_types
           end
         end)
@@ -816,6 +852,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :item
       ],
       optional: [
+        :guid,
         :account_id,
         :creature_near?,
         :achievement_data,
@@ -845,6 +882,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :aura_stacks,
         :aura_casters,
         :aura_caster_stacks,
+        :personal_damage_modifiers,
         :ride_summon,
         :prerequisite_other_unit,
         :position,
@@ -966,6 +1004,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         Map.get(unit, :ride_summon) | Map.get(unit, :auras, [])
       ])
 
+  # SpellCondition93: the unit is under a spell of Spell4Base.spellClass `objectId` (the moduledoc).
+  defp condition_met?({@type_under_spell_class, comparison, class, _value}, unit),
+    do:
+      compare_membership(
+        comparison,
+        class,
+        Enum.map(Map.get(unit, :auras, []), &Auras.spell_class/1)
+      )
+
   # SpellObj (129): the unit has an active spell in Spell4Group `objectId`.
   # The client (WildStar64.exe 0x1404a2b5a, case 129 of the switch at
   # 0x1404a2100) walks the unit's spell list (+0x15c8) and asks the spell
@@ -1002,6 +1049,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       _ -> :unhandled
     end
   end
+
+  # 106: the unit is in the other unit's party (the moduledoc). Read from the group table, so a zone asks
+  # without a call. With no other unit it stays undecided, as before. Not in `@handled_types`: the damage
+  # and AoE target rows that name it (45151; 82553, 82557) keep landing as before. An aura's persistence is
+  # checked with its caster as the other unit, so the Explorer's Safe Fall (57781 to 57783, by 33469) stays on
+  # a party member out of combat; it is the only spell that persists by this type.
+  defp condition_met?(
+         {@type_in_party, comparison, _object_id, _value},
+         %{prerequisite_other: other} = unit
+       ),
+       do: yes_no(comparison, same_party?(Map.get(unit, :guid), other))
 
   # Unknown50 (NexusForever's name): every use names a Spell4 (Spell Surge's
   # 20118 "not 47439", Stealth's 16152/16153 the AMP 59389); read as
@@ -1813,6 +1871,31 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  # SpellEffect103 of `@checked_spell_effect_by_other`: the effect `objectId` the other unit put on the unit.
+  # Its rows are PersonalDmgHealMod marks, which carry their row, caster and end: one that has run out but
+  # that the zone's tick has not taken off yet no longer counts.
+  defp condition_met?({:spell_effect_by_other, comparison, effect_id, _value}, unit) do
+    other = Map.get(unit, :prerequisite_other)
+
+    case Map.get(unit, :personal_damage_modifiers) do
+      nil ->
+        :unhandled
+
+      marks ->
+        now = System.monotonic_time(:millisecond)
+
+        active? =
+          other != nil and
+            Enum.any?(
+              marks,
+              &(&1.effect_id == effect_id and &1.caster_guid == other and
+                  not Auras.expired?(&1, now))
+            )
+
+        yes_no(comparison, active?)
+    end
+  end
+
   # NexusForever PrerequisiteCheckLevel / Race / Class (race and class are on
   # the units quest checks build, see Zone.PlayerQuests).
   defp condition_met?({@type_level, comparison, _object_id, value}, %{level: level})
@@ -1991,6 +2074,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # A condition's type as the clauses read it, for the scoped types.
   defp checked_type(id, @type_is_creature) when id in @checked_is_creature, do: :is_creature
   defp checked_type(id, @type_spell_rank) when id in @checked_spell_rank, do: :spell_rank
+
+  defp checked_type(id, @type_spell_effect_by_other) when id in @checked_spell_effect_by_other,
+    do: :spell_effect_by_other
+
   defp checked_type(_id, type), do: type
 
   # A WorldZone and the zones it is inside (parentZoneId), the zone itself first.
@@ -2128,6 +2215,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set
   defp compare_membership(_comparison, _object_id, _set), do: :unhandled
+
+  # The group table is keyed by character id: a player's guid less the base of the player range
+  # (`BezgelorCore.EntityId.player/1`).
+  defp same_party?(guid, other) do
+    with true <- EntityId.player?(guid) and EntityId.player?(other),
+         group when group != nil <- Groups.group_id(guid - EntityId.player(1) + 1) do
+      Groups.group_id(other - EntityId.player(1) + 1) == group
+    else
+      _ -> false
+    end
+  end
 
   # The client's shared tail for yes/no checks (0x1404a22ec): Equal the answer, NotEqual its
   # negation, any other comparison false.

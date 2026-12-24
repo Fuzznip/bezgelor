@@ -471,6 +471,15 @@ Within each area the most gameplay-relevant entries come first.
   and Empowered Eradication, the Electro-Drill, Atomic Slash and Mind Burst Empowers. Where:
   `spell/spell_modification.ex`, `spell/vital.ex`, `spell/caster.ex`. Status: designed (the
   formula is the client's; the row list and the rounding are ours).
+- **A Proxy's chance is rolled where its spell modifies a cooldown** (2026-12-23, GitHub #2911, #236). `dataBits03`
+  of a Proxy row is a float32 fraction there, and one roll of 10,000 decides each cast, after the row's prerequisites
+  and cap. Basis: the tooltips print the column as the chance, "There is a $(eff=143767.data03pct) chance that the
+  cooldown of all Support Abilities are reduced" (Reaver tier 8, 0.3), "$(eff=177412.data03pct) chance to have no
+  cooldown" (Breaching Strikes tier 4, 0.25), Antidote's reset of Dematerialize (147297, 0.2) and False Retreat's
+  interrupt (145697, 0.5). 19 rows hold such a fraction; the 179 others that modify a cooldown hold 1.0. The column of
+  every other Proxy row is not read: some hold 100.0 or 1000.0, and fractions such as Mental Boon's 0.2 to 0.8 are not
+  settled. Where: `spell/caster.ex` `proxy_chance_met?/2`; tests `test/spell/proxy_cooldown_chance_test.exs`. Status:
+  derived (tooltips); keeping it to these rows is designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect
   (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
   copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the
@@ -765,6 +774,14 @@ Within each area the most gameplay-relevant entries come first.
   "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a
   damage-over-time tick, and not for a proc's own hit. Where: `BezgelorWorld.Spell.Procs`, `Spell.Caster`. Status: designed (the reading), client (the effects).
 
+- **Shock Pulse's "CDR Proc" answers proc triggers 229 and 230, the holder's direct hits of physical and technology
+  damage** (2026-12-23, GitHub #2911). No source names the triggers. The two rows of 69487 (put on the Engineer for 10 s
+  from the ability's fourth tier) fit the reading: 228626 (229) names spell group 491, the nine ranks of Thresher's
+  damage, which is physical, and casts "Thresher CDR" (70466, -2.5 s); 174297 (230) names group 492, the nine ranks of
+  Particle Ejector, which is technology, and casts "Particle Ejector CDR" (70465, -0.5 s). Ours: as for the AMPs on
+  these triggers, a damage-over-time tick or a proc's own hit does not count. Where: `BezgelorWorld.Spell.Procs`
+  `@shock_pulse_cdr`, `Zone.Instance`. Status: designed (the reading), client (the spells, groups, amounts and windows).
+
 - **Proc trigger 26 is a hit on the holder, for Sigil of Recovery only** (2026-12-21). No source names the trigger; the
   Sigil's tooltip does: "Allies that attack that target will be healed" (text 767145). Its rows (230447, 230675-230682,
   and 231301-231309 of the Spell Surge form) cast the rank's heal at the attacker (dataBits03 12) unless the attacker is
@@ -774,6 +791,30 @@ Within each area the most gameplay-relevant entries come first.
   trigger-26 rows (Skooty's bomb 86965, Jumpstart's "On Hit Buff" 84013, ...) are not fired until each is checked.
   Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance` `damage_procs/4`. Status: designed (the reading), client (the
   spells, target and condition).
+
+- **Proc trigger 21 is a heal taken by the holder** (2026-12-23). No source names the trigger; the tooltip of Ripsaw's
+  Tier 8 (text 569376) does what its row 212306 does: "Deal ... technology damage to any foe that heals a foe Wounded",
+  once every dataBits04 ms for each Wounded foe. Ours: it fires on a direct heal and on a tick of a heal over time, a
+  heal that restores nothing included, and not for a heal one of the healer's own procs cast. Boosted Armor also listens.
+  For it, a creature's direct heal sets off the procs of a heal (triggers 20 and 21), as its ticks already did.
+  Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance`. Status: designed (the reading), client (the effect and its window).
+
+- **Affinity acts on a heal taken by either player** (2026-12-23, GitHub #2911). The tooltip (text 316675): "When one
+  affected ally receives a direct heal, restore ... health to the other ally, and reduce their active cooldowns ...
+  Remove a stack from yourself and the ally with each heal". No source names the triggers of its Proc rows. Ours:
+  trigger 21 is a heal received by the holder, and trigger 76 a spell received by the holder (row 85628 on the ally
+  names group 600, the group of the spell 79079 that the same cast puts there, and answers with 79078 on the
+  Spellslinger). Target codes 9 and 17 are the aura's caster, 10 and 18 the holder, and with 17 and 18 the holder
+  casts: read from the spell names "Caster to Target" and "Target to Caster", and it makes the Spellslinger the caster
+  of both heals. The carriers (79078, 79079) have no duration and no row casts the spells that remove them (79103,
+  79147), so they act only while both players hold a stack this Spellslinger put on them (Prerequisite 36977, which the
+  rows put on one direction only). The removal 79085 takes one stack. A heal that restores nothing counts, a heal cast by
+  one of the healer's own procs does not. A Spellslinger who linked a second ally while the first still holds stacks
+  answers a heal on itself with the link made last, so one heal takes one stack and restores one ally. The target
+  codes and the stack condition are read so for Affinity's spells only; Boosted Armor (57332) and Ripsaw's
+  Wound (80247) keep the ordinary target reading on trigger 21.
+  Where: `BezgelorWorld.Spell.Procs`, `Spell.AuraEffects`, `Spell.Caster`, `Zone.Instance`. Status: designed (the
+  readings, the stack condition on both and the link made last), client (spells, amounts, groups, stacks), not checked in a client.
 
 - **Ricochet and Bio Shell cast their hidden Volatility spells** (2026-12-08). Their tooltips (texts 361760, 360858)
   name the amounts of "Add 20 Volatility" (Spell4 35741) and "Add 30 Volatility" (35967), which no row of either
@@ -1271,13 +1312,28 @@ Within each area the most gameplay-relevant entries come first.
   neither fires. No recording shows the order. Where: `zone/instance.ex`
   `cast_hit_proc/4`. Status: client (stacks, conditions), designed (the order,
   for every such proc).
+- **Flame Burst's fourth tier counts a cast that reached a foe** (GitHub
+  #2911): its proc row 142941 (59598, trigger 10, spell group 474) takes 500 ms
+  off Flame Burst's cooldown when a foe took at least one effect row of a magic
+  attack. A cast that reaches no foe does not count, also with a foe selected
+  outside its area. A deflected attack counts. Ignite's own rows aim at the
+  caster, so the hit of the spell it launches counts as Ignite's. Basis: the
+  tooltip "Landing a magic attack reduces Flame Burst's cooldown" (text
+  506166); the row itself names a cast, not a hit. Where: `spell/caster.ex`
+  `cast_landed/4`, `spell/procs.ex` `@landed_cast_rows`. Status: derived; that
+  a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
   (70634), and the Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
   The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
-  the ability's cast prerequisite 22726 asks for. The Medic's trigger-251 row
+  the ability's cast prerequisite 22726 asks for. Its trigger-10 row (128641)
+  gives the 3 s marker 54379 when a spell of group 568 (Bolstering Strike's
+  shield restore or Emergency Reserves) executes while Shield Burst (37245) is
+  on the action set (holder condition 25979). Shield Burst's Tier 8 restores
+  shield only under that marker (row 200859, condition 22733) and then removes
+  it (row 200860). The Medic's trigger-251 row
   (130893) gives Atomize's Fluff 54913 (prerequisite 22952) while Atomize is
   on the action set; the Engineer's (139875) casts 58451 on its own
   condition. The Medic's trigger-253 row (141665) gives Dual Shock's
@@ -1520,6 +1576,35 @@ Within each area the most gameplay-relevant entries come first.
   take it is our choice; the tables do not say. Basis: the SummonTrap rows and the AMP's tooltip
   (359341). Where: `spell/traps.ex`, `zone/traps.ex`, `Zone.Instance.trap_collector/5`. Status:
   designed.
+- **A SummonTrap whose spell is for allies waits for an ally**: whom a trap waits for is its
+  spell's Spell4TargetMechanics flags (0x8 without 0x10: allies). Mirage, Rejuvenator, the
+  Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
+  owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
+  Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
+  up. Prerequisite type 106 is read as "in the other unit's
+  party" for these checks. It is read so for an aura's persistence too, with the aura's caster as the
+  other unit: the Explorer's Safe Fall (57781 to 57783, Prerequisite 33469: out of combat and in the
+  party) now stays on party members, where it went within 250 ms, and still leaves everyone else. No
+  other spell persists by this type. Basis: derived from the client's tables (prerequisite 14680 is type 106
+  alone and its failure text is "Your target is not in your party"; the tooltips say "party
+  member"); the client's function for it has not been read. Where: `spell/traps.ex`,
+  `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
+- **An area that names its heal only by its ticks takes allies**: a Proxy row with a tickTime, a
+  spell to cast each tick (dataBits01) and no dataBits00 is read by the ticked spell when that spell
+  only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
+  rule: it changes 62 spells, among them Rejuvenator's fields, the field of Field Probes at tier 8
+  (60461), the Dawngrazer heal auras, 57412, 60923 and 61234. Basis: derived; the Spell4TargetMechanics
+  flags of all 62 say allies. Rows whose ticked spell does more or other than heal are read as before,
+  so the fields of Field Probes below tier 8, whose ticks give no heal, still take foes though their
+  mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
+- **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
+  tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
+  its field every 500 ms. Only the last accepted application in the shared slot can deliver
+  the closing heal, even when another Medic applied it. The zone keeps that application through
+  expiry and consumes it once when the delayed heal arrives. The potion 35001 also has a closing
+  heal (row 69958, its "bloom"). Basis: the row's delayTime and the tooltip (515447, "when
+  Rejuvenator expires"). Where: `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex`
+  `track_closing_heal/3` and `take_closing_heal/2`. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own
@@ -1585,11 +1670,15 @@ Within each area the most gameplay-relevant entries come first.
   runs out, the summoner leaves the zone, or (put into a creature's fight) that fight ends: the
   summoner evades and resets, dies or is gone. A creature with a **creature script** (an
   encounter) puts none: its script places its adds on its own timings and spots and clears them
-  on a reset, so its SummonCreature rows are left to it. dataBits01 and dataBits06 to dataBits09
-  are not read.
+  on a reset, so its SummonCreature rows are left to it (two that only listen are named in
+  `Zone.Summons`). Where dataBits06 is a TelegraphDamage of the row's own spell (70 rows of 30 spells), the spot is that
+  telegraph's, as the caster faces: Divide and Conquer (57345) brings its Spawnlings out 6 m ahead and 6 m to either
+  side, as a retail recording shows (youtube ruuZRgLYlWQ, 15:38 to 15:40; GitHub #3150). The reading is derived: the ids
+  match, and that one spell is seen. dataBits01, dataBits07 to dataBits09 and dataBits06 in its other 22 rows (15
+  spells) are not read.
   The row's durationTime still holds the cast's ServerSpellFinish (and with it a ground cast's
   field unit). Basis: the 1,951 rows (`spell/summons.ex`). Where: `spell/summons.ex`
-  (`@undated_ms`), `zone/summons.ex`. Status: designed.
+  (`@undated_ms`), `zone/summons.ex`. Status: derived (the telegraphs' spots), designed (the rest).
 - **The Settler's Campfire goes at the placed point** (2026-12-12): SettlerCampfire (0x69, no
   NexusForever handler; only the three tiers of Spell4Base 18975, Spell4 32759, 32771, 32772) puts
   the fire of the row's tier (dataBits00 0, 1, 2: Creature2 28142, 28161, 28162 "Settler's
@@ -1688,6 +1777,16 @@ Within each area the most gameplay-relevant entries come first.
 - **Blunder (Dirty Tricks) adds its 15% to the deflect roll of its holder's attacks,** after Strikethrough has reduced
   the victim's own deflect, so Strikethrough does not reduce it. Basis: the tooltip ("Adds 15% chance to be Deflected");
   the order is ours. Where: `spell/forced_action.ex`, `spell/damage_calculator.ex`. Status: designed.
+- **Sentinel's Guard deflects a number of attacks, one deflect for each.** From its fifth rank the Guard carries a
+  ForcedAction row (205420-205424) with a deflect (dataBits02 1) at a chance of 1.0 for dataBits01 attacks: 1, and 2 at
+  the ninth rank. Basis: the tooltips ("automatically Deflect the next incoming attack", text 518317; "the amount of
+  attacks Deflected to `$(eff=205424.data01rawInt)`", 518328). Ours: the usual deflect roll comes first, and one that
+  succeeds spends nothing; a hit still on its way is settled when it lands, so the first to land is the one deflected;
+  a cast with its phases, its damage rows and the casts it proxies is one attack, and each pulse of a channel or a held
+  cast is one of its own; a tick of damage over time is no attack: it lands and spends nothing; of two Guards the one
+  that ends first is spent first. The Guard keeps its armor and its time once its deflects are spent.
+  Not known: how retail counted any of these. Where: `spell/forced_action.ex` `spend_deflect/3`, `spell/caster.ex`
+  `attack/4`, `land_damage/6` and `resolve_hit/3`. Status: derived (the number, the certainty), designed (the rest).
 - **Code Red's siphon and Tactical Retreat's threat drop reach the units round the caster.** Both are spells the
   ability casts on its player (41602 and its tiers, ThreatTransfer; 34298, ThreatModification) whose rows aim at
   telegraph targets, with no telegraph, only AoE target constraints: 15 m and the 2 closest, 10 m and the 10 closest
@@ -1905,11 +2004,36 @@ Within each area the most gameplay-relevant entries come first.
 - **Death removes a player's timed auras and its pets**; until-removed auras
   (stances) stay. Where: `zone/instance.ex` `player_died/2`. Status:
   designed.
-- **Auras are not kept across a zone change or relog**; innate passives are
-  cast again on every zone entry (Class spell4IdInnateAbilityPassive00 when
-  its prerequisite is met; 01/02 come from their activation spells). Basis:
-  no table marks auras as saved (Spell4 has no such flag); NF keeps none.
-  Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
+- **The timed buffs and debuffs of persistent spells go with a player through a change of world, for the time they
+  have left** (2026-12-24, GitHub #3151). This rule carries nothing of a spell that is not persistent. A buff whose
+  persistence prerequisite fails in the new world ends there: most Settler depot buffs do in a dungeon, a raid, an
+  adventure, on a PvP map or in a Warplot (Prerequisite 22735). Persistent is Spell4 propertyFlags 0x08000000, 667 of
+  66,383 spells. Basis: the bit is on both spells named "[TEST] Generic Persistent Spell", on the timed house, Mystery
+  Box and store flasks and potions (40 of 40), on 54 of the 65 Settler depot improvements of ten minutes and more
+  (PathSettlerImprovement spell4IdDisplay; the other 11 end at a change of world), the PvP and PvE Deserter and the
+  24-hour daily rewards; not on food (0 of 49), a mount, or most class and quest buffs. The bit's meaning is read from
+  these names, not from the client's code. A recording of the live game (2015-04-03,
+  https://www.youtube.com/watch?v=waPUKVThWQE) shows the same seven buffs, six with 2 hours to 2 days left and an
+  experience icon without a time, before and after a ship (77:52), a teleport (77:04), an instance in and out (11:57,
+  71:39), a change of character (11:00) and a logout (30:35), while the mount's two icons go. NF keeps none. Not
+  known: whether food ended at the loading screen or at the logout only; which spells the seven icons are; what became
+  of a debuff or of a buff with less than 2 hours left. Ours: a buff comes back as its lasting rows alone, without its
+  cooldown, its apply conditions or what else its spell does; less than a second left is dropped; of the 118
+  persistent spells that last until removed only the store toys' body auras and one vanity look go along (a boss's
+  realm, a teleport lockout or a quest's marker would stay on for good). This rule carries nothing over a logout.
+  Where: `spell/carried_buffs.ex`, `zone/instance.ex` `{:carried_buffs, ...}`. Status: derived (the bit), reference
+  (the recording), designed (the rest).
+- **Periodic buffs keep their tick schedule across a change of world.** A tick due while the player is loading
+  is skipped. The first tick due at or after arrival runs on its original schedule. This avoids both a burst of
+  missed ticks and a new full interval on every transfer. The spell row supplies the interval. The recording
+  above does not establish the timing. See `spell/carried_buffs.ex` and `spell/auras.ex`. Status is designed.
+- **The persistent buffs of a house's statues, Warhorn and Corrupted Laboratory end at the entry of a dungeon, an
+  adventure or a raid.** Basis: "Housing buffs are now removed when entering dungeons, adventures, and raids" (patch
+  1.0.9, July 2014, https://www.tentonhammer.com/news/wildstar-strain-update-released). Which spells the note means is
+  our reading: the eleven persistent ones named "Housing Statue Buff" and "Housing Warhorn Buff", and the Corrupted
+  Laboratory's 73300. Where: `spell/carried_buffs.ex` `admitted/2`. Status: reference (the rule), derived (the list).
+- **Innate passives are cast again on every zone entry** (Class spell4IdInnateAbilityPassive00 when its prerequisite is
+  met; 01/02 come from their activation spells). Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
 - **Right-click cancel (ClientCancelEffect)** works for Spell4Base spellClass
   36 (BuffDispellable) and 14 (BuffNonDispelRightClickOk). NF answers with
   ServerSpellFinish only. Where: `spell/auras.ex` `cancellable?/1`. Status:
@@ -2251,6 +2375,11 @@ Within each area the most gameplay-relevant entries come first.
 - **Transference heals its caster** by the damage dealt times dataBits05 (a
   float, 1.0 in the kits), per hit and per DoT tick; only player casters.
   Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
+- **When a Transference lands:** a player's instant row later than its spell's earliest row lands at its own
+  delayTime, damage, log entry and heal together (Psychic Frenzy from its fourth tier 200 ms, Nano Virus at its
+  eighth 300 ms); the client gives the type no other timing. A creature's row lands with the execution. No
+  recording confirms either. Where: `spell/caster.ex` `transference_delay/3`. Status: derived (the delay),
+  designed (players only).
 - **ModifyAbilityCharges:** dataBits00 a Spell4Base, dataBits01 the charges
   added (capped at the held rank's maximum). Where: `spell/support_effects.ex`,
   `spell/charges.ex` `add/3`. Status: designed (from the Onslaught rows).
@@ -2590,7 +2719,7 @@ Within each area the most gameplay-relevant entries come first.
     eyes, 1.5 m above where they stand, may rise at most 0.5 m above it,
     sampled every metre. A unit more than 1 m under the terrain (a cave, a room
     under a hill) or a map without terrain counts as clear: only the terrain is
-    known, not buildings, props or water. A creature does not aggro across a
+    looked at, not buildings, props or water. A creature does not aggro across a
     ridge; in reach without a line it closes in to 1 m (a stationary one stops,
     and gives the target up).
   - *Reach of a targeted hit*: the primary target of a cast between a player
@@ -3131,8 +3260,10 @@ Within each area the most gameplay-relevant entries come first.
   creature some content asks the player to kill stays fightable: one whose kill
   advances a quest objective (`ObjectiveRules.matches?/3` with a kill), counts
   for a challenge (`Challenge.creature_groups/1`) or a public event's kill
-  objective (KillTargetGroup, KillClusterTargetGroup), or that a Soldier holdout
-  or a quest's sends (its waves and bosses). Friendly To All (219) is such a faction too (its
+  objective (KillTargetGroup, KillClusterTargetGroup), is a unit of the event that our definition of it credits for a
+  kill of such units (2026-12-24: the Overbot 23809 and 52097 of Crimelords of Whitevale, which is spawned as 219; he
+  could be fought on normal only because a kill cluster of "Portside of Starboard" has his id for a number), or that a
+  Soldier holdout or a quest's sends (its waves and bosses). Friendly To All (219) is such a faction too (its
   own rows are Beloved towards 165, the players' parent), so of its 4,119
   spawned creature ids only those kill targets can be fought (2026-10-22,
   report 26: a Medic's Discharge at a yeti hit the Crash Survivor 11172 beside
@@ -3311,12 +3442,17 @@ Within each area the most gameplay-relevant entries come first.
   seconds", "1-2 minutes"; normal mobs about every minute; raid trash 4 h;
   reference, docs/research/2026-10-11-combat-audit.md). Where:
   `zone/respawn.ex`. Status: designed from reference, to tune.
+- **A respawned creature is turned as it was placed** (2026-12-24, GitHub #3322), as it is at its captured place, not as its
+  last telegraphed cast or a script's `{:face, ...}` left it. Basis: Agent Zero and Agent Lazilo come back in the
+  recording of "Kill the Double Agent" as they stood at first. Where: `zone/creatures.ex` `respawn/2`. Status: reference
+  (for the two), designed (for every creature).
 - **Per-creature respawn delays:** a creature listed in
   `apps/bezgelor_data/priv/data/creature_respawns.json` comes back after its own delay instead of its rank's
   range, when its spawn carries the importer's placeholder. Basis: delays reported by a contributor from retail
   packet captures; the captures and the script are not published, so we have not checked them. One delay per
-  creature, applied every time (retail used ranges). Where: `zone/respawn.ex` `for_creature/4`. Status: reference
-  (on the contributor's account).
+  creature, applied every time (retail used ranges). Those of Agent Lazilo 20305 and Agent Zero 20306 (40 s) are read from
+  a recording (Quests, "Kill clusters"). Where: `zone/respawn.ex` `for_creature/4`. Status: reference (on the
+  contributor's account; the two agents' from the recording).
 - **Creature unit flags** (ServerUnitFlags 0x0889): a living creature listed in `creature_unit_flags.json` is sent
   its two flag words right after its create: the client's `Creature2` columns with the listed bits added or removed.
   Corpses get none. Basis: bits reported by a contributor from retail captures, not published or checked. Two bits'
@@ -3357,8 +3493,8 @@ Within each area the most gameplay-relevant entries come first.
   tried in a client.
 - **Creature ambient emotes:** a creature listed in `creature_ambient_emotes.json` that is idle, patrolling or
   wandering with a player near plays one of its emotes (by weight, silent) every `gap_ms`, 75-125 % of it. The first
-  comes at a random point of the first gap, and a time overdue by more than a gap is drawn again. Not a scripted or
-  busy unit, one under incapacitating crowd control, or a quest scene's. Idle ticks are once a second, so short gaps
+  comes at a random point of the first gap, and a time overdue by more than a gap is drawn again. Not a scripted unit
+  without the `ambient_emotes` flag, a busy unit, one under incapacitating crowd control, or a quest scene's. Idle ticks are once a second, so short gaps
   run a little long. Basis: ids, weights and gaps reported by a contributor from retail captures, not published or
   checked; the jitter, the first delay and the exclusions are ours. Where: `BezgelorCore.AmbientEmotes`,
   `Zone.Creatures` `ambient_emote/3`. Status: reference (data, on the contributor's account) and designed
@@ -3373,7 +3509,7 @@ Within each area the most gameplay-relevant entries come first.
   all); without terrain data it does not walk. It stands 2 s, then digs in: Stand, `/sleep` (StandState 2, Emotes 32,
   whose way in from Default_Stand is Special_Burrow_Down, 6.7 s), then the pose again. A Whimthorn (`walk_m` [0, 0],
   no way down) lies until disturbed. A fight brings it up (the combat stance is Stand); after a fight or a respawn it
-  stands `settle_ms` (2-3 s) and lies down where it is. Not a scripted or busy unit, one under incapacitating crowd
+  stands `settle_ms` (2-3 s) and lies down where it is. Not a scripted unit without the `ambient_emotes` flag, a busy unit, one under incapacitating crowd
   control, a patrolling spawn, a world object or a quest scene's. Basis: retail recordings (the pose; that Shoveljaws
   walk a few metres now and then); the Emotes, ModelSequenceTransition and model tables (which pose and clips); the
   times, distances and slope limits are ours. Where: `BezgelorCore.RestCycle`, `BezgelorData.RestCycles`,
@@ -3392,33 +3528,58 @@ Within each area the most gameplay-relevant entries come first.
   corpse stood as if alive and kept blocking (A Fiery Escape's Fallen Trees at the Embertrees' entrances); the
   same unit pressed or gathered already goes at once (`Zone.Harvest`). Where: `zone/creatures.ex` `@corpse_ms`,
   `corpse_ms/1`, `kill/3`. Status: designed; not tried in a client.
-- **A dead flyer falls to the terrain straight below it** (#405; retail: dying
-  flyers came down; the client never lowers a dead unit itself, and
-  NexusForever's OnDeath sends nothing about movement). The landing height is
-  the client's own terrain (`BezgelorData.Terrain`, from the map files), or the
-  floor of a building where its spawn names one (`floor`).
-  Where: `zone/corpse_fall.ex`. Status: designed (behaviour reference, the
-  rest below guess).
+- **A dead flyer falls to the highest surface at or under it, straight below: the
+  terrain, or the floor of a building, platform or bridge, or a prop** (#405;
+  retail: dying flyers came down, a Wired Buzzard of "We Built This Sentry" onto
+  the station's floor, https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855; the
+  client never lowers a dead unit itself, and NexusForever's OnDeath sends
+  nothing about movement). The heights are the client's own terrain
+  (`BezgelorData.Terrain`, from the map files) and collision meshes
+  (`BezgelorData.Floors`), or the floor its spawn names where those files know
+  nothing. Steep rocks and spires count as surfaces too: ours, no
+  recording shows one. Where: `zone/corpse_fall.ex`. Status: designed (behaviour
+  reference, the rest below guess).
 - **Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not
   archetype 29 (objects).** No table names a movement type; on the captured
   spawns of three maps, non-object creatures with 0x20/0x1000 are more than
   3 m above the terrain in 2,059 of 4,113 spawns, those without in 2,482 of
-  37,341; 0x200 is on the swimmers. Ground creatures never fall (a bridge or an
-  upper floor isn't in the terrain). Where: `CorpseFall.flyer_row?/1`.
+  37,341; 0x200 is on the swimmers. Ground creatures never fall: they die where
+  they stand. Where: `CorpseFall.flyer_row?/1`.
   Status: guess (derived from the capture).
 - **Falls only from more than 2 m above the terrain** (less is the client's
   own ground correction with state bit 0x100). Where: `CorpseFall` `@min_drop`.
   Status: derived (client movement tick 0x1405b5070).
+- **Over a floor it falls from more than 0.5 m; a floor up to 0.6 m over it is the
+  one it lies on.** The heights of the floors' file are those of the middle of
+  each 1 m square, so they are off by a little where a floor slopes. Not
+  covered: beside a ramp or stairs the floor can be more than 0.6 m over a flyer that
+  fights at its target's height; the corpse then falls past it. Where:
+  `CorpseFall` `@min_floor_drop`, `@step`. Status: designed.
+- **Terrain up to 5 m over a dead flyer is its ground, and the corpse stays; higher
+  terrain does not count.** A melee flyer fights at its target's height, which beside a
+  slope can be inside the hill. The captured flyers on a floor under the terrain have
+  13 m or more over them. Where: `CorpseFall` `@inside_hill`. Status: designed.
+- **Floors file: heights 1 m apart; the upper of two surfaces less than 0.5 m apart;
+  the client's invisible blocking volumes (`collision_*`) left out, as a corpse on
+  one would lie in the air; the 32 m cells within 64 m of a unit or a captured flyer's
+  patrol.** Generated from
+  the client (`tools/terrain/extract_floors.py`), not committed, in
+  `BEZGELOR_TERRAIN_DIR`; without one (logged once per map), or outside its cells, a flyer
+  falls to the floor its spawn names (`floor`: a holdout's attackers), else only the
+  terrain file counts. Where: `BezgelorData.Floors`. Status: designed.
 - **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
-  path at constant speed; state 0x100 so the client puts it on its terrain at
-  the end; the corpse turns to its spawn facing. Where: `CorpseFall`
-  `@gravity`, `@min_fall_ms`, `commands/4`. Status: guess (no capture of a
+  path at constant speed; the corpse turns to its spawn facing. On the terrain it is sent
+  with state 0x100 (the client's own ground correction), on a floor with state 0: the
+  correction knows the terrain only, and drew a corpse on a floor 1.6 m over the terrain
+  that much too low (seen in the client 2026-12-23). Where: `CorpseFall`
+  `@gravity`, `@min_fall_ms`, `commands/5`. Status: guess (no capture of a
   retail fall).
 - **Swimmers stay where they die; objects (nests, crystals) too.** Where:
   `CorpseFall.flyer_row?/1`. Status: guess.
 - **Terrain files are generated from the client (`tools/terrain/extract_terrain.py`),
   not committed: `BEZGELOR_TERRAIN_DIR`, default `$XDG_DATA_HOME/bezgelor/terrain`;
-  without one, nothing falls** (as before, logged once per map). Where:
+  without one only the floors' file counts, and without
+  either nothing falls** (logged once per map). Where:
   `BezgelorData.Terrain.dir/0`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.
@@ -3749,10 +3910,43 @@ table or NF data has drop rates) and **to tune**.
   [level-3, level], widened by 3 each way when empty. Where: generator
   `build_gear`; `Loot.Config` `gear_level_band`, `gear_widen`. Status:
   derived (pool) / designed (band).
-- **Smart loot:** 100% of gear rolls pick from what the looter's class can use
-  (Item2Category.itemProficiencyId -> ItemProficiency bit against
-  Class.startingItemProficiencies; a random member's class for a group).
-  Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
+- **Items that carry an imbuement drop** (2026-12-24). The client gives them no source (itemSourceId 0), so the pool
+  above left them out; 75 of the 222 below are in a vendor's stock or a quest's rewards. Jabbithole's archive, read
+  through [Datacube](https://datacube.nexus), recorded who dropped them. 222 items, all bind on pickup, came from many
+  creatures whose level was the item's required level in the median, 1 below to 3 above in the middle 80 %: they join
+  the pool above (as its exceptions: source 0, bind on pickup, three of them quest rewards), with no chance of their
+  own. 225 items, all bind on equip, came from the rare and world bosses of level 50 in Blighthaven and The Defile:
+  each of these 22 bosses has its own list, which takes the place of the pool for its gear. The rest of its recorded
+  gear is left out: 1 to 5 % for eleven of them, 13 to 23 % for The Outsider, Deathbite and Gargantua, and 42 to 60 %
+  for Tessa, Maldak, Flood, Flametongue, Slab, Final Flight, The Enlightened and Growth, there mostly items with an
+  imbuement the server does not offer. A boss gives as many pieces as its tier, and when that is none, one with the
+  realm gear multiplier as its chance: over all of them the archive has about four pieces of the lists for each grey
+  junk item (0.4 for Maldak, 8 for Gargantua), where a solo Superior's chances would give a piece in one of five
+  kills. Within the list the recorded counts are the weights. One looter is drawn for each piece; one who can use
+  nothing in the list, by class and faction, gets world gear. The list, not the tier, sets the quality: Gargantua's
+  three pieces are weapons, 67 to 91 % blue by class and the rest purple, where his tier has 90 % purple and 10 %
+  orange. Only items with an imbuement the server offers are taken. 131 offered items of 15 quests still have no
+  source, neither a dropper that could be used nor a quest reward nor a vendor; `without_source` in the file counts
+  them by quest. For 9504, 9534, 9539, 10142, 10464 and 10596 that is every item. One of the archive's bosses
+  (Quickclaw Assassin) is three Creature2 rows marked rare. Nothing is invented for them. Six of the bosses are in
+  none of the captures and are placed for this (next entry). Where: `tools/loot/imbuement_drops.py` ->
+  `loot/imbuements.json`; `Loot.boss_items/1`; `Loot.Roller`. Status: reference (who drops what, the weights), derived
+  (the pool), designed (the number of pieces).
+- **Six rares of The Defile and Blighthaven are placed: Maldak, Flametongue, Slab, Final Flight, Growth and Fool's
+  Gold** (2026-12-24; Creature2 54876, 54928, 54929, 54930, 54932 and 59851). NexusForever's captures have the other
+  fifteen rares with a list of their own but none of these, so 45 imbuement items could not be had, all 20 of quest
+  9529 among them. Each stands once, where Jabbithole's users saw it most ([Datacube](https://datacube.nexus): the
+  densest 8 m of 21 to 98 sightings). For the captured rares that stand still (Flood, The Enlightened, Bogus Fraz,
+  Wretch the Impure) the middle of the sightings lies 1 to 5 m from the capture. The archive has no heights: nine of
+  Flametongue's 21 sightings lie on one rock with a flat top 12 m above the ground, so he stands on it
+  (`keep_height`); Final Flight stands on a low rock. Maldak was seen over 200 m, so he walked; his way is not known
+  and he stands still. Respawn: 5 minutes, as every captured rare of the two zones. They fight with their auto attack
+  alone, as the captured ones do: what the archive lists for them (Fool's Gold: Explosive Debris, Smash, Crush, Brow
+  Beat, Maelstrom, Rock Swipe) is in no table here. Where: `designed_scenery.json`. Status: reference (the places),
+  derived (the respawn), guess (heights, facings, that each stands still).
+- **Smart loot:** 100% of gear rolls pick from what the looter can use, by class (Item2Category.itemProficiencyId ->
+  ItemProficiency bit against Class.startingItemProficiencies) and by faction (Item2.faction2IdRequired); for a group,
+  one random member's class and faction. Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
 - **Realm multipliers** credits/gear/junk/materials, 0..10, default 1, stored in
   `loot_settings`, set from /admin/loot, audit-logged. A chance times its
   multiplier caps at 1. Where: `Loot.Settings`. Status: designed.
@@ -3809,8 +4003,8 @@ table or NF data has drop rates) and **to tune**.
   Round robin: one member per drop in turn (counter per group), exclusive for
   60 s then free for all. Need before greed: 60 s to roll; need beats greed,
   then the higher 1-100 roll, ties by a draw; a missed roll or a leaver is a
-  pass; all pass -> free for all; Need from a class that can't use the item
-  counts as Greed. Master: the group leader assigns to a member within 100
+  pass; all pass -> free for all; Need from a member who can't
+  use the item, by class or by faction, counts as Greed. Master: the group leader assigns to a member within 100
   units; after 120 s or if the master leaves, free for all. Master
   assignments are announced with ServerLootWinner value 0xFFFFFFFF. Where:
   `Loot.Config` `roll_time_ms`, `round_robin_ffa_after_ms`,
@@ -3928,8 +4122,9 @@ table or NF data has drop rates) and **to tune**.
     overload rows. Status: derived.
   - *Armor pierce:* a damage row's dataBits04 pierces armor only for the damage owners listed in
     `@armor_pierce_bases` (owners whose tooltips state a pierce: Breaching Strikes 20 %, Bellow 50 %, surged
-    Charged Shot, True Shot, Blade Dance and others), and full pierce only for the Risen Murder Rune's
-    damage over time (228151); other rows keep their bits unread, since many carry values no tooltip states.
+    Charged Shot, True Shot, Blade Dance, both presses of Shred 38 %, Impale from any side 30 % and others),
+    and full pierce only for the Risen Murder Rune's damage over time (228151); other rows keep their bits
+    unread, since many carry values no tooltip states.
     Where: `spell/damage_calculator.ex`. Status: derived (amounts), designed (the tooltip-backed list).
 
 - **Psi Charge's point comes when the third stack lands** (2026-12-08). The proc of the tier 8 Telekinetic Strike and
@@ -4337,6 +4532,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`clusterContributionValueDifficulty`, Challenger 0.8): in "Indigenous Intelligence" (3668, count 5) a Skeech
   Scratcher (Challenger) gave 40% and a Skeech Diviner (Minion) 12% (an older patch: 17% and 5%), 1.0 : 0.3. That
   quest's scale (100% = 2.5) does not fit 0.27 per count. Open. A creature with no XpMultiplier (difficulty 0, critter archetypes) counts as `1/count`, as before.
+  The hidden tally of "Eaten!" (7943) counts every kill the same too ("The one eaten is in the beast that fills the hidden tally").
   Objectives with flag 0x200 are not dynamic and count every kill the same (Crash Site Chaos 4947, count 8: 12.5% a
   kill, observed). Where: `BezgelorWorld.Quest.KillCredit`, `QuestLog.apply_progress/3`. Status: reference (weights and ratio), designed (the scale
   0.27 per count, fitted to one quest, holding for two more; rounding up).
@@ -4755,14 +4951,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`Faction.units_hostile?/2`) and which is no service NPC, takes Faction2 **218** "Hates Player" (its spawn
   definition and entity; ServerEntityFaction to its viewers) and, within **30** units of the player, starts its
   fight with that player. It stays so until it dies and takes its own faction back at its respawn, unless a
-  player in the zone still needs it turned. "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
+  player in the zone still needs it turned. A creature a script turns itself (`turns:` of its binding) is left to the
+  script ("Kill the Double Agent"). "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
   Evil Guy - Script Spawned", Faction2 170 "Dominion NPC", Beloved to Dominion players) turns when the
   confrontation (objective 16170) is done. Basis: the creature's own row says it was a script's combat copy and
   the quest asks for the kill; 218 is the client's own hostile faction (its rows: level 0 towards 165, the
   players' parent; no player row names it, so players see it as attackable); the captures show retail spawning
   units on a faction other than their Creature2 row (Air Bursterbot 53057: 218 captured on 170). Which faction
   and moment the retail script used is not known. Of the level 1-15 quests only 6591 is in the levelling scope;
-  3012, 3555, 3752 and 3834 (untitled rows) and 3731 (a test quest) have the same shape. A quest for both sides
+  3012, 3752 and 3834 (untitled rows) have the same shape. A quest for both sides
   is left alone. Where: `quest/foes.ex`, `zone/quest_foes.ex`. Status: designed (client check: Pyrius's name
   turns red after the confrontation and he attacks).
 - **A quest foe waits for an earlier scan of the same creature** (2026-12-16, report 2677). A kill objective does
@@ -5000,17 +5197,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   962, 1043, 1114): when an objective's text says to do it "using a $(creature=X)", X is in its
   TargetGroup and the group also holds inert scenery (nothing to press, cast at or fight), X's use,
   kill or talk counts for no objective of that group, and the group's inert scenery are pass-through
-  units, collected by moving into their column (as above, once per unit per player, and hidden from
+  units, collected by touching them (once per unit per player, and hidden from
   that player then) (`ObjectiveRules.means_unit?/2`). Two objectives in the client tables qualify, both
   "Collect Bingberries using a Gravitic Destabilizer" of "Bringing in the Harvest" (2581, 3050; the
-  Exile 3892, 5061), with the hidden VirtualCollects of the same TargetGroup 7556 (14706, 14705): the
-  Gravitic Destabilizer 25167 gives the player 45 s of low gravity (Spell4 24580, unit property
+  daily 3892, 5061; both Dominion), with the hidden VirtualCollects of the same TargetGroup 7556
+  (14706, 14705): the Gravitic Destabilizer 25167 gives the player 45 s of low gravity (Spell4 24580, unit property
   modifiers 129 and 130) and the Ripe Bingberry 25214 hangs in the orchard trees. Basis: the objective
   text names the Destabilizer as the means and the berries as what is collected; the quest text says
   "Use the Gravitic Destabilizer to jump into the trees and harvest bingberries". How retail detected
-  the touch is not in the client tables (the berry has nothing to press and no spell), so the
-  pass-through column stands in. The column reaches 8 m below a berry: on the lowest branches a
-  normal jump from the ground can reach one without the low gravity. Where: `quest/objective_rules.ex`.
+  the touch is not in the client tables (the berry has nothing to press and no spell), so a sphere
+  about the berry stands in: the unit's hit radius and 2.0 m, the pass-through column's radius
+  (2.75 m for the berry). Not the column's 8 m up and down: on a recording of 2016-06-04
+  (https://www.youtube.com/watch?v=SmNwsCNnzAQ, 25:47 to 25:50) a player hanging above a berry gets
+  nothing until the fall takes them into it; the sphere's size is ours. Where:
+  `quest/objective_rules.ex`, `zone/instance.ex`.
   Status: designed.
 - **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
   Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
@@ -5548,14 +5748,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   docs/research/2026-10-22-escort-routes.md): **rides** (9: the tours' "Take
   the first tour of Thayd", the hoverbikes' "Ride to your destination",
   "Travel with the Greenbough Guardian"), done when the quest vehicle's route
-  (above) sets its rider down (`Zone.Instance` `ride_over/3`); **escorts** (11)
+  (above) sets its rider down (`Zone.Instance` `ride_over/3`); **escorts** (12)
   and a **watch** (4762, "Wait for a Crimson Siege Tank to detonate antitank
   mines"), whose unit walks a route: an unused client Spline2 from where the
   unit (or its quest's giver, or the earlier objective's unit or marker)
-  stands to where the objective goes (derived, 11 of 12: Calidor 9681, the
+  stands to where the objective goes (derived, 12 of 13: Calidor 9681, the
   Exile Tank 5447, the siege tank 5038, the Pack Kurg 4323, the Exile Field
   Agent 4821, Sera Melfield 6129, the Lifter's escort 9065, the Spatial
-  Anomaly 3377, Rogum 17362, Demydra 17712, Mr. Wiggles 5502), else a designed
+  Anomaly 3377, Rogum 17362, Demydra 17712, Mr. Wiggles 5502, the Ghost of
+  Lady Maxia 17765), else a designed
   straight line (a guess: Myyn Longweed's way out of the Arachnotorium, 8816).
   The 1-15 band is a quest of conLevel 1 to 15; above it a quest is read when
   its "protect <unit> as he/she/it ..." objective has a "Pathing <unit> - Q<quest>"
@@ -5716,21 +5917,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/quest_log.ex` `wire_progress/3`, `zone/player_quests.ex`
   `checklist_shown?/3`. Status: reference (client) for the mask; designed
   for the fill and for units that share an index.
-- **Checklist units without a captured index get distinct ones**: where every
-  spawn of a checklist objective's units in a world reads index 0 (imported
-  zones without the column, e.g. the twelve Signal Flares 26016 of Levian
-  Bay; the three Primal Manifestations 73500 of the New Player Experience), the
-  zone numbers them 0, 1, 2, ... in spawn id order (255, "none", past 32).
-  Where some carry a captured index, a spawn without one (a designed spawn: the
-  designed file gives none) takes the lowest bit no other unit of any of its
-  objectives holds (the two designed Potential Recruits 18876 of 4944 get 3 and 4 beside
-  the captured 0, 1 and 2); captured units that share an index keep it. Which
-  unit had which bit in retail is unknown; any distinct numbering behaves the
-  same. Since 2026-12-08 the soldier-activate checklists (types 27 and 28) are numbered too, by their
-  TargetGroup: of those, only the four designed Cage Panels 35249 of Caged Science (5261, report 1791)
-  change. Where: `quest/checklist_index.ex`, `zone/creatures.ex`
-  `world_spawn_defs/1`; checked for levels 1-15 by
-  `test/quest/checklist_indices_data_test.exs`. Status: derived.
+- **Checklist units without a captured index get distinct ones**: where every spawn of a checklist objective's units
+  in a world reads index 0 (imported zones without the column, e.g. the twelve Signal Flares 26016 of Levian Bay; the
+  three Primal Manifestations 73500 of the New Player Experience), the zone numbers them 0, 1, 2, ... in spawn id
+  order (255, "none", past 32; a unit that only Scientist scan checklists count shares a bit instead, "Scan markers
+  and bits"). Where some carry a captured index, a spawn without one (a designed spawn: the designed file gives none)
+  takes the lowest bit no other unit of any of its objectives holds (the two designed Potential Recruits 18876 of 4944
+  get 3 and 4 beside the captured 0, 1 and 2); captured units that share an index keep it. Which unit had which bit in
+  retail is unknown; any distinct numbering behaves the same. Since 2026-12-08 the soldier-activate checklists (types
+  27 and 28) are numbered too, by their TargetGroup: of those, only the four designed Cage Panels 35249 of Caged
+  Science (5261, report 1791) change. Where: `quest/checklist_index.ex`, `zone/creatures.ex` `world_spawn_defs/1`;
+  checked for levels 1-15 by `test/quest/checklist_indices_data_test.exs`. Status: derived.
 - **Defense Breach (4753), the Groundswell Drills in Tempest Refuge.** Creature2 20414 names the
   quest and town. Its animation prerequisite 26533 reads the bit of the Chua Tunnel Entrance
   (17549, objective 6596). Both use visibility prerequisite 26535, which reads the same bit of
@@ -6021,8 +6218,25 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (those replaced by their text's units, below, do not). Of the 41 objectives of quests that
   use a type 9 group, 30 name groups none of whose members spawn in the captured world data. Where:
   `BezgelorData.UnitNameGroups` (`@recorded_units`), read by `Quest.Relations` and
-  `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units); the entity-create
-  value that would let the client mark them is not changed.
+  `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units).
+- **A creature that stands in for the members of a type 9 TargetGroup sends one of the ids the group lists**
+  as its unit name id (2026-12-23, GitHub 2893, report 3395). Basis: for a quest step of any type the client
+  (Unit:GetRewardInfo 0x140655100, 0x140550c50) looks for the unit in the group of its
+  `targetGroupIdRewardPane`, and for the objective types 8, 16 and 23 also in the group of its `data`; for a
+  Combat challenge it looks in the group of its `target` (0x14065582e). A type 9 group is matched only by the
+  unit name id, so the Toxic Fraz and Frizlets gave credit and had no quest icon. A recording of Neurotoxin
+  Samples (5348; https://www.youtube.com/watch?v=JaUbqyEfnLE&t=744, 2016-07-10) shows the icon on both, with
+  the "+" of a second quest while Toxin Feeders (5347) wants them too. The ids are handed out in the order of
+  both lists, from the start again where the creatures are more: any listed id makes the match, and for the
+  Fraz and the Frizlet (22680, 22681 for 23301, 23302) and the Icemaw yetis (16040-16042 for 16630-16632) both
+  lists run in consecutive numbers. It holds for the units of Toxin Feeders, Neurotoxin Samples, Yeti
+  Extermination (4536), Xenophobia (7896, 8040), Purging the Truth(bound) (5397) and the challenge Cavern
+  Clearing (44, group 1609 lists the same ids as Yeti Extermination's). Units that a public event's definition
+  credits for such a group (`credit`; for example the Sanctuary of the Swordmaiden's objective 501, group
+  3375) still send none. The creature whose own id a replaced list named no longer sends it, whatever other
+  group lists it: the three "Cave Entrance" units. Where: `BezgelorData.UnitNameGroups.stand_ins/0`,
+  `name_id/1`. Status: client-derived (the match), reference (the mark on the Fraz and Frizlets), guess (which
+  id belongs to which unit).
 - **A TalkToTargetGroup objective whose type 9 group lists one id and whose text names one other
   creature: that creature carries the id.** "The Calmwater Ritual" (5853), objective 8895 ("Give the
   scales to the $m(creature=34846)", count 3): group 2787 lists only 25575, a Graveyard wheelbarrow,
@@ -6050,20 +6264,48 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   creatures). No other objective uses these groups. The members dropped this way no longer send their id
   in the entity-create packet, so the client does not mark them for the quest. Xenophobia keeps its
   members. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`). Status: reference (the
-  units), designed (that they replace the members); not checked in a client.
+  units), designed (that they replace the members). Checked in the client on 2026-12-23: the marks are on the
+  Toxic Fraz, the Toxic Frizlets, the Icemaw Frostclaw and Alpha, and not on Blackfrost Security.
 - **ActivateEntity counts a member of its TargetGroup** whatever `data` names
   (NF matches `data` only). Basis: the client's marker matcher (0x140550c50)
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
-- **Unknown15 ("kill named creatures") also counts a member of its own
-  TargetGroup**, as ActivateEntity does. Basis: in 4 of the 9 objectives of this
-  type that have a TargetGroup, `data` is a deleted creature or a "[TEMPLATE]"
-  Creature2 row and the group holds the named creatures ("What Must Be Done"
-  5922: data 32739, TargetGroup 7097 = Lord Venator 26124); the client's code for
-  this type was not read, so this is the designed reading. Where:
-  `quest/objective_rules.ex` (the designed-spawn tool and the day-one bot read
-  it the same way). Status: designed (found by the Dominion day-one run, #308).
+- **Kill clusters: an Unknown15 (15) step is done when all of its units are dead, and they come back together**
+  (2026-12-24, GitHub #3322). "Kill Agent Lazilo and Agent Zero" (Kill the Double Agent 5080, 7409, count 1) in a
+  recording of the retail game (<https://www.youtube.com/watch?v=NuFSMnbOvRQ&t=1008>, November 2014): Zero dies and the
+  step stays open, Lazilo dies 1.7 s later and it is done; both are back at the same moment, 40 s after Lazilo's death.
+  `data` is the number of a cluster of the retail server, not a creature: the client compares it with a number the unit
+  carries (0x140550c50, unit+0x138), its public event objective types have a "KillCluster" of their own, unreleased rows
+  of the type read "Kill 3 Girrok Clusters", and 19959 of 7409 is no Creature2. It was read as a Creature2 before, so 7409
+  had no target at all, and by chance a Thundercall Channeler (17173) and a Blue Holovind (42286) stood beside the units of
+  7396 and in place of those of 15167. The units (`Quest.KillClusters.units/1`): the members of the step's TargetGroup, of
+  these only those its text names when it names one of them (Lord Venator of 8908, without his thugs); without a
+  TargetGroup those the text names; Gorash 41565 and Borash 41572 for 15167, which names them in plain words. Clusters of more than one:
+  7409, 7396 "Kill Inventor Migo and Inventor Mogi" (Double Trouble 4961), 7750 "Defeat both the Damaged Eldan Augmentor
+  and Professor Digstone" (4851), 8354 "Kill First Mate Darugna and Blackbeak" (5578), 14233 "Kill the Ulgar Brewsisters"
+  (7908, three) and 15167 (8181); one kill completed the four in the middle until now. A kill counts when no other unit of
+  the cluster lives in the zone, for whoever a kill counts for (the last death's participants and their group near it):
+  units others killed before are dead for everybody. A dead unit waits for one of its cluster whose own return is later
+  (within 50 ms is the same moment), so all come back with the last of them, and while one still fights (looked at every
+  second); when the others live and nobody fights them, it comes back by itself. Where: `quest/kill_clusters.ex`,
+  `zone/kill_clusters.ex`, `tools/designed_spawns/generate.py` (`cluster_units`). Status: reference (all of them dead, the common return; seen for 7409), derived (the same for the
+  other clusters, from their type and text), designed (who is credited, the wait for a unit that still fights, the return
+  after a fight nobody finished).
+- **Kill the Double Agent (5080): Agent Zero and Agent Lazilo talk before they attack** (2026-12-24, GitHub #3322, report
+  3719). From three recordings: Kirsti 2014 (the link above, from 16:20), a group in 2015
+  (<https://www.youtube.com/watch?v=pMD7xT6GlF4&t=2363>) and the beta (<https://www.youtube.com/watch?v=gkLQ3a0kVe4&t=212>).
+  They are friends of the Exiles until a player with the kill step to do comes within 16 m (the radius of the step's
+  marker, WorldLocation2 15096, measured from Zero, 1.6 m from it); then the lines 352710 (Zero), 352711 (Lazilo) and
+  352712 (Zero) 4.5 s apart, each with its gesture (VisualEffect 131), and at 13.5 s both turn (Faction2 218) and attack.
+  Both turn to the player at the first line, and Zero to Lazilo at the second. Coming starts it: in the group's recording a
+  player who took the quest there stood beside them for 95 s without a word. They come back after 40 s
+  (`creature_respawns.json`). Where: `scripts/double_agents.ex`; a script's binding names the foes it turns (`turns:`),
+  which `Quest.Foes` then leaves to it. Status: reference (lines, times, facing, respawn), designed (faction 218; a player
+  who waits for their return starts the talk; they let it be when nobody on the step is within 16 m at its end; friends
+  again after a fight nobody won, each turned as at first; a talk that a death or a fight breaks off starts again from its
+  first line; a turn takes 0.5 s; whether both are back is looked at every
+  second), derived (the 16 m, from the marker's radius).
 - **Unknown10 with `data` 0 reads its own TargetGroup, and a kill counts as
   well as an activation.** Basis: "Caretaker Showdown" (6972) "Destroy the
   Power Core" is type 10 with data 0 and TargetGroup 4021 = Power Core 33721,
@@ -6274,30 +6516,57 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handler), `scripts/call_of_the_guardian.ex`. Status: designed, client check
   pending (the guardian's model and swing, the wreck's transition, the refusal
   message).
-- **A spell cast at the units of SucceedCSI objectives is their quest ability
-  (Dominion Reserves 6440, "Create a projection of the Dominion Corporal").**
-  QuestObjectives 9915-9917 are SucceedCSI (12) on units with no activate spell
-  (a right-click on them sends nothing: `Quest.ClientActivation`), so a player
-  can only reach them with Spell4 33665 "Target Projection Creator" (tag
-  "Q6440_Create Projection", tooltip, 8 s cooldown, 30 m). Basis: its
-  Spell4Base `targetGroupIdCastGroup` is TargetGroup 3243, exactly the
-  creatures of the three objectives (29056, 29057, 29058); it sits with the
-  probe's Dismount in ActionBarShortcutSet 271, the bar of the probe vehicle
-  the player boards (Creature2 29059, Booting up the probe 28231 is the first
-  objective). No table puts that bar on the player and the server models no
-  vehicle bars, so the spell is put on the quest tracker like the Call of the
-  Guardian: the same press, the same reach rule (30 m, the spell's
-  `targetMaxRange`), the nearest unused unit counts as activated. The rule is
-  in `tools/quest_zone_abilities.py` (second rule). On a successful cast, the
-  quest script creates a copy (Creature2 29398, 29400 or 29401) next to the
-  credited unit. The copies' action set 503 supplies the persistent blue
-  hologram effects 12398 and 12401 (Creature2Action rows 930 and 931). Spell4
-  visual group 5493 would play the same assets on the caster at the Go stage,
-  so that packet is omitted for this spell. Confirmation, cooldown and finish
-  still go out. The copy stands 1.5 m to the side for 3 s (designed, based on
-  the spell's 3 s RavelSignal); the original remains in view and cannot be
-  credited twice. Status: designed placement and lifetime, derived effects,
-  client check pending.
+- **Projectionbots (6346 "Detonator Duplicates", GitHub #3209; 6440 "Dominion Reserves").** A Projectionbot Supply
+  (Creature2 29491 for 6346, 28231 for 6440) puts the player who uses it in a small probe (28230 on UnitVehicle 385,
+  29059 on 389) with an action bar of its own (ActionBarShortcutSet 265: Clone 32888, Detonate 32900, Sever Connection
+  77161; set 271: Target Projection Creator 33665, Sever Connection). Evidence: the rows' quest tags, the supplies'
+  prerequisites 10591 and 10590 (the quest accepted, not in that vehicle), and a recording of both quests (2016,
+  https://www.youtube.com/watch?v=782m0q1wDZ4, 15:50 to 18:35). No table links supply, probe and bar: the link is
+  derived. Before, 6346 could not be done and 6440 had its spell on the quest tracker, on foot.
+  - *The end of the connection (reference).* The recording has the player on foot beside the supply 1.1 to 1.4 s after
+    the detonation and 2.6 s after the last projection. The rule (derived from "Terminating remote connection to
+    projectionbot!"): the pilot is put back where they used the supply by Sever Connection, the vehicle's own exit, the
+    quest's end or abandonment; a pilot who logs out is stored there too. A hit does not end it (as on the rocket bike).
+    The spells of the bar end with the ride, so the detonator's look goes with it. A supply stays usable while its quest
+    is open. Idle creatures leave the pilot alone while the ride lasts (`Zone.Mounts.aggro_immune?/1`): read from the
+    recording; the client gives these two vehicles no spell for it, as it gives the Securitybot (49814).
+  - *Clone (derived).* It counts for any creature of its cast group (TargetGroup 3123): the running detonators 27456 and
+    those that stand in the village, 28170. The look is seen 4 s after the cast, the delayTime of its row, as the
+    recording shows; it does not land on a pilot who is out of the bot by then. The delay holds for every Disguise row
+    that lands on a player with a later delayTime than its spell's earliest row (`Spell.Caster` `late_look/5`).
+    Chosen: it is sent **0.8 s** early (`@look_lead_ms`), or at once when it is late by less, because our client showed a
+    new model 0.5 to 0.9 s after the packet. Sent at 4 s it came after the spell's own hologram (VisualEffect 14182, startDelay 4200), which was then
+    lost with the old model: the detonator stood there in its own colours, where the recording has it blue.
+  - *The bot is what is seen (reference).* In the recording Clone's beam runs from the bot to the detonator, the glow is on
+    the detonator and the bot becomes the hologram. So the start of a spell of the bot's bar names the bot as the caster,
+    that of a spell aimed at a unit names this unit as the primary target, and the Go lists the bot in the pilot's place
+    (`Spell.Caster` `as_shown/3`). The bot takes the pilot's Disguise (`Zone.Mounts.dress/2`). Named after the pilot, who
+    is inside and not drawn, none of it showed in the client.
+  - *Detonate (derived).* It takes the hut's target unit 28280 within 10 m (Spell4AoeTargetConstraints 169, TargetGroup
+    3138) and is refused without Clone's look (prerequisite 13624). Away from the hut the projection is spent and the
+    connection ends without the step (its row 65745 signals the caster): that part was not recorded.
+  - *The hut (derived).* 28280 stands on the step's one marker (WorldLocation2 21653), where the recording shows its
+    ring. The "Fire Unit" 28337, visible from the quest's achievement on, burns on the same spot: the recording passes
+    the fire after the hand-in, and the camera of two of its frames, solved from the map's props in view, puts it on the
+    marker rather than on one of the three huts round it.
+  - *The projections of 6440.* From the recording: the copy (29398, 29400, 29401) appears 2.3 s after the cast, model
+    and copy say their lines 0.7 s later (LocalizedText 251095/251061, 251120/251119, 251205 or 251208 with 251204,
+    251206 or 251207; which goes with which Defender is not known, so it is random), the panels 251087 and 251133 come
+    8.7 s after the cast, 251450 with the third Defender, 255368 with the return. Designed: a panel stays 5 s, the copy
+    stands 4 m to the model's side (the recording: 3 to 5 m) and 20 s (longer than any the recording follows).
+  Where: `quest/remote_probes.ex`, `scripts/remote_probes.ex`, `scripts/detonator_duplicates.ex`,
+  `scripts/dominion_reserves.ex`, `zone/mounts.ex` (`@vehicle_bars`, `bar_spells/1`, `@aggro_immune_vehicles`),
+  `zone/instance.ex` (`return_pilot/4`). Status: reference for the recorded times, derived for the links, designed (how
+  long a panel and the copy stay, where the copy stands, how early the look is sent).
+- **Blackheart Detonators (27456, Gildgrass Battlefront; quests 6332 and 6346).** They run from the village to the
+  manor's wall along the client's splines 7738 and 7739 at 10 m/s (capture), blow up there and come again. Evidence: the
+  capture has on each route one on its way and one at the start; in the recording above the west wall is hit at 14:09.5,
+  14:52.8 and 17:47.3, every 21.8 s, the east wall 0.8 s after the west one. The blast is Creature2 28143 "Invis Unit -
+  Detonator FX UNIT". Designed: the next one appears 2 s after the last has set off, the blast unit stands until the
+  next blast, the routes rest while no player is within 250 m of the field, a detonator does not turn on a player who
+  hits it and everyone who hit it shares its kill, and one held up on its way (a stun) blows up when it reaches the
+  wall, up to 20 s late. Before, the four captured units ran once or not at all. Where:
+  `scripts/blackheart_detonators.ex`. Status: reference (routes, speed, period), designed (the rest).
 - **A spell whose cast group is an ActivateTargetGroup objective's own group is
   its quest ability (Rowsdower at Stake 7000, "Round up some Rowsdowers").**
   QuestObjective 12751 is ActivateTargetGroup (23) on TargetGroup 4015: Rowsdower
@@ -7624,8 +7893,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   - Designed: defenders who run off keep to the terrain where the straight line is more than 1.5 m from it.
   - A flyer among the attackers that came in on a building's floor (its point has a height of its own, more than 2 m from
     the terrain there) comes to rest at that height when it dies (`floor`): the dead Wired Buzzard lies on the station's floor in "We Built This Sentry"
-    (https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). A flyer of any other spawn still falls to the terrain
-    (`Zone.CorpseFall`).
+    (https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=855). That height
+    counts only where the generated floors' files know nothing (`Zone.CorpseFall`).
   - Guess: that a defender can die, and that the run goes on while one lives (no recording shows a death; the client
     has a loss by the defenders' death, `FailDefenceDeath`); that the unit a holdout was started with cannot (it is
     left with 1 health: its event is not of the Defend kind, and the client has no loss for it), and that it has all
@@ -8163,16 +8432,25 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   The client tables do not say what retail did; the pairing with the visible talk step is the reading. Characters
   already stuck talk to Ram once more. Of the 14 hidden VirtualCollects with a TargetGroup, only 8340 follows a TalkTo.
   Status: designed, not checked in a client.
-- **Where Have All the Groomsmen Gone? (5539): the caravan is found by coming up to it** (2026-12-08, reports 462,
-  469 and 2261). Objective 8204 "Find the wedding party caravan" is an ActivateEntity over TargetGroup 7645, Lopp Groomsman
-  24218 alone, on the step's marker WorldLocation2 17755. He has no activate spell and no gossip, and nothing in the
-  client data says how retail ended the step. A walk that passed 3.4 m from report 2261 stayed 6.3 m from the
-  groomsman and missed discovery. The chosen 7 m radius around his spawn (1.2 m hit radius plus 5.8 m reach)
-  covers that approach. Only 8204 advances. Killing him still counts. The next step, "Find the groomsmen"
-  (8307), still waits for discovery, so players who talked to the groomsmen early talk to them again.
-  Code: `quest/objective_rules.ex` `@designed_approach_units`. The quest is above level 15, where whether
-  coming up to a unit counts is an open question; the rule applies there too (owner, 2026-12-12). Status: designed,
-  not checked in a client.
+- **Where Have All the Groomsmen Gone? (5539): the groomsmen's scenes** (2026-12-23, GitHub #2905 and #2564; before,
+  2026-12-08, reports 462, 469 and 2261: only the caravan's 7 m). `BezgelorWorld.Scripts.LoppGroomsmen` plays them from
+  a recording of the retail quest (youtube mHBc_VcrU2Q, 24:04 to 32:38). From the recording: the lines and their 6 s,
+  the sick groomsman's cry 1 s before each next line, the run 6 s after the last, the snoglug that dies 0.5 s after it is
+  inspected, is gone 4.5 s later and does not count, the caravan groomsman's first line 1 s after he is found, the pumera that runs off, the caravan found by coming up to its groomsman. From the client's
+  tables: each player has their own groomsmen and snoglug (their descriptions say "Personal"), and the places (the
+  markers of the steps; WorldLocation2 19131 and 19121, which no table names, for the snoglug and the pumera: a reading).
+  Our choice: 7 m for the caravan (it covers where the reporters stood) and 15 m for the pumera, the run of 35 m at 10
+  m/s towards Wigwalli Village, gone after 3 s, the pumera's way. The count of step 8307 follows the hidden talks
+  (8239-8242), so talks made before the caravan is found count then, and a count that came from kills waits for the
+  talks still open. A groomsman gets up and looks at the player as he starts to speak (the effects he is created with
+  end: 24119 lies, 24121 and 24218 cower), the hearts over 24122 end at his third line, each line has its talk gesture
+  (VisualEffect 131, the tag of the lines). The scenery beside them (`designed_scenery.json`, 13 units with visibility
+  prerequisite 8632: sent to a player whose quest has the caravan found and is not handed in) is placed by eye from the recording, a guess of about half a metre;
+  the Granok women lie as Emotes 46 (State_Dead) and wear the dress the recording shows (outfit 8919 of their two). The client draws
+  sleep letters over them (their row's Spell4VisualGroup 6104), which the recording does not have. The Frozen Hand 25631
+  and the Snowball 30790 of the same prerequisite are not in the recording and are not placed. Tests:
+  `test/quest/lopp_groomsmen_test.exs`, `zone/wedding_caravan_test.exs`. Status: designed; the scenes, the hand-in and
+  the scenery checked in a client (2026-12-23).
 - **Walking on Eggshells (5536 objective 8282, and 5723 objective 8538): a squash of the Squirg Egg counts** (2026-12-12).
   Both objectives are ActivateEntity rows with no `data` and no TargetGroup. The text says "Squash $m(creature=24352)
   in the Squirg Cave". The Squirg Egg 24352 (Creature2, Faction2 372, tier 1, difficulty 2, level 29) has no activate
@@ -8249,7 +8527,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   live client; a quest giver or receiver counts as such a unit (Elderoot gives 8784 and its step was reported
   impossible twice). Unless another rule completes it (moving through the unit, an emote, an escort or ride, a
   tutorial unit, a unit's animation, a designed credit, a step that counts expeditions or matches (flag 0x400),
-  or a short text that names a creature that is none of its units, a tool to do it with), it is done, for the
+  or a short text that names a creature that is none of its units, a tool to do it with; since 2026-12-23 also a step
+  a zone script does, and Watcher's Warning's 10304, whose horn does it), it is done, for the
   quests up to level 15 (the band the sweep read; above it the shape also holds turret placements, a reputation
   threshold and steps done with a tool named in words, 28 steps, left alone): with no
   TargetGroup and a map marker, by being in the marker (its `data` is a stand-in for the place: "Investigate the
@@ -8325,6 +8604,59 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "Q5323 Holdout Flag Unit" (35363) 15 m from the idol. The units, their number and the ranges are ours (guess).
   Where: `scripts/strange_idol.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/strange_idol_test.exs`. Status: guess, not checked in a client.
+- **Check on him, then kill him: one fight does both steps** (2026-12-23, GitHub #3150). "Check on Trilius Pates" and
+  "Destroy Trilius Pates" (Light at the End 7674, 14423 and 14424), its Exile twin (8130, Moris Dustland) and "Check on
+  Furlo Gre" and "Defeat Corrupted Furlo Gre" (Viral Antibodies 9006): an ActivateEntity of count 1 over the very unit that
+  the next, sequential KillCreature step wants dead, with nothing on it to use. In the Exile twin of the last, Contamination
+  (8997, Lucy Lazarin), the first step is a KillCreature of the same unit too. The first death counted for the first step
+  alone, so he had to die twice. Now the first step is done once the unit fights and the player is within its reach, and the
+  death does the second; a death that finds the first step open does both. Basis: the client's spells "Aware" (72671, a
+  circle of 10 m, for 7674 and 8130) and "Lucy Aware" (69950, 8 m, for 8997 and 9006), whose effect is a signal to the
+  server's script, and three retail recordings (youtube ruuZRgLYlWQ 15:22 to 15:44, JKVI6a_HhBw 5:45 to 6:02, ZzX0FcLbWio
+  36:36 to 37:02): the step is done 0.5 to 1 s after the fight begins. A fourth (xZeLIMBL320, 2:17:18 to 2:17:43) shows
+  Viral Antibodies: the player shoots first, from about 25 m (the far end of Quick Draw's telegraph), the step is done with
+  that hit, and the quest with his one death. So whoever hits the unit has the step at once, from any distance, and who is
+  noticed by it has it within its reach. The **0.6 s** in that range, that a player who comes near later is looked for every
+  0.5 s, that 69950's reach is the corrupted Furlo's too, and that one death does both for a player who never came near are
+  ours. Such a unit can go for a player on its step who comes within **10 m**, whatever their level (72671's reach, taken
+  for all four; 69950 has 8 m), but not for one who is stealthed, behind the loading screen or immune to aggro: in
+  ruuZRgLYlWQ (15:30) Trilius, level 46, attacks a player of level 50 first, whom a creature four levels lower leaves alone
+  otherwise. The client's Creature2 table has no column for an aggro range. Trilius and Moris are held from the start of
+  Divide and Conquer (57345) to its last phase, **13.5 s** (the sum of its SpellPhase delays; the hold is set to **14 s**
+  and ends with the cast); its rows on them (136954, 136955) last 10 s from the end of the 2 s cast bar. In the recording he
+  is still under when he dies 5.7 s after going down. The lines of Trilius, Furlo and Lucy are the client's
+  (Creature2ActionText 470, 978 and 977, 100 %). Where: `ObjectiveRules.fight_steps/0`, `BezgelorWorld.Scripts.FightStep`.
+  Status: reference (the reach for the step of Trilius, Moris and Lucy, the lines), derived (the rule of the step, the 13.5
+  s), designed (the rest, among it the 10 m at which a unit goes for a player).
+- **The hidden alcoves of "Light at the End"** (2026-12-23, GitHub #2548; 17909 and 17910). Their marker is the cave's
+  mouth, the catch-all entry of their QuestDirection; they are done at the direction's first location, on the edge of the
+  alcove, within the usual 15 m. Three recordings have the step done on landing there. They are done as well beside the unit
+  inside (WorldLocation2 31574 and 39783), for a player who is in the alcove already with the step open. Where:
+  `designed_quest_areas.json`. Status: reference (the edge), derived (the second place), designed (the 15 m).
+- **The one eaten is in the beast that fills the hidden tally** (2026-12-23, GitHub #3158). "An Ooze Ate My Brother!"
+  (7964), "An Ooze Ate My Lover!" (8044) and "Eaten!" (3297) have a visible step "Find <somebody>" over the beasts and a
+  hidden tally of the same beasts: 15 oozes, 4 mammodins. The first kill did the visible step; the oozes' tally, which the
+  quest needs, then kept it open with nothing on screen. Now a kill does the tally alone; when it is full, the one eaten
+  stands where the beast fell, for that player only, 1 s later, and the step is done. The beast's body leaves that player's
+  view (from **0.4 s** after its death, for 31 s), as the mammodin of the recording bursts and leaves none; the body would
+  hide the one who stands in its place. The bubble of the mammodin's last line (191573) goes with it, where the retail
+  servers kept it for some 5 s; the line stays in the chat window. Basis: a retail recording of "Eaten!" (youtube
+  -DUw6GjDXHQ, 24:55 to 27:52), where Furlo comes out of the fourth mammodin killed; the client's calls of Farlo and Nooks
+  at 5 and 10 kills (prerequisites 15317, 15318, 15930, 15931); Jabbithole's sightings of all three all over the beasts'
+  ground. (An older recording, gRe74TbG27I, with the interface of the beta, has him in about the sixth.) A kill for the
+  tally of "Eaten!" (7943) is one of four whatever the mammodin's rank, not its weight: by weight one Behemoth or Flattener,
+  or two Tramplers, would fill the tally. Designed: Farlo and Nooks stay **60 s** where they came out, Furlo **10 s** after
+  the hand-in (he still stood there 6 s after it in the recording). The body is hidden **0.4 s** after the death and shown
+  again **31 s** later, when the corpse is gone from the zone. Where: `BezgelorWorld.Scripts.Swallowed`, `Quest.KillCredit`.
+  Status: reference (3297), inferred from it and the client data for 7964 and 8044, of which no recording is known
+  (derived), designed (these times).
+- **Furlo Gre and Vessa move once the one eaten is found** (2026-12-23, GitHub #3158). The two alternate receivers of 7964
+  and 8044 are under prerequisites of the quest's own state (16207 to 16210: achieved or completed, or neither), and
+  Jabbithole's users saw Furlo Gre in both places. Vessa they saw in the later one and where she was captured, 78 m from her
+  first receiver location (32167), so the captured place is her first one. A player of the quest's faction sees the one that
+  holds; the other faction sees both. The units of the later camp come back **60 s** after a death, so that the quest can be
+  handed in. Where: `BezgelorWorld.Scripts.Swallowed`, `RESPAWNING_NPCS` in `tools/designed_spawns/generate.py`. Status:
+  derived, designed (the 60 s).
 - **The listening after Deathbringer Kala's defeat counts with the defeat** (2026-12-14, GitHub #2104). "Enemy at the
   Gates" (6373, Dominion) and its Exile twin (6175), Wilderrun: "Challenge and Defeat Deathbringer Kala" (9774 / 9618)
   is followed by "Listen to Deathbringer Kala at the Everpool Sanctum" (17957 / 17953, ActivateEntity, TargetGroup 8820
@@ -8372,6 +8704,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and the text says the captors harass it; of the client's ActivateEntity rows with a group in `data`, only 6150
   and the two sprays of 14227 and 14383 have one. Where: `quest/objective_rules.ex` `captive?/4`. Test:
   `test/quest/urgent_rescue_captives_test.exs`. Status: designed.
+- **A unit the quest talks to is not killed for its ActivateEntity step** (2026-12-23, GitHub #2905, player report
+  3403). "Find the Lopp Groomsmen" ("Where Have All the Groomsmen Gone?" 5539, 8307) names the groomsmen 24119-24122
+  by TargetGroup 6249, and the hidden, required steps 8239-8242 (TalkTo) name one each. A kill counted for 8307, so
+  the groomsmen could be attacked, and it did not do the talk step. A unit that a TalkTo step of the quest names does
+  not count when killed for an ActivateEntity step of the same quest, and that step makes it no kill target, unless a
+  kill step of the quest names the unit too. Ten steps have such units: 7089 (4907), 7452 (5070), 7525 (4766),
+  7722 (5257), 8307 (5539), 8872 (5832), 10291 (6619), 10421 (6588), 13589 (7419) and 16170 (6591, whose Pyrius
+  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525 and 8307, the
+  escort's arrival does 10421, and a talk to the unit counts for the other seven. Where a step counts one creature
+  several times there is a unit for each count (8872: three Game Show Hosts; 13589: four Formbots). Basis: a
+  recording of the retail quest shows the groomsmen friendly and answering to a talk (youtube mHBc_VcrU2Q, 26:58 to
+  32:35); for the other quests, their texts. Where: `quest/objective_rules.ex` `talked_to?/2`. Test:
+  `test/quest/talked_to_units_test.exs`. Status: designed. With it, `Faction.kill_target?/1` tests each step with its id,
+  so the rules that go by the step hold there too: a step its script does (the Escaped Ravenok 33483), an escort or a
+  ride (Sera Melfield 19720) makes no kill target of its unit, and a step that says to defeat its unit (Mercenary Arkos
+  33767, the Augmented Kevo 36265) does.
 - **A captive freed by moving through its trap is passed through and cannot be fought** (2026-12-14, GitHub
   #1070, player reports 1595, 1778, 2279, 2360). A unit a move-through objective names (`pass_through_text?/1`)
   with nothing to use (no activate spell, prompt, datacube or seat) whose own faction is friendly (level 8 or
@@ -8386,10 +8734,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/objective_rules.ex` `captive?/1`, `faction.ex` `freed_by_use?/1`. Status: designed.
 - **A player cannot hurt the Friendly To All walker of an escort** (player reports 1111, 1233, 1823). A Faction2
   219 creature that escort_routes.json walks in an `escort` route (no quest objective counts the kill of any of
-  them) is refused as a target of the player's damage; the walker's own spells still reach the player. Seven units:
+  them) is refused as a target of the player's damage; the walker's own spells still reach the player. Ten units:
   the Spatial Anomaly (4526: 12535, 23393, 51201), Pack Kurg's second unit 56492 (4749), Sera Melfield 19720 (5014),
-  the Stormseeker Arcanist 31223 (6588) and Myyn Longweed 46664 (8816). Only 19720 and 31223 change: the other five
-  could not be hurt before. Walkers of other factions are unchanged. Basis: ours; the client shows a 219 unit
+  the Stormseeker Arcanist 31223 (6588), Myyn Longweed 46664 (8816) and the Ghost of Lady Maxia (9306:
+  54896, 54883, 54895). Of the first seven, only 19720 and 31223 change: the other five could not be hurt before. Walkers of other factions are unchanged. Basis: ours; the client shows a 219 unit
   as neutral, so it may still offer the attack. Where: `faction.ex` `protected_escort?/1`. Status: designed.
 - **Checklists of units the client offers nothing on are done by walking up to each** (GitHub #1199, "Tourist
   Trap" 9056, level 50). The rule of "Steps on units the client offers nothing on" above, for ActivateTargetGroupChecklist (14) steps of any level: when every unit
@@ -9182,6 +9530,47 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Checked by `test/bezgelor_world/path/mission_units_test.exs` for the activation missions of the ten worlds it
   loads; 2450, whose target 48878 has no Creature2 row, has none of its units. Status: reference (the
   places), derived (the heights, the panels' props).
+- **Four names of the Jabbithole import get the right unit** (2026-12-24). The archive does not name a creature's
+  Creature2 row, and of the rows with these names the import took the lowest id. Step 7 of
+  `tools/spawn_importer/jabbithole_spawns.py` (`WRONG_ROWS`) corrects them. The Transimulator Interfaces of Star-Comm
+  Basin are the adventure hub's 70221, not the Thayd sim core's 53480: "Sim Core: Bay of Betrayal" (9956) counts four
+  of them and has a marker of 1 m on each of the four places the archive saw. One stands on each marker now and
+  faces as its row does, into the hall; before, the marker 49782 had none. The Bio-Dome Expedition Gear of "The Journey Ahead" is three units for the Exiles (54513 to
+  54515, quest 8791) and three for the Dominion (54517 to 54519, 8792), and the archive saw three places in each camp;
+  the import had one 54513 in each. The Meteorite Falls of Bio-Dome 4 are 45961 ("Farside - Tract 1"); 45161 is Tract
+  2's, the moon's, and the one "Shallow Impact" (427) counts. The two Supply Crates (9875) of the Arid Sands are gone:
+  with 13,523 health in the archive they are not the level 1 crate 9875. One stood 3 m from the holdout marker of
+  "Staying Hydrated" (7744), whose crate is 38980, the other 5 m from that of "Surveyor Support" (7745). Status:
+  derived; which of a camp's three pieces of gear stands on which of its three places is a guess.
+- **Two Collect challenges count their own object, which their reward pane does not name** (2026-12-24). The pane is
+  shared by two challenges and names only the first one's object. TargetGroup 5013 names the Elemental Heart (39638) of
+  the Exiles' "Elemental Grab Bag" (659), and the Dominion's (661) has its own, 39656. TargetGroup 8712 names the camera
+  of "Surveillance Scrounger" (1083), and "Feather in Your Cap" (1084) has its own Razorbeak Feathers (57150). A unit
+  with the activate spells of a pane's unit, whose own AnimState prerequisite reads that a challenge of the pane is
+  active, counts as in the pane (`BezgelorWorld.Challenge.creature_groups/1`); of the 64 panes of Item and Collect
+  challenges these two have such a unit. Status: derived.
+- **The Dominion's "Elemental Grab Bag" (661) has hearts of its own in the world** (2026-12-24). The client offers 39638
+  to an Exile only (AnimState prerequisite 15475) and 39656 to the Dominion only (15478), neither while its challenge is
+  unlocked and not running. Entering a challenge's lab unlocks it, so there the client offers none until the challenge
+  is started. The world had 39638 in both labs; the 28 in and around the Primal Energy Lab are 39656 now
+  (`WRONG_ROWS`). Status: derived.
+- **374 places of 45 objects the Jabbithole import had merged are back** (2026-12-24). The import takes one place for
+  all sightings within 25 m (35 m for collectables), so objects of Farside, the Northern Wastes, Star-Comm Basin and
+  the Crimson Badlands that a quest, path mission or challenge counts lost those nearer than that to another: Venombite
+  Pass had 18 Toxic Eggs of 29. Step 6 of `tools/spawn_importer/jabbithole_spawns.py` (`CLOSE_UNITS`) puts them back
+  where the archive saw them. Basis: in seven captured worlds a sighting of an object that stands still lies on a
+  captured spawn of it as often when another is 3 to 25 m away (eight in ten) as when the next one is 25 to 35 m away;
+  [a recording of the live game](https://www.youtube.com/watch?v=vJ6zW65HGVA) (Crimson Badlands, 2015) shows six Toxic
+  Eggs in one view (7:42) and two Sticky Supplies side by side (9:06); a prop of the unit's own model lies under each
+  place put back of the conduits, control points, cage doors, the crystal and the incubator controls in the client's
+  map. Units that walk or land at random, harvest nodes and places whose height is not known are left out; the tool's
+  docstring names them. Our choices, applied when the places were picked: sightings within 2.5 m of each other are one
+  object, unless each has a map prop of its own; and where several floors lie over one another, the floor is our pick by
+  the heights of units around, or the place is left out. Height is the prop's or the client's floor. A unit on
+  such a prop faces as the prop does; the others face 0, as every sighted unit without a prop, because no source has
+  their facing (of 285 captured mines of the same model a third face exactly half round and the rest every way). Status:
+  reference (the places), derived (that they stood at once, the heights), guess (the facing of a unit without a prop,
+  and the level where several floors lie over one another).
 - **Givers, receivers and objective targets the captures lack get the client's
   own pointer** (2026-10-16, the level 1-15 coverage audit): the sweep found
   121 quest creatures and path mission targets no world data spawns. A receiver
@@ -9276,7 +9665,9 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   wide); the ring put all four in one cluster 23 m across. Each groomsman is the data of a hidden step "Find
   Lopp Groomsman" (8239-8242) whose 1 m marker (17756-17759) is his own place, 150 to 330 m from the
   others. A unit that several steps name (it moves between their points) keeps the old placement.
-  Across the client data the rule moves only these four. Basis: derived (the hidden steps' markers).
+  Across the client data the rule moves only these four. Since 2026-12-23 the generator leaves them out of its
+  output: `BezgelorWorld.Scripts.LoppGroomsmen` spawns each player's own on the same markers, which the test checks.
+  Basis: derived (the hidden steps' markers).
   Status: designed.
 - **A unit out of reach above the ground the creatures around it stand on stands on that ground**
   (2026-12-13, `on_floor`; `quest_units_on_ground_test.exs`, #1271). A unit placed on a marker or
@@ -9618,7 +10009,7 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   "Wield the Lightning", 6169: the power drills cannot be reached). The worlds without a capture (Farside 1421,
   Northern Wastes 1658, Star-Comm Basin 2979, Crimson Badlands 2997) are placed from sightings in whole metres, without
   an ActivePropId. A unit within 1.5 m of a map prop of its own model is bound to that prop and moved onto it, the
-  nearest pairs first, one unit to a prop: 208 units of 49 creatures. Basis: of the captured units that stand
+  nearest pairs first, one unit to a prop: 237 units of 55 creatures. Basis: of the captured units that stand
   on a map prop of their own model, 2,033 of 2,053 carry that prop's id. Our choice: the 1.5 m (a whole-metre
   position is up to 0.87 m off by rounding; the sightings' median against the captures is 1.1 m). Units further off
   stay where the sighting put them. Where: `tools/research/npe/prop_bindings.py` (`sighted_bindings`). Status: derived
@@ -10009,7 +10400,7 @@ Illium moved nobody, and nothing stood in the Enigma Chamber.
   marker. "Collect the Primal Pattern" is credited beside it by the rule for steps with a marker and no unit. Status:
   derived.
 - **The pattern counts only with that key worn, at this step** (its first two done), as for every item imbuement. The
-  server does not offer the key's steps yet (only those that are all kills, "Imbuements"), so no player has the quest
+  server does not offer the key's steps yet ("Imbuements"), so no player has the quest
   today. The key that quests give (83765, 83766) has four other steps and not this one. Status: known gap.
 - **The Enigma Chamber in Illium (world 22).** The door in Illium (62188, captured) leads to the Reception (45974), the
   Reception's elevator control (62186) to the chamber (45975), the chamber's control (62187) back to the Reception
@@ -10312,40 +10703,86 @@ messages; everything below is ours.
   and modes Inactive 0 ... Active 3 are read from the client's Lua enum
   registration (`0x67ac55`, `0x67b1ae`); Success = 9 is inferred from the
   register holding it. Status: derived (Success to confirm in client).
-- **Scan targets:** creatures tagged `M<mission id>` in the client's table that spawn
-  in the episode's world (derived), plus the archived ones. With no tag, the archived
-  list takes the place of the name guess: where Jabbithole's database recorded a
-  mission's creatures (`scan_targets_reference.json`), every one of them has a spawn in
-  our data, and enough of them for the mission's scans (five for a Scan, the
-  checklist's entries for the other kinds; a unit is scanned once a visit) stand within
-  600 units of the mission place, the mission counts exactly that list (reference). The
-  distance is there because the archive names a creature by name, so its id can be a
-  namesake's elsewhere: 709's list is three control panels a kilometre or more away,
-  not its four puzzle buttons. Otherwise the list is the name guess plus the archived
-  ones: creatures within 600 units of the mission place whose name holds the title's
-  first capitalised word (then the summary's). Result: 113 of 245 scan missions use the
-  archive alone, 60 of them change, and 390 name-guessed targets no longer count; 41
-  with an archive keep the guess. Moodie Mojo (1725) counts only its Darkloam Totem
-  (31161), not the Moodie drums, masks and corpses. Where: `path_mission_targets.py`
-  (the rule). Status: reference, derived or guess per mission (labelled in the JSON).
+- **Scan targets:** creatures tagged `M<mission id>` in the client's table that spawn in the episode's world
+  (derived), plus the archived ones. With no tag, the archived list takes the place of the name guess: where
+  Jabbithole's database recorded a mission's creatures (`scan_targets_reference.json`), every one of them has a spawn
+  in our data, and enough of them for the mission's scans (five for a Scan, the checklist's entries for the other
+  kinds; a unit is scanned once a visit) stand within 600 units of the mission place, the mission counts exactly that
+  list (reference). The distance is there because the archive names a creature by name, so its id can be a namesake's
+  elsewhere: 709's list is three control panels a kilometre or more away, not its four puzzle buttons. Otherwise the
+  list is the name guess plus the archived ones: creatures within 600 units of the mission place whose name holds the
+  title's first capitalised word (then the summary's). Result: 113 of 245 scan missions use the archive alone, 60 of
+  them change, and 390 name-guessed targets no longer count; 41 with an archive keep the guess. Moodie Mojo (1725)
+  counts only its Darkloam Totem (31161), not the Moodie drums, masks and corpses. Where: `path_mission_targets.py`
+  (the rule). A Specimen Survey (five of the 113) counts the creatures of its objectives instead ("Scan markers and
+  bits" below), and 3242 has its list by hand (`SCAN_TARGETS`). Status: reference, derived or guess per mission
+  (labelled in the JSON).
 - **Scanning** (which units count: Scan targets above): with the scanbot (a passive pet that follows) out, the
   player's target is scanned on the Scan key or button (the path action with the bot out,
-  ClientPathScientistDismissScanbotPathAction 0x015F, sent by client function 0x140571200) when
-  it is a scan target within the profile's maxSeekDistance (30; 28.9 m measured in the client),
-  taking scanTimeMS (3.2 s), then minCooldownTimeMs
-  (5 s) cooldown; each unit once per player per session; Scan missions +20%
-  per scan (five scans), checklist kinds one bit per scan; the scan buff
-  (PathScientistCreatureInfo.spell4IdBuff00) is cast on the player. While the
-  bot is out, the units a scan would count are marked scannable
-  (ServerPathScientistAddCreatureInfoToCreature): those in view at the summon,
-  then, at each 1 s tick, any unit the player's client has and was not marked
-  since (it came into view, came back, or a mission opened). The client keeps
-  the mark only for a unit it has and loses it with the unit (handler
-  0x1403edbae). Units the player has scanned are not marked again. Targeting
-  a unit alone scans nothing, as live ("Scientist Scan" is a non-combat ability
-  of its own); until 2026-12 the bot scanned the target at its next tick, by
-  itself, because the key's message was not known, and the key did nothing.
-  Where: `path/scientist.ex`, `zone/path_hooks.ex`. Status: designed.
+  ClientPathScientistDismissScanbotPathAction 0x015F, sent by client function 0x140571200) when it is a scan target
+  within the profile's maxSeekDistance (30; 28.9 m measured in the client), taking scanTimeMS (3.2 s), then
+  minCooldownTimeMs (5 s) cooldown; each unit once per player per session; Scan missions +20% per scan (five scans),
+  checklist kinds at most one bit per scan (whose bit: "Scan markers and bits" below; the scanbot's next tick after a
+  scan or after the summon completes a mission with too few units); the scan buff
+  (PathScientistCreatureInfo.spell4IdBuff00) is cast on the player. While the bot is out, the units a scan would count
+  are marked scannable (the message of the mission's type, "Scan markers and bits" below): those in view at the
+  summon, then, at each 1 s tick, any unit the player's client has and was not marked since (it came into view, came
+  back, or a mission opened). The client keeps the mark only for a unit it has and loses it with the unit (handler
+  0x1403edbae). Units the player has scanned are not marked again. Targeting a unit alone scans nothing, as live
+  ("Scientist Scan" is a non-combat ability of its own); until 2026-12 the bot scanned the target at its next tick, by
+  itself, because the key's message was not known, and the key did nothing. Where: `path/scientist.ex`,
+  `zone/path_hooks.ex`. Status: designed.
+- **Scan markers and bits** (2026-12-23, GitHub #3081, #3082, player reports 3545 and 3547): the client keeps three
+  lists for a creature and looks a mission of each type up in its own (0x140570c90): PathScientistCreatureInfo for a
+  Scan or ScanChecklist (ServerPathScientistAddCreatureInfoToCreature), PathScientistFieldStudy for a Field Study
+  (ServerPathScientistAddFieldStudyToCreature) and PathScientistSpecimenSurvey with the objective's index for a
+  Specimen Survey (ServerPathScientistAddSpecimenSurveyToCreature). The server sent the first alone, with info 0 for
+  the other two types, so no survey's target was offered for a scan; one with uiFlags 0x80, as the six Greater
+  Primals, could not even be selected. Now each type has its own message. The client also asks for one bit of the
+  mission before it offers the scan: a ScanChecklist's unit its own (QuestChecklistIdx, 0x140573dc0), a survey's
+  creature its objective's (0x140574160). The server set the lowest free bit, which showed another unit done and left
+  the scanned one open; it now sets the bit the client asks for, except for a ScanChecklist's unit whose index is not
+  0 to 31 (as the four units of "Exanite Extraction", 3227, which read 33 and 34), which still takes the lowest free
+  bit. Units of a ScanChecklist the capture does not number get distinct bits (`Quest.ChecklistIndex`; in worlds 22
+  and 1421 all read 0); where more than 32 stand they share, and a datacube or journal object keeps its captured
+  index, as a pickup unlocks the entry of that bit. A Field Study still takes the lowest free bit: what the subject
+  does while it is scanned is not looked at. Texts that are empty are not counted (0x14056d4eb, 0x1405726f0,
+  0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client. Which creature belongs to which
+  objective is in no table: `specimen_survey_objectives.json` lists it per mission, read from the objectives' texts
+  and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168, guess). Designed: in some
+  missions only some of the objectives or bits have a unit in the mission's own episode (surveys 2085, 2341, 3071,
+  3168; checklists 1738, 1854, 2007, 3122, 3156, 3218, 3225); such a mission is complete once every bit that a unit
+  there holds is set. "The Starblight Spreads" (3118, 3119) has no target in its episode and cannot be completed.
+  Where: `path/scientist.ex`, `path/missions.ex`, `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived
+  from the client; designed (missions with too few units in their episode); guess (the creatures of "The Elements of
+  Creation").
+- **Power of the Resonator** (3242, the Defile; 2026-12-23, GitHub #3081, player report 3545): the client's conditions
+  give the chain: four Resonator Tower Controllers (bits 0 to 3), then two Eldan Generator Controllers (56563 west,
+  64849 east; visibility 31856; bits 5 and 4), then the Power Infuser Control Panel (56579, interaction 32902: both).
+  The capture has no generator controller, so the mission could not be done as its text says; they stand on the map's
+  two consoles, under 1 m from where Jabbithole's users saw them (derived), bound to those consoles as the captured
+  panel is to its own (`prop_bindings.json`), and are shown by their own visibility condition
+  (`Zone.VisibilityGates.path_index/1`). Designed: the seventh of the seven scans is the panel (six others are named,
+  and 32902 opens it after them); the Data Screens are not scanned. With the mission done the panel opens its keypad
+  (63147, ClientSideInteraction 1037, code 179). Designed, with no recording: the panel's lines (619607 offline,
+  619609 online) are whispers; the Data Screens whisper their hints (619610, 619612, 619614, 619616, which leave 179
+  alone) to a scientist with the mission done within 12 m of a screen's foot, and which screen has which hint is a
+  guess; the right code brings two Power Augmentors (63306) on the pillars where Jabbithole's users saw them; after
+  the 5 s of their build-up the invisible caster (63311), midway between them, casts Amplified Augmentation (72998, 2
+  s), whose Augmented Strength (75430) lasts up to 30 minutes and ends outside the Defile (72998's Proxy row, 188874,
+  names it in dataBits02, which the server does not read for a Proxy: `spell_effect_overrides.json` sets dataBits00);
+  then the Augmentors go (75447). The sparks (63785, 65757) lie on the loose wire of the map nearest to each
+  controller (guess). Left out: the Tower Beam (63789), Source Beam (64821), Eldan Generator (63786) and Sparking Wire
+  (63765): no table, sighting or map prop says where or when they stood. Where: `scripts/power_of_the_resonator.ex`,
+  `path/lore_scans.ex`, `tools/designed_spawns/generate.py` (`MISSION_UNITS`). Status: guess (which screen has which
+  hint, where the sparks lie), derived (the controllers' places), designed (the parts marked so).
+- **Power of the Primal Elements** (3247, the Defile; 2026-12-23, GitHub #3082, player report 3547): a scan of a
+  Greater Primal also infuses the scientist with its element (63162, 63167, 63172, 63176, 63180, 63185: two minutes of
+  a bar with an orb to throw). The spells are named for a raw scan of this mission; the six share a stack group that
+  holds one (1798), so a new one replaces the old, and have no cooldown. That the Primals carry the raw scan info 755
+  is read from its buff's text (63211, "You are infused with Elemental Power"). Designed, with no recording: every
+  scan infuses, before and after the survey, and a throw uses the orb up (the client's "Lose Water Ball" and its
+  siblings take the infusion away). Where: `scripts/primal_infusions.ex`, `path/lore_scans.ex`. Status: designed.
 - **Scientist scanbot scan visual** (#1297, player reports 855, 1127, 1294, 1460): a scan counted
   but showed nothing, because the server sent nothing when a scan began. Retail screenshots show the
   scanbot hovering beside the scanned unit and a glow on the unit while it scans. Now, for the scan,
@@ -10725,7 +11162,7 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   world entry; another world needs the map load. Where:
   `BezgelorProtocol.Teleport.in_world?/2`. Status: designed.
 - **ServerPlayerCreate is sent once, at login; a world change's map entry leaves it out**
-  (NexusForever sends it on every map entry). Why: the client fires `CharacterCreated` on every
+  (as NexusForever, which sends it when there is no previous map). Why: the client fires `CharacterCreated` on every
   ServerPlayerCreate (0x1403b5f80), which opened the Welcome window after every world change,
   while retail showed it at login only (a recollection of retail play, not a capture). ServerChangeWorld (0x1403b6de0)
   clears only world-bound state (Ability items, location 4; combat pets; action bar shortcuts)
@@ -11074,6 +11511,34 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   9 to 10 m from it and the next door is more than 60 m away (derived). A door shuts 60 seconds after the last use, as
   the Botcave Door does (our choice; retail's delay is not known). Nothing holds it open while a player stands in
   the doorway. Where: `scripts/panel_doors.ex`. Status: derived (the pairing) / designed (the time).
+- **Containment fields of Western Grimvault** (2026-12-23, issue 3228). The fields round Megawatt (51559) and Gigawatt
+  (51771) of "Power Corrupts" (8600) are captured door objects (Creature2 51768 and 51770), spawned shut on their map
+  props. Eldan Circuit Alpha (51758) and Beta (51765) lower them: which circuit belongs to which field is in the unit
+  descriptions ("Pipe A", "Cage A"), and the circuits' spells (52973, 52971) signal the units within 100 m as the cast
+  ends and the circuit itself 15 s later (reference: the client's rows; that `dataBits05` is the range is derived).
+  Two recordings ([2018](https://www.youtube.com/watch?v=xZeLIMBL320&t=1709),
+  [2017](https://www.youtube.com/watch?v=Bfzosh-Ny0w&t=1053)) show the field gone about 2.5 s after the cast, the
+  circuit's lamps green meanwhile and seen red again 20 s after the use, a field still down 63 s after its use and one
+  back 82 s after. For those 15 s the circuit's unit is out of view for every player who was in the zone at the use:
+  the map's own circuit shows, with green lamps and nothing to use; the unit's lamps are red whatever StandState it is
+  sent (seen in the client; that retail took it away is derived). A lowered field is in StandState State2, whose
+  pillars stand as in the recordings, while State1 folds them together; a player walks through it, and a standing
+  field stops them 8.6 m from its middle, also one that has come back (seen in the client). The pipes between the two
+  (51766, 51767) are kept in State0, green as in the recordings; the captured state shows them red. A field comes back
+  75 seconds after the last use (our choice between the two), and not while its creature fights or runs home from a
+  fight, nor while a player, alive or dead, is within 9 m of its middle (our choice, just over the 8.6 m above; it
+  looks again every 5 s). While a field stands its creature cannot be targeted, hurt or pulled and notices nobody (our
+  choice, from the quest's text, "so you can penetrate their force fields"; no recording shows an attack through a
+  standing field). The two speak the lines of their Creature2ActionText rows (960, 961) as a fight starts and as they
+  die, in a bubble and not in the chat (reference: the rows and the 2017 recording). Where:
+  `scripts/containment_fields.ex`. Status: reference (the times seen, the lines) / designed (75 s, 9 m, the immunity).
+- **Cages of Big Game Hunters** (2026-12-23, issue 3228). The four fields of "Big Game Hunters" (8583; 51713, 51827,
+  51828, 51829 round 51818, 43075, 51819, 51823) follow the rule of the containment fields above: each stands 21 to 24
+  m from its Cage Override Console (51715, 51824, 51825, 51826), whose spells (53045 to 53048) signal the units within
+  200 m and have no signal after 15 s, so the players round a console are told that it is in use as it is used, and
+  that it is free only as its field comes back (our choice). Each of the four is captured on a second platform too,
+  empty and with no console; those are spawned shut and nothing lowers them. No recording of that quest was found.
+  Where: `scripts/containment_fields.ex`. Status: derived (the pairing) / guess (the times, from 8600).
 - **Exo-Lab 22's Dreg Room Door** (2026-12-13, issue 1550). Crimson Isle's Dreg Room Door (Creature2 33410,
   captured on map prop 1408750353303) is spawned shut. The keypad outside (33408, ClientSideInteraction 407,
   code 3734, the code in the journal "Dead Men Tell No Tales") opens it when the client answers the right code,
@@ -14519,11 +14984,11 @@ Challenges (`BezgelorWorld.Challenge`, `Zone.PlayerChallenges`); research doc
 - `Chasing Fireflies (493) counts the Fireflies (30974) the player jumps through` — a General (2) challenge with target 0, no reward pane and a first tier of 6, "Collect Fireflies near Celestial Falls", so it was completed by reaching its indicator. Its unit's label names the quest of the same place ("Q6680 - Fireflies ... (Quest Target)"), not the challenge, so the rule above does not find it. Recordings show the first swarm start it at 1/6 with 5:00 on the clock (links in `designed_challenge_durations.json`; also, uploaded before the launch, https://www.youtube.com/watch?v=WsK4_CD6v_A&t=110). Reaching the indicator no longer counts — `Challenge:@designed_units`, `Zone.Instance` (`launched_by_spout/3`) — derived (the unit), 2026-12-22, #1451
 - `The same rule (a General challenge whose row names nothing to count counts the units labelled with it) also reads a label "Cnnn" or the challenge's name, and also takes a unit whose use does not take it away, when the challenge has no flag 0x04 and either the client offers the unit for the challenge (its Creature2 prerequisiteIdAnimState reads PrerequisiteType 69 "challenge is active" of it) or the label calls it a target` — six more challenges, which were completed by standing at their indicator: Defusing the Situation 236 (Sunderstone Proximity Mine 23151, "Ch236 - Quest Target"), Veggie Delight 294 (Sallec Radish 25444 and Sallec Carrot 25445, prerequisite 22390), Speeder Beater 424 (Darkspur Speeder 29638, prerequisite 10368), Shifting Priorities 437 (Eldan Relay 29893, prerequisite 22392), Here Comes the Boom 490 (Mining Burrow 32060, prerequisite 11654) and Waterlogged 603 (Shipwrecked Victims 36879, 36888 to 36890; 31 of 36879 stand in world 2997). The flag condition keeps out the beacons of 183 and 433, which start a challenge; the bottle 31482 that begins What's on Tap? 460 has neither the prerequisite nor the word. The plagued vegetables of 294 (25447, 25448) do not count ("Gather good Veggies"). Not enforced: "without taking any damage from the blast" (236) — `Challenge.labelled_creatures/1`, `counted_unit?/2` — derived (2026-12-22)
 - `Veggie Delight (294) takes 12 vegetables` — GitHub #2240: a time-tiered challenge's row has only the times that must be left for silver (60 s) and gold (120 s), its first tier is 0, and no table or recording found gives the number. 12 is the gold count of Green Thumb (185, "Collect healthy vegetables from Clearfield Farm", tiers 4, 8, 12), the same task in Galeras; 33 good vegetables stand in the farmstead (another 11 in Vandarin Market, outside the challenge's area). Its time limit is the 5-minute default — `Challenge:@designed_goals` — designed: our choice, not known from retail (2026-12-22)
-- `Collect (5) with no reward pane counts the uses of the one challenge object (Creature2 creation type 8) whose name is the collected virtual item's (target)` — 11 Collect challenges have no pane and were counted by nothing (reports 1021, 1466, 1697, 1745: "Grim Cargo" 1047's Grimvoid Shipping Manifests; production since 12-01: 1047 activated 57 times, 0 completed; Scrap Yard 80, 50 times, 0; Roan Skulls 576, 3, 0). Six get one: 80 "Eldan Scrap" 18441 (its description names CH80), 412 "Solarsting Stalk" 65601 (Ch412), 576 "Roan Skull" 36293, 839 "Phantom Bloom" 43430 (CH839), 1027 "Incongruous Item" 53569 (c1027), 1047 "Grimvoid Shipping Manifest" 54220; only 80, 576 and 1047's units are spawned. 996 "Eldan Artifact" names many collectables and takes none; 492, 622, 660 and 817 have no such unit. The name match is the rule quest VirtualCollect objectives already use for vendor items (`ObjectiveRules.purchase_matches?/3`). A kill does not count. Switch: `config :bezgelor_world, :challenge_collect_by_name, false` — `Challenge.collect_creatures/1`, `counts?/2` — designed (the link; the tables give no source for the item) (2026-12-08)
+- `Collect (5) with no reward pane counts the uses of the one challenge object (Creature2 creation type 8) whose name is the collected virtual item's (target)` — 11 Collect challenges have no pane and were counted by nothing (reports 1021, 1466, 1697, 1745: "Grim Cargo" 1047's Grimvoid Shipping Manifests; production since 12-01: 1047 activated 57 times, 0 completed; Scrap Yard 80, 50 times, 0; Roan Skulls 576, 3, 0). Six get one: 80 "Eldan Scrap" 18441 (its description names CH80), 412 "Solarsting Stalk" 65601 (Ch412), 576 "Roan Skull" 36293, 839 "Phantom Bloom" 43430 (CH839), 1027 "Incongruous Item" 53569 (c1027), 1047 "Grimvoid Shipping Manifest" 54220; only the units of 80, 576, 1027 and 1047 are spawned (1027 counts the four objects of quest 9276). 996 "Eldan Artifact" names many collectables and takes none; 492, 622, 660 and 817 have no such unit. The name match is the rule quest VirtualCollect objectives already use for vendor items (`ObjectiveRules.purchase_matches?/3`). A kill does not count. Switch: `config :bezgelor_world, :challenge_collect_by_name, false` — `Challenge.collect_creatures/1`, `counts?/2` — designed (the link; the tables give no source for the item) (2026-12-08)
 - `An unlocked challenge without flag 0x04 starts on its first counted kill, use, touch or cast in its area, and that event counts; one with the flag starts at its start place` — retail recordings: FlamingGnats' Dominion playthrough (October 2018, 44 episodes) shows 56 challenges starting with a count on the HUD; every one of the 45 without flag 0x04 came up with its first kill or use already counted (Record Time 315 at 1/5, https://www.youtube.com/watch?v=DApHEKFYoEk&t=1191; Pilfering Pearls 328 at 1/6, https://www.youtube.com/watch?v=6pbJg81Xss8&t=1966; Savannah Slayer 18 at 8%; Arachnicide 252 at 2%), and 10 of the 11 with it came up at 0 (Grimvoid Rampage 326 at 0%, https://www.youtube.com/watch?v=F2szcBQY6b4&t=583; Falkrin War Banners 309 at 0/6); the one exception, Explosive Beginnings 302 at 1/5, may be a walk-in and an egg in the same second. Menelamdir's Exile playthrough (late 2018, 50 of its episodes) agrees with no exception: all 46 starts without flag 0x04 whose first frame shows the count came up above 0, 14 of them with neither 0x04 nor 0x20 (Canimid Killer 76 at 10%, Scrap Yard 80 at 1/4, https://www.youtube.com/watch?v=sVtq91ypp1s&t=2378), and all 7 with it came up at 0 (Bull's-Eye! 621 at 0/25, https://www.youtube.com/watch?v=sVtq91ypp1s&t=1655; Breakneck Bouncing 701 at 0/8). A General challenge with no target that counts nothing (reaching its indicator is its goal) keeps its old start. — `Challenge.maybe_auto_start/4`, `start_place/1` — reference (the rule, from the recordings), designed (applying it to the challenges no recording shows) (2026-12-13)
 - `General (2) whose Spell4 target is one of a unit's activate spells also counts that unit's other activate spells, those no other unit has` — "Everything's Coming Up Radishes" (521) targets 37176 "Radish Pull - lvl 1", but the Wiggleroot Radish (33717) offers 38434 (lvl 3), 38433 (lvl 2) and 37176 in that order, picked by Gardener's Grip (38432) stacks (prerequisites 12972, 12970), so every pull after the first was another spell and counted nothing (issue #982, reports 1030, 2073). 521 is the one challenge with such alternates — `Challenge.general_casts/1` (`casts`), `counts?/2` — designed (2026-12-11)
 - `A unit's activate spell is the spell of the first slot (Creature2 spell4IdActivate00..03) whose prerequisite (prerequisiteIdActivateSpell00..03, 0 for none) the player meets, whatever its cast method` — the client's rule: WildStar64.exe FUN_14046c580 walks the four slots and returns the first spell whose prerequisite passes (called from FUN_14039d0f0, cast by FUN_14039c430); ClientActivateUnitCast carries no spell id. Wiggleroot Radish 33717 (Challenge 521): 38434 at two or more stacks of Spell4 38432 (type 59), 38433 at one, 37176 with none; the challenge counts 37176. Two choices of ours: a slot whose prerequisite has a condition the evaluator cannot decide (`Prerequisite.trace/2` gives `:unhandled`) stays in, because the client may pass it; when no slot passes, or no player unit is known, the old choice applies (the first CSI spell for a window, else the first spell), so the unit still counts. A third choice: a creature with no gated slot at all keeps the old choice, the first CSI spell else the first spell (the Exile Arkship's Bombs 32394 are 54703 plain and 47042 CSI, ungated; the client's pick for them is not verified), so the new-player experience does not change; the undecided test looks through nested prerequisites (type 11) with three-valued logic (`Prerequisite.decide/2`). Known limit: the follow-up spell after a window (`follow_up_spell`) is not gated. No switch: the prerequisite read is the rule — `Zone.ClientSideInteractions.activate_spells/2`, `slot_passes?/2` — derived (client rule), designed (the two fallbacks) (2026-12-12)
-- `Collect (5) with no reward pane counts the uses of the one challenge object (Creature2 creation type 8) whose name is the collected virtual item's (target)` — 11 Collect challenges have no pane and were counted by nothing (reports 1021, 1466, 1697, 1745: "Grim Cargo" 1047's Grimvoid Shipping Manifests; production since 12-01: 1047 activated 57 times, 0 completed; Scrap Yard 80, 50 times, 0; Roan Skulls 576, 3, 0). Six get one: 80 "Eldan Scrap" 18441 (its description names CH80), 412 "Solarsting Stalk" 65601 (Ch412), 576 "Roan Skull" 36293, 839 "Phantom Bloom" 43430 (CH839), 1027 "Incongruous Item" 53569 (c1027), 1047 "Grimvoid Shipping Manifest" 54220; only 80, 576 and 1047's units are spawned. 996 "Eldan Artifact" names many collectables and takes none; 492, 622, 660 and 817 have no such unit. The name match is the rule quest VirtualCollect objectives already use for vendor items (`ObjectiveRules.purchase_matches?/3`). A kill does not count. `Challenge.collect_creatures/1`, `counts?/2` — designed (the link; the tables give no source for the item) (2026-12-08)
+- `Collect (5) with no reward pane counts the uses of the one challenge object (Creature2 creation type 8) whose name is the collected virtual item's (target)` — 11 Collect challenges have no pane and were counted by nothing (reports 1021, 1466, 1697, 1745: "Grim Cargo" 1047's Grimvoid Shipping Manifests; production since 12-01: 1047 activated 57 times, 0 completed; Scrap Yard 80, 50 times, 0; Roan Skulls 576, 3, 0). Six get one: 80 "Eldan Scrap" 18441 (its description names CH80), 412 "Solarsting Stalk" 65601 (Ch412), 576 "Roan Skull" 36293, 839 "Phantom Bloom" 43430 (CH839), 1027 "Incongruous Item" 53569 (c1027), 1047 "Grimvoid Shipping Manifest" 54220; only the units of 80, 576, 1027 and 1047 are spawned (1027 counts the four objects of quest 9276). 996 "Eldan Artifact" names many collectables and takes none; 492, 622, 660 and 817 have no such unit. The name match is the rule quest VirtualCollect objectives already use for vendor items (`ObjectiveRules.purchase_matches?/3`). A kill does not count. `Challenge.collect_creatures/1`, `counts?/2` — designed (the link; the tables give no source for the item) (2026-12-08)
 - `Cavern Clearing (44) counts the Icemaw yetis: Alpha 16630, Mauler 16631 and Frostclaw 16632 are members of its target group 1609` — its progress text is "Kill yeti in Icemaw Cavern before time runs out", but group 1609 (type 9) holds only 16040-16042, three "Discovery - Cave Entrance" units no player can kill, so no yeti kill started it (flag 0x20) or counted (reports 1563, 1597). TargetGroup 1894 lists the Icemaw yetis; the three yetis are the ones Yeti Extermination's step of the same text already counts (4536, objective 6176, group 1584 of the same three units; Quests). Only challenge 44 has a Combat target of discovery units. What the group names still counts. No switch — `Challenge:@designed_members` — designed, not checked in a client (2026-12-14)
 - `A Quick Snog(lug) (527) counts the Murkshore Snoglug (46054): it is a member of its target group 4023` — the challenge's text is "Kill Mistymurk Snoglugs" and group 4023 holds the Mistymurk Snoglug (33772, 3 spawns on Mistymurk Shore) and the Mistymurk Slimer (61511), but most of the snoglugs on the shore are the Murkshore Snoglug (46054, 17 spawns, in the same area and level range, the same quest unit Q5698 as 33772), so a first kill of one of those started nothing (the 1.2.4 candidate's test page). The quest groups 6500 and 7674 list 33772, 46054 and 61511 together as the quest's Mistymurk snoglugs. Whether retail counted the Murkshore Snoglug is not known (the table's group names two units). No switch — `Challenge:@designed_members` — designed, not checked in a client (2026-12-16)
 - `A kill counts for a Combat (0) challenge that is not time-tiered by the creature's XpMultiplier (UnitProperty2 131: Fodder 0.2, Minion 0.3, Grunt 0.5, Challenger 1.0, Superior 1.75, Prime 3.2; its own value in Creature2OverrideProperties when it has one) over the challenge's own scale, 0.52 where no recording shows it; such a kill gives one medal at most; a challenge with flags 0x20 and 0x80 counts every kill as 1, and one with flag 0x40 or 0x100 or a goal of 1 gains at least 1 per kill; ObjectiveCompletion (the HUD percentage) is the total over the final tier, rounded down` — retail recordings of 2018, read kill by kill with the creature's name: fifteen challenges, each with its readings and links in `designed_challenge_kill_scales.json`. Within a run the steps keep XpMultiplier's ratios (Snoglug Squasher 454: 21% on a Challenger, 35 points more on a Superior; Buzz Off 48: 82% on a Superior, then about a quarter of bronze on a Grunt), and the scale differs from challenge to challenge: 0.375 (Lifeglade Kills 520) to 1.275 (Grinding Up Gronyx 77), and 3.75 for Arachnicide 252. No client table was found that gives it: the client does not weigh kills, it draws the progress from what ServerChallengeUpdate carries (ObjectiveCompletion and the tier goals, for a Combat challenge with a goal above 1 and no flag 0x40 or 0x100, WildStar64.exe 0x14048f9f0). The scales are not shared with the other uses of XpMultiplier (kill experience, quest item drops). 0.52 for the others is what Buzz Off, Bot Basher and (0.525) Face Off have; the median of the fifteen is 0.525. The creature's own XpMultiplier: in Bleeder of the Pack 50 a Vishal-Dagh Alpha (a Superior with 0.4 of its own) took the run to 51% of gold, where 1.75 would show 100% (https://www.youtube.com/watch?v=bMhf3yv4yYI&t=1655); kill experience does not read it yet. One medal: the second Glider of Lifeglade Kills (https://www.youtube.com/watch?v=ZPpJ3bG75ac&t=1788) and the Mutilator of Bleeder of the Pack (https://www.youtube.com/watch?v=bMhf3yv4yYI&t=1636) passed silver and gave bronze, the HUD standing at 100% of silver until the next kill. Flags 0x20 and 0x80 (what 0x80 means is not known): five such challenges counted every kill as 1, Fodder and Challengers alike: Splorg Stomp 440 (24%, 50%, 74% of bronze, bronze on the 4th, https://www.youtube.com/watch?v=TCXTdQXSVxU&t=409), Hacking the System 997 (about 10% of bronze each, bronze on the 10th, https://www.youtube.com/watch?v=xZeLIMBL320&t=5669), Smush Shrooms 59 (1/5, 2/5, 3/5, 4/5, 5/10 ... 8/10, https://www.youtube.com/watch?v=sVtq91ypp1s&t=794), Firestorm Fighter 449 (19% to 39% on a Challenger, https://www.youtube.com/watch?v=lOU0VZM5j_E&t=280) and Guardian Crusher 400 (25% on each Challenger, https://www.youtube.com/watch?v=g1FjPf9Qis4&t=1335). With flag 0x80 alone the weight counts (Subvert the Scientists 211, Satisfying Crunch 459). At least 1: the client draws CurrentCount, which is whole, instead of ObjectiveCompletion for a Combat challenge with flag 0x40 or 0x100, or with a GoalCount (the goal of the tier being worked on) of 1 or less (WildStar64.exe 0x14048f880), so a weight below 1 could leave its HUD still. Not settled: none of these runs measures a Prime or a group or raid rank (Creature2Difficulty 7 to 24); some readings are 1 to 7 points off. In Pummel the Pumera 178 and Face Off 1086 a creature one level higher may have counted about a tenth more. The client cannot draw those of Grinding Up Gronyx 77, Subvert the Scientists 211, Satisfying Crunch 459 and Fell the Forge Thralls 487 from the table's tiers, which points to other goals on the retail server. "Kill Skyborn Tempests in Stormtalon's Lair" 346 completes on its first Tempest by this rule; in a 2016 run a Tempest died and the challenge did not start (https://www.youtube.com/watch?v=4ygTM-WqSJQ&t=972). The 18 Combat challenges whose goals are all 0 in the table give a medal a kill here. Retail had goals for at least two of them: the HUD stood at 15% of bronze in They're Around Here Somewhere 428 (https://www.youtube.com/watch?v=eWJBaijrNjU&t=11433) and at 31%, then 63%, in Krogg Slog 432 (https://www.youtube.com/watch?v=U8pcoLh7GCQ&t=2399), and the client draws a percentage only for a goal above 1. The other per-rank column, Creature2Difficulty.clusterContributionValueDifficulty (Challenger 0.8, Superior 1.25; what the client's Unit:GetClusterContributionValue returns, WildStar64.exe 0x140656b30), does not keep the recorded ratios (Superior to Grunt 2.5, where Buzz Off shows 3.3). An unknown creature, one of difficulty 0 and one with an XpMultiplier of 0 (Creature2ArcheType 3 and 27, or its own value) count 1. We counted every kill as 1. — `Challenge:@weight_per_count`, `designed_challenge_kill_scales.json`, `Challenge:@flags_one_per_kill`, `@flags_current_count` (`step/4`, `medals/2`), `Zone.PlayerChallenges.kill_weight/2` — designed (the scale of a challenge no recording shows; at least 1 per kill where the client draws CurrentCount; a count of 1 in the twelve unrecorded Combat challenges with flags 0x20 and 0x80 that are not time-tiered; one medal per kill in every Combat challenge that is not time-tiered, seen in two; a count of 1 for a creature without a weight), derived (the rank weights, from Creature2Difficulty, Tier and ArcheType; the fifteen scales, fitted to recordings), reference (a count of 1 in the five recorded challenges with flags 0x20 and 0x80) (2026-12-15)
@@ -14962,9 +15427,20 @@ are not listed.
   Interior wallpaper ids are HousingWallpaperInfo rows with an interior flag (0x1, 0x4, 0x8, 0x10, 0x20, 0x80:
   the masks `HousingLib.GetRemodelWallpaperInteriorList` lists by slot), so they are priced from that table,
   not from the HousingDecorInfo row that has the same id. Where: `Housing.Rules.remodel/2`, `owned?/3`,
-  `unlock_bits/1`, `Housing.Residence.set_wallpaper/3`, `Zone.HousingHooks`. Status: designed (the per-residence
+  `unlock_bits/1`, `Housing.Residence.set_wallpaper/4`, `Zone.HousingHooks`. Status: designed (the per-residence
   scope); the bits: client function read; tested in the client (sky, music, ground, exterior walls and the interior lists
   at cost 0 once bought, 2026-12-18).
+- **An interior option is one room's, and Crate All leaves it** (floor, ceiling, trim, walls, lighting, music). The
+  client names the room, its WorldZone id, in the entry's flags and shows the option there only. The option is bought
+  once for the residence, so it is free in the other rooms. Crate All and removing a plug leave the options in place,
+  and a reset that keeps the decor drops them: in the crate, their HousingWallpaperInfo ids would be read as
+  HousingDecorInfo ids. An option stored before the room was (zone 0) shows in no room; it is removed by the next
+  change of its slot, in any room, and stays bought. A room that is no WorldZone row is refused with
+  Decor_CouldNotValidate (24). Where: `Housing.Residence.set_wallpaper/4`, `interior_option?/1`,
+  `BezgelorDb.Housing.reset/4`. Status: the room: client; one price for all rooms, Crate All and the reset: designed.
+- **The last choice for a room and slot in one interior change wins.** Empty entries leave the slot alone.
+  An explicit removal clears it. Only the final choices are priced and unlocked, so a single change cannot
+  buy an option it immediately replaces. `Zone.HousingHooks` applies this designed rule before saving the rooms.
 - **A house plug's HousingResidenceInfo row is the one whose inside/outside
   WorldLocation2 lies in one of the plug's worlds (`worldIdPlug00..03`)**; the
   client tables have no direct link (no table has a residence-info column).
@@ -15191,9 +15667,9 @@ are not listed.
   the house's plot (plot index 0: around the house and everything inside it) is read
   from the house's building instead, as the client does (`0x1404c27a0`): each house's
   own place, turn and scale, from its plug world's area props (`Rules.decor_axes/2`;
-  derived, not yet looked at in a client; the Construction Yard keeps the
-  residence's axes, and which ones the client uses there is open). It is sent
-  with its Creature2's own faction, Friendly To All (219) for all but the five
+  derived; in the Spacious Granok House within 2 cm of the place a client reported; the
+  Construction Yard keeps the residence's axes, and which ones the client uses there is
+  open). It is sent with its Creature2's own faction, Friendly To All (219) for all but the five
   Holo-Targets (65803 to 65807, #2557), whose faction 1277 the players may
   attack: those are training dummies (Combat: creatures, "A training dummy").
   The client draws both the decor and its unit, so one of the two is sent unseen
@@ -16464,7 +16940,7 @@ Nexus Survival Kit, had been salvaged into materials).
   sets the reward's required level. `Crafting.LootBags.roll_gear/3` picks
   uniformly from class-usable world drops at that level and the base power
   tier (level plus 0 for good, 2 for excellent or 4 for superb).
-  The world-drop table lacks accessories, so the four accessory bags use
+  The world-drop table has no full accessory sets, so the four accessory bags use
   the matching Item2 sets for the class's weapons. At level six the
   attachments and support systems are in separate blocks in weapon order.
   The pools, level rule and upgrade chance are designed.
@@ -16936,7 +17412,7 @@ the client's items (Item2Types 201, 272, 273, 538; five tiers of power level
   then starts no gathering cast. Its way is checked over the terrain (`scurry_target/4`):
   no step of more than 1.2 m in 1.5 m (a wall of rock, a cliff), ground within 1 m of the
   line it runs; with no terrain file, or off the terrain (a cave), it does not run. Props
-  and buildings are not known to the server. Basis: a retail recording
+  and buildings are not looked at. Basis: a retail recording
   (youtu.be/3bTTZ3HxRVE at 6:06-6:16) shows such a crab standing and mined on; the chance,
   distance and direction are designed. Status: designed; client check.
 - **Active relic nodes** (`Zone.ActiveRelicNodes`). A gathered relic node of the open world
@@ -17975,8 +18451,32 @@ as choices; only what we picked is here.
 - **A costume piece must fit its slot** (UnusableItem otherwise): NF has this as a
   TODO and accepts anything unlocked. Where: `Appearance.Costumes`. Status: NF
   deviation. Class and race restrictions of the item are not checked.
-- **Mannequin costumes are refused** (UnknownMannequinError): NF throws. They
-  belong to housing. Status: designed gap.
+- **A mannequin's costume is saved by its home and priced as a character's** (#153):
+  a ClientCostumeSave of type 1 is for the zone of the residence. The owner and the
+  roommates may dress it (UnknownMannequinError for anyone else), though the client
+  offers a mannequin to the owner only (Prerequisite 22570); the pieces come from
+  the wardrobe of who dresses it, and a piece or a dye that is on it already needs no
+  unlock, for the client sends the whole costume every time. The dyes of an empty slot
+  are dropped and cost nothing: the client's editor starts from the dyes of the gear the
+  player wears, and shows a price for them that is not taken. NF throws on type 1. Where:
+  `Zone.HousingHooks`, `Housing.Mannequins`, `Appearance.Costumes.check/3`. Status:
+  designed; client check.
+- **A dressed mannequin can't be put in the crate or destroyed by a player**: the
+  client's texts 477005 "Cannot Remove Mannequin" and 477001 "Items are still equipped on
+  the mannequin." state the rule. The stock Housing addon opens a window with them on
+  `HousingLib.HousingResult_Mannequin_NotEmpty`, a result this client build does not
+  define, so the server answers with Decor_CannotModifyDecor (29) or
+  Decor_CannotDeleteDecor (30) and shows text 477001 in a story panel. Any slot with an
+  item counts, a hidden one too. "Crate All" leaves the dressed ones standing. Where:
+  `Housing.Residence.change_decor/2`, `Zone.HousingHooks`. Status: the rule is the
+  client's, the answer designed.
+- **A dressed mannequin on a plot whose plug is removed goes to the crate with its
+  clothes on**, and wears them when it is placed again; so does one of a home that is
+  reset with its decor kept. Nothing the player chose or paid for is lost. Where:
+  `Housing.Residence.crate_decor/2`. Status: designed.
+- **A mannequin from before this, or with a pose the client has no row for, stands in
+  pose 1 "Stand"** (HousingMannequinPose 1 to 3), the one the client places it in.
+  Status: designed.
 - **The costume swap cooldown (15 s) is enforced per session and a refused change
   keeps the stored costume**; the client has already switched by then and gets no
   message to revert. Where: `Handler.CostumeHandler.Set`. Status: designed.
@@ -18394,7 +18894,7 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   get none.** NF has only the Exile capture and never plays it. Where:
   `Tutorial.completed/5`. Status: designed.
 - **A Primal Manifestation credits the "Jump through" objective when the
-  player's movement goes through its column, as every pass-through unit does
+  player's movement goes through its column
   (Quests, "Passing through a unit ..."); each credit casts its Primal Power
   buff, obj0/1/2 in the order passed.** The client sends nothing for touching
   a unit without an activate spell. Until 2026-10-22 the script checked a 4
@@ -21781,7 +22281,7 @@ ours**, labelled in the JSON.
 - `The Phageborn Convergence's four bosses of the week 2,500,000 each (the wiki's 10,000,000 x 0.45 is 4,500,000): killed in 6:13 with no deaths` — at 4,500,000 each the raid did not kill one boss in nine minutes (Equalize and the midphases undo damage, and the Leader's cones killed 16); with the bots stepping out of the cones' channels (Essence Rot 30 s, Piercing Vision 55 s) and the health at 0.556 of that, the council falls — `genetic-archives.json` units (`tools/research/genetic_archives.py` `SIM_TUNED`), `test/encounter_sim/genetic_archives_sim_test.exs` (`SIM_MEMBER_HEALTH`) — designed (simulated, #331)
 - `Dreadphage Ohmna 11,025,000 stays untuned: the 20-bot raid did not kill her at 7,000,000, 5,000,000 or 3,000,000` — it left her at 32, 27 (or 14) and 22 % with 8 to 19 deaths: the raid dies of her Body Slams, Torrents and the Maws before the health matters, so the lever is the bots' play of the cores and leeches, not her health (#212) — `genetic-archives.json` tuning — to tune
 - `X-89's floor: 61 hexagonal platforms (circumradius 11, 19.05 m apart, four rings) around the encounter anchor` — one platform is Superheated Vapor Dispersion's footprint (47469: 19.05 x 11 square + two 120-degree r11 cones = a hexagon, derived); four rings fill the radius-80 arena (guess) — `GeneticArchives.ExperimentX89.hexes/1` — guess (client check: the real platforms are map props)
-- `A player on no standing platform at two floor checks 1 s apart falls (killed); a Strain Bomb carrier doesn't` — the server has no floor geometry, one stride over a gap is allowed — `ExperimentX89` — designed
+- `A player on no standing platform at two floor checks 1 s apart falls (killed); a Strain Bomb carrier doesn't` — the check reads no floor geometry, one stride over a gap is allowed — `ExperimentX89` — designed
 - `Shattering Shockwave destroys the farthest platform its 85 m x 24 m line touches; Corruption Globule (5 s) the platform under its target; Strain Bomb (10 s, every 4th on the tank) every platform within 30 m of its carrier, 40 % health to players within 50 m, the carrier put back on the nearest platform` — reference mechanics; 30 m is our reading of "about 10 hexes"; 47286 has no telegraph to deliver its damage — `ExperimentX89` — guess / designed
 - `X-89 cadences: Shout 30 s, Spew 25 s, Shockwave 12 s, Globule 15 s, Strain Bomb 40 s, Vapor 20 s; Mighty Leap when the tank is more than 30 m away` — no published timers — `genetic-archives.json`, `ExperimentX89` — guess
 - `Kuralak: six outer pillars on a 45 m ring; inner pillars cast Tainted Ventilation every 20 s in phase 1; phase 2 at 70 %; interrupt armor 1 while she hides, 0 for DNA Siphon's channel, infinite otherwise` — RaidCore warns at 74 %; outer pillar positions unknown — `GeneticArchives.Kuralak` — guess
@@ -22203,12 +22703,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   cap): the mushroom's mesh (display 26872, `PRP_Mushroom_JumpShroom_000.m3`, scale 1.0) is a cap about 6 m across
   (bounds -2.94 to 3.08 by -2.99 to 3.05) whose top is 2.90 m above the spawn point, so a player standing on it is
   2.9 to 4.2 m from the spawn point and the first trigger (2.5 m round the spawn point) could never fire for one. The
-  sphere is now centred 2.9 m up, on the cap's top, with a radius of 3.2 m, just over the cap's half width: anywhere
-  on the cap is inside, a player on the ground beside the stem is not. The bounds are read from the m3 header
+  sphere is now centred on the cap's top, 2.9 m from the spawn point along the mushroom's own axis. Its radius, first 3.2 m (the whole cap), is 2.3 m since 2026-12-23:
+  only the middle of the cap launches ("Airshrooms and Jumpshrooms", below). The bounds are read from the m3 header
   (offset 0x4B0, min and max); that reading is ours, checked on the Water Temple's pad
   (`PRP_Floor_Pod_Teleport_002.m3` at scale 0.35: its top 1.80 m above the pad unit, its map marker 1.79). The near-miss
   log line now names the player's position and the trigger's centre, so a failure in a client can be placed. Where:
-  `speed_pads.json`. Status: derived (pair), guess (trigger).
+  `speed_pads.json`. Status: derived.
 - **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
   ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
   The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x
@@ -22229,7 +22729,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   outer edge rather than the hole is our choice).
 - **A near miss is logged.** A mounted rider whose segment passes within 3 times a pad's radius without firing
   it logs `[SpeedPad] <guid> near miss <creature> at <distance> m (radius <r>)` at debug level, once per the
-  pad's cooldown per player, so a client test can tune a radius from the log. Where:
+  pad's cooldown per player (`SpeedPads.again_ms/1` at a pad that throws the player), so a client test can tune a radius from the log. Where:
   `SpeedPads.near_misses/3`, `SpeedPads.moved/5`. Status: designed.
 - **The pad's spell is cast by the rider on itself, or at the pad's unit when the record says `targets_unit`, not by
   the pad.** The boosts' rows target the caster
@@ -22239,8 +22739,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   property update. A cast that names its own caster as the primary target lets targetFlags 2 rows land on it
   (`Spell.Caster.select_targets/4`). Where: `SpeedPads.moved/5`, `Zone.Instance.speed_pad_cast/4`. Status:
   designed.
-- **A pad fires at most once per the boost's own duration per player, at least 1 s.** The cooldown is the
-  longest Spell4Effects duration of the pad's spell (85424 1 s, 82500 3 s, 88618 5 s), so stopping on a pad
+- **A pad fires at most once per the boost's own duration per player, at least 1 s; one whose spell throws the
+  player, again after 2.5 s for whoever comes back onto it** ("Airshrooms and Jumpshrooms", below). For a boost the cooldown is the longest
+  Spell4Effects duration of the pad's spell (85424 3 s by its override, 82500 3 s, 88618 5 s), so stopping on a pad
   doesn't get a cast per movement packet while a fast crossing still casts once. The holoring's tier proxy has
   no duration of its own: its 1 s floor lets a rider who crosses it again after the tiers' 6 s raise the tier,
   as the spell data's prerequisites intend. Where: `SpeedPads.cooldown/1`. Status: designed.
@@ -22311,7 +22812,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   example. That spell is "Superjump Module Knockup"; no live class ability has a row of these kinds. Among the spells
   a player casts that have one are a jet pack's bar (75911, 72645), the Jet Boost of Snowblower Stoppage's power suits
   (80396 in Illium, 83530 in Thayd), the toy Sky High (84070), the gas vents of Star-Comm Basin (69530, 28 m, on whoever
-  opens one) and an Explorer console's trampoline in Levian Bay (73051; the console, 63410, is not placed). The movement
+  opens one) and an Explorer trampoline in Star-Comm Basin (73051, the spell of the pad 63400; its console, 63410, is not placed). The movement
   check (`BezgelorProtocol.MovementCheck`) gives no credit for such a jump, which does no harm while it only logs. In
   `:reject` mode it would: the budget holds 30 m and fills at 12.5 m/s, a boost of 25 m up and 20 m forward takes about
   38 m of it, so the second of two boosts in a row would be put back in mid-air. Where: `Spell.SupportEffects`
@@ -22391,9 +22892,74 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     caster, a check of the retail script's own that we cannot read. Always on is simpler and strands nobody halfway up.
     Using the control still plays its 2 s cast and changes nothing else. Status: designed.
   - **Trigger.** Thayd's pads: 2.5 m, the pad model's half width (3.08 and 3.16 m at scale 0.8); derived. The Airboom:
-    3 m round the barrel's middle, 2.1 m up, so that its top and its sides count; guess.
-  - **Not covered.** The Grimvault vista's platforms (56907, 56909, path mission 3239): one Invisible Jumping Target
-    (49666) stands by for each, and their tagged spell 63395 is a directed jump to a unit (kind 15), another mechanism.
+    3 m round the barrel's middle, 2.1 m from the spawn point along the unit's own axis, so that its top and its sides count;
+    guess.
+  - **Star-Comm Basin.** The Angled Trampoline (63400, "Levian Bay" in its internal name; one, in world 2979) takes
+    73051, the spell of its own tag (quest 9394): 30 m up by the same
+    rule. Trigger 3.1 m, its model's half width at scale 1.0. Status: derived, not checked in a client.
+
+## Airshrooms and Jumpshrooms
+
+- **A mushroom throws up whoever lands on the middle of its cap** (GitHub #3227, #981, #2431, 2026-12-23). Six pads show
+  the same mushroom (display 26872): the Airshrooms of Wilderrun (28047, and 28417, which gives Gotta Bounce) and the
+  Jumpshrooms of Celestion (37703, 37681, 51462) and Grimvault (70184). Where: `speed_pads.json`; tests
+  `gotta_bounce_test.exs`, `speed_pads_test.exs`.
+  - **Pairs.** Each takes the spell of its own tag: 32685 (Airshrooms), 40649 (37703, 37681), 52236 (51462), 79488
+    (70184). All send the player straight up (ForcedMove kind 11, arc 30 m; 52236 10 m) at half gravity. Status: derived;
+    the step of Gotta Bounce names the Airshroom's spell too.
+  - **The Airshrooms stand where the capture has them.** They are Platform units (EntityType 11), which the zone places
+    only with a captured path or by name (`Zone.Creatures`, `placed_platform?/1`); one with a pad record is now placed too. Before, none of the 38
+    was in the world. A designed copy of the quest's hung 3 m over the ground at Discovery Heights, with a Glitchbyte Leecher
+    beside it, a foe of Celestion whose creature number is that of the launch spell; both are gone.
+  - **Standing on a Platform unit.** The client then sends positions relative to the unit; the server turns them into the
+    zone's (`Zone.Platforms.still_to_world/3`), so a player on a cap is where the trigger is.
+  - **Trigger.** A sphere of 2.3 m round the top of the cap, 2.9 m above the spawn point (the smaller 37681:
+    2.1 m and 2.6 m, by its scale of 0.9). In a retail recording (youtube
+    zzzW24AIrSA, 45:12 to 45:24, 2018) a player stands on the rim twice, 2.3 to 2.6 m from the middle, and is not launched;
+    1.5 m and 0.7 m from the middle the player is, at once. In another (qIj2TrJiHzk, 7:24, 2015) one who runs over the cap is
+    launched about 2.1 m from the middle. The distances are read from the frames by the size
+    of the cap, good to about 0.4 m. On a mushroom that leans, the trigger's centre is raised along the unit's own axis; on an
+    Airshroom straight up, as the server places a Platform unit's rider without the lean. The signs of pitch and roll are
+    inferred: of the four choices they bring the up axis of the Jumpshrooms 37703 closest to the normal of the terrain (17
+    degrees from it on average, 31 to 44 with the other signs), and in the client the one that leans the most, at
+    (2105.78, -854.24, -1761.49), leans to the west as they say.
+    Before, 37703 fired on the whole cap (3.2 m). Status: derived.
+  - **Again.** A player who comes back onto a pad that throws them is thrown again, not only when the spell's effects have
+    ended: in the first recording the player falls back on the cap and is thrown again 5.6 s after the first launch, while the
+    7 s of low gravity still run. The least time between the two is 2.5 s, below the shortest way back down (3.2 s, for
+    51462). One who has not left the trigger waits as long as the effects last, at least 4 s. Both are longer than a slow zone
+    takes to read the steps of one landing (up to 2.1 s apart in the client check, where 1 s gave two launches for one
+    landing). This holds for every pad whose spell has an arc (`Zone.SpeedPads.again_ms/1`, `cooldown/1`); for pads other
+    than the Airshroom of the recording that is our reading. Status: reference (an Airshroom launches again while its 7 s
+    run), designed (the 2.5 s and the 4 s, the other pads).
+  - **In the client.** A landing on the middle of a cap lifts the player 47 to 48 m over it; back on the cap 5.4 to 6.4 s
+    later, thrown again. In the 2015 recording the player is 41 m up after 1.95 s, ours 45 m: there the half gravity sets in
+    about half a second after the launch.
+  - **The step.** "Jump on the Airshroom" (9811, 14506) is an ActivateEntity whose `data` is the launch spell. The launch does
+    it (`ObjectiveRules.launch_step?/2`), from any Airshroom, as the step names the spell; a press of the mushroom does not.
+    In both recordings the step is done 0.3 s after the launch; in the first, a press while the quest is open only shows the
+    quest's line to choose. Status: reference (the recordings), designed (any Airshroom).
+
+## The platforms of the Exanite Resonance Tower
+
+- **The nine jump platforms of the Explorer vista Grim Perspective (path mission 3239) throw a player up the tower**
+  (GitHub #2431, report 3291, 2026-12-24).
+  - **The first platform** (Creature2 56909, "Explorer Trampoline - Flat - Vertical Jump") casts 47694, the "Explorer
+    Trampoline Buff (Flat/Vertical Jump - Apex 30)": straight up. In the client it lifts a player 26 m, 10 m over the next
+    platform, which stands 16 m up and 19 m away. Status: derived (the names).
+  - **The eight others** (56907) cast 63395, the "Directed Trampoline Jump Spell" of the same mission: ForcedMove kind 15,
+    which the client flies to the cast's target. Nine Invisible Jumping Targets (49666) are captured there. Each platform faces
+    one to within 0.02 rad, six exactly 50.0 m away on the ground and two 30.0 m, all 34 to 36 m up, and no two the same one, so
+    the pairs are read from the places (`jumps` in `speed_pads.json`). The ninth target is no platform's. In the client
+    (two of the eight tried) the flight passes under the target, within 1 m of it seen from above and 24 m over the
+    platform; a player who does not steer flies on past the far side.
+    The server matches target positions at the table's precision of 0.1 m. Two targets are only 1.1 m
+    apart. A missing or despawned target prevents the launch without starting the cooldown.
+    The platform works again when the same target returns. A target absent when the zone loads
+    becomes available when the zone rebuilds its platform index.
+    This fallback is a server decision.
+    Status: derived.
+  - **Trigger.** 3.1 m, the platform model's half width. Status: derived.
 
 ## Waterspout launches
 
@@ -22420,8 +22986,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     telegraph, so a self-cast of either reaches no one. They are kept as retail data and not used by the launch.
   - **Trigger.** A 5 m radius, centred on the spawn point (the telegraph radius of Spell4Telegraph 31369 and 31368,
     TelegraphDamage 10838, param00 5.0).
-  - **Re-trigger cooldown.** `Zone.SpeedPads.cooldown/1` is the spell's longest effect duration, at least 1000 ms.
-    82854 has effects shorter than 1 s, so the cooldown is 1000 ms for the Big Waterspout and for the smaller one.
+  - **Re-trigger cooldown.** That of every pad that throws the player: 4 s, 2.5 s for a rider who comes back from outside
+    the circle ("Airshrooms and Jumpshrooms", above).
   - **Other players in the circle.** Unchanged from the pad path: a kind 11 row is listed for the caster only
     (`lifts_player?`, the caster is the player), so a bystander in the circle is neither lifted nor credited. Checked by
     the bystander case in `waterspout_launch_test.exs` and by the second-player case in `waterspout_launch_zone_test.exs`.
@@ -22984,11 +23550,78 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   imbuement is given while the item is worn (checked on entering a zone and on every inventory change, so an abandoned
   one comes back); a step counts only while an item asking for that quest next is
   worn; one completion counts for every worn item asking for that quest; the progress is kept on the item, and the quest is taken again for another item; the server
-  completes the quest itself. Only quests whose objectives are all kills are offered; collect, activate, enter,
-  dungeon and PvP imbuements, and rewards other than a property (item special, quality, item level, rune slot), are not
+  completes the quest itself. Offered are quests whose objectives are all kills, and the collecting ones below;
+  activate, enter, dungeon and PvP imbuements, and rewards other than a property or an item special (quality, item level, rune slot), are not
   done. The client's tooltip never marks an imbuement done: its stat code reads the count from a field that no path
   found in the client fills. Where: `BezgelorWorld.Imbuements`, `Zone.PlayerQuests.imbuements_changed/1`. Status:
   designed.
+
+- **Collecting imbuements** (2026-12-23). A VirtualCollect (32) step of an imbuement is done as any other: a kill
+  leaves the item as loot and the pickup counts ("A kill leaves a collecting step's item as loot"), an object counts
+  at its use. The item must be worn, and not broken, for the kill, the pickup and the use; the last one finishes the
+  imbuement, and its reward is given at once (for an item special see the next entry). Sixteen are offered
+  (`Imbuements.collecting/0`): 9265, 9276, 9281, 9284, 9285, 9297, 9298, 9300, 9301, 9302, 9303, 9304, 9306, 9351,
+  9543 and 9544. "Firewalker with Me" (9284) names its Flamewalkers by faction (TargetGroup 8419, faction 1115); such
+  a group now counts for every VirtualCollect step a kill serves (also the souls of Arcterra, 10063, 10064 and 10104).
+  The nests of "Eager Egg Hunt" (9304) are three objects the client names "Vind Eggs (1)", "(2)" and "(3)", and hold
+  as many eggs: the archive's four places of the first and six of the others, taken as the second, make the sixteen
+  eggs of the step and the ten nests of its hidden one (derived). "Incongruous Implications" (9276) names no objects;
+  the client has four, "Incongruous" Plushie, Pillow, Cushion and Item (53556, 53558, 53568, 53569), whose visibility
+  prerequisite (23703) names the quest. They are placed where Jabbithole's archive
+  ([Datacube](https://datacube.nexus), creatures 24753, 24754, 24756 and 24757) saw them, 29 places after leaving out
+  those within 5 m of another, all inside the step's marker (`designed_scenery.json`; the heights are ours). Three are
+  used with F. The Plushie has no activate spell: the client writes "Activate" beside it but sends nothing for the
+  key, so it is taken by running into it, as the pages of The Burned Journal are. "Baron of the North" (9351) asks for
+  three shards; each shrine boss of War of the Wilds leaves one. "Preventative Medicine" (9298) names the Antidote
+  Vial by id and its "Toxiplast Chua" by name: we count the Biotech (17911) and the Microchemist (17913) of the same
+  site (derived). Not offered, since a player cannot finish or reach them: "Silver Sanctuary" (9289), "Subroutine
+  Execution" (9437), both "Flight Of Fancy" (9474, 9480) and "Temporal Trinkets" (9703), which come after imbuements
+  that are not offered; both "Monster Hunting" (9695, 9696), which no item carries. Where: `BezgelorWorld.Imbuements`,
+  `Quest.ObjectiveRules.pieces/1`, `Zone.PlayerQuests.virtual_looted/4` and `activated/5`. Status: reference (the
+  steps, the units), designed (when the reward is given).
+- **An imbuement's item special is a passive on the wearer while the item is worn and not broken** (2026-12-23). An
+  ItemImbuementReward of type 1 names an ItemSpecial, whose `spell4IdOnEquip` is a passive with a trigger (82314,
+  "Rune Special - Shield - DPS - Supercharged"). The zone puts it on the wearer as it does a rune set's bonus spell
+  (`EquipmentRefresh.sync_set_spells/4`), from the imbuements done on each worn item (`Imbuements.spells/2`), also at
+  the wake of a player who was dead when the imbuement was done: the rewards of 9281, 9301, 9351 and 9544, and of
+  9352, 9359 and 9360, whose steps are kills. None of the six specials is on its wearer in a PvP instance or a
+  warplot: "Disabled while in PvP instances" (texts 701066, 701084, 702684, 702687, 702703 and 702709). Those of 31 of
+  the 44 items, among them all 21 of 9544, wait for Proc trigger 115: "When your shields are destroyed, deal ...
+  damage to enemies" (82323, text 702684) and "... restore ... health to yourself and allies" (82325, text 702687).
+  The zone reports it when a hit takes a player's shield from some to none, and the two discharges reach the units
+  within 10 m of the wearer (AoE constraints 388, `AoeTargets.starts_at_caster?/1`). These two and the Esper's
+  Feedback (57191) listen (`Spell.Procs`, `@shield_depleted_amps`). Known gap: the client's 50 other rows with this
+  trigger are not read, among them the Stalker's Explosive Shields, older item specials (Resurgence, Counterlash,
+  Recharge, Reflexive ...) and other AMPs. "Supercharged" (82314), "Transistor" (82318) and "Energized Restoration"
+  (82336), on nine items, cost their wearer shield (effect type 138, DamageShields, 30 times the level budget by the
+  client's formula): the zone takes it unmitigated, and the shield's reboot time starts again; it counts as no one's
+  hit. The client has two more spells with this effect, which nothing casts yet: Reserve Capacitor (82322, by trigger
+  150) and the Warrior's rune set Energized Arms (82710, by a trigger 10 row of 82706), 5 % and 10 % of the maximum
+  shield by their parameters. Status: reference (the spells, the trigger's meaning from the texts, the value),
+  designed (no mitigation, the reboot time), derived (that the zone puts these passives on as a rune set's).
+- **"An Earnest Request" (9306): the ghost leads the way** (2026-12-23). The step "Carry the Cassian Urn to the
+  hilltop graveyard" (17791) names the "Cassian Ghost Guide" (54896), whose visibility prerequisite (24841) asks that
+  it is open. Its lines say that she leads: "You! Grab that urn and follow me." (565087) beside the urn, "There's no
+  time to waste! But be careful with that urn" (525878) as she sets out, "Not much further. Oh, but I did pick a
+  lovely view for my burial site." (525880) near the end, "Finally. Buried in my proper grave" (565775) at the
+  graveyard, "How can you possibly expect me to get to my grave alone? Return to me at once, fool!" (538352) to a
+  player who falls behind and "I'll be back where you found me. Do it properly, next time." (538350) to one she has
+  lost. The first is said to a player within 15 m of the start of the way while the step before the walk is open, once
+  each time they enter the zone; the one near the end when four fifths of the way's points are behind her. She walks
+  Spline2 17765 as an escort (`BezgelorWorld.Escorts`), 279 m that nothing else uses, from the urn over the client's
+  own bridge, up to 23 m above the ravine, to the graveyard, and the step is done when she arrives, if the item is
+  worn then; if not, it stays open and she sets out again while the player is near. Others nearby see and hear her
+  too. The eleven places where Jabbithole's archive ([Datacube](https://datacube.nexus), creature 23936) saw her all
+  lie within 5 m of it. She calls a player who falls behind once, and again only when they had caught up to half of
+  the distance she waits at. The client's timed challenge "IMBUEMENT: An Urnest Request" (1054, "Carry the Cassian Urn
+  to the graveyard before time runs out") names no target, and its indicator is its own start, so standing at the urn
+  does not complete it: the end of the walk does (`challenge_id`). It can start for a player who walks up to the urn
+  without the quest, and then runs out. Its five minutes are the server's default. The walk itself has no time limit:
+  when the challenge fails, she walks on. Where: `escort_routes.json`, `designed_scenery.json`, `scripts/escorts.ex`.
+  No client table names the speaker of the lines; that they are hers follows from the words. Status: reference (the
+  units, the words of the lines, the places), derived (that she leads, and her way and speed), guess (that the lines
+  are hers, when she speaks, the distances, the 60 s until the urn is back, and that the walk has no time limit of its
+  own), designed (the five minutes of the challenge).
 
 ## Celestion portal back to Everstar Grove
 
@@ -23062,6 +23695,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (`{:error, :locked}`), and the hooks refuse it with the invalid-option code. The price 75 is our choice between the
   30 of the consumables and the 100 of the Orbitron mount; the client gives the item no buy price. Where:
   `Housing.Rules.remodel/3`. Status: derived (the lock). The second Orbitron (92114) stays off sale.
+- **A holiday's remodel options can be bought while its live event is on** (HousingWallpaperInfo 188 "Shade's Eve
+  Supernatural", 189 "Things That Go Bump in the Night" and 243 "Holiday Cheer, For Money!"). Their
+  `prerequisiteIdUnlock` (35911, 38855) asks for a PublicEvent (type 117), 648 Shade's Eve or 671 Winterfest. The
+  server counts it as met while the event of ours that carries that id is on. A bought option stays the
+  residence's after the event. Where: `LiveEvents.public_event_ids/0`, `Zone.HousingHooks`. Status: derived (the
+  lock); when an event is on is ours (`docs/design/live-events.md`).
 - **The Winterfest city dailies are not in `designed_spawns.json`** (2026-12-19): the generator leaves repeatable
   quests out unless `PLACED_REPEATABLES` names them, and these units stand only while the event is on, so they go
   in the live event's file instead (`BezgelorWorld.LiveEvents.spawn_defs/1` puts them up and takes them down).
@@ -23074,7 +23713,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   decision (no exception for these two).
   **The player's own bar comes back when the uniform goes off:** by "Remove the Outfit", and by itself when the quest is
   handed in, dropped or failed (before, the uniform stayed on). A player who leaves the zone or logs out
-  is told that the slot is empty, as for the bar of any suit, since an aura is not carried from a zone. Death does not
+  is told that the slot is empty, as for the bar of any suit, since the uniform's aura is not persistent and is not
+  carried from a zone. Death does not
   take the uniform off ("Auras at death"), so its bar stays with it. Basis: a player without their own abilities has to
   get them back; the client has no row that ends the uniform with the quest. Where:
   `Scripts.DiceyDeliveriesUniformOff`, `Zone.Instance` `bars_left/2`. Status: guess.
@@ -23312,8 +23952,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   down, raised out of the terrain). A circuit is drawn again, smaller each time (1, 0.8, 0.6, 0.45, 0.3 of the
   radius, twice each), when one of its legs passes within 2 m of a unit the instance places (shoppers, clerks, nests;
   the unit beside the slank's own home is not counted); where none is clear the first stands. A Nest Slank's circuit is seeded by its nest's place and its number, keeps every point at least 4 m from the nest (a slank that paced beside its nest never ran out) and is drawn up to 40 times at each of three sizes (1, 0.8, 0.65) before a smaller one is tried. The 2 m, the shares and
-  the draws are our choice. Not knowable: the client map's own props (hedges, planters, the wheel's frame) are in no
-  file we have, so a leg may still run through one. Provenance `guess`. Status: designed.
+  the draws are our choice. Not covered: the client map's own props (hedges, planters, the wheel's frame) are not in
+  the terrain file, so a leg may still run through one. Provenance `guess`. Status: designed.
 - **A caught slank lies in the net and counts once** (2026-12-21). Retail (recordings, B and H): "a slank in it lies in
   a yellow net, shows 'Disable', and counts"; 20 catches finish the step, 5% each. The client's rows: the catcher is
   Spell4 77191 (cooldown 4 s, 20 m), a Proxy to 77192 whose rows are a RavelSignal, SetBusy, Fluff and a CCStateSet of
@@ -24369,3 +25009,20 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
 - **Known limit.** A player who is dead when the event starts and wakes in place sees the sky at the next zone change
   or login.
 - Code: `BezgelorWorld.Zone.LiveEventAuras`. Tests: `test/live_events/winterfest_skies_test.exs`.
+
+## The player's unit id changes with the world (2026-12-23)
+
+- **A player's unit has two ids, `0x2000_0000 + character id` and `0x3000_0000 + character id`.** The two
+  ranges differ in bit 28, leaving all 28 lower bits for the character. Every
+  world change (a teleport that does not move the player in place, `Teleport.in_world?/2`; a Holo-Crypt wake is one)
+  switches to the other one. Why: the client's player frame binds its buff bars
+  when the player's unit is another one than before (`UI/TargetFrame/TargetFrame.lua`, `UnitFrames:OnFrame`), and
+  units compare by id (WildStar64.exe 0x140662550). With one id for the whole session the bars stay empty after the
+  first world change. NexusForever numbers the units of each map from the map's own counter (`BaseMap.cs`), so its
+  players are numbered anew on each map; ours keeps the character readable from the id. Where:
+  `BezgelorCore.EntityId.next_player/1`, called by `BezgelorProtocol.Teleport`. Status: NF deviation (two fixed ids
+  in turn instead of a counter).
+- **A zone the player comes back to renames what it kept under the old id (loot, threat, credit for kills, auras,
+  units that are the player's alone, uncovered discoveries, used event units, scripts, public events) once, at the
+  entry.** Why: the zone's records are keyed by unit id. Where:
+  `BezgelorWorld.Zone.ReturningPlayer`. Status: designed.
