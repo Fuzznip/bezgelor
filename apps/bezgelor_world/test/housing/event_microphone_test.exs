@@ -12,8 +12,8 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorDb.Housing, as: Db
-  alias BezgelorProtocol.PacketReader
-  alias BezgelorWorld.{Housing, Instances, LiveEvents}
+  alias BezgelorProtocol.{CreatureView, PacketReader}
+  alias BezgelorWorld.{CreatureViewers, Housing, Instances, LiveEvents}
   alias BezgelorWorld.Quest.{MemoryStore, ResidenceSteps}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -176,11 +176,17 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
     decor = placed_microphone(plot, {23.5, 0.29, 39.85})
     {:ok, [%{id: id}]} = Db.insert_decor(ctx.rid, [%{decor | scale: 2.0}])
     key = {world, instance} = home(ctx.rid)
-    host = join(key, ctx.host, forwarder(:owner))
+    owner = forwarder(:owner)
+    visitor = forwarder(:visitor)
+    host = join(key, ctx.host, owner)
     give(ctx.guest, @dominion)
-    join(key, ctx.guest, forwarder(:visitor))
+    join(key, ctx.guest, visitor)
     original = attached(:visitor, ctx.rid, id)
     assert attached(:owner, ctx.rid, id) == original
+
+    # Both connections already know the old unit. Neither player moves during either edit.
+    for pid <- [owner, visitor], do: CreatureViewers.add(original, pid)
+    on_exit(fn -> Enum.each([owner, visitor], &CreatureViewers.remove_all/1) end)
 
     session = %{world_id: world, instance_id: instance, entity_guid: host}
     Housing.zone_request(session, {:edit_mode, true})
@@ -200,13 +206,70 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
     }
 
     Housing.zone_request(session, {:decor_update, 1, [move]})
-    moved = attached(:owner, ctx.rid, id)
-    assert attached(:visitor, ctx.rid, id) == moved
-    refute moved == original
-    assert Instance.get_creature(key, original) == nil
+    moved = replacement(key, ctx.rid, id, original)
     assert [%{id: ^id, scale: 2.0, x: 25.0}] = Db.load(ctx.rid).decor
     assert %{display_info: 27_637, scale: scale} = Instance.get_creature(key, moved).spawn_def
     assert_in_delta scale, 0.666, 0.000001
+
+    Housing.zone_request(session, {:decor_update, 1, [%{move | scale: 1.0}]})
+    resized = replacement(key, ctx.rid, id, moved)
+    assert [%{id: ^id, scale: 1.0}] = Db.load(ctx.rid).decor
+
+    # A new visitor without the quest sees only the placed microphone, at its new size.
+    {_, late} = account_with_character()
+    at = place(key, resized)
+    guid = join(key, late, forwarder(:late), at)
+    assert attached(:late, ctx.rid, id) == resized
+
+    try do
+      {packets, view} = CreatureView.enter_world(%{entity_guid: guid, instance_id: instance}, world, at)
+
+      microphones =
+        for unit <- view.visible_creatures,
+            Instance.get_creature(key, unit).entity.creature_id == @mic,
+            do: unit
+
+      assert microphones == [resized]
+      creature = Instance.get_creature(key, resized)
+      assert_in_delta creature.spawn_def.scale, 0.333, 0.000001
+
+      creates =
+        for {:server_entity_create, <<^resized::little-32, _::bits>> = bytes} <- packets, do: bytes
+
+      assert [{:server_entity_create, expected} | _] = CreatureView.packets_for(creature)
+      assert creates == [expected]
+    after
+      CreatureView.clear(%{})
+    end
+  end
+
+  defp replacement(key, residence, decor, old) do
+    # Read back the result of the edit from the zone before checking both connections.
+    assert Instance.get_creature(key, old) == nil
+    new = attached(:owner, residence, decor)
+    assert attached(:visitor, residence, decor) == new
+    refute old == new
+
+    # The same connection forwards the destroy and create before the attachment.
+    for who <- [:owner, :visitor] do
+      assert_received {^who, :server_entity_destroy, <<^old::little-32, _::bits>>}
+    end
+
+    missing =
+      for who <- [:owner, :visitor],
+          not received_create?(who, new),
+          do: who
+
+    assert missing == [], "missing ServerEntityCreate for stationary players #{inspect(missing)}"
+    new
+  end
+
+  defp received_create?(who, unit) do
+    receive do
+      {^who, :server_entity_create, <<^unit::little-32, _::bits>>} -> true
+    after
+      0 -> false
+    end
   end
 
   defp attached(who, residence, decor) do
