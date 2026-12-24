@@ -13,7 +13,7 @@ Of the **30,030** pieces of generated data on this page, **5,640** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,340 | 47.8% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 10,050 | 33.5% |
 
-Besides the data, 3,137 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 793 of them are guesses or still to be tuned.
+Besides the data, 3,142 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 793 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -124,7 +124,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 37 | 1.6% | 60 / 408 |
+| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 37 | 1.6% | 60 / 411 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 307 | 384 | 302 | 30.4% | 69 / 396 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 622 | 2,856 | 1,045 | 23.1% | 62 / 327 |
@@ -134,8 +134,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 22 / 113 |
 | [Housing](#housing) | 6 | 447 | 6 | 1.3% | 41 / 90 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 110 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 415 / 1,108 |
-| **All** | 5,640 | 14,340 | 10,050 | 33.5% | 793 / 3,137 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 415 / 1,110 |
+| **All** | 5,640 | 14,340 | 10,050 | 33.5% | 793 / 3,142 |
 
 ## Combat and classes
 
@@ -178,7 +178,7 @@ The guesses, from `creature_pre_fight_look.json`:
 
 ### Combat and classes: chosen in code
 
-408 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 245 designed with a stated basis, 17 deviations from NexusForever, 86 taken from the client.
+411 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 246 designed with a stated basis, 17 deviations from NexusForever, 88 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -191,7 +191,7 @@ The guesses, from `creature_pre_fight_look.json`:
 | Movement: position save | 6 | 4 | 2 | 0 | 0 |
 | Movement: search squares | 4 | 1 | 3 | 0 | 0 |
 | Movement: sprint and dash | 16 | 3 | 11 | 0 | 2 |
-| Spells: auras and effects | 175 | 23 | 104 | 2 | 46 |
+| Spells: auras and effects | 178 | 23 | 105 | 2 | 48 |
 
 The guesses and the values still to tune:
 
@@ -8150,7 +8150,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-1,108 entries in the [designed-values register](../design/designed-values.md): 415 guess or to tune, 593 designed with a stated basis, 5 deviations from NexusForever, 95 taken from the client.
+1,110 entries in the [designed-values register](../design/designed-values.md): 415 guess or to tune, 594 designed with a stated basis, 6 deviations from NexusForever, 95 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -8224,6 +8224,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | The level-50 rule in the SuperMall (Winterfest 1.2.7) | 10 | 1 | 9 | 0 | 0 |
 | The look of the unit a player used | 1 | 0 | 1 | 0 | 0 |
 | The platforms of the Exanite Resonance Tower | 1 | 0 | 0 | 0 | 1 |
+| The player's unit id changes with the world (2026-12-23) | 2 | 0 | 1 | 1 | 0 |
 | The rings of Resonance Runner | 1 | 0 | 0 | 0 | 1 |
 | The vista and challenge trampolines | 1 | 1 | 0 | 0 | 0 |
 | Trampolines lift any player they land on | 4 | 0 | 3 | 0 | 1 |
