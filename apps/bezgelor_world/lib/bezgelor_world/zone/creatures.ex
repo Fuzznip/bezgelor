@@ -1317,6 +1317,11 @@ defmodule BezgelorWorld.Zone.Creatures do
     # CreatureCombat.touch/3).
     creature_state =
       cond do
+        # (a script's unit that does not fight back but whose kill is shared: a running Blackheart Detonator)
+        match?(%{script_flags: %{never_fights: true, shared_kill: true}}, creature_state) ->
+          hitters = Enum.reject([attacker_guid, pet_owner(cs, attacker_guid)], &is_nil/1)
+          update_in(creature_state.ai.combat_participants, &MapSet.union(&1, MapSet.new(hitters)))
+
         not fights?(creature_state) ->
           creature_state
 

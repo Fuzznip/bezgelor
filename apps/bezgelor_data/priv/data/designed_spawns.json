@@ -6871,6 +6871,56 @@
   },
   {
    "world_id": 22,
+   "creature_id": 28280,
+   "entity_type": 10,
+   "position": [
+    -2064.666,
+    -929.931,
+    -735.962
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1390,
+   "display_info": 21780,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 6346,
+   "role": "cast",
+   "basis": "objective 9724 marker (WorldLocation2 21653): the hut the detonator is set off at (#3209)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 28337,
+   "entity_type": 0,
+   "position": [
+    -2064.666,
+    -929.931,
+    -735.962
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1390,
+   "display_info": 24497,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 6346,
+   "role": "cast",
+   "basis": "objective 9724 marker (WorldLocation2 21653): the fire at the hut once it has gone off (#3209); corrected by hand: on the step's marker (WorldLocation2 21653), where a recording has the fire after the hand-in: the camera of two of its frames, solved from the map's props in view, puts it there and not on one of the three huts round it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 28381,
    "entity_type": 0,
    "position": [

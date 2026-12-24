@@ -6269,6 +6269,52 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handler), `scripts/call_of_the_guardian.ex`. Status: designed, client check
   pending (the guardian's model and swing, the wreck's transition, the refusal
   message).
+- **Projectionbots (6346 "Detonator Duplicates", GitHub #3209; 6440 "Dominion Reserves").** A Projectionbot Supply
+  (Creature2 29491 for 6346, 28231 for 6440) puts the player who uses it in a small probe (28230 on UnitVehicle 385,
+  29059 on 389) with an action bar of its own (ActionBarShortcutSet 265: Clone 32888, Detonate 32900, Sever Connection
+  77161; set 271: Target Projection Creator 33665, Sever Connection). Evidence: the rows' quest tags, the supplies'
+  prerequisites 10591 and 10590 (the quest accepted, not in that vehicle), and a recording of both quests (2016,
+  https://www.youtube.com/watch?v=782m0q1wDZ4, 15:50 to 18:35). No table links supply, probe and bar: the link is
+  derived. Before, 6346 could not be done and 6440 had its spell on the quest tracker, on foot.
+  - *The end of the connection (reference).* The recording has the player on foot beside the supply 1.1 to 1.4 s after
+    the detonation and 2.6 s after the last projection. The rule (derived from "Terminating remote connection to
+    projectionbot!"): the pilot is put back where they used the supply by Sever Connection, the vehicle's own exit, the
+    quest's end or abandonment; a pilot who logs out is stored there too. A hit does not end it (as on the rocket bike).
+    The spells of the bar end with the ride, so the detonator's look goes with it. A supply stays usable while its quest
+    is open. Idle creatures leave the pilot alone while the ride lasts (`Zone.Mounts.aggro_immune?/1`): read from the
+    recording; the client gives these two vehicles no spell for it, as it gives the Securitybot (49814).
+  - *Clone (derived).* It counts for any creature of its cast group (TargetGroup 3123): the running detonators 27456 and
+    those that stand in the village, 28170. The look is seen 4 s after the cast, the delayTime of its row, as the
+    recording shows; it does not land on a pilot who is out of the bot by then. The delay holds for every Disguise row
+    that lands on a player with a later delayTime than its spell's earliest row (`Spell.Caster` `late_look/5`).
+    Chosen: it is sent **0.8 s** early (`@look_lead_ms`), or at once when it is late by less, because our client showed a
+    new model 0.5 to 0.9 s after the packet. Sent at 4 s it came after the spell's own hologram (VisualEffect 14182, startDelay 4200), which was then
+    lost with the old model: the detonator stood there in its own colours, where the recording has it blue.
+  - *The bot is what is seen (reference).* In the recording Clone's beam runs from the bot to the detonator, the glow is on
+    the detonator and the bot becomes the hologram. So the start of a spell of the bot's bar names the bot as the caster,
+    that of a spell aimed at a unit names this unit as the primary target, and the Go lists the bot in the pilot's place
+    (`Spell.Caster` `as_shown/3`). The bot takes the pilot's Disguise (`Zone.Mounts.dress/2`). Named after the pilot, who
+    is inside and not drawn, none of it showed in the client.
+  - *Detonate (derived).* It takes the hut's target unit 28280 within 10 m (Spell4AoeTargetConstraints 169, TargetGroup
+    3138) and is refused without Clone's look (prerequisite 13624). Away from the hut the projection is spent and the
+    connection ends without the step (its row 65745 signals the caster): that part was not recorded.
+  - *The hut (derived).* 28280 stands on the step's one marker (WorldLocation2 21653), where the recording shows its
+    ring. The "Fire Unit" 28337, visible from the quest's achievement on, burns on the same spot: the recording passes
+    the fire after the hand-in, and the camera of two of its frames, solved from the map's props in view, puts it on the
+    marker rather than on one of the three huts round it.
+  Where: `quest/remote_probes.ex`, `scripts/remote_probes.ex`, `scripts/detonator_duplicates.ex`,
+  `zone/mounts.ex` (`@vehicle_bars`, `bar_spells/1`, `@aggro_immune_vehicles`),
+  `zone/instance.ex` (`return_pilot/4`). Status: reference for the recorded times, derived for the links, designed (how
+  long a panel and the copy stay, where the copy stands, how early the look is sent).
+- **Blackheart Detonators (27456, Gildgrass Battlefront; quests 6332 and 6346).** They run from the village to the
+  manor's wall along the client's splines 7738 and 7739 at 10 m/s (capture), blow up there and come again. Evidence: the
+  capture has on each route one on its way and one at the start; in the recording above the west wall is hit at 14:09.5,
+  14:52.8 and 17:47.3, every 21.8 s, the east wall 0.8 s after the west one. The blast is Creature2 28143 "Invis Unit -
+  Detonator FX UNIT". Designed: the next one appears 2 s after the last has set off, the blast unit stands until the
+  next blast, the routes rest while no player is within 250 m of the field, a detonator does not turn on a player who
+  hits it and everyone who hit it shares its kill, and one held up on its way (a stun) blows up when it reaches the
+  wall, up to 20 s late. Before, the four captured units ran once or not at all. Where:
+  `scripts/blackheart_detonators.ex`. Status: reference (routes, speed, period), designed (the rest).
 - **A spell cast at the units of SucceedCSI objectives is their quest ability
   (Dominion Reserves 6440, "Create a projection of the Dominion Corporal").**
   QuestObjectives 9915-9917 are SucceedCSI (12) on units with no activate spell

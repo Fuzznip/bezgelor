@@ -113,7 +113,8 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
           Map.get(a, :designed, false) or Map.get(b, :designed, false),
           not poxbrew_cage_pair?(world, a, b),
           not exo_lab_cage_pair?(world, a, b),
-          not exo_lab_hologram_pair?(world, a, b) do
+          not exo_lab_hologram_pair?(world, a, b),
+          not blackheart_hut_pair?(world, a, b) do
         {world, a.creature_id, Map.get(a, :designed, false), b.creature_id,
          Map.get(b, :designed, false), Float.round(distance(a.position, b.position), 3)}
       end
@@ -173,6 +174,11 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
         Enum.any?(@exo_lab_holograms, &(MapSet.member?(&1, a) and MapSet.member?(&1, b)))
 
   defp exo_lab_hologram_pair?(_world, _a, _b), do: false
+
+  # Detonator Duplicates (6346): the hut's target unit, shown while its step is open, and the fire that burns in its
+  # place once the quest is achieved. Their gates exclude each other.
+  defp blackheart_hut_pair?(22, %{creature_id: a}, %{creature_id: b}), do: Enum.sort([a, b]) == [28_280, 28_337]
+  defp blackheart_hut_pair?(_world, _a, _b), do: false
 
   defp overlaps_within(defs, radius) do
     defs

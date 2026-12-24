@@ -235,11 +235,19 @@ ON_UNIT_OBJECTIVES = {
     14310: (38061, 'Firebomb the Forges (7911): the explosives go on the Kel Ulgar Forges (reports 2012, 2510)'),
 }
 # Targets an objective's text speaks of and no column of it names, so no rule above finds them: quest -> (unit, objective,
-# why). One goes on the objective's marker.
+# why). Each unit goes on its objective's marker.
 # "No Refunds" (6779, Ellevar; #2807), objectives 10594-10597: "Use Prototype Veggie Cannon N.0 to shoot veggies at the
 # target near Glitterfur Caravan". The rows have no `data` and no TargetGroup; the target is 31716 ("Veggie Cannon Marker -
 # Personal Phase - Q6779" in its description), never captured. All four mark WorldLocation2 24474 (radius 1).
-TEXT_TARGETS = {6779: (31716, 10594, 'the target of the four Veggie Cannon steps (#2807)')}
+# "Detonator Duplicates" (6346, Auroria; #3209), objective 9724 "Use the Blackheart Detonator at the Skeech huts": the
+# blast (Spell4 32900) is for TargetGroup 3138, the Blackheart Hut 28280 ("Q6346_InvisTarget_PlacedatHuts", shown while
+# the step is open), whose turquoise ring a recording shows at the one marker; and the "Q6346 - Fire Unit" 28337, shown
+# once the quest is achieved, is the hut that burns there afterwards.
+TEXT_TARGETS = [
+    (6779, 31716, 10594, 'the target of the four Veggie Cannon steps (#2807)'),
+    (6346, 28280, 9724, 'the hut the detonator is set off at (#3209)'),
+    (6346, 28337, 9724, 'the fire at the hut once it has gone off (#3209)'),
+]
 # Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
 # the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
 # 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why), or (list of positions, why) for
@@ -268,6 +276,10 @@ LEAD_SEEN = ("where Jabbithole's users saw them, in the camp of their faction (h
              "client's collision mesh; turned to the camp's stage, a guess")
 MARKER_FACING = "turned as the marker is, as the captured singers of the Exiles' quest are"
 CORRECTED_PLACES = {
+    (22, 28337, 6346): ((-2064.666, -929.931, -735.962),
+                        "on the step's marker (WorldLocation2 21653), where a recording has the fire after the hand-in: the "
+                        "camera of two of its frames, solved from the map's props in view, puts it there and not on one of "
+                        "the three huts round it"),
     # "Fallen Stars" (Exile 9621, Dominion 9618; GitHub #3061): the last step's target group holds the leads of both factions,
     # so the first of the two quests, 9618, places all six, on one ring round its camp's marker. Jabbithole's users saw each of them in the
     # camp of their own faction; the height is the floor's in the client's collision mesh. Each looks to the camp's stage
@@ -2399,7 +2411,7 @@ def main():
     place_gated_alternate_receivers()
 
     # TEXT_TARGETS: one unit each, on its objective's marker.
-    for qid, (cid, oid, why) in sorted(TEXT_TARGETS.items()):
+    for qid, cid, oid, why in sorted(TEXT_TARGETS):
         w = wl[objectives[oid]['worldLocationsIdIndicator00']]
         if cid not in spawned_ids[w['worldId']]:
             place_on(w['worldId'], cid, [w], 0, 1, qid, 'cast',

@@ -1662,6 +1662,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           patrol_ground: ground && fn x, z -> ground.(x, z, elem(position, 1)) end
         )
 
+      # (who has hit a unit with a shared kill still has once it sets off)
+      ai =
+        if match?(%{script_flags: %{shared_kill: true}}, c),
+          do: %{ai | combat_participants: c.ai.combat_participants},
+          else: ai
+
       %{c | ai: ai} |> Map.put(:move, nil) |> then(&put_in(&1.entity.position, position))
     end)
   end
@@ -2078,7 +2084,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   defp apply_action(state, key, {:mount, player, creature_id}, effect),
-    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:mount, &1, creature_id}))
+    do: apply_action(state, key, {:mount, player, creature_id, []}, effect)
+
+  defp apply_action(state, key, {:mount, player, creature_id, opts}, effect),
+    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:mount, &1, creature_id, opts}))
 
   defp apply_action(state, key, {:dismount, player}, effect),
     do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1}))
