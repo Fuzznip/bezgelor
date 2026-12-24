@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Combat.MissileImpactTest do
 
   import BezgelorWorld.CombatCase
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 120_000
@@ -117,6 +118,31 @@ defmodule BezgelorWorld.Combat.MissileImpactTest do
   end
 
   @mortar_strike 25_739
+
+  defp mortar_blast?(packets) do
+    Enum.any?(packets, fn
+      {:server_spell_start, data} ->
+        {:ok, _, reader} = PacketReader.read_uint32(PacketReader.new(data))
+        {:ok, spell, _} = PacketReader.read_bits(reader, 18)
+        spell == 41_457
+
+      _ ->
+        false
+    end)
+  end
+
+  test "an empty lane loses its field unit when the shooter leaves before impact", %{zone: zone} do
+    player = enter_player(zone, 1, class: 2, level: 15, position: @pos)
+    Instance.change_vital(zone, player, 6, 50)
+    flush_sent()
+    cast(zone, player, @mortar_strike, 0)
+    assert_receive {:sent, 1, :server_spell_go, _}, 2_000
+    assert [_] = field_units(zone)
+    Instance.leave(zone, player)
+    refute zone_state(zone).player_info[player]
+    eventually(fn -> field_units(zone) == [] end, 2_000, "the old visit left a field unit behind")
+  end
+
   for scenario <- [:same_visit, :new_visit] do
     test "the player who fired the mortar at impact: #{scenario}", ctx do
       zone = ctx.zone
@@ -143,12 +169,13 @@ defmodule BezgelorWorld.Combat.MissileImpactTest do
       end
 
       packets = collect(1_500, 1)
+
       if unquote(scenario) == :new_visit do
         assert health(zone, target) == 100_000
-        refute Enum.any?(packets, &match?({:server_combat_log, _}, &1))
+        refute mortar_blast?(packets)
       else
         assert health(zone, target) < 100_000
-        assert Enum.any?(packets, &match?({:server_combat_log, _}, &1))
+        assert mortar_blast?(packets)
       end
     end
   end
