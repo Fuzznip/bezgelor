@@ -44,6 +44,10 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   # GameFormula 1108 in client build 16042. The zone samples at the same 250 ms cadence.
   @stun_tick_ms 250
   @stun_breakout_percent 65
+  # Absorbs whose tooltip grants an amount "per tick" that "stacks up to" the spell's own cap: Tier 8
+  # Bolster (87531, text 507879, 25 stacks) and Tier 8 Warden (56072, text 507952, 5 stacks). The other
+  # absorbs in a stack group with a cap above 1 have no such text.
+  @adding_absorbs [87_531, 56_072]
 
   @type outbound :: [{:to_all | :to_others | :to_player, atom(), binary()}]
 
@@ -76,10 +80,12 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     info =
       case List.keyfind(events, :added, 0) do
         {:added, %{absorb: _} = added} ->
+          previous = replaced_absorb(events, added)
+
           info
-          |> rebind_recast_absorb(events, added)
+          |> rebind_recast_absorb(previous, added)
           |> PlayerResources.retain_absorbs(after_auras)
-          |> PlayerResources.add_absorb(added, now)
+          |> grant_absorb(previous, added, now)
 
         _ ->
           info
@@ -216,27 +222,29 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
 
   defp auras(info), do: Map.get(info, :auras) || %{}
 
-  # A weaker recast keeps its existing remainder and deadline under the new id.
-  defp rebind_recast_absorb(
-         info,
-         events,
-         %{spell4_id: spell, caster_guid: caster, effect_id: row} = added
-       ) do
-    previous =
-      Enum.find_value(events, fn
-        {:removed,
-         %{spell4_id: ^spell, caster_guid: ^caster, effect_id: ^row, effect_unique_id: id},
-         :replaced} ->
-          id
+  # The same caster's earlier aura of the same absorb row, which `added` replaced, or nil.
+  defp replaced_absorb(events, %{spell4_id: spell, caster_guid: caster, effect_id: row}) do
+    Enum.find_value(events, fn
+      {:removed, %{spell4_id: ^spell, caster_guid: ^caster, effect_id: ^row} = aura, :replaced} ->
+        aura
 
-        _ ->
-          nil
-      end)
-
-    if previous,
-      do: PlayerResources.rebind_absorb(info, previous, added.effect_unique_id),
-      else: info
+      _ ->
+        nil
+    end)
   end
+
+  # A recast keeps its existing remainder and deadline under the new id.
+  defp rebind_recast_absorb(info, nil, _added), do: info
+
+  defp rebind_recast_absorb(info, previous, added),
+    do: PlayerResources.rebind_absorb(info, previous.effect_unique_id, added.effect_unique_id)
+
+  # A stack of an adding absorb goes on top of the remainder. Any other recast keeps the larger of the two.
+  defp grant_absorb(info, %{stacks: stacks}, %{spell4_id: spell} = added, now)
+       when spell in @adding_absorbs,
+       do: PlayerResources.stack_absorb(info, added, stacks, Auras.rule(spell).cap, now)
+
+  defp grant_absorb(info, _previous, added, now), do: PlayerResources.add_absorb(info, added, now)
 
   defp finish(info, guid, before, after_auras, events, now) do
     info = info |> PlayerResources.retain_absorbs(after_auras) |> Map.put(:auras, after_auras)

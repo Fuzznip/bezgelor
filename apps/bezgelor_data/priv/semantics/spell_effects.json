@@ -7226,7 +7226,11 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_auras.ex", "match": "@adding_absorbs",
+         "ids": [87531, 56072], "issue": "#2911",
+         "reason": "The Tier 8 Bolster and Warden tooltips (507879 and 507952) grant an absorb per tick and specify a stack limit. Each tick adds to the remaining pool up to the spell's cap."}
+      ],
       "next_experiment": "Read the 32 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
