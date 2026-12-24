@@ -165,17 +165,6 @@ defmodule BezgelorWorld.E2E.WireReplaySessionTest do
     :server_challenge_update
   ]
 
-  # Progress.Tracker sends the datacube list while the zone sends the entering
-  # player's stats and plane. Neither sender waits for the other. Keep the list
-  # after achievements and never move it past the next unrelated message.
-  @entry_order {:server_achievement_init, :server_datacube_update_list,
-                [
-                  :server_entity_properties_update,
-                  :server_player_health_update,
-                  :server_resurrection_state,
-                  :server_plane_visibility_spell_slinger_void
-                ]}
-
   # With the extracted client data, the zone's creatures are in view: their creation,
   # movement, removal, emotes and visuals depend on their AI and timing. The player's own
   # entity and movement stay compared.
@@ -196,7 +185,8 @@ defmodule BezgelorWorld.E2E.WireReplaySessionTest do
           credentials: {ctx.account.id, ctx.session_key, ctx.email},
           mask: @mask,
           unordered: @unordered,
-          interleave: @entry_order,
+          # Progress.Tracker, the zone and Social.Chat send independently.
+          interleave: :login_datacubes,
           ignore: for(name <- @unit_streams, do: {name, other_unit?}) ++ @creature_streams
         ] ++ opts
       )

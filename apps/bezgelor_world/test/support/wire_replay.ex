@@ -18,6 +18,8 @@ defmodule BezgelorWorld.WireReplay do
   * `interleave: {anchor, message, neighbors}`: just after the first anchor, one
     message may arrive anywhere among the contiguous neighbors. Its body and the
     order of the neighbors are still compared;
+  * `interleave: :login_datacubes`: compare the single empty login snapshot
+    in tracker order, independently of other senders;
   * `ignore: [opcode_name | {opcode_name, pick}]`: messages left out of the comparison
     altogether (a stream whose content depends on timing, such as creature movement);
     with `pick` (a function of the event), only those of the opcode it returns true for.
@@ -110,12 +112,51 @@ defmodule BezgelorWorld.WireReplay do
     end)
   end
 
+  # Tracker sends achievements, the datacube snapshot, then archive and map
+  # data. Don't move the snapshot across a progression update or a world change.
+  @entry_boundaries [
+    :server_achievement_init,
+    :server_achievement_update,
+    :server_realm_first_achievement,
+    :server_datacube_clear_all,
+    :server_datacube_update,
+    :server_datacube_volume_update,
+    :server_galactic_archive_update,
+    :server_galactic_archive_refresh,
+    :server_zone_map,
+    :server_tutorial,
+    :server_titles,
+    :server_title_update,
+    :server_reputation_update,
+    :server_reputation_override_add,
+    :server_reputation_override_remove,
+    :server_change_world,
+    :server_player_entered_world
+  ]
+
   defp interleave(events, nil), do: events
 
+  defp interleave(events, :login_datacubes) do
+    # Two zero counts. Leave populated snapshots, repeats and updates strict.
+    case Enum.filter(events, &(&1.name == :server_datacube_update_list)) do
+      [%{payload: <<0::64>>}] ->
+        after_anchor(events, :server_achievement_init, :server_datacube_update_list, fn event ->
+          event.name not in @entry_boundaries
+        end)
+
+      _ ->
+        events
+    end
+  end
+
   defp interleave(events, {anchor, message, neighbors}) do
+    after_anchor(events, anchor, message, &(&1.name == message or &1.name in neighbors))
+  end
+
+  defp after_anchor(events, anchor, message, in_stream?) do
     case Enum.split_while(events, &(&1.name != anchor)) do
       {before, [start | rest]} ->
-        {run, tail} = Enum.split_while(rest, &(&1.name == message or &1.name in neighbors))
+        {run, tail} = Enum.split_while(rest, in_stream?)
 
         case Enum.split_with(run, &(&1.name == message)) do
           {[one], others} -> before ++ [start, one] ++ others ++ tail
