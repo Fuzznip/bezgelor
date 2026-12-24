@@ -31,6 +31,7 @@ defmodule BezgelorWorld.Warmup do
     {:self_blocking_spells, &BezgelorWorld.Spell.SelfBlocking.spells/0},
     {:live_event_auras, &BezgelorWorld.Zone.LiveEventAuras.spells/0},
     {:objective_rules, &BezgelorWorld.Quest.ObjectiveRules.warm/0},
+    {:kill_clusters, &BezgelorWorld.Quest.KillClusters.warm/0},
     {:checklist_index, &BezgelorWorld.Quest.ChecklistIndex.objective_keys/0},
     {:scan_steps, &BezgelorWorld.Quest.ScanSteps.all/0},
     {:tag_auras, &BezgelorWorld.Quest.TagAuras.givers/0},

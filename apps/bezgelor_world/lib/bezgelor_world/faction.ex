@@ -300,12 +300,13 @@ defmodule BezgelorWorld.Faction do
   @doc """
   Does some content ask the player to kill this creature? A creature whose kill
   advances a quest objective (`Quest.ObjectiveRules.matches?/3` with a kill:
-  KillCreature, KillTargetGroup(s), the "kill named" type, VirtualCollect, a
+  KillCreature, KillTargetGroup(s), the kill cluster type, VirtualCollect, a
   kill-or-use ActivateEntity group, ...; not a Friendly To All unit with an
   activate spell that an ActivateEntity objective names, which the player frees
   or uses: `freed_by_use?/1`), counts for a challenge (Combat,
   General, Item and Collect target groups, `Challenge.creature_groups/1`) or a
-  public event's kill objective (KillTargetGroup, KillClusterTargetGroup), or
+  public event's kill objective (KillTargetGroup, KillClusterTargetGroup, or a unit of the event our
+  definition of it credits for one), or
   that a Soldier holdout or a quest's sends at the player (its waves and bosses). Not a Friendly
   To All unit a quest has the player free from an object before the kill (Firewalker
   Jarrok in his cage, 3166): `Quest.Foes` turns it when that step opens.
@@ -321,8 +322,10 @@ defmodule BezgelorWorld.Faction do
         set =
           quest_kill_targets()
           |> MapSet.union(BezgelorWorld.Quest.ObjectiveRules.designed_kill_units())
+          |> MapSet.union(BezgelorWorld.Quest.KillClusters.all_units())
           |> MapSet.union(challenge_kill_targets())
           |> MapSet.union(event_kill_targets())
+          |> MapSet.union(event_kill_units())
           |> MapSet.union(BezgelorData.Paths.holdout_attackers())
           |> MapSet.union(BezgelorData.QuestHoldouts.attackers())
           |> MapSet.union(BezgelorData.Paths.soldier_kill_targets())
@@ -452,6 +455,32 @@ defmodule BezgelorWorld.Faction do
         id = Map.get(c, :id),
         is_integer(id),
         BezgelorWorld.Challenge.creature_groups(id) != [],
+        into: MapSet.new(),
+        do: id
+  end
+
+  # The units of an event itself that its objective of a kill names in no table: our definitions of the events do
+  # (`credit`). The Overbot of "Loose Ends (Protostar)" (23809, veteran 52097; objective 1400) is spawned Friendly To
+  # All, and the group could not have won Crimelords of Whitevale without a hit on him.
+  @event_unit_kill_types [
+    :kill_event_unit,
+    :kill_event_objective_unit,
+    :kill_cluster_event_unit,
+    :kill_cluster_event_objective_unit
+  ]
+
+  defp event_kill_units do
+    types =
+      for o <- Store.list(:public_event_objectives), into: %{} do
+        {Map.get(o, :id) || Map.get(o, :ID),
+         BezgelorData.PublicEvents.objective_type(Map.get(o, :publicEventObjectiveTypeEnum, 0))}
+      end
+
+    for {_event, definition} <- BezgelorWorld.PublicEvent.Definitions.all(),
+        {objective_id, credit} <- Map.get(definition, :credit) || %{},
+        types[objective_id] in @event_unit_kill_types,
+        id <- Map.get(credit, :kill) || [],
+        not freed_by_use?(id),
         into: MapSet.new(),
         do: id
   end

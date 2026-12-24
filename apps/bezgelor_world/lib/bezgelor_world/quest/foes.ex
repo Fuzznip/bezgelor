@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Quest.Foes do
 
   The rule (designed, docs/design/designed-values.md, Quests): while a player has a quest of one
   side (Quest2 `questPlayerFactionEnum` 0 Exile or 1 Dominion) whose kill objective (KillCreature 2
-  and 46, KillTargetGroup(s) 8 and 16, kill named 15) is active (`QuestLog.objective_active?/3`: the
+  and 46, KillTargetGroup(s) 8 and 16, kill cluster 15) is active (`QuestLog.objective_active?/3`: the
   quest is Accepted, the objective unfinished and not waiting on a sequential step), each live unit of
   a creature that objective counts and that the player cannot fight (`turn?/2`) turns to Faction2 218
   "Hates Player" (`turned_faction/0`): the player sees it as neutral (no row of the player factions
@@ -42,9 +42,9 @@ defmodule BezgelorWorld.Quest.Foes do
 
   alias BezgelorData.{Paths, Store}
   alias BezgelorWorld.Faction
-  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations}
+  alias BezgelorWorld.Quest.{Info, KillClusters, ObjectiveRules, QuestLog, Relations}
 
-  # QuestObjectiveType: KillCreature, KillTargetGroups, kill named, KillTargetGroup, KillCreature2.
+  # QuestObjectiveType: KillCreature, KillTargetGroups, kill cluster, KillTargetGroup, KillCreature2.
   @kill_types [2, 8, 15, 16, 46]
   # QuestObjectiveTypes an activation, use or scan credits (`ObjectiveRules.matches?/3` with
   # `{:activate, creature}`): ActivateEntity, ActivateEntity2, Unknown10, SucceedCSI, the target-group
@@ -55,7 +55,7 @@ defmodule BezgelorWorld.Quest.Foes do
   # Faction2 "Hates Player" (parent 164 NPC).
   @turned_faction 218
 
-  @doc "The QuestObjectiveTypes of a kill: KillCreature, KillTargetGroups, kill named, KillTargetGroup, KillCreature2."
+  @doc "The QuestObjectiveTypes of a kill: KillCreature, KillTargetGroups, kill cluster, KillTargetGroup, KillCreature2."
   @spec kill_types() :: [non_neg_integer()]
   def kill_types, do: @kill_types
 
@@ -130,8 +130,8 @@ defmodule BezgelorWorld.Quest.Foes do
 
   @doc """
   The creatures a kill of which advances `objective` (a `Quest.Info` objective of a kill type):
-  `data` and the members of `data` and of its TargetGroup, as `ObjectiveRules.matches?/3` counts a
-  kill.
+  `data` and the members of `data` and of its TargetGroup, or the units of a kill cluster
+  (`BezgelorWorld.Quest.KillClusters.units/1`), as `ObjectiveRules.matches?/3` counts a kill.
   """
   @spec targets(map()) :: [non_neg_integer()]
   def targets(%{type: type} = objective) when type in @kill_types do
@@ -139,7 +139,8 @@ defmodule BezgelorWorld.Quest.Foes do
     tg = Map.get(objective, :target_group, 0) || 0
 
     ([data | Paths.target_group_creatures(data)] ++
-       Paths.target_group_creatures(tg) ++ faction_group_creatures(objective, data))
+       Paths.target_group_creatures(tg) ++
+       faction_group_creatures(objective, data) ++ KillClusters.units(objective))
     |> Enum.uniq()
     |> Enum.filter(&(is_integer(&1) and &1 > 0))
     |> Enum.filter(&ObjectiveRules.matches?(objective, {:kill, &1}, Relations.target_groups(&1)))

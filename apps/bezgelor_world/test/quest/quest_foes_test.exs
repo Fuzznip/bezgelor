@@ -120,13 +120,13 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
             uniq: true,
             do: id
 
-      # 6591 is the one in the levelling scope; 3012, 3555, 3752 and 3834 are untitled rows and 3731 a
-      # developer's test quest. 3943 (type 16) and 9475 (type 8) name a TargetGroup of type 9, a creature
+      # 6591 is the one in the levelling scope; 3012, 3752 and 3834 are untitled rows (3555 and a developer's test
+      # quest, 3731, have a kill cluster step that names no unit). 3943 (type 16) and 9475 (type 8) name a TargetGroup of type 9, a creature
       # list, which the foes now read (the Truthbound cultists' 5397 found the same gap).
       # 3166's Firewalker Jarrok and 8833's Astrovoid Prisoners (Friendly To All) are held until
       # the cage is opened or the simulation booted (`Faction.kill_target?/1`), so they are foes
       # to turn once freed.
-      assert Enum.sort(found) == [3012, 3166, 3555, 3731, 3752, 3834, 3943, 6591, 8833, 9475]
+      assert Enum.sort(found) == [3012, 3166, 3752, 3834, 3943, 6591, 8833, 9475]
     end
 
     test "every quest the scan-first rule holds back, in the whole client table" do

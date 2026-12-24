@@ -4732,13 +4732,32 @@
     },
     "15": {
       "errors": [],
-      "handled": 26,
+      "handled": 8,
       "routes": {
-        "event": 26
+        "event": 8
       },
       "rows": 26,
-      "unhandled_count": 0,
-      "unhandled_sample": []
+      "unhandled_count": 18,
+      "unhandled_sample": [
+        1518,
+        1890,
+        3156,
+        3776,
+        4085,
+        4570,
+        4782,
+        4785,
+        4786,
+        4796,
+        4797,
+        4802,
+        5276,
+        5564,
+        5914,
+        6069,
+        6133,
+        7949
+      ]
     },
     "16": {
       "errors": [],
@@ -5296,9 +5315,9 @@
       "routes": {
         "equip": 12,
         "escort": 10,
-        "event": 510,
+        "event": 509,
         "follows_previous": 6,
-        "location": 310,
+        "location": 311,
         "purchase": 1,
         "quest_ability": 18,
         "quest_script": 19,

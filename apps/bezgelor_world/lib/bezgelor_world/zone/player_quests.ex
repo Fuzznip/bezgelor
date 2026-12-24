@@ -39,6 +39,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     FinishedQuestSteps,
     Foes,
     Info,
+    KillClusters,
     KillDrops,
     LiveEventGivers,
     ObjectiveRules,
@@ -505,10 +506,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   # `unit_key` (the zone's key of the unit killed, or nil): an objective its activation already
   # advanced for the player does not count its death too (`QuestLog.objective_update_unless_used/4`).
-  @spec creature_killed(map(), non_neg_integer(), term()) :: {map(), outbound()}
-  def creature_killed(info, creature_id, unit_key \\ nil) do
+  # `standing`: the units of its kill cluster that still live (`Zone.KillClusters.standing/3`), which leave a
+  # cluster step open.
+  @spec creature_killed(map(), non_neg_integer(), term(), [non_neg_integer()]) :: {map(), outbound()}
+  def creature_killed(info, creature_id, unit_key \\ nil, standing \\ []) do
     before = log(info)
-    {info, out} = kill_event(info, creature_id, unit_key)
+    {info, out} = kill_event(info, creature_id, unit_key, standing)
     {info, imbued} = complete_imbuements(info)
     {info, drops} = give_drops(info, creature_id, nil, before)
     {info, out ++ imbued ++ drops}
@@ -988,12 +991,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  defp kill_event(info, creature_id, unit_key) do
+  defp kill_event(info, creature_id, unit_key, standing) do
     groups = MapSet.new(Relations.target_groups(creature_id))
 
     # (A step whose item the kill leaves as loot moves at the pickup: `kill_drops/3`, `virtual_looted/4`.)
     match? = fn quest_id, o ->
       not KillDrops.drops?(o) and ObjectiveRules.matches?(o, {:kill, creature_id}, groups) and
+        not KillClusters.unfinished?(o, creature_id, standing) and
         imbuement_worn?(info, quest_id)
     end
 

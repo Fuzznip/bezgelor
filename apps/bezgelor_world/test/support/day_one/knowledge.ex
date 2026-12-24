@@ -459,10 +459,6 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
-  defp real_creature?(id) do
-    creature(id) != nil and not String.starts_with?(creature_name(id) || "", "[TEMPLATE]")
-  end
-
   defp tutorial_projector(zone_id) do
     with %{projectors: projectors, factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       docking = for {_k, f} <- factions, do: f.zone_docking
@@ -607,12 +603,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
            group_members(data) ++ BezgelorWorld.Quest.Relations.faction_group_creatures(data)
          )}
 
-      # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets (ObjectiveRules)
+      # The units of a kill cluster, as the server counts them (its `data` is no creature).
       type == 15 ->
-        {:kill,
-         Enum.uniq(
-           if(real_creature?(data), do: [data], else: group_members(data)) ++ group_members(tg)
-         )}
+        {:kill, BezgelorWorld.Quest.KillClusters.units(o)}
 
       # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
       BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) ->
