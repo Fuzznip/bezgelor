@@ -389,9 +389,18 @@ defmodule BezgelorWorld.Instances do
   defp leave_on_login(character, spawn, return_location, reason) do
     location = return_location || default_return(spawn.world_id, character)
     Logger.info("[Instance] #{character.name} logs in out of world #{spawn.world_id} (#{reason})")
-    safe_db(fn -> BezgelorDb.Instances.clear_return(character.id) end)
-    {Map.merge(location, %{instance_id: @open_world, instance: nil}), %{}}
+    # A previous connection can still be inside. It keeps its return and
+    # can log out there until the new login actually takes the visit.
+    {Map.merge(location, %{instance_id: @open_world, instance: nil, clear_return: true}), %{}}
   end
+
+  @doc "Forget the instance return once a login at the return point has succeeded."
+  def login_admitted(%{spawn_location: %{clear_return: true}, character_id: id}) do
+    safe_db(fn -> BezgelorDb.Instances.clear_return(id) end)
+    :ok
+  end
+
+  def login_admitted(_session), do: :ok
 
   defp login_instance(character, spawn, ret) do
     grace? =
