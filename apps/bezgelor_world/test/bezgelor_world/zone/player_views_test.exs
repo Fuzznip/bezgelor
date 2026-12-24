@@ -89,6 +89,14 @@ defmodule BezgelorWorld.Zone.PlayerViewsTest do
     :ok = Instance.sync_player_views(zone)
   end
 
+  defp cast_kick(zone) do
+    Instance.cast_spell(zone, guid(1), %{spell4_base_id: 38017, tier: 1, client_cast_id: 1})
+
+    # The cast is asynchronous. A call from the same process lets the zone finish
+    # handling it before the test separates the spell packets from the view sync.
+    assert Instance.player_count(zone) == 3
+  end
+
   describe "planning (pure)" do
     @positions %{1 => {0.0, 0.0, 0.0}, 2 => {100.0, 0.0, 0.0}, 3 => {210.0, 0.0, 0.0}, 4 => {230.0, 0.0, 0.0}}
 
@@ -253,7 +261,7 @@ defmodule BezgelorWorld.Zone.PlayerViewsTest do
       drain()
 
       # Kick (Spell4Base 38017): instant, 20 s cooldown.
-      Instance.cast_spell(zone, guid(1), %{spell4_base_id: 38017, tier: 1, client_cast_id: 1})
+      cast_kick(zone)
       sent = drain()
 
       for id <- [1, 2] do
@@ -299,9 +307,10 @@ defmodule BezgelorWorld.Zone.PlayerViewsTest do
       assert count(sent, 2, :server_entity_command) == 1
       assert count(sent, 3, :server_entity_command) == 1
 
-      Instance.cast_spell(zone, guid(1), %{spell4_base_id: 38017, tier: 1, client_cast_id: 1})
+      cast_kick(zone)
       sent = drain()
       assert count(sent, 3, :server_spell_start) == 1
+      assert count(sent, 3, :server_spell_go) == 1
 
       :ok = Instance.sync_player_views(zone)
       assert drain() == []
