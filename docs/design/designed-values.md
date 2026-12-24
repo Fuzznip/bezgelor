@@ -5196,12 +5196,45 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   class of "The cure worked!" (above): each row is a visible, required, sequential ActivateEntity step with nothing to
   use, the scene retail's script played once the step before it was done, and it now completes with that step.
   "Wait for Sergeant Kara's arrival in Stormwing Fortress" (Secure Landing 4676, objective 6459, after "Move to a safe
-  spot"), "Escape from the Terraformer in the Blasted Fields" (Mutually Assured Destruction 5727, 13692, after
-  decrypting the Terraformer's data) and "Behold the Thought Forge activation in Shiverskull Tower" (Forging Ahead
-  10425 and 10431, 21183 and 21182, after accessing the Thought Forge). Each was audited on its own: the scene has no
-  task of its own for the player (a wait, an escape that follows the shutdown, an activation to watch). Where:
+  spot") and "Behold the Thought Forge activation in Shiverskull Tower" (Forging Ahead 10425 and 10431, 21183 and 21182,
+  after accessing the Thought Forge). Each was audited on its own: the scene has no task of its own for the player (a
+  wait, an activation to watch). "Escape from the Terraformer" (5727) was a third until its scene was built ("Mutually
+  Assured Destruction", 2026-12-24). Where:
   `quest/objective_rules.ex` `@follow_up_stand_ins`; `tools/research/type5_objectives.py` STAND_INS. Status:
   designed stand-in; client check: each quest completes in game.
+- **"Mutually Assured Destruction": the jetpack, the climb and the escape from the Terraformer** (2026-12-24, GitHub #3349,
+  report 3745; 5707 Exile, 5727 Dominion). Read from two recordings of the Dominion quest, FlamingGnats 27 (2018,
+  https://www.youtube.com/watch?v=uueIsInCGe8&t=2626s, 43:46 to 48:20) and BezScemy, Medic Gameplay Part 20 (2016,
+  https://www.youtube.com/watch?v=FZv9IY_ZUGE&t=2536s, from the console on), and from the client's tables. No recording of the
+  Exile quest was found: it has the same spells, console, tower and conditions, and runs at the same times (guess).
+  - *The pack.* A unit that is offered only while its quest is on and the player is NOT under spell S, and has only the generic
+    activate spell 1817, gives S when used (`Quest.TagAuras.handed_over/1`; derived). By the tables that is the fallen
+    soldiers' jetpacks (45445, 45446: action bar 44437), the two dispensers of 4760 (17478, 17602: ten second tags its patients
+    ask for) and the AI Module Generator of 5646 (24829), which the rule of "A quest step's unit gives the spell the next step's
+    units ask for" finds too. Left out: the Poisoned Farmers of 4745, whose tag nothing here takes off as the farmer arrives.
+    The soldiers lie on the step's markers, WorldLocation2 37311 and 37309, which no other table explains.
+  - *Where it thrusts.* The thrust (44428) asks for trigger volume 5467, a server table: read as WorldZone 1242, the Blasted
+    Fields, with the places in them (guess). Outside it the button does nothing; what its signal 14855 did there is not known.
+  - *The top.* "Get to the top" (13421, 13414) is done within 8 m of the middle of either platform (WorldLocation2 27839, 27840)
+    and 3 m of its height: in the recording as the player lands, not in the air 14 m and 6 m from the console. The platform's
+    edge was measured in the client, between 7 and 9 m; with the usual 15 m a player who fell past it was given the step.
+  - *The escape*, ms after the console: 0 the warning panel; 1100 Spell4 39262 throws the player up; 3000 the cutscene, 10.5 s,
+    once round on Spline2 10703 (speed 0.05, measured in the client against the recording); 6000 the step is done, for the client shows the broken tower to a player whose
+    quest is achieved; at the end the move to the camp. Read at an eighth of a second. The camps: WorldLocation2 17771, the
+    marker of Inception's Stand, 2.9 m from the Field Medic (45582) the player stands beside in the recording; for the Exiles
+    the row after it, 17772, the marker of Raxen's Holdout (guess, by the pair).
+  - *The challenge up the tower* (979, 981, "Reach the Terraformer platform without using a Jetpack") does not start for who
+    wears the pack (guess, from its text; a recording passes beside the start place with the pack, and no challenge shows),
+    and fails when the pack is taken during it (ours, from its text).
+  - *Ours:* dropping the quest takes the pack; a skipped cutscene ends the scene at once; who comes back to the
+    Blasted Fields with the escape still to do gets the cutscene 1 s later, and who leaves the world between the break and the scene's
+    end is not taken to the camp; a client that never reports the end moves on 15.5 s after the cutscene starts; a
+    player who climbed without the pack is thrown up too.
+  Where: `scripts/mutually_assured_destruction.ex`, `cinematic/terraformer_self_destruct.ex`, `quest/tag_auras.ex`,
+  `spell/prerequisite.ex` `@volume_zones`, `designed_quest_areas.json`, `objective_teleports.json`,
+  `tools/designed_spawns/generate.py` TEXT_TARGETS. Status: guess (volume 5467 as the zone, the Exile quest's times and camp,
+  the pack barring the challenge, the 3 m of height at the top), designed (what else is marked ours),
+  derived (the rest: the recordings and the tables).
 - **"An All-Consuming Passion": the recording lures the Dazed Mutation, the reunion follows, the Dominion units stand
   at the Dominion markers** (2026-12-10, GitHub #969, reports 474, 1779, 1901; production: 8818 and 8806 never
   completed). The lure steps (SucceedCSI 15812 Exile, 15825 Dominion) name a Dazed Mutation (56731, 46429) with no

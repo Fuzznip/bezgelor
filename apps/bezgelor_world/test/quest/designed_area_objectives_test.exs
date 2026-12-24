@@ -144,6 +144,8 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  12591,
                  12734,
                  13147,
+                 13_414,
+                 13_421,
                  13714,
                  14979,
                  15016,

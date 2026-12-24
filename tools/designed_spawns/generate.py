@@ -243,7 +243,13 @@ ON_UNIT_OBJECTIVES = {
 # blast (Spell4 32900) is for TargetGroup 3138, the Blackheart Hut 28280 ("Q6346_InvisTarget_PlacedatHuts", shown while
 # the step is open), whose turquoise ring a recording shows at the one marker; and the "Q6346 - Fire Unit" 28337, shown
 # once the quest is achieved, is the hut that burns there afterwards.
+# "Mutually Assured Destruction" (5707, 5727; #3349): "Find the fallen trooper and use his jetpack, or find another way to get
+# to the top of the Terraformer" is an EnterArea; the soldier with the jetpack (45445 for the Exiles, 45446 for the Dominion,
+# never captured) lies at its marker.
+FALLEN_JETPACK = 'the fallen soldier whose jetpack the step tells the player to use (#3349)'
 TEXT_TARGETS = [
+    (5707, 45445, 13421, FALLEN_JETPACK),
+    (5727, 45446, 13414, FALLEN_JETPACK),
     (6779, 31716, 10594, 'the target of the four Veggie Cannon steps (#2807)'),
     (6346, 28280, 9724, 'the hut the detonator is set off at (#3209)'),
     (6346, 28337, 9724, 'the fire at the hut once it has gone off (#3209)'),

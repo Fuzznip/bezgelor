@@ -228,9 +228,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Other ids stay unhandled. The client's own check fails this type, so the server decides.
 
     * 27 InTriggerVolume ("You are out of bounds") - the player is in the trigger volume `value` (Equal), or
-      is not (NotEqual). The server has no volumes, so it answers for three alone, each read as a zone
+      is not (NotEqual). The server has no volumes, so it answers for four alone, each read as a zone
       (`@volume_zones`): 8222 and 8457, the boost zones of Snowblower Stoppage in Illium and Thayd, as the zone the
-      same rows name beside them, and 8011, the bounds of the rowsdower of "Crafty Critter", as Southern Wilderrun.
+      same rows name beside them, 8011, the bounds of the rowsdower of "Crafty Critter", as Southern Wilderrun,
+      and 5467, the jetpack of Mutually Assured Destruction, as the Blasted Fields (a guess).
       Every other volume stays unhandled, and so does the type for `handled?/1`.
 
     * 27's other volumes, 160 Challenge160 and 293 Unknown293 stay unhandled (see the
@@ -315,7 +316,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # comparison: 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
   # 8011 bounds the rowsdower of "Crafty Critter" (47578: Prerequisite 36553, and 36447, which nothing names). The speed
   # row of the same spell, and of the quest's other potion, names zone 1405, Southern Wilderrun, for the same purpose.
-  @volume_zones %{8_222 => 2_194, 8_457 => 2_554, 8_011 => 1_405}
+  # 5467 is where the jetpack of Mutually Assured Destruction (5707, 5727) thrusts (rows 18259 and 18260 of Spell4 44428) and
+  # the area of the challenges up the Terraformer (979, 981). No prerequisite row names a zone beside it, and the two
+  # challenges are restricted to 143, Central Whitevale, around it: read as 1242, the Blasted Fields, with the two camps at
+  # its edge, which are zones inside it (designed-values.md, "Mutually Assured Destruction").
+  @volume_zones %{8_222 => 2_194, 8_457 => 2_554, 8_011 => 1_405, 5_467 => 1_242}
   @type_random_percent 37
   @type_quest_objective 68
   @type_spell_effect 102

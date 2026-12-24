@@ -40,6 +40,27 @@
    "used_unit": 39962
   },
   {
+   "objective": 13691,
+   "quest": 5707,
+   "label": "Mutually Assured Destruction (Exile): 'Escape from the Terraformer', to Raxen's Holdout after the cutscene",
+   "to": {
+    "world_location": 17772
+   },
+   "provenance": "guess",
+   "derived": "the marker of Raxen's Holdout, WorldLocation2 17772 (radius 88, zone 1251), the row after the one of Inception's Stand where the Dominion's player arrives; no recording of the Exile quest was found (issue 3349).",
+   "basis": "No recording of the Exile quest was found (issue 3349). WorldLocation2 17772, the marker of Raxen's Holdout, is the row after 17771, where the Dominion's player arrives in a recording. A recording of the Exile quest would settle it."
+  },
+  {
+   "objective": 13692,
+   "quest": 5727,
+   "label": "Mutually Assured Destruction (Dominion): 'Escape from the Terraformer', to Inception's Stand after the cutscene",
+   "to": {
+    "world_location": 17771
+   },
+   "provenance": "derived",
+   "derived": "the marker of Inception's Stand, WorldLocation2 17771 (radius 137, zone 1249): in a recording (youtube uueIsInCGe8, 47:51) the player arrives beside the Field Medic 45582, who is captured 2.9 m from it, and the view from there in the client is the recording's (issue 3349)."
+  },
+  {
    "objective": 8999,
    "quest": 5866,
    "label": "A Daring Escape: 'Use the Navigation Controls aboard the Exile Transport Ship in Greyshore' (Navigation Controls 46980, 'Leave Levian Bay for Ellevar Confirmation')",
