@@ -22433,8 +22433,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     the client's path (Spline2 16024) and, on the lower deck, runs off along 16025: from a recording of the live game
     (status: reference). Captain Sabes is mirrored with his own rows, paths and lines (guess). Ours: a complaint every 8 s
     while a player of the quest is within 12 m, a pace of 4.7 m/s, and that the copy at the rail goes after 2 minutes.
+  - **The refrigerators of "Refrigerator Raiders" (8848, 8025).** A Corrupted Fridgelet (51027) comes out of an opened one and
+    attacks: Jabbithole's users saw most of them just in front of a refrigerator (status: derived). That each opening
+    brings one, 1 s later, and none for 60 s after it, is ours: designed.
   Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`,
-  `Scripts.CrashedShipCaptains`.
+  `Scripts.CrashedShipCaptains`, `Scripts.CrashedShipRefrigerators`.
 
 ## The jump pads of the crashed ships
 
