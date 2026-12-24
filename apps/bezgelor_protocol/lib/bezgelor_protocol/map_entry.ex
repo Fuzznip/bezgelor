@@ -80,7 +80,7 @@ defmodule BezgelorProtocol.MapEntry do
   screen waits for ServerInstanceSettings (0x1403b67e0 sets +0x6420), not for
   ServerPlayerCreate. The Ability items are re-sent with ServerItemAdd
   (`AbilityPackets.initial_packets/4`) on every entry. NexusForever sends
-  ServerPlayerCreate on every map entry.
+  ServerPlayerCreate only when the player has no previous map, too.
   (docs/research/2026-10-14-teleport-arrival-and-welcome.md)
   """
   @spec add_to_map(map(), map(), spawn(), map(), keyword()) :: {[{atom(), binary()}], map()}

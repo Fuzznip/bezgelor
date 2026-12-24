@@ -355,6 +355,7 @@ defmodule BezgelorWorld.E2E.BattlegroundSessionTest do
     # the map again (a teleport within an instance reloads it) and enters.
     {b, 797} = change_world(b)
     _ = loaded(b)
+    guid_b = BezgelorCore.EntityId.player(cid_b)
     assert eventually(fn -> match?({:ok, %{health: h}} when h > 3, Instance.get_entity(key, guid_b)) end, 15_000)
     {:ok, back} = Instance.get_entity(key, guid_b)
     assert elem(back.position, 2) > 250, "back at the Blue start: #{inspect(back.position)}"

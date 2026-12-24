@@ -1420,7 +1420,11 @@ defmodule BezgelorProtocol.Connection do
         :let_off,
         :place_on_leave,
         :position_saved_at,
-        :logout
+        :logout,
+        # A world change that was loading, with what it carries (cooldowns, buffs): not for the next character.
+        :pending_teleport,
+        :carried_cooldowns,
+        :in_world
       ])
     )
   end
