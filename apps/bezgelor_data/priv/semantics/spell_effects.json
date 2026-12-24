@@ -3685,6 +3685,13 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
+          "match": "defp weightless?(%{dataBits00: 130",
+          "ids": [130],
+          "issue": "#1256",
+          "reason": "A GravityMultiplier row of 0 takes the gravity away: Drone Glide 55659, whose drone hangs in the air in a recording. A multiplier of 0 in the rows of other properties is read as none, as before."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
           "match": "@verified_stack_flats",
           "ids": [91462, 138554, 138560, 138561, 145187, 147730, 147783, 148057, 148058, 148059, 149167, 178585, 209925, 209926, 209927, 217975, 229864, 229865, 229866, 229930],
           "issue": "#618",
@@ -8242,10 +8249,25 @@
             "ids": [
               40918,
               47598,
-              41118
+              41118,
+              55368,
+              55659,
+              55703,
+              57291
             ],
             "issue": "#963",
             "reason": "Spells whose own visuals have Spell4Visual targetTypeFlags 0x20, for the vehicle of the unit the packets name: they name the pilot. The server does not load Spell4Visual."
+          },
+          {
+            "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",
+            "match": "@flying_vehicles",
+            "ids": [
+              54444,
+              52717,
+              55659
+            ],
+            "issue": "#1256",
+            "reason": "The drones of Rocket Surgery (9121, 9062) and their flight's spell, Drone Glide 55659; the spell's description names the quests, and no client table says who casts it."
           },
           {
             "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",

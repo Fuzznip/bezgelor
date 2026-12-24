@@ -54782,10 +54782,11 @@
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 15,
    "position": [
-    2360.448,
-    -1088.057,
-    -5369.544
+    2244.085,
+    -1082.089,
+    -5205.792
    ],
    "rotation": [
     0.0,
@@ -54800,17 +54801,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "top-up to count 8 for objective 16337 (marker WorldLocation2 41615)",
+   "basis": "objective 16337 QuestDirection 905 entry 16 of 16 (WorldLocation2 45609): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 9,
    "position": [
-    2384.448,
-    -1087.67,
-    -5369.544
+    2247.384,
+    -1041.656,
+    -5434.935
    ],
    "rotation": [
     0.0,
@@ -54825,17 +54827,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "objective 16337 marker WorldLocation2 41615 (activate of 8)",
+   "basis": "objective 16337 QuestDirection 905 entry 10 of 16 (WorldLocation2 45603): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 10,
    "position": [
-    2448.817,
-    -1090.331,
-    -5299.801
+    2370.027,
+    -1083.628,
+    -5546.715
    ],
    "rotation": [
     0.0,
@@ -54850,17 +54853,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "top-up to count 8 for objective 16337 (marker WorldLocation2 41613)",
+   "basis": "objective 16337 QuestDirection 905 entry 11 of 16 (WorldLocation2 45604): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 14,
    "position": [
-    2472.817,
-    -1091.125,
-    -5299.801
+    2401.887,
+    -1047.592,
+    -5118.755
    ],
    "rotation": [
     0.0,
@@ -54875,17 +54879,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "objective 16337 marker WorldLocation2 41613 (activate of 8)",
+   "basis": "objective 16337 QuestDirection 905 entry 15 of 16 (WorldLocation2 45608): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 12,
    "position": [
-    2560.255,
-    -1078.84,
-    -5568.099
+    2402.563,
+    -1075.74,
+    -5558.03
    ],
    "rotation": [
     0.0,
@@ -54900,17 +54905,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "top-up to count 8 for objective 16337 (marker WorldLocation2 41614)",
+   "basis": "objective 16337 QuestDirection 905 entry 13 of 16 (WorldLocation2 45606): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 7,
    "position": [
-    2584.255,
-    -1078.857,
-    -5568.099
+    2443.75,
+    -1076.882,
+    -5278.105
    ],
    "rotation": [
     0.0,
@@ -54925,17 +54931,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "objective 16337 marker WorldLocation2 41614 (activate of 8)",
+   "basis": "objective 16337 QuestDirection 905 entry 8 of 16 (WorldLocation2 45601): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 8,
    "position": [
-    2746.566,
-    -1072.826,
-    -5556.787
+    2444.519,
+    -1068.231,
+    -5347.32
    ],
    "rotation": [
     0.0,
@@ -54950,17 +54957,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "top-up to count 8 for objective 16337 (marker WorldLocation2 41607)",
+   "basis": "objective 16337 QuestDirection 905 entry 9 of 16 (WorldLocation2 45602): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 52686,
    "entity_type": 10,
+   "quest_checklist_idx": 13,
    "position": [
-    2770.566,
-    -1073.423,
-    -5556.787
+    2492.966,
+    -1080.98,
+    -5581.523
    ],
    "rotation": [
     0.0,
@@ -54975,7 +54983,215 @@
    "respawn_time_ms": 60000,
    "quest_id": 9062,
    "role": "activate",
-   "basis": "objective 16337 marker WorldLocation2 41607 (activate of 8)",
+   "basis": "objective 16337 QuestDirection 905 entry 14 of 16 (WorldLocation2 45607): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 5,
+   "position": [
+    2563.564,
+    -1083.222,
+    -5252.446
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 6 of 16 (WorldLocation2 45599): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 11,
+   "position": [
+    2608.771,
+    -1013.246,
+    -5744.867
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 12 of 16 (WorldLocation2 45605): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    2636.603,
+    -1076.74,
+    -5313.197
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 5 of 16 (WorldLocation2 45598): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    2666.624,
+    -1053.983,
+    -5457.855
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 3 of 16 (WorldLocation2 45596): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    2680.502,
+    -1060.019,
+    -5424.419
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 4 of 16 (WorldLocation2 45597): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 6,
+   "position": [
+    2701.467,
+    -1042.884,
+    -5693.633
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 7 of 16 (WorldLocation2 45600): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    2819.77,
+    -1042.339,
+    -5457.054
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 1 of 16 (WorldLocation2 45594): a Psi-Pository Deployment Target (#1256)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52686,
+   "entity_type": 10,
+   "quest_checklist_idx": 1,
+   "position": [
+    2837.759,
+    -1041.014,
+    -5668.602
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 27794,
+   "faction1": 1243,
+   "faction2": 1243,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9062,
+   "role": "activate",
+   "basis": "objective 16337 QuestDirection 905 entry 2 of 16 (WorldLocation2 45595): a Psi-Pository Deployment Target (#1256)",
    "provenance": "derived"
   },
   {

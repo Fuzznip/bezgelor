@@ -5457,6 +5457,44 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `zone/instance.ex` (`damage_vehicle/4`, `vehicle_hold/2`), `spell/prerequisite.ex` (`@checked_is_creature`),
   `tools/designed_spawns/generate.py` (`POINTS_OF_DIRECTION`, `POINTED_DOWN`).
   Status: designed where marked ours; checked in the client on 2026-12-24, both sides.
+- **Psi-pository drones (9062, 9121).** "Rocket Surgery" (Dominion 9062, Exile 9121; Blighthaven, GitHub #1256). Evidence: the
+  client's rows tagged Q9062 and Q9121, and one recording of the whole Exile quest
+  (https://www.youtube.com/watch?v=QpPGjBrFrPQ&t=254, August 2015). No recording of the Dominion's quest is known: its side has the same
+  rules, a `guess`, with its own rows for its calls.
+  - *The drone* (54444, 52717) comes 0.8 s after the controller's use (recording) and hangs 3 m over the console: the client offers
+    it from 2 m away, and in the recording it is over the table. It is the player's own.
+  - *A new drone* comes to the controller while targets are left and the player has none (`derived`: the client offers the controller
+    on the first step only, Creature2 `questAnimObjectiveIndex` 0, and the drone on the second, index 1). The server looks every
+    2 s whether the pilot is still in the drone (ours).
+  - *The flight* is Spell4 55659 "Q9062 Q9121 - Drone Glide", cast on the pilot as they board (`derived`: no table casts it). The
+    client makes its ForcedMove (kind 11, an arc of 10 m: 25.3 m/s up) with the drone, its GravityMultiplier 0 and
+    SlowFallMultiplier 0.001 leave only the air to slow it (time constant 3.9 s, measured in the client), so it comes to rest 98.7 m up.
+    Three drops of the recording, measured against the client's own picture of the same target, give 97 to 107 m. Its Proxy row blows the drone up after 596 s. What changes the pilot's
+    MoveSpeedMultiplier (Speed Boost: 8.9 to 17.8 m/s, measured) is sent for the drone too, whose own the client reads. The
+    pilot's foot sprint ends as the flight begins, as it does on a ground mount.
+  - *Too low.* A drone that touches rock is pushed down and does not rise again (seen in the client). Texts 571699 and 571700, "The
+    drone is not designed to fly this low! Try again.", are for that: 10 s after the boarding or later, less than 40 m over the place
+    it started from, the pilot is back at the controller with that text, and another drone comes. When retail said it, how low
+    that was and what followed are not known (`guess`).
+  - *Not shown*: the blue flame of the flight's first 5 s, which the recording has. It is a visual of the start of 55659 on the
+    vehicle of its target (Spell4Visual 28965: stageType 1, targetTypeFlags 0x22); the client does not draw it, with the spell cast 0.4 s
+    or 1.2 s after the boarding and with target flags 0x2 or 0x7 in its ServerSpellStart. Why is not known.
+  - *The health frame* stays in view during the ride, where the recording shows none: in the client's last version TargetFrame.lua
+    keeps the player's own frame in a vehicle and fills it with the vehicle's health.
+  - *The unit*: a piloted drone is sent as a Vehicle that is in use, as the Flank Tanks are. Idle creatures leave its pilot
+    alone (`@aggro_immune_vehicles`). One who dies in it lies beside the controller (ours).
+  - *Bar* 469: Deploy Psi-Pository 55368, Speed Boost 57291, Self-Destruct 55703, with their rows' own ranges and cooldowns.
+  - *A drop* counts, and its target goes for that player, 2.4 s after the press (recording: 2.0 to 2.4 s). One that lands when
+    its pilot is already back at the controller counts only for a target within 200 m of them (ours: the zone's reach of a use).
+  - *Targets*: the sixteen places of QuestDirection 905, eight needed (`derived`), shared by both quests.
+  - *Lines.* The calls are CommunicatorMessages rows (5257, 5371 in the drone; 5260 to 5262, 5375 to 5377 and text 519250 one at random
+    at the Self-Destruct; the recording has 519250 some 6 s after the pilot is back, so its place here is a `guess`). After each
+    of the eight drops the Exiles' Freebot says the recorded line; 571590 comes 5 s after the fourth
+    when no fifth is made (recorded once; the rule is a `guess`). The Dominion's lines after a drop are not known, and it says none.
+  - *The end*: the DespawnUnit row of the Self-Destruct takes the drone 5.6 s after the press, and its pilot is beside the controller
+    (recording: 6.5 s). The hand-in leaves the drone (recording); giving the quest up ends the ride.
+  - Code: `Quest.PsiDrones`, `Scripts.PsiDrones`, `Zone.Mounts` `@flying_vehicles`. Tests: `test/quest/psi_drones_test.exs`.
+    Status: designed where marked ours, `derived` or `guess`.
 - **The Cleansing Fireball of Encroaching Corruption** (2026-12-12, GitHub #1959, report 2548): Spell4 41170 "Cleansing
   Fireball - Q7782" (0.6 s, 20 m, one Activate on its target 1.9 s later) is granted by no table, and the Surface
   Corruption (39082, TargetGroup 4906) that QuestObjective 13987 names has no activate spell, so the step could not be

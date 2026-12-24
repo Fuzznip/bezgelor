@@ -172,6 +172,14 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "The guid of the mount player `guid` rides, which is another for each ride, or nil."
+  def mount_guid(%__MODULE__{z: z}, guid) do
+    case z.player_info[guid] do
+      %{mount: %{guid: mount}} -> mount
+      _ -> nil
+    end
+  end
+
   @doc "Live players within `range` of `position`."
   # Tested alive, then in range, on the entity and its info before each player's view is built (the
   # view's `alive?` and position are these): the same players, in the same order, as `players/1`

@@ -254,9 +254,13 @@ TEXT_TARGETS = [
 # "Gates of Fire" (7664, 8054; #963) "Secure the Flank Points": QuestDirections 352 and 406 list the three markers and three
 # places more. In two recordings the third point the player secures is one of the latter (WorldLocation2 43083). At
 # each stand the Flank Point and the "Flank Point Arrow - Q7664/8054" 54696, the red arrow and beam the recordings show.
+# "Rocket Surgery" (9062, 9121; #1256) "Drop psi-positories into Globellum spawns": QuestDirection 905, of both quests, lists
+# sixteen Globellum Spawns, of which eight are needed. Both quests share the target 52686 ("Q9062 Q9121 - Psi-Pository
+# Deployment Target").
 POINTS_OF_DIRECTION = {
     14042: (7664, (38456, 54696), 'a Flank Point and its arrow (#963)'),
     14573: (8054, (40419, 54696), 'a Flank Point and its arrow (#963)'),
+    16337: (9062, (52686,), 'a Psi-Pository Deployment Target (#1256)'),
 }
 # The arrow is the client's path indicator (display group 26758, "Path Indicator - Malgrave Adventure"), whose model points
 # level. In a recording of 7664 (nKEc9a2ni2E, 14:44 to 14:47) it points down at the point from the air, a chevron some
