@@ -340,6 +340,17 @@ Within each area the most gameplay-relevant entries come first.
   at 100%. This composition has not been verified against retail damage.
   Where: `spell/damage_calculator.ex`. Status: client (identified rows),
   designed (composition).
+- **Tier 8 Bolt Caster's shield pierce halves the shield's share of a hit.**
+  Between 30 and 70 Volatility its damage row 179055 holds 0.5 in
+  `dataBits05`, which tooltip 489703 prints as "pierces 50% shields". The
+  share the shield takes (ShieldMitigationMax, property 175) is multiplied by
+  `1 - pierce`, as armor pierce does with mitigation, and health takes the
+  rest: 25% to the shield and 75% to health where the shield takes 50%. The
+  size of the hit does not change. Other rows keep `dataBits05` unread, since
+  no tooltip prints it for them. This formula has not been verified against
+  retail damage. Where: `spell/damage_calculator.ex` `apply_shield/2`,
+  `@shield_pierce_effects`. Status: client (row and amount), designed
+  (formula).
 - **Vigor scales rolled damage by `1 + health_fraction × vigor_bonus`.**
   Build 16042's `GetVigor` (`0x14064b820`) gets a multiplier from GameFormula
   1244, RatingVigor (57) and BaseVigor (196), then displays its difference

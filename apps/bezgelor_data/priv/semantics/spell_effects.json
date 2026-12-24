@@ -3013,6 +3013,13 @@
           "ids": [228151],
           "issue": "#237",
           "reason": "The equippable Risen Murder Rune set's tooltip 759933 identifies this one periodic Damage row as full armor pierce. This does not settle the numerous other rows with a value of 1.0."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/damage_calculator.ex",
+          "match": "@shield_pierce_effects",
+          "ids": [179055],
+          "issue": "#2911",
+          "reason": "Bolt Caster's Tier 8 row for 30 to 70 Volatility is the only Damage row whose tooltip (489703) prints dataBits05, as the percentage of shields pierced. The other 768 nonzero rows, 706 of them 1.0, are not classified as pierce."
         }
       ],
       "next_experiment": "Compare per-row armor pierce (dataBits04) and its interaction with rating-based pierce against verified retail damage. Check final rounding separately.",
@@ -3177,10 +3184,22 @@
           "next_experiment": "Verify the additive stacking choice against retail damage with and without rating-based pierce, then identify the meanings of the remaining fractional and 1.0 rows."
         },
         "dataBits05": {
-          "name": "dataBits05",
-          "meaning": "Not established; a float, 1.0 in 706 of 769 rows.",
-          "status": "unknown",
-          "hypotheses": [],
+          "name": "shield pierce",
+          "meaning": "A float share of the target's shields pierced, read for the one tooltip-confirmed Damage row (179055). The field's use in the other rows (1.0 in 706 of 769) and the retail formula are not established.",
+          "status": "hypothesis",
+          "hypotheses": [
+            {
+              "statement": "The part of the shield's share of this hit that goes to health instead.",
+              "confidence": "medium",
+              "evidence": [
+                "Tooltip 489703 prints it as the percentage of shields pierced",
+                "Its neighbour dataBits04 is the armor pierce"
+              ],
+              "counter_evidence": [
+                "706 of 769 nonzero rows hold 1.0, and no tooltip prints the field for them."
+              ]
+            }
+          ],
           "evidence": [
             {
               "kind": "data-correlation",
@@ -3193,10 +3212,15 @@
               "note": "1 tooltip references (pct 1). pct = a float printed x100 as a percentage. text 489703 (effect 179055): \"While between $(spell=34836.lasdata01) and $(spell=34836.lasdata02) Volatility, each hit deals $(eff=179055.input0pct) physical damage and pierces $(e\""
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.DamageCalculator.calculate/4",
+            "BezgelorWorld.Spell.DamageCalculator.apply_shield/2"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/bolt_caster_shield_pierce_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Compare the shield and health parts of a retail Bolt Caster hit in the band with one outside it, then identify the meaning of the remaining fractional and 1.0 rows."
         },
         "dataBits06": {
           "name": "dataBits06",
