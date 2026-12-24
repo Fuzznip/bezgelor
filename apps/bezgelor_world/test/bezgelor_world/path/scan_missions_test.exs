@@ -213,6 +213,32 @@ defmodule BezgelorWorld.Path.ScanMissionsTest do
     end
   end
 
+  # The four Galeras puzzle buttons are near one another. Other scan targets in the
+  # same world have their own indices, but scanning a button must leave its peers open.
+  test "each Eldan Button credits its own scan and the four finish mission 709" do
+    row = Paths.mission(709)
+    buttons = for u <- units(row), u.creature_id in 19_627..19_630, do: u
+    assert Enum.sort(Enum.map(buttons, & &1.creature_id)) == Enum.to_list(19_627..19_630)
+
+    for first <- buttons do
+      order = [first | List.delete(buttons, first)]
+
+      done =
+        Enum.reduce(order, Missions.new(row), fn unit, progress ->
+          refute progress.completed
+          bit = unit.quest_checklist_idx
+          assert {:check, ^bit} = Scientist.scan_step(row, progress, unit.creature_id, bit)
+          next = Missions.advance(progress, row, {:check, bit})
+          assert next.objective_flags == (progress.objective_flags ||| 1 <<< bit)
+          unless next.completed, do: assert(Scientist.scan_step(row, next, unit.creature_id, bit) == nil)
+          next
+        end)
+
+      assert done.completed
+      assert (done.objective_flags &&& 15) == 15
+    end
+  end
+
   test "Power of the Resonator (3242): seven units, the panel last" do
     row = Paths.mission(3242)
     assert Enum.sort(Scientist.targets(row)) == [56_558, 56_563, 56_579, 64_849]
