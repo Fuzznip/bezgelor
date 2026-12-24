@@ -157,6 +157,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       casts it. Cast on the caster when Bolster executes, if the caster meets that prerequisite
       (`on_finish_if_met/2`: a linked cast's own cast prerequisites are not checked by `Spell.Caster`).
 
+    * Tier 8 Blade Dance (Spell4 54369, Esper, issue 2911): text 507899 says "On channel end, deal
+      an additional tick of damage". "Esper - Blade Dance - T8 Damage" (54385) has the channel's five
+      damage rows, its AoE constraints and a cast time of one pulse (500 ms), and no row casts it.
+      Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
+      channel that is cut short casts nothing (designed).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -201,6 +207,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   # Obstruct Vision grants Interrupt Armor around the caster.
   @tier_around_links %{34_176 => [{5, 70_543}]}
+
+  # Tier 8 Blade Dance's channel => its tick on channel end, by Spell4.
+  @channel_end_ticks %{54_369 => [54_385]}
 
   @assassinate_tier_8 49_058
   @assassinate_refill 54_652
@@ -291,6 +300,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
     from_tier(@pulse_blast_bonuses, base, Map.get(spell4, :tier_index) || 1) ++
       Map.get(@links, base, []) ++
+      Map.get(@channel_end_ticks, Map.get(spell4, :id), []) ++
       volatility(base) ++
       from_tier(@tier_links, base, Map.get(spell4, :tier_index) || 1) ++
       food(spell4) ++
