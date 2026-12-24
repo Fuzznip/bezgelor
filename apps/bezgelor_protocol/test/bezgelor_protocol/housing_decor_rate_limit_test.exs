@@ -734,16 +734,15 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       now = System.monotonic_time(:millisecond)
       state = spent_after_first(now)
 
-      # A real hard bucket, empty and stamped ahead: no refill, so every report costs exactly
-      # one token and the soft allowance is full.
+      # A real hard bucket of 50, stamped ahead of the wall clock before each report by
+      # `send_all/2`: no refill between them, so every report costs exactly one token and
+      # the soft allowance is full.
       hard = %{tokens: 50.0, at: now + 60_000}
       state = %{state | session_data: Map.put(state.session_data, :decor_hard, hard)}
       soft = state.session_data[:decor_soft]
 
       state =
-        Enum.reduce(1..3, state, fn _, state ->
-          send_report(state, place_decor(@residence, 41, @outside))
-        end)
+        send_all(state, for(_ <- 1..3, do: place_decor(@residence, 41, @outside)))
 
       # The repeats are dropped before the soft allowance (no token there) but counted here.
       assert [%{decor_id: 41}] = delivered(state)
@@ -755,18 +754,17 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
     test "the hard burst capacity is separate from its sustained rate" do
       now = System.monotonic_time(:millisecond)
 
-      # A full hard bucket (1200, the burst) that cannot refill: stamped ahead, so its first
-      # read clamps the elapsed time to zero. 1000 repeats are fewer than the burst, so the
-      # raw bound drops none of them, whatever the soft allowance holds (300). (The bucket is
-      # re-read at the wall clock after the first take, so a few microseconds of refill creep
-      # in; that only makes room, never a drop.)
+      # A full hard bucket (1200, the burst) that cannot refill: `send_all/2` stamps it ahead
+      # of the wall clock before each report, so a report's elapsed time is clamped to zero
+      # every time (`TokenBucket.take/4` writes the wall clock back as `at` on each dispatch,
+      # so one future stamp alone would let a later take refill). 1000 repeats are fewer than
+      # the burst, so the raw bound drops none of them, whatever the soft allowance holds
+      # (300).
       full = %{tokens: 1_200.0, at: now + 60_000}
       state = %{session_data: Map.merge(old_session(), %{decor_hard: full, decor_soft: fresh()})}
 
       state =
-        Enum.reduce(1..1_000, state, fn _, state ->
-          send_report(state, place_decor(@residence, 41, @outside))
-        end)
+        send_all(state, for(_ <- 1..1_000, do: place_decor(@residence, 41, @outside)))
 
       assert length(delivered(state)) == 1
       assert state.session_data[:decor_stats] == nil
@@ -806,16 +804,14 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       now = System.monotonic_time(:millisecond)
       state = spent_after_first(now)
 
-      # The hard bucket, empty and stamped ahead: every report now is over the bound, repeats
-      # included, and no time passes in the window.
+      # The hard bucket, empty and re-stamped ahead of the wall clock before each report by
+      # `send_all/2`: every report now is over the bound, repeats included, and no time
+      # passes in the window.
       state = %{state | session_data: Map.put(state.session_data, :decor_hard, spent(now))}
 
       log =
         capture_log(fn ->
-          state =
-            Enum.reduce(1..5, state, fn _, state ->
-              send_report(state, place_decor(@residence, 41, @outside))
-            end)
+          state = send_all(state, for(_ <- 1..5, do: place_decor(@residence, 41, @outside)))
 
           assert state.session_data[:packet_flood]
           assert_received {:disconnect, :packet_flood}
