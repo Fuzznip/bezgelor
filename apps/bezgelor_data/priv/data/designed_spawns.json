@@ -47582,6 +47582,85 @@
    "world_id": 1061,
    "creature_id": 38456,
    "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    2628.958,
+    -969.907,
+    103.968
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 5 of 6 (WorldLocation2 43082): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38456,
+   "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    2650.322,
+    -965.94,
+    42.214
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 4 of 6 (WorldLocation2 43081): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38456,
+   "entity_type": 10,
+   "quest_checklist_idx": 5,
+   "position": [
+    2660.754,
+    -970.895,
+    153.127
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 6 of 6 (WorldLocation2 43083): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38456,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
    "position": [
     2698.025,
     -968.324,
@@ -47600,13 +47679,14 @@
    "respawn_time_ms": 60000,
    "quest_id": 7664,
    "role": "activate",
-   "basis": "objective 14042 marker WorldLocation2 30708 (activate of 3)",
+   "basis": "objective 14042 QuestDirection 352 entry 3 of 6 (WorldLocation2 30708): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 38456,
    "entity_type": 10,
+   "quest_checklist_idx": 1,
    "position": [
     2726.162,
     -962.24,
@@ -47625,13 +47705,14 @@
    "respawn_time_ms": 60000,
    "quest_id": 7664,
    "role": "activate",
-   "basis": "objective 14042 marker WorldLocation2 30707 (activate of 3)",
+   "basis": "objective 14042 QuestDirection 352 entry 2 of 6 (WorldLocation2 30707): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 38456,
    "entity_type": 10,
+   "quest_checklist_idx": 0,
    "position": [
     2856.445,
     -946.857,
@@ -47650,7 +47731,163 @@
    "respawn_time_ms": 60000,
    "quest_id": 7664,
    "role": "activate",
-   "basis": "objective 14042 marker WorldLocation2 30706 (activate of 3)",
+   "basis": "objective 14042 QuestDirection 352 entry 1 of 6 (WorldLocation2 30706): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    2628.958,
+    -954.907,
+    103.968
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 5 of 6 (WorldLocation2 43082): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    2650.322,
+    -950.94,
+    42.214
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 4 of 6 (WorldLocation2 43081): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 5,
+   "position": [
+    2660.754,
+    -955.895,
+    153.127
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 6 of 6 (WorldLocation2 43083): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    2698.025,
+    -953.324,
+    29.691
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 3 of 6 (WorldLocation2 30708): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 1,
+   "position": [
+    2726.162,
+    -947.24,
+    194.386
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 2 of 6 (WorldLocation2 30707): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    2856.445,
+    -931.857,
+    171.062
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2119,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7664,
+   "role": "activate",
+   "basis": "objective 14042 QuestDirection 352 entry 1 of 6 (WorldLocation2 30706): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {
@@ -49814,6 +50051,7 @@
    "world_id": 1061,
    "creature_id": 40419,
    "entity_type": 10,
+   "quest_checklist_idx": 0,
    "position": [
     613.495,
     -919.65,
@@ -49832,13 +50070,14 @@
    "respawn_time_ms": 60000,
    "quest_id": 8054,
    "role": "activate",
-   "basis": "objective 14573 marker WorldLocation2 32641 (activate of 3)",
+   "basis": "objective 14573 QuestDirection 406 entry 1 of 6 (WorldLocation2 32641): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 40419,
    "entity_type": 10,
+   "quest_checklist_idx": 1,
    "position": [
     640.345,
     -929.884,
@@ -49857,13 +50096,40 @@
    "respawn_time_ms": 60000,
    "quest_id": 8054,
    "role": "activate",
-   "basis": "objective 14573 marker WorldLocation2 32642 (activate of 3)",
+   "basis": "objective 14573 QuestDirection 406 entry 2 of 6 (WorldLocation2 32642): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {
    "world_id": 1061,
    "creature_id": 40419,
    "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    644.981,
+    -932.793,
+    -395.106
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 4 of 6 (WorldLocation2 43084): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40419,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
    "position": [
     701.819,
     -930.691,
@@ -49882,7 +50148,215 @@
    "respawn_time_ms": 60000,
    "quest_id": 8054,
    "role": "activate",
-   "basis": "objective 14573 marker WorldLocation2 32643 (activate of 3)",
+   "basis": "objective 14573 QuestDirection 406 entry 3 of 6 (WorldLocation2 32643): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40419,
+   "entity_type": 10,
+   "quest_checklist_idx": 5,
+   "position": [
+    716.246,
+    -947.081,
+    -441.337
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 6 of 6 (WorldLocation2 43086): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40419,
+   "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    736.416,
+    -940.434,
+    -382.556
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 5 of 6 (WorldLocation2 43085): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    613.495,
+    -904.65,
+    -194.458
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 1 of 6 (WorldLocation2 32641): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 1,
+   "position": [
+    640.345,
+    -914.884,
+    -280.174
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 2 of 6 (WorldLocation2 32642): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    644.981,
+    -917.793,
+    -395.106
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 4 of 6 (WorldLocation2 43084): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    701.819,
+    -915.691,
+    -351.321
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 3 of 6 (WorldLocation2 32643): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 5,
+   "position": [
+    716.246,
+    -932.081,
+    -441.337
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 6 of 6 (WorldLocation2 43086): a Flank Point and its arrow (#963)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54696,
+   "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    736.416,
+    -925.434,
+    -382.556
+   ],
+   "rotation": [
+    0.0,
+    -1.570796,
+    0.0
+   ],
+   "area_id": 2687,
+   "display_info": 24171,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8054,
+   "role": "activate",
+   "basis": "objective 14573 QuestDirection 406 entry 5 of 6 (WorldLocation2 43085): a Flank Point and its arrow (#963)",
    "provenance": "derived"
   },
   {

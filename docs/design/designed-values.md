@@ -5665,11 +5665,66 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **"Secure the Flank Points" listed** (2026-12-19, issue 963, reports 1539, 1728, 2078, 2079, 2584, 2628, 3036):
   Gates of Fire, Exile 8054 QuestObjective 14573 and Dominion 7664 QuestObjective 14042, are Unknown10 objectives of
   count 3 whose TargetGroup (7796 / 7797) holds only the Flank Point (40419 / 38456), a plain unit with no activate
-  spell, prompt or gossip, so the client offers nothing on it and the step never advanced. Its three designed spawns
-  per side stand on the step's markers. Coming up to a Flank Point (the approach reach, 4 m past its hit radius)
-  secures it, once per point. The seventh and eighth entries of the list. Not retail evidence: how retail secured the
-  points is not in the client tables. The tank ride before it ("Call in Flank Tank" 61038, a client-side script) is
-  not part of this. Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed, not checked in a client.
+  spell, prompt or gossip, so the client offers nothing on it and the step never advanced. Its six designed spawns
+  per side stand on the places of the step's QuestDirection (the next entry). Coming up to a Flank Point (the approach
+  reach, 4 m past its hit radius) secures it, once per point. The seventh and eighth entries of the list. In the Flank
+  Tank this is what recordings show (the next entry); that a point also counts on foot is ours.
+  Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed (on foot), client check pending.
+- **Flank Tanks (7664 "Gates of Fire" Dominion, 8054 Exile; GitHub #963).** Evidence: three recordings of the whole quest,
+  two of the Dominion's (2017, https://www.youtube.com/watch?v=KAH4XsSM9j0&t=520; 2018,
+  https://www.youtube.com/watch?v=nKEc9a2ni2E&t=775) and one of the Exiles' (2015,
+  https://www.youtube.com/watch?v=JKVI6a_HhBw&t=2860), and the rows tagged with the quests: the tanks to use 38462 / 40234
+  (captured), the vehicles 38378 / 40233, the bars 364 / 446, Tank Stomp 42050, Tank Root 40961, the Corrupted Root 54698, the
+  Desolate Leacher 54697, Call in Flank Tank 61038. The quest tags in their names join
+  the tanks to use with the vehicles.
+  - *The way there (reference).* The use fades the screen to black and shows the player in a tank of their own 1.6 to 2 s
+    later. The place is WorldLocation2 32352 for the Exiles: an add-on in the recording shows 96, 185 and 276 m to the three
+    markers, that row's distances to the metre. The Dominion's, 30567, is the one row of that kind there (derived).
+  - *A vehicle that fights (reference; its health and stats derived).* The pilot's frame shows the tank's health and the
+    pilot's own does not move, so a hit on the pilot is the tank's (`Zone.Mounts.hit/2`). Its health and stats are those
+    of its Creature2 row at its level (46: 10,046 health, by the formula that gives the Monolith Mauler's captured
+    29,941). Pilots of level 47 and 49 deal the same to the point in the two later recordings, which does not show whose
+    stats count: the damage of the tank's own spells is a share of the target's health. No riding skill speeds it up: it
+    drives 9 m/s. Its own spells are played on it, as on a projectionbot. At no health it blows up, its wreck lies there for
+    some **7 s** (6 to 8 s seen) and the pilot stands beside it with their own health.
+  - *What the client is told of it (reference).* The tank is a Vehicle (entity type 3), not a mount: the client's frame shows
+    a vehicle's health and, for a mount, the pilot's. It is in use (ServerUnitInUse) while somebody sits in it: its Creature2
+    row offers it to everybody on the quest (`prerequisiteIdAnimState` 28413), and the client lit it up round its own pilot,
+    which no recording shows. The vehicle's own exit does not let the pilot out: Call in Flank Tank stays barred on the tracker in the
+    recordings, where our client left the tank by itself to cast it.
+  - *Ring of Fire (reference).* Its two damage rows are for different targets (prerequisites 20339 and 20340): 80% of the
+    target's health, and 20% of the Monolith Mauler's. Recordings show 3,746 on a level 46 Leacher, ours 3,747 before the
+    roll. Two differences are left: the recordings' numbers fall by 5% for a target one level above the tank and rise by
+    as much for one below, a rule no fight here has; and Propane Blast hits 1.27 times as hard there, for no reason found.
+  - *The points (reference).* QuestDirections 352 and 406 list six places a side, of which three are needed; in two
+    recordings the third one secured is not one of the three markers. Each has the Flank Point and its arrow (54696), which
+    share a QuestChecklistIdx, the bit their visibility prerequisites (14858, 15998, 24746) read, so both go once the
+    point is secured. The arrow's model points level; in the recordings it points down from the air, some three times its
+    own width above the point. Ours: **15 m** over the point, fitted to that picture in the client.
+  - *The roots (reference but for the range).* The tank stands still for 15 s (40961) some 19 and 21 m from a point; the
+    warning panel (359551, 448247) stays 5 s; three Leachers come at the first point, four at the second, five at the third.
+    One of nine points passed in the recordings held nobody; here each holds its player once. Ours: the range (**23 m**), that the
+    Leachers appear **8 m** round the tank **1 s** after the roots, and that those left go after **90 s**.
+  - *Tank Stomp (derived).* The client has it as an aura of 3 m that strikes Peeps and Crawlers (TargetGroup 6861) for five
+    times their health. Here each that comes within **4 m** has the pilot cast it again.
+  - *Another tank (reference but for the place and the tank to use).* The quest tracker offers 61038 beside both steps after the ride, red while
+    in a tank. After its 2 s cast the commander answers (523748, 523876) and a tank stands there some **2.5 s** later. It
+    blows up with the quest's last step though nobody is in it. Ours: **8 m** from the player, seen by that player alone; and
+    that the tank to use (38462 / 40234) stays usable while the quest has an unfinished step, and gives a new tank. The
+    refusals (523747, 523875 with a tank there; 523757, 523877 outside the Desolate Highlands) are derived from their texts; that
+    the commander says "You can call in a Flank Tank at your position" (551527, 552934) on coming back to the Highlands
+    without one is a guess: no recording has it.
+  - *Taken out of the Highlands (derived).* "You cannot take the tank out of the area! Return to the Desolate Highlands and
+    call in a new tank!" (523758, 523874): a tank whose pilot is outside WorldZone 2119 or 2687 blows up, with that text.
+    Ours: only when they are still outside **3 s** later, since the Dominion's Monolith Mauler stands some 15 m from the edge,
+    and not while roots hold the tank there.
+  - *Heals, falls and drains (ours).* A spell's heal on the pilot repairs the tank, and a fall costs the tank a share of its own
+    health. A drain of the pilot's health (To the Pain, 41137) is no hit and stays the pilot's, as the health a gained
+    level restores does.
+  Where: `quest/flank_tanks.ex`, `scripts/flank_tanks.ex`, `zone/mounts.ex` (`@fighting_vehicles`),
+  `zone/instance.ex` (`damage_vehicle/4`, `vehicle_hold/2`), `spell/prerequisite.ex` (`@checked_is_creature`),
+  `tools/designed_spawns/generate.py` (`POINTS_OF_DIRECTION`, `POINTED_DOWN`).
+  Status: designed where marked ours; checked in the client on 2026-12-24, both sides.
 - **The Cleansing Fireball of Encroaching Corruption** (2026-12-12, GitHub #1959, report 2548): Spell4 41170 "Cleansing
   Fireball - Q7782" (0.6 s, 20 m, one Activate on its target 1.9 s later) is granted by no table, and the Surface
   Corruption (39082, TargetGroup 4906) that QuestObjective 13987 names has no activate spell, so the step could not be
@@ -12704,7 +12759,8 @@ stated.
   abilities aren't in any table), with a CombatLogMount "dismounted" entry.
   Where: `zone/instance.ex` `damage_player/5` (`dismount_player(..., dismounted_by_damage: true)`),
   guarded by `zone/mounts.ex` `damage_dismounts?/1`. A vehicle whose vehicle bar is how its pilot
-  acts (the rocket bike, below) does not dismount its pilot. Status: designed.
+  acts (the rocket bike, below) does not dismount its pilot, unless the hit destroys it
+  ("Flank Tanks (7664, 8054)"). Status: designed.
 - **Mount ability items at Ability slots 256 and up**, so class abilities keep
   the lower slots (ours are computed, not stored). Where:
   `bezgelor_protocol/ability_packets.ex` `@mount_slot_base`. Status: designed.
@@ -12714,7 +12770,7 @@ stated.
 - **Unlocked mounts are stored as a character collection** keyed by Spell4 id
   (NF stores them as character spells). Where: `BezgelorDb.Collections`.
   Status: NF deviation.
-- **Mount entity stats Health 800, Level 3** are NF's placeholders ("temp").
+- **Mount entity stats Health 800, Level 3** are NF's placeholders ("temp"), but for a vehicle with its own health.
   Where: `server_entity_create.ex` `mount/1`. Status: NF-default.
 - **No riding skill or level requirement, no mount cooldowns, no passengers**;
   `!mount unlock` stands in for item use. Status: designed gap.
@@ -12790,7 +12846,8 @@ stated.
   (reports 2123, 2470). Basis: the bar's abilities are the pilot's only actions and the
   quest asks the pilot to fight from it; retail's behaviour was not captured. The rule is the cast
   rule (`cast_dismounts?/1`) applied to a hit: a hit takes off an ordinary rider, and not a pilot
-  of a vehicle with a vehicle bar. A fall's damage takes the same path, so the pilot keeps the bike
+  of a vehicle with a vehicle bar, unless it destroys one with its own health
+  ("Flank Tanks (7664, 8054)"). A fall's damage takes the same path, so the pilot keeps the bike
   through a fall too. Not changed: a pilot's death still dismounts it; the default attack and item
   use still dismount (not on the bar); a duel's start dismounts both players. No switch. Where:
   `zone/mounts.ex` `damage_dismounts?/1`, `zone/instance.ex` `damage_player/5`. Status: designed.

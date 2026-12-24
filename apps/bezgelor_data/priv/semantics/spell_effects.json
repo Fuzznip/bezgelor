@@ -8294,6 +8294,16 @@
           },
           {
             "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",
+            "match": "@fighting_vehicles",
+            "ids": [
+              38378,
+              40233
+            ],
+            "issue": "#963",
+            "reason": "The Flank Tanks of Gates of Fire (7664, 8054) take the hits meant for their pilot, as recordings of both quests show, and fight with the stats of their Creature2 rows, which is derived; no client table says either of a vehicle."
+          },
+          {
+            "where": "apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex",
             "match": "@aggro_immune_vehicles",
             "ids": [
               48438

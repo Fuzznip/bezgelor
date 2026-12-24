@@ -8974,10 +8974,11 @@ defmodule BezgelorWorld.Spell.Caster do
   defp yaw(%{rotation: {yaw, _, _}}) when is_number(yaw), do: yaw / 1
   defp yaw(_), do: 0.0
 
-  # A pilot inside a remote-controlled probe (`Quest.RemoteProbes`) is not seen; the probe is (`:shown_as`, its guid). What
-  # the client plays on the caster, Clone's beam or Create Projection's hologram, it plays on the unit the packets name,
-  # so those of the spells of its bar name the probe, as the recording shows it. The server's own bookkeeping keeps the
-  # player, and so do the player's other spells, whose buffs outlive the ride.
+  # A pilot inside a remote-controlled probe (`Quest.RemoteProbes`) or a Flank Tank (`Quest.FlankTanks`) is not seen;
+  # the vehicle is (`:shown_as`, its guid). What the client plays on the caster, Clone's beam or Create Projection's
+  # hologram, it plays on the unit the packets name, so those of the spells `Zone.Mounts.shown_spells/1` lists name the
+  # vehicle, as the recordings show it. The server's own bookkeeping keeps the player, and so do the player's other
+  # spells, whose buffs outlive the ride.
   defp as_shown(packet, %{shown_as: {probe, spells}, guid: guid}, spell4_id) do
     if spell4_id in spells, do: name_probe(packet, guid, probe), else: packet
   end
