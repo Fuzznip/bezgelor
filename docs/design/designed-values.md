@@ -15152,7 +15152,9 @@ are not listed.
   sows its plant on the ground it lands on; the plant shows its Sprouting stage, its **Adolescent stage from half its
   growth time**, then the harvestable Housing plant, which is gathered by the ordinary harvest flow and leaves the
   ground free again. Sowings are stored on the residence (`garden`, "plot:slot" => [plant, sown at]) and shown again
-  after a restart. Plant ids 1..20 to plants: derived, from the seed spells' descriptions (Spell4 32695..32719,
+  after a restart. **What is sown goes with its garden**: removing the plug, or another kind of plug in its place,
+  forgets it; another tier of garden keeps it, on the same ground (`Zone.HousingPlugs.replanted/3`; our choice).
+  Plant ids 1..20 to plants: derived, from the seed spells' descriptions (Spell4 32695..32719,
   "Plant Seeds - Octopod (signal) - Tier 1") and the Creature2 descriptions ("Sprouting Octopod - ... Low-Level Plant",
   "Adolescent Octopod - ... Mid-Level Plant", "Octopod - Harvesting - Farming - Housing"). Three seed spells name plants
   with no housing creatures (Candleflower 6, Clawblossom 10, Scorchweed 19); they grow the three housing plants no seed

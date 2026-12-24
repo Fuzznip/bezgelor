@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.{Crafting, Housing, Instances, Tradeskills}
-  alias BezgelorWorld.Housing.{Commands, Plugs, Wishes}
+  alias BezgelorWorld.Housing.{Commands, Plugs, Rules, Wishes}
   alias BezgelorWorld.Scripts.Housing.{ContainmentUnit, CorruptedLaboratory, FireworkLauncher, HoboTrain, TikiLounge, TrainingGrounds, WishingWell}
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Quest.MemoryStore
@@ -682,6 +682,93 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     send(pid, {:harvest_respawn, old})
     Instance.loot_list(pid)
     assert length(nodes(key)) == 4
+  end
+
+  # A garden's nodes by kind, what the residence row keeps of it, and sowing `plant` on `ground`.
+  defp kinds(key), do: key |> nodes() |> Enum.frequencies_by(& &1.kind)
+  defp stored_garden(rid), do: Db.load(rid).garden || %{}
+  defp sow(pid, guid, ground, plant), do: :sys.replace_state(pid, &HousingPlugs.plant(&1, guid, ground.guid, plant))
+
+  defp put_plug(state, key, plug, count) do
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{plug}"], state)
+    wait_until(fn -> length(nodes(key)) == count end, 3_000)
+    state
+  end
+
+  # Another tier of the garden takes the place of the one on the plot.
+  defp another_garden(state, key) do
+    plot = %{plot_info_id: @mining_plot_info}
+    tier = Enum.find([17, 41, 42, 519], &(Rules.plug_fits?(plot, BezgelorData.Housing.plug(&1)) == :ok))
+    {_, _state} = Commands.run(["plug", "#{@mining_plot}", "#{tier}"], state)
+    wait_until(fn -> Enum.any?(nodes(key), &(&1.spawn_def.housing.plug_id == tier)) end, 3_000)
+  end
+
+  test "what is sown goes with its garden: placed again, the ground is free and takes a seed", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    oguid = state.session_data.entity_guid
+    state = put_plug(state, key, 8, 6)
+    [ground | _] = nodes(key)
+    sow(pid, oguid, ground, 3)
+    assert kinds(key) == %{garden: 5, growing: 1}
+    assert map_size(stored_garden(rid)) == 1
+
+    {_, state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    assert stored_garden(rid) == %{}
+
+    put_plug(state, key, 8, 6)
+    assert kinds(key) == %{garden: 6}
+    slot = ground.spawn_def.housing.slot
+    sow(pid, oguid, Enum.find(nodes(key), &(&1.spawn_def.housing.slot == slot)), 2)
+    assert kinds(key) == %{garden: 5, growing: 1}
+    assert [{_, [2, _]}] = Map.to_list(stored_garden(rid))
+  end
+
+  test "a garden of another tier keeps what is sown, with one growth timer a plant", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    state = put_plug(state, key, 8, 6)
+    [%{spawn_def: %{housing: %{slot: slot}}} = ground | _] = nodes(key)
+    sow(pid, state.session_data.entity_guid, ground, 3)
+    sown = stored_garden(rid)
+    %{growing: %{} = timers} = :sys.get_state(pid).housing
+    assert [first] = Map.values(timers)
+
+    another_garden(state, key)
+
+    assert %{growing: 1} = kinds(key)
+    assert %{spawn_def: %{housing: %{slot: ^slot}}} = Enum.find(nodes(key), &(&1.kind == :growing))
+    assert stored_garden(rid) == sown
+    assert [second] = Map.values(:sys.get_state(pid).housing.growing)
+    assert second != first
+    refute Process.read_timer(first), "the first garden's growth timer still runs"
+  end
+
+  test "a gathered plant is no longer sown: another garden built before its ground is back has it free",
+       %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    oguid = state.session_data.entity_guid
+    state = put_plug(state, key, 8, 6)
+    sow(pid, oguid, hd(nodes(key)), 3)
+
+    # Sown a day ago: grown.
+    :sys.replace_state(pid, fn st ->
+      garden = Map.new(st.housing.residence.garden, fn {k, [plant, sown]} -> {k, [plant, sown - 86_400]} end)
+      st = put_in(st.housing.residence.garden, garden)
+      Enum.reduce(Map.keys(garden), st, &HousingPlugs.grown(&2, &1))
+    end)
+
+    assert [plant] = Enum.filter(nodes(key), &(&1.kind == :plant))
+    Instance.update_entity_position(key, oguid, plant.position)
+    Instance.activate_unit(key, oguid, plant.guid, :plain)
+    Instance.loot_list(pid)
+    assert kinds(key) == %{garden: 5}
+    assert stored_garden(rid) == %{}
+
+    another_garden(state, key)
+    assert kinds(key) == %{garden: 6}
   end
 
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do

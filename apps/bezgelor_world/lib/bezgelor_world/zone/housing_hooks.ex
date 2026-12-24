@@ -1018,6 +1018,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         state =
           state
           |> put_residence(r)
+          |> HousingPlugs.replanted(index, old.plug_item_id)
           |> HousingPlugs.plot_changed(index)
           |> house_replaced(r, index, old)
 

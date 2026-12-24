@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   @doc "The zone loaded its residence: spawn the nodes, arm the decay timers."
   @spec loaded(map()) :: map()
-  def loaded(%{housing: %{residence: _}} = state), do: state |> start_upkeep() |> sync() |> restore_garden() |> arm_all()
+  def loaded(%{housing: %{residence: _}} = state), do: state |> start_upkeep() |> sync() |> arm_all()
   def loaded(state), do: state
 
   # A finished plug with upkeep that has no expiry yet (placed before upkeep
@@ -98,8 +98,25 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   def plot_changed(state, _index), do: state
 
   @doc """
+  Plot `index` had the plug `old` and may have another now: what was sown on it goes with a garden that is
+  gone. A garden that takes another garden's place (a higher tier) keeps the plants: every tier has the same ground.
+  """
+  @spec replanted(map(), non_neg_integer(), non_neg_integer()) :: map()
+  def replanted(%{housing: %{residence: r}} = state, index, old) do
+    plug = r.plots[index].plug_item_id
+    {sown, kept} = Map.split_with(r.garden || %{}, fn {key, _} -> String.starts_with?(key, "#{index}:") end)
+
+    if sown == %{} or plug == old or (garden?(plug) and garden?(old)),
+      do: state,
+      else: save_garden(state, kept)
+  end
+
+  defp garden?(plug), do: match?({:garden, _tier}, Plugs.harvest(plug))
+
+  @doc """
   Bring the zone's nodes in line with the plots: nodes of plugs that are gone,
-  decayed or changed are removed; a harvest plug with no nodes yet gets them.
+  decayed or changed are removed; a harvest plug with no nodes yet gets them, a
+  garden with what is sown on it.
   """
   @spec sync(map()) :: map()
   def sync(%{housing: %{residence: r}} = state) do
@@ -121,6 +138,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
       end)
 
     state = put_in(state.housing[:nodes], Map.merge(kept, spawned))
+    state = if spawned == %{}, do: state, else: restore_garden(state, Map.keys(spawned))
     # (The Rocket Platform's elevator, the Ferris Wheel's cars.)
     state =
       if removed == [] and added == [],
@@ -235,11 +253,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   @doc "A gathered node comes back (the `{:harvest_respawn, spawn_def}` timer), unless its plug is gone or decayed."
   @spec respawn(map(), map()) :: map()
-  def respawn(%{housing: %{residence: r}} = state, %{housing: %{kind: :plant, ground: ground}}) do
-    key = garden_key(ground.housing)
-    state = if Map.has_key?(r.garden || %{}, key), do: save_garden(state, Map.delete(r.garden, key)), else: state
-    respawn(put_in(state.housing[:planted], Map.delete(Map.get(state.housing, :planted, %{}), key)), ground)
-  end
+  def respawn(state, %{housing: %{kind: :plant, ground: ground}}), do: respawn(state, ground)
 
   def respawn(state, %{housing: %{plot: index, plug_id: plug} = h} = spawn_def) do
     if get_in(state, [:housing, :nodes, index]) == {plug, Map.get(h, :gen)} do
@@ -274,6 +288,16 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   def plant(state, _planter, _ground, _plant_id), do: state
 
+  @doc "A garden's plant was gathered: nothing is sown there any more (`respawn/2` brings its ground back)."
+  @spec gathered(map(), map()) :: map()
+  def gathered(%{housing: %{residence: r}} = state, %{housing: %{kind: :plant} = h}) do
+    key = garden_key(h)
+    state = save_garden(state, Map.delete(r.garden || %{}, key))
+    put_in(state.housing[:planted], Map.delete(Map.get(state.housing, :planted, %{}), key))
+  end
+
+  def gathered(state, _spawn_def), do: state
+
   @doc "A sown plant's next stage is due."
   @spec grown(map(), String.t()) :: map()
   def grown(state, key) do
@@ -283,16 +307,15 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     end
   end
 
-  @doc "The zone loaded its residence: the sown ground shows its plants again."
-  @spec restore_garden(map()) :: map()
-  def restore_garden(%{housing: %{residence: %{garden: %{} = garden}}} = state) when map_size(garden) > 0 do
-    for(%{spawn_def: %{housing: %{kind: :garden} = h}, entity: %{guid: guid}} <- Creatures.list(state.zone_creatures),
-        Map.has_key?(garden, garden_key(h)),
+  # The ground of the plots `indexes` was laid (the residence loaded, a garden was built): what is sown on it shows.
+  defp restore_garden(%{housing: %{residence: %{garden: %{} = garden}}} = state, indexes) when map_size(garden) > 0 do
+    for(%{spawn_def: %{housing: %{kind: :garden, plot: plot} = h}, entity: %{guid: guid}} <- Creatures.list(state.zone_creatures),
+        plot in indexes and Map.has_key?(garden, garden_key(h)),
         do: {garden_key(h), guid})
     |> Enum.reduce(state, fn {key, guid}, st -> show_plant(st, key, guid) end)
   end
 
-  def restore_garden(state), do: state
+  defp restore_garden(state, _indexes), do: state
 
   defp garden_key(%{plot: plot, slot: slot}), do: "#{plot}:#{slot}"
 
@@ -310,11 +333,18 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
       {stage, next} = Plugs.stage(total, max(System.os_time(:second) - sown, 0) * 1000)
       cs = Creatures.remove(state.zone_creatures, guid)
       {result, cs} = spawn_node(cs, Plugs.grown_spawn(ground, Enum.at(stages, stage), stage))
-      if stage < 2, do: Process.send_after(self(), {:housing_plant_grown, key}, max(next, 1_000))
+      # One timer a plant: it is shown again when its garden is built anew, with the last one still running.
+      timers = Map.get(state.housing, :growing, %{})
+      if timers[key], do: Process.cancel_timer(timers[key])
+
+      timers =
+        if stage < 2,
+          do: Map.put(timers, key, Process.send_after(self(), {:housing_plant_grown, key}, max(next, 1_000))),
+          else: Map.delete(timers, key)
 
       planted = Map.get(state.housing, :planted, %{})
       planted = if match?({:ok, _}, result), do: Map.put(planted, key, elem(result, 1)), else: Map.delete(planted, key)
-      put_in(%{state | zone_creatures: cs}.housing[:planted], planted)
+      %{state | zone_creatures: cs, housing: Map.merge(state.housing, %{planted: planted, growing: timers})}
     else
       _ -> state
     end
