@@ -2202,14 +2202,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
-  # To their residence, as Recall - House does (the Housing Model): `{:go_home, player}`.
-  defp apply_action(state, key, {:go_home, player}, _e) do
-    for guid <- units(state, key, player),
-        do: BezgelorWorld.Zone.HousingHooks.recall(state, guid)
-
-    state
-  end
-
   defp apply_action(state, key, {:teleport, player, location}, _e) do
     location =
       case location do

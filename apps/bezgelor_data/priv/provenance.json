@@ -134,6 +134,12 @@
     "areas"
    ]
   },
+  "designed_object_panels.json": {
+   "area": "Quests: Objects that show a text",
+   "sections": [
+    "panels"
+   ]
+  },
   "designed_quest_holdouts.json": {
    "area": "Quests: Quest holdouts",
    "sections": [

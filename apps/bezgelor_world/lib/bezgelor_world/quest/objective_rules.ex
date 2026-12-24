@@ -2803,6 +2803,15 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     end)
   end
 
+  @doc """
+  Is the player where an optional step they skipped is completed for them (`Quest.DesignedAreas`, `"skipped": true`)?
+  """
+  @spec skipped_at?(map(), non_neg_integer(), {number(), number(), number()}) :: boolean()
+  def skipped_at?(%{skipped_at: places} = objective, world_id, position),
+    do: at_location?(%{objective | locations: places}, world_id, position)
+
+  def skipped_at?(_objective, _world_id, _position), do: false
+
   # An EnterArea step that says to move through its target (`pass_through_text?/1`) is the target's
   # contact volume, not the area about it: the marker's radius (at least a unit's default hit radius,
   # 1.0) plus the pass-through reach (`BezgelorWorld.Zone.PassThrough.reach/0`), with no 15 m floor.
