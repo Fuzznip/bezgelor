@@ -112,7 +112,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Path.Settler
   alias BezgelorWorld.Spell.{CCResilience, InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
   alias BezgelorWorld.Spell.{ForcedAction, PersonalSpellModifiers, SpellModification}
-  alias BezgelorWorld.Spell.ThreatControl
+  alias BezgelorWorld.Spell.{ThreatControl, Transfusion}
 
   # Scene states a script puts on its players until it takes them off: the client's own flavor
   # spells for a scripted scene. Hycrest's intro: "Transimulator Synchronization" (57750, the
@@ -1058,12 +1058,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # combat, as Spell Surge's buff goes below 25 Spell Power (36425).
   defp persistence(_effect, %{id: id}) when id in @scene_spells, do: []
 
+  # Transfusion's heal is on an ally and asks for the Medic's health: its ticks check it (`Transfusion.heals?/2`).
   defp persistence(effect, spell4) do
     row = BezgelorData.Store.get_spell4_aura(spell4.id)
 
     [
       Map.get(effect, :prerequisiteIdTargetPersistence, 0),
-      Map.get(effect, :prerequisiteIdCasterPersistence, 0),
+      if(Transfusion.caster_condition?(effect), do: 0, else: Map.get(effect, :prerequisiteIdCasterPersistence, 0)),
       Map.get(row, :prerequisiteIdTargetPersistence, 0),
       Map.get(row, :prerequisiteIdCasterPersistence, 0)
     ]

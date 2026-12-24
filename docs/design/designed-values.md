@@ -1834,6 +1834,21 @@ Within each area the most gameplay-relevant entries come first.
   and is read so for these 45 rows only (GitHub #2911). Where:
   `spell/mental_boon.ex`, `spell/caster.ex` `round_caster/2` and
   `proxied_spell/1`. Status: derived (the client tables and the tooltip).
+- **Transfusion's one place goes to a hurt party member round the Medic, and
+  its cost is a loss of health, not a hit** (2026-12-24, GitHub #2911). The
+  area spell the AMP's tick casts (77769) places no telegraph and its
+  Spell4AoeTargetConstraints row (466: 1 unit, 15 m, the one missing the most
+  health) has an angle of 0, read here as the whole circle. The tooltip says
+  who is taken, "a party member within 15m who has less than 80% health": only
+  players of the Medic's group who meet the row's target prerequisite (11587,
+  which also takes exactly 80%) compete for the place. The transfer's heal
+  (147773) lasts while the Medic, not the ally, has 30% health (24396), and
+  its cost row 147780 takes the 0.25 Support Power its parameters name
+  ("Sacrifice 155 health"). The cost sets off no damage procs, as To the
+  Pain's drain does not. Where: `spell/transfusion.ex`, `spell/aoe_targets.ex`
+  `select/4`, `spell/caster.ex` `round_caster/2` and `periodic_tick/3`.
+  Status: derived (the client tables and the tooltip); that the cost is no hit
+  is designed.
 - **AggroImmune (Spell4Effects type 77):** while a player holds the aura, an
   idle creature does not start a fight with it. As with stealth, a fight under
   way goes on (the player stays on the threat lists it is on), and the holder
