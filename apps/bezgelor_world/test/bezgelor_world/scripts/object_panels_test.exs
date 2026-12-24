@@ -26,6 +26,13 @@ defmodule BezgelorWorld.Scripts.ObjectPanelsTest do
        {54_403, {4093.528, -818.9697, -1629.719}, 518_820},
        {54_401, {4066.41, -818.9699, -1613.534}, 519_129},
        {54_404, {4051.468, -818.9697, -1637.125}, 518_830}
+     ]},
+    {22, 9159, 166,
+     [
+       {65_296, {-3309.436, -903.7229, -859.9409}, 518_808},
+       {65_298, {-3329.727, -903.7228, -879.0459}, 518_820},
+       {65_297, {-3307.637, -903.723, -901.6152}, 519_129},
+       {65_299, {-3287.171, -903.7228, -882.6173}, 518_830}
      ]}
   ]
 
@@ -105,7 +112,7 @@ defmodule BezgelorWorld.Scripts.ObjectPanelsTest do
 
   test "every object of the file is one the client lets a player use, and has one record" do
     panels = ObjectPanels.all()
-    assert length(panels) >= 32
+    assert length(panels) >= 36
     assert Enum.uniq_by(panels, & &1.creature_id) == panels
 
     for p <- panels do

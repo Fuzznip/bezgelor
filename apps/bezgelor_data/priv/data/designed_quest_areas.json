@@ -173,6 +173,26 @@
    "skipped": true,
    "provenance": "derived",
    "basis": "Housing of the Future (Thayd, level 14; GitHub #3317): 'Take the Protostar Tram' is optional. In a recording of the live quest (Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg, 0:14 to 0:21) the player takes the quest at the exhibit's door and walks in: both optional steps leave the tracker together as the player passes the door (0:16.5 to 0:17), neither done. WorldLocation2 45178 (radius 60) is the marker of the next step, the exhibit's displays (17920); its edge lies 11 m inside from the Housing Specialist who gives the quest, where the recording's player was then."
+  },
+  {
+   "objective_id": 16551,
+   "quest_id": 9159,
+   "world_locations": [
+    45177
+   ],
+   "skipped": true,
+   "provenance": "derived",
+   "basis": "Housing of the Future (Illium, level 14): 'Speak to a Protostar Housing Representative' is optional, the twin of 16550. In a recording of Thayd's quest, 9160 (Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg, 0:14 to 0:21) the player takes the quest at the exhibit's door and walks in: both optional steps leave the tracker together as the player passes the door (0:16.5 to 0:17), neither done. Illium's exhibit is laid out the same: WorldLocation2 45177 (radius 69), the marker of its displays (17921), has its edge 12 m inside from the Housing Specialist. The recording of Illium's quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 12:15) has a player who took the tram, so it does not show this."
+  },
+  {
+   "objective_id": 17644,
+   "quest_id": 9159,
+   "world_locations": [
+    45177
+   ],
+   "skipped": true,
+   "provenance": "derived",
+   "basis": "Housing of the Future (Illium, level 14): 'Take the Protostar Tram' is optional, the twin of 17643. In a recording of Thayd's quest, 9160 (Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg, 0:14 to 0:21) the player takes the quest at the exhibit's door and walks in: both optional steps leave the tracker together as the player passes the door (0:16.5 to 0:17), neither done. Illium's exhibit is laid out the same: WorldLocation2 45177 (radius 69), the marker of its displays (17921), has its edge 12 m inside from the Housing Specialist. The recording of Illium's quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 12:15) has a player who took the tram, so it does not show this."
   }
  ]
 }

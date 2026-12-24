@@ -63,6 +63,62 @@
    "basis": "Seen in a recording of the live quest (Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg, 0:42): the panel opens as the Reading Sign cast ends and stays 10 s, or until the next one."
   },
   {
+   "creature_id": 65296,
+   "name": "Zen Pond",
+   "quests": [
+    9159
+   ],
+   "story_panel": 2291,
+   "text_id": 518808,
+   "window": 1,
+   "duration_ms": 10000,
+   "style": 1,
+   "provenance": "reference",
+   "basis": "Seen in a recording of the live quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 13:13): the panel opens as the Reading Sign cast ends and stays 10 s, or until the next one."
+  },
+  {
+   "creature_id": 65297,
+   "name": "Windmill",
+   "quests": [
+    9159
+   ],
+   "story_panel": 2294,
+   "text_id": 519129,
+   "window": 1,
+   "duration_ms": 10000,
+   "style": 1,
+   "provenance": "reference",
+   "basis": "Seen in a recording of the live quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 13:32): the panel opens as the Reading Sign cast ends and stays 10 s, or until the next one."
+  },
+  {
+   "creature_id": 65298,
+   "name": "Power Generator",
+   "quests": [
+    9159
+   ],
+   "story_panel": 2292,
+   "text_id": 518820,
+   "window": 1,
+   "duration_ms": 10000,
+   "style": 1,
+   "provenance": "reference",
+   "basis": "Seen in a recording of the live quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 13:39): the panel opens as the Reading Sign cast ends and stays 10 s, or until the next one."
+  },
+  {
+   "creature_id": 65299,
+   "name": "Storage Unit",
+   "quests": [
+    9159
+   ],
+   "story_panel": 2293,
+   "text_id": 518830,
+   "window": 1,
+   "duration_ms": 10000,
+   "style": 1,
+   "provenance": "reference",
+   "basis": "Seen in a recording of the live quest (FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50, 13:24): the panel opens as the Reading Sign cast ends and stays 10 s, or until the next one."
+  },
+  {
    "creature_id": 30612,
    "name": "Toric's Schedule",
    "quests": [

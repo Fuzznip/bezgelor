@@ -76,7 +76,8 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
   describe "Housing of the Future: walking into the exhibit completes the optional steps on the way to it (#3317)" do
     # Where the quest is taken (the Housing Specialist's spawn), a sign inside, a Representative and the tram beside it.
     @exhibits [
-      {9160, 51, [16_550, 17_643], {4047.5, -820.9, -1697.0}, {4078.8, -819.0, -1653.4}, {3882.0, -776.2, -2346.8}}
+      {9160, 51, [16_550, 17_643], {4047.5, -820.9, -1697.0}, {4078.8, -819.0, -1653.4}, {3882.0, -776.2, -2346.8}},
+      {9159, 22, [16_551, 17_644], {-3265.6, -904.3, -824.3}, {-3309.4, -903.7, -859.9}, {-3775.7, -865.1, -686.8}}
     ]
 
     test "at the door they are open, inside they are done, the first before the second" do
@@ -114,7 +115,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
 
     test "no other quest has a step that is completed this way" do
       skipped = for {id, %{skipped: true}} <- DesignedAreas.all(), do: id
-      assert Enum.sort(skipped) == [16_550, 17_643]
+      assert Enum.sort(skipped) == [16_550, 16_551, 17_643, 17_644]
 
       for {quest, _, steps, _, _, _} <- @exhibits, id <- steps do
         o = objective(quest, id)
@@ -132,7 +133,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
       # (6570, 6571: The Final Showdown's chamber and lair, in place of the quest's marker in the mine.)
       # (16621, 17645, 17874, 17877: the Exanite Resonance Tower of The Game's Afoot and Endgame, #2742.)
       # (12591: the Webwood Queen's marker of Better, Faster, Stronger, d87daa83f.)
-      # (16550, 17643: the optional steps of Housing of the Future, #3317.)
+      # (16550, 16551, 17643, 17644: the optional steps of Housing of the Future, #3317.)
       assert Enum.sort(Map.keys(areas)) ==
                [
                  6570,
@@ -147,8 +148,10 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  15016,
                  15096,
                  16550,
+                 16551,
                  16621,
                  17643,
+                 17644,
                  17645,
                  17874,
                  17877,
