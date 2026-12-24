@@ -6071,6 +6071,7 @@
       "tests": [
         "apps/bezgelor_world/test/spell/crit_procs_test.exs",
         "apps/bezgelor_world/test/spell/preparation_buffs_test.exs",
+        "apps/bezgelor_world/test/combat/rive_guaranteed_crit_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
@@ -6087,9 +6088,16 @@
           "ids": [50237, 60148, 60149, 60150, 60151, 60152, 60153, 60154, 60155],
           "issue": "#2050",
           "reason": "Build 16042 tooltips 463323 and 514962-514976 describe these rows: an additional critical hit (dataBits00 1, dataBits02 0) or deflect (0, 1) opportunity with a chance of dataBits03. Rows with a limited number of hits (dataBits01) need the rule for when one is spent."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
+          "match": "230_421",
+          "ids": [230421],
+          "issue": "#2911",
+          "reason": "Build 16042 texts 767111 and 767115: the next Rive (Spell4Base 63050, dataBits05) within 5 s is a guaranteed critical hit. It is the only row that names a Spell4Base and limits its hits (dataBits01 10); the cast that uses it ends it."
         }
       ],
-      "next_experiment": "Resolve when Sentinel spends a deflect across travel, multieffect attacks and ordinary deflection. Identify Rive's trigger 6 event before enabling its follow-up.",
+      "next_experiment": "Resolve when Sentinel spends a deflect across travel, multieffect attacks and ordinary deflection.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",

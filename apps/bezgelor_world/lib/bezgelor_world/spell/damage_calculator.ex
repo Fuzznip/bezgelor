@@ -355,15 +355,16 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       # A Multi-Hit is a second, smaller hit: a share of the hit before the crit.
       # Damage-over-time ticks do not Multi-Hit (designed).
       multi = if Keyword.get(opts, :periodic, false), do: nil, else: multi_hit(attacker, base, damage, random)
-      from_lethal_stealth? =
-        opts[:lethal_stealth_crit] == true and opts[:periodic] != true and
+      # Lethal's attack from stealth, or a cast that used a "next cast crits" buff (`Spell.ForcedAction`).
+      forced_crit? =
+        (opts[:lethal_stealth_crit] == true or opts[:forced_crit] == true) and opts[:periodic] != true and
           opts[:periodic_origin] != true
 
       # A share of the target's health does not crit (a tester, 2026-12-10: a Flameling's 25% landed as a 975 crit).
       {damage, result} =
         if health_share?(effect),
           do: {damage, @hit},
-          else: crit(attacker, victim, damage, random, from_lethal_stealth?)
+          else: crit(attacker, victim, damage, random, forced_crit?)
       {damage, glance} = glance(victim, damage, random)
 
       d = %{
