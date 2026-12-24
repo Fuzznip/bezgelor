@@ -185,10 +185,29 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
 
   @high_drops 10_000
   @default_drops 200
+  # A hard bucket's clock stamped this far ahead never refills: `TokenBucket.take/4`
+  # clamps the elapsed time to zero, so a report costs exactly one token.
+  @ahead_ms 60_000
 
-  # Every report in `payloads` goes through the rate limit and the handler, in order.
+  # The raw budget's clock, stamped a little ahead of the monotonic clock just before a
+  # dispatch whose exact cost matters. Only `decor_hard.at` changes: its tokens, the
+  # statistics, the remembered reports and every other key stay as they are.
+  defp restamp_hard(state) do
+    case state.session_data[:decor_hard] do
+      %{at: _at} = hard ->
+        put_in(state.session_data[:decor_hard], %{hard | at: now() + @ahead_ms})
+
+      _none ->
+        state
+    end
+  end
+
+  # Every report in `payloads` goes through the rate limit and the handler, in order,
+  # with the raw budget re-stamped before each one: every report costs exactly one token
+  # and the drop count is the number of reports, not the scheduler's.
   defp send_all(state, payloads) do
     Enum.reduce(payloads, state, fn payload, state ->
+      state = restamp_hard(state)
       {:ok, state} = RateLimit.dispatch(state, :client_housing_place_decor, payload, Forwarded)
       state
     end)
@@ -205,13 +224,15 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
   # drops of a cutoff: `cutoff - 2` drops in the window that is still open (stamped
   # ahead, so no report starts a new one), nothing logged and nothing pending.
   defp seeded_stats(cutoff),
-    do: %{total: cutoff - 2, window_at: now() + 60_000, window: cutoff - 2}
+    do: %{total: cutoff - 2, window_at: now() + @ahead_ms, window: cutoff - 2}
 
   # A session with the old family state and a hard bucket that holds no token: every
   # report is over the raw bound, and no test sleeps for one to refill (stamped ahead,
   # the elapsed time is clamped to zero).
   defp hard_session,
-    do: %{session_data: Map.put(old_session(), :decor_hard, %{tokens: 0.0, at: now() + 60_000})}
+    do: %{
+      session_data: Map.put(old_session(), :decor_hard, %{tokens: 0.0, at: now() + @ahead_ms})
+    }
 
   # The old session's family bucket and statistics, with nothing counted in them.
   defp assert_families_unmoved(state) do
@@ -232,7 +253,11 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
 
       # An old session: family buckets and statistics, no decor keys, no entity_guid.
       session = old_session()
-      state = send_report(%{session_data: session}, place_decor(@residence, 41, @outside))
+
+      state =
+        %{session_data: session}
+        |> restamp_hard()
+        |> send_report(place_decor(@residence, 41, @outside))
 
       assert [%{decor_id: 41}] = delivered(state)
       assert_position(last_delivered(state).floats, @outside)
@@ -241,49 +266,85 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       assert is_map(remembered)
       assert is_map(state.session_data[:decor_hard])
 
-      # Its immediate repeat is suppressed and remembered nowhere: no second delivery,
-      # and the place remembered stays the admitted one.
+      # Its exact repeat is suppressed and remembered nowhere: no second delivery, and
+      # the place remembered stays the admitted one.
       budget = state.session_data[:decor_hard].tokens
-      state = send_report(state, place_decor(@residence, 41, @outside))
+      state = state |> restamp_hard() |> send_report(place_decor(@residence, 41, @outside))
       assert [%{decor_id: 41}] = delivered(state)
       assert state.session_data[:decor_last] == remembered
-      assert state.session_data[:decor_hard].tokens <= budget
+      assert state.session_data[:decor_hard].tokens == budget - 1.0
 
       # The setting changes under that same populated state, in the same process.
       Application.put_env(:bezgelor_protocol, :trust_checks, rate_limit: [mode: :reject])
       assert_setting(@default_drops)
 
-      # The near repeat is still suppressed by the surviving memory, and still costs
-      # nothing of the soft allowance.
-      state = send_report(state, place_decor(@residence, 41, @outside))
+      # The exact repeat is still suppressed by the surviving memory, and still costs
+      # nothing of the soft allowance: it is not motion.
+      state = state |> restamp_hard() |> send_report(place_decor(@residence, 41, @outside))
       assert [%{decor_id: 41}] = delivered(state)
       assert state.session_data[:decor_last] == remembered
       assert state.session_data[:decor_soft] == soft
 
+      # A move of 0.25 m on x, under the same id, decor info and operation: the same
+      # decor still there, so still a repeat. Suppressed, nothing remembered, no token.
+      near = place_decor_at(@residence, 41, 0, x(0.25))
+      state = state |> restamp_hard() |> send_report(near)
+      assert [%{decor_id: 41}] = delivered(state)
+      assert state.session_data[:decor_last] == remembered
+      assert state.session_data[:decor_soft] == soft
+
+      # Operation changes at the unchanged place use the same path: over the spent soft
+      # allowance they are not motion over this floor, so each one reaches the handler.
+      state = state |> restamp_hard() |> send_report(place_decor_at(@residence, 41, 1, @outside))
+      assert [_, %{decor_id: 41, operation: 1} = turned] = delivered(state)
+      assert_position(turned.floats, @outside)
+
+      # 1 -> 0 back at the same place is another operation change, not a repeat of 1.
+      state = state |> restamp_hard() |> send_report(place_decor_at(@residence, 41, 0, @outside))
+      assert [_, _, %{decor_id: 41, operation: 0} = back] = delivered(state)
+      assert_position(back.floats, @outside)
+
+      # So 0 -> 1 -> 0 at one place delivered all three, oldest first, and the memory is
+      # the last one: operation 0 at the same place as before.
+      assert Enum.map(delivered(state), & &1.operation) == [0, 1, 0]
+      assert state.session_data[:decor_last] == remembered
+
       # The other side of the house is still delivered, and so is a new decor id.
-      state = send_report(state, place_decor(@residence, 41, @inside))
-      assert [_, %{decor_id: 41} = inside] = delivered(state)
+      state = state |> restamp_hard() |> send_report(place_decor(@residence, 41, @inside))
+      assert [_, _, _, %{decor_id: 41} = inside] = delivered(state)
       assert_position(inside.floats, @inside)
+      assert state.session_data[:decor_last] != remembered
 
-      state = send_report(state, place_decor(@residence, 42, @outside))
-      assert [_, _, %{decor_id: 42}] = delivered(state)
+      state = state |> restamp_hard() |> send_report(place_decor(@residence, 42, @outside))
+      assert [_, _, _, _, %{decor_id: 42}] = delivered(state)
+      remembered_before_repeat = state.session_data[:decor_last]
 
-      # A first report of the same id and place after a world entry passes under the
-      # stricter setting, and costs the raw budget the session already had one token,
-      # as every raw report does. Nothing starts that budget again.
-      before_entry = state.session_data[:decor_hard].tokens
+      # The last forwarded report of id 41, byte for byte as it was sent: at the inside
+      # door now, and remembered so. Repeating it in the same map entry is suppressed,
+      # and nothing of the memory moves, neither its entry nor the other id's.
+      last_inside = place_decor(@residence, 41, @inside)
+      state = state |> restamp_hard() |> send_report(last_inside)
+      assert [_, _, _, _, %{decor_id: 42}] = delivered(state)
+      assert state.session_data[:decor_last] == remembered_before_repeat
+
+      # Only the map entry changes; the same payload is then a first report in this entry
+      # and reaches the handler, whatever the place remembered under the old one.
+      budget = state.session_data[:decor_hard].tokens
       entered = put_in(state.session_data[:map_entry_ref], make_ref())
-      entered = send_report(entered, place_decor(@residence, 41, @outside))
+      entered = entered |> restamp_hard() |> send_report(last_inside)
 
-      assert [_, _, _, %{decor_id: 41}] = delivered(entered)
-      assert_position(last_delivered(entered).floats, @outside)
+      assert [_, _, _, _, %{decor_id: 42}, %{decor_id: 41} = reentered] = delivered(entered)
+      assert_position(reentered.floats, @inside)
 
-      after_entry = entered.session_data[:decor_hard].tokens
-      assert after_entry >= before_entry - 1.0
-      assert after_entry <= before_entry
+      # The raw budget is the one the session already had, less exactly the one token
+      # every raw report costs: a new map entry does not start it again.
+      assert entered.session_data[:decor_hard].tokens == budget - 1.0
 
       # The old families are byte for byte what they were, with nothing counted.
       assert_old_family_state(entered)
+
+      assert :erlang.term_to_binary(entered.session_data[:rate_limit]) ==
+               :erlang.term_to_binary(session[:rate_limit])
 
       assert :erlang.term_to_binary(entered.session_data[:rate_limit_stats]) ==
                :erlang.term_to_binary(session[:rate_limit_stats])
@@ -297,7 +358,7 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       assert_setting(@default_drops)
     end
 
-    test "210 drops past 200 stay connected under 10_000, and the next one at 200 does not" do
+    test "210 drops past 200 stay connected under 10_000, and the next one at 200 disconnects" do
       previous = Application.get_env(:bezgelor_protocol, :trust_checks)
 
       Application.put_env(:bezgelor_protocol, :trust_checks,
@@ -308,7 +369,8 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       assert_setting(@high_drops)
 
       # 210 raw drops over an empty hard bucket: past the default cutoff, far below the
-      # live one.
+      # live one. `send_all/2` re-stamps the budget before each report, so exactly 210
+      # are dropped whatever the scheduler did between them.
       state =
         send_all(hard_session(), for(_ <- 1..210, do: place_decor(@residence, 41, @outside)))
 
@@ -318,9 +380,11 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       refute state.session_data[:packet_flood]
       refute_received {:disconnect, :packet_flood}
       assert_old_family_state(state)
+      hard = state.session_data[:decor_hard]
+      assert hard.tokens == 0.0
 
-      # The same state and process under the default setting: its next drop reaches the
-      # cutoff in the window the session already has, and disconnects exactly once.
+      # The same state and process under the default setting: its 210th drop in the window
+      # the session already has reaches the cutoff, and disconnects exactly once.
       Application.put_env(:bezgelor_protocol, :trust_checks, rate_limit: [mode: :reject])
       assert_setting(@default_drops)
 
@@ -329,8 +393,9 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
           send(
             self(),
             {:verdict,
-             RateLimit.dispatch(
-               state,
+             state
+             |> restamp_hard()
+             |> RateLimit.dispatch(
                :client_housing_place_decor,
                place_decor(@residence, 41, @outside),
                Forwarded
@@ -343,6 +408,13 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       assert disconnected.session_data[:packet_flood]
       assert %{total: 211, window: 211} = disconnected.session_data[:decor_stats]
       assert delivered(disconnected) == []
+      # The empty budget is the one the session had, not a new full one (1200.0), and the
+      # window is the one that was already open.
+      assert disconnected.session_data[:decor_hard].tokens == hard.tokens
+
+      assert disconnected.session_data[:decor_stats].window_at ==
+               state.session_data[:decor_stats].window_at
+
       # The marker, once: the second one is not there.
       assert_received {:disconnect, :packet_flood}
       refute_received {:disconnect, :packet_flood}
@@ -354,7 +426,7 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
       assert {:drop, _} = RateLimit.admit(disconnected, :client_housing_place_decor, now())
     end
 
-    test "each cutoff disconnects one drop past it, and not on the drop below it" do
+    test "each cutoff disconnects on the drop that reaches it, and not below it" do
       previous = Application.get_env(:bezgelor_protocol, :trust_checks)
       on_exit(fn -> restore(previous) end)
 
@@ -379,14 +451,19 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
         refute state.session_data[:packet_flood]
         refute_received {:disconnect, :packet_flood}
         assert_families_unmoved(state)
+        hard = state.session_data[:decor_hard]
+        seeded_window = state.session_data[:decor_stats].window_at
 
-        # One more reaches the cutoff at that setting: one disconnect and one marker.
+        # One more reaches the cutoff at that setting: one disconnect and one marker,
+        # bought with exactly one token of the budget the session already had.
         log =
           capture_log(fn ->
             send(
               self(),
               {:verdict,
-               RateLimit.dispatch(state, :client_housing_place_decor, payload, Forwarded)}
+               state
+               |> restamp_hard()
+               |> RateLimit.dispatch(:client_housing_place_decor, payload, Forwarded)}
             )
           end)
 
@@ -397,6 +474,10 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
         assert %{total: total, window: window} = disconnected.session_data[:decor_stats]
         assert {total, window} == {cutoff, cutoff}
         assert delivered(disconnected) == []
+        # The empty budget stayed empty (a new one would hold 1200.0), and the window is
+        # the seeded one: neither was started again by the disconnect.
+        assert disconnected.session_data[:decor_hard].tokens == hard.tokens
+        assert disconnected.session_data[:decor_stats].window_at == seeded_window
         # The marker, once: the second one is not there.
         assert_received {:disconnect, :packet_flood}
         refute_received {:disconnect, :packet_flood}
