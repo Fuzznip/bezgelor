@@ -14532,6 +14532,12 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   once it has been started again when the server still has it. Where: `BezgelorProtocol.Handler.EnteredWorldHandler`
   (`@load_timeout_ms`, `@prompt_ms`). Tests: `travel/enter_loading_zone_test.exs`,
   `e2e/instance_reset_arrival_session_test.exs`. Status: designed.
+- **Direct zone entry, creature range and info calls share a 60 s loading deadline per instance start.**
+  World 51 can still be loading spawns after 15 s on a cold start. The same allowance as world entry covers
+  that work and the start-up tables. Each operation keeps its own 10 s limit once the zone is ready.
+  A failed load ends the wait, and a replacement instance does not inherit pending calls.
+  `BezgelorWorld.Zone.Instance` sets `@load_timeout_ms` and `@call_timeout`.
+  `bezgelor_world/zone/direct_readiness_test.exs` checks these rules. Status: designed.
 - **Instanced world kinds: World.tbl `type` 1 expedition, 6 adventure, 9 raid,
   10 micro (quest micro-instance), 11 dungeon, 3 PvP, 5 residence, 2 community,
   7/8 warplot; everything else is open world.** Basis: NF `MapFactory` makes 1,

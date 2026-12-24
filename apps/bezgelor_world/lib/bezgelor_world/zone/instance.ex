@@ -243,16 +243,20 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Client API
 
+  # As in EnteredWorldHandler. All direct callers share one deadline per zone start.
+  @load_timeout_ms 60_000
+
   @doc """
   Start a zone instance.
   """
   def start_link(opts) do
     zone_id = Keyword.fetch!(opts, :zone_id)
     instance_id = Keyword.fetch!(opts, :instance_id)
+    loading = {:loading, System.monotonic_time(:millisecond) + @load_timeout_ms}
 
     # A message that holds the zone up too long is logged with its kind (Zone.SlowMessages).
     GenServer.start_link(__MODULE__, opts,
-      name: via_tuple(zone_id, instance_id),
+      name: {:via, Registry, {BezgelorWorld.ZoneRegistry, {zone_id, instance_id}, loading}},
       debug: SlowMessages.debug_options(zone_id, instance_id)
     )
   end
@@ -308,6 +312,38 @@ defmodule BezgelorWorld.Zone.Instance do
     ref
   end
 
+  # Direct callers can arrive as soon as init returns. Only the caller waits,
+  # and only while the registry still says this instance is loading. Use the
+  # same PID for both calls so a restart cannot redirect a pending entry.
+  defp call_when_loaded({zone_id, instance_id} = key, request) do
+    case Registry.lookup(BezgelorWorld.ZoneRegistry, key) do
+      [{pid, status}] ->
+        await_loaded(pid, status)
+        GenServer.call(pid, request, @call_timeout)
+
+      [] ->
+        server = via_tuple(zone_id, instance_id)
+        exit({:noproc, {GenServer, :call, [server, request, @call_timeout]}})
+    end
+  end
+
+  defp call_when_loaded(pid, request) when is_pid(pid) do
+    with [key] <- Registry.keys(BezgelorWorld.ZoneRegistry, pid),
+         [status] <- Registry.values(BezgelorWorld.ZoneRegistry, key, pid) do
+      await_loaded(pid, status)
+    end
+
+    GenServer.call(pid, request, @call_timeout)
+  end
+
+  # A monitored call ends on death or timeout and drops any late reply.
+  defp await_loaded(pid, {:loading, deadline}) do
+    remaining = max(0, deadline - System.monotonic_time(:millisecond))
+    :ok = GenServer.call(pid, :await_loaded, remaining)
+  end
+
+  defp await_loaded(_pid, _count), do: :ok
+
   @doc """
   Register a player (owned by `connection`) in the zone.
 
@@ -316,12 +352,8 @@ defmodule BezgelorWorld.Zone.Instance do
   ServerEntityCreate and this player is sent theirs.
   """
   @spec enter({non_neg_integer(), instance_id()}, Entity.t(), map(), pid()) :: :ok
-  def enter({zone_id, instance_id}, %Entity{type: :player} = entity, character, connection) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:enter, entity, character, connection},
-      @call_timeout
-    )
+  def enter({_, _} = zone, %Entity{type: :player} = entity, character, connection) do
+    call_when_loaded(zone, {:enter, entity, character, connection})
   end
 
   @doc """
@@ -331,7 +363,7 @@ defmodule BezgelorWorld.Zone.Instance do
   The map entry reference scopes ability inventory changes to this visit.
   """
   def enter(
-        {zone_id, instance_id},
+        {_, _} = zone,
         %Entity{type: :player} = entity,
         character,
         connection,
@@ -339,10 +371,9 @@ defmodule BezgelorWorld.Zone.Instance do
         map_entry_ref \\ nil,
         spell_state \\ %{}
       ) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:enter, entity, character, connection, cooldowns, map_entry_ref, spell_state},
-      @call_timeout
+    call_when_loaded(
+      zone,
+      {:enter, entity, character, connection, cooldowns, map_entry_ref, spell_state}
     )
   end
 
@@ -1639,12 +1670,8 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc "Creatures within range of a position (`include_dead`: corpses too)."
   @spec creatures_in_range({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
           [map()]
-  def creatures_in_range({zone_id, instance_id}, position, range, include_dead \\ false) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:creatures_in_range, position, range, include_dead},
-      @call_timeout
-    )
+  def creatures_in_range({_, _} = zone, position, range, include_dead \\ false) do
+    call_when_loaded(zone, {:creatures_in_range, position, range, include_dead})
   end
 
   @doc """
@@ -1754,13 +1781,7 @@ defmodule BezgelorWorld.Zone.Instance do
   Get zone info.
   """
   @spec info(pid() | {non_neg_integer(), instance_id()}) :: map()
-  def info(instance) when is_pid(instance) do
-    GenServer.call(instance, :info, @call_timeout)
-  end
-
-  def info({zone_id, instance_id}) do
-    GenServer.call(via_tuple(zone_id, instance_id), :info, @call_timeout)
-  end
+  def info(instance), do: call_when_loaded(instance, :info)
 
   # Server Callbacks
 
@@ -1771,9 +1792,6 @@ defmodule BezgelorWorld.Zone.Instance do
     zone_id = Keyword.fetch!(opts, :zone_id)
     instance_id = Keyword.fetch!(opts, :instance_id)
     zone_data = Keyword.get(opts, :zone_data, %{})
-
-    # Note: Registration with metadata happens via the :via tuple in start_link
-    # The Registry stores metadata as the value during registration
 
     state = %{
       zone_id: zone_id,
@@ -1827,8 +1845,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # Started by a player while the server still builds the tables every zone reads: they come first.
     BezgelorWorld.StartUp.await_tables()
 
-    # Creatures are this instance's own (a large world takes well under a
-    # second).
+    # Creatures are this instance's own.
     loading_started_ms = System.monotonic_time(:millisecond)
     {_count, zone_creatures} = BezgelorWorld.Zone.InstanceHooks.load_spawns(state)
     spawns_done_ms = System.monotonic_time(:millisecond)
@@ -1889,7 +1906,8 @@ defmodule BezgelorWorld.Zone.Instance do
         "scripts #{loaded_ms - indexes_done_ms})"
     )
 
-    {:noreply, state}
+    # Replace :loading with the initial count only after all indexes and scripts are ready.
+    {:noreply, publish_player_count(state)}
   end
 
   # Handled after `:load_spawns`, like every message.
@@ -3139,6 +3157,10 @@ defmodule BezgelorWorld.Zone.Instance do
       _ -> nil
     end
   end
+
+  # Like :notify_loaded, this cannot reply until :load_spawns returns.
+  @impl true
+  def handle_call(:await_loaded, _from, state), do: {:reply, :ok, state}
 
   # A player uses an item whose ItemSpecial casts `request` (BezgelorWorld.Handler.ItemUseHandler):
   # the item special's prerequisite is checked on the player's spell unit, then the

@@ -89,9 +89,38 @@ defmodule BezgelorWorld.Zone.DirectReadinessTest do
       is_pid(pid) and pid != zone
     end)
 
+    assert {:noproc, _} = catch_exit(Instance.info(zone))
     send(step, :built)
     assert %{player_count: 0} = Instance.info(@zone)
     refute Enum.any?(pending, &(is_tuple(&1) and elem(&1, 0) == :enter))
+  end
+
+  test "a late caller gets no fresh wait for a stalled load" do
+    assert {:noproc, _} = catch_exit(Instance.info(@zone))
+    expired = {:loading, System.monotonic_time(:millisecond) - 1}
+    {:ok, _} = Registry.register(BezgelorWorld.ZoneRegistry, @zone, expired)
+
+    try do
+      caller = Task.async(fn -> catch_exit(Instance.info(@zone)) end)
+      assert {:timeout, {GenServer, :call, [_, :await_loaded, 0]}} = Task.await(caller)
+      refute_received {:"$gen_call", _, :info}
+    after
+      Registry.unregister(BezgelorWorld.ZoneRegistry, @zone)
+    end
+  end
+
+  test "a waiting caller leaves a loaded world available" do
+    other = @world + 1
+    on_exit(fn -> stop_zone(other) end)
+    {:ok, ready} = InstanceSupervisor.start_instance(other, 1)
+    assert %{zone_id: ^other} = Instance.info(ready)
+
+    {zone, step} = loading_zone()
+    caller = Task.async(fn -> Instance.info(zone) end)
+    assert requests(zone, [caller]) == [:await_loaded]
+    assert %{zone_id: ^other} = Instance.info({other, 1})
+    send(step, :built)
+    assert %{zone_id: @world} = Task.await(caller)
   end
 
   test "an already loaded zone gets the ordinary call straight away" do
