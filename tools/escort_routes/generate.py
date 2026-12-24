@@ -31,7 +31,7 @@ The objectives (of a quest of conLevel 1 to MAX_LEVEL):
     Scent Trail of 3167) nor "for escort" (7018 secures a prisoner). Its unit is one the objective names
     (TargetGroup members, `data`, `$(creature=ID)` links): the first whose Creature2 description names the
     quest ("Q5014"), else the first. It walks the route from `start` to `destination`, and the objective is
-    done when it arrives.
+    done when it arrives (6165's, the Spatial Anomaly, is flown by BezgelorWorld.Scripts.AnomalyChases instead).
 
 The level band: a quest of conLevel 1 to MAX_LEVEL, and above it one whose "protect <unit> as he ..."
 objective has a "Pathing" walker row for it (`pathing/1`), as 5064 (level 23) has. That row is what makes a
@@ -70,9 +70,6 @@ prerequisite shows it to the player at that moment (BezgelorWorld.Escorts.walker
 another, hidden objective of the quest stands (QuestObjective flags 0x8: the player has no other way to do it): when the escort reaches that node the player uses that unit (6878's
 hidden checklist "invis - updates checklist" of the five Strange Panels, whose five node events are each 6 to
 8 m from one of them).
-
-`jumps` (designed, JUMPS): the travelled nodes of a route at the foot of a rise a normal jump cannot
-climb, and the spells the follower is given there. No client table links the spells to the route.
 
 `attackers` (the creature derived, the group and the nodes a guess), for a **protect** escort only (an
 objective whose text says "protect <unit> as he/she/it ..."): the Creature2 rows whose description names the
@@ -143,19 +140,6 @@ MOVE_SPEED = 100         # UnitProperty2 MoveSpeedMultiplier
 ATTACKER_GROUP = 2
 ATTACKER_FRACTIONS = (1 / 8, 3 / 8, 5 / 8, 7 / 8)
 TRUFFLE_FRACTIONS = tuple(i / 7 for i in range(1, 7))
-
-# Designed jumps by objective: the travelled nodes where Spline2 leaves the ground, and what the follower gets.
-JUMPS = {
-    6165: {
-        'nodes': [11, 17],
-        'spells': [24881, 79423],
-        'provenance': 'guess',
-        'basis': ('Spline2 3377 leaves the terrain upward after nodes 11 and 17 (about 15 m each; its node events 2 '
-                  'and 3 come just before). Spell4 24881 "Anomaly Chaser - Q3827 - Jump and Speed boost" is the '
-                  'anomaly spell that raises JumpHeight; 79423 "Q4526" is the slow fall. Which spells retail cast, '
-                  'and where, is not known: a recording would settle it.'),
-    },
-}
 
 ESCORT_TEXT = re.compile(r'\b(escort|follow|tour)\b|\btravel with\b', re.I)
 WATCH_TEXT = re.compile(r'\bwait for (an? |the )?\$\(creature=\d+\) to\b', re.I)
@@ -598,8 +582,6 @@ def escort_record(t, world, qid, objectives, i, oid, kind, units, terrain, repor
                                                if others else '')),
         })
         put_marks(record, points)
-        if oid in JUMPS:
-            record['jumps'] = JUMPS[oid]
         return record
     start = designed_start(t, world, objectives, i, units, starts)
     goal = designed_goal(t, world, qid, oid, start[1]) if start else None
@@ -699,8 +681,8 @@ def build(d, terrain_dir, report=False):
                      '`ride` (done when the ride on `vehicle_creature_id` ends, vehicle_routes.json). `creature_id` '
                      'walks from `start` along `spline_ids` (a client Spline2) or `points` (designed) to '
                      '`destination` at `speed`; at each of `events` (a travelled node of the spline) the player uses '
-                     'that unit; a follower standing at the foot of one of `jumps`\' nodes, once the unit has left it, is '
-                     'given its spells. Designed: docs/design/designed-values.md, "Escorts and tours".'),
+                     'that unit. 6165, the Spatial Anomaly, is not walked: BezgelorWorld.Scripts.AnomalyChases flies it. '
+                     'Designed: docs/design/designed-values.md, "Escorts and tours".'),
         'escort_routes': records,
     }
 

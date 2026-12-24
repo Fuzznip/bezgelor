@@ -194,7 +194,21 @@ defmodule BezgelorWorld.Script.Registry do
             kind: :map
           }
 
-    {boss_bindings ++ encounter_bindings ++ talking_head_bindings ++ escort_bindings, world_bosses}
+    # The anomaly chases of a world (anomaly_chases.json, BezgelorWorld.AnomalyChases).
+    chase_bindings =
+      for world_id <- BezgelorWorld.AnomalyChases.worlds(),
+          do: %{
+            type: :map,
+            id: world_id,
+            module: BezgelorWorld.Scripts.AnomalyChases,
+            args: %{slug: {:anomaly_chases, world_id}, world_id: world_id},
+            source: "anomaly_chases.json",
+            name: "AnomalyChases(#{world_id})",
+            kind: :map
+          }
+
+    {boss_bindings ++
+       encounter_bindings ++ talking_head_bindings ++ escort_bindings ++ chase_bindings, world_bosses}
   end
 
   defp boss_binding(slug, boss) do
@@ -239,6 +253,7 @@ defmodule BezgelorWorld.Script.Registry do
       end)
 
     BezgelorWorld.TalkingHeads.reset()
+    BezgelorWorld.AnomalyChases.reset()
     index = rebuild()
 
     zones =

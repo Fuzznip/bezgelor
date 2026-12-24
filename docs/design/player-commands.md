@@ -159,9 +159,10 @@ It invents no rule:
   characters and asserts that whenever the server refuses there is a reason.
 * **A quest ability's units**: with a target selected, the first line says when the quest ability of
   an open step works on it (`Quest.ZoneAbilities`, the button the tracker shows while the step is
-  open) and how near to stand, before any line about attacking or clicking it: an Exile on
-  "Rowsdower at Stake" (7000) can neither attack nor click a Rowsdower, and rounds it up with
-  Rowsdower Roundup (36312, 15 m).
+  open) and how near to stand, before any line about attacking or clicking it: on "Rowsdower at
+  Stake" (7000) Rowsdower Roundup (36312, 15 m) works on a wild Rowsdower (32882). On the quest's
+  own (33385) and the Amorous and Lost ones (33411, 45892), friendly to the player already, the line
+  says that this ability does not work on them.
 * **Prerequisite entries** are evaluated by the same evaluator (`Spell.Prerequisite.trace/2`) and
   each failing condition becomes a sentence ("needs level 6", "finish 'Reporting for Duty' first",
   "Dominion only"). A condition the evaluator has no rule for (`:unhandled`) is never guessed: the

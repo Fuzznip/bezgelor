@@ -12,9 +12,9 @@ defmodule BezgelorWorld.Hazard do
   Damage row of 2, 5 and 15 % of the maximum health every second (parameter type 7,
   `tickTime` 1000). Where the pools are: `BezgelorWorld.Hazard.Areas`.
 
-  This module is the meter alone, pure: `step/4` takes a player's meter and whether they are
-  exposed for one second and says what to do (`BezgelorWorld.Scripts.EverstarRadioactivePools`
-  does it).
+  This module is pure: `step/4` takes a player's meter and whether they are exposed for one second
+  and says what to do (`BezgelorWorld.Scripts.EverstarRadioactivePools` does it); `packets/4` gives
+  the script actions that show a hazard to a player or take it away.
 
   **Designed** (docs/design/designed-values.md, "Everstar Grove Radioactive Pools"): the meter
   goes down at the rate it goes up (the table says only one rate); a threshold's spell runs while
@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Hazard do
   """
 
   alias BezgelorData.Store
+  alias BezgelorProtocol.Packets.World.{ServerHazardAction, ServerHazardList}
 
   @poison_damage 8
   @target_max_health 7
@@ -127,6 +128,38 @@ defmodule BezgelorWorld.Hazard do
         nil
     end)
   end
+
+  @doc """
+  The script actions that show a player's one hazard at `meter` (`:enable`, `:update`) or take it
+  away. For `:enable` and `:update` the list goes first: the client's ServerHazardAction handler
+  only finds a hazard its ServerHazardList handler has added, and fails the message otherwise.
+  `:clear` is the empty list alone, for a player who is already leaving the zone.
+  """
+  @spec packets(non_neg_integer(), map(), number(), :enable | :update | :remove | :clear) :: [
+          tuple()
+        ]
+  def packets(guid, _entry, _meter, :clear), do: [{:packet, guid, %ServerHazardList{hazards: []}}]
+
+  def packets(guid, entry, _meter, :remove),
+    do: packets(guid, entry, 0, :clear) ++ [action(guid, entry, ServerHazardAction.remove())]
+
+  def packets(guid, entry, meter, action) when action in [:enable, :update] do
+    hazard =
+      ServerHazardList.hazard(
+        hazard_id: entry.id,
+        type: entry.hazardTypeEnum,
+        meter: max(meter, 0) * 1.0,
+        max: entry.meterMaxValue * 1.0
+      )
+
+    code =
+      if action == :enable, do: ServerHazardAction.enable(), else: ServerHazardAction.updated()
+
+    [{:packet, guid, %ServerHazardList{hazards: [hazard]}}, action(guid, entry, code)]
+  end
+
+  defp action(guid, entry, code),
+    do: {:packet, guid, %ServerHazardAction{hazard_id: entry.id, action: code}}
 
   defp start_spell(entry, tier), do: if(s = spell(entry, tier), do: {:start_spell, s})
   defp end_spell(entry, tier), do: if(s = spell(entry, tier), do: {:end_spell, s})

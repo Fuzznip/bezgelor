@@ -24,7 +24,7 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
   alias BezgelorCore.EntityId
   alias BezgelorDb.{Accounts, Inventory}
   alias BezgelorProtocol.{PacketReader, TcpListener}
-  alias BezgelorWorld.{LiveEvents, TestClient, TestHelpers}
+  alias BezgelorWorld.{GroupRun, LiveEvents, TestClient, TestHelpers}
   alias BezgelorWorld.DayOne.Wire
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -107,18 +107,27 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
       zone = capital(city)
 
       {first, first_id} = enter(port, city, {4.0, 0.0, 3.0})
+      {x, y, z} = city.at
+      first = GroupRun.move(first, {x + 4.0, y, z + 3.0})
+      guid = snowtron_guid(zone, city)
       assert :ok = Instance.activity(zone, {:start, city.event, :gm})
 
       first = await_button(first, city, "the player in the ring as the run started")
       first = throw_snowball(first, 1, city)
       first = await_hits(first, city, 1, "the first player's snowball")
       assert [^first_id] = throwers(zone, city)
+      assert_health_visible(first, guid, city)
+      assert List.last(health_updates(first, guid)) == 39
+      assert "39 hits to go!" in announcements(first)
 
       {second, second_id} = enter(port, city, {-4.0, 0.0, 3.0})
+      second = GroupRun.move(second, {x - 4.0, y, z + 3.0})
       second = await_button(second, city, "the player who came in during the run")
       second = throw_snowball(second, 1, city)
       second = await_hits(second, city, 2, "the latecomer's snowball")
       assert Enum.sort([first_id, second_id]) == throwers(zone, city)
+      {left, max} = meter(%{client: second}, city)
+      assert Enum.take(health_updates(second, guid), -2) == [max, left]
 
       TestClient.close(first)
       TestClient.close(second)
@@ -160,11 +169,25 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
     zone = capital(city)
 
     alone = player(port, city, {4.0, 0.0, 3.0})
+    {x, y, z} = city.at
+    alone = %{alone | client: GroupRun.move(alone.client, {x + 4.0, y, z + 3.0})}
+    guid = snowtron_guid(zone, city)
     assert :ok = Instance.activity(zone, {:start, city.event, :gm})
     alone = with_button(alone, city, "the player in the ring as the run started")
 
     [alone] = throw_until_won([alone], 1, city)
     assert meter(alone, city) == {0, 40}
+    # A win restores full health without ever sending zero or two calls on the last hit.
+    assert health_updates(alone.client, guid) == Enum.to_list(40..1//-1) ++ [40]
+
+    assert Enum.filter(announcements(alone.client), &String.contains?(&1, "hits")) == [
+             "39 hits to go!",
+             "30 hits to go!",
+             "20 hits to go!",
+             "10 hits to go!",
+             "No hits left! Snowtron signing off!"
+           ]
+
     assert_paid_once(alone, city)
     TestClient.close(alone.client)
   end
@@ -298,6 +321,45 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
   end
 
   defp item_count(character_id), do: length(Inventory.get_items(character_id))
+
+  defp snowtron_guid(zone, city) do
+    unit =
+      Instance.creatures_in_range(zone, city.at, 3.0, true)
+      |> Enum.find(&(&1.entity.creature_id == city.snowtron))
+
+    unit.entity.guid
+  end
+
+  # Only the health-hiding UI bit changes. Thayd already adds 0x40000000 to the first word.
+  defp assert_health_visible(client, guid, city) do
+    {:ok, row} = BezgelorData.Store.get_creature_full(city.snowtron)
+    flags = if city == @thayd, do: Bitwise.bor(row.flags, 0x40000000), else: row.flags
+    ui = Bitwise.band(row.uiFlags, Bitwise.bnot(1))
+
+    sent =
+      for {:server_unit_flags, <<^guid::little-32, f::little-32, u::little-32>>} <- client.inbox,
+          do: {f, u}
+
+    assert List.last(sent) == {flags, ui}
+  end
+
+  defp health_updates(client, guid) do
+    for {:server_entity_health_update, <<^guid::little-32, hp::little-32, _::binary>>} <-
+          client.inbox,
+        do: hp
+  end
+
+  defp announcements(client) do
+    for {:server_chat, data} <- client.inbox do
+      # Channel, chat id, flags, realm and sender id.
+      {:ok, _, reader} = PacketReader.read_bits(PacketReader.new(data), 14 + 64 + 3 + 14 + 64)
+      {:ok, _name, r} = PacketReader.read_wide_string(reader)
+      {:ok, _realm, r} = PacketReader.read_wide_string(r)
+      {:ok, _presence, r} = PacketReader.read_bits(r, 3)
+      {:ok, text, _} = PacketReader.read_wide_string(r)
+      text
+    end
+  end
 
   defp ends(client, city) do
     for {:server_public_event_end, data} <- client.inbox,

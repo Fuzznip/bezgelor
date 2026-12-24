@@ -115,7 +115,11 @@ defmodule BezgelorWorld.DesignedSpawns do
       faction1: e["faction1"],
       faction2: e["faction2"],
       respawn_time_ms: e["respawn_time_ms"] || 0,
-      patrol_path_id: nil,
+      # None unless the entry gives one: the Spline2 it goes along, with the client's spline mode and its pace (m/s), as
+      # a captured spawn's (`Zone.Creatures`).
+      patrol_path_id: e["patrol_path_id"],
+      patrol_mode: e["patrol_mode"],
+      patrol_speed: e["patrol_speed"],
       stat_overrides:
         [%{stat_id: 10, value: (e["level"] || 1) * 1.0}] ++ health(e["health"]) ++ stand_state(e["stand_state"]),
       designed: true,
@@ -132,6 +136,8 @@ defmodule BezgelorWorld.DesignedSpawns do
     }
     |> put_active_prop(e["active_prop_id"])
     |> put_keep_height(e["role"], e["keep_height"])
+    |> put_free_mode()
+    |> put_mode(e["mode"])
     |> put_switch(e["switch"])
   end
 
@@ -145,6 +151,21 @@ defmodule BezgelorWorld.DesignedSpawns do
   defp put_keep_height(spawn_def, "display", _keep), do: Map.put(spawn_def, :keep_height, true)
   defp put_keep_height(spawn_def, _role, true), do: Map.put(spawn_def, :keep_height, true)
   defp put_keep_height(spawn_def, _role, _keep), do: spawn_def
+
+  # An entry sent at its own height and tilted (a flame jet of the Broodlab, the nose of Avanti's snowlopp) is
+  # created in the Free movement mode: in the Walk mode the client keeps a unit upright and applies the yaw alone, as
+  # for a script's tilted unit (`Zone.ScriptHooks`).
+  @mode_free 3
+  defp put_free_mode(%{keep_height: true, rotation: [_yaw, pitch, roll]} = spawn_def)
+       when abs(pitch) > 0.001 or abs(roll) > 0.001,
+       do: Map.put(spawn_def, :mode, @mode_free)
+
+  defp put_free_mode(spawn_def), do: spawn_def
+
+  # `"mode"`: the movement mode the unit is created in, in place of what `ServerEntityCreate.creature_mode/2` reads
+  # from its row. The client picks a corpse's pose by it: 2 (hover) lays a dead Falkrin on its back.
+  defp put_mode(spawn_def, mode) when is_integer(mode), do: Map.put(spawn_def, :mode, mode)
+  defp put_mode(spawn_def, _mode), do: spawn_def
 
   defp put_switch(spawn_def, name) when is_binary(name) do
     case Map.fetch(@switches, name) do

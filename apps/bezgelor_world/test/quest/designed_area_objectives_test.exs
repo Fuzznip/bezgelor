@@ -81,7 +81,6 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  6570,
                  6571,
                  7536,
-                 8476,
                  10202,
                  12591,
                  12734,
