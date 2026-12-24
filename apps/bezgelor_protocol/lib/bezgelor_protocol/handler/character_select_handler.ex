@@ -46,7 +46,10 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
       Logger.warning("Character select attempted without authenticated account")
       {:error, :not_authenticated}
     else
-      do_select(account_id, packet.character_id, state)
+      # Read the position and announce the unit id on the same side of a world change.
+      Connection.with_world_lock(state.session_data, fn ->
+        do_select(account_id, packet.character_id, state)
+      end)
     end
   end
 

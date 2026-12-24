@@ -60,6 +60,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   @impl true
   def handle(_payload, state) do
+    Connection.with_world_lock(state.session_data, fn -> enter_world(state) end)
+  end
+
+  defp enter_world(state) do
     character = state.session_data[:character]
     map_entry_ref = state.session_data[:map_entry_ref]
 
@@ -74,6 +78,11 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       is_reference(map_entry_ref) and map_entry_ref == state.session_data[:entered_map_entry_ref] ->
         {:reply_multi_world_encrypted, [], state}
 
+      # The id announced by MapEntry also has to match at initial login:
+      # the previous connection may have changed worlds while this one loaded.
+      state.session_data[:player_guid] != BezgelorCore.EntityId.player(character.id) ->
+        {:error, :stale_transfer}
+
       not current_transfer?(state.session_data, character.id) ->
         {:error, :stale_transfer}
 
@@ -85,11 +94,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   # A late ClientEnteredWorld cannot take over a replacement session or its unit.
   defp current_transfer?(%{pending_teleport: %{} = pending} = session, id) do
     pending[:owner] == {id, session[:map_entry_ref]} and
-      session[:player_guid] == BezgelorCore.EntityId.player(id) and
-      match?(%{character_id: ^id, connection_pid: pid} when pid == self(), WorldManager.get_session(session.account_id))
+      Connection.owns_world_session?(session)
   end
 
-  defp current_transfer?(_session, _id), do: true
+  defp current_transfer?(session, _id), do: is_reference(session[:map_entry_ref])
 
   defp spawn_player(character, state) do
     session = state.session_data
@@ -114,7 +122,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         }
       end
 
-    guid = BezgelorCore.EntityId.player(character.id)
+    guid = session.player_guid
 
     entity =
       character

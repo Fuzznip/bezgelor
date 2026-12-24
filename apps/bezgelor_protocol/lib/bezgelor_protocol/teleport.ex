@@ -74,6 +74,7 @@ defmodule BezgelorProtocol.Teleport do
   alias BezgelorDb.Characters
 
   alias BezgelorProtocol.{
+    Connection,
     CreatureMovement,
     CreatureView,
     HeldCalls,
@@ -116,6 +117,10 @@ defmodule BezgelorProtocol.Teleport do
   @spec teleport_to(map(), location()) ::
           {:ok, packets(), map()} | {:error, atom(), packets(), map()}
   def teleport_to(state, location) do
+    Connection.with_world_lock(state.session_data, fn -> start_teleport(state, location) end)
+  end
+
+  defp start_teleport(state, location) do
     session = state.session_data
 
     cond do
@@ -131,6 +136,12 @@ defmodule BezgelorProtocol.Teleport do
 
       session[:pending_teleport] ->
         {:error, :pending, [generic_error(ServerGenericError.instance_transfer_pending())], state}
+
+      # Check before reserving an instance. A move in place has no departure
+      # check, and a zone with no unit cannot tell a relog from a lost zone.
+      not Connection.owns_world_session?(session) or
+          session[:entity_guid] != BezgelorCore.EntityId.player(session.character.id) ->
+        {:error, :not_in_world, [], state}
 
       # On a taxi (BezgelorProtocol.TaxiFlight): the flight owns the player's movement.
       Map.has_key?(session, :taxi_flight) ->
