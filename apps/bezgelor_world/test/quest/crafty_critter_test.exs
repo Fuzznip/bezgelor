@@ -347,6 +347,29 @@ defmodule BezgelorWorld.Quest.CraftyCritterTest do
     end
   end
 
+  for {potion, steps, spell, model} <- [
+        {@potion_1, [1, 0, 0, 0, 0, 0], @splorg, 32_327},
+        {@potion_2, [1, 1, 1, 1, 0, 0], @rowsdower, 68_829}
+      ] do
+    test "late cleanup respects a new drink of potion #{potion}", ctx do
+      guid = at(ctx, unquote(steps), @at_lucy)
+      hold_timers(ctx.zone, script(ctx.zone, "CraftyCritter").id)
+      use_unit(ctx.zone, guid, unquote(potion), @at_lucy)
+      assert eventually(fn -> look(ctx.zone, guid) == unquote(model) end, 6_000)
+
+      # Deliver the old quest's cleanup after this drink has taken effect.
+      trigger(ctx.zone, "CraftyCritter", :on_timer, [{:late_potion, guid}, nil])
+      assert worn(ctx.zone, guid) == [unquote(spell)]
+      assert look(ctx.zone, guid) == unquote(model)
+      assert @ability_restriction in cc_states(ctx.zone, guid)
+
+      Instance.quest_abandon(ctx.zone, guid, @quest)
+      assert_action(ctx.zone, {:timer, {:late_potion, ^guid}, 4_000})
+      assert eventually(fn -> worn(ctx.zone, guid) == [] and look(ctx.zone, guid) == nil end, 3_000)
+      refute @ability_restriction in cc_states(ctx.zone, guid)
+    end
+  end
+
   # -- helpers -------------------------------------------------------------------------------------
 
   defp at(ctx, objectives, position) do
