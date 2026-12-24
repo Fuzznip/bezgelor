@@ -366,7 +366,7 @@ defmodule BezgelorWorld.Quest.Info do
   # Insurrection), whose events are another world's. An event of the marker's own world keeps the marker
   # only (13973, event 397). For an event that runs for the quest (a definition it is served by) the place
   # does nothing: the objective is then no place. The stand-in is designed (docs/design/designed-values.md,
-  # Quests). 6751 and 6852 are no longer stood in for: `BezgelorWorld.Scripts.QuestHoldouts` does them, and the place
+  # Quests). 6751, 6852 and 14619 are no longer stood in for: `BezgelorWorld.Scripts.QuestHoldouts` does them, and the place
   # they get here is only where the tracker points.
   @complete_event 25
 
