@@ -4228,6 +4228,7 @@
         "apps/bezgelor_world/test/combat/decimate_deflect_test.exs",
         "apps/bezgelor_world/test/combat/fissure_refund_test.exs",
         "apps/bezgelor_world/test/combat/multi_heal_dual_shock_test.exs",
+        "apps/bezgelor_world/test/combat/crisis_wave_multi_heal_test.exs",
         "apps/bezgelor_world/test/combat/telegraph_rows_test.exs",
         "apps/bezgelor_world/test/pvp/combat_state_zone_test.exs",
         "apps/bezgelor_world/test/spell/augmented_blade_cutoff_test.exs",
@@ -4260,8 +4261,8 @@
          "ids": [46707, 58450], "issue": "#708",
          "reason": "Filter only the always-present Warrior and Engineer On Start Glance listeners, leaving other effects eligible under the generic trigger."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@multi_heal_rows",
-         "ids": [141665, 141551], "issue": "#708",
-         "reason": "Direct Multi-Heals feed Dual Shock readiness and Armor Coating. Both require spell group 248; Dual Shock checks the active bar, and Armor Coating targets the healed unit."},
+         "ids": [141665, 141551, 97524], "issue": "#708",
+         "reason": "Direct Multi-Heals feed Dual Shock readiness and Armor Coating. Both require spell group 248; Dual Shock checks the active bar, and Armor Coating targets the healed unit. Crisis Wave's Tier 4 listener (97524, group 497: its own ranks) refunds an Actuator (#2588)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "defp enabled?(%{spell4_id: 70_634}",
          "ids": [70634, 179699], "issue": "#708",
          "reason": "Enable only the Stalker On Start listener for Decimate's incoming deflect cooldown reset."},
@@ -6414,10 +6415,12 @@
           77240,
           21650,
           21677,
-          77226
+          77226,
+          25579,
+          41385
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire and True Shot put on the Tier 4 and Tier 8 passives that no client row casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot and Crisis Wave put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

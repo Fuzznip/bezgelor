@@ -3903,6 +3903,17 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Crisis Wave puts its fourth tier's listener on with the press** (2026-12-24, GitHub #2588, #2911). The tier text
+  (515302) is "Landing a Multi-Hit restores 1 Actuator" and prints row 220599 of 83461 (+1 Actuator). "Crisis Wave -
+  T4" (41385) casts that on a Multi-Heal (row 97524: trigger 253, spell group 497, which is Crisis Wave's ranks from
+  Tier 4 up, once in 500 ms, for 2 s), so one wave gives one Actuator however many units it Multi-Heals. No row of
+  Crisis Wave casts 41385; the one Proxy that does belongs to "[DEP] Medic - Crisis Wave - T4 - Proxy" (79430), which
+  nothing casts and which waits 1250 ms, the wave's cast time. Ours: a Medic's own press from tier index 5 up casts
+  41385 as the cast starts, so it is on before the heal lands (1250 ms and 133 to 167 ms of animation later; with
+  Barrier's instant wave the animation alone) and ends after it. A loadout change takes it off. Where:
+  `Spell.DesignedLinks.on_start/1`, `Spell.Procs` `@multi_heal_rows`. Status: client (spells, proc, amount, duration),
+  designed (the link and its moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.

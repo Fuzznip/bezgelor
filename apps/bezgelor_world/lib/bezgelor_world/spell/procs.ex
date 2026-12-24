@@ -635,8 +635,10 @@ defmodule BezgelorWorld.Spell.Procs do
   # Dual Shock readiness and the Medic's Armor Coating AMP use the direct Multi-Heal event. So does
   # Empowering Probes' eighth tier (GitHub #2588): its "T4/T8 Buff" (83178) holds a Multi-Hit row
   # (219620, the extra damage, 83180) and a Multi-Heal row (219621: "When your direct heal Multi-Hits,
-  # restore an additional ... health to the targeted ally", 83181 at the healed unit, group 248).
-  @multi_heal_rows [141_665, 141_551, 219_621]
+  # restore an additional ... health to the targeted ally", 83181 at the healed unit, group 248). And
+  # Crisis Wave's fourth: 97524 on "Crisis Wave - T4" (41385), "Landing a Multi-Hit restores 1 Actuator"
+  # (83461, once in 500 ms, for the wave's own ranks, group 497; `Spell.DesignedLinks.on_start/1`).
+  @multi_heal_rows [141_665, 141_551, 219_621, 97_524]
 
   # Trigger 4, the holder finished casting a spell (GitHub #2588): of its 37 Proc rows, the ones the
   # server reads. The Medic's On Start row 210374 casts "Annihilation - T4 CDR/T8 Proc" (79767: a
