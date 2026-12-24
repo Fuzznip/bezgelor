@@ -6821,6 +6821,10 @@ defmodule BezgelorWorld.Zone.Instance do
       {:despawn_field_unit, unit_id}, state ->
         despawn_field_unit(state, unit_id)
 
+      {:despawn_field_unit, unit_id, delay_ms}, state ->
+        Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
+        state
+
       # A cast finished: a facing held for it goes shortly after (CreatureCombat.cast_finished/2).
       {:to_all, :server_spell_finish, data}, state ->
         send_near_creature(state, guid, :server_spell_finish, data)
@@ -10321,6 +10325,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
+
+  # A field unit whose cast is over, with a circle still drawn at it (`Caster.field_circle_ms/2`).
+  defp perform_spell_action(_state, _guid, _info, {:despawn_field_unit, unit_id, delay_ms}),
+    do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
 
   # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
   defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),

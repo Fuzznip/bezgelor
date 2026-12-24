@@ -1407,7 +1407,9 @@ Within each area the most gameplay-relevant entries come first.
   the caster, as the cast's primary target (ServerSpellStart's and ServerSpellConfirmCast's
   PrimaryTargetId; the client sends missiles with targetFlags 0x2 to it, 0x140545760, so Fear
   Fetish's water ball flies to the point). Ours: it goes when its cast's ServerSpellFinish goes
-  out or the cast ends without running (retail's lifetime is not in the data), and at the latest
+  out, or as long after it as the client draws a circle of a cast proxied at it (GOOP Cannon's 69964, 1 s; the client
+  draws such a circle only at a unit it knows), or when the cast ends without running (retail's lifetime is not in the
+  data), and at the latest
   **60 s** after it appeared (a caster who left); no telegraph or AoE takes it, it is not among
   the units a spell is said to have hit (quest SpellSuccess), and the casts its cast proxies at it
   carry it and the point on. 255 bases name an ordinary creature instead (`CreationTypeEnum` 0),
@@ -1415,7 +1417,7 @@ Within each area the most gameplay-relevant entries come first.
   its Creature2's type (derived: captured units have the type their Creature2 names), kept at the
   point's height, and neither fights nor is attacked (ours). Basis: docs/research/2026-10-21-ground-targeted-casts.md, "The
   field unit". Where: `spell/field_unit.ex` (`@max_lifetime_ms`), `spell/caster.ex`
-  `field_unit/4`, `field_unit_gone/1`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
+  `field_unit/4`, `field_unit_gone/1`, `field_circle_ms/2`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
 - **An area spell takes at most its AoE target count, the units it is for, by its selection rule**
   (bez-l2d4). The data (derived): Spell4 `spell4AoeTargetConstraintsId` names a
   Spell4AoeTargetConstraints row whose `targetCount` the tooltips print as `$(spell=N.aoeTc)`

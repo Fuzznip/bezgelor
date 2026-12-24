@@ -35,7 +35,12 @@ defmodule BezgelorWorld.Quest.QuestSpellFoeTest do
     # The N22 Protector (32683), faction 1180.
     hit = cast(6975, [4, 5], 36_528, {32_683, 1180})
     assert eventually(fn -> objectives(hit) == [5, 5] end, 10_000)
-    packets = until(:server_story_panel_custom_show, 10_000) ++ collect_packets_for(2_000)
+    # The panel comes with the shot. The unit at the aimed point stays for the second its circle is drawn (#1446).
+    early = until(:server_story_panel_custom_show, 10_000) ++ collect_packets_for(400)
+    late = collect_packets_for(2_000)
+    refute Enum.any?(early, &match?({:server_entity_destroy, _}, &1))
+    assert Enum.any?(late, &match?({:server_entity_destroy, _}, &1))
+    packets = early ++ late
 
     refute destroyed?(packets, hit)
     refute hidden?(hit)
