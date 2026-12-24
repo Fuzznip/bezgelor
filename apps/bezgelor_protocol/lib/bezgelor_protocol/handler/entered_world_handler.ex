@@ -11,7 +11,7 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
   A zone that answers within a second (every loaded one) is entered at once. Otherwise the
   connection waits without blocking, the player on the loading screen: it answers pings, sees the
   client close and can be kicked, and holds the client's messages (`hold/3`) until the zone reports.
-  Then `BezgelorProtocol.Connection` handles ClientEnteredWorld again, and the held messages after it,
+  Then the connection enters the zone that answered and handles the held messages after it,
   in order (`resume/2`). The same happens when an instance's zone is stopped during the wait (a reset,
   a live event that closes): the player is sent back to where they came from, or enters it anew when
   the server still has the instance. When the zone crashes, takes longer than a minute, or is an
@@ -21,7 +21,7 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
 
   @behaviour BezgelorProtocol.Handler
 
-  alias BezgelorProtocol.{Connection, ConnectionLimits, Opcode}
+  alias BezgelorProtocol.ConnectionLimits
   alias BezgelorProtocol.Handler.WorldEntryHandler
 
   require Logger
@@ -34,49 +34,31 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
 
   @impl true
   def handle(payload, state) do
-    with false <- answered_at_once?(state),
-         zone_key = zone_key(state.session_data),
-         {:ok, ref} <- WorldEntryHandler.watch_zone_load(zone_key),
-         {:wait, ^ref} <- loaded(ref) do
-      wait = %{
-        ref: ref,
-        timer: :erlang.start_timer(@load_timeout_ms, self(), :entry_wait),
-        zone_key: zone_key,
-        since_ms: System.monotonic_time(:millisecond),
-        payload: payload,
-        held: [],
-        held_bytes: 0
-      }
+    case WorldEntryHandler.watch_zone_load(state) do
+      {:ok, key, zone, ref} ->
+        # A zone that ends meanwhile leaves its DOWN for the connection.
+        receive do
+          {:zone_loaded, ^ref} ->
+            Process.demonitor(ref, [:flush])
+            WorldEntryHandler.admit(state, {:ok, zone})
+        after
+          @prompt_ms ->
+            wait = %{
+              ref: ref,
+              timer: :erlang.start_timer(@load_timeout_ms, self(), :entry_wait),
+              zone_key: key,
+              zone: zone,
+              since_ms: System.monotonic_time(:millisecond),
+              payload: payload,
+              held: [],
+              held_bytes: 0
+            }
 
-      {:ok, put_in(state.session_data[:entry_wait], wait)}
-    else
-      # Loaded; or not started, which the entry reports.
-      _ -> WorldEntryHandler.handle(payload, state)
-    end
-  end
+            {:ok, put_in(state.session_data[:entry_wait], wait)}
+        end
 
-  # Without a character, or for a map already entered, the entry needs no zone.
-  defp answered_at_once?(%{session_data: session} = state) do
-    ref = session[:map_entry_ref]
-
-    is_nil(session[:character]) or Connection.ability_entry_expired?(state) or
-      (is_reference(ref) and ref == session[:entered_map_entry_ref])
-  end
-
-  # As in the entry: where the map entry put the player, or the stored location.
-  defp zone_key(session) do
-    place = session[:spawn_location] || session[:character]
-    {place.world_id, session[:instance_id] || 1}
-  end
-
-  # A zone that ends meanwhile leaves its `:DOWN` for the connection.
-  defp loaded(ref) do
-    receive do
-      {:zone_loaded, ^ref} ->
-        Process.demonitor(ref, [:flush])
-        :ok
-    after
-      @prompt_ms -> {:wait, ref}
+      result ->
+        WorldEntryHandler.admit(state, result)
     end
   end
 
@@ -96,26 +78,31 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
     end
   end
 
-  @doc """
-  The zone has loaded, or its instance was stopped: ClientEnteredWorld to handle now, the held messages after
-  it, and the state without the wait.
-  """
-  @spec resume(map(), :loaded | :stopped) :: {message, [message], map()} when message: {non_neg_integer(), binary()}
+  @doc "Finish the original entry and return the messages to process after it."
   def resume(%{session_data: %{entry_wait: wait}} = state, outcome) do
     name = state.session_data.character.name
+    state = cancel(state)
 
-    case outcome do
-      :loaded ->
-        Logger.info("'#{name}' waited #{waited_ms(wait)} ms for zone instance #{inspect(wait.zone_key)} to load")
+    result =
+      case outcome do
+        :loaded ->
+          Logger.info(
+            "'#{name}' waited #{waited_ms(wait)} ms for zone instance #{inspect(wait.zone_key)} to load"
+          )
 
-      :stopped ->
-        Logger.warning(
-          "Zone instance #{inspect(wait.zone_key)} stopped while '#{name}' waited for it to load " <>
-            "(#{waited_ms(wait)} ms)"
-        )
-    end
+          WorldEntryHandler.admit(state, {:ok, wait.zone})
 
-    {{Opcode.to_integer(:client_entered_world), wait.payload}, Enum.reverse(wait.held), cancel(state)}
+        :stopped ->
+          Logger.warning(
+            "Zone instance #{inspect(wait.zone_key)} stopped while '#{name}' waited for it to load " <>
+              "(#{waited_ms(wait)} ms)"
+          )
+
+          # Only a managed stop before readiness can start a fresh watch.
+          handle(wait.payload, state)
+      end
+
+    {result, Enum.reverse(wait.held)}
   end
 
   @doc "End the wait, if there is one, and forget the messages held for it."

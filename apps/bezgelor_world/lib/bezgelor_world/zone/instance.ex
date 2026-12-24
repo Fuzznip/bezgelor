@@ -328,12 +328,19 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp call_when_loaded(pid, request) when is_pid(pid) do
+    await_loaded(pid)
+    GenServer.call(pid, request, @call_timeout)
+  end
+
+  @doc "Wait for this zone's remaining startup budget before taking a world entry lock."
+  @spec await_loaded(pid()) :: :ok
+  def await_loaded(pid) when is_pid(pid) do
     with [key] <- Registry.keys(BezgelorWorld.ZoneRegistry, pid),
          [status] <- Registry.values(BezgelorWorld.ZoneRegistry, key, pid) do
       await_loaded(pid, status)
     end
 
-    GenServer.call(pid, request, @call_timeout)
+    :ok
   end
 
   # A monitored call ends on death or timeout and drops any late reply.
@@ -363,7 +370,7 @@ defmodule BezgelorWorld.Zone.Instance do
   The map entry reference scopes ability inventory changes to this visit.
   """
   def enter(
-        {_, _} = zone,
+        zone,
         %Entity{type: :player} = entity,
         character,
         connection,
@@ -1678,11 +1685,11 @@ defmodule BezgelorWorld.Zone.Instance do
   `creatures_in_range/4` as a player's view needs them (`Zone.Creatures.view_state/1`): without
   their patrols' waypoint lists, which the reply would copy into the connection.
   """
-  @spec creatures_in_view({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
+  @spec creatures_in_view(pid() | {non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
           [map()]
-  def creatures_in_view({zone_id, instance_id}, position, range, include_dead \\ false) do
+  def creatures_in_view(zone, position, range, include_dead \\ false) do
     GenServer.call(
-      via_tuple(zone_id, instance_id),
+      view_target(zone),
       {:creatures_in_view, position, range, include_dead},
       @call_timeout
     )
@@ -1717,12 +1724,15 @@ defmodule BezgelorWorld.Zone.Instance do
   not show (`Zone.VisibilityGates`) and those they used up. Empty when the instance isn't
   running or the player isn't in it.
   """
-  @spec hidden_units({non_neg_integer(), instance_id()}, non_neg_integer()) :: MapSet.t()
-  def hidden_units({zone_id, instance_id}, guid) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:hidden_units, guid}, @call_timeout)
+  @spec hidden_units(pid() | {non_neg_integer(), instance_id()}, non_neg_integer()) :: MapSet.t()
+  def hidden_units(zone, guid) do
+    GenServer.call(view_target(zone), {:hidden_units, guid}, @call_timeout)
   catch
     :exit, _ -> MapSet.new()
   end
+
+  defp view_target(pid) when is_pid(pid), do: pid
+  defp view_target({zone_id, instance_id}), do: via_tuple(zone_id, instance_id)
 
   @doc "A creature of this instance, or nil (also nil if the instance isn't running)."
   @spec get_creature({non_neg_integer(), instance_id()}, non_neg_integer()) :: map() | nil
@@ -3256,6 +3266,21 @@ defmodule BezgelorWorld.Zone.Instance do
 
       _ ->
         {:reply, :error, state}
+    end
+  end
+
+  # A selection can expire while the call waits behind other work. Reject
+  # it before replacing any unit, and never store the timer in player_info.
+  def handle_call(
+        {:enter, entity, %{ability_entry_timer: timer} = character, connection, cooldowns, ref, spells},
+        from,
+        state
+      ) do
+    if Process.read_timer(timer) in [false, 0] do
+      {:reply, {:error, :ability_entry_expired}, state}
+    else
+      character = Map.delete(character, :ability_entry_timer)
+      handle_call({:enter, entity, character, connection, cooldowns, ref, spells}, from, state)
     end
   end
 

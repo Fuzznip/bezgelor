@@ -389,6 +389,9 @@ defmodule BezgelorProtocol.Connection do
     {:stop, :normal, disconnect_reason(state, :packet_flood)}
   end
 
+  def handle_info({:disconnect, :zone_not_loaded}, state),
+    do: {:stop, :normal, disconnect_reason(state, :zone_not_loaded)}
+
   # Admin kick/ban from the portal: stop normally so terminate/2 runs the logout
   # path (quest/position persistence, despawn, session cleanup).
   def handle_info({:disconnect, reason}, state) do
@@ -755,14 +758,26 @@ defmodule BezgelorProtocol.Connection do
     end
   end
 
-  # ClientEnteredWorld again, then what the client sent meanwhile, as separate steps: a fault in one of
-  # those messages finds the player entered.
+  # Finish admission before dispatching held messages so a fault in one of them
+  # finds the player entered. A new wait after a managed stop holds them again.
   defp enter_after_wait(state, outcome) do
-    {entered, held, state} = EnteredWorldHandler.resume(state, outcome)
+    {result, held} = EnteredWorldHandler.resume(state, outcome)
 
-    case process_packets([entered], state) do
-      {:ok, state} ->
+    case result do
+      {:reply_multi_world_encrypted, packets, state} ->
+        state =
+          Enum.reduce(packets, state, fn {op, data}, acc ->
+            do_send_encrypted_world_packet(acc, op, data)
+          end)
+
         {:noreply, state, {:continue, {:held_messages, held}}}
+
+      {:ok, %{session_data: %{entry_wait: _}} = state} ->
+        {:noreply, state, {:continue, {:held_messages, held}}}
+
+      {:ok, state} ->
+        # No new watch and no entry packets. The zone went away.
+        {:stop, :normal, disconnect_reason(state, :zone_not_loaded)}
 
       {:error, reason} ->
         Logger.warning("Packet processing error: #{inspect(reason)}")
