@@ -1972,17 +1972,19 @@
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs",
         "apps/bezgelor_world/test/spell/forced_move_blink_test.exs",
-        "apps/bezgelor_world/test/spell/whirlwind_pull_test.exs"
+        "apps/bezgelor_world/test/spell/whirlwind_pull_test.exs",
+        "apps/bezgelor_world/test/spell/late_root_pull_test.exs"
       ],
       "special_cases": [
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
           "match": "@ahead_pulls",
           "ids": [
-            53596
+            53596,
+            72356
           ],
           "issue": "#2911",
-          "reason": "Tier 8 Whirlwind's pull (53596) is a kind 3 row on its target. Text 516891 gives the direction toward the Warrior. The other kind 3 pulls (Collapse, the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
+          "reason": "Tier 8 Whirlwind's pull (53596) and Collapse's (72356) are kind 3 rows on their target. Texts 516891 and 320951 give the direction toward the caster. The other kind 3 pulls (the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
         }
       ],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
@@ -3011,6 +3013,13 @@
           "ids": [228151],
           "issue": "#237",
           "reason": "The equippable Risen Murder Rune set's tooltip 759933 identifies this one periodic Damage row as full armor pierce. This does not settle the numerous other rows with a value of 1.0."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/damage_calculator.ex",
+          "match": "@shield_pierce_effects",
+          "ids": [179055],
+          "issue": "#2911",
+          "reason": "Bolt Caster's Tier 8 row for 30 to 70 Volatility is the only Damage row whose tooltip (489703) prints dataBits05, as the percentage of shields pierced. The other 768 nonzero rows, 706 of them 1.0, are not classified as pierce."
         }
       ],
       "next_experiment": "Compare per-row armor pierce (dataBits04) and its interaction with rating-based pierce against verified retail damage. Check final rounding separately.",
@@ -3175,10 +3184,22 @@
           "next_experiment": "Verify the additive stacking choice against retail damage with and without rating-based pierce, then identify the meanings of the remaining fractional and 1.0 rows."
         },
         "dataBits05": {
-          "name": "dataBits05",
-          "meaning": "Not established; a float, 1.0 in 706 of 769 rows.",
-          "status": "unknown",
-          "hypotheses": [],
+          "name": "shield pierce",
+          "meaning": "A float share of the target's shields pierced, read for the one tooltip-confirmed Damage row (179055). The field's use in the other rows (1.0 in 706 of 769) and the retail formula are not established.",
+          "status": "hypothesis",
+          "hypotheses": [
+            {
+              "statement": "The part of the shield's share of this hit that goes to health instead.",
+              "confidence": "medium",
+              "evidence": [
+                "Tooltip 489703 prints it as the percentage of shields pierced",
+                "Its neighbour dataBits04 is the armor pierce"
+              ],
+              "counter_evidence": [
+                "706 of 769 nonzero rows hold 1.0, and no tooltip prints the field for them."
+              ]
+            }
+          ],
           "evidence": [
             {
               "kind": "data-correlation",
@@ -3191,10 +3212,15 @@
               "note": "1 tooltip references (pct 1). pct = a float printed x100 as a percentage. text 489703 (effect 179055): \"While between $(spell=34836.lasdata01) and $(spell=34836.lasdata02) Volatility, each hit deals $(eff=179055.input0pct) physical damage and pierces $(e\""
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.DamageCalculator.calculate/4",
+            "BezgelorWorld.Spell.DamageCalculator.apply_shield/2"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/bolt_caster_shield_pierce_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Compare the shield and health parts of a retail Bolt Caster hit in the band with one outside it, then identify the meaning of the remaining fractional and 1.0 rows."
         },
         "dataBits06": {
           "name": "dataBits06",
@@ -4378,8 +4404,8 @@
          "ids": [57803], "issue": "#2590",
          "reason": "Proc trigger 29 (gained an aura) is read for Void Stone, whose row names the Void Slip and Gather Focus buffs (group 739)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@volatility_rows",
-         "ids": [98635, 98755, 136686, 137100], "issue": "#2590",
-         "reason": "The Engineer's AMPs that act between 30 and 70 Volatility, on trigger 87, each under prerequisite 38897; a buff already on is not cast again."},
+         "ids": [98635, 98755, 136686, 137100, 222259, 222261, 222263, 222265, 222267], "issue": "#2590",
+         "reason": "The Engineer's AMPs that act between 30 and 70 Volatility and Volatile Injection's Empower from tier 4 (#2911), on trigger 87, each under prerequisite 38897; a buff already on is not cast again."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@self_proxy_bases",
          "ids": [28614, 22861, 179953, 70663], "issue": "#2588",
          "reason": "Personal Defense Unit and Restrictor (Tier 8 row 179953 casting 70663) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
@@ -6503,6 +6529,17 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@pulse_blast_bonuses",
+          "ids": [
+            22522,
+            70453,
+            42277
+          ],
+          "issue": "#2911",
+          "reason": "Pulse Blast's damage spell (22522) casts the extra Volatility of Tier 4 (70453) and the Empower of Tier 8 (42277), which only its tier texts (491161, 491180) name; a rule would need the client's link from an ability's tier to its bonus"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@cast_links",
           "ids": [
             48302,
@@ -6510,6 +6547,40 @@
           ],
           "issue": "#2911",
           "reason": "Tier 8 Whirlwind (48302) casts its opening hit and pull (53597) with its first pulse; only its tooltip (516891) names the spell, no client row casts it"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@tier_links",
+          "ids": [
+            23959,
+            31034,
+            83946,
+            78232,
+            26010,
+            70508
+          ],
+          "issue": "#2911",
+          "reason": "Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Only tier texts 506197, 506198 and 491707 link the abilities to these spells."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@tier_around_links",
+          "ids": [
+            34176,
+            70543
+          ],
+          "issue": "#2911",
+          "reason": "Obstruct Vision (Spell4Base 34176) casts its Interrupt Armor area (70543) round the caster from displayed Tier 4 up; only its tier text (491787) names the spell, no client row casts it"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@expiry_links",
+          "ids": [
+            28664,
+            32714
+          ],
+          "issue": "#2911",
+          "reason": "Personal Defense Unit's Defense (28664) casts its Absorb (32714) of the same tier when it runs out, which only its tooltips say (419979, 490219-490226); no live row casts it, so a rule would need the client's link between the two"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
@@ -6548,6 +6619,17 @@
           ],
           "issue": "#238",
           "reason": "The Bruiser Bot's leap (21195) casts Blitz - Proxy Damage (55469) of its tier, the damage and the Taunt tooltip 281281 names; no client row links them, so a rule would need the client's link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@strobe_chain",
+          "ids": [
+            47622,
+            27143,
+            35782
+          ],
+          "issue": "#2911",
+          "reason": "The Diminisherbot's move (47622) casts Strobe - Base (27143) of its tier, which proxies the damage channel, and that casts Strobe - Aura (35782), the Snare tooltip 390920 names; no client row links them, so a rule would need the client's link"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

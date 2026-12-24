@@ -15,6 +15,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       (`Spell.Caster`), so the first blast at a creature builds too. Cast when
       Pulse Blast's own last phase executed, before its damage spell had hit
       anything, it built nothing until the zone had put the Engineer in combat.
+      From displayed Tier 4 (tier index 5) it also casts "Add 5 Volatility" (70453): text 491161
+      gives "an additional `$(eff=178842.data01rawint)` Volatility" between 30 and 70, and 178842's
+      own prerequisite 38896 is that range. At Tier 8 (tier index 9) it also casts "Pulse Blast - T8
+      Buff" (42277), the Empower of text 491180. No live row casts either: 42277's only Proxy is in
+      the "[DEPRECATED]" 42279, which nothing casts.
 
     * Volatile Injection (Spell4Base 25951, Engineer, level 5): its tooltip
       says "Generate `$(eff=95324.data01rawint)` Volatility every
@@ -72,6 +77,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(spell=49502.channelPulseMS)`s: 49502 is the channel the bot casts for its command. That is
       cast at the unit Barrage took, as Blitz's.
 
+    * Strobe (Spell4Base 47569, the Diminisherbot's button; tiers 70593, 70673-70680): its command has the
+      bot cast "Strobe - Proxy Move" (47570), whose proxy "Strobe - Move" (47622) takes it to the target, and
+      there the client's rows end. Its tooltip (390920 and one per tier) "deals
+      `$(eff=123310.input0pct)` technology damage to `$(spell=42963.aoeTc)` foes every
+      `$(spell=42963.channelPulseMS)`s for `$(spell=42963.channelMaxMS)`s and creates a
+      `$(spell=56076.aoeMax)`m field that applies Snare", the Snare being the row 131273 of 55049. 42963 is
+      the channel "Strobe - Base" (27143: 42958) proxies, 55049 is "Strobe - Aura" (35782), and no row casts
+      either base. The bot casts the base when its move has executed (`on_finish/1`), and the field when the
+      base has, each in the tier of the spell before it. The field waits for the base because a spell cast as
+      the move executes is still placed where the bot was. Tier 8's pull (text 491783, spell 56076) is not
+      linked here. Collapse uses the same pull (72356), but this chain only adds the Snare field.
+
     * Preparation (Spell4Base 32921, Stalker; issue 2050): its tooltips (463323 and one per tier)
       say "At the end of the channel, gain an Empower and a Defense for
       `$(eff=119526.durationMS)`s", the rows of "Preparation - Proxy Buff" (Spell4Base 32954, the
@@ -90,6 +107,32 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Regenerative Pulse (Spell4Base 23959, surged 31034, Spellslinger, issue 2911) from Tier 4 and
+      at Tier 8. Text 506197: "Cooldown is only triggered if `$(spell=39646)` is cast a second time
+      within `$(eff=204584.durationMS)`s"; 204584 is the 5 s Fluff row of "CD Debuff" (78082), whose
+      other row sets shared cooldown 217, the ability's, to 0. 83946 proxies 78082 while the caster
+      is not under 204584 (Prerequisite 36533) and 78083, which removes 78082, while it is (36534).
+      Text 506198: "Restore `$(eff=205154.data01rawInt)` Spell Power to yourself", the row of 78232.
+      No row casts 83946 or 78232. Cast on the caster when the ability executes, after its cooldown
+      has started (`@tier_links`).
+
+    * Disruptive Module (Spell4Base 26010, Engineer, issue 2911) from displayed Tier 4 up: text
+      491707, "Increases your Shield Mitigation by `$(eff=179117.data03pct)` for
+      `$(eff=179117.durationMS)`s", the one row of "Disruptive Module - T4 Buff" (Spell4 70508, only
+      in combat), which no row casts. Cast on the caster when the ability executes.
+
+    * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
+      491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
+      `$(spell=70543.aoeMax)`m": "Obstruct Vision - T4" (Spell4 70543), which no row casts. Cast by
+      the caster, its area round them, when the ability executes (`on_finish_around/1`).
+
+    * Personal Defense Unit (Spell4Base 28614, Engineer, issue 2911): its tooltips (419979 and
+      490219-490226) say "Gain a Defense for `$(eff=102711.durationMS)`s and on expiration gain
+      `$(eff=117263.input0pct)` Absorb for `$(eff=117263.durationMS)`s", a row of its Buff (28664)
+      and the one row of its Absorb (32714), each in the ability's tier. Only "Delay Death" (70562,
+      row 179343) names an Absorb, and nothing casts that. Cast on the Engineer when the
+      Defense runs out (`on_expire/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -105,14 +148,30 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     23218 => [58664]
   }
 
+  # Pulse Blast's damage spell (Spell4Base) => `{tier index, bonus}`: cast from that tier index up
+  # (5 is the displayed Tier 4, 9 is Tier 8). They go before `@links`, so that the Volatility range
+  # of 70453 is checked before the blast's own 15 is added.
+  @pulse_blast_bonuses %{22_522 => [{5, 70_453}, {9, 42_277}]}
+
   # Ricochet and Bio Shell's Volatility, by Spell4Base.
   @volatility_links %{
     25626 => [35741],
     25538 => [35967]
   }
 
+  # Regenerative Pulse (normal and surged) and Disruptive Module: `{tier index, spell}`, cast from that tier
+  # index up (5 is the displayed Tier 4, 9 is Tier 8).
+  @tier_links %{
+    23_959 => [{5, 83_946}, {9, 78_232}],
+    31_034 => [{5, 83_946}, {9, 78_232}],
+    26_010 => [{5, 70_508}]
+  }
+
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
   @cast_links %{48_302 => [53_597]}
+
+  # Obstruct Vision grants Interrupt Armor around the caster.
+  @tier_around_links %{34_176 => [{5, 70_543}]}
 
   @assassinate_tier_8 49_058
   @assassinate_refill 54_652
@@ -139,6 +198,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   # Blitz's leap -> its damage and Taunt (see the moduledoc).
   @blitz_leap %{21_195 => 55_469}
+
+  # Strobe's move -> its base, which proxies the damage -> its Snare field (see the moduledoc).
+  @strobe_chain %{47_622 => 27_143, 27_143 => 35_782}
 
   @doc "Is what a Spell4Base's cast casts when it finishes (`on_finish/1`) cast at the unit it took?"
   @spec aimed_command?(map()) :: boolean()
@@ -168,13 +230,26 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def on_finish(spell4) when is_map(spell4) do
     base = Map.get(spell4, :base_spell_id)
 
-    Map.get(@links, base, []) ++
+    from_tier(@pulse_blast_bonuses, base, Map.get(spell4, :tier_index) || 1) ++
+      Map.get(@links, base, []) ++
       volatility(base) ++
+      from_tier(@tier_links, base, Map.get(spell4, :tier_index) || 1) ++
       food(spell4) ++
-      same_tier(@bot_commands, spell4) ++ same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
+      same_tier(@bot_commands, spell4) ++
+      same_tier(@blitz_leap, spell4) ++
+      same_tier(@strobe_chain, spell4) ++ channel_end_buff(spell4)
   end
 
   def on_finish(_spell4), do: []
+
+  @doc """
+  Spell4 ids to cast round the caster (the cast's point is where they stand) when a Spell4Base's cast
+  finishes executing. Obstruct Vision's 70543 has no telegraph and its one row is a Proxy, so without
+  a point it takes no unit but its caster (`Spell.AoeTargets.starts_at_caster?/1`).
+  """
+  @spec on_finish_around(map()) :: [non_neg_integer()]
+  def on_finish_around(spell4),
+    do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
 
   # Spell4Base of a channel => the Spell4Base of the buff its end gives, tier for tier.
   @channel_end_buffs %{32_921 => 32_954}
@@ -207,6 +282,24 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @spec on_finish_self(map()) :: [non_neg_integer()]
   def on_finish_self(%{id: id}), do: Map.get(@self_links, id, [])
   def on_finish_self(_spell4), do: []
+
+  # Spell4Base of an aura => the Spell4Base its running out casts, tier for tier (Personal Defense
+  # Unit's Buff and Absorb, see the moduledoc).
+  @expiry_links %{28_664 => 32_714}
+  # The property of the row those tooltips time (102711 and its tiers). One row stands for the
+  # aura, so its three rows give one cast, and Tier 8's heal over time (133879) gives none.
+  @expiry_property 160
+
+  @doc "Spell4 ids to cast on the holder of `aura` (one effect row, `Spell.Auras`) when it runs out."
+  @spec on_expire(map()) :: [non_neg_integer()]
+  def on_expire(%{spell4_id: id, modifier: %{property: @expiry_property}}) do
+    case Store.get(:spells, id) do
+      {:ok, spell4} -> same_tier(@expiry_links, spell4)
+      :error -> []
+    end
+  end
+
+  def on_expire(_aura), do: []
 
   # -- the Spellslinger's tier passives ------------------------------------------------------
 
@@ -248,8 +341,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   ones the new loadout does not give (`BezgelorWorld.Zone.SpecHooks`).
   """
   @spec tier_passives(non_neg_integer() | nil, pos_integer()) :: [non_neg_integer()]
-  def tier_passives(base, tier),
-    do: for({from, holder} <- Map.get(@tier_passives, base, []), tier >= from, do: holder)
+  def tier_passives(base, tier), do: from_tier(@tier_passives, base, tier)
+
+  defp from_tier(links, base, tier),
+    do: for({from, spell4_id} <- Map.get(links, base, []), tier >= from, do: spell4_id)
 
   # -- False Retreat's marker ---------------------------------------------------------------
 
@@ -335,7 +430,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do: [@assassinate_refill | on_finish(spell4)]
 
   def reachable(spell4),
-    do: List.wrap(bot_buff_of(spell4)) ++ on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
+    do:
+      List.wrap(bot_buff_of(spell4)) ++
+        on_cast(spell4) ++
+        on_finish(spell4) ++ on_finish_around(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 

@@ -2059,7 +2059,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
             true ->
               Map.get(cast, :telegraphs) ||
-                telegraphs(spell4, placed_unit(unit, cast), placement)
+                spell4
+                |> telegraphs(placed_unit(unit, cast), placement)
+                |> field_rows_at_origin(spell4, cast, unit, placement)
           end
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
@@ -2166,7 +2168,7 @@ defmodule BezgelorWorld.Spell.Caster do
           end
 
         effect_actions =
-          Enum.map(effect_actions, fn
+          map_landed(effect_actions, fn
             {:apply_aura, target, aura} ->
               {:apply_aura, target,
                aura
@@ -2248,7 +2250,8 @@ defmodule BezgelorWorld.Spell.Caster do
           if last?,
             do:
               Enum.map(DesignedLinks.on_finish(spell4), &Map.put(aimed_command(spell4, targets, unit, world), :spell4_id, &1)) ++
-                Enum.map(DesignedLinks.on_finish_self(spell4), &%{spell4_id: &1, target_id: unit.guid}),
+                Enum.map(DesignedLinks.on_finish_self(spell4), &%{spell4_id: &1, target_id: unit.guid}) ++
+                Enum.map(DesignedLinks.on_finish_around(spell4), &%{spell4_id: &1, ground_position: unit.position}),
             else: []
 
         # ... and at the first (Tier 8 Whirlwind's opening hit and pull).
@@ -2695,10 +2698,25 @@ defmodule BezgelorWorld.Spell.Caster do
     |> CarriedBuffs.mark(cast)
   end
 
+  # `Enum.map/2` over the actions of an execution and the crowd control that lands later (`land_later/4`).
+  defp map_landed(actions, fun) do
+    Enum.map(actions, fn
+      {:impact, ms, target, [{:apply_aura, _, %{cc_state: _}} | _] = landed, blocked} ->
+        {:impact, ms, target, Enum.map(landed, fun), blocked}
+
+      action ->
+        fun.(action)
+    end)
+  end
+
   defp schedule_finish(caster, cast_id, cast, spell4, effect_actions, children) do
-    # (those of a look still to land too: the Finish waits for it as for the others)
-    late = for {:impact, ms, target, [{:apply_aura, _, %{disguise: _}}], _} <- effect_actions, do: {target, ms}
-    aura_targets = Enum.uniq(for({:apply_aura, target, _aura} <- effect_actions, do: target) ++ Enum.map(late, &elem(&1, 0)))
+    late_auras =
+      for {:impact, ms, _, [{:apply_aura, target, aura} | _], _} <- effect_actions,
+          is_map_key(aura, :cc_state) or is_map_key(aura, :disguise),
+          do: {ms, target}
+
+    aura_targets =
+      Enum.uniq(for({:apply_aura, target, _aura} <- effect_actions, do: target) ++ Enum.map(late_auras, &elem(&1, 1)))
 
     impact_results =
       Enum.sum(
@@ -2718,14 +2736,14 @@ defmodule BezgelorWorld.Spell.Caster do
       })
 
     # A missile still in flight or a swing still on its way (Spell.HitTiming) holds the cast until
-    # it lands.
+    # it lands, and an aura that lands late a little longer, so `finish_due/4` finds it on its unit.
     hold =
       Enum.max(
         [
           min(finish_hold(spell4) + Map.get(cast, :go_shift, 0), @max_finish_hold)
           | for({:impact, ms, _, _, _} <- effect_actions, do: min(ms, @max_finish_hold))
         ] ++
-          for({_target, ms} <- late, do: min(ms + @aura_margin, @max_finish_hold)) ++
+          Enum.map(late_auras, fn {ms, _} -> min(ms + @aura_margin, @max_finish_hold) end) ++
           open_aura_hold(cast, spell4) ++ script_finish_hold(cast)
       )
 
@@ -4095,6 +4113,8 @@ defmodule BezgelorWorld.Spell.Caster do
       costs: if(carried?, do: [], else: cast_costs(spell4, unit)),
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       pre_move_origin: Map.get(request, :pre_move_origin),
+      # Where its caster stood and faced as it began: its field position (`field_rows_at_origin/5`).
+      field_origin: field_origin(placed_unit(unit, request)),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer
       # until `csi_deadline` (the client's start answer moves it).
       csi: if(csi?, do: :waiting),
@@ -5730,16 +5750,30 @@ defmodule BezgelorWorld.Spell.Caster do
           (AuraEffects.proc_caster_apply_at_event?(effect) or
              Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit)) ->
         effect_id = next_effect_id(world)
+        root_ms = root_after_pull(effect, spell4)
+        row = if root_ms, do: effect, else: late_cc(effect, spell4)
 
         targets
         |> Enum.with_index()
         |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
-          if Bitwise.band(t.flags, flags) != 0,
-            do:
-              late_cc(effect, spell4)
-              |> AuraEffects.apply(effect_id, current_target(acc, index), index, spell4, caster_unit, acc)
-              |> late_look(acc, effect, t, spell4),
-            else: acc
+          if Bitwise.band(t.flags, flags) != 0 do
+            applied =
+              AuraEffects.apply(
+                row,
+                effect_id,
+                current_target(acc, index),
+                index,
+                spell4,
+                caster_unit,
+                acc
+              )
+
+            if root_ms,
+              do: land_later(acc, applied, index, root_ms + Map.get(params, :go_shift, 0)),
+              else: late_look(applied, acc, effect, t, spell4)
+          else
+            acc
+          end
         end)
 
       # Activate (NexusForever has no handler): the player's spell succeeded on a
@@ -6114,14 +6148,57 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # A crowd-control row with a delayTime later than the spell's earliest row (Grapple's Root: 532 ms,
-  # its Pull 266 ms) is put on with the execution, which runs at the earliest delay, and would end
-  # that much early: it is not listed from its own moment. The client's own time for the effect is the
-  # row's delay plus its duration (docs/research/2026-12-06-buff-time.md), so the state lasts the
-  # extra delay longer: Grapple's Root holds a creature 1200 ms after the pull lands (it was 934). A
-  # row at the earliest delay (Kick's Knockdown) is as before. Designed (docs/design/designed-values.md,
-  # "Knockback, Pushback and Pull").
+  # A crowd-control row with a delayTime later than the spell's earliest row (Incapacitate's: 400 ms)
+  # is put on with the execution, which runs at the earliest delay, and would end that much early: it
+  # is not listed from its own moment. The client's own time for the effect is the row's delay plus its
+  # duration (docs/research/2026-12-06-buff-time.md), so the state lasts the extra delay longer. A row
+  # at the earliest delay (Kick's Knockdown) is as before. A Root that follows a Pull lands at its own
+  # delay instead (`root_after_pull/2`). Designed (docs/design/designed-values.md, "Knockback, Pushback
+  # and Pull").
   @effect_cc_state_set 0x04
+  @cc_root 2
+  @cc_pull 18
+
+  # How long after the execution the timed Root of a spell that pulls first lands, or nil for any
+  # other row: Grapple pulls at 266 ms and roots at 532 ms, Collapse (from tier 4) pulls at once and
+  # roots at 700 ms.
+  defp root_after_pull(%{effectType: @effect_cc_state_set, dataBits00: @cc_root, durationTime: ms} = effect, spell4)
+       when is_integer(ms) and ms > 0 do
+    delay = Map.get(effect, :delayTime) || 0
+
+    pulled_before? =
+      spell4.id
+      |> Store.get_spell4_effects()
+      |> Enum.any?(
+        &(Map.get(&1, :effectType) == @effect_cc_state_set and
+            Map.get(&1, :dataBits00) == @cc_pull and
+            (Map.get(&1, :delayTime) || 0) < delay)
+      )
+
+    if pulled_before?, do: delay - effect_delay(spell4)
+  end
+
+  defp root_after_pull(_effect, _spell4), do: nil
+
+  # The auras a row put on its target land `ms` later, as a timed hit does. ServerSpellGo still lists
+  # the row now, for the wait and its duration: the client's own time for it.
+  defp land_later({_, before, _}, {targets, actions, proxies} = applied, index, ms) do
+    {auras, now} =
+      actions |> Enum.drop(length(before)) |> Enum.split_with(&match?({:apply_aura, _, _}, &1))
+
+    case auras do
+      [] ->
+        applied
+
+      [{:apply_aura, guid, _aura} | _] ->
+        targets =
+          List.update_at(targets, index, fn t ->
+            %{t | effects: List.update_at(t.effects, -1, &Map.update!(&1, :time_remaining, fn left -> left + ms end))}
+          end)
+
+        {targets, before ++ now ++ [{:impact, ms, guid, auras, nil}], proxies}
+    end
+  end
 
   defp late_cc(%{effectType: @effect_cc_state_set, durationTime: ms} = effect, spell4) when is_integer(ms) and ms > 0 do
     late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
@@ -8863,6 +8940,27 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp clamp_to_traveled(t, _traveled), do: t
+
+  defp field_origin(%{position: {_, _, _} = position} = unit), do: %{position: position, yaw: yaw(unit)}
+  defp field_origin(_unit), do: nil
+
+  # A player's Multiphase cast keeps its field rows (targetTypeFlags 0x8) where it began, in every
+  # phase: the client draws them at the spell's field position (`@telegraph_at_field`), which our
+  # ServerSpellStart gives as the caster's place and facing then. Tier 8 Bum Rush (58512) Snares along
+  # its 20 m rush with four 5 m segments, one per phase, 0 to 15 m ahead of the start, and moves the
+  # caster in the first of them: placed at the caster again, the other three lay past the landing point.
+  # Rows on the caster (0x1) or on a target (0x2) are placed at each execution, as before.
+  defp field_rows_at_origin(telegraphs, spell4, %{kind: :multiphase, field_origin: %{} = origin}, unit, placement) do
+    began = Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+
+    telegraphs
+    |> Enum.zip(telegraphs(spell4, began, placement))
+    |> Enum.map(fn {now, at_origin} ->
+      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field, do: at_origin, else: now
+    end)
+  end
+
+  defp field_rows_at_origin(telegraphs, _spell4, _cast, _unit, _placement), do: telegraphs
 
   # A Subdue (CCState 24) keeps the point its cast chose for the dropped weapon (Zone.SubdueHooks).
   defp with_subdue_at(%{cc_state: 24} = aura, {_, _, _} = at), do: Map.put(aura, :subdue_at, at)

@@ -271,6 +271,23 @@ Within each area the most gameplay-relevant entries come first.
   that analogy; no client code or retail record says which rows retail hit with.
   Where: `spell/telegraph_rows.ex` `hit_areas/2`. Status: designed (a retail
   recording or combat log of Crushing Rush would settle it).
+- **A player's Multiphase cast keeps its field rows where it began.**
+  TelegraphDamage rows with targetTypeFlags 0x8 are placed, in every phase,
+  where the caster stood and faced when the cast started; rows on the caster
+  (0x1) or on a target (0x2) are placed at each execution, as before. Tier 8 Bum
+  Rush (58512) Snares with four 5 m segments, one per phase, 0 to 15 m ahead of
+  the start, and moves the caster 20 m in the first: placed again at the caster,
+  the other three lay past the landing point and the foes in the middle of the
+  rush were not Snared. The rule also holds the waves of Medic's Fissure (41844)
+  and Annihilation (41625, 41627) in place while the Medic walks. A foe where two
+  segments meet is taken in both phases, and Snares do not add up. Basis: the
+  client draws the 0x8 rows at the spell's field position (0x140541130 ->
+  0x140543630, mode 3;
+  docs/research/2026-10-21-ground-targeted-casts.md), which ServerSpellStart
+  gives as the caster's place at the start. Where: `spell/caster.ex`
+  `field_rows_at_origin/5`; tests `test/spell/field_position_telegraphs_test.exs`.
+  Status: derived (the client's placement); that the server hit there too is
+  inferred.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision
@@ -340,6 +357,17 @@ Within each area the most gameplay-relevant entries come first.
   at 100%. This composition has not been verified against retail damage.
   Where: `spell/damage_calculator.ex`. Status: client (identified rows),
   designed (composition).
+- **Tier 8 Bolt Caster's shield pierce halves the shield's share of a hit.**
+  Between 30 and 70 Volatility its damage row 179055 holds 0.5 in
+  `dataBits05`, which tooltip 489703 prints as "pierces 50% shields". The
+  share the shield takes (ShieldMitigationMax, property 175) is multiplied by
+  `1 - pierce`, as armor pierce does with mitigation, and health takes the
+  rest: 25% to the shield and 75% to health where the shield takes 50%. The
+  size of the hit does not change. Other rows keep `dataBits05` unread, since
+  no tooltip prints it for them. This formula has not been verified against
+  retail damage. Where: `spell/damage_calculator.ex` `apply_shield/2`,
+  `@shield_pierce_effects`. Status: client (row and amount), designed
+  (formula).
 - **Vigor scales rolled damage by `1 + health_fraction × vigor_bonus`.**
   Build 16042's `GetVigor` (`0x14064b820`) gets a multiplier from GameFormula
   1244, RatingVigor (57) and BaseVigor (196), then displays its difference
@@ -687,10 +715,30 @@ Within each area the most gameplay-relevant entries come first.
   (not blocked by interrupt armor, not resisted away), the caster casts the named spell at it as a proxy, and the
   ForcedMove rules of `Spell.SupportEffects` move it (kind 9 stops 1.5 m short of the caster; kind 4 and 12 push it
   away). A spell with a ForcedMove row of its own on its targets is left alone (20 rows), and players are not moved.
-  The named spells of kind 3 (46 Pull rows: Stalker's Collapse, the "Generic Pull - N m" spells) move nothing yet,
-  because the server has no reading of kind 3 on a unit other than the caster. Basis: the tables (the named spells'
+  The named spells of kind 3 (46 Pull rows, the "Generic Pull - N m" spells) move nothing yet, but for Tier 8
+  Whirlwind's and Collapse's (below), because the server has no general reading of kind 3 on a unit other than the
+  caster. Basis: the tables (the named spells'
   names and rows) and the client function above; who casts the move in retail is not in the data. Where:
   `Spell.AuraEffects` `cc_move/6`. Status: designed, not checked in a client.
+- **Regenerative Pulse casts its cooldown window from Tier 4 and its Spell Power at Tier 8** (2026-12-23, issue 2911).
+  Text 506197 says the cooldown is only triggered by a second cast within the duration of row 204584, 5 s. That row
+  belongs to Spell4 78082, which also sets shared cooldown 217 to 0. Spell4 83946 casts 78082 while the caster is not
+  under it (Prerequisite 36533), or 78083, which removes it, while the caster is (36534). Text 506198 restores the 6
+  Spell Power of row 205154 (Spell4 78232). No client row casts 83946 or 78232. The server casts them on the caster
+  each time the ability executes, normal or surged, after its cooldown has started: 83946 from tier index 5 (Tier 4) and
+  78232 from tier index 9 (Tier 8). So the first cast's cooldown starts and is set to 0 at once, and a second cast
+  within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
+  from the client. The link and its moment are designed and have not been checked in a client.
+- **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
+  490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
+  or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
+  (32714; 117263) of the same tier. No client row links the two: the one row that names an Absorb is 179343 of "Delay
+  Death" (70562), which nothing casts. Ours: the Engineer casts the Absorb on themselves when the Defense's time is up,
+  within the zone's 250 ms aura sweep or as a new Defense replaces one whose time was up. A Defense removed early
+  (Stun, Knockdown, a cancel, death) or renewed before its end gives none. 70562 stays uncast: no tooltip of the
+  ability speaks of surviving a fatal hit. Where: `Spell.DesignedLinks.on_expire/1`, `Zone.Instance` `expiry_casts/3`.
+  Status: client (spells, amounts, durations, "on expiration"), designed (the link, and which ends count), not checked in
+  a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
@@ -699,17 +747,34 @@ Within each area the most gameplay-relevant entries come first.
   The Tier 8 channel (48302) casts it once, with its first pulse. Its CCStateSet row 210012 is the only Pushback
   (17) that names a Pull (CCStateAdditionalData 309, state 18). That row names Spell4 53596, a ForcedMove of kind 3.
   The foe travels up to 10 m toward the Warrior and stops 1.5 m short. Interrupt armor blocks only the pull.
-  Other kind 3 pulls still move nothing. See `Spell.DesignedLinks.on_cast/1`, `Spell.AuraEffects.cc_move/6` and
-  `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from the client. The link, timing,
-  direction and stop are designed and have not been checked in a client.
+  Other kind 3 pulls still move nothing, but for Collapse's (next entry). See `Spell.DesignedLinks.on_cast/1`,
+  `Spell.AuraEffects.cc_move/6` and `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from
+  the client. The link, timing, direction and stop are designed and have not been checked in a client.
+- **Collapse pulls its foes to the Stalker, and a Root that follows a Pull lands at its own delay** (2026-12-23, issue
+  2911). Texts 320951 and 514611 to 514618 say Collapse pulls the furthest foes. Its Pull row (no delay) names Spell4
+  72356 "Generic Pull - 10m", the same ForcedMove of kind 3 as Whirlwind's 53596 but for `dataBits05`; it moved no one.
+  Ours: it moves a foe as Whirlwind's does, up to 10 m toward the caster, 1.5 m short. The other spells whose Pull
+  names 72356 move their targets the same way: Levian Bay's Collapse 77946, creature spells 72527 and 73118, and
+  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisher Bot's Strobe aura). No live
+  caster was found for the last three: no effect row casts 39917 or 56076, and only test and deprecated Engineer spells
+  lead to 42870 (through 41348).
+  From the fifth tier in the tables (59963) Collapse also has a Root of 1500 ms at 700 ms, and Grapple's Root of
+  1200 ms is at 532 ms with its Pull at 266 ms. A timed Root in a spell with an earlier Pull row is put on at its own
+  `delayTime`, for its `durationTime`, instead of with the cast (`late_cc/2`, next entry); armor and resistance are
+  still settled at the cast, and a foe that dies before then is not rooted. Collapse's Root ends when it did before
+  (2200 ms after the press); a pressed Grapple's ends at 1732 ms, not 1466, because its cast goes out at the press.
+  Basis: the Spell4Effects rows and those texts. Where: `Spell.SupportEffects` `@ahead_pulls`, `Spell.Caster`
+  `root_after_pull/2` and `land_later/4`. Status: the delays, durations and 10 m are reference; the direction, the stop
+  and the limit to a Root after a Pull are designed, not checked in a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that
   much early. Grapple's Pull is at 266 ms and its Root (1200 ms) at 532 ms: the Root held the creature from the cast to
   1200 ms, 934 ms after the pull, not 1200. The client times an effect as the row's delay plus its duration
   (docs/research/2026-12-06-buff-time.md); ours: the state lasts `durationTime` plus the row's delay beyond the earliest
-  (Grapple's Root 1466 ms from the cast, 1200 ms after the pull). A row at the earliest delay (Kick's Knockdown) is
-  unchanged. Basis: the Spell4Effects rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
+  (Incapacitate's state, 4000 ms at 400 ms, 4400 ms from the cast). A row at the earliest delay (Kick's Knockdown) is
+  unchanged. Since 2026-12-23 Grapple's Root lands at its own delay instead (entry above). Basis: the Spell4Effects
+  rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
   Status: designed, not checked in a client.
 - **A lasting spell's periodic Proxy at the units round its holder; the proximity AMPs give their buff** (2026-12-12,
   player report 2504). The Medic AMP Danger Zone's augment spell (58912, tooltip 533200: "While within 8m of a foe gain
@@ -1508,6 +1573,16 @@ Within each area the most gameplay-relevant entries come first.
   meaning, from the class tooltips and the patch notes of 2016-03-30, "Now heals the lowest health ally (or self)
   within 35m" for Mending Banner; its name is not in the client). A Proxy row with a number of casts gives them to the
   others the area took first (Epiphany's 88086: "up to 3 allies healed"), and to the caster when one is left: designed.
+- **An area whose ticks put a buff on allies is for whom its own mechanic says** (2026-12-23, GitHub #2911, #2588): a
+  Proxy row with a tickTime, a spell to cast each tick (dataBits01) and no dataBits00 was read as a Proxy of Spell4 0,
+  whose rows harm, so the friendly field of Field Probes (41404, 60454 to 60460: tiers 1 to 8 of the data) took foes and
+  no ally got Beacon. Such a row now counts as neither harm nor heal when the ticked spell's own Spell4TargetMechanics
+  flags say allies (0x8 without 0x10) and its rows are property modifiers and procs aimed at its primary target (0x2),
+  at least one of them a modifier; the area's own mechanic then decides (the field's is 33, flags 0x29: allies, and the
+  caster when inside). It applies to 98 spells, all with an ally mechanic of their own: the eight fields and creatures'
+  buff auras and buffing telegraphs. Healing ticks follow the healing rule below. Signals, pushes and lone procs keep
+  their previous targeting. Basis: the two mechanics and the tooltip ("allies"). Where: `spell/aoe_targets.ex` `ally_buff?/1`.
+  Status: derived (the mechanics), designed (the shape the ticked spell must have).
 - **Warden with no ally in its line stands at the line's end** (2026-12-19, GitHub #1126). The patch notes of
   2016-08-15 (wiki copy): "It is now a line target and will attach a Warden to the end of the line or the ally with the
   most missing health", healing 15.7% Support Power every second for 10 s, as the client's 36660 does. The press 33392
@@ -1594,9 +1669,8 @@ Within each area the most gameplay-relevant entries come first.
   only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
   rule: it changes 62 spells, among them Rejuvenator's fields, the field of Field Probes at tier 8
   (60461), the Dawngrazer heal auras, 57412, 60923 and 61234. Basis: derived; the Spell4TargetMechanics
-  flags of all 62 say allies. Rows whose ticked spell does more or other than heal are read as before,
-  so the fields of Field Probes below tier 8, whose ticks give no heal, still take foes though their
-  mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
+  flags of all 62 say allies. The fields of Field Probes below tier 8 give Beacon under the
+  separate rule for buffs above. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
 - **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
   tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
   its field every 500 ms. Only the last accepted application in the shared slot can deliver
@@ -2124,6 +2198,17 @@ Within each area the most gameplay-relevant entries come first.
   the hit on 10 foes round the target (34589). Basis: tooltip 465895, which names 34589, 49502 and the damage row 71574
   of 35548. The hit area is the spells' 7 m circle (TelegraphDamage 675). Where: `spell/designed_links.ex`. Status:
   derived (the link, the numbers of the rows).
+- **The Diminisherbot's Strobe casts what its tooltip says** (#2911). Its button commands the bot to its target
+  ("Strobe - Move", Spell4Base 47622), and the client's rows end there. Two links are restored, each in the tier of the
+  spell before it: the move casts "Strobe - Base" (27143: 42958, 56039-56046), which proxies the damage channel (42963,
+  56048-56055: 5 foes within 10 m, a pulse every 1 s for 4 s), and that casts "Strobe - Aura" (35782: 55049,
+  56064-56071), the Snare on 5 foes within 10 m for the spell's 4 s. Basis: tooltip 390920 and one per tier, which name
+  the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
+  spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
+  client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
+  walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
+  Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
+  designed (the order of the links, and who the field Snares), not checked in a client.
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's
@@ -4097,6 +4182,17 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
+  the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
+  Buff" (Spell4 70508): Shield Mitigation (property 175) +25% for 6 s, only in combat (Prerequisite 903). Text 491787
+  reads "Engineer - Obstruct Vision - T4" (70543) and row 199194: 1 Interrupt Armor (76767) for 3 s to the Engineer and
+  the 4 closest allies within 10 m (Spell4AoeTargetConstraints 496). Ours: each is cast once when the ability executes,
+  hit or not, from displayed Tier 4 (Spell4 tier index 5) up. 70543 has no telegraph and its target mechanic (7) starts
+  the area at the caster, so its point is where the Engineer stands. Allies are chosen as for any ally area, so a
+  friendly creature or the Engineer's own bot in range can take one of the 4 places. Where: `Spell.DesignedLinks`
+  `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
+  links and their moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.
@@ -4255,6 +4351,16 @@ table or NF data has drop rates) and **to tune**.
 - **Pulse Blast casts "Add 15 Volatility" (Spell4 42148)** when its last phase
   executes. The tooltip names it but no table links it. Where:
   `spell/designed_links.ex` `@links`. Status: designed.
+- **Pulse Blast casts its Tier 4 and Tier 8 bonuses** (2026-12-24) with its last hit, as its 15
+  Volatility. Client: text 491161 gives 5 more Volatility between 30 and 70, effect 178842 of
+  "Add 5 Volatility" (Spell4 70453), whose own prerequisite 38896 holds in combat from 30 through
+  70 Volatility or under a suit aura (Spell4Group 503); text 491180 gives an Empower, effect 178844
+  of "Pulse Blast - T8 Buff" (42277): 9.5% damage for 6 s. No live row casts either spell. Ours:
+  the links, from tier index 5 (Tier 4) and 9 (Tier 8) up; the range is checked before the blast's
+  own 15 is added, so a blast from 20 Volatility gets no extra and one from 70 does; and the
+  Empower comes whether or not the blast hits. Where: `spell/designed_links.ex`
+  `@pulse_blast_bonuses`. Status: client (spells, amounts, range, duration), designed (the links,
+  their moment and order), not checked in a client.
 - **`!character resource <vital> <amount>`** (GM) edits a class resource. Not
   in NF. Where: `handler/client_chat_handler.ex`. Status: designed.
 
