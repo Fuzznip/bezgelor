@@ -125,7 +125,10 @@ defmodule BezgelorWorld.Instances do
   """
   @spec logged_out(map()) :: :ok
   def logged_out(session) do
-    with {_world_id, instance_id} = key when instance_id != @open_world <- session[:zone_key],
+    # A reload has removed the unit but kept its place in the same instance.
+    zone = session[:zone_key] || get_in(session, [:pending_teleport, :held_zone])
+
+    with {_world_id, instance_id} = key when instance_id != @open_world <- zone,
          cid when is_integer(cid) <- session[:character_id] do
       safe_db(fn -> BezgelorDb.Instances.mark_logout(cid, key) end)
       left(key, cid, :logout)

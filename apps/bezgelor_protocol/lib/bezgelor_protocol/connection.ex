@@ -1427,9 +1427,9 @@ defmodule BezgelorProtocol.Connection do
           # In transit there is no unit. The transfer already saved its destination.
           if state.session_data[:entity_guid] do
             persist_position_on_logout(character, state.session_data)
-            BezgelorWorld.Instances.logged_out(state.session_data)
           end
 
+          BezgelorWorld.Instances.logged_out(state.session_data)
           BezgelorWorld.WorldManager.release_entry(:visit, state.session_data)
         else
           # leave_status only removes a unit belonging to this connection.
