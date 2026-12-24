@@ -22401,6 +22401,23 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **Not covered.** The Grimvault vista's platforms (56907, 56909, path mission 3239): one Invisible Jumping Target
     (49666) stands by for each, and their tagged spell 63395 is a directed jump to a unit (kind 15), another mechanism.
 
+## Aboard the crashed ships
+
+- **What stands aboard the Fist of Azrion and the Widowmaker** (2026-12-24, issues 2536 and 3267). No capture entered the
+  ships. The client's tables name the units; Jabbithole's users saw them in 2014 to 2016, in whole metres and without a
+  height. `crashed_ships.json` holds them.
+  - **One map.** The two ships are the same rooms 500 m apart, so a place seen in one stands for both. The dead crew are
+    Troopers aboard the Widowmaker and Legionnaires aboard the Fist of Azrion, in the same places.
+  - **Height.** The floor of the client's map under the place. Where several decks lie over each other, the one its kind
+    is seen on where there is only one: status guess, else derived.
+  - **Enemies.** One spawn for all sightings within 25 m, on the spot with the most sightings within 5 m, as for Farside:
+    234 a ship. They respawn after 5 minutes, as the captured ones outside do. Their facing is not known.
+  - **Quest targets.** The map markers of these quests show the ship's door, or a place aboard the other ship, and the
+    general rules stood the units there. They stand aboard their own ship now (`PLACED_ELSEWHERE` of
+    `tools/designed_spawns/generate.py`). Of the 17 cryo pods (7683, 8097) the eight on the hall's rim are the upright
+    ones, the rest lie: a guess.
+  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`.
+
 ## The jump pads of the crashed ships
 
 - **The orange jump pads and the beam tethers between the decks of the Fist of Azrion and the Widowmaker** (2026-12-24,
@@ -22451,7 +22468,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 - **Department 5150 and Department YYZ: finding the first, and the paddock of "The Weapon"** (2026-12-24, issues 2536 and
   3267). The chain of either ship ends only after four quests in its department, and these could not be done.
   - "Find Department 5150" (14634) is a step done by going somewhere, without a map marker. Arriving in the department's
-    zone (WorldZone 2310) does it. Status: derived.
+    zone (WorldZone 2310) does it (`designed_quest_areas.json`). Status: derived.
   - Terminal 2112 of the Dominion's "Just Between Us" (38368) stood nowhere; it stands at the client's own direction to
     it, WorldLocation2 30964. Status: derived.
   - Taking "The Weapon" (8105, 7691) plays a scene and opens the paddock's force field (46982, 42455), as two recordings

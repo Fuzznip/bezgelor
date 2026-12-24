@@ -153,6 +153,25 @@
    "also": true,
    "provenance": "derived",
    "basis": "Fade from Black (level 11; issue 2746, report 3299): 'Find the Augmentation wing of the Recombination Complex' (EnterArea) has no marker, only QuestDirection 110, whose first two entries lie on the same floor (WorldZone 406): WorldLocation2 25459 (radius 25), the west wing, which the server takes as the place, and 25993 (radius 30), the east wing. Each wing holds four Holding Cell Monitors (32827) and one of each of the four Augmented creatures (32981 to 32984), the units of the quest's other steps. A player who entered the east wing found the same room and the step did not count until they crossed to the west one."
+  },
+  {
+   "objective_id": 14634,
+   "quest_id": 8102,
+   "zones": [
+    2310
+   ],
+   "provenance": "derived",
+   "basis": "Beneath, Between, and Behind (Exile, level 48): 'Find Department 5150' (EnterArea, data TriggerVolume2 4815) has no marker. The department is WorldZone 2310, behind the sick bay of the Widowmaker."
+  },
+  {
+   "objective_id": 15120,
+   "quest_id": 8539,
+   "world_locations": [
+    34064
+   ],
+   "replace": true,
+   "provenance": "derived",
+   "basis": "Saving Captain Sabes (Dominion, level 48): 'Use a Beam Tether Anchor to jump to the lower deck aboard the Fist of Azrion' carries the marker of the ship's door outside (32779), where it was done on walking up. WorldLocation2 34064 is on the lower deck where Captain Sabes waits for the next step (Jabbithole's users saw him in the same metre). The Exile twin's step (15841) has its marker there, on the Widowmaker's lower deck."
   }
  ]
 }

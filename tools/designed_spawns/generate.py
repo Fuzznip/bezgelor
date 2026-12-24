@@ -571,6 +571,15 @@ SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
 # placed for 4828 above); its marker is the lab's door on the surface, 160 m above, where a second Caretaker stood
 # (a client test).
 PLACED_ELSEWHERE = {(51, 18409, 4899)}
+# The quests aboard the two crashed ships of Western Grimvault (GitHub #3267, #2536) have map markers that show the ship's
+# door (WorldLocation2 32779, 38258), or a place aboard the other faction's ship (the Exiles' 8096 and 8831 are marked in the
+# Fist of Azrion): the rules stood their units in the open or in the wrong ship. They stand aboard, in `crashed_ships.json`.
+PLACED_ELSEWHERE |= {(1061, creature, quest) for quest, creatures in {
+    7681: (38200,), 7682: (37853, 38120, 38149, 39985, 39993, 39996),
+    7683: (37856, 50579, 50494, 50495, 50496, 50497, 62236),
+    8095: (40389,), 8096: (37853, 40392, 46859), 8097: (40491, 58526), 8098: (46817,), 8099: (40731, 46952),
+    8831: (47678, 47682), 8848: (51319,),
+}.items() for creature in creatures}
 
 # People to speak with who come back when they are killed (NPCs do not otherwise): the six who may lead the band of "Fallen
 # Stars" (9618, 9621). A player of the other faction's quest sees them too, and can kill them.
