@@ -13533,6 +13533,13 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   units** (the client closes the window itself when the player leaves, but the
   server checks); otherwise `VendorTooFar`. Where: `handler/services_handler.ex`
   `RepairHandler`. Status: designed.
+- **Buying, selling, Sell Junk and buyback need that vendor within the same 20
+  units.** The vendor a connection opened stays its selected vendor after the
+  window closes and through a teleport, so a shop opened once would otherwise
+  serve from anywhere in the world. Out of reach the answer is `VendorTooFar`
+  and nothing changes; with no vendor opened the request is passed over, as
+  before. Where: `handler/inventory_handler.ex` `run_vendor/5`
+  (`Interaction.near?/2`). Status: designed (the reach is the repair's).
 - **A vendor without published stock opens an empty shop** (nothing to buy; sell,
   buyback and repair work) instead of refusing to open. NF's world database
   publishes one vendor only; the client only asks to open real vendors. Where:
