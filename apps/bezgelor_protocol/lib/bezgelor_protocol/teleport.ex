@@ -263,7 +263,7 @@ defmodule BezgelorProtocol.Teleport do
     end
   end
 
-  defp change_world({state, entity, spell_state, previous_spec}, session, location) do
+  defp change_world({state, entity, spell_state, previous_spec, held_zone}, session, location) do
     # Where the player is leaving from: its return location when it enters an
     # instance from the open world (BezgelorWorld.Instances).
     from =
@@ -331,6 +331,7 @@ defmodule BezgelorProtocol.Teleport do
     # Cooldowns and charge recharges keep running while the client loads.
     pending = %{
       owner: {character.id, state.session_data.map_entry_ref},
+      held_zone: held_zone,
       location: spawn,
       previous_spec: previous_spec,
       charges: spell_state.charges,
@@ -856,6 +857,8 @@ defmodule BezgelorProtocol.Teleport do
     # An instanced world's occupancy (unload timer, group checks). Not when the destination is the instance the
     # player is in already: the place the destination reserved would be cleared with it, and the player would
     # come in as nobody's (a log in back into a run, then `!instance enter`).
+    held_zone = if same_instance?, do: session[:zone_key]
+
     unless same_instance? do
       BezgelorWorld.Instances.left(session[:zone_key], session[:character_id], :teleport)
     end
@@ -875,7 +878,7 @@ defmodule BezgelorProtocol.Teleport do
       ])
       |> Map.put(:entity, entity)
 
-    {%{state | session_data: session}, entity, spell_state, previous_spec}
+    {%{state | session_data: session}, entity, spell_state, previous_spec, held_zone}
   end
 
   defp safe_leave(zone, guid, same_instance?) do

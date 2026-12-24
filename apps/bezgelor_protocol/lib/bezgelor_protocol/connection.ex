@@ -1341,7 +1341,11 @@ defmodule BezgelorProtocol.Connection do
 
   @doc "Record the server-side map reference while holding the account lock."
   @spec track_map_entry(:selection | :visit, map()) :: :ok
-  def track_map_entry(kind, session), do: BezgelorWorld.WorldManager.track_entry(kind, session)
+  def track_map_entry(kind, session) do
+    # A teleport has already left its previous zone.
+    BezgelorWorld.WorldManager.track_entry(kind, session)
+    :ok
+  end
 
   @doc "Is this connection still the registered player for the account?"
   @spec owns_world_session?(map()) :: boolean()
@@ -1431,9 +1435,9 @@ defmodule BezgelorProtocol.Connection do
           # In transit there is no unit. The transfer already saved its destination.
           if state.session_data[:entity_guid] do
             persist_position_on_logout(character, state.session_data)
-            BezgelorWorld.Instances.logged_out(state.session_data)
           end
 
+          BezgelorWorld.Instances.logged_out(state.session_data)
           BezgelorWorld.WorldManager.release_entry(:visit, state.session_data)
         else
           # leave_status only removes a unit belonging to this connection.
@@ -1506,6 +1510,8 @@ defmodule BezgelorProtocol.Connection do
 
   defp abandon_ability_entry(%{session_data: %{ability_entry: _} = session} = state) do
     BezgelorWorld.WorldManager.release_entry(:selection, session)
+    # MapEntry opened the inventory cache before admission. Only its owner can close it.
+    BezgelorDb.WriteBehind.close_session(session[:character_id])
 
     # A queued ClientEnteredWorld must not be able to join the old map after another owner edits it.
     session =

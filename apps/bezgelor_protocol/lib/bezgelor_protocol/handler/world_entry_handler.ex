@@ -87,7 +87,21 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         {:error, :stale_transfer}
 
       true ->
-        spawn_player(character, state)
+        session = state.session_data
+        spawn = session[:spawn_location]
+        world_id = if spawn, do: spawn.world_id, else: character.world_id
+        zone_key = {world_id, session[:instance_id] || 1}
+
+        # Start the open world before consuming the selection or publishing a
+        # session. A retry still has to pass the same ownership and expiry checks.
+        case start_open_world(zone_key) do
+          :ok ->
+            spawn_player(character, state, zone_key)
+
+          {:error, reason} ->
+            Logger.error("Could not start world #{world_id}: #{inspect(reason)}")
+            {:reply_multi_world_encrypted, [], state}
+        end
     end
   end
 
@@ -101,7 +115,13 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   # selection, still held by this connection, can admit the login.
   defp current_transfer?(session, _id), do: WorldManager.owns_entry?(:selection, session)
 
-  defp spawn_player(character, state) do
+  defp start_open_world({world_id, 1}) do
+    with {:ok, _pid} <- InstanceSupervisor.get_or_start_instance(world_id, 1), do: :ok
+  end
+
+  defp start_open_world(_zone_key), do: :ok
+
+  defp spawn_player(character, state, {world_id, instance_id} = zone_key) do
     session = state.session_data
     # A login (not a teleport's re-entry): mail chime, zone scripts' on_login
     # (NF Player.OnLogin when PreviousMap is null).
@@ -132,13 +152,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       |> Map.merge(%{position: spawn.position, rotation: spawn.rotation})
 
     zone_id = if spawn_location, do: spawn_location.zone_id, else: character.world_zone_id
-    world_id = if spawn_location, do: spawn_location.world_id, else: character.world_id
-    instance_id = session[:instance_id] || 1
-    zone_key = {world_id, instance_id}
 
     # 1. Still registered in another zone instance (ClientEnteredWorld without a
     # teleport having left it): leave it first.
-    leave_other_zone(session[:zone_key], zone_key, guid)
+    if login?,
+      do: replace_visit(session, guid),
+      else: leave_other_zone(session[:zone_key], zone_key, guid)
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
@@ -199,7 +218,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         })
 
     # WorldManager's session (replaced on re-entry) for chat, whispers and the portal.
-    if login?, do: WorldManager.track_entry(:visit, session)
     WorldManager.register_session(account_id, character.id, character.name, self())
     WorldManager.set_entity_guid(account_id, guid)
     WorldManager.update_session_zone(account_id, world_id, instance_id)
@@ -255,9 +273,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
           state = put_in(state.session_data[:entered_map_entry_ref], map_entry_ref)
           {clear_transfer(state),
            transfer_spec_packets(session[:pending_teleport], Map.get(character, :active_spec))}
-
-        {:error, _} ->
-          {clear_transfer(state), []}
       end
 
     # The zone the map puts the player in (a teleport to coordinates knows none): it
@@ -329,6 +344,22 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   defp transfer_spec_packets(_pending, _active), do: []
 
+  # A fresh connection has no previous zone of its own. The same character
+  # can still be in an instance when its login selects the open-world return.
+  defp replace_visit(session, guid) do
+    case WorldManager.track_entry(:visit, session) do
+      {:replaced, key, pid, ref} ->
+        try do
+          ZoneInstance.leave_visit(key, guid, pid, ref)
+        after
+          BezgelorWorld.Instances.replaced(key, session.character_id, pid)
+        end
+
+      :ok ->
+        :ok
+    end
+  end
+
   # The connection is still in another zone instance: leave it. Same instance:
   # the zone replaces the registration itself (Zone.Instance.enter/7).
   defp leave_other_zone(nil, _zone_key, _guid), do: :ok
@@ -340,6 +371,14 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     :exit, _ -> :ok
   end
 
+  # The open world was started before committing to the visit. A managed
+  # instance can still be reset while the player loads, triggering a return.
+  defp ensure_instance({_world_id, 1}), do: :ok
+
+  defp ensure_instance(zone_key) do
+    with {:ok, _pid} <- BezgelorWorld.Instances.ensure_running(zone_key), do: :ok
+  end
+
   defp enter_zone(
          {world_id, instance_id} = zone_key,
          entity,
@@ -347,25 +386,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
          spell_state,
          map_entry_ref
        ) do
-    # An instanced world's instance was started by BezgelorWorld.Instances (with
-    # its spawns and owner); it starts it again if it stopped meanwhile.
-    started =
-      if instance_id == 1,
-        do: InstanceSupervisor.get_or_start_instance(world_id, instance_id),
-        else: BezgelorWorld.Instances.ensure_running(zone_key)
-
-    case started do
-      {:ok, _pid} ->
-        ZoneInstance.enter(
-          zone_key,
-          entity,
-          character,
-          self(),
-          %{},
-          map_entry_ref,
-          spell_state
-        )
-
+    with :ok <- ensure_instance(zone_key) do
+      ZoneInstance.enter(
+        zone_key,
+        entity,
+        character,
+        self(),
+        %{},
+        map_entry_ref,
+        spell_state
+      )
+    else
       {:error, reason} = error ->
         Logger.error(
           "Could not enter zone instance #{world_id}/#{instance_id}: #{inspect(reason)}"

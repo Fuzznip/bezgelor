@@ -55,9 +55,10 @@ defmodule BezgelorWorld.WorldManager do
 
   @type entry_kind :: :selection | :visit
   @type entry_key :: {entry_kind(), non_neg_integer(), non_neg_integer()}
+  @type zone_key :: {non_neg_integer(), non_neg_integer()}
 
   @type state :: %{
-          entries: %{entry_key() => {pid(), reference(), reference()}},
+          entries: %{entry_key() => {pid(), reference(), reference(), zone_key()}},
           sessions: %{non_neg_integer() => session()},
           name_to_account: %{String.t() => non_neg_integer()},
           zone_index: %{{non_neg_integer(), non_neg_integer()} => MapSet.t(non_neg_integer())},
@@ -110,12 +111,17 @@ defmodule BezgelorWorld.WorldManager do
   Remember the map announced by this connection under the account lock.
   Selection leaves the incumbent in charge. Admission or a world change replaces
   the character's visit and invalidates any selection made on the previous map.
-  The account's chat session can move to another character independently.
+  Return the displaced visit so a login can retire it in another zone. The
+  account's chat session can move to another character independently.
   """
-  @spec track_entry(entry_kind(), map()) :: :ok
-  def track_entry(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref})
+  @spec track_entry(entry_kind(), map()) :: :ok | {:replaced, zone_key(), pid(), reference()}
+  def track_entry(
+        kind,
+        %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref} = session
+      )
       when is_reference(ref) do
-    GenServer.call(__MODULE__, {:track_entry, {kind, account, id}, ref})
+    zone_key = {session.spawn_location.world_id, session.instance_id}
+    GenServer.call(__MODULE__, {:track_entry, {kind, account, id}, ref, zone_key})
   end
 
   @doc "Does this connection still own this character's exact selection or visit?"
@@ -264,15 +270,24 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   @impl true
-  def handle_call({:track_entry, {kind, account, id} = key, ref}, {pid, _}, state) do
+  def handle_call({:track_entry, {kind, account, id} = key, ref, zone_key}, {pid, _}, state) do
+    reply =
+      case state.entries[key] do
+        {old_pid, old_ref, _, old_zone} when kind == :visit and old_zone != zone_key ->
+          {:replaced, old_zone, old_pid, old_ref}
+
+        _ ->
+          :ok
+      end
+
     entries = drop_entry(state.entries, key)
     entries = if kind == :visit, do: drop_entry(entries, {:selection, account, id}), else: entries
     monitor = :erlang.monitor(:process, pid, [{:tag, {:entry_down, key}}])
-    {:reply, :ok, %{state | entries: Map.put(entries, key, {pid, ref, monitor})}}
+    {:reply, reply, %{state | entries: Map.put(entries, key, {pid, ref, monitor, zone_key})}}
   end
 
   def handle_call({:owns_entry, key, ref}, {pid, _}, state) do
-    {:reply, match?({^pid, ^ref, _}, state.entries[key]), state}
+    {:reply, match?({^pid, ^ref, _, _}, state.entries[key]), state}
   end
 
   @impl true
@@ -396,7 +411,7 @@ defmodule BezgelorWorld.WorldManager do
   @impl true
   def handle_cast({:release_entry, key, pid, ref}, state) do
     case state.entries[key] do
-      {^pid, ^ref, _} -> {:noreply, %{state | entries: drop_entry(state.entries, key)}}
+      {^pid, ^ref, _, _} -> {:noreply, %{state | entries: drop_entry(state.entries, key)}}
       _ -> {:noreply, state}
     end
   end
@@ -417,7 +432,7 @@ defmodule BezgelorWorld.WorldManager do
   @impl true
   def handle_info({{:entry_down, key}, monitor, :process, pid, _reason}, state) do
     case state.entries[key] do
-      {^pid, _, ^monitor} -> {:noreply, %{state | entries: Map.delete(state.entries, key)}}
+      {^pid, _, ^monitor, _} -> {:noreply, %{state | entries: Map.delete(state.entries, key)}}
       _ -> {:noreply, state}
     end
   end
@@ -427,7 +442,7 @@ defmodule BezgelorWorld.WorldManager do
       {nil, entries} ->
         entries
 
-      {{_, _, monitor}, entries} ->
+      {{_, _, monitor, _}, entries} ->
         Process.demonitor(monitor, [:flush])
         entries
     end
