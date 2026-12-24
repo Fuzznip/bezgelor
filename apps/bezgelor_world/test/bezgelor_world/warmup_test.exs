@@ -173,6 +173,20 @@ defmodule BezgelorWorld.WarmupTest do
     assert loaded?(BezgelorWorld.BindPoint)
   end
 
+  test "before the late warm-up, the first activation already has both quest tag rules" do
+    # A first ride can reach this lookup before the low-priority task, even with no tag quest.
+    refute loaded?(TagAuras)
+    BezgelorWorld.StartUp.run(BezgelorWorld.StartUp.tables(false))
+    assert loaded?(TagAuras), "the first activation would build the giver map in the zone"
+
+    log = QuestLog.new([%{id: 5343, state: 1}, %{id: 5707, state: 1}])
+
+    assert scans(fn ->
+             assert TagAuras.for_activation(34_645, log) == [29_564]
+             assert TagAuras.for_activation(45_445, log) == [44_437]
+           end) == []
+  end
+
   # The first use of a quest unit after a start: the zone read the 53,000 creatures whole for each of these, and
   # answered nobody for over a second (a Power Regulator, RegulatorFreezeTest).
   test "after run/0 the first use of a unit reads no table" do
