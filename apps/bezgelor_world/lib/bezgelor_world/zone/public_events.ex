@@ -1176,7 +1176,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
   defp pay_reward(state, id, guid, character_id, tier, contribution, ts, effect) do
     level = (state.entities[guid] && state.entities[guid].level) || 1
-    class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
+    character = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{})
+    class = Map.get(character, :class)
 
     # (the process's own generator, unless a test build has fixed the loot seed: BezgelorWorld.Loot.Seed)
     gear =
@@ -1184,7 +1185,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         :event,
         tier,
         level,
-        class,
+        BezgelorWorld.Loot.Roller.looter(character),
         BezgelorWorld.Loot.Seed.rand({:event_reward, id, class})
       )
 
