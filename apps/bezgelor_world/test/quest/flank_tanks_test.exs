@@ -445,82 +445,85 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
 
   for ride <- [:intact, :destroyed, :replaced] do
     test "Propane Blast's next pulse with the tank #{ride}" do
-      ride = unquote(ride)
-      {world, instance} = zone = zone()
-      {x, y, z} = at = FlankTanks.tank(@exile).arrival
-      {_id, guid} = player(zone, @exile, [1, 0, 0], at)
-      seat(zone, guid, @exile)
-      tank = riding(zone, guid)
-      # TelegraphDamage 8478 points down -Z at yaw zero.
-      act(zone, [{:spawn, @leacher, {x, y, z - 8.0}, tag: :strain, level: 46}])
-      [%{entity: %{guid: foe, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
+      check_propane_pulse(unquote(ride))
+    end
+  end
 
-      # Deliver the two executions in one zone turn. Neither a timer nor the Leacher's
-      # movement can get between them. Send the packets straight to the test for that turn.
-      test = self()
+  defp check_propane_pulse(ride) do
+    {world, instance} = zone = zone()
+    {x, y, z} = at = FlankTanks.tank(@exile).arrival
+    {_id, guid} = player(zone, @exile, [1, 0, 0], at)
+    seat(zone, guid, @exile)
+    tank = riding(zone, guid)
+    # TelegraphDamage 8478 points down -Z at yaw zero.
+    act(zone, [{:spawn, @leacher, {x, y, z - 8.0}, tag: :strain, level: 46}])
+    [%{entity: %{guid: foe, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
 
-      state =
-        :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
-          connection = state.player_info[guid].connection
-          state = put_in(state.player_info[guid].connection, test)
+    # Deliver the two executions in one zone turn. Neither a timer nor the Leacher's
+    # movement can get between them. Send the packets straight to the test for that turn.
+    test = self()
 
-          # Remove deflect chance so both live pulses always land.
-          state =
-            update_in(state.zone_creatures.creatures[foe].entity, fn entity ->
-              Map.put(entity, :properties, %{33 => 0.0, 101 => 0.0})
-            end)
+    state =
+      :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
+        connection = state.player_info[guid].connection
+        state = put_in(state.player_info[guid].connection, test)
 
-          press = %{set: @vehicle_slot, index: 2, target: tank.guid, position: nil, client_cast_id: 1}
-          {:reply, :cast, state} = Instance.handle_call({:bar_button, guid, press}, nil, state)
-          cast = pending_id(state, guid, @propane)
-          pulse = {:spell_execute, guid, cast}
-          {:noreply, state} = Instance.handle_info(pulse, state)
-          first = state.zone_creatures.creatures[foe].entity.health
+        # Remove deflect chance so both live pulses always land.
+        state =
+          update_in(state.zone_creatures.creatures[foe].entity, fn entity ->
+            Map.put(entity, :properties, %{33 => 0.0, 101 => 0.0})
+          end)
 
-          request = %{spell4_id: @to_the_pain, target_id: guid, user_initiated: false}
-          state = Instance.script_effects(state, {:player_cast, guid, request})
-          other = pending_id(state, guid, @to_the_pain)
-          send(test, {:first_pulse, cast, first, other})
+        press = %{set: @vehicle_slot, index: 2, target: tank.guid, position: nil, client_cast_id: 1}
+        {:reply, :cast, state} = Instance.handle_call({:bar_button, guid, press}, nil, state)
+        cast = pending_id(state, guid, @propane)
+        pulse = {:spell_execute, guid, cast}
+        {:noreply, state} = Instance.handle_info(pulse, state)
+        first = state.zone_creatures.creatures[foe].entity.health
 
-          state =
-            if ride == :intact,
-              do: state,
-              else: Instance.script_effects(state, {:damage, guid, @tank_health, nil})
+        request = %{spell4_id: @to_the_pain, target_id: guid, user_initiated: false}
+        state = Instance.script_effects(state, {:player_cast, guid, request})
+        other = pending_id(state, guid, @to_the_pain)
+        send(test, {:first_pulse, cast, first, other})
 
-          state =
-            if ride == :replaced,
-              do: Instance.script_effects(state, {:mount, guid, tank.creature_id}),
-              else: state
+        state =
+          if ride == :intact,
+            do: state,
+            else: Instance.script_effects(state, {:damage, guid, @tank_health, nil})
 
-          {:noreply, state} = Instance.handle_info(pulse, state)
-          put_in(state.player_info[guid].connection, connection)
-        end)
+        state =
+          if ride == :replaced,
+            do: Instance.script_effects(state, {:mount, guid, tank.creature_id}),
+            else: state
 
-      assert_received {:first_pulse, cast, first, other}
-      assert first < full
+        {:noreply, state} = Instance.handle_info(pulse, state)
+        put_in(state.player_info[guid].connection, connection)
+      end)
+
+    assert_received {:first_pulse, cast, first, other}
+    assert first < full
+    assert_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
+    assert pending_id(state, guid, @to_the_pain) == other
+    second = state.zone_creatures.creatures[foe].entity.health
+    mount = state.player_info[guid].mount
+
+    if ride == :intact do
+      assert mount.guid == tank.guid
+      assert second < first
       assert_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
-      assert pending_id(state, guid, @to_the_pain) == other
-      second = state.zone_creatures.creatures[foe].entity.health
-      mount = state.player_info[guid].mount
-
-      if ride == :intact do
-        assert mount.guid == tank.guid
-        assert second < first
-        assert_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
-        assert state.player_info[guid].caster.pending[cast].step == 2
+      assert state.player_info[guid].caster.pending[cast].step == 2
+    else
+      if ride == :replaced do
+        assert mount.creature_id == tank.creature_id
+        assert mount.guid != tank.guid
       else
-        if ride == :replaced do
-          assert mount.creature_id == tank.creature_id
-          assert mount.guid != tank.guid
-        else
-          assert mount == nil
-        end
-
-        assert second == first
-        refute_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
-        refute state.player_info[guid].caster.pending[cast]
-        assert_received {:"$gen_cast", {:send_packet, :server_spell_interrupted1, <<^cast::little-32, _::binary>>}}
+        assert mount == nil
       end
+
+      assert second == first
+      refute_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
+      refute state.player_info[guid].caster.pending[cast]
+      assert_received {:"$gen_cast", {:send_packet, :server_spell_interrupted1, <<^cast::little-32, _::binary>>}}
     end
   end
 
