@@ -72,7 +72,7 @@ defmodule BezgelorWorld.Hazard do
     rate = (entry.meterChangeRate || 0) * seconds
     max = entry.meterMaxValue * 1.0
     value = (value + if(exposed?, do: rate, else: -rate)) |> max(0.0) |> min(max)
-    new_tier = tier(entry, value)
+    new_tier = tier(entry, value / max * 100)
 
     switch =
       if new_tier != tier,
@@ -90,7 +90,10 @@ defmodule BezgelorWorld.Hazard do
     end
   end
 
-  @doc "The number of thresholds `value` has reached (a threshold with no spell counts for nothing)."
+  @doc """
+  Which threshold `value`, a percentage of the meter's maximum, has reached: the last of the row's three (1 to 3) that has
+  a spell and is at or below it, or 0.
+  """
   @spec tier(map(), number()) :: 0..3
   def tier(entry, value) do
     [
