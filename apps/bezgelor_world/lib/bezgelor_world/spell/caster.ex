@@ -5553,7 +5553,11 @@ defmodule BezgelorWorld.Spell.Caster do
         targets
         |> Enum.with_index()
         |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
-          if Bitwise.band(t.flags, flags) != 0 do
+          # Reverie's and Regenerative Pulse's two Heal rows are for a target above a share of its health
+          # and for one at or below it: `t.unit.health` is the health before this execution's heals
+          # (they only move `:health_after`), so one of the two lands.
+          if Bitwise.band(t.flags, flags) != 0 and
+               (type != @effect_heal or target_apply?(effect, t, caster_unit)) do
             opts =
               defer_health_heal_at_impact(
                 calc_opts,
@@ -5901,7 +5905,7 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # A damage, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
+  # A damage, heal, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
   # checked with the caster as the other unit: Impale's and Stagger's positional rows (type 108)
   # land only from where they ask. A prerequisite with a condition type `Spell.Prerequisite` has no
   # rule for is not checked, so an unknown condition never stops a hit.
