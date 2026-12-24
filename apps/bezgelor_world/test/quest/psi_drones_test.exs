@@ -272,13 +272,13 @@ defmodule BezgelorWorld.Quest.PsiDronesTest do
     end)
 
     assert press(zone, guid, 1, drone) == :cast
-    assert eventually(fn -> Enum.any?(state(zone).player_info[guid].auras, fn {_, a} -> a.spell4_id == 57_291 end) end, 3_000)
+    assert eventually(fn -> Enum.any?(state(zone).player_info[guid][:auras] || %{}, fn {_, a} -> a.spell4_id == 57_291 end) end, 3_000)
     refute state(zone).player_info[guid].caster.queued[0]
     Instance.dismount(zone, guid)
     assert eventually(fn -> riding(zone, guid) == nil end, 2_000)
     assert seat(zone, guid, 9121) != drone
     refute state(zone).player_info[guid].caster.queued[0]
-    refute Enum.any?(state(zone).player_info[guid].auras, fn {_, a} -> a.spell4_id == 57_291 end)
+    refute Enum.any?(state(zone).player_info[guid][:auras] || %{}, fn {_, a} -> a.spell4_id == 57_291 end)
   end
 
   test "the end that a flight has in store is for that flight alone" do
