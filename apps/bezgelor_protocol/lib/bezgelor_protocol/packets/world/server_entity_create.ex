@@ -412,7 +412,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # prop of the client's own world, else type 0 and a false bool
       |> write_world_placement(packet.active_prop_id, packet.socket_id)
       # UnknownC8: type 1 (a 32-bit value, kept at unit+0x138, and an 18-bit one, kept at unit+0x140)
-      # for a creature a TargetGroup of type 9 lists, else type 0 and a false bool
+      # where the packet has a unit name id (`from_creature/1`: BezgelorData.UnitNameGroups.name_id/1),
+      # else type 0 and a false bool
       |> write_unknown_c8(packet.unit_name_id)
       # MiniMapMarker (14 bits)
       |> PacketWriter.write_bits(0, 14)

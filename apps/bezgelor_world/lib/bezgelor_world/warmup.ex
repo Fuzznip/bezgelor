@@ -58,6 +58,7 @@ defmodule BezgelorWorld.Warmup do
     BezgelorData.CreatureRespawns.all()
     BezgelorData.UnitFlags.all()
     BezgelorData.UnitNameGroups.members()
+    BezgelorData.UnitNameGroups.stand_ins()
     :ok
   end
 
