@@ -117,10 +117,13 @@ defmodule BezgelorProtocol.Teleport do
   @spec teleport_to(map(), location()) ::
           {:ok, packets(), map()} | {:error, atom(), packets(), map()}
   def teleport_to(state, location) do
-    Connection.with_world_lock(state.session_data, fn -> start_teleport(state, location) end)
+    Connection.with_world_lock(state.session_data, fn -> teleport_to_locked(state, location) end)
   end
 
-  defp start_teleport(state, location) do
+  @doc "Start travel inside a purchase that already holds the account's world lock."
+  @spec teleport_to_locked(map(), location()) ::
+          {:ok, packets(), map()} | {:error, atom(), packets(), map()}
+  def teleport_to_locked(state, location) do
     session = state.session_data
 
     cond do

@@ -62,12 +62,9 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   @doc "Buy and start the flight along TaxiRoute ids `routes`."
   @spec purchase([non_neg_integer()], map()) :: {:ok, map()} | tuple()
   def purchase(routes, state) do
-    # Boarding moves the unit by GUID. Keep a relog out until the charge and
-    # boarding are complete. Instant travel takes the same lock in Teleport.
-    case Application.get_env(:bezgelor_world, :taxi_flight, :vehicle) do
-      :teleport -> purchase(routes, state, :teleport)
-      mode -> Connection.with_world_lock(state.session_data, fn -> purchase(routes, state, mode) end)
-    end
+    # The visit that pays the fare must also be the one that departs.
+    mode = Application.get_env(:bezgelor_world, :taxi_flight, :vehicle)
+    Connection.with_world_lock(state.session_data, fn -> purchase(routes, state, mode) end)
   end
 
   defp purchase(routes, state, mode) do
@@ -184,7 +181,7 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   defp depart(state, flight, mode) do
     case mode do
       :teleport ->
-        case Teleport.teleport_to(state, Map.put(flight.destination, :source, :taxi)) do
+        case Teleport.teleport_to_locked(state, Map.put(flight.destination, :source, :taxi)) do
           {:ok, packets, state} -> {packets, state}
           {:error, _reason, packets, state} -> {packets, state}
         end
