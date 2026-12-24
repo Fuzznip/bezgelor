@@ -30,6 +30,9 @@ defmodule BezgelorWorld.Spell.Caster do
       with each pulse, a multiphase spell with each phase
     * `{:cast_executed, spell4_id}` - a player's cast executed for the first time: once a cast,
       whatever its pulses and phases (the procs that count casts, `Spell.Procs` triggers 4 and 6)
+    * `{:cast_landed, spell4_id, launcher}` - an execution reached a foe, sent only for a player holding a
+      proc that asks for it (`Spell.Procs`); `launcher` is the spell that cast it, when that one's
+      rows all aim at the caster, else `spell4_id`
     * `{:actuators_spent, spell4_id}` - a player executed a spell that paid an Actuator cost
     * `{:spell_completed, spell4_id, target_guids}` - a creature's cast ran to its end
       (its last execution just ran: a single cast, the last channel pulse, the last
@@ -176,6 +179,7 @@ defmodule BezgelorWorld.Spell.Caster do
     Missile,
     PersonalSpellModifiers,
     Prerequisite,
+    Procs,
     SettlerCampfire,
     SpellModification,
     StandingStill,
@@ -462,6 +466,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:drop_held_cast, non_neg_integer()}
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
           | {:cast_executed, non_neg_integer()}
+          | {:cast_landed, non_neg_integer(), non_neg_integer()}
           | {:actuators_spent, non_neg_integer()}
           | {:spell_completed, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance_step, non_neg_integer(), non_neg_integer(), non_neg_integer(),
@@ -2395,6 +2400,7 @@ defmodule BezgelorWorld.Spell.Caster do
            cooldown_changes ++
            [{:spell_success, spell4.id, hit}] ++
            cast_executed(unit, spell4, cast) ++
+           cast_landed(unit, spell4, cast, targets) ++
            ravel_signal_action(unit, spell4, targets) ++
            recent_events(unit, infos) ++
            completed_action(last?, unit, spell4, hit) ++
@@ -2843,6 +2849,29 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp cast_executed(_unit, _spell4, _cast), do: []
+
+  # An execution of a player holding a proc that asks for a landed cast: did a foe take one of its effect
+  # rows (a deflected one too)? `:spell_success` also names a selected foe that no row reached: Charged
+  # Shot's rows aim at its area, so a foe selected outside of it is not hit.
+  defp cast_landed(%{type: :player} = unit, spell4, cast, targets) do
+    if Procs.listens_for_landed_casts?(Map.get(unit, :auras) || []) and
+         Enum.any?(targets, &(&1.effects != [] and strikable?(&1.unit, unit))),
+       do: [{:cast_landed, spell4.id, launcher(cast, spell4)}],
+       else: []
+  end
+
+  defp cast_landed(_unit, _spell4, _cast, _targets), do: []
+
+  # The spell a landed cast counts as besides itself: the one that launched it, when all of that one's rows
+  # aim at the caster and so reach no foe themselves (Ignite 34756 proxies its hit 34754).
+  defp launcher(cast, spell4) do
+    parent = Map.get(cast, :parent_spell4_id) || 0
+    rows = if parent > 0, do: Store.get_spell4_effects(parent), else: []
+
+    if rows != [] and Enum.all?(rows, &(Map.get(&1, :targetFlags) == @target_caster)),
+      do: parent,
+      else: spell4.id
+  end
 
   # A creature's execution whose RavelSignal rows (`SupportEffects`, effect type 81) reached other units: the units
   # and their signals (`dataBits01`), for its scripts (`ScriptHooks.ravel_signal/5`). A row runs in the phases its
@@ -3963,6 +3992,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # Cast at the field unit an empty-point shot placed (`empty_point_proxies/6`).
       empty_point: Map.get(request, :places_field_unit, false) == true,
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
+      # The spell that cast this one (`launcher/2`), 0 for a press.
+      parent_spell4_id: Map.get(request, :parent_spell4_id, 0),
       # false: set off by the server (a proxy, a periodic, a script), not pressed by the player.
       user_initiated: user_initiated?(request),
       # The spell the press named when this cast is its class-mechanic alternate (`with_pressed/3`).

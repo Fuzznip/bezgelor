@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
   | 87 | a vital of the holder changed (fired for a VitalModifier's change, `Zone.Instance`) | the 31 rows read a resource in their condition: Augmented Blade's and Power Link's "Spell Remove" when Kinetic Energy is below 250 (Prerequisite 37374, GitHub #2142), Kinetic Fury's, Kinetic Buffer's and Full Defense's buffs and removals at 500 and 750 Kinetic Energy, the Medic's Emission cost by Actuators, the Engineer item sets' buff at 25 Volatility, the Engineer AMPs "While between ? and ? Volatility ..." (Cruisin' for a Bruisin', Extra Hurtin', Razor's Edge, Volatility Rising: 30 to 70 Volatility, `@volatility_rows`) |
   | 6 | the holder cast a spell, once a cast whatever its phases (the Warrior's On Start only) | the Warrior's On Start 46707 row 230417 names group 730 (Menacing Strike) and casts "Rive - Reduce Cooldown" (88014, a ModifySpellCooldown on Rive and a 5 s buff), which Rive's tooltip describes: "Menacing Strike has a 30% chance of reseting the cooldown of Rive". The other two rows (Readiness' 8529, a Stalker rune set's 228275) are left unread |
-  | 10 | the holder's cast executed (`Zone.Instance`; the source is the spell cast): with each pulse or phase for Mental Overflow and Neutralize's debuff (`:spell_cast`), once a cast for the class AMPs, which count uses of an ability (`:ability_used`) | Mental Overflow (41594); the class AMPs "Using a Spell Surged ability grants ..." (group 488), Clarity "Using an ability ...", Holy Roller "Using a Support Ability ...", Speed of the Void "Using Gate, Spatial Shift, Void Slip, or Phase Shift ...", Surgical "Every second cast of Gamma Rays and Triage ..." (`@cast_amps`) |
+  | 10 | the holder's cast executed (`Zone.Instance`; the source is the spell cast): with each pulse or phase for Mental Overflow, Neutralize's debuff and the Warrior's On Start (`:spell_cast`), once a cast for the class AMPs, which count uses of an ability (`:ability_used`), and when it reached a foe for Flame Burst's fourth tier (`:cast_landed`) | Mental Overflow (41594); Shield Burst's marker 54379 on casting Bolstering Strike or Emergency Reserves (46707, group 568); "Landing a magic attack reduces Flame Burst's cooldown by 0.5s" (59598, group 474); the class AMPs "Using a Spell Surged ability grants ..." (group 488), Clarity "Using an ability ...", Holy Roller "Using a Support Ability ...", Speed of the Void "Using Gate, Spatial Shift, Void Slip, or Phase Shift ...", Surgical "Every second cast of Gamma Rays and Triage ..." (`@cast_amps`) |
   | 124 | the holder dashed (a dash the zone accepted, `Zone.Instance`) | every one of the 61 rows' tooltips: "Dashing grants a Swiftness" (Speed Burst), "Dashing restores a Dash Token" (Can't Stop This), "whenever you Dash" (the Hustle, Moving Target and Dasher item specials). Tactician's row on it (227048) stays off: its tooltip is about standing still |
   | 1 | the holder killed a foe (its damage killed a creature, `Zone.Instance`; not a gathering node) | the internal names: "Momentum - On kill, regain energy", the "On Kill ... AoE" item specials (8749-8756); the AMPs' tooltips: "Killing a foe restores 100% health" (Killing Spree), "Killing a foe reduces active cooldowns ... and restores 6 Spell Power" (Killer), "Killing a foe restores 100% health every ?s" (Keep on Truckin'), "Killing a foe builds 1 Actuator" (Victory Spark). Only these four AMPs listen (`@kill_amps`); the item specials, path and soldier bonuses, old item talents and test rows on it stay off |
   | 153 | the holder performed a CC Break (`Zone.Instance` `cast_procs/3`: its cast of a spell in group 623) | group 623 holds exactly the class CC breaks: Unstoppable Force, Leap, Fade Out, Shockwave, Calm, Shatter Impairment, Urgent Withdrawal, Void Slip, Purify, Stim Drone, Tactical Retreat (each with a CCStateBreak row); the AMPs' tooltips: "Performing a CC Break restores 100% health" (Bust Out), "... restores 100% shield and ? Dash Token" (Quick Dodge), "... grants a Dash Token" (Breakaway), "... grants a Swiftness for 5s" (Bust and Move). Only these four AMPs listen (`@cc_break_amps`); the old Spellslinger tier row and the Warrior's PvP Rebuke rows stay off |
@@ -208,6 +208,11 @@ defmodule BezgelorWorld.Spell.Procs do
   # - Stacks/Damage" (69440: 25% to 100% of Assault Power by the stack count, then the stacks' removal)
   # at that foe, while Collider is at that tier (holder condition 31689).
   # Neutralize's cost debuff (the Stalker's 58664) listens for Punish's cast (its tier 4, row 218741).
+  # Two more ability tiers listen for a cast (GitHub #2911), each with one trigger-10 row: Shield
+  # Burst's eighth (the Warrior's On Start 46707, row 128641: Bolstering Strike's shield restore or
+  # Emergency Reserves, group 568, gives the 3 s marker 54379 that its shield restore asks for) and Flame
+  # Burst's fourth (59598, row 142941: a magic attack, group 474, that lands takes 0.5 s off its
+  # cooldown), which has its own event (`@landed_cast_rows`).
   # Trigger 26 is read for Sigil of Recovery's marks only: every rank of base 63058 and of its Spell
   # Surge form 63212.
   # Trigger 10 (the holder's cast executed) is open to the class AMPs whose tooltip names using an
@@ -526,6 +531,7 @@ defmodule BezgelorWorld.Spell.Procs do
   # Trigger 21 (the holder took a heal: a heal or a tick of one landed on it, `Zone.Instance`).
   # Engineer, Boosted Armor: "On Taking a Heal grants a Defense for 5s" (row 136804, heals: group 248)
   @took_heal_amps [57_332]
+  @ripsaw_wound 80_247
   @took_heal_rows [212_306]
   # Trigger 50 (the holder took a critical direct hit, fired with 146).
   # Engineer, Reflexive Actions: "Taking critical damage restores ? Dash Token" (row 98740, direct hits:
@@ -578,7 +584,7 @@ defmodule BezgelorWorld.Spell.Procs do
     @hit_taken => [88_020] ++ Enum.to_list(88_119..88_126) ++ Enum.to_list(88_337..88_345),
     @spell_landed => [51_963, 56_992, 58_910, 52_081 | @landed_amps],
     # (82021: the Fearless rune, "Casting a Taunt or Intimidate grants a Defense"; its row names their group, 629)
-    @spell_cast => [41_594, 58_664, 82_021 | @cast_amps],
+    @spell_cast => [41_594, 58_664, 46_707, 82_021 | @cast_amps],
     # (the Catch-22 rune, 82070, has the trigger too, but is "Disabled while in PvE instances")
     @taunt_landed => [43_189, 57_446],
     @spell_used => [46_707],
@@ -703,6 +709,11 @@ defmodule BezgelorWorld.Spell.Procs do
   # separate bases, and that proxy also belongs to direct-hit group 333.
   @proc_excluded_source_bases %{210_797 => [19_778, 37_163]}
 
+  # Flame Burst's fourth tier (the listener 59598) counts a cast only when a foe took one of its effect
+  # rows (`:cast_landed`): "Landing a magic attack reduces Flame Burst's cooldown" (text 506166).
+  @landed_cast_rows [142_941]
+  @landed_cast_spells [59_598]
+
   @doc "Trigger ids by name."
   def triggers,
     do: %{
@@ -726,6 +737,7 @@ defmodule BezgelorWorld.Spell.Procs do
       spell_landed: @spell_landed,
       spell_cast: @spell_cast,
       ability_used: @spell_cast,
+      cast_landed: @spell_cast,
       cast_any: @cast_any,
       spell_used: @spell_used,
       actuators_spent: @spell_cast,
@@ -783,6 +795,13 @@ defmodule BezgelorWorld.Spell.Procs do
     do: Enum.any?(triggers(), fn {event, id} -> id == trigger and event_allowed?(event, id, aura) end)
 
   def listens?(_aura), do: false
+
+  @doc """
+  Does one of the aura spells `spell4_ids` listen for a cast that landed on a foe (`:cast_landed`)?
+  `Spell.Caster` says so only for a player holding one.
+  """
+  @spec listens_for_landed_casts?([non_neg_integer()]) :: boolean()
+  def listens_for_landed_casts?(spell4_ids), do: Enum.any?(spell4_ids, &(&1 in @landed_cast_spells))
 
   @doc "Does the unit have a verified vital-change listener?"
   @spec watches_vital_changes?(Auras.t()) :: boolean()
@@ -934,6 +953,9 @@ defmodule BezgelorWorld.Spell.Procs do
 
   defp event_allowed?(:actuators_spent, _trigger, _aura), do: false
 
+  # A cast that reached a foe: the rows that ask for a landed one, and they answer no other event.
+  defp event_allowed?(:cast_landed, _trigger, aura), do: Map.get(aura, :effect_id) in @landed_cast_rows
+
   # A hit absorbed by a player's defenses can refund Tier 8 Gamma Rays. It does
   # not opt other damage procs into an event that dealt no health damage.
   defp event_allowed?(:dealt_defense_damage, @dealt_damage, aura), do: gamma_rays_refund?(aura)
@@ -967,7 +989,7 @@ defmodule BezgelorWorld.Spell.Procs do
         Map.get(aura, :spell4_id) not in @crit_landed_amps
 
   # Only the Tier 8 Wound's retaliation listens alongside the heal-taking AMPs.
-  defp event_allowed?(:took_heal, @took_heal, %{spell4_id: 80_247} = aura),
+  defp event_allowed?(:took_heal, @took_heal, %{spell4_id: @ripsaw_wound} = aura),
     do: Map.get(aura, :effect_id) in @took_heal_rows
 
   defp event_allowed?(_event, trigger, aura) do

@@ -5097,6 +5097,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
   defp state_action?({:cast_executed, _}), do: true
+  defp state_action?({:cast_landed, _, _}), do: true
   defp state_action?({:actuators_spent, _}), do: true
   defp state_action?({:quest_advance_step, _, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
@@ -5299,6 +5300,10 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.cast(guid, spell4_id, hit, &script_effect/2)
     |> cast_procs(guid, spell4_id)
   end
+
+  # A cast that reached a foe, for a player holding a proc that asks for one (Flame Burst's Tier 4).
+  defp apply_state_action(state, guid, {:cast_landed, spell4_id, launcher}),
+    do: fire_player_procs(state, guid, :cast_landed, guid, source: %{spell4_id: spell4_id, root_spell4_id: launcher})
 
   # Once a cast, where `:spell_success` comes with every pulse and phase: a proc that counts casts
   # ("Each cast of Discharge ...", Menacing Strike's one roll for Rive) counts Discharge's three pulses once.

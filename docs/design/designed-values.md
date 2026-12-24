@@ -1286,13 +1286,28 @@ Within each area the most gameplay-relevant entries come first.
   neither fires. No recording shows the order. Where: `zone/instance.ex`
   `cast_hit_proc/4`. Status: client (stacks, conditions), designed (the order,
   for every such proc).
+- **Flame Burst's fourth tier counts a cast that reached a foe** (GitHub
+  #2911): its proc row 142941 (59598, trigger 10, spell group 474) takes 500 ms
+  off Flame Burst's cooldown when a foe took at least one effect row of a magic
+  attack. A cast that reaches no foe does not count, also with a foe selected
+  outside its area. A deflected attack counts. Ignite's own rows aim at the
+  caster, so the hit of the spell it launches counts as Ignite's. Basis: the
+  tooltip "Landing a magic attack reduces Flame Burst's cooldown" (text
+  506166); the row itself names a cast, not a hit. Where: `spell/caster.ex`
+  `cast_landed/4`, `spell/procs.ex` `@landed_cast_rows`. Status: derived; that
+  a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
   (70634), and the Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
   The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
-  the ability's cast prerequisite 22726 asks for. The Medic's trigger-251 row
+  the ability's cast prerequisite 22726 asks for. Its trigger-10 row (128641)
+  gives the 3 s marker 54379 when a spell of group 568 (Bolstering Strike's
+  shield restore or Emergency Reserves) executes while Shield Burst (37245) is
+  on the action set (holder condition 25979). Shield Burst's Tier 8 restores
+  shield only under that marker (row 200859, condition 22733) and then removes
+  it (row 200860). The Medic's trigger-251 row
   (130893) gives Atomize's Fluff 54913 (prerequisite 22952) while Atomize is
   on the action set; the Engineer's (139875) casts 58451 on its own
   condition. The Medic's trigger-253 row (141665) gives Dual Shock's
