@@ -9325,6 +9325,17 @@
      "match": "@checked_is_creature",
      "reason": "Prerequisites 43916 (75487), 43918 (75489), 43919 (75498) and 43920 (75496) are checked: they gate the Disguise rows of 87572 and 87571, the look of the robbed Drunkard and the beaten Pugilist of \"So, Ye Wanna Be a Pirate\"; unchecked, no look landed. No other row names them.",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    },
+    {
+     "ids": [
+      20339,
+      20340,
+      33930
+     ],
+     "issue": "#963",
+     "match": "@checked_is_creature",
+     "reason": "Prerequisites 20339 (anyone but the Monolith Mauler 48892), 20340 (the Mauler alone) and 33930 (neither 39644 nor 58620, asked for by both) are checked: they gate the two damage rows of the Flank Tank's Ring of Fire 41118, 0.8 and 0.2 of the target's health, and that of Propane Blast 57794; unchecked, every unit took both of the Ring's, where recordings show one number. No other row names them.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],
    "status": "hypothesis",

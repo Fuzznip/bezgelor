@@ -97,6 +97,9 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   @harm_effects [0x08, 0x0C, 0x05]
   @heal_effects [0x0A, 0x1D, 0x76]
   @effect_proxy 0x1A
+  # UnitPropertyModifier and Proc, the rows of a buff (`ally_buff?/1`).
+  @effect_property_modifier 0x0B
+  @effect_proc 0x0E
   # ThreatTransfer (`Spell.AuraEffects`).
   @effect_threat_transfer 0x2F
   @proxy_depth 3
@@ -129,6 +132,9 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   #     mechanic would leave out.
   #   * Detonate Detonator Projection 32900 ("Q6346_YetiDetonateHuts_02", base 19109): group 3138
   #     "Q6346_DetonateHuts", the Blackheart Hut's target unit 28280.
+  #   * The Flank Tanks' (7664, 8054): Tank Wave 40918 and 47598 group 6860 (Desolate Leachers and Deadly Desolate Peeps),
+  #     Ring of Fire 41118 and Propane Blast 57794 group 11065 (those, Creeping Crawlers and the Monolith Mauler), Tank
+  #     Stomp 42050 group 6861 (the Peeps and the Crawlers).
   # Only the spells listed are read this way; the rest keep their mechanic's disposition.
   @aoe_groups %{
     31_757 => 2329,
@@ -143,7 +149,12 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     80_273 => 1116,
     83_443 => 14_231,
     83_380 => 1116,
-    32_900 => 3138
+    32_900 => 3138,
+    40_918 => 6860,
+    47_598 => 6860,
+    41_118 => 11_065,
+    57_794 => 11_065,
+    42_050 => 6861
   }
   # A group of groups (type 11) is followed this deep.
   @group_depth 3
@@ -468,6 +479,26 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     |> Enum.sort()
   end
 
+  # A Proxy row that only casts a spell each tick (dataBits01, no dataBits00) and whose spell puts a buff on an ally:
+  # its target mechanic is for allies, and its rows are property modifiers and procs aimed at its primary target, at
+  # least one of them a modifier. Such a row neither harms nor heals, so the area is for whom its own mechanic says:
+  # the friendly field of Field Probes (41404, 60454 to 60460) gives Beacon to allies. Read from dataBits00 it was
+  # Spell4 0, whose rows harm, and the field took foes. Other ticks (signals, pushes, a proc alone) are read as before.
+  defp ally_buff?(ticked) do
+    with {:ok, spell4} <- Store.get(:spells, ticked),
+         :allies <- mechanic_disposition(spell4) do
+      rows = Store.get_spell4_effects(ticked)
+
+      Enum.any?(rows, &(Map.get(&1, :effectType) == @effect_property_modifier)) and
+        Enum.all?(rows, fn row ->
+          Map.get(row, :effectType) in [@effect_property_modifier, @effect_proc] and
+            Map.get(row, :targetFlags) == @target_primary
+        end)
+    else
+      _ -> false
+    end
+  end
+
   # A row without a spell in dataBits00 names spell 0, whose rows harm.
   defp proxied_spell4_id(effect),
     do: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00) || 0
@@ -476,17 +507,19 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   # no dataBits00). Read by dataBits00 alone such a row led to Spell4 0, whose rows harm, so the area took foes.
   # In the client's tables it changes 62 spells, and the target mechanic of every one says allies: Rejuvenator's
   # fields (40664, 60378-60385), Field Probes' at tier 8 (60461), the Dawngrazer heal auras, 30791, 57412, 60923
-  # and 61234. Only where the ticked spell just heals: the other rows without a dataBits00 are read as before,
-  # so Field Probes' fields below tier 8 (41404, 60454-60460), whose ticks give no heal, still take foes.
+  # and 61234. For buff-only ticks below tier 8 the field's own mechanic decides.
   defp proxy_kinds(effect, depth) do
     once = proxied_spell4_id(effect)
     ticked = Map.get(effect, :dataBits01) || 0
 
-    with true <- once == 0 and ticked > 0 and (Map.get(effect, :tickTime) || 0) > 0,
-         [:heal] <- effect_kinds(ticked, @target_primary, depth) do
-      [:heal]
+    if once == 0 and ticked > 0 and (Map.get(effect, :tickTime) || 0) > 0 do
+      cond do
+        ally_buff?(ticked) -> []
+        effect_kinds(ticked, @target_primary, depth) == [:heal] -> [:heal]
+        true -> effect_kinds(once, @target_primary, depth)
+      end
     else
-      _ -> effect_kinds(once, @target_primary, depth)
+      effect_kinds(once, @target_primary, depth)
     end
   end
 

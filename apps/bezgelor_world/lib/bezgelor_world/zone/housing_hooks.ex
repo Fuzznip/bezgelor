@@ -16,7 +16,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   - on map entry (`snapshot/1`, through `BezgelorWorld.Housing.Login`): the
     plug entities (EntityType Plug), ServerHousingResidences,
     ServerHousingPlots, ServerHousingResidenceDecor (100 per message,
-    MessagesRemaining down to 0) and the housing action bar;
+    MessagesRemaining down to 0) and the housing action bar, which comes
+    back when another bar in its slot ends (`BezgelorWorld.Zone.HouseBar`);
   - on world entry (`entered/3`): ServerHousingOwnership and what the
     mannequins wear (ServerCostume);
   - on every change: the residence, its plots or the changed decor.
@@ -43,7 +44,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   alias BezgelorWorld.Appearance.Costumes
   alias BezgelorWorld.Housing.{Mannequins, PlugPayment, Plugs, Residence, Rules}
   alias BezgelorWorld.Spell.Unit, as: Spell
-  alias BezgelorWorld.Zone.{HousingBuffs, HousingDoors, HousingMicrophone, HousingPlugs, HousingProps}
+  alias BezgelorWorld.Zone.{HouseBar, HousingBuffs, HousingDoors, HousingMicrophone, HousingPlugs, HousingProps}
 
   require Logger
 
@@ -215,6 +216,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
           participant_character_ids: List.wrap(r.owner_id)
         })
 
+        # The map entry sent the house's action bar (`BezgelorWorld.Housing.Login`), to a visitor too.
+        state = put_in(state.player_info[guid], HouseBar.entered(state.player_info[guid]))
         HousingProps.introduce(state, connection)
         HousingMicrophone.entered(state, guid, connection)
         HousingBuffs.entered(state)

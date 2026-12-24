@@ -17,6 +17,35 @@ defmodule BezgelorWorld.WireRecordingTest do
 
   defp op(name), do: BezgelorProtocol.Opcode.to_integer(name)
 
+  test "only one message can move among its neighbors after the specified anchor" do
+    packet = fn name -> %{name: name, opcode: op(name), seq: 1, payload: <<0>>} end
+    start = packet.(:server_achievement_init)
+    list = packet.(:server_datacube_update_list)
+    props = packet.(:server_entity_properties_update)
+    health = packet.(:server_player_health_update)
+    chat = packet.(:server_chat_zone_change)
+    opts = [interleave: {start.name, list.name, [props.name, health.name]}]
+    recorded = [start, list, props, health, chat]
+    later = [start, props, health, list, chat]
+
+    assert {:error, _} = WireReplay.compare_messages(recorded, later, [])
+    assert :ok = WireReplay.compare_messages(recorded, later, opts)
+    assert :ok = WireReplay.compare_messages(later, [start, props, list, health, chat], opts)
+
+    for changed <- [
+          [start, props, health, chat],
+          [start, list, props, list, health, chat],
+          [start, props, health, %{list | payload: <<1>>}, chat],
+          [start, health, props, list, chat],
+          [list, start, props, health, chat],
+          [start, props, health, chat, list]
+        ] do
+      assert {:error, _} = WireReplay.compare_messages(recorded, changed, opts)
+    end
+
+    assert {:error, _} = WireReplay.compare_messages(tl(recorded), tl(later), opts)
+  end
+
   test "a recording reads back as it was written", %{tmp_dir: dir} do
     path = Path.join(dir, "session.jsonl")
 

@@ -689,13 +689,13 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
     do: action_bar(guid, slot, BezgelorWorld.Zone.Mounts.ride_bar(info, slot) || bar.set_id)
 
   # The slot goes back to a bar another source still shows there (the ride's, another aura's, the bots',
-  # which names the bot), else it is hidden.
+  # which names the bot), else to the house's own in a residence, else it is hidden.
   defp action_bar_event(info, guid, {:removed, %{action_bar: %{shortcut_set: slot}}, _}) do
     alias BezgelorWorld.Zone.Pets
 
     case {BezgelorWorld.Zone.Mounts.ride_bar(info, slot) || shown_bar(info, slot), Pets.bar_unit(info, slot)} do
       {nil, bot} when bot != nil -> action_bar(bot, slot, Pets.shown_bar(info, slot))
-      {set, _} -> action_bar(guid, slot, set || 0)
+      {set, _} -> action_bar(guid, slot, set || BezgelorWorld.Zone.HouseBar.under(info, slot))
     end
   end
 

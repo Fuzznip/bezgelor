@@ -1326,6 +1326,20 @@
      "reason": "Derived: which vehicle a Projectionbot Supply gives; no client table links the supply, the probe and its bar."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/flank_tanks.ex",
+     "match": "@tanks",
+     "ids": [7664, 8054],
+     "issue": "#963",
+     "reason": "Derived: the Flank Tank of each side of Gates of Fire, where it takes the player, its commander and his lines; the quest tags name the parts, recordings of both quests show how they go together, no client table does."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/flank_tanks.ex",
+     "match": "@call_steps",
+     "ids": [14042, 14043, 14573, 14574],
+     "issue": "#963",
+     "reason": "The two steps after the ride beside which a recording has Call in Flank Tank (Spell4 61038) on the quest tracker; no client table links the spell to them."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
      "match": "@kept_when_used",
      "ids": [
@@ -1418,6 +1432,15 @@
      ],
      "issue": "#3309",
      "reason": "Quest and path checklists share the spawn index allocator. This exception applies only to Scientist path mission 709. Its four Eldan Buttons have index zero, but other targets elsewhere have assigned indices. Number the buttons as their own group until the mission data identifies the puzzle group."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/giver_counts.ex",
+     "match": "@quests",
+     "ids": [
+      5265
+     ],
+     "issue": "#3318",
+     "reason": "The Poison Barrel that gives Little Barrels of Death (5265) counts for its step as the quest is accepted, as a recording of the live game shows (2014-10-03). The cage that gives Release the Hounds (4948, type 12) does not count on its recording. No rule that tells such quests apart is known."
     }
    ],
    "next_experiment": "Client test: watch the tracker of 'Burn Skeech' while activating (count or checklist?).",
