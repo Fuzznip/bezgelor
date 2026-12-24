@@ -53,7 +53,11 @@ defmodule BezgelorWorld.WorldManager do
           bot: boolean()
         }
 
+  @type entry_kind :: :selection | :visit
+  @type entry_key :: {entry_kind(), non_neg_integer(), non_neg_integer()}
+
   @type state :: %{
+          entries: %{entry_key() => {pid(), reference(), reference()}},
           sessions: %{non_neg_integer() => session()},
           name_to_account: %{String.t() => non_neg_integer()},
           zone_index: %{{non_neg_integer(), non_neg_integer()} => MapSet.t(non_neg_integer())},
@@ -101,6 +105,38 @@ defmodule BezgelorWorld.WorldManager do
         ref
     end
   end
+
+  @doc """
+  Remember the map announced by this connection under the account lock.
+  Selection leaves the incumbent in charge. Admission or a world change replaces
+  the character's visit and invalidates any selection made on the previous map.
+  The account's chat session can move to another character independently.
+  """
+  @spec track_entry(entry_kind(), map()) :: :ok
+  def track_entry(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref})
+      when is_reference(ref) do
+    GenServer.call(__MODULE__, {:track_entry, {kind, account, id}, ref})
+  end
+
+  @doc "Does this connection still own this character's exact selection or visit?"
+  @spec owns_entry?(entry_kind(), map()) :: boolean()
+  def owns_entry?(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref})
+      when is_reference(ref) do
+    GenServer.call(__MODULE__, {:owns_entry, {kind, account, id}, ref})
+  catch
+    :exit, {:noproc, _} -> false
+    :exit, {:shutdown, _} -> false
+  end
+
+  def owns_entry?(_kind, _session), do: false
+
+  @doc "Release only the entry that ended, including a cancelled selection."
+  @spec release_entry(entry_kind(), map()) :: :ok
+  def release_entry(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref}) do
+    GenServer.cast(__MODULE__, {:release_entry, {kind, account, id}, self(), ref})
+  end
+
+  def release_entry(_kind, _session), do: :ok
 
   @doc "Register a player session."
   @spec register_session(non_neg_integer(), non_neg_integer(), String.t() | nil, pid()) :: :ok
@@ -209,6 +245,7 @@ defmodule BezgelorWorld.WorldManager do
   def init(_opts) do
     Logger.metadata(service: :world_manager)
     state = %{
+      entries: %{},
       sessions: %{},
       name_to_account: %{},
       zone_index: %{},
@@ -224,6 +261,18 @@ defmodule BezgelorWorld.WorldManager do
 
     Logger.info("WorldManager started")
     {:ok, state}
+  end
+
+  @impl true
+  def handle_call({:track_entry, {kind, account, id} = key, ref}, {pid, _}, state) do
+    entries = drop_entry(state.entries, key)
+    entries = if kind == :visit, do: drop_entry(entries, {:selection, account, id}), else: entries
+    monitor = :erlang.monitor(:process, pid, [{:tag, {:entry_down, key}}])
+    {:reply, :ok, %{state | entries: Map.put(entries, key, {pid, ref, monitor})}}
+  end
+
+  def handle_call({:owns_entry, key, ref}, {pid, _}, state) do
+    {:reply, match?({^pid, ^ref, _}, state.entries[key]), state}
   end
 
   @impl true
@@ -345,6 +394,14 @@ defmodule BezgelorWorld.WorldManager do
   end
 
   @impl true
+  def handle_cast({:release_entry, key, pid, ref}, state) do
+    case state.entries[key] do
+      {^pid, ^ref, _} -> {:noreply, %{state | entries: drop_entry(state.entries, key)}}
+      _ -> {:noreply, state}
+    end
+  end
+
+  @impl true
   def handle_cast({:unregister_session, account_id, connection_pid}, state) do
     case Map.get(state.sessions, account_id) do
       %{connection_pid: owner} when is_pid(connection_pid) and owner != connection_pid ->
@@ -353,6 +410,26 @@ defmodule BezgelorWorld.WorldManager do
 
       session ->
         {:noreply, drop_session(state, account_id, session)}
+    end
+  end
+
+  # A connection may die without logging out. A late DOWN cannot remove its successor.
+  @impl true
+  def handle_info({{:entry_down, key}, monitor, :process, pid, _reason}, state) do
+    case state.entries[key] do
+      {^pid, _, ^monitor} -> {:noreply, %{state | entries: Map.delete(state.entries, key)}}
+      _ -> {:noreply, state}
+    end
+  end
+
+  defp drop_entry(entries, key) do
+    case Map.pop(entries, key) do
+      {nil, entries} ->
+        entries
+
+      {{_, _, monitor}, entries} ->
+        Process.demonitor(monitor, [:flush])
+        entries
     end
   end
 

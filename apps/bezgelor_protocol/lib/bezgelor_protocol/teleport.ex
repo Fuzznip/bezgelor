@@ -325,6 +325,9 @@ defmodule BezgelorProtocol.Teleport do
         shared_cooldown_deadlines: spell_state.shared_cooldowns
       )
 
+    # Retire the previous map and outstanding logins before releasing the lock.
+    Connection.track_map_entry(:visit, state.session_data)
+
     # Cooldowns and charge recharges keep running while the client loads.
     pending = %{
       owner: {character.id, state.session_data.map_entry_ref},

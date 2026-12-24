@@ -112,6 +112,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         # NexusForever Player.OnAddToMap (the same packets go out on every
         # teleport): ServerChangeWorld, the player's entity, ServerPlayerCreate, ...
         {packets, state} = MapEntry.add_to_map(state, character, spawn)
+        Connection.track_map_entry(:selection, state.session_data)
 
         # Set character metadata for log tracing
         Logger.metadata(char: character.name, character_id: character.id)

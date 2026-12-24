@@ -484,6 +484,24 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert enter_world(loading).session_data.entity_guid == changed_to(packets)
     end
 
+    test "logging out a replacement and playing another character cannot revive the first visit", ctx do
+      {old, current} = replace_connection(ctx.state, ctx.character)
+      assert {:ok, _, loading} = Teleport.teleport_to(current, to(@world_b))
+      loading |> enter_world() |> Connection.leave_world()
+
+      account = ctx.state.session_data.account_id
+      other = create_character!(account, %{world_id: @world_a, world_zone_id: 0})
+      second = log_in(ctx.state, other)
+      send(old.pid, {:run_old, &Connection.leave_world/1})
+      Task.await(old)
+
+      saved = Characters.get_character(ctx.character.id)
+      assert saved.world_id == @world_b
+      assert {saved.location_x, saved.location_y, saved.location_z} == to(@world_b).position
+      assert WorldManager.get_session(account).character_id == other.id
+      Connection.leave_world(second)
+    end
+
     test "a login cannot enter on an id different from the one announced at selection", ctx do
       current = log_in(ctx.state, ctx.character)
       parent = self()
@@ -508,6 +526,40 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert {:error, :stale_transfer} = Task.await(login)
       assert WorldManager.get_session(ctx.state.session_data.account_id).connection_pid == self()
       assert enter_world(loading).session_data.entity_guid == changed_to(packets)
+    end
+
+    test "a waiting login expires even when two world changes restore its announced id", ctx do
+      current = log_in(ctx.state, ctx.character)
+      first = current.session_data.entity_guid
+      parent = self()
+
+      login =
+        Task.async(fn ->
+          {:reply_multi_world_encrypted, packets, selected} =
+            CharacterSelectHandler.handle(<<ctx.character.id::little-64>>, ctx.state)
+
+          send(parent, {:selected, changed_to(packets)})
+
+          receive do
+            :enter -> WorldEntryHandler.handle(<<>>, selected)
+          end
+        end)
+
+      assert_receive {:selected, ^first}, 5_000
+      assert {:ok, packets, loading} = Teleport.teleport_to(current, to(@world_b))
+      refute changed_to(packets) == first
+      current = enter_world(loading)
+      reload = Map.put(to(@world_b), :world_change, true)
+      assert {:ok, packets, loading} = Teleport.teleport_to(current, reload)
+      assert changed_to(packets) == first
+      assert enter_world(loading).session_data.entity_guid == first
+
+      send(login.pid, :enter)
+      assert {:error, :stale_transfer} = Task.await(login)
+      assert WorldManager.get_session(ctx.state.session_data.account_id).connection_pid == self()
+      assert Instance.player_count({@world_a, 1}) == 0
+      assert Instance.player_count({@world_b, 1}) == 1
+      assert {:ok, %{position: {1.0, 2.0, 3.0}}} = Instance.get_entity({@world_b, 1}, first)
     end
 
     test "a zone that ends while the client loads it: the client's id is the one the session keeps",

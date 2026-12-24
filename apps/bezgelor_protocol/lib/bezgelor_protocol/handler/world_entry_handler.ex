@@ -97,7 +97,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       Connection.owns_world_session?(session)
   end
 
-  defp current_transfer?(session, _id), do: is_reference(session[:map_entry_ref])
+  # A second world change can restore the wire GUID. Only the original
+  # selection, still held by this connection, can admit the login.
+  defp current_transfer?(session, _id), do: WorldManager.owns_entry?(:selection, session)
 
   defp spawn_player(character, state) do
     session = state.session_data
@@ -197,6 +199,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         })
 
     # WorldManager's session (replaced on re-entry) for chat, whispers and the portal.
+    if login?, do: WorldManager.track_entry(:visit, session)
     WorldManager.register_session(account_id, character.id, character.name, self())
     WorldManager.set_entity_guid(account_id, guid)
     WorldManager.update_session_zone(account_id, world_id, instance_id)
