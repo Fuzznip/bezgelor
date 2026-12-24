@@ -23,6 +23,11 @@ defmodule BezgelorWorld.Zone.HousingProps do
   edit mode a click on the unit selects the decor it is attached to, so it needs no exception. (The client does not
   tell when the player is done: closing the decorating window leaves its edit mode on.)
 
+  The unit of a decor that is used itself (`Props.used_as/1`: a seat, a lamp, a gate) is bound to the decor: created
+  with the decor's id as its `active_prop_id` and the WorldSocket of the house's plot as its `socket_id`. So the player
+  can sit on a sofa, and a lamp shows the state its unit is given: `used/2` switches it between State0 and State1 for
+  everyone, and it stays so until the next use or the end of the zone instance.
+
   `reconcile/1` brings the props in line with the decor after any change; it
   walks the residence's decor once and only touches the creatures that differ
   (state: `state.housing.props`, decor id => `%{guid, creature_id, position, yaw}`).
@@ -31,7 +36,9 @@ defmodule BezgelorWorld.Zone.HousingProps do
   alias BezgelorData.Housing, as: Data
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.Packets.World.Housing, as: P
-  alias BezgelorWorld.Housing.{Props, Rules}
+  alias BezgelorProtocol.Packets.World.ServerEntityStandState
+  alias BezgelorWorld.CreatureViewers
+  alias BezgelorWorld.Housing.{Plugs, Props, Rules}
   alias BezgelorWorld.Quest.ResidenceSteps
   alias BezgelorWorld.Zone.Creatures
 
@@ -56,14 +63,16 @@ defmodule BezgelorWorld.Zone.HousingProps do
       case Map.get(st.housing.props, decor_id) do
         nil -> spawn_prop(st, r, decor_id, w)
         %{creature_id: c, position: p, yaw: y} when c == w.creature_id and p == w.position and y == w.yaw -> st
-        _ -> st |> remove(decor_id) |> spawn_prop(r, decor_id, w)
+        # Moved or turned: a lamp that is on stays on.
+        _ -> st |> remove(decor_id) |> spawn_prop(r, decor_id, Map.put(w, :on, on?(st, decor_id)))
       end
     end)
   end
 
   def reconcile(state), do: state
 
-  # decor id => %{creature_id, position, yaw, display_info} (in the world) for the placed decor with an active prop.
+  # decor id => %{creature_id, position, yaw, display_info, used_as} (in the world) for the placed decor with an active
+  # prop.
   @doc false
   def wanted(r) do
     # Interior wallpaper (type 3) holds a HousingWallpaperInfo id, not a decor row.
@@ -73,7 +82,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
         display = Props.unit_display(row),
         into: %{} do
       {position, yaw} = Rules.world_place(d.position, d.rotation, Rules.decor_axes(r, Map.get(d, :plot_index)))
-      {id, %{creature_id: creature, position: position, yaw: yaw, display_info: display}}
+      {id, %{creature_id: creature, position: position, yaw: yaw, display_info: display, used_as: Props.used_as(row)}}
     end
   end
 
@@ -101,9 +110,10 @@ defmodule BezgelorWorld.Zone.HousingProps do
       housing: %{residence_id: r.id, decor: decor_id, kind: :prop}
     }
 
-    case Creatures.spawn_dynamic(state.zone_creatures, spawn_def) do
+    case Creatures.spawn_dynamic(state.zone_creatures, bind(spawn_def, r, decor_id, w)) do
       {{:ok, guid}, cs} ->
         cs = if dummy?, do: cs, else: Creatures.update(cs, guid, &passive/1)
+        cs = if w.used_as == :switch, do: Creatures.update(cs, guid, &Map.put(&1, :door_open, w[:on] == true)), else: cs
         props = Map.put(state.housing.props, decor_id, %{guid: guid, creature_id: creature, position: {x, y, z}, yaw: yaw})
 
         Logger.info("[Housing] decor #{decor_id} of residence #{r.id}: active prop #{creature} (unit #{guid})", residence_id: r.id)
@@ -116,6 +126,17 @@ defmodule BezgelorWorld.Zone.HousingProps do
       {{:error, reason}, cs} ->
         Logger.warning("[Housing] active prop #{creature} for decor #{decor_id} not spawned: #{inspect(reason)}")
         %{state | zone_creatures: cs}
+    end
+  end
+
+  # The unit is the decor's own (see the moduledoc), of its Creature2's own type (Simple), as the captured benches are.
+  # Its display stays the invisible one, so that the decor is still seen once.
+  defp bind(spawn_def, _r, _decor_id, %{used_as: nil}), do: spawn_def
+
+  defp bind(spawn_def, r, decor_id, w) do
+    case Plugs.plot_socket_id(Map.get(r, :property_info_id), 0) do
+      0 -> spawn_def
+      socket_id -> Map.merge(spawn_def, %{entity_type: Props.entity_type(w.creature_id), active_prop_id: decor_id, socket_id: socket_id})
     end
   end
 
@@ -132,6 +153,32 @@ defmodule BezgelorWorld.Zone.HousingProps do
         %{state | zone_creatures: Creatures.remove(state.zone_creatures, guid), housing: %{state.housing | props: props}}
     end
   end
+
+  @doc """
+  A unit of the zone was used (its activation counted): a decor that switches (`Props.used_as/1`) goes from State0 to
+  State1, or back. `door_open` on the creature is what `ServerEntityCreate` tells a player who comes later.
+  """
+  @spec used(map(), non_neg_integer()) :: map()
+  def used(state, unit_id) do
+    case state.zone_creatures.creatures[unit_id] do
+      %{spawn_def: %{housing: %{kind: :prop}}, door_open: on?} ->
+        stand_state = if on?, do: ServerEntityStandState.state0(), else: ServerEntityStandState.state1()
+        show(unit_id, %ServerEntityStandState{unit_id: unit_id, stand_state: stand_state})
+        %{state | zone_creatures: Creatures.update(state.zone_creatures, unit_id, &Map.put(&1, :door_open, not on?))}
+
+      _ ->
+        state
+    end
+  end
+
+  defp show(unit_id, packet) do
+    {:ok, writer} = ServerEntityStandState.write(packet, BezgelorProtocol.PacketWriter.new())
+    data = BezgelorProtocol.PacketWriter.to_binary(writer)
+    for pid <- CreatureViewers.viewers(unit_id), do: Connection.send_packet(pid, ServerEntityStandState.opcode(), data)
+    :ok
+  end
+
+  defp on?(state, decor_id), do: match?(%{door_open: true}, state.zone_creatures.creatures[unit_of(state, decor_id)])
 
   @doc "Tell a player entering the residence which units belong to which decor."
   @spec introduce(map(), pid()) :: :ok
