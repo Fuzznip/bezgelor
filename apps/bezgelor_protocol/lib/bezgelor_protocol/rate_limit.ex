@@ -16,10 +16,12 @@ defmodule BezgelorProtocol.RateLimit do
   allowance in `:reject` (`decor/3`) and is counted in no family there: a report that
   only repeats the last one passed on, at the same place and with the same decor info
   and operation, is skipped before the soft allowance; the first report of every decor
-  id always reaches the handler; and a hard bound counts the raw reports, repeats and
-  id churn included. Over the soft allowance the report is dropped quietly, over the
-  hard bound as the families' over-limit messages are. `:off` and `:log` count it in
-  its family, as before.
+  id always reaches the handler; a report that changes the decor info or the operation,
+  or comes from another elevation, passes whatever the allowance has left, since the
+  soft allowance is for motion over one floor only; and a hard bound counts the raw
+  reports, repeats and id churn included. Over the soft allowance a move over the same
+  floor is dropped quietly, over the hard bound as the families' over-limit messages
+  are. `:off` and `:log` count it in its family, as before.
 
   Over a family's limit:
 
@@ -43,7 +45,8 @@ defmodule BezgelorProtocol.RateLimit do
   # The decor report's own allowance, apart from the families. A report within 0.5 m
   # of the last one passed on, with the same decor info and operation, is that decor
   # still there: skipped before the soft allowance (`:reject`). The soft allowance
-  # drops excess motion; the hard bound counts every raw report, repeats and id churn
+  # holds motion over one floor only; another decor info or operation, or another
+  # elevation, passes. The hard bound counts every raw report, repeats and id churn
   # included. Both are per connection, on the monotonic clock.
   @decor_same_m 0.5
   @decor_soft_rate 60
@@ -180,8 +183,9 @@ defmodule BezgelorProtocol.RateLimit do
   # A decor report (ClientHousingPlaceDecor). `:off` and `:log` take the families'
   # path unchanged (nothing is dropped there). In `:reject` it is in no family: a
   # repeat of the last forwarded report is skipped before the soft allowance, every
-  # decor id's first report reaches the handler, and the raw reports are held to the
-  # hard bound. A report the decoder refuses takes the families' path, as before.
+  # decor id's first report reaches the handler, a report beyond motion over the last
+  # floor passes without a token, and the raw reports are held to the hard bound. A
+  # report the decoder refuses takes the families' path, as before.
   defp decor(state, payload, handler) do
     config = TrustChecks.rate_limit()
     session = state.session_data || %{}
@@ -248,6 +252,12 @@ defmodule BezgelorProtocol.RateLimit do
           is_nil(last) ->
             {:forward, remember(state, report)}
 
+          # Another decor info or operation, or another floor: not motion over this one,
+          # so it does not spend the soft allowance. Without this a move on this floor
+          # spends the tokens and the only report of the other door is dropped.
+          beyond_motion?(last, report) ->
+            {:forward, remember(state, report)}
+
           true ->
             case TokenBucket.take(soft, now, @decor_soft_rate, @decor_soft_burst) do
               {:ok, soft} ->
@@ -285,12 +295,27 @@ defmodule BezgelorProtocol.RateLimit do
 
   defp repeat?(_last, _report), do: false
 
+  # A report the soft allowance does not hold: another decor info or operation (a turn, a
+  # placement back to 0, a door put down again), or another elevation. The same elevation
+  # is the existing vertical tolerance, @decor_same_m, around the last forwarded height:
+  # the ground varies, so a fixed height would not do, and the other side of a house is
+  # hundreds of metres away. No zone geometry is read here.
+  defp beyond_motion?({info, operation, {_x, y, _z}}, %{
+         decor_info_id: info,
+         operation: operation,
+         floats: [_rx, ry, _rz | _]
+       }),
+       do: not near?(y, ry)
+
+  defp beyond_motion?(_last, _report), do: true
+
   defp near?(a, b) when is_number(a) and is_number(b), do: abs(a - b) < @decor_same_m
   defp near?(_a, _b), do: false
 
   # Only a report that was passed on is remembered, so a dropped one is never compared
   # against. A client naming ever new ids starts the memory again rather than growing
-  # it past @decor_last_max.
+  # it past @decor_last_max; a report for a key already there updates it in place, so a
+  # last place at the cap never throws the other keys away.
   defp remember(state, report) do
     session = state.session_data || %{}
     key = {report.residence, report.decor_id}
@@ -298,7 +323,11 @@ defmodule BezgelorProtocol.RateLimit do
     last = if is_map(session[:decor_last]), do: session[:decor_last], else: %{}
 
     last =
-      if map_size(last) >= @decor_last_max, do: %{key => entry}, else: Map.put(last, key, entry)
+      cond do
+        Map.has_key?(last, key) -> Map.put(last, key, entry)
+        map_size(last) >= @decor_last_max -> %{key => entry}
+        true -> Map.put(last, key, entry)
+      end
 
     put_in(state.session_data[:decor_last], last)
   end
