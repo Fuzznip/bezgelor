@@ -1,0 +1,251 @@
+defmodule BezgelorWorld.Scripts.Swallowed do
+  @moduledoc """
+  The quests in which somebody has been eaten: "An Ooze Ate My Brother!" (7964, Dominion, GitHub #3158) and its Exile twin
+  "An Ooze Ate My Lover!" (8044). Each has one step the player sees, "Find <somebody>",
+  whose units are the beasts, and a hidden tally of the same beasts: 15 oozes. "Eaten!" (3297, Deradune) is built the same, with 4
+  mammodins.
+
+  **The one eaten is in the beast whose death fills the tally.** A recording of "Eaten!" on the retail servers (youtube
+  -DUw6GjDXHQ, 24:55 to 27:52) shows it: the quest is taken, three mammodins die, and out of the fourth comes Scout
+  Furlo. The oozes' client data say the same of theirs: Farlo's and Nooks' calls ring while the tally stands at 5 and at
+  10 and is not done (CommunicatorMessages 3915, 3917, 4020 and 4021; the client rings them from the tally it is
+  sent), and Jabbithole's users saw Farlo at 45 places all over the oozes' ground, Nooks at 76 and Furlo at 80 over the
+  mammodins'. No recording of the ooze quests is known: that the brother is in the fifteenth ooze, and that he stands where
+  it fell, is inferred from "Eaten!" and these data.
+
+  In the recording of "Eaten!" the mammodin bursts and leaves no body, and Furlo stands in its place. So the beast's body
+  leaves the view of the player whose tally it filled.
+
+  The step is this script's (`objectives:`), and a kill does the tally alone. When it is full, the one eaten stands
+  a second later where the beast fell, for that player only, and the step is done.
+
+    * **The camps.** Furlo Gre and Vessa stand in one place until the brother or lover is found and in another, with him
+      beside them, from then on: the quest's two alternate receivers are under prerequisites of its own state (16207 to
+      16210). Vessa's first place is where she was captured, not her receiver location 32167. A player of the quest's
+      faction sees the one that holds.
+
+  A character whose save has the step done and the oozes' tally short has nothing on screen to do: the tally is made up
+  when they come into the zone.
+
+  Designed (docs/design/designed-values.md, Quests): how long the one found stays, and when the beast's body
+  leaves the view.
+  """
+  use BezgelorWorld.Script, map: 1061, objectives: [14_378, 14_544]
+
+  alias BezgelorWorld.Quest.Info
+  alias BezgelorWorld.Script.Context
+
+  @accepted 1
+  @achieved 2
+  @completed 3
+
+  @oozes [38_073, 48_126, 49_493, 62_214]
+
+  # `step` and `tally`: the objectives' ids and indexes. `camps`: {creature, {x, z}} before and after.
+  @quests %{
+    7964 => %{
+      faction: 166,
+      step: {14_378, 0},
+      tally: {14_379, 1},
+      beasts: @oozes,
+      eaten: 39_136,
+      before: [{39_135, {2276.28, -392.22}}],
+      after: [{39_135, {1975.69, -552.67}}, {39_136, {1973.32, -555.25}}]
+    },
+    8044 => %{
+      faction: 167,
+      step: {14_544, 0},
+      tally: {14_545, 1},
+      beasts: @oozes,
+      eaten: 40_080,
+      before: [{40_081, {1720.86, -649.65}}],
+      after: [{40_081, {1959.65, -556.51}}, {40_080, {1961.36, -553.40}}]
+    }
+  }
+
+  @out_ms 1_000
+  # The body fades from the player's view within about a second (seen in the client), and lies in the zone for at most 30 s
+  # (`Zone.Creatures`).
+  @bursts_ms 400
+  @body_ms 31_000
+  @stay_ms 60_000
+  # A unit of a camp was placed this near its place.
+  @at_camp 3.0
+
+  @impl true
+  def on_load(_ctx), do: {[], %{due: %{}}}
+
+  # -- the tally ------------------------------------------------------------------------------------
+
+  @impl true
+  def on_objective_update(%{guid: guid, position: at}, quest_id, index, progress, ctx)
+      when is_map_key(@quests, quest_id) do
+    q = @quests[quest_id]
+    now = Context.quest_objectives(ctx, guid, quest_id) || []
+
+    cond do
+      Context.quest_state(ctx, guid, quest_id) != @accepted ->
+        :ok
+
+      index == elem(q.step, 1) ->
+        make_up(guid, quest_id, q, now)
+
+      not open?(q, now) ->
+        :ok
+
+      progress >= full(quest_id, q) ->
+        due(ctx, guid, quest_id, at)
+
+      true ->
+        :ok
+    end
+  end
+
+  def on_objective_update(_player, _quest_id, _index, _progress, _ctx), do: :ok
+
+  # The quest counts a kill before the scripts hear of the death, so those whose tally it filled are due by now.
+  @impl true
+  def on_unit_death(%{type: :creature, guid: beast, creature_id: id, position: at}, _killer, ctx) do
+    %{due: due} = s = state(ctx)
+
+    filled = for {{_guid, quest_id} = key, nil} <- due, id in @quests[quest_id].beasts, do: key
+
+    {for({guid, _quest_id} <- filled, do: {:timer, {:bursts, guid, beast}, @bursts_ms}),
+     %{s | due: Enum.reduce(filled, due, &Map.put(&2, &1, at))}}
+  end
+
+  def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  @impl true
+  def on_timer({:out, guid, quest_id, fallback}, _data, ctx) do
+    {at, due} = Map.pop(state(ctx).due, {guid, quest_id})
+    q = @quests[quest_id]
+
+    actions =
+      with %{position: player_at} <- Context.player(ctx, guid),
+           @accepted <- Context.quest_state(ctx, guid, quest_id),
+           true <- open?(q, Context.quest_objectives(ctx, guid, quest_id) || []) do
+        tag = tag(guid, quest_id)
+        {_, height, _} = place = at || fallback
+        {x, _, z} = player_at
+
+        [
+          {:spawn, q.eaten, place, %{tag: tag, only_for: guid}},
+          # (at his own height: `CreatureCombat.script_face/4` tilts a unit to a point higher or lower)
+          {:face, {:spawned, tag}, {x, height, z}},
+          {:advance_objective, guid, elem(q.step, 0), 1},
+          {:timer, {:gone, guid, quest_id}, @stay_ms}
+        ]
+      else
+        _ -> []
+      end
+
+    {actions, %{state(ctx) | due: due}}
+  end
+
+  # Nothing is left of the beast for the player whose tally it filled: its body would hide the one who stands where it lay.
+  def on_timer({:bursts, guid, beast}, _data, _ctx),
+    do: [{:hide_from, guid, beast}, {:timer, {:body_gone, guid, beast}, @body_ms}]
+
+  def on_timer({:body_gone, guid, beast}, _data, _ctx), do: [{:show_to, guid, beast}]
+
+  def on_timer({:gone, guid, quest_id}, _data, _ctx),
+    do: [{:despawn, {:spawned, tag(guid, quest_id)}}]
+
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  # `fell` is where the beast fell; nil until its death is heard of (`on_unit_death/3`).
+  defp due(ctx, guid, quest_id, at, fell \\ nil) do
+    s = state(ctx)
+
+    {[{:timer, {:out, guid, quest_id, at}, @out_ms}],
+     %{s | due: Map.put(s.due, {guid, quest_id}, fell)}}
+  end
+
+  # -- players come and go --------------------------------------------------------------------------
+
+  @impl true
+  def on_add_to_map(%{type: :player, guid: guid, position: at} = player, ctx) do
+    for {quest_id, q} <- @quests, reduce: {[], state(ctx)} do
+      {actions, s} ->
+        progress = Context.quest_objectives(ctx, guid, quest_id) || []
+        more = camps(ctx, player, quest_id, q)
+
+        cond do
+          Context.quest_state(ctx, guid, quest_id) != @accepted ->
+            {actions ++ more, s}
+
+          open?(q, progress) and Enum.at(progress, elem(q.tally, 1), 0) >= full(quest_id, q) ->
+            {out, s} = due(%{ctx | state: s}, guid, quest_id, at, at)
+            {actions ++ more ++ out, s}
+
+          true ->
+            {actions ++ more ++ make_up(guid, quest_id, q, progress), s}
+        end
+    end
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
+
+  @impl true
+  def on_remove_from_map(%{type: :player, guid: guid}, ctx) do
+    s = state(ctx)
+
+    {for(quest_id <- Map.keys(@quests), do: {:despawn, {:spawned, tag(guid, quest_id)}}),
+     %{s | due: Map.reject(s.due, fn {{player, _}, _} -> player == guid end)}}
+  end
+
+  def on_remove_from_map(_entity, _ctx), do: :ok
+
+  @impl true
+  def on_quest_state_change(%{guid: guid} = player, quest_id, new, _old, ctx)
+      when is_map_key(@quests, quest_id) do
+    gone =
+      if new in [@accepted, @achieved, @completed],
+        do: [],
+        else: [{:despawn, {:spawned, tag(guid, quest_id)}}]
+
+    gone ++ camps(ctx, player, quest_id, @quests[quest_id])
+  end
+
+  def on_quest_state_change(_player, _quest_id, _new, _old, _ctx), do: :ok
+
+  defp camps(ctx, %{guid: guid, faction: faction}, quest_id, %{faction: faction} = q) do
+    found? = Context.quest_state(ctx, guid, quest_id) in [@achieved, @completed]
+    {seen, unseen} = if found?, do: {q.after, q.before}, else: {q.before, q.after}
+
+    for(unit <- at_camp(ctx, seen), do: {:show_to, guid, unit}) ++
+      for(unit <- at_camp(ctx, unseen), do: {:hide_from, guid, unit})
+  end
+
+  defp camps(_ctx, _player, _quest_id, _q), do: []
+
+  defp at_camp(ctx, places) do
+    for {creature, place} <- places,
+        unit <- Context.placed_at(ctx, creature, place, @at_camp),
+        do: unit
+  end
+
+  # -- the two objectives ---------------------------------------------------------------------------
+
+  # The step is done and the tally, which the quest needs, is short.
+  defp make_up(guid, quest_id, %{tally: {id, index}} = q, progress) do
+    missing = full(quest_id, q) - (Enum.at(progress, index) || 0)
+
+    if progress != [] and not open?(q, progress) and missing > 0 and
+         not Info.optional?(objective(quest_id, index)),
+       do: [{:advance_objective, guid, id, missing}],
+       else: []
+  end
+
+  defp open?(%{step: {_id, index}}, progress), do: Enum.at(progress, index) == 0
+
+  defp full(quest_id, %{tally: {_id, index}}), do: Info.max_progress(objective(quest_id, index))
+
+  defp objective(quest_id, index) do
+    {:ok, info} = Info.get(quest_id)
+    Enum.at(info.objectives, index)
+  end
+
+  defp tag(guid, quest_id), do: {:eaten, guid, quest_id}
+end

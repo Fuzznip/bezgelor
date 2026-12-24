@@ -266,8 +266,15 @@ PORTABLE_GENERATOR = ("stands on the map's own generator (prop %d, prp_arkship_g
                       "drawn with), lying on its side as that prop does")
 LEAD_SEEN = ("where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the "
              "client's collision mesh; turned to the camp's stage, a guess")
+CAMP_FACING = "facing as its receiver location (WorldLocation2 %d) does"
 MARKER_FACING = "turned as the marker is, as the captured singers of the Exiles' quest are"
 CORRECTED_PLACES = {
+    # "An Ooze Ate My Brother!" and "An Ooze Ate My Lover!" (7964, 8044; GitHub #3158): the camp in Ghostwind Hollow after
+    # the rescue. Furlo Gre's captured unit at the quest's other location faces as that row does (0.891), so these do.
+    (1061, 39135, 7964): ((1975.69, -1014.469, -552.666), CAMP_FACING % 32754, 1.145569),
+    (1061, 39136, 7966): ((1973.323, -1014.469, -555.253), CAMP_FACING % 32749, 2.236973),
+    (1061, 40081, 8044): ((1959.645, -1014.205, -556.51), CAMP_FACING % 32755, -2.160704),
+    (1061, 40080, 8046): ((1961.359, -1014.402, -553.4), CAMP_FACING % 32750, -1.944229),
     # "Fallen Stars" (Exile 9621, Dominion 9618; GitHub #3061): the last step's target group holds the leads of both factions,
     # so the first of the two quests, 9618, places all six, on one ring round its camp's marker. Jabbithole's users saw each of them in the
     # camp of their own faction; the height is the floor's in the client's collision mesh. Each looks to the camp's stage
@@ -571,10 +578,14 @@ SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
 # placed for 4828 above); its marker is the lab's door on the surface, 160 m above, where a second Caretaker stood
 # (a client test).
 PLACED_ELSEWHERE = {(51, 18409, 4899)}
+# The same for one of several units a quest's rules placed: (world, creature, quest, (x, z)). "An Ooze Ate My Lover!"
+# (8044): Vessa Farwander 40081 was captured at (1720.9, -649.6), where Jabbithole's users saw her too (Datacube
+# creatures/12894); its alternate receiver location 32167 is 78 m from there, and nobody saw her on it.
+PLACED_ELSEWHERE_AT = {(1061, 40081, 8044, (1660.714, -698.906))}
 
 # People to speak with who come back when they are killed (NPCs do not otherwise): the six who may lead the band of "Fallen
-# Stars" (9618, 9621). A player of the other faction's quest sees them too, and can kill them.
-RESPAWNING_NPCS = {63620, 64909, 64914, 65070, 65072, 65074}
+# Stars" (9618, 9621), and the camps of the ooze quests (7964, 8044), where Furlo Gre and Vessa take the quest in. A player of the other faction's quest sees them too, and can kill them.
+RESPAWNING_NPCS = {63620, 64909, 64914, 65070, 65072, 65074, 39135, 39136, 40080, 40081}
 
 # Units that walk a spline of the client's (Spline2), as captured spawns do: (world, creature, quest) -> (spline, client
 # spline mode, pace in m/s, why).
@@ -3385,7 +3396,13 @@ def main():
                 # correction says so ('reference').
                 e['provenance'] = how[0] if how else 'derived'
 
-    out = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) not in SCRIPTED_UNITS | PLACED_ELSEWHERE]
+    def placed_elsewhere(e):
+        unit = (e['world_id'], e['creature_id'], e['quest_id'])
+        return unit in SCRIPTED_UNITS | PLACED_ELSEWHERE or any(
+            unit == key[:3] and math.dist((e['position'][0], e['position'][2]), key[3]) <= 1.0
+            for key in PLACED_ELSEWHERE_AT)
+
+    out = [e for e in out if not placed_elsewhere(e)]
     correct_places()
 
     def leave_to_scripts():

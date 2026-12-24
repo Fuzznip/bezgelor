@@ -8353,6 +8353,26 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   alcove, within the usual 15 m. Three recordings have the step done on landing there. They are done as well beside the unit
   inside (WorldLocation2 31574 and 39783), for a player who is in the alcove already with the step open. Where:
   `designed_quest_areas.json`. Status: reference (the edge), derived (the second place), designed (the 15 m).
+- **The one eaten is in the beast that fills the hidden tally** (2026-12-23, GitHub #3158). "An Ooze Ate My Brother!" (7964)
+  and "An Ooze Ate My Lover!" (8044), and "Eaten!" (3297) like them, have a visible step "Find <somebody>" over the beasts
+  and a hidden tally of the same beasts: 15 oozes, 4 mammodins. The first kill did the visible step; the oozes' tally, which
+  the quest needs, then kept it open with nothing on screen. Now a kill does the tally alone; when it is full, the one eaten
+  stands where the beast fell, for that player only, 1 s later, and the step is done. The beast's body leaves that player's
+  view (from **0.4 s** after its death, for 31 s), as the mammodin of the recording bursts and leaves none; the body would
+  hide the one who stands in its place. Basis: a retail recording of "Eaten!" (youtube -DUw6GjDXHQ, 24:55 to 27:52), where
+  Furlo comes out of the fourth mammodin killed; the client's calls of Farlo and Nooks at 5 and 10 kills (prerequisites
+  15317, 15318, 15930, 15931); Jabbithole's sightings of all three all over the beasts' ground. (An older recording,
+  gRe74TbG27I, with the interface of the beta, has him in about the sixth.) Designed: Farlo and Nooks stay **60 s** where
+  they came out. The body is hidden **0.4 s** after the death and shown again **31 s** later, when the corpse is gone from
+  the zone. Where: `BezgelorWorld.Scripts.Swallowed`. Status: inferred from the recording of 3297 and the client data, as no
+  recording of 7964 or 8044 is known (derived), designed (these times).
+- **Furlo Gre and Vessa move once the one eaten is found** (2026-12-23, GitHub #3158). The two alternate receivers of 7964
+  and 8044 are under prerequisites of the quest's own state (16207 to 16210: achieved or completed, or neither), and
+  Jabbithole's users saw Furlo Gre in both places. Vessa they saw in the later one and where she was captured, 78 m from her
+  first receiver location (32167), so the captured place is her first one. A player of the quest's faction sees the one that
+  holds; the other faction sees both. The units of the later camp come back **60 s** after a death, so that the quest can be
+  handed in. Where: `BezgelorWorld.Scripts.Swallowed`, `RESPAWNING_NPCS` in `tools/designed_spawns/generate.py`. Status:
+  derived, designed (the 60 s).
 - **The listening after Deathbringer Kala's defeat counts with the defeat** (2026-12-14, GitHub #2104). "Enemy at the
   Gates" (6373, Dominion) and its Exile twin (6175), Wilderrun: "Challenge and Defeat Deathbringer Kala" (9774 / 9618)
   is followed by "Listen to Deathbringer Kala at the Everpool Sanctum" (17957 / 17953, ActivateEntity, TargetGroup 8820
