@@ -194,14 +194,14 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     assert BezgelorWorld.Zone.PortalPads.walk_in?(71_103)
 
     # The quest from M.A.C. (70963, beside the teleporters); the teleporter, gated on it
-    # (Creature2 prerequisiteIdVisibility 38061), comes into view.
+    # (Creature2 prerequisiteIdVisibility 38061), comes into view: the server sends it in the same
+    # pass as the answer to the accept, so nothing that comes after the accept is thrown away here.
+    client = TestClient.clear(client)
     client = TestClient.send_packet(client, :client_quest_accept, Wire.quest_accept(10_037))
     {client, state} = TestClient.expect(client, :server_quest_state_change)
     assert Wire.quest_state(state) == {10_037, 1}
-    client = TestClient.clear(client)
 
-    # Walking about beside it (inside the objective's marker, outside the teleporter): the
-    # teleporter comes into view (at the view sync a move brings), no credit, no trip.
+    # Walking about beside it (inside the objective's marker, outside the teleporter): no credit, no trip.
     client =
       Enum.reduce(
         [start, {-5631.5, -982.0, -865.0}, {-5626.0, -982.0, -866.5}, start],
