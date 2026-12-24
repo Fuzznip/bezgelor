@@ -43,7 +43,11 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
     creatures =
       for side <- Enum.take([0.0, 0.5], Map.get(tags, :foes, 1)) do
         {x, y, z} = ahead(@pos, yaw, 4.0)
-        creature = spawn_creature(world_id, {x + side, y, z}, health: @health, level: 50)
+        faction = Map.get(tags, :creature_faction, 171)
+
+        creature =
+          spawn_creature(world_id, {x + side, y, z}, health: @health, level: 50, faction: faction)
+
         view(creature, zone_state(zone).player_info[player].connection)
         creature
       end
@@ -164,10 +168,40 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
     refute hd(events) == :swiftness
   end
 
+  # Faction2Relationship 964 makes faction 391 hostile to the shooter on team 1 (392).
+  @tag creature_faction: 391
   test "one creature and one player struck by the same shot share one Swiftness", ctx do
     {target, _} = opponents(ctx, guard: false, second: false)
+    world = Instance.spell_world(zone_state(ctx.zone))
+
+    for foe <- [target | ctx.creatures] do
+      assert Caster.damageable?(world.unit.(foe), world.unit.(ctx.player))
+    end
+
     assert Enum.sort(shoot(ctx, target)) == [target, :swiftness]
     assert hit?(ctx)
+  end
+
+  @tag foes: 0
+  test "one Guard covers all three shots of a Tier 8 cast but leaves Empower intact", ctx do
+    {target, _} = opponents(ctx, guard: true, second: false)
+    started = press(ctx, @normal, 9, target)
+    assert length(impacts(started, @normal, 9)) == 3
+    assert guard_spent?(ctx, target)
+    refute @swiftness in started
+    assert count(started, @empower) == 1
+  end
+
+  @tag foes: 0
+  test "a second foe earns a grant per surged shot even under one grouped attack", ctx do
+    {target, other} = opponents(ctx, guard: true, second: true)
+    started = press(ctx, @surged, 9, target)
+    assert length(impacts(started, @surged, 9)) == 3
+    assert guard_spent?(ctx, target)
+    victim = player(ctx.zone, other)
+    assert victim.health < victim.max_health
+    assert count(started, @swiftness) == 3
+    assert count(started, @empower) == 1
   end
 
   defp opponents(%{zone: zone} = ctx, opts) do
@@ -176,9 +210,12 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
     warrior = enter_player(zone, @id + 2, level: 50, position: ahead(@pos, 0.0, distance))
 
     for guid <- [target, warrior] do
-      update_player(%{ctx | player: guid}, fn info ->
-        update_in(info.properties, &Map.merge(&1, %{33 => 0.0, @deflect_chance => 0.0}))
-      end)
+      :ok =
+        Instance.update_entity(
+          zone,
+          guid,
+          &Map.put(&1, :properties, %{33 => 0.0, @deflect_chance => 0.0})
+        )
     end
 
     if opts[:guard] do
@@ -186,7 +223,7 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
       eventually(fn -> aura?(%{ctx | player: target}, @guard) end)
     end
 
-    teams = %{@id => 0, (@id + 1) => 1, (@id + 2) => 1}
+    teams = %{@id => 1, (@id + 1) => 0, (@id + 2) => 0}
 
     Instance.pvp(
       zone,
@@ -219,10 +256,19 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
     flush_sent()
     cast(ctx.zone, ctx.player, {:spell4, @shot}, target)
     packets = collect(1_000, @id)
-    assert Enum.any?(packets, fn
-             {:server_spell_start, data} -> start_of(data) == {@shot, ctx.player}
-             _ -> false
-           end)
+
+    [cast_id] =
+      for {:server_spell_start, data} <- packets,
+          start_of(data) == {@shot, ctx.player},
+          do: SpellPacketDecode.start(data).server_unique_id
+
+    assert [victims] =
+             for(
+               {:server_spell_go, <<^cast_id::little-32, _::binary>> = data} <- packets,
+               do: SpellPacketDecode.go(data).target_ids
+             )
+
+    for foe <- [target | ctx.creatures], do: assert(foe in victims)
 
     Enum.flat_map(packets, fn
       {:server_spell_effect_result_announce, data} ->
@@ -290,13 +336,13 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
   end
 
   # Cast the tier's Spell4 and return the Spell4 ids the player started until after its end, oldest first.
-  defp press(ctx, base, tier) do
+  defp press(ctx, base, tier, target \\ nil) do
     {:ok, %{id: id}} = Store.get_spell4_for_tier(base, tier)
     update_player(ctx, &Map.put(&1, :caster, Caster.new()))
     Instance.change_vital(ctx.zone, ctx.player, 19, 100)
     set_health(ctx)
     flush_sent()
-    cast(ctx.zone, ctx.player, {:spell4, id}, hd(ctx.creatures), tier)
+    cast(ctx.zone, ctx.player, {:spell4, id}, target || hd(ctx.creatures), tier)
     player = ctx.player
 
     started =
