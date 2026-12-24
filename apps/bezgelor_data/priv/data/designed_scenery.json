@@ -6564,6 +6564,135 @@
    "role": "activate",
    "basis": "Ish'amel's Leaky Blimp, the Taxi of 10587's optional ride (step 21481, LocalizedText 763005), never captured, at the step's marker WorldLocation2 53134, 1.1 m from the first node of Spline2 22897, its route (vehicle_routes.json); facing along it.",
    "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49549,
+   "entity_type": 0,
+   "position": [
+    2043.24,
+    -851.117,
+    -1651.79
+   ],
+   "rotation": [
+    -2.1,
+    0.0,
+    0.0
+   ],
+   "area_id": 1403,
+   "display_info": 22883,
+   "outfit_info": 9497,
+   "faction1": 1178,
+   "faction2": 1178,
+   "level": 34,
+   "respawn_time_ms": 60000,
+   "quest_id": 8910,
+   "role": "scenery",
+   "basis": "\"Crafty Critter\" (8910): an ICI Operative of the first charge, never captured, where the retail recording shows them: Kirsti, 'Let's Play WildStar [Part 91]' (2015-03-09, https://www.youtube.com/watch?v=ARysIPJ9RPw) at 21:01. Place and facing from the frame, against the test client's view of the same spot.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49553,
+   "entity_type": 0,
+   "position": [
+    2044.46,
+    -850.573,
+    -1658.83
+   ],
+   "rotation": [
+    -2.2,
+    0.0,
+    0.0
+   ],
+   "area_id": 1403,
+   "display_info": 22884,
+   "outfit_info": 9527,
+   "faction1": 1178,
+   "faction2": 1178,
+   "level": 34,
+   "respawn_time_ms": 60000,
+   "quest_id": 8910,
+   "role": "scenery",
+   "basis": "\"Crafty Critter\" (8910): an ICI Operative of the first charge, never captured, where the retail recording shows them: Kirsti, 'Let's Play WildStar [Part 91]' (2015-03-09, https://www.youtube.com/watch?v=ARysIPJ9RPw) at 21:01. Place and facing from the frame, against the test client's view of the same spot.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49551,
+   "entity_type": 0,
+   "position": [
+    2369.39,
+    -838.09,
+    -1792.03
+   ],
+   "rotation": [
+    -2.6,
+    0.0,
+    0.0
+   ],
+   "area_id": 1403,
+   "display_info": 22883,
+   "outfit_info": 9497,
+   "faction1": 1178,
+   "faction2": 1178,
+   "level": 34,
+   "respawn_time_ms": 60000,
+   "quest_id": 8910,
+   "role": "scenery",
+   "basis": "\"Crafty Critter\" (8910): an ICI Operative of the second charge, never captured, where the retail recording shows them: Kirsti, 'Let's Play WildStar [Part 91]' (2015-03-09, https://www.youtube.com/watch?v=ARysIPJ9RPw) at 22:22. Place and facing from the frame, against the test client's view of the same spot.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49556,
+   "entity_type": 0,
+   "position": [
+    2362.11,
+    -838.09,
+    -1794.07
+   ],
+   "rotation": [
+    1.3,
+    0.0,
+    0.0
+   ],
+   "area_id": 1403,
+   "display_info": 22882,
+   "outfit_info": 9527,
+   "faction1": 1178,
+   "faction2": 1178,
+   "level": 34,
+   "respawn_time_ms": 60000,
+   "quest_id": 8910,
+   "role": "scenery",
+   "basis": "\"Crafty Critter\" (8910): an ICI Operative of the second charge, never captured, where the retail recording shows them: Kirsti, 'Let's Play WildStar [Part 91]' (2015-03-09, https://www.youtube.com/watch?v=ARysIPJ9RPw) at 22:22. Place and facing from the frame, against the test client's view of the same spot.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58321,
+   "entity_type": 10,
+   "position": [
+    2169.153,
+    -850.503,
+    -1788.407
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1403,
+   "display_info": 30327,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 8,
+   "respawn_time_ms": 60000,
+   "quest_id": 8910,
+   "role": "scenery",
+   "basis": "\"Crafty Critter\" (8910): the blue ring round Lucy Lazarin's place (Creature2 58321, 'Meet Lucy Location', shown by Prerequisite 27927 while step 0 or 3 is active), never captured, on the marker of both steps, WorldLocation2 39308. The retail recording shows it there: Kirsti, 'Let's Play WildStar [Part 91]' (2015-03-09, https://www.youtube.com/watch?v=ARysIPJ9RPw) at 20:02 and 21:23.",
+   "provenance": "derived"
   }
  ]
 }

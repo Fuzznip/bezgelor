@@ -2118,18 +2118,25 @@ defmodule BezgelorWorld.Spell.Caster do
             caster
           end
 
+        cast_aura = fn aura ->
+          aura
+          |> Map.put(:cast_id, cast_id)
+          # Whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
+          |> Map.put(:single_cast, Map.get(cast, :kind, :single) == :single)
+          |> Tether.anchored(Map.get(cast, :origin_unit))
+          # An unscripted creature's ability: the anchor unit its Tether names is placed (Zone.TetherAnchors).
+          |> Tether.to_place(Map.get(cast, :place_tether_anchor, false))
+          |> with_subdue_at(Map.get(cast, :subdue_at))
+        end
+
         effect_actions =
           Enum.map(effect_actions, fn
             {:apply_aura, target, aura} ->
-              {:apply_aura, target,
-               aura
-               |> Map.put(:cast_id, cast_id)
-               # Whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
-               |> Map.put(:single_cast, Map.get(cast, :kind, :single) == :single)
-               |> Tether.anchored(Map.get(cast, :origin_unit))
-               # An unscripted creature's ability: the anchor unit its Tether names is placed (Zone.TetherAnchors).
-               |> Tether.to_place(Map.get(cast, :place_tether_anchor, false))
-               |> with_subdue_at(Map.get(cast, :subdue_at))}
+              {:apply_aura, target, cast_aura.(aura)}
+
+            # An aura that lands later (`disguise_delay/2`) is this cast's as well.
+            {:impact, ms, target, [{:apply_aura, target, aura}], blocked} ->
+              {:impact, ms, target, [{:apply_aura, target, cast_aura.(aura)}], blocked}
 
             # The cast a pet came from (its root, through the proxies): Spectral Swarm's
             # three Proxy rows each cast the summon, and those pets stand together
@@ -2629,7 +2636,14 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp schedule_finish(caster, cast_id, cast, spell4, effect_actions, children) do
-    aura_targets = for {:apply_aura, target, _aura} <- effect_actions, uniq: true, do: target
+    aura_targets =
+      effect_actions
+      |> Enum.flat_map(fn
+        {:apply_aura, target, _aura} -> [target]
+        {:impact, _ms, target, [{:apply_aura, target, _aura}], _blocked} -> [target]
+        _ -> []
+      end)
+      |> Enum.uniq()
 
     impact_results =
       Enum.sum(
@@ -5560,12 +5574,13 @@ defmodule BezgelorWorld.Spell.Caster do
           (AuraEffects.proc_caster_apply_at_event?(effect) or
              Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit)) ->
         effect_id = next_effect_id(world)
+        timing = disguise_delay(effect, spell4)
 
         targets
         |> Enum.with_index()
         |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
-          if Bitwise.band(t.flags, flags) != 0,
-            do:
+          if Bitwise.band(t.flags, flags) != 0 do
+            landed =
               AuraEffects.apply(
                 late_cc(effect, spell4),
                 effect_id,
@@ -5574,8 +5589,12 @@ defmodule BezgelorWorld.Spell.Caster do
                 spell4,
                 caster_unit,
                 acc
-              ),
-            else: acc
+              )
+
+            on_impact(acc, landed, timing, t, caster_unit, params)
+          else
+            acc
+          end
         end)
 
       # Activate (NexusForever has no handler): the player's spell succeeded on a
@@ -5957,6 +5976,19 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp late_cc(effect, _spell4), do: effect
+
+  # A Disguise row lands at its own delayTime, as a timed hit does (`{:impact, ...}`): the potions of "Crafty Critter"
+  # (47545, 47578) play their flash at once and change the player 500 ms later, under it, as the quest's recording shows.
+  @effect_disguise 0x1F
+
+  defp disguise_delay(%{effectType: @effect_disguise} = effect, spell4) do
+    case (Map.get(effect, :delayTime) || 0) - effect_delay(spell4) do
+      ms when ms > 0 -> %{missile: nil, animation_ms: ms}
+      _ -> nil
+    end
+  end
+
+  defp disguise_delay(_effect, _spell4), do: nil
 
   # A hit the client times by the spell's missile or the caster's animation (Spell.HitTiming)
   # lands when the missile arrives or the swing connects: what the row did to the unit (the health

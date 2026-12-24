@@ -2344,12 +2344,12 @@
     },
     "27": {
       "errors": [],
-      "handled": 4,
+      "handled": 6,
       "routes": {
-        "evaluated": 4
+        "evaluated": 6
       },
       "rows": 386,
-      "unhandled_count": 382,
+      "unhandled_count": 380,
       "unhandled_sample": [
         319,
         606,
@@ -4647,10 +4647,10 @@
       "handled": 1143,
       "routes": {
         "escort": 1,
-        "event": 1056,
+        "event": 1054,
         "location": 5,
         "quest_ability": 21,
-        "quest_script": 4,
+        "quest_script": 6,
         "spell_effect": 56
       },
       "rows": 1187,

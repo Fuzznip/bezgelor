@@ -214,9 +214,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Other ids stay unhandled. The client's own check fails this type, so the server decides.
 
     * 27 InTriggerVolume ("You are out of bounds") - the player is in the trigger volume `value` (Equal), or
-      is not (NotEqual). The server has no volumes, so it answers for two alone, 8222 and 8457, as "in the zone
-      the same rows name beside it" (`@volume_zones`): the boost zones of Snowblower Stoppage in Illium and
-      Thayd. Every other volume stays unhandled, and so does the type for `handled?/1`.
+      is not (NotEqual). The server has no volumes, so it answers for three alone, each read as a zone
+      (`@volume_zones`): 8222 and 8457, the boost zones of Snowblower Stoppage in Illium and Thayd, as the zone the
+      same rows name beside them, and 8011, the bounds of the rowsdower of "Crafty Critter", as Southern Wilderrun.
+      Every other volume stays unhandled, and so does the type for `handled?/1`.
 
     * 27's other volumes, 160 Challenge160 and 293 Unknown293 stay unhandled (see the
       registry entries): 27's slot in the client's manager is an empty stub that returns 0
@@ -288,9 +289,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_in_sub_zone 26
   @type_in_trigger_volume 27
   # The trigger volumes read as a WorldZone (designed-values.md, "The boost of Snowblower Stoppage's suits"). The four
-  # rows that name them (37925, 37943, 39804, 39805) all name this zone beside the volume, with the same comparison:
-  # 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
-  @volume_zones %{8_222 => 2_194, 8_457 => 2_554}
+  # rows that name 8222 and 8457 (37925, 37943, 39804, 39805) all name the zone beside the volume, with the same
+  # comparison: 2194 is Legion's Way in Illium, 2554 Fortune's Ground in Thayd.
+  # 8011 bounds the rowsdower of "Crafty Critter" (47578: Prerequisite 36553, and 36447, which nothing names). The speed
+  # row of the same spell, and of the quest's other potion, names zone 1405, Southern Wilderrun, for the same purpose.
+  @volume_zones %{8_222 => 2_194, 8_457 => 2_554, 8_011 => 1_405}
   @type_random_percent 37
   @type_quest_objective 68
   @type_spell_effect 102

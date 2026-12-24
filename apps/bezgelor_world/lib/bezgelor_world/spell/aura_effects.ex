@@ -1154,7 +1154,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # row names its state (`dataBits00`) and it is timed (`durationTime` > 0: an until-removed row
   # would hold the player until something removed it). The other 408 spells with such a row are
   # class abilities (Savage Strike's Grounded), action bar sets (gourds, Disable 60 s), toys,
-  # disguises and titles: those stay as before, but for Acerbic Injection's Root (`own_root?/4`).
+  # disguises and titles: those stay as before, but for those with a rule of their own (`own_root?/4`,
+  # `plug_cc?/3`, `polymorph_cc?/4`, and the ride spells below).
   # Such a row lands also when the spell is one its ride's summoning spell casts on the player
   # (`:ride_spells` of the unit, `Zone.Mounts.ride_spells/1`), timed or until removed: the ride's
   # end removes it. The tutorial hoverboard's "Ability Disable" (85563) holds its rider's abilities
@@ -1162,7 +1163,47 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   defp own_cc?(t, effect, spell4, caster),
     do:
       own_slow?(t, effect, spell4, caster) or activate_cc?(t, effect, spell4, caster) or
-        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster)
+        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster) or
+        polymorph_cc?(t, effect, spell4, caster)
+
+  # A player turned into a creature cannot use their abilities: the AbilityRestriction (27) row aimed at the caster of
+  # a spell with a Disguise row, both until removed, lands only if the spell itself ends when its holder
+  # enters combat (its Spell4 `prerequisiteIdTargetPersistence` asks for no combat), so it never leaves a player
+  # unable to fight back. Two spells have all of it, the splorg 47545 and the rowsdower 47578 of "Crafty Critter"
+  # (8910), whose recording shows the action bar grey for as long as the player is one. The Veggie
+  # Disguise 34861 and the Hobo Disguise 47019 have such a row and do not end in combat: they stay out as before.
+  @cc_ability_restriction 27
+  @type_in_combat 28
+  @not_equal 2
+  defp polymorph_cc?(t, effect, spell4, caster),
+    do:
+      t.unit.guid == caster.guid and Map.get(caster, :type) == :player and
+        Map.get(effect, :dataBits00) == @cc_ability_restriction and
+        Map.get(effect, :targetFlags) == 1 and
+        (Map.get(effect, :durationTime) || 0) == 0 and
+        until_removed_disguise?(Map.get(spell4, :id)) and
+        ends_in_combat?(Map.get(spell4, :id))
+
+  defp until_removed_disguise?(spell4_id),
+    do:
+      Enum.any?(
+        BezgelorData.Store.get_spell4_effects(spell4_id),
+        &(Map.get(&1, :effectType) == @effect_disguise and (Map.get(&1, :durationTime) || 0) == 0 and lasting?(&1))
+      )
+
+  defp ends_in_combat?(spell4_id) do
+    with %{prerequisiteIdTargetPersistence: id} when is_integer(id) and id > 0 <-
+           BezgelorData.Store.get_spell4_aura(spell4_id),
+         {:ok, row} <- BezgelorData.Store.get_prerequisite(id) do
+      Enum.any?(
+        0..2,
+        &(Map.get(row, :"prerequisiteTypeId#{&1}") == @type_in_combat and
+            Map.get(row, :"prerequisiteComparisonId#{&1}") == @not_equal)
+      )
+    else
+      _ -> false
+    end
+  end
 
   # The Root of the Medic's Acerbic Injection (AMP 767; 60841, row 147526, 2 s) lands on the Medic: "When
   # dropping below 30% health you become Rooted and restore ... health" (text 532905). Its row has the same

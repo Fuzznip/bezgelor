@@ -3032,10 +3032,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # and the quest has a step of its own for it, "Re-equip the Snowblower Power Suit ... if it's removed" (the optional
   # 19133 and 21155). The suit belongs to the city's quest and stays there (`Scripts.SnowblowerSuitCity`, #3059).
   @power_suits [70_902, 72_523]
+  # And the polymorph potions of Crafty Critter (8910): the polymorph ends when the player enters combat, and the step
+  # after says "Drink Viscous Polymorph Potion, then trigger Explosives". The client offers each while its own step or
+  # the next is active and the player is not under it (Creature2 `prerequisiteIdAnimState` 27923, 27925).
+  @polymorph_potions [50_364, 50_369]
 
   defp ride_kept?(quest, info_q, creature_id, unit_key) do
     (creature_id in @delivery_uniforms or creature_id in @power_suits or
-       vehicle_unit?(creature_id)) and
+       creature_id in @polymorph_potions or vehicle_unit?(creature_id)) and
       Enum.any?(info_q.objectives, &QuestLog.unit_used?(quest, &1.id, unit_key)) and
       info_q.objectives
       |> Enum.with_index()
