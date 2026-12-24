@@ -1599,11 +1599,12 @@ Within each area the most gameplay-relevant entries come first.
   mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
 - **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
   tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
-  its field every 500 ms, and its Heal lands only when no later cast renewed the heal over time, and never
-  twice within that heal over time's length (a zone that ran late would land several at once). One other
-  spell has such a row: the potion 35001 (row 69958, its "bloom"). Basis:
-  the row's delayTime and the tooltip (515447, "when Rejuvenator expires"). Where:
-  `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex` `heal_renewed?/2`. Status: designed.
+  its field every 500 ms. Only the last accepted application in the shared slot can deliver
+  the closing heal, even when another Medic applied it. The zone keeps that application through
+  expiry and consumes it once when the delayed heal arrives. The potion 35001 also has a closing
+  heal (row 69958, its "bloom"). Basis: the row's delayTime and the tooltip (515447, "when
+  Rejuvenator expires"). Where: `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex`
+  `track_closing_heal/3` and `take_closing_heal/2`. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own

@@ -69,6 +69,7 @@ defmodule BezgelorWorld.Quest.ZoneAbilitiesTest do
     ctx = %{members: %{}, effects: MapSet.new(), events: %{}}
 
     for id <- [9915, 9916, 9917] do
+      refute Registry.owned_objective?(id)
       objective = Enum.find(quest.objectives, &(&1.id == id))
       assert BezgelorWorld.Sweep.Semantics.route(objective, ctx) == :quest_script
     end
