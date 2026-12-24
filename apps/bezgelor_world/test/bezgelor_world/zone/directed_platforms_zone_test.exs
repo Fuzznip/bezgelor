@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Zone.DirectedPlatformsZoneTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Spell.SupportEffects
+  alias BezgelorWorld.Zone.SpeedPads
 
   @moduletag timeout: 300_000
 
@@ -66,6 +67,51 @@ defmodule BezgelorWorld.Zone.DirectedPlatformsZoneTest do
 
     Instance.player_moved(zone, guid, {x + 0.8, y, z}, nil)
     assert flight(700) == nil
+  end
+
+  for missing <- [:before_index, :after_index, :despawned] do
+    @missing missing
+
+    test "a target lost #{@missing} costs neither a launch nor a retry" do
+      zone = start_zone(world_id: 1061, instance_id: instance())
+      pads = Enum.filter(pads(zone), &(&1.creature_id == @angled))
+      assert length(pads) == 8
+      state = :sys.get_state(Instance.via_tuple(elem(zone, 0), elem(zone, 1)))
+      creatures = state.zone_creatures
+
+      # Keep the other targets, including the pair only 1.1 m apart.
+      for pad <- pads do
+        units = Map.take(creatures.creatures, [pad.guid | Enum.map(pads, & &1.jump_to)])
+        present = %{creatures | creatures: units}
+
+        absent =
+          if @missing == :despawned do
+            Map.update!(units, pad.jump_to, &Map.put(&1, :despawned, true))
+          else
+            Map.delete(units, pad.jump_to)
+          end
+
+        unavailable = %{present | creatures: absent}
+        index = if @missing == :before_index, do: SpeedPads.index(unavailable), else: [pad]
+        initial = %{zone_id: 1061, zone_creatures: unavailable, player_info: %{1 => %{ghost: nil}}}
+        cast = fn state, spell, target -> Map.put(state, :launch, {spell, target}) end
+
+        missed =
+          initial
+          |> SpeedPads.install(index)
+          |> SpeedPads.moved(1, pad.position, pad.position, cast)
+
+        refute Map.has_key?(missed, :launch)
+        refute get_in(missed, [:player_info, 1, :speed_pads, pad.guid])
+
+        retried =
+          %{missed | zone_creatures: present}
+          |> SpeedPads.install(SpeedPads.index(present))
+          |> SpeedPads.moved(1, pad.position, pad.position, cast)
+
+        assert retried.launch == {@jump, pad.jump_to}
+      end
+    end
   end
 
   defp instance, do: 880_000 + System.unique_integer([:positive])
