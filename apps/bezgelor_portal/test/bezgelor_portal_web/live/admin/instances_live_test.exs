@@ -9,7 +9,12 @@ defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
   # A world id with no creature spawns, so the instance starts empty and fast.
   @world_id 59_999
 
-  @moduletag permissions: ["server.view_logs", "instances.close", "characters.teleport"]
+  @moduletag permissions: [
+               "server.view_logs",
+               "server.kick_players",
+               "instances.close",
+               "characters.teleport"
+             ]
 
   setup do
     {:ok, _pid} =
@@ -116,7 +121,8 @@ defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
 
     assert html =~ "You don&#39;t have the server.kick_players permission"
     refute_receive {:disconnect, _}, 200
-    refute "server.kick_player" in Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+    audited = Enum.map(Authorization.list_audit_log(admin_id: admin.id), & &1.action)
+    refute "server.kick_player" in audited
     refute has_element?(view, "button[phx-value-account='#{account_id}']")
   end
 end
