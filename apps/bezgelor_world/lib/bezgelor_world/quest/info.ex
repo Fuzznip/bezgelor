@@ -156,6 +156,7 @@ defmodule BezgelorWorld.Quest.Info do
           |> WorkOrders.put_set()
           |> put_direction(o)
           |> put_designed_area()
+          |> put_skipped_at()
           |> put_exit_zones()
           |> put_reputation_faction(entry)
         end
@@ -290,6 +291,15 @@ defmodule BezgelorWorld.Quest.Info do
   end
 
   defp put_designed_area(o), do: o
+
+  # The places that complete an optional step the player skipped (`"skipped": true`). Beside `locations`, not in
+  # it: the step's own markers show where it is done.
+  defp put_skipped_at(o) do
+    case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
+      %{skipped: true} = area -> Map.put(o, :skipped_at, area.world_locations)
+      _ -> o
+    end
+  end
 
   # An EnterArea whose map marker is the exit location of a WorldZone (WorldZone exitLocationId) is done
   # in that zone too, as a designed zone is (`ObjectiveRules.zone_area?/2`): the marker is the zone's

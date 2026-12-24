@@ -132,6 +132,9 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   #     mechanic would leave out.
   #   * Detonate Detonator Projection 32900 ("Q6346_YetiDetonateHuts_02", base 19109): group 3138
   #     "Q6346_DetonateHuts", the Blackheart Hut's target unit 28280.
+  #   * The Flank Tanks' (7664, 8054): Tank Wave 40918 and 47598 group 6860 (Desolate Leachers and Deadly Desolate Peeps),
+  #     Ring of Fire 41118 and Propane Blast 57794 group 11065 (those, Creeping Crawlers and the Monolith Mauler), Tank
+  #     Stomp 42050 group 6861 (the Peeps and the Crawlers).
   # Only the spells listed are read this way; the rest keep their mechanic's disposition.
   @aoe_groups %{
     31_757 => 2329,
@@ -146,7 +149,12 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     80_273 => 1116,
     83_443 => 14_231,
     83_380 => 1116,
-    32_900 => 3138
+    32_900 => 3138,
+    40_918 => 6860,
+    47_598 => 6860,
+    41_118 => 11_065,
+    57_794 => 11_065,
+    42_050 => 6861
   }
   # A group of groups (type 11) is followed this deep.
   @group_depth 3

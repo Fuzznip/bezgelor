@@ -551,6 +551,8 @@ defmodule BezgelorWorld.Zone.FallDamage do
          %{} = info <- state.player_info[guid],
          false <- exempt_now?(info) do
       multiplier = multiplier(info, level(entity))
+      # (a fall in a vehicle that fights as a unit of its own costs that vehicle, a share of its own health)
+      {health, max_health} = BezgelorWorld.Zone.Mounts.health(info[:mount], {health, max_health})
       amount = Fall.damage(drop, health, max_health, multiplier)
 
       Logger.info(
