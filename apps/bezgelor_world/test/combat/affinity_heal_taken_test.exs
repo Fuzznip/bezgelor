@@ -89,26 +89,42 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
       affinity(ctx, @tier)
       ready_at = cool_down(ctx, [ctx.slinger, ctx.ally])
 
-      {logs, landed} = pulse(ctx, ctx.ally)
+      logs = pulse(ctx, ctx.ally)
 
-      assert restored(logs, @tier.heal) == List.duplicate({ctx.slinger, ctx.slinger}, landed)
-      assert cooldown(ctx, ctx.slinger) == ready_at - landed * @tier.cut
+      assert restored(logs, @tier.heal) == [{ctx.slinger, ctx.slinger}]
+      assert cooldown(ctx, ctx.slinger) == ready_at - @tier.cut
       assert cooldown(ctx, ctx.ally) == ready_at
-      assert stacks(ctx, ctx.slinger) == @tier.stacks - landed
-      assert stacks(ctx, ctx.ally) == @tier.stacks - landed
+      assert stacks(ctx, ctx.slinger) == @tier.stacks - 1
+      assert stacks(ctx, ctx.ally) == @tier.stacks - 1
     end
 
     test "#{name}: the Spellslinger's own Regenerative Pulse on itself restores the ally", ctx do
       affinity(ctx, @tier)
       ready_at = cool_down(ctx, [ctx.slinger, ctx.ally])
 
-      {logs, landed} = pulse(ctx, ctx.slinger)
+      logs = pulse(ctx, ctx.slinger)
 
-      assert restored(logs, @tier.heal) == List.duplicate({ctx.slinger, ctx.ally}, landed)
-      assert cooldown(ctx, ctx.ally) == ready_at - landed * @tier.cut
+      assert restored(logs, @tier.heal) == [{ctx.slinger, ctx.ally}]
+      assert cooldown(ctx, ctx.ally) == ready_at - @tier.cut
       assert cooldown(ctx, ctx.slinger) == ready_at
-      assert stacks(ctx, ctx.slinger) == @tier.stacks - landed
-      assert stacks(ctx, ctx.ally) == @tier.stacks - landed
+      assert stacks(ctx, ctx.slinger) == @tier.stacks - 1
+      assert stacks(ctx, ctx.ally) == @tier.stacks - 1
+    end
+  end
+
+  for health <- [299_999, 300_001] do
+    @health health
+
+    test "Pulse at #{health} health restores the partner and spends one stack each", ctx do
+      affinity(ctx, @base)
+      ready_at = cool_down(ctx, [ctx.slinger, ctx.ally])
+      logs = pulse(Map.put(ctx, :target_health, @health), ctx.ally)
+
+      assert restored(logs, @base.heal) == [{ctx.slinger, ctx.slinger}]
+      assert cooldown(ctx, ctx.slinger) == ready_at - @base.cut
+      assert cooldown(ctx, ctx.ally) == ready_at
+      assert stacks(ctx, ctx.slinger) == @base.stacks - 1
+      assert stacks(ctx, ctx.ally) == @base.stacks - 1
     end
   end
 
@@ -314,8 +330,10 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
   # A heal that lands on an injured player, and every heal sent while its procs run.
   defp heal(ctx, spell4_id, target, caster \\ nil, request \\ %{user_initiated: false}) do
     # Triage and Regenerative Pulse heal the most injured player they reach, their own caster included.
+    health = Map.get(ctx, :target_health, 300_000)
+
     for guid <- [ctx.slinger, ctx.ally, ctx.healer],
-        do: set_player_health(ctx.zone, guid, if(guid == target, do: 300_000, else: 600_000))
+        do: set_player_health(ctx.zone, guid, if(guid == target, do: health, else: 600_000))
 
     caster = caster || ctx.healer
 
@@ -341,15 +359,15 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
     logs
   end
 
-  # The Spellslinger casts Regenerative Pulse as a client does: the heals, and how many of them are the
-  # Pulse's own. Each is a direct heal taken. (Its Heal rows 204551, above 30% health, and 204560, at or
-  # below it, both land today: a Heal row's target prerequisite is not checked.)
+  # Pulse has complementary Heal rows above and at or below 30% health. Only one
+  # direct heal can land, so only one Affinity restore and cooldown cut can follow.
   defp pulse(ctx, target) do
     {:ok, %{id: pulse}} = Store.get_spell4_for_tier(@pulse, 1)
     assert @direct_heal_group in Store.get_spell4_groups(pulse)
 
     logs = heal(ctx, pulse, target, ctx.slinger, %{client_cast_id: 2})
-    {logs, Enum.count(logs, &(&1 == {pulse, ctx.slinger, target}))}
+    assert Enum.filter(logs, fn {id, _, _} -> id == pulse end) == [{pulse, ctx.slinger, target}]
+    logs
   end
 
   defp restored(logs, heal), do: for({^heal, caster, target} <- logs, do: {caster, target})
