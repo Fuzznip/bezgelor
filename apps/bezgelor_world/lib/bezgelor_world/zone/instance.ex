@@ -5793,7 +5793,9 @@ defmodule BezgelorWorld.Zone.Instance do
         end)
         |> psi_charge_landed(guid, target_guid, aura)
         |> buff_procs(guid, target_guid, aura)
-        |> aura_gained_procs(guid, target_guid, aura)
+        |> aura_gained_procs(guid, target_guid, aura, :aura_gained)
+        # (Affinity links its Spellslinger to the ally this way, Spell.Procs trigger 76)
+        |> aura_gained_procs(guid, target_guid, aura, :spell_received)
     end
   end
 
@@ -9948,12 +9950,13 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The player gained an aura (any caster, itself too): its procs on that (`Spell.Procs` trigger 29, the aura's
-  # spell as the source; Void Stone on the Void Slip and Gather Focus buffs).
-  defp aura_gained_procs(state, caster, target, aura) do
+  # spell as the source; Void Stone on the Void Slip and Gather Focus buffs), or on receiving a spell
+  # (`:spell_received`, trigger 76; Affinity's cast on the carrier it puts there).
+  defp aura_gained_procs(state, caster, target, aura, trigger) do
     with %{auras: held} when map_size(held) > 0 <- state.player_info[target],
          true <- Map.has_key?(held, aura.effect_unique_id),
-         true <- Procs.watches?(held, :aura_gained) do
-      fire_player_procs(state, target, :aura_gained, caster,
+         true <- Procs.watches?(held, trigger) do
+      fire_player_procs(state, target, trigger, caster,
         source: %{spell4_id: aura.spell4_id, root_spell4_id: Map.get(aura, :root_spell4_id, 0)}
       )
     else

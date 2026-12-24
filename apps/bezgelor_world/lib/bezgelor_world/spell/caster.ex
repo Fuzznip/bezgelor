@@ -6384,10 +6384,14 @@ defmodule BezgelorWorld.Spell.Caster do
 
     deferred = deferred_caster_prerequisite(effect, spell4, caster_unit)
 
+    # A proxy that names its caster as the target is checked against that caster: Affinity's restore
+    # (79244) asks for a stack the Spellslinger put on itself (36977, type 130).
+    other = if target[:target_id] == caster_unit.guid, do: caster_unit
+
     proxies =
       if room? and not scripted_proxy?(effect, caster_unit) and
            proxy_target_eligible?(effect, t, caster_unit) and
-           (deferred > 0 or Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit)) and
+           (deferred > 0 or Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit, other)) and
            proxy_target_holds?(
              Map.get(effect, :dataBits07, 0),
              with_own_stack(effect, t.unit, spell4, caster_unit),
@@ -6790,6 +6794,15 @@ defmodule BezgelorWorld.Spell.Caster do
   @self_proxy_rows [209_364, 209_365]
 
   defp self_proxy?(%{id: id}, _target, _caster_unit, _spell4) when id in @self_proxy_rows, do: true
+
+  # Affinity restores the Spellslinger with the same spells as the ally: "Proc - Proxy Heal" (Spell4Base
+  # 54965) proxies "Proc - Heal" (54847), which proxies the stack removal, every row aimed at the
+  # primary target. When that is the Spellslinger itself, the proxies pass it on.
+  @affinity_restore_bases [54_965, 54_847]
+
+  defp self_proxy?(%{targetFlags: @target_primary}, _t, %{type: :player}, %{base_spell_id: base})
+       when base in @affinity_restore_bases,
+       do: true
 
   # A creature's explicitly self-targeted Primary proxy passes itself on as the target
   # (the tutorial turret's Moment of Opportunity 85472 proxies Turret Immune this way).
