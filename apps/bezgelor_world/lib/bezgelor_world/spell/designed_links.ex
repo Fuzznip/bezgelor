@@ -150,13 +150,20 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       (34606), next to a damage row of its own. The Swiftness is cast on the caster when a shot's
       damage spell lands on a foe (`on_hit/1`), the Empower when the cast ends (`on_finish/1`).
 
+    * Bolster (Spell4Base 19031, Esper, every tier; issue 2911): its tooltip (243895 and one per
+      tier) says "If your Support Power is greater than your Assault Power generate a Psi Point".
+      Spell4 87530, "Focus Point Add (1) - Caster - Combat Check", gives one Psi Point and asks for
+      just that: its cast prerequisite 43986 is SupportRating above AssaultRating, in combat. No row
+      casts it. Cast on the caster when Bolster executes, if the caster meets that prerequisite
+      (`on_finish_if_met/2`: a linked cast's own cast prerequisites are not checked by `Spell.Caster`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.FoodBuffs
+  alias BezgelorWorld.Spell.{FoodBuffs, Prerequisite}
 
   @links %{
     22522 => [42148],
@@ -185,6 +192,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     52_215 => [{9, 70_264}],
     26_010 => [{5, 70_508}]
   }
+
+  # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
+  @conditional_links %{19_031 => [87_530]}
 
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
   @cast_links %{48_302 => [53_597]}
@@ -299,6 +309,20 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @spec on_finish_around(map()) :: [non_neg_integer()]
   def on_finish_around(spell4),
     do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
+
+  @doc """
+  Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing, those whose own
+  target cast prerequisite the caster (`unit`, the one they are cast on) meets.
+  """
+  @spec on_finish_if_met(map(), map()) :: [non_neg_integer()]
+  def on_finish_if_met(spell4, unit) do
+    for id <- conditional(spell4),
+        casting = Store.get_spell4_casting(id),
+        Prerequisite.met?(Map.get(casting, :prerequisiteIdTargetCast, 0), unit),
+        do: id
+  end
+
+  defp conditional(spell4), do: Map.get(@conditional_links, Map.get(spell4, :base_spell_id), [])
 
   # Spell4Base of a channel => the Spell4Base of the buff its end gives, tier for tier.
   @channel_end_buffs %{32_921 => 32_954}
@@ -483,7 +507,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       List.wrap(bot_buff_of(spell4)) ++
         on_cast(spell4) ++
         on_hit(spell4) ++
-        on_finish(spell4) ++ on_finish_around(spell4) ++ after_move(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
+        on_finish(spell4) ++
+        on_finish_around(spell4) ++
+        after_move(spell4) ++ conditional(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 

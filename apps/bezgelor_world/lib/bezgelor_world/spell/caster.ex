@@ -2446,7 +2446,8 @@ defmodule BezgelorWorld.Spell.Caster do
             do:
               Enum.map(DesignedLinks.on_finish(spell4), &Map.put(aimed_command(spell4, targets, unit, world), :spell4_id, &1)) ++
                 Enum.map(DesignedLinks.on_finish_self(spell4), &%{spell4_id: &1, target_id: unit.guid}) ++
-                Enum.map(DesignedLinks.on_finish_around(spell4), &%{spell4_id: &1, ground_position: unit.position}),
+                Enum.map(DesignedLinks.on_finish_around(spell4), &%{spell4_id: &1, ground_position: unit.position}) ++
+                Enum.map(DesignedLinks.on_finish_if_met(spell4, unit), &%{spell4_id: &1, target_id: unit.guid}),
             else: []
 
         # ... and at the first (Tier 8 Whirlwind's opening hit and pull).

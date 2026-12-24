@@ -1227,7 +1227,9 @@
    "tests": []
   },
   "115": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -1248,24 +1250,37 @@
      "kind": "data-correlation",
      "note": "18 conditions; comparisons {3: 6, 4: 7, 5: 2, 6: 3}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-table",
+     "note": "named 'Unit Property Compare Prereq test'; it uses 6411 and 6412",
+     "source": "Spell4.tbl 28339"
+    },
+    {
+     "kind": "client-table",
+     "note": "43986 (objectId 36 SupportRating > value 35 AssaultRating, in combat) is the cast prerequisite of 87530, 'Esper - [Generic] Focus Point Add (1) - Caster - Combat Check'; Bolster's tooltip (243895): 'If your Support Power is greater than your Assault Power generate a Psi Point'",
+     "source": "Spell4Casting.tbl 87530, Prerequisite.tbl 43986"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "medium",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 115"
+      "the name of Spell4 28339",
+      "the rating pairs in the data: 35 and 36 in 22156, 22157 and 43986; 29, 34 and 57 in 39839 to 39841; 33 and 58 in 39856 and 39857"
      ],
-     "statement": "The condition tests what the failure text names ('Unit requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "objectId and value are both UnitProperty2 ids, and the unit's two values are compared"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Unit requirement not met'.",
+   "meaning": "The unit's UnitProperty2 `objectId` compared with its UnitProperty2 `value`.",
    "name": "Unit",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Read the inline case in FUN_1404a2100 to confirm that both fields are properties and which value of each (base or modified) it reads.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/bolster_psi_point_test.exs"
+   ]
   },
   "116": {
    "consumers": [
