@@ -4386,8 +4386,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A player's delayed Proxy (Spell.Caster `{:delayed_cast, ...}`): cast from where the player
   # is now (Leap's landing). A player who left or logged out meanwhile casts nothing; nor does one who is dead, whose
-  # parent cast still finishes.
-  def handle_info({:spell_delayed_cast, guid, request}, state) do
+  # parent cast still finishes. A returning player can have the same guid, but has a new monitor.
+  # Remove an old shot's field unit without touching the new visit's caster.
+  def handle_info({:spell_delayed_cast, guid, visit_ref, request}, state) do
     now = System.monotonic_time(:millisecond)
     spell4 = Map.get(request, :spell4_id) || Map.get(request, :spell4_base_id)
 
@@ -4401,12 +4402,18 @@ defmodule BezgelorWorld.Zone.Instance do
       parent_spell4_id: Map.get(request, :parent_spell4_id)
     })
 
-    case state.player_info[guid] do
-      %{ghost: ghost} when not is_nil(ghost) ->
+    case {state.player_info[guid], request} do
+      {%{monitor: ^visit_ref, ghost: ghost}, _} when not is_nil(ghost) ->
         {:noreply, update_finishing_caster(state, guid, &Caster.drop_delayed(&1, request))}
 
-      _ ->
+      {%{monitor: ^visit_ref}, _} ->
         {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+
+      {_, %{places_field_unit: true, field_unit: %{guid: unit}}} ->
+        {:noreply, despawn_field_unit(state, unit)}
+
+      _ ->
+        {:noreply, state}
     end
   end
 
@@ -10904,8 +10911,8 @@ defmodule BezgelorWorld.Zone.Instance do
     do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
 
   # A Proxy effect that waits (its own delay, as Leap's landing hit, or its spell's missile): cast when that runs out.
-  defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
-    do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
+  defp perform_spell_action(_state, guid, info, {:delayed_cast, delay_ms, request}),
+    do: Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, request}, max(delay_ms, 0))
 
   # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
   defp perform_spell_action(_state, guid, info, {:impact, delay_ms, target, landed, blocked}) do
