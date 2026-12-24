@@ -2293,9 +2293,17 @@ defmodule BezgelorWorld.Spell.Caster do
         # any other cast are one attack (Impale's damage is in its second).
         opener = if index == 0 or cast.kind != :channel, do: Map.get(cast, :opener)
 
+        # "Your next Rive is a guaranteed critical hit" (Spell.ForcedAction): the buffs this cast uses
+        # as it goes off. One that was cancelled or interrupted before never gets here, and keeps them.
+        next_crits =
+          if index == 0 and not Map.get(cast, :went, false),
+            do: ForcedAction.used_next_crits(unit, spell4.id),
+            else: []
+
         params = %{
           opener: opener,
           cast_id: cast_id,
+          forced_crit: next_crits != [],
           taxi_node: Map.get(cast, :taxi_node),
           visual_only: Map.get(cast, :visual_only, false),
           phase: step.phase,
@@ -2634,6 +2642,7 @@ defmodule BezgelorWorld.Spell.Caster do
            cooldown_actions ++
            modify_actions ++
            effect_actions ++
+           for(id <- next_crits, do: {:remove_auras, unit.guid, {:spell4, id}, :consumed, []}) ++
            before_restore ++
            go_actions ++
            SupportEffects.thrown(targets, unit) ++
@@ -5998,6 +6007,7 @@ defmodule BezgelorWorld.Spell.Caster do
         attack: Map.get(params, :attack),
         periodic_origin: Map.get(params, :periodic_origin, false),
         lethal_stealth_crit: lethal_stealth_crit?(params, spell4),
+        forced_crit: Map.get(params, :forced_crit, false),
         opener: Map.get(params, :opener)
       ] ++
         if(random, do: [random: random], else: []) ++

@@ -2815,6 +2815,17 @@ Within each area the most gameplay-relevant entries come first.
   (the link, chances and durations), designed (the second roll as the reading of
   "additional opportunity", what ends the channel and which ends give the buff, what
   lowers the rolls).
+- **Menacing Strike's follow-up makes one whole Rive crit** (issue 2911). The
+  buff of Spell4 88014 (row 230421, 5 s) reads "Your next Rive is a guaranteed
+  critical hit" (text 767111). Every direct damage row of that Rive crits on every foe it
+  hits, and the buff ends as the Rive goes off, also when it hits nobody. The buff must
+  still be up at that moment, not at the press; a Rive stopped before it keeps
+  the buff. The row's dataBits01 is 10, which is the most hits one Rive has (2
+  damage rows from its fifth tier on, 5 foes), so it is not counted down hit by hit.
+  Basis: derived (the critical hit, the spell it names, the 5 s), designed (the
+  buff is used by the cast and not by its hits, and the moment). Where:
+  `spell/forced_action.ex` `used_next_crits/2`, `spell/caster.ex`. Status:
+  derived, designed.
 - **Crowd control in the combat log (CombatLogCCState) carries two values of
   ours.** An entry for a state that goes is sent with removed set and
   CCStateApplyRulesResult 10: the client's enum ends at 9

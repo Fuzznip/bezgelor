@@ -17,11 +17,17 @@ defmodule BezgelorWorld.Spell.ForcedAction do
       518317, row 205420; "Increases the amount of attacks Deflected to
       `$(eff=205424.data01rawInt)`", text 518328). dataBits02 is 1 (a deflect, as in
       Preparation's row), dataBits03 a chance of 1.0 and dataBits01 the number of attacks.
+    * Rive's follow-up (row 230421 of "Rive - Reduce Cooldown", 88014, which Menacing Strike
+      sets off, `Spell.Procs` trigger 6): "Your next Rive is a guaranteed critical hit" (text
+      767111), "your next Rive within 5s" (767115). dataBits04 and 05 name the spells as a proc's
+      do (`Spell.CooldownModifier.matches?/3`): selector 0, the Spell4Base 63050. dataBits01 is
+      10: a Rive of the fifth tier and up has two damage rows and up to 5 foes. The whole of the
+      next Rive crits and the buff goes with it (`next_crits/2`).
 
   Other rows are not enabled here.
   """
 
-  alias BezgelorWorld.Spell.Auras
+  alias BezgelorWorld.Spell.{Auras, CooldownModifier}
 
   @certainty 1_065_353_216
 
@@ -72,6 +78,20 @@ defmodule BezgelorWorld.Spell.ForcedAction do
       do: {:deflect_attacks, count, []}
   end
 
+  def rule(
+        %{
+          id: 230_421,
+          effectType: 24,
+          dataBits00: 1,
+          dataBits01: 10,
+          dataBits03: @certainty,
+          dataBits05: 63_050
+        } = effect
+      ) do
+    if (Map.get(effect, :dataBits02) || 0) == 0 and (Map.get(effect, :dataBits04) || 0) == 0,
+      do: {:next_cast_crit, {0, 63_050}}
+  end
+
   def rule(_effect), do: nil
 
   @doc """
@@ -118,6 +138,25 @@ defmodule BezgelorWorld.Spell.ForcedAction do
 
       Map.put(auras, id, %{aura | forced_action: {:deflect_attacks, count, [attack | spent]}})
     end
+  end
+
+  @doc "The live buffs that make their holder's next cast of a spell crit: `{buff Spell4, spell filter}`."
+  @spec next_crits(map(), integer()) :: [
+          {non_neg_integer(), {non_neg_integer(), non_neg_integer()}}
+        ]
+  def next_crits(auras, now) do
+    for {_id, %{forced_action: {:next_cast_crit, filter}} = aura} <- auras,
+        not Auras.expired?(aura, now),
+        do: {aura.spell4_id, filter}
+  end
+
+  @doc "The buffs (Spell4 ids) of `next_crits/2` on `unit` that a cast of `spell4_id` uses."
+  @spec used_next_crits(map(), non_neg_integer()) :: [non_neg_integer()]
+  def used_next_crits(unit, spell4_id) do
+    for {buff, {selector, id}} <- Map.get(unit, :next_crits, []),
+        CooldownModifier.matches?(selector, id, spell4_id),
+        uniq: true,
+        do: buff
   end
 
   @doc "The chance (0.0 to 1.0) that an attack of a unit with `auras` is deflected, on top of its victim's own."
