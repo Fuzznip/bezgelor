@@ -47,6 +47,8 @@ defmodule BezgelorWorld.CinematicTest do
     CrimsonIsleShieldGenerator,
     BezgelorWorld.Cinematic.CrashedShipEscape.FistOfAzrion,
     BezgelorWorld.Cinematic.CrashedShipEscape.Widowmaker,
+    BezgelorWorld.Cinematic.DepartmentWeapon.BigBaby,
+    BezgelorWorld.Cinematic.DepartmentWeapon.XPeriment,
     LevianBayElderCube,
     LevianBayEscape,
     LevianBayOnCreate,
