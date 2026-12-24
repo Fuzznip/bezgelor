@@ -186,8 +186,10 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     19_044,
     # Blade Dance
     19_166,
-    # Shred, Impale
+    # Shred (first and second press), Impale (from the front, from behind or stealth)
     23_150,
+    23_799,
+    23_758,
     23_759,
     # Savage Strikes, Flak Cannon
     36_861,

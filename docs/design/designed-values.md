@@ -4008,8 +4008,9 @@ table or NF data has drop rates) and **to tune**.
     overload rows. Status: derived.
   - *Armor pierce:* a damage row's dataBits04 pierces armor only for the damage owners listed in
     `@armor_pierce_bases` (owners whose tooltips state a pierce: Breaching Strikes 20 %, Bellow 50 %, surged
-    Charged Shot, True Shot, Blade Dance and others), and full pierce only for the Risen Murder Rune's
-    damage over time (228151); other rows keep their bits unread, since many carry values no tooltip states.
+    Charged Shot, True Shot, Blade Dance, both presses of Shred 38 %, Impale from any side 30 % and others),
+    and full pierce only for the Risen Murder Rune's damage over time (228151); other rows keep their bits
+    unread, since many carry values no tooltip states.
     Where: `spell/damage_calculator.ex`. Status: derived (amounts), designed (the tooltip-backed list).
 
 - **Psi Charge's point comes when the third stack lands** (2026-12-08). The proc of the tier 8 Telekinetic Strike and
