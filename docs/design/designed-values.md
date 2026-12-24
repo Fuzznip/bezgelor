@@ -14521,6 +14521,17 @@ are in `stormtalons-lair.json` (`script` blocks, labelled) and
 The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
 `Instances.Directory`, `Instances.Manager`; docs/research/2026-10-11-instances.md).
 
+- **A player waits up to 60 s on the loading screen for a zone that is still loading (for each start of it); a zone that answers
+  within 1 s is entered without the wait.** Just after a server start the zones load while the world
+  listener is already open, and the first player into a world started on demand arrives before it has loaded.
+  The entry's own 10 s limit starts after the wait. During the wait the connection answers pings and holds the
+  client's other messages, as many as its own buffer may hold (`max_buffer_bytes`, 1 MiB). Basis: the slowest
+  load logged on the live server since 14 December is 18.9 s (world 51, 2026-12-18; 14.9 s and 15.4 s on 16 and 19 December), and
+  60 s is three times that. 1 s is four zone ticks. Past 60 s the connection is closed, and also when the zone
+  crashes. When an instance is stopped during the wait (a reset), the player is sent back instead, or enters it
+  once it has been started again when the server still has it. Where: `BezgelorProtocol.Handler.EnteredWorldHandler`
+  (`@load_timeout_ms`, `@prompt_ms`). Tests: `travel/enter_loading_zone_test.exs`,
+  `e2e/instance_reset_arrival_session_test.exs`. Status: designed.
 - **Instanced world kinds: World.tbl `type` 1 expedition, 6 adventure, 9 raid,
   10 micro (quest micro-instance), 11 dungeon, 3 PvP, 5 residence, 2 community,
   7/8 warplot; everything else is open world.** Basis: NF `MapFactory` makes 1,
@@ -14535,6 +14546,13 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   20-player raids (the research's `group_size`); the rest are placeholders
   until matching and housing set them. Where: `Instances.Rules` `@max_players`.
   Status: designed (PvP/housing to tune).
+- **A zone started while the server still builds its start-up tables waits up to 25 s for them.** The world
+  listener opens before those tables are built, and a player who comes in then has their zone started at once.
+  After 25 s the zone loads without them and builds what it needs itself, as every zone did before. Basis: on a
+  busy test machine the tables took 7.5 to 22 s in four starts (the "[StartUp]" and warm-up log lines, with the
+  first of them built twice at the same time by the test setup); 25 s leaves the zone more than half of the
+  minute a player waits. Where: `BezgelorWorld.StartUp` (`@zone_wait_ms`). Test:
+  `bezgelor_world/start_up_wait_test.exs`. Status: designed.
 - **Map locks: one instance per group (or per player outside a group), world
   and difficulty; it lasts while the instance does.** Basis: NF keeps a solo
   lock per character and world and leaves the group lock a TODO; WildStar groups
