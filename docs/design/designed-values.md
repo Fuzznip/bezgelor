@@ -22429,7 +22429,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it with one of the
     client's lines, or an infested one that attacks: a recording of the live game shows one of each (status: reference).
     That an enemy comes out of one pod in two, and that a freed one stays for 10 s, is ours: designed.
-  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`.
+  - **The captains (8823, 8539).** Commander Vaxul cowers on the upper deck, stands up when talked to, runs to the rail along
+    the client's path (Spline2 16024) and, on the lower deck, runs off along 16025: from a recording of the live game
+    (status: reference). Captain Sabes is mirrored with his own rows, paths and lines (guess). Ours: a complaint every 8 s
+    while a player of the quest is within 12 m, a pace of 4.7 m/s, and that the copy at the rail goes after 2 minutes.
+  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`,
+  `Scripts.CrashedShipCaptains`.
 
 ## The jump pads of the crashed ships
 

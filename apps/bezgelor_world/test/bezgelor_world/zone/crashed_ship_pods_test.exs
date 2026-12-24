@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
   test "everybody who can come out, and every line, is in the client's tables" do
     for ship <- CrashedShipPods.ships(), {creature, lines} <- ship.freed ++ Enum.map(ship.corrupted, &{&1, []}) do
       assert {:ok, _} = Store.get_creature_full(creature)
-      for line <- lines, do: assert(is_binary(Store.get_text(line)))
+      for line <- lines, do: assert(is_binary(BezgelorData.Names.text(line)))
     end
   end
 end
