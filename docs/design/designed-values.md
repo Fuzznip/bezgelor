@@ -1909,11 +1909,32 @@ Within each area the most gameplay-relevant entries come first.
 - **Death removes a player's timed auras and its pets**; until-removed auras
   (stances) stay. Where: `zone/instance.ex` `player_died/2`. Status:
   designed.
-- **Auras are not kept across a zone change or relog**; innate passives are
-  cast again on every zone entry (Class spell4IdInnateAbilityPassive00 when
-  its prerequisite is met; 01/02 come from their activation spells). Basis:
-  no table marks auras as saved (Spell4 has no such flag); NF keeps none.
-  Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
+- **The timed buffs and debuffs of persistent spells go with a player through a change of world, for the time they
+  have left** (2026-12-24, GitHub #3151). This rule carries nothing of a spell that is not persistent. A buff whose
+  persistence prerequisite fails in the new world ends there: most Settler depot buffs do in a dungeon, a raid, an
+  adventure, on a PvP map or in a Warplot (Prerequisite 22735). Persistent is Spell4 propertyFlags 0x08000000, 667 of
+  66,383 spells. Basis: the bit is on both spells named "[TEST] Generic Persistent Spell", on the timed house, Mystery
+  Box and store flasks and potions (40 of 40), on 54 of the 65 Settler depot improvements of ten minutes and more
+  (PathSettlerImprovement spell4IdDisplay; the other 11 end at a change of world), the PvP and PvE Deserter and the
+  24-hour daily rewards; not on food (0 of 49), a mount, or most class and quest buffs. The bit's meaning is read from
+  these names, not from the client's code. A recording of the live game (2015-04-03,
+  https://www.youtube.com/watch?v=waPUKVThWQE) shows the same seven buffs, six with 2 hours to 2 days left and an
+  experience icon without a time, before and after a ship (77:52), a teleport (77:04), an instance in and out (11:57,
+  71:39), a change of character (11:00) and a logout (30:35), while the mount's two icons go. NF keeps none. Not
+  known: whether food ended at the loading screen or at the logout only; which spells the seven icons are; what became
+  of a debuff or of a buff with less than 2 hours left. Ours: a buff comes back as its lasting rows alone, without its
+  cooldown, its apply conditions or what else its spell does; less than a second left is dropped; of the 118
+  persistent spells that last until removed only the store toys' body auras and one vanity look go along (a boss's
+  realm, a teleport lockout or a quest's marker would stay on for good). This rule carries nothing over a logout.
+  Where: `spell/carried_buffs.ex`, `zone/instance.ex` `{:carried_buffs, ...}`. Status: derived (the bit), reference
+  (the recording), designed (the rest).
+- **The persistent buffs of a house's statues, Warhorn and Corrupted Laboratory end at the entry of a dungeon, an
+  adventure or a raid.** Basis: "Housing buffs are now removed when entering dungeons, adventures, and raids" (patch
+  1.0.9, July 2014, https://www.tentonhammer.com/news/wildstar-strain-update-released). Which spells the note means is
+  our reading: the eleven persistent ones named "Housing Statue Buff" and "Housing Warhorn Buff", and the Corrupted
+  Laboratory's 73300. Where: `spell/carried_buffs.ex` `admitted/2`. Status: reference (the rule), derived (the list).
+- **Innate passives are cast again on every zone entry** (Class spell4IdInnateAbilityPassive00 when its prerequisite is
+  met; 01/02 come from their activation spells). Where: `zone/instance.ex` `{:innate_passives, guid}`. Status: designed.
 - **Right-click cancel (ClientCancelEffect)** works for Spell4Base spellClass
   36 (BuffDispellable) and 14 (BuffNonDispelRightClickOk). NF answers with
   ServerSpellFinish only. Where: `spell/auras.ex` `cancellable?/1`. Status:
@@ -23535,7 +23556,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   decision (no exception for these two).
   **The player's own bar comes back when the uniform goes off:** by "Remove the Outfit", and by itself when the quest is
   handed in, dropped or failed (before, the uniform stayed on). A player who leaves the zone or logs out
-  is told that the slot is empty, as for the bar of any suit, since an aura is not carried from a zone. Death does not
+  is told that the slot is empty, as for the bar of any suit, since the uniform's aura is not persistent and is not
+  carried from a zone. Death does not
   take the uniform off ("Auras at death"), so its bar stays with it. Basis: a player without their own abilities has to
   get them back; the client has no row that ends the uniform with the quest. Where:
   `Scripts.DiceyDeliveriesUniformOff`, `Zone.Instance` `bars_left/2`. Status: guess.

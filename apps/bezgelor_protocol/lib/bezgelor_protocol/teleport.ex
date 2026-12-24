@@ -236,8 +236,14 @@ defmodule BezgelorProtocol.Teleport do
 
   defp do_teleport(state, location) do
     session = state.session_data
-    {state, entity, spell_state, previous_spec} = leave_map(state, target_zone_key(location))
 
+    case leave_map(state, target_zone_key(location)) do
+      :stale -> {:error, :not_in_world, [], state}
+      transfer -> change_world(transfer, session, location)
+    end
+  end
+
+  defp change_world({state, entity, spell_state, previous_spec}, session, location) do
     # Where the player is leaving from: its return location when it enters an
     # instance from the open world (BezgelorWorld.Instances).
     from =
@@ -301,12 +307,15 @@ defmodule BezgelorProtocol.Teleport do
 
     # Cooldowns and charge recharges keep running while the client loads.
     pending = %{
+      owner: {character.id, state.session_data.map_entry_ref},
       location: spawn,
       previous_spec: previous_spec,
       charges: spell_state.charges,
       shared_cooldowns: spell_state.shared_cooldowns,
       shared_cooldown_resets: spell_state.shared_cooldown_resets,
-      cooldown_auras: spell_state.cooldown_auras
+      cooldown_auras: spell_state.cooldown_auras,
+      # The persistent buffs (`BezgelorWorld.Spell.CarriedBuffs`): their time runs on too.
+      carried_buffs: Map.get(spell_state, :carried_buffs, [])
     }
 
     state = put_in(state.session_data[:pending_teleport], pending)
@@ -784,22 +793,32 @@ defmodule BezgelorProtocol.Teleport do
     world_id = session[:world_id]
     same_instance? = target_key != nil and session[:zone_key] == target_key
 
-    {entity, spell_state, previous_spec} =
-      with true <- guid != nil and world_id != nil,
-           {:ok, entity, spell_state, active_spec} <-
-             safe_leave({world_id, session[:instance_id] || 1}, guid, same_instance?) do
-        {entity, spell_state, active_spec}
-      else
-        _ ->
-          {session[:entity],
-           %{
-             cooldowns: %{},
-             shared_cooldowns: %{},
-             shared_cooldown_resets: %{},
-             cooldown_auras: %{},
-             charges: %{}
-           }, nil}
-      end
+    result =
+      if guid != nil and world_id != nil,
+        do: safe_leave({world_id, session[:instance_id] || 1}, guid, same_instance?)
+
+    case result do
+      :stale ->
+        :stale
+
+      {:ok, entity, spell_state, active_spec} ->
+        left_map(state, same_instance?, entity, spell_state, active_spec)
+
+      _ ->
+        empty = %{
+          cooldowns: %{},
+          shared_cooldowns: %{},
+          shared_cooldown_resets: %{},
+          cooldown_auras: %{},
+          charges: %{}
+        }
+
+        left_map(state, same_instance?, session[:entity], empty, nil)
+    end
+  end
+
+  defp left_map(state, same_instance?, entity, spell_state, previous_spec) do
+    session = state.session_data
 
     # An instanced world's occupancy (unload timer, group checks). Not when the destination is the instance the
     # player is in already: the place the destination reserved would be cleared with it, and the player would
@@ -827,7 +846,7 @@ defmodule BezgelorProtocol.Teleport do
   end
 
   defp safe_leave(zone, guid, same_instance?) do
-    BezgelorWorld.Zone.Instance.transfer_out(zone, guid, :with_spec, same_instance?)
+    BezgelorWorld.Zone.Instance.transfer_out(zone, guid, :with_spec, same_instance?, self())
   catch
     :exit, _ -> :error
   end

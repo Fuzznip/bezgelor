@@ -161,6 +161,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorWorld.Spell.{
     AoeTargets,
     AuraEffects,
+    CarriedBuffs,
     CastMethod,
     Charges,
     CooldownModifier,
@@ -1366,6 +1367,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # recharge. A cooldown scaled to zero starts none. Without a unit, use the table value.
   @property_cooldown_reduction 136
 
+  # (A buff that came with the player through a change of world starts none: its cast did, back there.)
+  defp start_cooldown(caster, _spell4, _now, _unit, %{carried_rows: %{}}, _packet_timing), do: {caster, []}
+
   defp start_cooldown(
          caster,
          spell4,
@@ -2072,6 +2076,7 @@ defmodule BezgelorWorld.Spell.Caster do
           announce_cast_id: if(Map.get(cast, :kind, :single) == :single, do: cast_id),
           go_shift: Map.get(cast, :go_shift, 0),
           aura_duration_ms: Map.get(cast, :aura_duration_ms),
+          carried_rows: Map.get(cast, :carried_rows),
           ground_position: Map.get(cast, :ground_position),
           skip_proxies: Map.get(cast, :skip_proxies, []),
           # Where a creature's cast was aimed when it started (its target-placed telegraphs): a move
@@ -2094,8 +2099,13 @@ defmodule BezgelorWorld.Spell.Caster do
         {targets, effect_actions, proxies} =
           execute_effects(spell4, effect_caster, targets, world, params)
 
-        proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
-        proxies = proxies ++ empty_point_proxies(spell4, cast, proxies, telegraphs, unit, params)
+        proxies =
+          if Map.get(cast, :carried_rows) do
+            []
+          else
+            proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
+            proxies ++ empty_point_proxies(spell4, cast, proxies, telegraphs, unit, params)
+          end
 
         # The field unit an empty-point shot is aimed at is placed now, ahead of its shot.
         field_spawns =
@@ -2220,6 +2230,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
         # ... and Pounce with no foe in reach (DesignedLinks.unaimed/2, behind a switch).
         designed = designed ++ Enum.map(DesignedLinks.unaimed(spell4, proxies), &%{spell4_id: &1})
+
+        # Restoring a buff does not trigger any of its cast's additional spells.
+        designed = if Map.get(cast, :carried_rows), do: [], else: designed
 
         # A single cast's last execution keeps its ServerSpellFinish until the casts it
         # proxies have finished (`schedule_finish/6`): they carry its cast id.
@@ -2367,8 +2380,7 @@ defmodule BezgelorWorld.Spell.Caster do
            deflected(targets, cast_id) ++
            out_of_sight(missed, unit, root_spell4_id(cast, spell4)) ++
            cooldown_changes ++
-           [{:spell_success, spell4.id, hit}] ++
-           cast_executed(unit, spell4, cast) ++
+           cast_success(unit, spell4, cast, hit) ++
            ravel_signal_action(unit, spell4, targets) ++
            recent_events(unit, infos) ++
            completed_action(last?, unit, spell4, hit) ++
@@ -2630,8 +2642,11 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # The cast an aura belongs to, and whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
-  defp of_cast(aura, cast, cast_id),
-    do: Map.merge(aura, %{cast_id: cast_id, single_cast: Map.get(cast, :kind, :single) == :single})
+  defp of_cast(aura, cast, cast_id) do
+    aura
+    |> Map.merge(%{cast_id: cast_id, single_cast: Map.get(cast, :kind, :single) == :single})
+    |> CarriedBuffs.mark(cast)
+  end
 
   defp schedule_finish(caster, cast_id, cast, spell4, effect_actions, children) do
     # (those of a look still to land too: the Finish waits for it as for the others)
@@ -2818,6 +2833,13 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp completed_action(_last?, _unit, _spell4, _hit), do: []
+
+  # What a cast that went off is told to: the quest steps, and the procs that answer a cast. A buff that came with the
+  # player through a change of world is no new cast.
+  defp cast_success(_unit, _spell4, %{carried_rows: %{}}, _hit), do: []
+
+  defp cast_success(unit, spell4, cast, hit),
+    do: [{:spell_success, spell4.id, hit} | cast_executed(unit, spell4, cast)]
 
   # A player's cast, said once: at its first execution (`:went` marks a cast that has executed before).
   defp cast_executed(%{type: :player}, spell4, cast) do
@@ -3368,6 +3390,11 @@ defmodule BezgelorWorld.Spell.Caster do
   #
   # Also: ability charges (NexusForever CheckCast: SpellNoCharges) and the
   # innate costs (affordable when the cast starts; spent when it executes).
+  #
+  # A buff that came with the player through a change of world passed all this when it was cast: its spell's own
+  # cooldown, which came along too, must not keep it off.
+  defp check_cast(_caster, _spell4, %{carried_rows: %{}}, _unit, _now, _world), do: :ok
+
   defp check_cast(caster, spell4, request, unit, now, world) do
     requirements = Map.get(spell4, :caster_innate_requirements, [])
     casting = Store.get_spell4_casting(spell4.id)
@@ -3903,7 +3930,9 @@ defmodule BezgelorWorld.Spell.Caster do
         _ -> 0
       end
 
-    csi? = CastMethod.of(spell4) == @client_side_interaction
+    # (a buff that came with the player through a change of world was won when it was cast)
+    carried? = is_map(Map.get(request, :carried_rows))
+    csi? = CastMethod.of(spell4) == @client_side_interaction and not carried?
 
     # A player's cast goes off (ServerSpellGo, on which the client plays the swing's weapon
     # trail and sound) without waiting for the effect delay; its effects still land when they
@@ -3914,7 +3943,12 @@ defmodule BezgelorWorld.Spell.Caster do
     early =
       if early_go?(unit, request) and not csi? and early_go_spell?(spell4), do: held, else: 0
 
-    schedule = CastMethod.schedule(spell4, spell4.cast_time + held - early)
+    # Restore the surviving rows once without replaying the original delay, channel or phases.
+    schedule =
+      if carried?,
+        do: %{kind: :single, steps: [%{at: 0, phase: -1}]},
+        else: CastMethod.schedule(spell4, spell4.cast_time + held - early)
+
     go_shift = if schedule.kind == :single, do: early, else: 0
 
     # NexusForever Spell.Cast: a non-player caster's telegraphs are placed when
@@ -3986,7 +4020,7 @@ defmodule BezgelorWorld.Spell.Caster do
       kind: schedule.kind,
       steps: schedule.steps,
       step: 0,
-      costs: cast_costs(spell4, unit),
+      costs: if(carried?, do: [], else: cast_costs(spell4, unit)),
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       pre_move_origin: Map.get(request, :pre_move_origin),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer
@@ -4069,6 +4103,10 @@ defmodule BezgelorWorld.Spell.Caster do
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
+      # A buff that came with the player through a change of world: the rows it has left (`Spell.CarriedBuffs`).
+      carried_rows: Map.get(request, :carried_rows),
+      carried_stacks: Map.get(request, :carried_stacks, 1),
+      carried_ends: Map.get(request, :carried_ends),
       restore_cooldown_auras: Map.get(request, :restore_cooldown_auras, %{}),
       # Set off by an execution that struck a hostile unit: its caster is in combat (`strikes?/5`).
       engaged: Map.get(request, :engaged, false),
@@ -4559,6 +4597,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # The unit's Creature2 activateSpellCastTime replaces the spell's cast time, as in the
   # client (`Zone.ClientSideInteractions.activate_cast_time/3`).
+  # (and a buff that came with the player through a change of world is on at once)
+  defp with_activate_cast_time(spell4, %{carried_rows: %{}}), do: %{spell4 | cast_time: 0}
+
   defp with_activate_cast_time(spell4, %{activate_cast_time: ms}) when is_integer(ms) and ms > 0,
     do: %{spell4 | cast_time: ms}
 
@@ -5219,6 +5260,7 @@ defmodule BezgelorWorld.Spell.Caster do
     emm = Map.get(params, :emm)
 
     if(params[:visual_only], do: [], else: Store.get_spell4_effects(spell4.id))
+    |> CarriedBuffs.rows(params[:carried_rows])
     # A multiphase execution runs its phase's effects; an EMM spend picks
     # among the effects by how much it spent.
     |> Enum.filter(&(CastMethod.in_phase?(&1, phase) and Vital.emm_applies?(&1, emm)))

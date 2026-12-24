@@ -2076,7 +2076,7 @@ def transform_spell_casting(records: list) -> list:
         has_vital_requirement = (record.get('casterInnateRequirement0')
                                  or record.get('casterInnateRequirement1'))
         has_casting_data = (has_vital_requirement or record.get('innateCostType0')
-                            or record.get('innateCostType1') or (record.get('propertyFlags', 0) & 0x251)
+                            or record.get('innateCostType1') or (record.get('propertyFlags', 0) & 0x08000251)
                             or record.get('prerequisiteIdCasterCast') or record.get('prerequisiteIdTargetCast')
                             or record.get('targetBeginInnateRequirement'))
         if not (has_casting_data or cast_events):

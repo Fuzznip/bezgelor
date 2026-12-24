@@ -537,6 +537,9 @@ defmodule BezgelorWorld.Spell.Auras do
 
   def first_tick(aura, _now), do: aura
 
+  # Loading and applying a carried buff both count against its original duration.
+  defp expires_at(%{carried_until: deadline}, _now), do: deadline
+
   defp expires_at(aura, now) do
     case Map.get(aura, :duration, 0) do
       d when is_integer(d) and d > 0 -> now + d

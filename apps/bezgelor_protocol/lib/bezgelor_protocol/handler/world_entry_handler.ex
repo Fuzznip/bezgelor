@@ -74,10 +74,22 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       is_reference(map_entry_ref) and map_entry_ref == state.session_data[:entered_map_entry_ref] ->
         {:reply_multi_world_encrypted, [], state}
 
+      not current_transfer?(state.session_data, character.id) ->
+        {:error, :stale_transfer}
+
       true ->
         spawn_player(character, state)
     end
   end
+
+  # A late ClientEnteredWorld cannot take over a replacement session or its unit.
+  defp current_transfer?(%{pending_teleport: %{} = pending} = session, id) do
+    pending[:owner] == {id, session[:map_entry_ref]} and
+      session[:player_guid] == BezgelorCore.EntityId.player(id) and
+      match?(%{character_id: ^id, connection_pid: pid} when pid == self(), WorldManager.get_session(session.account_id))
+  end
+
+  defp current_transfer?(_session, _id), do: true
 
   defp spawn_player(character, state) do
     session = state.session_data
@@ -314,6 +326,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       shared_cooldowns: Map.get(pending, :shared_cooldowns, %{}),
       shared_cooldown_resets: Map.get(pending, :shared_cooldown_resets, %{}),
       cooldown_auras: Map.get(pending, :cooldown_auras, %{}),
+      carried_buffs: Map.get(pending, :carried_buffs, []),
       charges: Map.get(pending, :charges, %{})
     }
   end
