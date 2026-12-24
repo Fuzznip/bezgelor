@@ -5296,6 +5296,15 @@ defmodule BezgelorWorld.Spell.Caster do
   defp self_cast?(%{type: :creature}, spell4), do: Store.spell4_target_type(spell4) == @target_type_self
   defp self_cast?(_unit, _spell4), do: false
 
+  @doc "Is Spell4 `spell4_id` for \"yourself or an ally\" (Spell4Base target mechanic 4)?"
+  @spec self_or_ally_spell?(non_neg_integer()) :: boolean()
+  def self_or_ally_spell?(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, spell4} -> self_or_ally?(spell4)
+      _ -> false
+    end
+  end
+
   defp self_or_ally?(%{base_spell_id: base}) do
     case Store.get_spell4_base(base) do
       {:ok, entry} -> Map.get(entry, :spell4TargetMechanicId) == @target_mechanic_self_or_ally

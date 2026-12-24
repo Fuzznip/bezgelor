@@ -3678,8 +3678,15 @@ defmodule BezgelorWorld.Zone.Instance do
            BezgelorData.Store.action_bar_shortcut(set_id, b.index) do
       request = %{
         spell4_id: BezgelorWorld.Spell.AuraEffects.bar_spell(info[:auras], spell4_id),
-        # (from a vehicle that fights the client names that vehicle, which here is its pilot)
-        target_id: if(Mounts.fights?(info[:mount]) and b.target == info.mount.guid, do: guid, else: b.target),
+        # (the pilot: when the client names the vehicle they fight or fly, and for a spell of its bar for "yourself or an ally")
+        target_id:
+          if(
+            Mounts.vehicle?(info[:mount]) and
+              (b.target == info.mount.guid or
+                 (spell4_id in Mounts.bar_spells(info.mount) and Caster.self_or_ally_spell?(spell4_id))),
+            do: guid,
+            else: b.target
+          ),
         ground_position: b.position,
         client_cast_id: b.client_cast_id,
         bar_button: true
@@ -4403,11 +4410,13 @@ defmodule BezgelorWorld.Zone.Instance do
     })
 
     case {state.player_info[guid], request} do
-      {%{monitor: ^visit_ref, ghost: ghost}, _} when not is_nil(ghost) ->
-        {:noreply, update_finishing_caster(state, guid, &Caster.drop_delayed(&1, request))}
-
-      {%{monitor: ^visit_ref}, _} ->
-        {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+      {%{monitor: ^visit_ref} = info, _} ->
+        # The same player may have boarded a different drone before a flight's timer fires.
+        if info.ghost != nil or Map.get(request, :ride) not in [nil, get_in(info, [:mount, :guid])] do
+          {:noreply, update_finishing_caster(state, guid, &Caster.drop_delayed(&1, request))}
+        else
+          {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+        end
 
       {_, %{places_field_unit: true, field_unit: %{guid: unit}}} ->
         {:noreply, despawn_field_unit(state, unit)}
@@ -9066,6 +9075,9 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  @move_speed_multiplier 100
+  @launch_ms 400
+
   # A property a modifier aura changed: its base and current value, to the player (a maximum its
   # nameplate shows, to everyone who has it).
   defp send_modified_property(state, guid, property) do
@@ -9086,6 +9098,11 @@ defmodule BezgelorWorld.Zone.Instance do
       if property in @shown_maxima,
         do: send_packet_to_players(state, packet),
         else: send_packet_to_player(state, guid, packet)
+
+      # The client moves the unit its player controls at that unit's own MoveSpeedMultiplier (WildStar64 0x1405b4758), so
+      # what speeds the pilot of a drone up or slows them is the drone's too (Speed Boost 57291).
+      if property == @move_speed_multiplier and Mounts.flies?(info[:mount]),
+        do: send_packet_to_player(state, guid, %{packet | unit_id: info.mount.guid})
 
       # The movement check's allowed speed (BezgelorProtocol.MovementCheck).
       if property in BezgelorProtocol.MovementCheck.speed_properties() and
@@ -9200,6 +9217,7 @@ defmodule BezgelorWorld.Zone.Instance do
           mounted?: info[:mount] != nil,
           mount_sprint?: Mounts.sprint_follows_mode?(info[:mount]),
           board?: Mounts.trail?(info[:mount]),
+          flies?: Mounts.flies?(info[:mount]),
           dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid]),
           now: now()
         }
@@ -10911,8 +10929,14 @@ defmodule BezgelorWorld.Zone.Instance do
     do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
 
   # A Proxy effect that waits (its own delay, as Leap's landing hit, or its spell's missile): cast when that runs out.
-  defp perform_spell_action(_state, guid, info, {:delayed_cast, delay_ms, request}),
-    do: Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, request}, max(delay_ms, 0))
+  defp perform_spell_action(_state, guid, info, {:delayed_cast, delay_ms, request}) do
+    request =
+      if Mounts.flight_spell?(Map.get(request, :parent_spell4_id)),
+        do: Map.put(request, :ride, get_in(info, [:mount, :guid]) || 0),
+        else: request
+
+    Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, request}, max(delay_ms, 0))
+  end
 
   # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
   defp perform_spell_action(_state, guid, info, {:impact, delay_ms, target, landed, blocked}) do
@@ -14444,7 +14468,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # shows the rider standing in the model).
   defp script_effect(state, {:mount, guid, creature_id}), do: script_effect(state, {:mount, guid, creature_id, []})
 
-  # With `returns: true` the mount keeps where the rider is now (`return_to`), for `return_pilot/4`.
+  # With `returns: true` the mount keeps where the rider is now (`return_to`), for `return_pilot/4`; `at: position` has it
+  # stand there and not at the rider.
   defp script_effect(state, {:mount, guid, creature_id, opts}) do
     back =
       with true <- Keyword.get(opts, :returns, false),
@@ -14454,6 +14479,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state
     |> script_effect({:leave_vehicle, guid})
+    |> mount_at(guid, Keyword.get(opts, :at))
     |> summon_mount(guid, %{
       spell4_id: 0,
       creature_id: creature_id,
@@ -14551,6 +14577,14 @@ defmodule BezgelorWorld.Zone.Instance do
         |> run_mobility(guid, {:mount, true})
 
       send_modified_property(state, guid, Mounts.mount_speed_property())
+      if flight = Mounts.flight_spell(mount) do
+        # What already changes the pilot's speed counts from the start: the drone was created without it. The flight's
+        # spell comes when the client has the drone (a recording: half a second after the boarding).
+        send_modified_property(state, guid, @move_speed_multiplier)
+        launch = %{spell4_id: flight, user_initiated: false, ride: mount.guid}
+        Process.send_after(self(), {:spell_delayed_cast, guid, info.monitor, launch}, @launch_ms)
+      end
+
       state
     else
       _ -> state
@@ -14658,19 +14692,23 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Puts the pilot of a remote-controlled probe (`Quest.RemoteProbes`) back where they took it over. Not a dead one,
-  # whose body lies where it fell, nor one a taxi takes away (`control_back: false`).
-  defp return_pilot(state, guid, %{return_to: {position, {yaw, _, _}}}, opts) do
-    case state.entities[guid] do
-      %Entity{health: health} when health > 0 ->
-        if Keyword.get(opts, :control_back, true), do: carry(state, guid, position, yaw: yaw), else: state
-
-      _ ->
-        state
+  # Puts the pilot of a remote-controlled probe (`Quest.RemoteProbes`) or a drone (`Quest.PsiDrones`) back where they took
+  # it over. Not a dead one of a probe, whose body lies where it fell (a drone's would lie in the air), nor one a taxi takes away (`control_back: false`).
+  defp return_pilot(state, guid, %{return_to: {position, {yaw, _, _}}} = mount, opts) do
+    with %Entity{health: health} when health > 0 <- state.entities[guid] || :gone do
+      if Keyword.get(opts, :control_back, true), do: carry(state, guid, position, yaw: yaw), else: state
+    else
+      %Entity{} -> if Mounts.flies?(mount), do: carry(state, guid, position, yaw: yaw), else: state
+      :gone -> state
     end
   end
 
   defp return_pilot(state, _guid, _mount, _opts), do: state
+
+  defp mount_at(%{entities: entities} = state, guid, {_, _, _} = at) when is_map_key(entities, guid),
+    do: put_in(state.entities[guid].position, at)
+
+  defp mount_at(state, _guid, _at), do: state
 
   # A player's facing lock on a unit (SetRotationFaceUnit), until its next SetRotation.
   defp set_face_unit(state, guid, unit) do
@@ -14955,7 +14993,7 @@ defmodule BezgelorWorld.Zone.Instance do
       cond do
         flight -> ride_route(state, guid, unit_id, creature_id, flight)
         VehicleSeats.taxi?(vehicle) or Mounts.vehicle_bar(vehicle_entity) == nil -> seat_in_vehicle(state, guid, creature, vehicle, seat)
-        true -> ride_parked(state, guid, unit_id, creature_id)
+        true -> ride_parked(state, guid, vehicle_entity)
       end
     else
       {reason, _} ->
@@ -14984,12 +15022,15 @@ defmodule BezgelorWorld.Zone.Instance do
   # A parked Vehicle whose bar is how its pilot acts (`Mounts.vehicle_bar/1`: Hycrest's Securitybots): the
   # player rides one of its own of that kind at once, and has used the parked one. It is not seated in the
   # parked one first: the ride is its own unit, which the client moves.
-  defp ride_parked(state, guid, unit_id, creature_id) do
+  defp ride_parked(state, guid, %{guid: unit_id, creature_id: creature_id} = parked) do
     Logger.info("Player #{guid} rides off on vehicle #{unit_id} (creature #{creature_id})")
+
+    # (one that flies starts where the parked one hangs; `returns: true` keeps the place its pilot boarded from)
+    opts = if Mounts.flies?(parked), do: [returns: true, at: parked.position], else: []
 
     state
     |> dismount_player(guid)
-    |> script_effect({:mount, guid, creature_id})
+    |> script_effect({:mount, guid, creature_id, opts})
     |> unit_activated(guid, unit_id)
   end
 

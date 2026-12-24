@@ -1326,6 +1326,13 @@
      "reason": "Derived: which vehicle a Projectionbot Supply gives; no client table links the supply, the probe and its bar."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/psi_drones.ex",
+     "match": "@drones",
+     "ids": [9062, 9121],
+     "issue": "#1256",
+     "reason": "Derived: the drone of each side of Rocket Surgery, its controller, its place over the console and the lines of its Freebot; the quest tags name the parts, a recording of the Exiles' quest shows how they go together, no client table does."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/flank_tanks.ex",
      "match": "@tanks",
      "ids": [7664, 8054],
