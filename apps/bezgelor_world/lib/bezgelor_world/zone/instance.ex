@@ -4352,8 +4352,8 @@ defmodule BezgelorWorld.Zone.Instance do
           now = System.monotonic_time(:millisecond)
 
           {:noreply,
-           update_caster(state, guid, fn caster ->
-             Caster.recharge(caster, base, now, ability_tiers(info))
+           update_caster(state, guid, fn caster, unit ->
+             Caster.recharge(caster, base, now, ability_tiers(info), unit)
            end)}
         end
 

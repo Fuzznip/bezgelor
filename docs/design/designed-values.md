@@ -602,8 +602,11 @@ Within each area the most gameplay-relevant entries come first.
   Four UnitProperty2 values that AMP augment spells modify are read by the spell
   system, each a multiplier that defaults to 1.0 (so no AMP, no change):
   136 CooldownReductionModifier scales a spell's personal cooldown (rounded)
-  and its shared cooldowns (see above). It does not scale the global cooldown,
-  charges or ModifySpellCooldown.
+  and its shared cooldowns (see above), and each ability charge recharge as it
+  starts (`spell/charges.ex`; the client scales its recharge bar by the same
+  property, WildStar64.exe 0x1405a6e32 and 0x1405a7160). A scaled recharge is
+  at least 1 s (our choice). It does not scale the global cooldown or
+  ModifySpellCooldown.
   135 FocusCostModifier scales Focus costs only (the client's Character window
   shows it times 100); 162 HealingMultiplierOutgoing (healer) and 163
   HealingMultiplierIncoming (healed unit) scale what a Heal effect restores,

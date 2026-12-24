@@ -69,7 +69,7 @@ defmodule BezgelorWorld.Spell.Caster do
       :unlock_vanity_pet | :summon_vanity_pet`): `BezgelorWorld.Zone.AppearanceHooks`
     * `{:title_grant, player_guid, title_id}` - a TitleGrant effect (0x42,
       dataBits00 the CharacterTitle): the title joins the player's titles
-    * `{:schedule_recharge, delay_ms, spell4_base_id, recharge_ref}` - call `recharge/4`
+    * `{:schedule_recharge, delay_ms, spell4_base_id, recharge_ref}` - call `recharge/5`
       after the delay if this is still the current timer
     * `{:modify_vital, guid, vital, delta}` - change a player's class resource
     * `{:vital_share, guid, vital, share}` - change a player's health, shield or class
@@ -633,7 +633,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
       cast_id = next_cast_id()
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
-      {caster, charge_actions} = use_charge(caster, spell4, cast_request, now)
+      {caster, charge_actions} = use_charge(caster, spell4, cast_request, unit, now)
 
       threshold =
         case threshold do
@@ -996,12 +996,17 @@ defmodule BezgelorWorld.Spell.Caster do
   defp gated?(row),
     do: caster_prerequisite(row) > 0 or (Map.get(row, :prerequisiteIdTargetApply, 0) || 0) > 0
 
-  @doc "An ability charge's recharge timer fired (`{:schedule_recharge, ...}`)."
-  @spec recharge(t(), non_neg_integer(), integer(), map() | nil) :: {t(), [action()]}
-  def recharge(%__MODULE__{} = caster, base, now, tiers \\ nil) do
+  @doc """
+  An ability charge's recharge timer fired (`{:schedule_recharge, ...}`). `unit` is the caster's:
+  its cooldown reduction scales the next recharge.
+  """
+  @spec recharge(t(), non_neg_integer(), integer(), map() | nil, map() | nil) :: {t(), [action()]}
+  def recharge(%__MODULE__{} = caster, base, now, tiers \\ nil, unit \\ nil) do
     with %{spell4_id: last} <- Map.get(caster.charges, base),
          {{:ok, spell4}, publish?} <- charge_recharge_spell(base, last, tiers) do
-      {charges, actions} = Charges.recharge(caster.charges, spell4, now, publish?)
+      {charges, actions} =
+        Charges.recharge(caster.charges, spell4, now, publish?, cooldown_factor(unit))
+
       {%{caster | charges: charges}, actions}
     else
       _ -> {caster, []}
@@ -1405,9 +1410,13 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # The spell's own cooldown, scaled by the caster's CooldownReductionModifier (UnitProperty2 136,
   # default 1.0: a multiplier on the cooldown time; the 18 AMPs that carry it add -0.05 per rank).
-  # This applies to personal and eligible shared cooldowns, not global cooldowns or charge
-  # recharge. A cooldown scaled to zero starts none. Without a unit, use the table value.
+  # This applies to personal and eligible shared cooldowns and to charge recharges
+  # (`Spell.Charges`), not global cooldowns. A cooldown scaled to zero starts none. Without a
+  # unit, use the table value.
   @property_cooldown_reduction 136
+
+  defp cooldown_factor(nil), do: 1.0
+  defp cooldown_factor(unit), do: Vital.property_factor(unit, @property_cooldown_reduction)
 
   # (A buff that came with the player through a change of world starts none: its cast did, back there.)
   defp start_cooldown(caster, _spell4, _now, _unit, %{carried_rows: %{}}, _packet_timing), do: {caster, []}
@@ -1420,7 +1429,7 @@ defmodule BezgelorWorld.Spell.Caster do
          %{ability_cooldown?: ability_cooldown?, pressed_spell4_id: pressed_id},
          packet_timing
        ) do
-    factor = if unit, do: Vital.property_factor(unit, @property_cooldown_reduction), else: 1.0
+    factor = cooldown_factor(unit)
     cooldown = round((Map.get(spell4, :cooldown) || 0) * factor)
 
     # Selector 3 matches the source Spell4 of both timer types, not the timer key.
@@ -4141,9 +4150,9 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # A player-started cast of an ability with charges uses one.
-  defp use_charge(caster, spell4, request, now) do
+  defp use_charge(caster, spell4, request, unit, now) do
     if user_initiated?(request) do
-      {charges, actions} = Charges.use(caster.charges, spell4, now)
+      {charges, actions} = Charges.use(caster.charges, spell4, now, cooldown_factor(unit))
       {%{caster | charges: charges}, actions}
     else
       {caster, []}
