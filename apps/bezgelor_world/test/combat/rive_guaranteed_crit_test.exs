@@ -110,6 +110,42 @@ defmodule BezgelorWorld.Combat.RiveGuaranteedCritTest do
     refute buffed?(ctx.zone, ctx.player)
   end
 
+  test "a Rive deflected by every foe spends the buff without landing a hit", ctx do
+    for foe <- ctx.foes do
+      :ok =
+        Instance.update_creature(ctx.zone, foe, fn c ->
+          put_in(c.entity.properties[101], 10.0)
+        end)
+    end
+
+    give_buff(ctx)
+    update_info(ctx.zone, ctx.player, &put_in(&1.caster.cooldowns, %{}))
+    flush_sent()
+    cast(ctx.zone, ctx.player, {:spell4, @rive}, hd(ctx.foes))
+    packets = collect(2_000, ctx.id)
+
+    # CombatLogDeflect has a six-bit type, the Multi-Hit bit and the two unit IDs.
+    deflected =
+      for {:server_combat_log, data} <- packets,
+          bits = :binary.decode_unsigned(data, :little),
+          Bitwise.band(bits, 63) == 17,
+          Bitwise.band(Bitwise.bsr(bits, 7), 0xFFFF_FFFF) == ctx.player,
+          do: Bitwise.band(Bitwise.bsr(bits, 39), 0xFFFF_FFFF)
+
+    assert Enum.sort(deflected) == Enum.sort(ctx.foes)
+    assert Enum.flat_map(packets, fn {op, data} -> results(op, data, ctx.foes) end) == []
+    refute buffed?(ctx.zone, ctx.player)
+
+    for foe <- ctx.foes do
+      :ok =
+        Instance.update_creature(ctx.zone, foe, fn c ->
+          put_in(c.entity.properties[101], 0.0)
+        end)
+    end
+
+    assert strike(ctx, @rive) == List.duplicate(@hit, 5)
+  end
+
   test "without the buff Rive does not crit", ctx do
     assert strike(ctx, @rive) == List.duplicate(@hit, 5)
   end
