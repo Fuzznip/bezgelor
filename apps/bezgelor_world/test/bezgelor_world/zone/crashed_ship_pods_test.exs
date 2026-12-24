@@ -51,6 +51,42 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
     end
   end
 
+  test "a used pod stays open before the player, and its line comes over the Datachron" do
+    [ship | _] = Enum.filter(CrashedShipPods.ships(), &(&1.quest == 8097))
+    id = 77_300 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+    MemoryStore.save_quest(id, %{id: 8097, state: 1, flags: 2, objectives: [0, 0], checklist: %{}, reset: nil})
+    at = {1906.0, -1535.0, -4075.0}
+
+    zone =
+      start_zone(
+        world_id: 1061,
+        instance_id: 867_000 + System.unique_integer([:positive]),
+        scripts: [{:map, 1061, CrashedShipPods, nil}]
+      )
+
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: at,
+        character: [level: 48, faction_id: 167, race: 1],
+        health: 5_000_000
+      )
+
+    [pod | _] = creatures_of(zone, ship.upright, at, 80.0)
+    unit = pod.entity.guid
+    Instance.player_relocated(zone, guid, pod.entity.position, nil)
+    # Used as the client does, by the pod's own spell.
+    Instance.activate_unit(zone, guid, unit)
+
+    # (ChatChannelType 23 is the packet's first 14 bits.)
+    <<23, 0, _::binary>> = await_packet(:server_chat, 10_000)
+    # Gone at once, the closed prop of the map would show in its place.
+    assert_receive {:connection_message, {:hide_creature_later, ^unit}}, 10_000
+    assert eventually(fn -> hd(MemoryStore.dump(id).quests[8097].objectives) == 1 end, 5_000)
+  end
+
   test "everybody who can come out, and every line, is in the client's tables" do
     for ship <- CrashedShipPods.ships(), {creature, lines} <- ship.freed ++ Enum.map(ship.corrupted, &{&1, []}) do
       assert {:ok, _} = Store.get_creature_full(creature)

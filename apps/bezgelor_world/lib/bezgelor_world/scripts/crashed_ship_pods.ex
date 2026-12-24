@@ -3,8 +3,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipPods do
   The cryo pods of "Freedom" (Exile 8097, Dominion 7683) in the crashed ships' cryo halls: somebody comes out of an opened
   one. A recording of the live game (https://www.youtube.com/watch?v=O73R1erF2sA&t=1420, an Exile) shows two:
 
-    * using an upright pod, "MOUNTED CRYO POD OPENING. STAND CLEAR." (LocalizedText 550884) comes at once, and the lid
-      opens;
+    * using an upright pod, "MOUNTED CRYO POD OPENING. STAND CLEAR." (LocalizedText 550884) comes at once, in the
+      Datachron's channel and in a bubble, and the lid opens for good;
     * 5 s later an Exile Trooper stands on its ramp and says one of the lines the client has for them (466461 to 466472),
       or an infested one stands there and attacks.
 
@@ -14,10 +14,13 @@ defmodule BezgelorWorld.Scripts.CrashedShipPods do
   """
   use BezgelorWorld.Script, map: 1061
 
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Script.Context
 
   @accepted 1
   @opening 550_884
+  # ChatChannelType Datachron.
+  @datachron 23
   @out_ms 5_000
   @stays_ms 10_000
   # Where they stand, {ahead of the pod, to its right} (m): past the end of an upright pod's ramp, and beside a lying one.
@@ -65,14 +68,27 @@ defmodule BezgelorWorld.Scripts.CrashedShipPods do
     ship = @pods[id]
 
     if Context.quest_state(ctx, guid, ship.quest) == @accepted do
-      line = if id == ship.upright, do: [{:say, pod.guid, {:text_id, @opening}}], else: []
-      line ++ [{:timer, {:out, pod.guid}, @out_ms, {guid, id, beside(pod, id == ship.upright), yaw(pod)}}]
+      line = if id == ship.upright, do: opening(guid, pod), else: []
+
+      # (Used up it would go, and the closed prop of the map would show in its place: the recording's pods stay open.)
+      line ++
+        [
+          {:keep_used, guid, pod.guid},
+          {:timer, {:out, pod.guid}, @out_ms, {guid, id, beside(pod, id == ship.upright), yaw(pod)}}
+        ]
     else
       :ok
     end
   end
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  defp opening(guid, pod) do
+    case BezgelorData.get_text(@opening) do
+      {:ok, text} -> [{:packet, guid, %ServerChat{channel_type: @datachron, text: text, unit_id: pod.guid}}]
+      _ -> []
+    end
+  end
 
   @impl true
   def on_timer({:out, pod}, {player, id, at, yaw}, _ctx) do
