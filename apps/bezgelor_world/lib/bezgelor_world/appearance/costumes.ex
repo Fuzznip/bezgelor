@@ -299,14 +299,26 @@ defmodule BezgelorWorld.Appearance.Costumes do
     end
   end
 
-  @doc "Charge the dye price in service tokens: `{:ok, {:tokens, amount, packets}, effects}`, or `{:ok, :none, []}` when they are free."
-  @spec charge_service_tokens(map()) :: {:ok, term(), [atom()]} | {:error, atom()}
-  def charge_service_tokens(ctx), do: charge(ctx, 1, true)
+  @doc "Save a mannequin costume with its service-token payment, waived in free mode."
+  @spec save_with_service_tokens(map(), (-> :ok | {:error, term()})) ::
+          {:ok, [struct()]} | {:error, atom()}
+  def save_with_service_tokens(ctx, write) do
+    if BezgelorWorld.Storefront.Mode.free?() do
+      case write.() do
+        :ok -> {:ok, []}
+        {:error, _} -> {:error, :unknown_error}
+      end
+    else
+      with {:ok, charged, _effects} <- charge_tokens(ctx, write: write),
+           do: {:ok, charged_packets(charged)}
+    end
+  end
 
-  defp charge_tokens(ctx) do
+  defp charge_tokens(ctx, opts \\ []) do
     price = CostumeRules.service_token_price()
+    opts = Keyword.put(opts, :actor, "character #{ctx.character.id}")
 
-    case Currencies.spend(ctx.account_id, @service_token, price, "costume_dyes", actor: "character #{ctx.character.id}") do
+    case Currencies.spend(ctx.account_id, @service_token, price, "costume_dyes", opts) do
       {:ok, _balance, packets} -> {:ok, {:tokens, price, packets}, []}
       {:error, :insufficient_funds} -> {:error, :not_enough_tokens}
       {:error, _} -> {:error, :unknown_error}

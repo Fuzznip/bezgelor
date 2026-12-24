@@ -259,6 +259,28 @@ defmodule BezgelorDb.Housing do
     end
   end
 
+  @doc "Save a costume only if the same mannequin is still placed in this residence."
+  @spec save_mannequin(integer(), integer(), integer(), map()) :: :ok | {:error, :not_found}
+  def save_mannequin(residence_id, id, info_id, costume) do
+    query =
+      from(d in ResidenceDecor,
+        where: d.residence_id == ^residence_id and d.id == ^id,
+        where: d.decor_info_id == ^info_id and d.decor_type not in [0, 3]
+      )
+
+    set = [
+      mannequin_mask: costume.mannequin_mask,
+      mannequin_items: costume.mannequin_items,
+      mannequin_dyes: costume.mannequin_dyes,
+      updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+    ]
+
+    case Repo.update_all(query, set: set) do
+      {1, _} -> :ok
+      {0, _} -> {:error, :not_found}
+    end
+  end
+
   @doc "Delete decor rows of a residence."
   @spec delete_decor(integer(), [integer()]) :: :ok
   def delete_decor(residence_id, ids) do

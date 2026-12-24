@@ -14967,6 +14967,9 @@ are not listed.
   change of its slot, in any room, and stays bought. A room that is no WorldZone row is refused with
   Decor_CouldNotValidate (24). Where: `Housing.Residence.set_wallpaper/4`, `interior_option?/1`,
   `BezgelorDb.Housing.reset/4`. Status: the room: client; one price for all rooms, Crate All and the reset: designed.
+- **The last choice for a room and slot in one interior change wins.** Empty entries leave the slot alone.
+  An explicit removal clears it. Only the final choices are priced and unlocked, so a single change cannot
+  buy an option it immediately replaces. `Zone.HousingHooks` applies this designed rule before saving the rooms.
 - **A house plug's HousingResidenceInfo row is the one whose inside/outside
   WorldLocation2 lies in one of the plug's worlds (`worldIdPlug00..03`)**; the
   client tables have no direct link (no table has a residence-info column).

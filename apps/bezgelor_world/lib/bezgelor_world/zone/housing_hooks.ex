@@ -439,7 +439,14 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   defp handle(state, r, ctx, {:interior_wallpaper, %{decor: entries}}) do
     # The room (WorldZone id) comes in the entry's flags.
-    slots = for e <- entries, e.decor_info_id != 0, do: {e.flags, e.hook_index, e.decor_info_id}
+    # Keep the last choice (including removal) before pricing or unlocking any option.
+    slots =
+      entries
+      |> Enum.reverse()
+      |> Enum.reject(&(&1.decor_info_id == 0))
+      |> Enum.uniq_by(&{&1.flags, &1.hook_index})
+      |> Enum.reverse()
+      |> Enum.map(&{&1.flags, &1.hook_index, &1.decor_info_id})
 
     cond do
       not Rules.may_decorate?(ctx.relation) ->
@@ -653,21 +660,25 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     end
   end
 
-  # Store a mannequin's costume and take the price of its dyes: credits with the write, service tokens before it.
-  defp pay_costume(ctx, account, cost, true, residence_id, decor) when cost > 0 do
-    with {:ok, charged, _effects} <- Costumes.charge_service_tokens(account) do
-      with {:tokens, _amount, packets} <- charged, do: send_to(ctx.connection, packets)
-      pay_costume(ctx, account, 0, false, residence_id, decor)
+  defp pay_costume(ctx, account, cost, use_tokens, residence_id, decor) do
+    write = fn ->
+      Db.save_mannequin(residence_id, decor.id, decor.decor_info_id, Mannequins.to_db(decor.mannequin))
     end
-  end
 
-  defp pay_costume(ctx, _account, cost, _use_tokens, residence_id, decor) do
-    prices = if cost > 0, do: [{@credits, cost}], else: []
+    if use_tokens and cost > 0 do
+      case safe_db(fn -> Costumes.save_with_service_tokens(account, write) end) do
+        {:ok, packets} -> send_to(ctx.connection, packets)
+        {:error, :not_enough_tokens} = error -> error
+        _ -> {:error, :unknown_error}
+      end
+    else
+      prices = if cost > 0, do: [{@credits, cost}], else: []
 
-    case pay(ctx, prices, fn -> Db.update_decor(residence_id, [{decor.id, Residence.decor_to_db(decor)}]) end, :dye) do
-      :ok -> :ok
-      {:error, 21} -> {:error, :insufficient_funds}
-      _ -> {:error, :unknown_error}
+      case pay(ctx, prices, write, :dye) do
+        :ok -> :ok
+        {:error, 21} -> {:error, :insufficient_funds}
+        _ -> {:error, :unknown_error}
+      end
     end
   end
 
@@ -795,22 +806,22 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     if Enum.all?(totals, fn {c, a} -> Map.get(money, c, 0) >= a end) do
       result =
         BezgelorDb.WriteBehind.transaction(cid, fn ->
-          rewards =
-            BezgelorWorld.Vendor.apply_currency(
+          {rewards, changes} =
+            BezgelorWorld.Vendor.stage_currency(
               cid,
-              Enum.map(totals, fn {c, a} -> {c, -a} end),
-              reason
+              Enum.map(totals, fn {c, a} -> {c, -a} end)
             )
 
           case write.() do
-            {:ok, value} -> {value, rewards}
-            :ok -> {:ok, rewards}
+            {:ok, value} -> {value, rewards, changes}
+            :ok -> {:ok, rewards, changes}
             {:error, reason} -> BezgelorDb.Repo.rollback(reason)
           end
         end)
 
       case result do
-        {:ok, {value, rewards}} ->
+        {:ok, {value, rewards, changes}} ->
+          BezgelorWorld.Vendor.publish_currency(cid, changes, reason)
           send_to(ctx.connection, rewards)
           if value == :ok, do: :ok, else: {:ok, value}
 
