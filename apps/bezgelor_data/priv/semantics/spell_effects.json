@@ -6529,6 +6529,17 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@pulse_blast_bonuses",
+          "ids": [
+            22522,
+            70453,
+            42277
+          ],
+          "issue": "#2911",
+          "reason": "Pulse Blast's damage spell (22522) casts the extra Volatility of Tier 4 (70453) and the Empower of Tier 8 (42277), which only its tier texts (491161, 491180) name; a rule would need the client's link from an ability's tier to its bonus"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@cast_links",
           "ids": [
             48302,

@@ -4351,6 +4351,16 @@ table or NF data has drop rates) and **to tune**.
 - **Pulse Blast casts "Add 15 Volatility" (Spell4 42148)** when its last phase
   executes. The tooltip names it but no table links it. Where:
   `spell/designed_links.ex` `@links`. Status: designed.
+- **Pulse Blast casts its Tier 4 and Tier 8 bonuses** (2026-12-24) with its last hit, as its 15
+  Volatility. Client: text 491161 gives 5 more Volatility between 30 and 70, effect 178842 of
+  "Add 5 Volatility" (Spell4 70453), whose own prerequisite 38896 holds in combat from 30 through
+  70 Volatility or under a suit aura (Spell4Group 503); text 491180 gives an Empower, effect 178844
+  of "Pulse Blast - T8 Buff" (42277): 9.5% damage for 6 s. No live row casts either spell. Ours:
+  the links, from tier index 5 (Tier 4) and 9 (Tier 8) up; the range is checked before the blast's
+  own 15 is added, so a blast from 20 Volatility gets no extra and one from 70 does; and the
+  Empower comes whether or not the blast hits. Where: `spell/designed_links.ex`
+  `@pulse_blast_bonuses`. Status: client (spells, amounts, range, duration), designed (the links,
+  their moment and order), not checked in a client.
 - **`!character resource <vital> <amount>`** (GM) edits a class resource. Not
   in NF. Where: `handler/client_chat_handler.ex`. Status: designed.
 
