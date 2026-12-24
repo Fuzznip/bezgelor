@@ -837,13 +837,17 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
   defp creature_died(zone, id), do: dungeon(zone, :on_unit_death, [%{type: :creature, creature_id: id, guid: 1}, nil])
 
   describe "the run" do
-    test "the plan: three event rooms between the boss rooms, Slimy Feast, Bev-O-Rage then Hut-Hut; the env fixes the draw" do
+    test "the plan: one event room from each group between the boss rooms, Slimy Feast, Bev-O-Rage then Hut-Hut; the env fixes the draw" do
       Application.put_env(:bezgelor_world, :protogames_event_rooms, ["petting_zoo", "squirgnasium", "hms_phineas"])
       on_exit(fn -> Application.delete_env(:bezgelor_world, :protogames_event_rooms) end)
       assert Dungeon.plan() == ~w(petting_zoo slimy_feast squirgnasium bev_o_rage hms_phineas hut_hut)
       Application.delete_env(:bezgelor_world, :protogames_event_rooms)
       drawn = for _ <- 1..30, do: Dungeon.plan()
       assert Enum.all?(drawn, &(length(&1) == 6 and [Enum.at(&1, 1), Enum.at(&1, 3), Enum.at(&1, 5)] == ~w(slimy_feast bev_o_rage hut_hut))), "Bev-O-Rage always after Slimy Feast"
+      # each event slot draws from its own group (Proto-Plunge, group 3's other room, is not built)
+      [g1, g2, g3] = Dungeon.routes()["order"]["event_groups"]
+      assert g1 == ~w(hms_phineas squirgnasium elemental_hospital) and g2 == ~w(lost_and_found prototentiary destruct_o_derby) and g3 == ~w(petting_zoo)
+      assert Enum.all?(drawn, &(Enum.at(&1, 0) in g1 and Enum.at(&1, 2) in g2 and Enum.at(&1, 4) in g3)), "a room of group 1 is only ever the first event room"
       assert drawn |> Enum.flat_map(&[Enum.at(&1, 0), Enum.at(&1, 2), Enum.at(&1, 4)]) |> Enum.uniq() |> length() > 3, "the draw varies"
     end
 
