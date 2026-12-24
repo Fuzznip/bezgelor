@@ -765,6 +765,14 @@ Within each area the most gameplay-relevant entries come first.
   "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a
   damage-over-time tick, and not for a proc's own hit. Where: `BezgelorWorld.Spell.Procs`, `Spell.Caster`. Status: designed (the reading), client (the effects).
 
+- **Shock Pulse's "CDR Proc" answers proc triggers 229 and 230, the holder's direct hits of physical and technology
+  damage** (2026-12-23, GitHub #2911). No source names the triggers. The two rows of 69487 (put on the Engineer for 10 s
+  from the ability's fourth tier) fit the reading: 228626 (229) names spell group 491, the nine ranks of Thresher's
+  damage, which is physical, and casts "Thresher CDR" (70466, -2.5 s); 174297 (230) names group 492, the nine ranks of
+  Particle Ejector, which is technology, and casts "Particle Ejector CDR" (70465, -0.5 s). Ours: as for the AMPs on
+  these triggers, a damage-over-time tick or a proc's own hit does not count. Where: `BezgelorWorld.Spell.Procs`
+  `@shock_pulse_cdr`, `Zone.Instance`. Status: designed (the reading), client (the spells, groups, amounts and windows).
+
 - **Proc trigger 26 is a hit on the holder, for Sigil of Recovery only** (2026-12-21). No source names the trigger; the
   Sigil's tooltip does: "Allies that attack that target will be healed" (text 767145). Its rows (230447, 230675-230682,
   and 231301-231309 of the Spell Surge form) cast the rank's heal at the attacker (dataBits03 12) unless the attacker is
