@@ -13015,7 +13015,7 @@ defmodule BezgelorWorld.Zone.Instance do
          %{unit_vehicle_id: vehicle_id} <- VehicleSeats.vehicle(vehicle_creature_id),
          %{} = flight <-
            VehicleRoutes.flight(state.zone_id, vehicle_creature_id, vehicle_id, unit) do
-      send(connection, {:vehicle_route, flight})
+      send(connection, {:vehicle_route, Map.put(flight, :map_entry_ref, info[:map_entry_ref])})
 
       Logger.info(
         "Player #{guid} used #{unit_id} (creature #{creature_id}): flying the route of #{vehicle_creature_id}"
@@ -14520,8 +14520,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # a world unit, stays for the others and leaves the rider's view once nothing is left for them
   # in it (they ride its copy).
   defp ride_route(state, guid, unit_id, creature_id, flight) do
-    with %{connection: connection} when is_pid(connection) <- state.player_info[guid] do
-      send(connection, {:vehicle_route, flight})
+    with %{connection: connection} = info when is_pid(connection) <- state.player_info[guid] do
+      send(connection, {:vehicle_route, Map.put(flight, :map_entry_ref, info[:map_entry_ref])})
     end
 
     Logger.info(
