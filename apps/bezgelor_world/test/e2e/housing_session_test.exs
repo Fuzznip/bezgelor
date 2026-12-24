@@ -594,4 +594,105 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     assert_in_delta door_y, y, 0.01
     assert_in_delta door_z, z, 0.01
   end
+
+  # -- a player who comes home again and again, and reports its doors on the way in -----------------
+
+  # The client reports the house's door decor (633) as soon as it has the house, which is before it
+  # has entered the world: the map entry carries ServerHousingResidences and its plots, and the client
+  # sends ClientHousingPlaceDecor for the outside and the inside door then, still on the loading
+  # screen (`BezgelorWorld.Handler.HousingHandler.arriving/3`: a report read before
+  # `session_data[:entity_guid]` exists is handed to the residence's zone instance with the map entry's
+  # spawn, not to the player's world-entry path). The same player comes home again and again on one
+  # connection, and each visit the burst is larger than the rate limit's `other` family (30/s, burst
+  # 100) allows: 500 identical outside reports, written into the socket right after the change-world
+  # packet and before the world has loaded, so they all arrive while it loads. Only the last report of
+  # a visit is the inside door.
+  @trips 3
+  @reports_per_trip 500
+
+  defp activate_door(client, cast_id, guid),
+    do:
+      TestClient.send_packet(
+        client,
+        :client_activate_unit_cast,
+        <<cast_id::little-32, guid::little-32>>
+      )
+
+  test "a player who comes home three times on one connection reports its doors on the way in each time",
+       ctx do
+    previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+
+    over = reject_mode(previous)
+
+    Application.put_env(:bezgelor_protocol, :trust_checks, over)
+    on_exit(fn -> restore_env(:bezgelor_protocol, :trust_checks, previous) end)
+
+    assert :reject = TrustChecks.rate_limit().mode
+    assert TrustChecks.rate_limit().families == TrustChecks.defaults().rate_limit.families
+
+    start_world = ctx.owner.character.world_id
+
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: 293, build_state: 4})
+
+    try do
+      # Three visits on this one socket. Each: !house, the change of world, the door reports the client
+      # sends while it loads (500 of the outside door, then the inside one), the normal load, in and
+      # out through the doors by F on the units this visit's burst created, and out to the world the
+      # visit started in.
+      Enum.reduce(1..@trips, o, fn trip, o ->
+        o = chat(o, "!house")
+        {o, @house} = change_world(o)
+
+        # The burst goes into the socket right after the change packet: no `loaded/1`, no
+        # ClientEnteredWorld and no wait between them. The reports name the same decor id and the same
+        # places on every visit, as the client's own report of the house's door does.
+        o =
+          Enum.reduce(1..@reports_per_trip, o, fn _, o -> report_door(rid, @outside_door, o) end)
+
+        o = report_door(rid, @inside_door, o)
+
+        # The load the burst was sent behind is the one that has to complete.
+        o = loaded(o)
+
+        # Both of this visit's doors are usable: F on each unit, a change of world each way.
+        {world_id, instance_id} = key_of(ctx.owner.character.id)
+        zone = Instance.via_tuple(world_id, instance_id)
+
+        :ok = BezgelorWorld.TestHelpers.wait_until(fn -> length(doors_of(zone)) == 2 end, 20_000)
+
+        [inside_unit, outside_unit] =
+          Enum.sort_by(doors_of(zone), fn %{position: {_, y, _}} -> y end)
+
+        assert Enum.all?(
+                 doors_of(zone),
+                 &(&1.decor_id == @door_report_id and &1.decor_info_id == @door_decor)
+               )
+
+        o = activate_door(o, 1, outside_unit.guid)
+        {o, @house} = change_world(o)
+        o = loaded(o)
+
+        # Inside the house now: the inside door takes it out again.
+        o = activate_door(o, 2, inside_unit.guid)
+        {o, @house} = change_world(o)
+        o = loaded(o)
+
+        # Out, and the world this visit started in is the one it is in again. The exit teleporter is
+        # the same way out as the housing bar's Escape, and the last visit takes that too: EscapeHouse
+        # (Spell4 41323) has a 10 s cooldown of its own, which a world change carries (the caster's
+        # cooldowns go with the teleport), so back-to-back visits cannot all use it.
+        o =
+          if trip < @trips,
+            do: activate_pad(o, ctx.owner.character.id),
+            else: game_command(o, 0x14)
+
+        {o, ^start_world} = change_world(o)
+        loaded(o)
+      end)
+    after
+      # The socket and the settings are the test's to put back, even when a visit failed.
+      TestClient.close(o)
+    end
+  end
 end
