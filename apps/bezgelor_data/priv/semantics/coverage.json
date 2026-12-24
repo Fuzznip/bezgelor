@@ -5296,8 +5296,9 @@
       "routes": {
         "equip": 12,
         "escort": 10,
-        "event": 510,
+        "event": 508,
         "follows_previous": 6,
+        "launch": 2,
         "location": 310,
         "purchase": 1,
         "quest_ability": 18,

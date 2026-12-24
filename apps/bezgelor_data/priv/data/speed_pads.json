@@ -150,10 +150,80 @@
       "provenance": "derived",
       "basis": "Creature2 37703 and Spell4 40649: the same tag in their internal names (\"Jumpshroom - Celestion - Tract 1, Tract 2, Tract 3 - KMS\"). The mushroom has no activate spell. The spell halves GravityMultiplier (130) and doubles MoveSpeedMultiplier (100) for 7000 ms, with a forced move and two proxies.",
       "trigger": {
-        "radius": 3.2,
+        "radius": 2.3,
         "center_height": 2.9,
-        "provenance": "guess",
-        "basis": "Centred on the cap's top, 2.9 m above the spawn point, 3.2 m round: anywhere on the cap is inside, a player on the ground beside the stem is not (1.5 m from the stem's axis is 3.27 m from the centre). The cap is the mushroom's mesh (display 26872 at scale 1.0, Creature2 modelScale 1.0: PRP_Mushroom_JumpShroom_000.m3), whose bounds, read from the file's header, run -2.94 to 3.08 sideways, -2.99 to 3.05 front to back and -0.76 to 2.90 up; the same reading puts the Water Temple pad's top within 0.01 m of its map marker. A player standing on the cap is 2.9 to 4.2 m from the spawn point, so the first trigger, 2.5 m round the spawn point, never reached one (round 11, case D2). To tune from the near-miss log."
+        "provenance": "derived",
+        "basis": "Centred on the cap's top, 2.9 m from the spawn point along the unit's own axis; the radius as for the Airshroom 28047, the same mushroom: its rim does not launch. The cap is the mushroom's mesh (display 26872 at scale 1.0, Creature2 modelScale 1.0: PRP_Mushroom_JumpShroom_000.m3), whose bounds, read from the file's header, run -2.94 to 3.08 sideways, -2.99 to 3.05 front to back and -0.76 to 2.90 up; the same reading puts the Water Temple pad's top within 0.01 m of its map marker. A player standing on the cap is 2.9 to 4.2 m from the spawn point, so the first trigger, 2.5 m round the spawn point, never reached one (round 11, case D2)."
+      }
+    },
+    {
+      "creature_id": 28047,
+      "spell4_id": 32685,
+      "kind": "mushroom",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 28047 \"Airshroom - Wilderrun - MXP\" and Spell4 32685 \"Wilderrun Trampoline Spell - MXP\": the same tag in their internal names. ForcedMove kind 11, arc 30 m, with GravityMultiplier x0.5 and MoveSpeedMultiplier x2.0 for 7 s and protection from falling (28076) after 3 s. 33 captured, Platform units.",
+      "trigger": {
+        "radius": 2.3,
+        "center_height": 2.9,
+        "provenance": "derived",
+        "basis": "The mushroom of 37703 (display 26872, PRP_Mushroom_JumpShroom_000.m3): the cap is about 6 m across and its top 2.9 m above the spawn point. Only the middle of the cap launches: in a retail recording (youtube zzzW24AIrSA, 45:12 to 45:24, 2018) a player stands on the rim of an Airshroom twice, 2.3 to 2.6 m from the middle, and is not launched, then lands 1.5 m and later 0.7 m from it and is, at once; in another (qIj2TrJiHzk, 7:24, 2015) a player running over the cap is launched about 2.1 m from the middle. Distances on the ground, read from the frames by the size of the cap, good to about 0.4 m; the rim is lower than the top, so there the feet are 2.4 to 2.8 m from it. A sphere of 2.3 m round the top holds the ones that launched and none of the others."
+      }
+    },
+    {
+      "creature_id": 28417,
+      "spell4_id": 32685,
+      "kind": "mushroom",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 28417 \"Airshroom - Wilderrun - Quest Giver\", the Airshroom that gives Gotta Bounce (6385, 8027). The data of the quest's step \"Jump on the Airshroom\" (QuestObjective 9811, 14506) is Spell4 32685, and its TargetGroup 8872 is this creature. 5 captured, Platform units.",
+      "trigger": {
+        "radius": 2.3,
+        "center_height": 2.9,
+        "provenance": "derived",
+        "basis": "As 28047."
+      }
+    },
+    {
+      "creature_id": 37681,
+      "spell4_id": 40649,
+      "kind": "mushroom",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 37681 \"Jumpshroom - Sylvan Glade ONLY (smaller size) - Celestion - Tract 2 - KMS\" and Spell4 40649 \"Jumpshroom Spell - Celestion - Tract 1, Tract 2, Tract 3 - KMS\": the same tag in their internal names, as 37703.",
+      "trigger": {
+        "radius": 2.1,
+        "center_height": 2.6,
+        "provenance": "derived",
+        "basis": "As 28047, times modelScale 0.9."
+      }
+    },
+    {
+      "creature_id": 51462,
+      "spell4_id": 52236,
+      "kind": "mushroom",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 51462 \"Jumpshroom - Grimvault T3 Settler Buff - RVN\" and Spell4 52236 \"Jumpshroom Spell - Grimvault T3 - RVN\": the same tag in their internal names. ForcedMove kind 11, arc 10 m, with GravityMultiplier x0.5 for 4 s.",
+      "trigger": {
+        "radius": 2.3,
+        "center_height": 2.9,
+        "provenance": "derived",
+        "basis": "As 28047."
+      }
+    },
+    {
+      "creature_id": 70184,
+      "spell4_id": 79488,
+      "kind": "mushroom",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 70184 \"Jumpshroom - Generic - DO NOT EDIT - Global - MLB10\" and Spell4 79488 \"Jumpshroom Spell - Generic - DO NOT EDIT - Global - MLB10\": the same tag in their internal names. ForcedMove kind 11, arc 30 m, with GravityMultiplier x0.5 for 7 s. 48 captured in Grimvault.",
+      "trigger": {
+        "radius": 2.3,
+        "center_height": 2.9,
+        "provenance": "derived",
+        "basis": "As 28047."
       }
     },
     {

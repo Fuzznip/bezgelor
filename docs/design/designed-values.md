@@ -22197,12 +22197,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   cap): the mushroom's mesh (display 26872, `PRP_Mushroom_JumpShroom_000.m3`, scale 1.0) is a cap about 6 m across
   (bounds -2.94 to 3.08 by -2.99 to 3.05) whose top is 2.90 m above the spawn point, so a player standing on it is
   2.9 to 4.2 m from the spawn point and the first trigger (2.5 m round the spawn point) could never fire for one. The
-  sphere is now centred 2.9 m up, on the cap's top, with a radius of 3.2 m, just over the cap's half width: anywhere
-  on the cap is inside, a player on the ground beside the stem is not. The bounds are read from the m3 header
+  sphere is now centred on the cap's top, 2.9 m from the spawn point along the mushroom's own axis. Its radius, first 3.2 m (the whole cap), is 2.3 m since 2026-12-23:
+  only the middle of the cap launches ("Airshrooms and Jumpshrooms", below). The bounds are read from the m3 header
   (offset 0x4B0, min and max); that reading is ours, checked on the Water Temple's pad
   (`PRP_Floor_Pod_Teleport_002.m3` at scale 0.35: its top 1.80 m above the pad unit, its map marker 1.79). The near-miss
   log line now names the player's position and the trigger's centre, so a failure in a client can be placed. Where:
-  `speed_pads.json`. Status: derived (pair), guess (trigger).
+  `speed_pads.json`. Status: derived.
 - **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
   ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
   The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x
@@ -22223,7 +22223,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   outer edge rather than the hole is our choice).
 - **A near miss is logged.** A mounted rider whose segment passes within 3 times a pad's radius without firing
   it logs `[SpeedPad] <guid> near miss <creature> at <distance> m (radius <r>)` at debug level, once per the
-  pad's cooldown per player, so a client test can tune a radius from the log. Where:
+  pad's cooldown per player (`SpeedPads.again_ms/1` at a pad that throws the player), so a client test can tune a radius from the log. Where:
   `SpeedPads.near_misses/3`, `SpeedPads.moved/5`. Status: designed.
 - **The pad's spell is cast by the rider on itself, or at the pad's unit when the record says `targets_unit`, not by
   the pad.** The boosts' rows target the caster
@@ -22233,8 +22233,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   property update. A cast that names its own caster as the primary target lets targetFlags 2 rows land on it
   (`Spell.Caster.select_targets/4`). Where: `SpeedPads.moved/5`, `Zone.Instance.speed_pad_cast/4`. Status:
   designed.
-- **A pad fires at most once per the boost's own duration per player, at least 1 s.** The cooldown is the
-  longest Spell4Effects duration of the pad's spell (85424 1 s, 82500 3 s, 88618 5 s), so stopping on a pad
+- **A pad fires at most once per the boost's own duration per player, at least 1 s; one whose spell throws the
+  player, again after 2.5 s for whoever comes back onto it** ("Airshrooms and Jumpshrooms", below). For a boost the cooldown is the longest
+  Spell4Effects duration of the pad's spell (85424 3 s by its override, 82500 3 s, 88618 5 s), so stopping on a pad
   doesn't get a cast per movement packet while a fast crossing still casts once. The holoring's tier proxy has
   no duration of its own: its 1 s floor lets a rider who crosses it again after the tiers' 6 s raise the tier,
   as the spell data's prerequisites intend. Where: `SpeedPads.cooldown/1`. Status: designed.
@@ -22305,7 +22306,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   example. That spell is "Superjump Module Knockup"; no live class ability has a row of these kinds. Among the spells
   a player casts that have one are a jet pack's bar (75911, 72645), the Jet Boost of Snowblower Stoppage's power suits
   (80396 in Illium, 83530 in Thayd), the toy Sky High (84070), the gas vents of Star-Comm Basin (69530, 28 m, on whoever
-  opens one) and an Explorer console's trampoline in Levian Bay (73051; the console, 63410, is not placed). The movement
+  opens one) and an Explorer trampoline in Star-Comm Basin (73051, the spell of the pad 63400; its console, 63410, is not placed). The movement
   check (`BezgelorProtocol.MovementCheck`) gives no credit for such a jump, which does no harm while it only logs. In
   `:reject` mode it would: the budget holds 30 m and fills at 12.5 m/s, a boost of 25 m up and 20 m forward takes about
   38 m of it, so the second of two boosts in a row would be put back in mid-air. Where: `Spell.SupportEffects`
@@ -22385,9 +22386,52 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     caster, a check of the retail script's own that we cannot read. Always on is simpler and strands nobody halfway up.
     Using the control still plays its 2 s cast and changes nothing else. Status: designed.
   - **Trigger.** Thayd's pads: 2.5 m, the pad model's half width (3.08 and 3.16 m at scale 0.8); derived. The Airboom:
-    3 m round the barrel's middle, 2.1 m up, so that its top and its sides count; guess.
+    3 m round the barrel's middle, 2.1 m from the spawn point along the unit's own axis, so that its top and its sides count;
+    guess.
   - **Not covered.** The Grimvault vista's platforms (56907, 56909, path mission 3239): one Invisible Jumping Target
     (49666) stands by for each, and their tagged spell 63395 is a directed jump to a unit (kind 15), another mechanism.
+
+## Airshrooms and Jumpshrooms
+
+- **A mushroom throws up whoever lands on the middle of its cap** (GitHub #3227, #981, #2431, 2026-12-23). Six pads show
+  the same mushroom (display 26872): the Airshrooms of Wilderrun (28047, and 28417, which gives Gotta Bounce) and the
+  Jumpshrooms of Celestion (37703, 37681, 51462) and Grimvault (70184). Where: `speed_pads.json`; tests
+  `gotta_bounce_test.exs`, `speed_pads_test.exs`.
+  - **Pairs.** Each takes the spell of its own tag: 32685 (Airshrooms), 40649 (37703, 37681), 52236 (51462), 79488
+    (70184). All send the player straight up (ForcedMove kind 11, arc 30 m; 52236 10 m) at half gravity. Status: derived;
+    the step of Gotta Bounce names the Airshroom's spell too.
+  - **The Airshrooms stand where the capture has them.** They are Platform units (EntityType 11), which the zone places
+    only with a captured path or by name (`Zone.Creatures`, `placed_platform?/1`); one with a pad record is now placed too. Before, none of the 38
+    was in the world. A designed copy of the quest's hung 3 m over the ground at Discovery Heights, with a Glitchbyte Leecher
+    beside it, a foe of Celestion whose creature number is that of the launch spell; both are gone.
+  - **Standing on a Platform unit.** The client then sends positions relative to the unit; the server turns them into the
+    zone's (`Zone.Platforms.still_to_world/3`), so a player on a cap is where the trigger is.
+  - **Trigger.** A sphere of 2.3 m round the top of the cap, 2.9 m above the spawn point (the smaller 37681:
+    2.1 m and 2.6 m, by its scale of 0.9). In a retail recording (youtube
+    zzzW24AIrSA, 45:12 to 45:24, 2018) a player stands on the rim twice, 2.3 to 2.6 m from the middle, and is not launched;
+    1.5 m and 0.7 m from the middle the player is, at once. In another (qIj2TrJiHzk, 7:24, 2015) one who runs over the cap is
+    launched about 2.1 m from the middle. The distances are read from the frames by the size
+    of the cap, good to about 0.4 m. On a mushroom that leans, the trigger's centre is raised along the unit's own axis; on an
+    Airshroom straight up, as the server places a Platform unit's rider without the lean. The signs of pitch and roll are
+    inferred: of the four choices they bring the up axis of the Jumpshrooms 37703 closest to the normal of the terrain (17
+    degrees from it on average, 31 to 44 with the other signs), and in the client the one that leans the most, at
+    (2105.78, -854.24, -1761.49), leans to the west as they say.
+    Before, 37703 fired on the whole cap (3.2 m). Status: derived.
+  - **Again.** A player who comes back onto a pad that throws them is thrown again, not only when the spell's effects have
+    ended: in the first recording the player falls back on the cap and is thrown again 5.6 s after the first launch, while the
+    7 s of low gravity still run. The least time between the two is 2.5 s, below the shortest way back down (3.2 s, for
+    51462). One who has not left the trigger waits as long as the effects last, at least 4 s. Both are longer than a slow zone
+    takes to read the steps of one landing (up to 2.1 s apart in the client check, where 1 s gave two launches for one
+    landing). This holds for every pad whose spell has an arc (`Zone.SpeedPads.again_ms/1`, `cooldown/1`); for pads other
+    than the Airshroom of the recording that is our reading. Status: reference (an Airshroom launches again while its 7 s
+    run), designed (the 2.5 s and the 4 s, the other pads).
+  - **In the client.** A landing on the middle of a cap lifts the player 47 to 48 m over it; back on the cap 5.4 to 6.4 s
+    later, thrown again. In the 2015 recording the player is 41 m up after 1.95 s, ours 45 m: there the half gravity sets in
+    about half a second after the launch.
+  - **The step.** "Jump on the Airshroom" (9811, 14506) is an ActivateEntity whose `data` is the launch spell. The launch does
+    it (`ObjectiveRules.launch_step?/2`), from any Airshroom, as the step names the spell; a press of the mushroom does not.
+    In both recordings the step is done 0.3 s after the launch; in the first, a press while the quest is open only shows the
+    quest's line to choose. Status: reference (the recordings), designed (any Airshroom).
 
 ## Waterspout launches
 
@@ -22414,8 +22458,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     telegraph, so a self-cast of either reaches no one. They are kept as retail data and not used by the launch.
   - **Trigger.** A 5 m radius, centred on the spawn point (the telegraph radius of Spell4Telegraph 31369 and 31368,
     TelegraphDamage 10838, param00 5.0).
-  - **Re-trigger cooldown.** `Zone.SpeedPads.cooldown/1` is the spell's longest effect duration, at least 1000 ms.
-    82854 has effects shorter than 1 s, so the cooldown is 1000 ms for the Big Waterspout and for the smaller one.
+  - **Re-trigger cooldown.** That of every pad that throws the player: 4 s, 2.5 s for a rider who comes back from outside
+    the circle ("Airshrooms and Jumpshrooms", above).
   - **Other players in the circle.** Unchanged from the pad path: a kind 11 row is listed for the caster only
     (`lifts_player?`, the caster is the player), so a bystander in the circle is neither lifted nor credited. Checked by
     the bystander case in `waterspout_launch_test.exs` and by the second-player case in `waterspout_launch_zone_test.exs`.

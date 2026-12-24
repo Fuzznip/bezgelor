@@ -174,6 +174,10 @@ defmodule BezgelorWorld.Sweep.Semantics do
       o.type == @learn_tradeskill ->
         :learn
 
+      # "Jump on the Airshroom": done by the launch of a pad (`BezgelorWorld.Zone.SpeedPads`).
+      ObjectiveRules.launch_step?(o, o.data) ->
+        :launch
+
       true ->
         event_route(o, ctx) || script_route(o)
     end

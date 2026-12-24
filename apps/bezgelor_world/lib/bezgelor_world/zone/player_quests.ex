@@ -1699,6 +1699,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   recorded in the quest (`quest.used_units`), so the zone can take it out of the player's
   view once it has nothing left for them (`unit_spent?/3`). Objectives without a
   TargetGroup still count the cast once.
+
+  A step done by a pad's launch (`ObjectiveRules.launch_step?/2`: "Jump on the Airshroom") counts the launch's own
+  cast, which hits only the player.
   """
   @spec spell_succeeded(map(), non_neg_integer(), [
           non_neg_integer() | {non_neg_integer(), term(), non_neg_integer() | nil}
@@ -1708,7 +1711,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def spell_succeeded(info, spell4_id, [{_, _, _} | _] = units) do
     if has_spell_objective?(info, spell4_id) do
       cast_only? = fn _q, o ->
-        o.type in @spell_success_types and o.data == spell4_id and o.target_group == 0
+        (o.type in @spell_success_types and o.data == spell4_id and o.target_group == 0) or
+          ObjectiveRules.launch_step?(o, spell4_id)
       end
 
       first =
@@ -1740,8 +1744,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       |> MapSet.new()
 
     match? = fn _q, o ->
-      o.type in @spell_success_types and o.data == spell4_id and
-        (o.target_group == 0 or o.target_group in groups)
+      (o.type in @spell_success_types and o.data == spell4_id and
+         (o.target_group == 0 or o.target_group in groups)) or
+        ObjectiveRules.launch_step?(o, spell4_id)
     end
 
     if has_spell_objective?(info, spell4_id),
@@ -1749,11 +1754,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       else: {info, []}
   end
 
-  @doc "Does an accepted quest of the player have a SpellSuccess objective for Spell4 `spell4_id`?"
+  @doc "Does an accepted quest of the player have a SpellSuccess objective, or a launch step, for Spell4 `spell4_id`?"
   @spec has_spell_objective?(map(), non_neg_integer()) :: boolean()
   def has_spell_objective?(info, spell4_id) do
     Enum.any?(accepted_quests(log(info)), fn {_q, info_q} ->
-      Enum.any?(info_q.objectives, &(&1.type in @spell_success_types and &1.data == spell4_id))
+      Enum.any?(
+        info_q.objectives,
+        &((&1.type in @spell_success_types and &1.data == spell4_id) or
+            ObjectiveRules.launch_step?(&1, spell4_id))
+      )
     end)
   end
 

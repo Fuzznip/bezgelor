@@ -1511,8 +1511,39 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # is not one of its targets, whatever the event (`means_unit?/2`).
   defp unit_matches?(objective, {_kind, creature_id} = event, groups) do
     not means_unit?(Map.get(objective, :target_group, 0), creature_id) and
-      unit_names?(objective, event, groups)
+      unit_names?(objective, event, groups) and
+      not launch_step?(objective, Map.get(objective, :data))
   end
+
+  @doc """
+  Is `objective` a step done by the launch of `spell4_id`: an ActivateEntity (5) whose `data` is that spell, cast by
+  a pad (`speed_pads.json`) whose unit is in the step's TargetGroup? "Jump on the Airshroom" (Gotta Bounce 6385 and
+  8027, QuestObjective 9811 and 14506): `data` 32685 is the "Wilderrun Trampoline Spell" of the Airshroom 28417, the
+  one unit of TargetGroup 8872. (Creature2 32685, a Glitchbyte Leecher of Celestion, has the same number by chance.)
+  The launch does it (`PlayerQuests.spell_succeeded/3`); a use of the unit does not: in a retail recording a player
+  with the quest presses the Airshroom, gets the quest's line to choose and nothing else, and has the step done
+  0.3 s after the launch. Of the client's ActivateEntity steps these two are the only ones.
+  """
+  @spec launch_step?(map(), non_neg_integer() | nil) :: boolean()
+  def launch_step?(%{type: @activate_entity, data: spell4_id} = objective, spell4_id),
+    do: launch_pads(objective) != []
+
+  def launch_step?(_objective, _spell4_id), do: false
+
+  @doc """
+  The pads in the TargetGroup of `objective` that cast its spell, when a launch does it (`launch_step?/2`), or [].
+  A pad outside the group with the same spell does the step too (the Airshroom 28047).
+  """
+  @spec launch_pads(map()) :: [non_neg_integer()]
+  def launch_pads(%{type: @activate_entity, data: spell4_id} = objective)
+      when is_integer(spell4_id) and spell4_id > 0 do
+    case Map.get(objective, :target_group) || 0 do
+      0 -> []
+      group -> Enum.filter(BezgelorWorld.Zone.SpeedPads.pads_of(spell4_id), &(group in BezgelorWorld.Quest.Relations.target_groups(&1)))
+    end
+  end
+
+  def launch_pads(_objective), do: []
 
   # "Rescue the captive XAS Researchers being harassed by Thundercall Pell" ("Urgent Rescue" 4509, QuestObjective
   # 6150, GitHub #2138): ActivateEntity, `data` 1572, a group of the Thundercall Pell to kill, and the reward-pane

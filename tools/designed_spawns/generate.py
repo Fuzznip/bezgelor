@@ -930,7 +930,10 @@ ACTIVATE_GROUP = (14, 23)
 # Production Unit, which stood between the Caretakers (#2744; the questions are `Scripts.LogicalSecurity`).
 # "The Game's Afoot" (9185, GitHub #2742): "Locate Stephanus the Traitor in the Exanite Resonance Tower" (17874) has `data`
 # 8701, the placeholder "[PH] Warmaster Vek"; the step is done in the tower (designed_quest_areas.json).
-NOT_UNIT_DATA = {16585, 16586, 16587, 17753, 17874, 18821}
+# "Jump on the Airshroom" (Gotta Bounce 6385 and 8027: 9811, 14506; #3227): `data` 32685 is the Airshroom's launch spell;
+# the Creature2 of that number is a Glitchbyte Leecher of Celestion, a foe, which stood beside the mushroom. The
+# Airshrooms (28417) themselves are captured Platform units, which the zone places (speed_pads.json).
+NOT_UNIT_DATA = {9811, 14506, 16585, 16586, 16587, 17753, 17874, 18821}
 
 # The same for ActivateEntity and type 10 objectives whose `data` is the number of a nameless "[PH]" creature or a test unit:
 # objective -> the TargetGroup of its units, or None when nothing is to be placed.
@@ -1069,6 +1072,13 @@ def main():
     # spawns (8, 12, 19, 14, and HarvestUnits quests are about, which count as
     # spawned here when any exists).
     # (per world: a creature the capture put on another continent is still missing here)
+    # A captured Platform unit (11) with a pad record stands too (`Zone.Creatures`, `placed_platform?`): the Airshrooms.
+    pads = {p['creature_id'] for p in json.load(open(DATA + 'speed_pads.json'))['speed_pads']}
+
+    def stands(kind, s):
+        return (kind == 'creature_spawns' or s.get('entity_type') in (8, 12, 19, 14, 5)
+                or s.get('entity_type') == 11 and s['creature_id'] in pads)
+
     spawned_ids = collections.defaultdict(set)
     in_world = collections.defaultdict(lambda: collections.defaultdict(list))
     live_in_world = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -1084,7 +1094,7 @@ def main():
                 cid = s['creature_id']
                 in_world[z['world_id']][cid].append(s['position'])
                 spawn_areas[cid].append((z['world_id'], s.get('area_id', 0)))
-                if kind == 'creature_spawns' or s.get('entity_type') in (8, 12, 19, 14, 5):
+                if stands(kind, s):
                     spawned_ids[z['world_id']].add(cid)
                     live_in_world[z['world_id']][cid].append(s['position'])
                     live_all[z['world_id']].append(s['position'])
@@ -1097,7 +1107,8 @@ def main():
 
     # How many live units the world data already has (captured live spawns), per creature:
     # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
-    # captured live spawn plus one per designed spawn (the counter below).
+    # captured live spawn plus one per designed spawn (the counter below), but without the
+    # Platform units that `stands` adds.
     captured_live_count = collections.Counter()
     for _w in live_in_world:
         for _cid, _ps in live_in_world[_w].items():

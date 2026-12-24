@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Why.Objective do
 
   For each step (objective) of the quest, in plain words:
 
-    * **what it counts** (defeating, using or talking to which creatures; an item in your bags;
+    * **what it counts** (defeating, using or talking to which creatures; being thrown up by a pad; an item in your bags;
       reaching the marked place; the waves of a quest holdout; arriving in a zone), from the same rules that advance it
       (`BezgelorWorld.Quest.ObjectiveRules`, `BezgelorWorld.TeleportShortcuts.objective_creatures/1`);
     * **what it is still waiting for**: how many are left, or the earlier step it follows
@@ -370,6 +370,9 @@ defmodule BezgelorWorld.Why.Objective do
 
       ObjectiveRules.location_objective?(o) or BezgelorData.QuestCompanions.reached?(o.id) ->
         {"It counts when you reach the place marked on your map.", false}
+
+      ObjectiveRules.launch_step?(o, o.data) ->
+        {"It counts when you jump on the middle of this and it throws you up: " <> names(ids) <> ".", false}
 
       ids != [] ->
         {"It counts when you " <> kinds_text(o, ids) <> ": " <> names(ids) <> ".", false}

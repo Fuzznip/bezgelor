@@ -24,14 +24,15 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   model scale (Creature2ModelInfo.hitRadius x Creature2.modelScale, as
   `BezgelorWorld.Spell.Unit` reads a creature; a creature with no model uses
   the unit default of 1.0, scaled). A record's `trigger` (`radius`,
-  `center_height`, the centre's height above the spawn point) overrides that
+  `center_height`, how far from the spawn point the centre is: along the unit's own
+  axis, straight up for a Platform unit) overrides that
   where the generic model value is not the size the player sees: the
   holoring's model is a generic 1 m, its ring 17.6 m across.
 
   A mounted rider whose segment passes within 3 times a pad's radius
   without firing it logs a `[SpeedPad] ... near miss` debug line with the
   closest distance, the player's position after the move and the trigger's
-  centre, once per `cooldown/1` per pad, so a client test can tune a radius
+  centre, once per `cooldown/1` per pad (`again_ms/1` for one that throws the player), so a client test can tune a radius
   (or place a miss) from the log.
 
   The pad's spell is cast by the rider on itself, or at the pad's unit when the
@@ -58,12 +59,17 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   (`Zone.Instance.launched_by_spout/3`, through `use_unit/3`, so the unit must be in the rider's view). The
   Big Waterspout 34306 has it, its TargetGroup being the only one 7028's step 13659 names, and so do the Eldan
   Power Sources of If It Ain't Broke, Break It (below). The re-trigger cooldown
-  of a spout is its spell's longest effect duration (`cooldown/1`).
+  of a spout is that of every pad that throws the player (`cooldown/1`, `again_ms/1`).
 
   **Trampolines.** The jump pads of the Explorer vista A View of Thayd (53187, 53189, 53190) and the
   Airbooms of Explosive Ascent (39097), records of kind "trampoline", launch any player who steps on
   one with the spell of their own tag. They work whether or not the Maintenance Platform Control
   (61394) beside the first was used (designed-values.md, "The vista and challenge trampolines").
+
+  **Mushrooms.** The Airshrooms of Wilderrun (28047, 28417) and the Jumpshrooms (37703, 37681, 51462, 70184) are one
+  mushroom (display 26872): a player who lands on the middle of the cap is thrown up by the spell of the mushroom's own
+  tag, one who stands on its rim is not. The step of Gotta Bounce (6385, 8027) names the Airshroom's spell and is
+  done by the launch (`Quest.ObjectiveRules.launch_step?/2`), not by a press.
 
   **Leap runes.** The eight Torine Leap Runes of Surf's Way Up (7028; Creature2 34260, kind "leap_rune")
   throw any player who steps on one from island to island. The quest has two leaps of its own
@@ -83,7 +89,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   carry the race's own, 26261: shown to a racer, they boost a racer. Each adds a stack of Spell4 63132
   (4 s, up to five).
 
-  A pad fires at most once per `cooldown/1` per player, so one crossing casts
+  A pad fires at most once per `cooldown/1` per player (one that throws the player again after `again_ms/1` for whoever
+  comes back onto it), so one crossing casts
   once (a player who stops on a pad doesn't get a cast per movement packet).
 
   ## Touch pickups
@@ -121,6 +128,12 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   # The shortest interval between two casts of one pad on one player, for a
   # spell whose own effects name no duration (the holoring's tier proxy).
   @default_cooldown_ms 1_000
+  # The same for a spell that throws the player: longer than a slow zone takes to read the steps of one landing (steps up
+  # to 2.1 s apart were seen), as the effects of three such spells last.
+  @thrown_cooldown_ms 4_000
+  # And for a player who comes back onto such a pad from outside: longer than that too, and shorter than the shortest way
+  # back down (3.2 s, the 10 m arc of 52236 at half gravity).
+  @thrown_again_ms 2_500
   # A segment within this many radii of a pad, not firing it, is a near miss.
   @near_miss_factor 3
   # The side (m) of the squares the standing pads are kept in (`install/2`), and the margin added to a
@@ -137,6 +150,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           position: {float(), float(), float()},
           radius: float(),
           cooldown_ms: non_neg_integer(),
+          again_ms: non_neg_integer(),
           kind: String.t() | nil,
           on_foot: boolean(),
           moving: boolean(),
@@ -230,6 +244,11 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     end)
   end
 
+  @doc "The pad creatures whose record names `spell4_id` as their spell."
+  @spec pads_of(non_neg_integer()) :: [non_neg_integer()]
+  def pads_of(spell4_id),
+    do: for(%{spell4_id: ^spell4_id, creature_id: id} <- Store.list_speed_pads(), do: id)
+
   @doc """
   The spell the pad of `record` standing at `position` casts: that of the `spells_at` entry within
   #{trunc(@same_place)} m of it on the ground, else the record's own.
@@ -259,8 +278,9 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   end
 
   @doc """
-  How far above the spawn point the trigger sphere of pad creature
-  `creature_id` is centred: its record's `trigger.center_height`, else 0.0.
+  How far from the spawn point the trigger sphere of pad creature
+  `creature_id` is centred (`pad_position/2` has the direction): its record's
+  `trigger.center_height`, else 0.0.
   """
   @spec center_height(non_neg_integer()) :: float()
   def center_height(creature_id) do
@@ -281,20 +301,44 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   defp model_radius(creature_id), do: Unit.hit_radius(creature_id)
 
   @doc """
-  The shortest interval between two casts of the pad's spell on one player: the
-  longest Spell4Effects duration the spell puts on the rider, at least
+  The shortest interval between two casts of the pad's spell on one player: for a
+  boost, the longest Spell4Effects duration the spell puts on the rider, at least
   `#{@default_cooldown_ms}` ms. A boost that lasts 3 s can't be stacked by
   stopping on its pad; the holoring's tier proxy has no duration of its own, so
-  a rider who crosses it again after the tiers' 6 s can raise the tier.
+  a rider who crosses it again after the tiers' 6 s can raise the tier. For a spell that throws the player
+  (`jump?/1`) it is at least `#{@thrown_cooldown_ms}` ms.
   """
   @spec cooldown(non_neg_integer()) :: non_neg_integer()
   def cooldown(spell4_id) do
-    spell4_id
-    |> Store.get_spell4_effects()
+    effects = Store.get_spell4_effects(spell4_id)
+    least = if Enum.any?(effects, &jump?/1), do: @thrown_cooldown_ms, else: @default_cooldown_ms
+
+    effects
     |> Enum.map(&(Map.get(&1, :durationTime) || 0))
     |> Enum.max(fn -> 0 end)
-    |> max(@default_cooldown_ms)
+    |> max(least)
   end
+
+  @doc """
+  The shortest interval between two casts for a player who comes back onto the pad from outside its trigger. A pad whose
+  spell throws the player (`jump?/1`) has a shorter one, #{@thrown_again_ms} ms: whoever falls back on it is thrown again. In a retail recording
+  an Airshroom launches the same player twice within 5.6 s, while the first launch's 7 s of low gravity still run
+  (docs/design/designed-values.md, "Airshrooms and Jumpshrooms"). One who has not left the trigger waits `cooldown/1`:
+  the steps of one landing, read late by a slow zone, are one launch. Every other pad's is `cooldown/1`.
+  """
+  @spec again_ms(non_neg_integer()) :: non_neg_integer()
+  def again_ms(spell4_id) do
+    if spell4_id |> Store.get_spell4_effects() |> Enum.any?(&jump?/1),
+      do: @thrown_again_ms,
+      else: cooldown(spell4_id)
+  end
+
+  # A ForcedMove row that sends the player up an arc (`Spell.SupportEffects`: kind 11 along its facing, 14 along
+  # its way, 15 to a unit).
+  @forced_move 3
+  @arcs [11, 14, 15]
+  defp jump?(effect),
+    do: Map.get(effect, :effectType) == @forced_move and Map.get(effect, :dataBits00) in @arcs
 
   @doc """
   The pads the segment from `from` to `to` passes within their radius of
@@ -333,7 +377,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   @doc """
   Player `guid` moved from `from` to `to`: each live pad the segment crosses
   casts its spell (`cast.(state, spell4_id, target_guid)`: at the player, or at the
-  pad's unit for a `targets_unit` record), at most once per `cooldown/1` per pad. The pads it fired and their cooldowns are kept in the
+  pad's unit for a `targets_unit` record), at most once per `cooldown/1` per pad (`again_ms/1` for whoever comes from outside the trigger). The pads it fired and their cooldowns are kept in the
   player's info (`:speed_pads`, `%{pad_guid => until}`), and dropped when the
   player leaves it with the rest of its zone state. A live pad the segment
   passes near without crossing logs a near-miss debug line, rate-limited the
@@ -412,7 +456,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         measured
         |> within_radius()
         |> Enum.filter(&live?(state, &1))
-        |> due(info, :speed_pads, now)
+        |> due(info, :speed_pads, now, from)
 
       if fired == [], do: state, else: fire(state, guid, info, fired, cast, despawn, launched)
     else
@@ -513,7 +557,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
 
     distances = Map.new(near, fn {pad, distance} -> {pad.guid, distance} end)
 
-    case near |> Enum.map(&elem(&1, 0)) |> due(info, :speed_pad_near_misses, now) do
+    case near |> Enum.map(&elem(&1, 0)) |> due(info, :speed_pad_near_misses, now, to) do
       [] ->
         state
 
@@ -551,13 +595,21 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   end
 
   # Pads not on cooldown (in the player's info under `key`) for this player,
-  # with when each may fire again.
-  defp due(pads, info, key, now) do
+  # with when each may fire again. One who comes from outside the trigger waits the shorter `again_ms/1`.
+  defp due(pads, info, key, now, from) do
     cooldowns = Map.get(info, key, %{})
 
-    for pad <- pads,
-        not (is_integer(Map.get(cooldowns, pad.guid)) and Map.get(cooldowns, pad.guid) > now),
-        do: %{pad: pad, until: now + pad.cooldown_ms}
+    for pad <- pads, waited?(Map.get(cooldowns, pad.guid), pad, now, from), do: %{pad: pad, until: now + pad.cooldown_ms}
+  end
+
+  defp waited?(until, pad, now, from) when is_integer(until), do: until - saved_ms(pad, from) <= now
+  defp waited?(_never, _pad, _now, _from), do: true
+
+  # What a player who comes from outside the trigger need not wait of the pad's cooldown.
+  defp saved_ms(pad, from) do
+    if distance(from, pad.position) > pad.radius,
+      do: pad.cooldown_ms - Map.get(pad, :again_ms, pad.cooldown_ms),
+      else: 0
   end
 
   defp pad_of(creature) do
@@ -575,6 +627,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         position: position,
         radius: radius(creature_id),
         cooldown_ms: cooldown(spell4_id),
+        again_ms: again_ms(spell4_id),
         script_opened: Map.get(record, :script_opened) == true,
         kind: Map.get(record, :kind),
         on_foot: Map.get(record, :on_foot) == true,
@@ -591,11 +644,27 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     end
   end
 
-  # The trigger's centre: the spawn point, raised by the record's `center_height`.
+  # The trigger's centre: the spawn point, raised by the record's `center_height`, along the unit's own axis when it
+  # leans (64 of the 125 Jumpshrooms 37703 by more than 10 degrees). A Platform unit's is raised straight up: a client on
+  # one sends its place in the unit's own frame, which the server turns by the yaw alone (`Zone.Platforms`), so a player
+  # who stands on the middle of a leaning cap is read as right above the spawn point.
+  @platform 11
   defp pad_position(creature, height) do
     {x, y, z} = Map.get(creature, :spawn_position) || creature.entity.position
-    {x, y + height, z}
+    {ux, uy, uz} = if get_in(creature, [:spawn_def, :entity_type]) == @platform, do: {0.0, 1.0, 0.0}, else: up(creature.entity)
+    {x + ux * height, y + uy * height, z + uz * height}
   end
+
+  # The unit's up axis in the world: turned by its roll and pitch, then by its yaw (as `Zone.Platforms` turns an offset).
+  # The signs are inferred: of the four choices they bring the up axis of the leaning Jumpshrooms 37703 closest, on
+  # average, to the normal of the terrain they stand on; the one looked at in the client leans that way.
+  defp up(%{rotation: {yaw, pitch, roll}}) when is_number(yaw) and is_number(pitch) and is_number(roll) do
+    {side, up, ahead} = {-:math.sin(roll), :math.cos(roll) * :math.cos(pitch), :math.cos(roll) * :math.sin(pitch)}
+    {sin, cos} = {:math.sin(yaw), :math.cos(yaw)}
+    {side * cos + ahead * sin, up, -side * sin + ahead * cos}
+  end
+
+  defp up(_entity), do: {0.0, 1.0, 0.0}
 
   # Distance from `point` to the segment `from`-`to` (0 when the segment has no length).
   defp segment_distance({x1, y1, z1}, {x2, y2, z2}, {px, py, pz}) do
