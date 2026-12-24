@@ -790,6 +790,23 @@ Within each area the most gameplay-relevant entries come first.
   For it, a creature's direct heal sets off the procs of a heal (triggers 20 and 21), as its ticks already did.
   Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance`. Status: designed (the reading), client (the effect and its window).
 
+- **Affinity acts on a heal taken by either player** (2026-12-23, GitHub #2911). The tooltip (text 316675): "When one
+  affected ally receives a direct heal, restore ... health to the other ally, and reduce their active cooldowns ...
+  Remove a stack from yourself and the ally with each heal". No source names the triggers of its Proc rows. Ours:
+  trigger 21 is a heal received by the holder, and trigger 76 a spell received by the holder (row 85628 on the ally
+  names group 600, the group of the spell 79079 that the same cast puts there, and answers with 79078 on the
+  Spellslinger). Target codes 9 and 17 are the aura's caster, 10 and 18 the holder, and with 17 and 18 the holder
+  casts: read from the spell names "Caster to Target" and "Target to Caster", and it makes the Spellslinger the caster
+  of both heals. The carriers (79078, 79079) have no duration and no row casts the spells that remove them (79103,
+  79147), so they act only while both players hold a stack this Spellslinger put on them (Prerequisite 36977, which the
+  rows put on one direction only). The removal 79085 takes one stack. A heal that restores nothing counts, a heal cast by
+  one of the healer's own procs does not. A Spellslinger who linked a second ally while the first still holds stacks
+  answers a heal on itself with the link made last, so one heal takes one stack and restores one ally. The target
+  codes and the stack condition are read so for Affinity's spells only; Boosted Armor (57332) and Ripsaw's
+  Wound (80247) keep the ordinary target reading on trigger 21.
+  Where: `BezgelorWorld.Spell.Procs`, `Spell.AuraEffects`, `Spell.Caster`, `Zone.Instance`. Status: designed (the
+  readings, the stack condition on both and the link made last), client (spells, amounts, groups, stacks), not checked in a client.
+
 - **Ricochet and Bio Shell cast their hidden Volatility spells** (2026-12-08). Their tooltips (texts 361760, 360858)
   name the amounts of "Add 20 Volatility" (Spell4 35741) and "Add 30 Volatility" (35967), which no row of either
   ability casts. Ours: they are cast on the Engineer when the ability executes, hit or not (both rows give only in

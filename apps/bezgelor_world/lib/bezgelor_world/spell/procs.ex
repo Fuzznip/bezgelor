@@ -48,6 +48,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 12 | the holder dealt damage | Psychic Frenzy's "Focus Add" (36163 -> +1 Psi per hit), Eradication ExoSuit's damage proc |
   | 16 | the holder took damage | "On Get Damaged Any ..." rows; Stealth On cancels stealth (38784 -> 72838); Healing Salve heals |
   | 20 | the holder landed a heal (on itself or another unit; a tick of a heal over time too) | the item specials named "On Heal Other ..." (8798-8845, their spells cast at the healed unit, target 4); the AMPs' tooltips: "When healing, you have a chance to summon a Companion" (Companion), "Landing a direct heal grants Savior to the target" (Savior, target 12), "Landing a heal grants ..." (Scalpel! Forceps!), "Your heals have a chance to grant a Defense" (Hard to Hit); "direct" ones name group 248 (Emission, Triage, Runic Healing; not Mending Probes' heal over time) |
+  | 76 | the holder received a spell (fired for Affinity only) | the cast's own row on the ally (85628, 500 ms) names group 600, whose spell 79079 the cast puts on that ally 250 ms later, and casts "Affinity - Proc - Target to Caster" (79078) |
   | 26 | the holder was hit (fired for Sigil of Recovery's marks only) | the tooltip: "Allies that attack that target will be healed" (767145); its rows cast the heal at the attacker (target 12) while the attacker is not under it (Prerequisite 44231 and one per rank) |
   | 44 | the holder left combat | "On Exit Combat: Stealth - Cooldown" (63366) |
   | 57 | the holder entered combat (`Zone.Instance` `update_players_in_combat/1`) | the item special "Ardor - Chance on entering combat to gain a buff to AP" (22826 -> 22827); the AMPs' tooltips: "Upon entering combat, and every ?s thereafter while in combat, grant an Empower" (Locked and Loaded), "Restores 100% health every ?s while in combat" (Regenerator), "While remaining in combat for ?s you restore 20 focus ..." (Attrition), "While in combat and Spell Surge is inactive, restore an additional 3 Spell Power every ?s" (Readiness); each AMP's spell lasts while its holder is in combat (Prerequisite 903, type 28). Only the seven AMPs listen (`@combat_amps`); Ardor, the Shield Modulator item specials and an unnamed test row stay off |
@@ -79,7 +80,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 130 / 131 | the holder's absorb took a hit and held / was destroyed (`Zone.Instance`, a player's absorb pool; the source is the hit's spell, the other unit the attacker) | the AMPs' tooltips on 131: "When your absorb is destroyed, gain a Defense for 8s" (Defense Protocol), "... gain a Beacon for 8s" (Helpin' Hand); the bosses' absorbs: Hut-Hut's "Absorb Shield" stuns its holder on 131 ("Going All The Way"), Morthun's Shieldbreaker Burst its "Stunned Visual", the miniboss Canimid's Terra Form throws Stone Shrapnel at the attacker on 130 and is removed on 131. Flame Armor's and Frost Armor's proc auras (78867, 79151) carry both, each naming group 333 (direct hits) and casting at the attacker (target 12). Only these four listen (`@absorb_amps`); creatures' absorbs, the rune sets and specials stay off |
   | 229 / 230 / 231 | the holder's direct hit dealt physical / technology / magic damage (`Zone.Instance`; the hit's damage type, `Spell.Caster` puts it on the source; ticks of damage over time do not count) | the internal names: "Deadly Chain - Phys Proc" on 229, "Deadly Chain - Magic Proc" on 231, Amorphous Barrier's buffs below; the AMPs' tooltips: "Landing a Hit with a physical attack grants an Empower" (Keep up the Pace, 229 only), "Dealing direct physical or technology damage grants an Empower based on damage type" (Exploit Weakness, 229 and 230), "Landing a physical or magical attack grants 1 stack of Empower based on damage type" (Deadly Chain, 229 and 231). Each AMP row names group 333 (direct hits). Shock Pulse's "CDR Proc" (69487, `@shock_pulse_cdr`) names the hits that shorten its cooldown: Thresher's (229, row 228626, group 491) cast "Thresher CDR" (70466, -2.5 s), Particle Ejector's (230, row 174297, group 492) "Particle Ejector CDR" (70465, -0.5 s). Only these three AMPs (`@damage_type_amps`) and it listen; a deprecated Spellslinger row stays off |
   | 232 / 233 / 234 | the holder took physical / technology / magic damage (`Zone.Instance`, as above; ticks count) | Amorphous Barrier's three rows cast "Phys Buff" (60726) on 232, "Tech Buff" (60882) on 233, "Magic Buff" (60881) on 234; its tooltip: "Taking damage grants a Defense against that damage type for 5s"; Anti-Magic Armor (234 only, group 333, target 12: the attacker): "Taking magic damage grants a 30% chance to apply Snare to your attacker". They are the only rows on these triggers |
-  | 21 | the holder took a heal (a heal or a tick of one landed on it, `Zone.Instance`; the other unit is the healer) | the internal names: "OnHeal Proc" (critter 73106), "Received Healing Check" (Combat Training 80494); the AMP's tooltip: "On Taking a Heal grants a Defense for 5s" (Boosted Armor, its row names heals, group 248). Ripsaw's Tier 8 Wound (80247, row 212306) strikes the healer once per Wounded foe every 3 s |
+  | 21 | the holder took a heal (a heal or a tick of one landed on it, `Zone.Instance`; the other unit is the healer) | the internal names: "OnHeal Proc" (critter 73106), "Received Healing Check" (Combat Training 80494); the AMP's tooltip: "On Taking a Heal grants a Defense for 5s" (Boosted Armor, its row names heals, group 248); Affinity's: "When one affected ally receives a direct heal, restore ... health to the other ally" (316675), its rows on both allies name group 248. Ripsaw's Tier 8 Wound (80247, row 212306) strikes the healer once per Wounded foe every 3 s |
   | 50 | the holder took a critical direct hit (fired with 146, `Zone.Instance`) | "Taking critical damage restores ? Dash Token" (Reflexive Actions, direct hits: group 333). Only it listens (`@took_critical_damage_amps`); a deprecated Spellslinger row and a Stalker milestone stay off |
   | 115 | a hit took the holder's last shield (`Zone.Instance`, a player's shield going from above 0 to 0; the other unit is the attacker) | the internal names: "Stalker - Explosive Shields - Milestone", the item specials "Resurgence" and "Counterlash"; the AMP's tooltip: "When your shields become depleted, you apply a ... Snare to ? foes within ?m" (Feedback). Only it listens (`@shield_depleted_amps`) |
   | 103 | the holder spent its class resource (fired for a paid Actuator cost, `Zone.Instance`; the source is the spell that paid) | the internal names: Esper "Concentration", Spellslinger "Surge Engine", Engineer "Primal Conduit" and "Disequilibrium" milestones (all deprecated or old); the AMP's tooltip: "Consuming an Actuator grants an Empower" (Core Damage). Only it listens (`@actuators_consumed_amps`). Running on Empty's row stays off: its effect is ModifySpell rows the server does not run yet |
@@ -95,6 +96,18 @@ defmodule BezgelorWorld.Spell.Procs do
   foe hit, Debilitative Armor's "apply an Expose to your attacker" on a hit
   taken); anything else is the holder (Healing Salve's heal on the damaged
   ally, Stealth's cancel on the Stalker, the AMPs' buffs on 9, 1 and 2).
+
+  Affinity's rows tell the aura's caster from its holder, which are two players: 9 and 17 are
+  the aura's caster, 10 and 18 the holder, and with 17 and 18 the holder casts, not the aura's
+  caster. "Caster to Target" (79079, on the ally) heals 9 and takes a stack off 10; "Target to
+  Caster" (79078, on the Spellslinger, cast by the ally through 85628's 17) heals 17 and takes
+  one off 18. So the Spellslinger casts both heals. Every other spell's rows, on the same triggers
+  too, keep the reading above.
+
+  Affinity's carriers (79078, 79079) have no end, and no row casts the spells that take them off
+  (79103, 79147). They act only while both players hold a stack of that Spellslinger's, the
+  condition the client's rows put on the heal (Prerequisite 36977). A Spellslinger linked to two
+  allies answers a heal on itself with the link made last: one heal, one stack, one ally.
 
   ## The spells that set a proc off (dataBits07, dataBits08)
 
@@ -143,6 +156,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @dealt_damage 12
   @took_damage 16
   @dealt_heal 20
+  @spell_received 76
   @hit_taken 26
   @left_combat 44
   @avoided 51
@@ -566,6 +580,12 @@ defmodule BezgelorWorld.Spell.Procs do
     # -> 57817, which gives the item 35236 unless the player has one; filter group 739)
     57_803
   ]
+  # Affinity: every rank's carriers (bases 54845 and 54846, trigger 21) and every rank of the ability
+  # (base 23414, trigger 76). Its target codes and its stack condition are read for these spells only,
+  # whatever else listens to the two triggers.
+  @affinity_carriers [79_078, 79_079] ++ Enum.to_list(79_113..79_128)
+  @affinity_casts [39_063] ++ Enum.to_list(49_739..49_746)
+  @affinity_spells @affinity_carriers ++ @affinity_casts
   @only_spells %{
     @attack_deflected => @deflected_amps,
     @took_crit => @took_crit_amps,
@@ -581,6 +601,7 @@ defmodule BezgelorWorld.Spell.Procs do
     @rooted => @rooted_amps,
     @snared => @snared_amps,
     @killed_foe => @kill_amps,
+    @spell_received => @affinity_casts,
     @hit_taken => [88_020] ++ Enum.to_list(88_119..88_126) ++ Enum.to_list(88_337..88_345),
     @spell_landed => [51_963, 56_992, 58_910, 52_081 | @landed_amps],
     # (82021: the Fearless rune, "Casting a Taunt or Intimidate grants a Defense"; its row names their group, 629)
@@ -599,7 +620,7 @@ defmodule BezgelorWorld.Spell.Procs do
     @took_physical => @damage_type_amps,
     @took_tech => @damage_type_amps,
     @took_magic => @damage_type_amps,
-    @took_heal => @took_heal_amps,
+    @took_heal => @took_heal_amps ++ @affinity_carriers,
     @took_critical_damage => @took_critical_damage_amps,
     @shield_depleted => @shield_depleted_amps,
     @actuators_consumed => @actuators_consumed_amps,
@@ -615,6 +636,11 @@ defmodule BezgelorWorld.Spell.Procs do
   }
 
   @targets_other [4, 12]
+
+  # Affinity's target codes (the moduledoc), and "holds a stack of Affinity the other unit put on".
+  @targets_caster [9, 17]
+  @holder_casts [17, 18]
+  @affinity_stack_condition 36_977
   @medic_start 52_081
 
   # Exactly the nine ranked Analyze Weakness mark listeners from Spell4Effects.
@@ -722,6 +748,7 @@ defmodule BezgelorWorld.Spell.Procs do
       dealt_defense_damage: @dealt_damage,
       took_damage: @took_damage,
       hit_taken: @hit_taken,
+      spell_received: @spell_received,
       dealt_heal: @dealt_heal,
       left_combat: @left_combat,
       avoided: @avoided,
@@ -894,6 +921,8 @@ defmodule BezgelorWorld.Spell.Procs do
     |> Enum.filter(
       &(not recast_guarded?(trigger, &1) or worth_casting?(&1, auras, holder, other, met?, now))
     )
+    |> Enum.filter(&affinity_held?(&1, holder, met?))
+    |> newest_affinity_link()
     |> Enum.reduce({auras, [], []}, fn aura, {auras, events, casts} ->
       %{proc: proc} = aura
 
@@ -909,7 +938,7 @@ defmodule BezgelorWorld.Spell.Procs do
           %{spell4_id: proc.spell4_id, user_initiated: false}
           |> Map.merge(if target, do: %{target_id: target}, else: %{})
 
-        {auras, events ++ fired_events, casts ++ [{aura.caster_guid, request}]}
+        {auras, events ++ fired_events, casts ++ [{proc_caster(aura, holder), request}]}
       else
         {auras, events, casts}
       end
@@ -1082,8 +1111,50 @@ defmodule BezgelorWorld.Spell.Procs do
   defp condition_met?(_id, nil, _other, _met?), do: false
   defp condition_met?(id, unit, other, met?), do: met?.(id, unit, other)
 
-  @doc "The unit a proc's spell is cast at: the event's other unit for targets 4 and 12, else the holder."
+  # Both players of an Affinity pair still hold a stack its Spellslinger (the unit that casts the
+  # carrier's spells) put on them: the carriers themselves have no end.
+  defp affinity_held?(%{spell4_id: spell} = aura, holder, met?)
+       when spell in @affinity_carriers do
+    slinger = proc_caster(aura, holder)
+    Enum.all?([holder, aura.caster_guid], &met?.(@affinity_stack_condition, &1, slinger))
+  end
+
+  defp affinity_held?(_aura, _holder, _met?), do: true
+
+  # A Spellslinger who cast Affinity on a second ally holds a link to each. One heal takes one stack
+  # and restores one ally ("the other ally", 316675): the one it linked last.
+  defp newest_affinity_link(listeners) do
+    links =
+      for %{spell4_id: spell, proc: %{target: t}} = aura
+          when spell in @affinity_carriers and t in @holder_casts <- listeners,
+          do: aura
+
+    case links do
+      [] ->
+        listeners
+
+      _ ->
+        %{caster_guid: ally} = Enum.max_by(links, & &1.applied_at)
+        listeners -- Enum.reject(links, &(&1.caster_guid == ally))
+    end
+  end
+
+  # The unit that casts a proc's spell: the aura's caster, or the holder for Affinity's targets 17 and 18.
+  defp proc_caster(%{spell4_id: spell, proc: %{target: t}}, holder)
+       when spell in @affinity_spells and t in @holder_casts,
+       do: holder
+
+  defp proc_caster(aura, _holder), do: aura.caster_guid
+
+  @doc """
+  The unit a proc's spell is cast at: the event's other unit for targets 4 and 12, the aura's caster for
+  Affinity's 9 and 17, else the holder.
+  """
   @spec proc_target(map(), non_neg_integer(), non_neg_integer() | nil) :: non_neg_integer()
+  def proc_target(%{spell4_id: spell, proc: %{target: t}, caster_guid: caster}, _holder, _other)
+      when spell in @affinity_spells and t in @targets_caster,
+      do: caster
+
   def proc_target(%{proc: %{target: t}}, _holder, other) when t in @targets_other and is_integer(other), do: other
   def proc_target(_aura, holder, _other), do: holder
 
