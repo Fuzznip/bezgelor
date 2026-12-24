@@ -15313,7 +15313,8 @@ are not listed.
   (39274) and the Workbench (46239), their buttons and the units each names. **Chosen:** a difficulty brings
   its three holograms at once, at the level of the player who chose it, on the side of the platform away
   from the computer (17 m), and they go back beyond 30 m; they give no loot and no experience; choosing
-  again replaces them, and Deactivate or the end of the plug removes them. The adventure's and the dungeon's
+  again replaces them, and Deactivate or the end of the plug removes them. The two bars go with the plug
+  too, within 2 s. The adventure's and the dungeon's
   dummy stand in the armoury's west pit and the raids' in its east one, where the older dummies were
   recorded, one at a time in each; they are training dummies (Combat: creatures, "A training dummy"). The
   debuffs go on both. The raid's buffs have no duration, so they end when the player leaves the residence.
@@ -15330,7 +15331,7 @@ are not listed.
 - **The Tiki Lounge (plug 377)** (#1020): the Service Bell (Creature2 45840) and its three bartenders, the
   Lounge Events board (45957) with Speed Dating and Trivia Night, and three drinks. **Chosen:** a lounge opens
   with Mojo behind the bar and a Trivia Night, each time the plug is built or the residence starts; the bell and the
-  board change them, the board also ends the event, and all go with the plug; a bartender greets when chosen,
+  board change them, the board also ends the event, and all go with the plug, the two bars too; a bartender greets when chosen,
   and whoever comes within 6 m of the bell once a minute, with one of their own lines; no line is said while nobody
   is on the plot (25 m); the order and the pace of the evenings' lines (5 to 7 s apart, over
   again), the bell on the ground before the counter and the board before its sign, up to 1.5 m from the metres they
@@ -15421,7 +15422,8 @@ are not listed.
   20 s; the Stalker comes from 8 m away at the player's level and attacks them for two minutes,
   with his threat, a dying line and his line for when he kills the player; the letters use the
   later copies of the client's texts (414915 to 414932). One wish a day for each character at any
-  well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made;
+  well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made, or
+  with the plug;
   a character who has wished is told "The Wishing Well has granted your wish for today. Come back
   tomorrow." by the well and gets no bar; a wish costs nothing. The well unit, a NonPlayer unit
   drawn as the invisible man (21780), stands at eight places around the fountain's centre (its
