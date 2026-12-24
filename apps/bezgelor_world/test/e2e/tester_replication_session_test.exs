@@ -583,7 +583,7 @@ defmodule BezgelorWorld.E2E.TesterReplicationSessionTest do
     {client, lines, _} = slash(client, "tp next", 3_000)
 
     assert lines == [
-             "To Ellevar for 'The Face of Justice': Find $(creature=30256) in the Larallen Highlands"
+             "To Ellevar for 'The Face of Justice': Find Pyrius Octavian in the Larallen Highlands"
            ]
 
     {client, lines, _} = slash(client, "tp npc 30256", 3_000)
