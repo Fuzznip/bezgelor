@@ -142,6 +142,16 @@ defmodule BezgelorWorld.Loot.RollerTest do
     assert Enum.any?(kills(gargantua, 200, classes: [@warrior, @esper]), &(only.(gear_of(&1), @warrior) and only.(gear_of(&1), @esper)))
   end
 
+  test "every boss with a list of its own stands in Malgrave's world once; Gargantua comes with his event" do
+    {:ok, %{creature_spawns: captured}} = BezgelorData.Store.get_creature_spawns(1061)
+    ids = Enum.map(captured, & &1.creature_id) ++ Enum.map(BezgelorWorld.DesignedSpawns.for_world(1061), & &1.creature_id)
+    tables = Application.app_dir(:bezgelor_data, "priv/data/loot/imbuements.json") |> File.read!() |> Jason.decode!()
+
+    for {creature, _list} <- tables["bosses"], id = String.to_integer(creature), id != @gargantua do
+      assert Enum.count(ids, &(&1 == id)) == 1, "#{id}"
+    end
+  end
+
   test "every listed item has an imbuement the server offers" do
     tables = Application.app_dir(:bezgelor_data, "priv/data/loot/imbuements.json") |> File.read!() |> Jason.decode!()
     bosses = for {_creature, %{"items" => items}} <- tables["bosses"], item <- items, do: item["id"]

@@ -3762,11 +3762,21 @@ table or NF data has drop rates) and **to tune**.
   orange. Only items with an imbuement the server offers are taken. 131 offered items of 15 quests still have no
   source, neither a dropper that could be used nor a quest reward nor a vendor; `without_source` in the file counts
   them by quest. For 9504, 9534, 9539, 10142, 10464 and 10596 that is every item. One of the archive's bosses
-  (Quickclaw Assassin) is three Creature2 rows marked rare. Nothing is invented for them. Six of the bosses are not
-  placed in the world yet (Maldak, Flametongue, Slab, Final Flight, Growth, Fool's Gold), so their 45 items, among
-  them all 20 of quest 9529, cannot be had. Where: `tools/loot/imbuement_drops.py` -> `loot/imbuements.json`;
-  `Loot.boss_items/1`; `Loot.Roller`. Status: reference (who drops what, the weights), derived (the pool), designed
-  (the number of pieces).
+  (Quickclaw Assassin) is three Creature2 rows marked rare. Nothing is invented for them. Six of the bosses are in
+  none of the captures and are placed for this (next entry). Where: `tools/loot/imbuement_drops.py` ->
+  `loot/imbuements.json`; `Loot.boss_items/1`; `Loot.Roller`. Status: reference (who drops what, the weights), derived
+  (the pool), designed (the number of pieces).
+- **Six rares of Malgrave's north are placed: Maldak, Flametongue, Slab, Final Flight, Growth and Fool's Gold**
+  (2026-12-24; Creature2 54876, 54928, 54929, 54930, 54932 and 59851). NexusForever's captures have the other fifteen
+  rares with a list of their own but none of these, so 45 imbuement items could not be had, all 20 of quest 9529 among
+  them. Each stands once, where Jabbithole's users saw it most ([Datacube](https://datacube.nexus): the densest 8 m of
+  21 to 98 sightings). For the captured rares that stand still (Flood, The Enlightened, Bogus Fraz, Wretch the Impure)
+  the middle of the sightings lies 1 to 5 m from the capture. Flametongue and Final Flight stand beside and on the
+  rock that is there. Maldak was seen over 200 m, so he walked; his way is not known and he stands still. Respawn: 5
+  minutes, as every captured rare of the two zones. They fight with their auto attack alone, as the captured ones do:
+  what the archive lists for them (Fool's Gold: Explosive Debris, Smash, Crush, Brow Beat, Maelstrom, Rock Swipe) is
+  in no table here. Where: `designed_scenery.json`. Status: reference (the places), derived (the respawn), guess
+  (heights, facings, that each stands still).
 - **Smart loot:** 100% of gear rolls pick from what the looter can use, by class (Item2Category.itemProficiencyId ->
   ItemProficiency bit against Class.startingItemProficiencies) and by faction (Item2.faction2IdRequired); for a group,
   one random member's class and faction. Where: `Loot.Config` `smart_loot`. Status: designed, to tune.

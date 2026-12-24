@@ -7339,6 +7339,163 @@
    "role": "activate",
    "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
    "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54876,
+   "entity_type": 0,
+   "position": [
+    4270.0,
+    -986.0,
+    -4773.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 36414,
+   "outfit_info": 9842,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Maldak, in none of the captures. Reference: the place, the densest of the 74 places where Jabbithole's users saw it (creature 27014 on https://datacube.nexus; 5 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54928,
+   "entity_type": 0,
+   "position": [
+    4976.5,
+    -877.09,
+    -5377.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4182,
+   "display_info": 21716,
+   "faction1": 554,
+   "faction2": 554,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Flametongue, in none of the captures. Reference: the place, the densest of the 21 places where Jabbithole's users saw it (creature 26781 on https://datacube.nexus; 7 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain, aside of a prop) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54929,
+   "entity_type": 0,
+   "position": [
+    5386.0,
+    -877.38,
+    -4435.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4184,
+   "display_info": 21599,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Slab, in none of the captures. Reference: the place, the densest of the 25 places where Jabbithole's users saw it (creature 27056 on https://datacube.nexus; 12 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54930,
+   "entity_type": 0,
+   "position": [
+    5483.0,
+    -875.34,
+    -4225.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4184,
+   "display_info": 21584,
+   "faction1": 298,
+   "faction2": 298,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Final Flight, in none of the captures. Reference: the place, the densest of the 27 places where Jabbithole's users saw it (creature 26761 on https://datacube.nexus; 13 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain, aside of a prop) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54932,
+   "entity_type": 0,
+   "position": [
+    5605.0,
+    -850.75,
+    -5288.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4183,
+   "display_info": 21921,
+   "faction1": 1029,
+   "faction2": 1029,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Growth, in none of the captures. Reference: the place, the densest of the 66 places where Jabbithole's users saw it (creature 26754 on https://datacube.nexus; 27 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 59851,
+   "entity_type": 0,
+   "position": [
+    2648.0,
+    -923.31,
+    -6355.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2857,
+   "display_info": 30520,
+   "faction1": 310,
+   "faction2": 310,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Fool's Gold, in none of the captures. Reference: the place, the densest of the 98 places where Jabbithole's users saw it (creature 21650 on https://datacube.nexus; 40 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
   }
  ]
 }
