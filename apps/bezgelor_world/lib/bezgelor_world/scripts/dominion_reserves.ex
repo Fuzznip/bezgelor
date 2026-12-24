@@ -65,11 +65,12 @@ defmodule BezgelorWorld.Scripts.DominionReserves do
            ),
          false <- Context.spawned(ctx, {:projection, player, unit}) != [] do
       report = @copies[source].report
+      ride = Context.mount_guid(ctx, player, RemoteProbes.for_quest(@quest))
 
       # Whether that was the last one is seen once the use has counted.
       [
         {:use_unit, player, unit},
-        {:timer, {:counted, player}, 1},
+        {:timer, {:counted, player}, 1, ride},
         {:timer, {:appear, player, unit}, @appears_ms}
         | if(report, do: [{:timer, {:report, player, source}, @report_ms, report}], else: [])
       ]
@@ -114,15 +115,16 @@ defmodule BezgelorWorld.Scripts.DominionReserves do
   def on_timer({:gone, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
   def on_timer({:report, player, _source}, text, _ctx), do: [panel(player, text)]
 
-  def on_timer({:end, player}, _data, ctx) do
-    if Context.mounted(ctx, player) == RemoteProbes.for_quest(@quest),
-      do: [{:dismount, player}, panel(player, @terminating)],
-      else: :ok
+  def on_timer({:end, player}, ride, ctx) do
+    if is_integer(ride) and
+         Context.mount_guid(ctx, player, RemoteProbes.for_quest(@quest)) == ride,
+       do: [{:dismount, player}, panel(player, @terminating)],
+       else: :ok
   end
 
-  def on_timer({:counted, player}, _data, ctx) do
+  def on_timer({:counted, player}, ride, ctx) do
     if Context.quest_state(ctx, player, @quest) == QuestLog.state(:achieved),
-      do: [panel(player, @all_defenders), {:timer, {:end, player}, @ends_ms}],
+      do: [panel(player, @all_defenders), {:timer, {:end, player}, @ends_ms, ride}],
       else: :ok
   end
 

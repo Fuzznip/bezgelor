@@ -37,16 +37,17 @@ defmodule BezgelorWorld.Scripts.DetonatorDuplicates do
 
   def on_cast(player, @detonate, hit, ctx) do
     done = if hit?(ctx, hit, [@hut]), do: [{:advance_objective, player, @blast_step, 1}], else: []
-    done ++ [{:timer, {:blown, player}, @blown_ms}]
+    ride = Context.mount_guid(ctx, player, RemoteProbes.for_quest(@quest))
+    done ++ [{:timer, {:blown, player}, @blown_ms, ride}]
   end
 
   @impl true
-  def on_timer({:blown, player}, _data, ctx),
-    do:
-      if(Context.mounted(ctx, player) == RemoteProbes.for_quest(@quest),
-        do: [{:dismount, player}],
-        else: :ok
-      )
+  def on_timer({:blown, player}, ride, ctx) do
+    if is_integer(ride) and
+         Context.mount_guid(ctx, player, RemoteProbes.for_quest(@quest)) == ride,
+       do: [{:dismount, player}],
+       else: :ok
+  end
 
   defp hit?(ctx, hit, creature_ids) do
     Enum.any?(hit, fn guid ->

@@ -4183,11 +4183,16 @@ defmodule BezgelorWorld.Zone.Instance do
   # target still in the zone and alive (the client shows it on a unit it still has, 0x1405d79f0;
   # a dead one takes nothing, designed). A caster who left the zone lands nothing. A targeted hit
   # the terrain now keeps from its target does not land (`impact_actions/5`).
-  def handle_info({:spell_impact, guid, target, landed, blocked}, state) do
+  def handle_info({:spell_impact, guid, target, landed, blocked}, state),
+    do: handle_info({:spell_impact, guid, target, landed, blocked, nil}, state)
+
+  def handle_info({:spell_impact, guid, target, landed, blocked, ride}, state) do
     state =
       with true <- impact_target?(state, target),
            %{} = info <- Map.get(state.player_info, guid) do
-        landed = state |> impact_actions(guid, target, landed, blocked) |> still_piloting(info)
+        landed =
+          state |> impact_actions(guid, target, landed, blocked) |> still_piloting(info, ride)
+
         {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
@@ -10361,9 +10366,15 @@ defmodule BezgelorWorld.Zone.Instance do
     do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
 
   # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
-  defp perform_spell_action(_state, guid, _info, {:impact, delay_ms, target, landed, blocked}),
-    do:
-      Process.send_after(self(), {:spell_impact, guid, target, landed, blocked}, max(delay_ms, 0))
+  defp perform_spell_action(_state, guid, info, {:impact, delay_ms, target, landed, blocked}) do
+    ride = get_in(info, [:mount, :guid])
+
+    Process.send_after(
+      self(),
+      {:spell_impact, guid, target, landed, blocked, ride},
+      max(delay_ms, 0)
+    )
+  end
 
   defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms, channel}),
     do: Process.send_after(self(), {:spell_queued, guid, channel}, max(delay_ms, 0))
@@ -13994,10 +14005,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A look a vehicle's bar gives its pilot some time after the cast (Clone 32888: 4 s) does not land on one who is out of
   # it by then: the end of the ride has taken off what was there, and nothing would take this off.
-  defp still_piloting(landed, info) do
+  # A new vehicle can have the very same bar. Only the one that cast the spell can take its look.
+  defp still_piloting(landed, info, ride) do
     Enum.reject(landed, fn
       {:apply_aura, _guid, %{disguise: look, spell4_id: spell4_id}} when is_integer(look) ->
-        Mounts.vehicle_bar_spell?(spell4_id) and spell4_id not in Mounts.bar_spells(info[:mount])
+        Mounts.vehicle_bar_spell?(spell4_id) and
+          (not match?(%{guid: ^ride}, info[:mount]) or
+             spell4_id not in Mounts.bar_spells(info[:mount]))
 
       _ ->
         false
