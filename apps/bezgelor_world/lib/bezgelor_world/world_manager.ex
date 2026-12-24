@@ -75,7 +75,8 @@ defmodule BezgelorWorld.WorldManager do
   @character_index Module.concat(__MODULE__, SessionsByCharacter)
 
   # A visit outlives a WorldManager restart along with its zone and connection.
-  # The supervisor owns the table. Only WorldManager writes it.
+  # The supervisor owns the table. Only WorldManager registers owners.
+  # During an outage a connection can retire its own exact entry.
   @entries_table Module.concat(__MODULE__, MapEntries)
 
   ## Client API
@@ -148,7 +149,26 @@ defmodule BezgelorWorld.WorldManager do
   @doc "Release only the entry that ended, including a cancelled selection."
   @spec release_entry(entry_kind(), map()) :: :ok
   def release_entry(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref}) do
-    GenServer.cast(__MODULE__, {:release_entry, {kind, account, id}, self(), ref})
+    key = {kind, account, id}
+
+    case Process.whereis(__MODULE__) do
+      nil ->
+        # No worker can receive a cast. Logout holds the account lock and
+        # may only retire the visit that the connection actually finished.
+        ended = :ets.select_delete(@entries_table, [{{key, self(), ref, :_, :_}, [], [true]}])
+
+        if kind == :visit and ended == 1 do
+          :ets.match_delete(@entries_table, {{:account, account}, self(), id, :_, :_})
+        end
+
+        :ok
+
+      pid ->
+        GenServer.cast(pid, {:release_entry, key, self(), ref})
+    end
+  rescue
+    # The supervisor itself stopped and took the table with it.
+    ArgumentError -> :ok
   end
 
   def release_entry(_kind, _session), do: :ok
@@ -275,8 +295,14 @@ defmodule BezgelorWorld.WorldManager do
 
     # The old monitors died with the manager. Monitoring an owner that died
     # during the restart delivers a DOWN just like a later disconnect.
-    for {key, pid, ref, _, zone_key} <- :ets.tab2list(@entries_table) do
-      monitor_entry(key, pid, ref, zone_key)
+    for {key, pid, _, _, _} <- :ets.tab2list(@entries_table) do
+      # An outage logout can race this snapshot. Replace just the monitor,
+      # without recreating an entry that has since been retired.
+      monitor = :erlang.monitor(:process, pid, [{:tag, {:entry_down, key}}])
+
+      unless :ets.update_element(@entries_table, key, {4, monitor}) do
+        Process.demonitor(monitor, [:flush])
+      end
     end
 
     Logger.info("WorldManager started")
@@ -333,7 +359,7 @@ defmodule BezgelorWorld.WorldManager do
     # Only the last registered character can travel, even after a restart
     # clears the chat indexes. The account row holds its id and connection.
     key = {:account, account_id}
-    drop_entry(key)
+    demonitor_entry(:ets.lookup(@entries_table, key))
     monitor_entry(key, connection_pid, character_id, nil)
     state = put_session(state, account_id, session)
 

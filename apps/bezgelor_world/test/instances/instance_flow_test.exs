@@ -356,6 +356,11 @@ defmodule BezgelorWorld.Instances.FlowTest do
     after
       {:ok, _} = Supervisor.restart_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
     end
+
+    # The connection stays at character select. A restart must not revive the
+    # visit even though the old PID, character and map reference still match.
+    refute Connection.owns_world_session?(inside.session_data)
+    refute BezgelorWorld.WorldManager.owns_entry?(:visit, inside.session_data)
   end
 
   test "after WorldManager restarts, character select saves the visit and releases its place",
