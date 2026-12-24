@@ -175,23 +175,29 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   @spec index(Creatures.t()) :: [pad()]
   def index(%Creatures{} = creatures) do
     units = Creatures.list(creatures)
-    for creature <- units, pad = pad_of(creature), pad != nil, do: aimed(pad, units)
+    for creature <- units, pad = pad_of(creature), aimed = aimed(pad, units), do: aimed
   end
 
-  # A pad whose record names the places its units throw to (`jumps`) knows the unit that waits there: the spell's
-  # primary target. One with none there keeps nil and casts as any other pad does.
+  # The jumps table gives each directed platform's landing point to the nearest tenth
+  # of a metre. A neighbouring target can be only 1.1 m away. If the matching unit is
+  # missing, leave the platform out of the index instead of aiming at the rider.
   defp aimed(%{creature_id: creature_id, position: {x, _, z}} = pad, units) do
-    with %{jump_target_id: target_id, jumps: jumps} <- record(creature_id),
-         %{to: [tx, ty, tz]} <- Enum.find(jumps, &(abs(&1.x - x) <= @same_place and abs(&1.z - z) <= @same_place)),
-         # (The nearest: two of the tower's targets hang 1.1 m apart.)
-         [_ | _] = waiting <- for(%{entity: %{creature_id: ^target_id} = entity} <- units, do: entity),
-         %{guid: guid, position: position} <- Enum.min_by(waiting, &distance(&1.position, {tx, ty, tz})),
-         true <- distance(position, {tx, ty, tz}) <= @same_place do
-      Map.put(pad, :jump_to, guid)
-    else
-      _ -> pad
+    case record(creature_id) do
+      %{jump_target_id: target_id, jumps: jumps} ->
+        with %{to: to} <- Enum.find(jumps, &(abs(&1.x - x) <= @same_place and abs(&1.z - z) <= @same_place)),
+             %{entity: target} <- Enum.find(units, &landing?(&1.entity, target_id, to)) do
+          %{pad | jump_to: target.guid}
+        end
+
+      _ ->
+        pad
     end
   end
+
+  defp landing?(%{creature_id: id, position: {x, y, z}}, id, [tx, ty, tz]),
+    do: round(x * 10) == round(tx * 10) and round(y * 10) == round(ty * 10) and round(z * 10) == round(tz * 10)
+
+  defp landing?(_entity, _id, _to), do: false
 
   @doc """
   `state` with the zone's pads: the list (`:speed_pads`, `index/1`) and, for `near/3`, the standing
@@ -610,7 +616,13 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   end
 
   defp live?(state, pad) do
-    case Creatures.get(state.zone_creatures, pad.guid, System.monotonic_time(:millisecond)) do
+    now = System.monotonic_time(:millisecond)
+    target = Map.get(pad, :jump_to)
+    live_unit?(state, pad.guid, now) and (is_nil(target) or live_unit?(state, target, now))
+  end
+
+  defp live_unit?(state, guid, now) do
+    case Creatures.get(state.zone_creatures, guid, now) do
       nil -> false
       creature -> not AI.dead?(creature.ai) and not Map.get(creature, :despawned, false)
     end
