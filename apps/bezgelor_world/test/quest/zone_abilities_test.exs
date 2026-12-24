@@ -65,6 +65,14 @@ defmodule BezgelorWorld.Quest.ZoneAbilitiesTest do
     for objective <- [9915, 9916, 9917], do: assert(ZoneAbilities.spell_for(objective) == nil)
     assert BezgelorData.Store.action_bar_shortcut(271, 0) == {7, 33_665}
 
+    {:ok, quest} = BezgelorWorld.Quest.Info.get(6440)
+    ctx = %{members: %{}, effects: MapSet.new(), events: %{}}
+
+    for id <- [9915, 9916, 9917] do
+      objective = Enum.find(quest.objectives, &(&1.id == id))
+      assert BezgelorWorld.Sweep.Semantics.route(objective, ctx) == :quest_script
+    end
+
     log = QuestLog.new([%{id: 6440, state: 1, flags: 2, objectives: [1, 0, 0, 0], reset: nil}])
     refute Abilities.allowed?(log, 33_665)
   end
