@@ -2319,7 +2319,7 @@
         },
         "dataBits03": {
           "name": "interrupt armor removed",
-          "meaning": "Interrupt armor points this CC removes (1 in 4,424 rows; 0, 2, 5, -1 in others). Our InterruptArmor takes this many points (1 for 0 and -1, not established) when a CC of its fixed list of interrupting states is blocked.",
+          "meaning": "Interrupt armor points this CC removes (1 in 4,424 rows; 0, 2, 5, -1 in others). Our InterruptArmor takes this many points when a CC of its fixed list of interrupting states is blocked; none for a PositionSwitch or Interrupt row with 0, and 1 for the other rows with 0 and for -1 (not established).",
           "status": "probable",
           "hypotheses": [
             {
@@ -2346,13 +2346,19 @@
               "kind": "client-table",
               "source": "en-US ability tooltips (texts.json)",
               "note": "154 tooltips print it: \"Destroys $(eff=53673.data03rawint) Interrupt Armor\""
+            },
+            {
+              "kind": "client-table",
+              "source": "Spatial Shift, Spell4Effects 77340, 216100 and 53673; text 196088",
+              "note": "the PositionSwitch and the Interrupt hold 0 and the Disorient 1; the tooltip prints the Disorient's value alone, so the two rows with 0 take none"
             }
           ],
           "consumers": [
             "BezgelorWorld.Spell.InterruptArmor"
           ],
           "tests": [
-            "apps/bezgelor_world/test/combat/paralytic_surge_armor_test.exs"
+            "apps/bezgelor_world/test/combat/paralytic_surge_armor_test.exs",
+            "apps/bezgelor_world/test/spell/spatial_shift_test.exs"
           ],
           "special_cases": [],
           "next_experiment": "On a yeti with 2 interrupt armor, use an ability whose tooltip says \"Destroys 2 Interrupt Armor\": both pips should go (#234)."

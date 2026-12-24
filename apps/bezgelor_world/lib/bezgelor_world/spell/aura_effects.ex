@@ -487,6 +487,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         |> listed(t, index, effect, effect_id)
         |> add_action({:interrupt_cast, t.unit.guid})
         |> cc_move(cc, effect, effect_id, t, spell4)
+        |> position_switch(cc, effect, t, caster)
 
       true ->
         acc |> listed(t, index, effect, effect_id) |> cc_move(cc, effect, effect_id, t, spell4)
@@ -1123,6 +1124,28 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp cc_move(acc, _cc, _effect, _effect_id, _t, _spell4), do: acc
+
+  # A PositionSwitch (19) of a player's spell on its primary target (Spatial Shift, "Position Swap a
+  # foe", text 196088): the two change places. The row holds no place, so the zone reads both when the
+  # swap lands. Not a gathering node (entity type 5, a fixed object). Creatures' rows are left alone:
+  # some take every unit of a telegraph (Face in the Crowd 44447), and which one changes places is not
+  # known. Designed (docs/design/designed-values.md, "Spatial Shift").
+  @cc_position_switch 19
+  @primary_target 0x02
+
+  defp position_switch(
+         acc,
+         @cc_position_switch,
+         %{targetFlags: @primary_target},
+         %{unit: unit},
+         %{type: :player} = caster
+       ) do
+    if Map.get(unit, :alive?, true) and Map.get(unit, :entity_type) != 5,
+      do: add_action(acc, {:swap_positions, caster.guid, unit.guid}),
+      else: acc
+  end
+
+  defp position_switch(acc, _cc, _effect, _t, _caster), do: acc
 
   defp moves_targets_itself?(spell_id) when is_integer(spell_id) do
     spell_id
