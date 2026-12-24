@@ -153,6 +153,29 @@ defmodule BezgelorWorld.Housing.InteriorOptionsTest do
     assert shown() == left
   end
 
+  test "a purchase from before rooms were saved can be applied in two rooms without another debit", ctx do
+    before = Inventory.get_currency(ctx.owner.id, :gold)
+    {:ok, _} = Db.update(ctx.rid, %{unlocked_wallpapers: [@wood]})
+    legacy = %{decor_type: 3, hook_index: 2, decor_info_id: @wood, plot_index: 0}
+    assert {:ok, [%{zone_id: 0}]} = Db.insert_decor(ctx.rid, [legacy])
+
+    {world, instance} = ctx.key
+    Instances.force_reset(ctx.key)
+    InstanceSupervisor.stop_instance(world, instance)
+    _ = shown()
+    {state, key} = at_home(ctx.connection, ctx.owner)
+    reloaded = %{ctx | state: state, key: key}
+    assert stored(ctx.rid) == %{{0, 2} => @wood}
+    choose(reloaded, @hall, 2, @wood)
+    choose(reloaded, @room, 2, @wood)
+
+    expected = %{{@hall, 2} => @wood, {@room, 2} => @wood}
+    assert stored(ctx.rid) == expected
+    assert shown() == expected
+    assert Db.get(ctx.rid).unlocked_wallpapers == [@wood]
+    assert Inventory.get_currency(ctx.owner.id, :gold) == before
+  end
+
   test "an option with no room spends nothing and leaves the whole request unapplied", ctx do
     before = Inventory.get_currency(ctx.owner.id, :gold)
     home = Db.load(ctx.rid)
