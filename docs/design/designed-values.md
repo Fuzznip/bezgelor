@@ -2345,6 +2345,11 @@ Within each area the most gameplay-relevant entries come first.
 - **Transference heals its caster** by the damage dealt times dataBits05 (a
   float, 1.0 in the kits), per hit and per DoT tick; only player casters.
   Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
+- **When a Transference lands:** a player's instant row later than its spell's earliest row lands at its own
+  delayTime, damage, log entry and heal together (Psychic Frenzy from its fourth tier 200 ms, Nano Virus at its
+  eighth 300 ms); the client gives the type no other timing. A creature's row lands with the execution. No
+  recording confirms either. Where: `spell/caster.ex` `transference_delay/3`. Status: derived (the delay),
+  designed (players only).
 - **ModifyAbilityCharges:** dataBits00 a Spell4Base, dataBits01 the charges
   added (capped at the held rank's maximum). Where: `spell/support_effects.ex`,
   `spell/charges.ex` `add/3`. Status: designed (from the Onslaught rows).

@@ -5923,7 +5923,8 @@ defmodule BezgelorWorld.Spell.Caster do
       ] and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
-        timing = go_timing(HitTiming.timing(effect, spell4, caster_unit), effect, params)
+        timing = HitTiming.timing(effect, spell4, caster_unit) || transference_delay(effect, spell4, caster_unit)
+        timing = go_timing(timing, effect, params)
 
         # DistributedDamage (Warrior Rive, Stalker Maelstrom; no handler before, so they did no
         # damage): the units the row hits share its damage evenly. Designed split.
@@ -6062,6 +6063,22 @@ defmodule BezgelorWorld.Spell.Caster do
       _ -> nil
     end
   end
+
+  # A player's instant Transference row lands at its own delayTime when the spell has an earlier row:
+  # the client times no result for the type (`HitTiming` has none), so the row's delay is all there is.
+  # Psychic Frenzy from its fourth tier (55377) puts its Proc "Focus Add" (36163) on the caster at
+  # 0 ms and strikes at 200 ms; landed with the execution, the first blade of a chain struck before
+  # the proc was on and gave no Psi Point (#2911). Up to the third tier the strike is a Damage row,
+  # timed by the swing. Creatures' rows land with the execution, as before.
+  defp transference_delay(%{effectType: @effect_transference} = effect, spell4, %{type: :player}) do
+    late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
+
+    if late > 0 and (Map.get(effect, :tickTime) || 0) == 0,
+      do: %{missile: nil, animation_ms: late},
+      else: nil
+  end
+
+  defp transference_delay(_effect, _spell4, _caster), do: nil
 
   # Shield Surge gives the capacity proxy an earlier row delay. Resolve the heal
   # at its own delay, with the target's shield state at impact rather than at Go.
