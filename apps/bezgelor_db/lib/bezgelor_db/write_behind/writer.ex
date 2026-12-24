@@ -17,6 +17,12 @@ defmodule BezgelorDb.WriteBehind.Writer do
   the commit, never inside the transaction. Every transaction starts with
   `SET LOCAL synchronous_commit TO OFF` unless `async_commit` is false.
 
+  A write that fails because **the database cannot be reached** (no connection
+  free in the pool, the connection lost, PostgreSQL shutting down or starting)
+  is not at fault: it is not counted towards `max_attempts` and is never
+  dropped for it. It waits, with the same backoff up to `max_backoff_ms`, and
+  runs again for as long as it takes; the jobs behind it wait with it, in order.
+
   The jobs are in `BezgelorDb.WriteBehind.Tables`, not in this process, so
   nothing is lost when a writer stops or crashes. A writer with nothing to do
   for `idle_ms` stops: it registers as draining, unregisters its name, runs
@@ -69,6 +75,8 @@ defmodule BezgelorDb.WriteBehind.Writer do
       character_id: character_id,
       waiters: [],
       attempts: 0,
+      # Tries in a row that could not reach the database (not counted as attempts).
+      outage: 0,
       backoff: false,
       # After a failed batch: one job at a time up to (and with) this seq.
       single_until: nil,
@@ -180,7 +188,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
         # Each job in a nested transaction: a job that rolled back one of its own
         # comes back as an error here, before another query runs on the
         # connection (DBConnection disconnects on a query in a rolled-back transaction).
-        case Repo.transaction(fn -> ok_or_rollback(attempt(job)) end) do
+        case Repo.transaction(fn -> ok_or_rollback(attempt(job, &reason_of/1)) end) do
           {:ok, :ok} -> {seq, job, :ok, now() - t0}
           {:error, reason} -> Repo.rollback({job.what, reason})
         end
@@ -224,7 +232,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
         written(job, cid, took, committed, size)
     end)
 
-    %{state | attempts: 0}
+    %{state | attempts: 0, outage: 0}
   end
 
   defp written(job, cid, took, committed, size) do
@@ -249,7 +257,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
     else
       started = now()
 
-      result = transaction(state, fn -> ok_or_rollback(attempt(job)) end)
+      result = transaction(state, fn -> ok_or_rollback(attempt(job, &reason_of/1)) end)
 
       case result do
         {:ok, :ok} ->
@@ -257,12 +265,39 @@ defmodule BezgelorDb.WriteBehind.Writer do
           Tables.delete_job(cid, seq)
           call_after(job, :ok)
           written(job, cid, took, now(), 1)
-          %{state | attempts: 0}
+          %{state | attempts: 0, outage: 0}
 
         {:error, reason} ->
           failed(state, seq, job, reason)
       end
     end
+  end
+
+  # The first wait is logged, then one in this many: every character's writer says the same thing.
+  @outage_log_every 12
+
+  # The database could not be reached: the write waits for it and stays in the queue.
+  defp failed(state, _seq, job, {:database_unreachable, message}) do
+    cid = state.character_id
+    outage = state.outage + 1
+    delay = backoff_ms(state, outage)
+
+    if outage == 1 or rem(outage, @outage_log_every) == 0 do
+      Logger.warning(
+        "[WriteBehind] the database cannot be reached: #{job.what} for character #{cid} and the writes " <>
+          "behind it wait (try #{outage}, the next in #{delay} ms): #{message}"
+      )
+    end
+
+    :telemetry.execute([:bezgelor_db, :write_behind, :retried], %{count: 1}, %{
+      tag: job.tag,
+      character_id: cid,
+      what: job.what,
+      reason: :database_unreachable
+    })
+
+    Process.send_after(self(), :retry, delay)
+    %{state | outage: outage, backoff: true}
   end
 
   defp failed(state, seq, job, reason) do
@@ -285,13 +320,9 @@ defmodule BezgelorDb.WriteBehind.Writer do
         reason: reason
       })
 
-      %{state | attempts: 0}
+      %{state | attempts: 0, outage: 0}
     else
-      delay =
-        min(
-          state.settings[:base_backoff_ms] * Integer.pow(2, attempts - 1),
-          state.settings[:max_backoff_ms]
-        )
+      delay = backoff_ms(state, attempts)
 
       Logger.warning(
         "[WriteBehind] #{job.what} for character #{cid} failed (attempt #{attempts}/#{max}), retrying in #{delay} ms: #{inspect(reason, limit: 8)}"
@@ -304,9 +335,31 @@ defmodule BezgelorDb.WriteBehind.Writer do
       })
 
       Process.send_after(self(), :retry, delay)
-      %{state | attempts: attempts, backoff: true}
+      %{state | attempts: attempts, outage: 0, backoff: true}
     end
   end
+
+  # The wait before try `n + 1`: `base_backoff_ms` doubling, up to `max_backoff_ms`
+  # (the exponent is capped: an outage can last thousands of tries).
+  defp backoff_ms(state, n) do
+    min(
+      state.settings[:base_backoff_ms] * Integer.pow(2, min(n - 1, 16)),
+      state.settings[:max_backoff_ms]
+    )
+  end
+
+  # What a raised error becomes as a failure's reason: `{:database_unreachable, message}` when it says the
+  # database could not be reached, its message otherwise. No connection free in the pool and a lost
+  # connection are DBConnection.ConnectionError; PostgreSQL going down or coming up answers with the codes below.
+  @going_or_coming [:admin_shutdown, :crash_shutdown, :cannot_connect_now]
+
+  defp reason_of(%DBConnection.ConnectionError{} = error),
+    do: {:database_unreachable, Exception.message(error)}
+
+  defp reason_of(%Postgrex.Error{postgres: %{code: code}} = error) when code in @going_or_coming,
+    do: {:database_unreachable, Exception.message(error)}
+
+  defp reason_of(error), do: Exception.message(error)
 
   # -- transactions -------------------------------------------------------------------
 
@@ -327,7 +380,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
           fun.()
         end)
       rescue
-        error -> {:error, Exception.message(error)}
+        error -> {:error, reason_of(error)}
       catch
         :exit, reason -> {:error, {:exit, reason}}
         :throw, value -> {:error, {:throw, value}}
@@ -341,15 +394,16 @@ defmodule BezgelorDb.WriteBehind.Writer do
   defp ok_or_rollback({:error, reason}), do: Repo.rollback(reason)
 
   @doc false
-  # Run a job's function: `:ok` or `{:error, reason}`.
-  def attempt(job) do
+  # Run a job's function: `:ok` or `{:error, reason}`. A raised error's reason is its
+  # message; the writer passes `raised` to tell an unreachable database apart.
+  def attempt(job, raised \\ &Exception.message/1) do
     case job.fun.() do
       {:error, reason} -> {:error, reason}
       :error -> {:error, :error}
       _ -> :ok
     end
   rescue
-    error -> {:error, Exception.message(error)}
+    error -> {:error, raised.(error)}
   catch
     :exit, reason -> {:error, {:exit, reason}}
     :throw, value -> {:error, {:throw, value}}
@@ -385,7 +439,8 @@ defmodule BezgelorDb.WriteBehind.Writer do
         state = next(state, seq, job)
 
         if state.backoff do
-          Process.sleep(min(state.settings[:base_backoff_ms] * state.attempts, 1_000))
+          tries = max(state.attempts, state.outage)
+          Process.sleep(min(state.settings[:base_backoff_ms] * tries, 1_000))
           run_all(%{state | backoff: false})
         else
           run_all(state)
