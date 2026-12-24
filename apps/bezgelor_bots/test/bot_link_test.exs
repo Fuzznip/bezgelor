@@ -406,10 +406,14 @@ defmodule BezgelorBots.BotLinkTest do
       assert {_, [^bot]} = attach(program, [name])
     end
 
+    # A parked bot refuses the request before it can check the target or ability.
+    @tag bots: [activity: %{throttle: false}]
     test "what cannot be done is said", %{port: port} do
       {program, _} = sign_in(port, person().token)
       {program, [%{"character" => name}]} = create(program, [@warrior])
       {program, [bot]} = attach(program, [name])
+
+      assert %{tier: "warm"} = Body.info(Body.whereis(character_id(bot)))
 
       for {intent, reason} <- [
             {%{intent: "dance"}, "unknown_intent"},
