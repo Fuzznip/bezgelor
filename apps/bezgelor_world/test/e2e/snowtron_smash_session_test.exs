@@ -110,7 +110,7 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
       {x, y, z} = city.at
       first = GroupRun.move(first, {x + 4.0, y, z + 3.0})
       guid = snowtron_guid(zone, city)
-      assert :ok = Instance.activity(zone, {:start, city.event, :gm})
+      start_run(zone, city)
 
       first = await_button(first, city, "the player in the ring as the run started")
       first = throw_snowball(first, 1, city)
@@ -142,7 +142,7 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
       zone = capital(city)
 
       early = for dz <- [3.0, -3.0], do: player(port, city, {4.0, 0.0, dz})
-      assert :ok = Instance.activity(zone, {:start, city.event, :gm})
+      start_run(zone, city)
       early = Enum.map(early, &with_button(&1, city, "a player in the ring as the run started"))
 
       # the meter opens for one player, and the second one's first hit raises it
@@ -172,7 +172,7 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
     {x, y, z} = city.at
     alone = %{alone | client: GroupRun.move(alone.client, {x + 4.0, y, z + 3.0})}
     guid = snowtron_guid(zone, city)
-    assert :ok = Instance.activity(zone, {:start, city.event, :gm})
+    start_run(zone, city)
     alone = with_button(alone, city, "the player in the ring as the run started")
 
     [alone] = throw_until_won([alone], 1, city)
@@ -199,7 +199,7 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
 
     {ring, ring_id} = enter(port, city, {4.0, 0.0, 3.0})
     {far, far_id} = enter(port, %{city | zone: @auroria, at: @kel_voreth}, {0.0, 0.0, 0.0})
-    assert :ok = Instance.activity(zone, {:start, city.event, :gm})
+    start_run(zone, city)
 
     assert until(fn -> music?(zone, ring_id) end), "the player in the ring doesn't hear the event's music"
 
@@ -247,6 +247,33 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
   defp far_away(%{at: {x1, _, z1}}) do
     {x2, _, z2} = @kel_voreth
     round(:math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2)))
+  end
+
+  for {name, city} <- [{"Illium", @illium}, {"Thayd", @thayd}] do
+    @city city
+    test "#{name}: a snowball counts when Winterfest starts in a running capital", %{port: port} do
+      city = @city
+      zone = capital(city)
+      :ok = LiveEvents.override("winterfest", :off)
+      refute snowtron(zone, city)
+
+      :ok = LiveEvents.override("winterfest", :on)
+      assert snowtron(zone, city)
+      {client, id} = enter(port, city, {4.0, 0.0, 3.0})
+      {x, y, z} = city.at
+      client = GroupRun.move(client, {x + 4.0, y, z + 3.0})
+      start_run(zone, city)
+
+      client =
+        client
+        |> await_button(city, "the player after the festival started")
+        |> throw_snowball(1, city)
+        |> await_hits(city, 1, "the first snowball after the festival started")
+
+      assert meter(%{client: client}, city) == {39, 40}
+      assert [^id] = throwers(zone, city)
+      TestClient.close(client)
+    end
   end
 
   defp player(port, city, offset) do
@@ -322,13 +349,12 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
 
   defp item_count(character_id), do: length(Inventory.get_items(character_id))
 
-  defp snowtron_guid(zone, city) do
-    unit =
-      Instance.creatures_in_range(zone, city.at, 3.0, true)
-      |> Enum.find(&(&1.entity.creature_id == city.snowtron))
-
-    unit.entity.guid
+  defp snowtron(zone, city) do
+    Instance.creatures_in_range(zone, city.at, 3.0, true)
+    |> Enum.find(&(&1.entity.creature_id == city.snowtron))
   end
+
+  defp snowtron_guid(zone, city), do: snowtron(zone, city).entity.guid
 
   # Only the health-hiding UI bit changes. Thayd already adds 0x40000000 to the first word.
   defp assert_health_visible(client, guid, city) do
@@ -382,6 +408,13 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
           do: {left, max}
 
     List.last(updates)
+  end
+
+  # A capital already running at the start of the test stays up afterwards. A test that
+  # ends mid-run must leave it free for the next event, even if an assertion failed.
+  defp start_run(zone, city) do
+    assert :ok = Instance.activity(zone, {:start, city.event, :gm})
+    on_exit(fn -> Instance.activity(zone, {:stop, city.event, :reset}) end)
   end
 
   # The capital's open-world instance with its captured spawns, and the festival's Snowtron standing in it.

@@ -18,14 +18,20 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
 
   alias BezgelorWorld.LiveEvents
   alias BezgelorWorld.Quest.Relations
-  alias BezgelorWorld.Zone.Creatures
+  alias BezgelorWorld.Zone.{Creatures, ScriptHooks}
 
   # Our value, the respawn time of most units of the live events (docs/design/designed-values.md).
   @return_ms 30_000
 
-  @doc "The zone `state` as the events want it now: `{state, guids of the units put up}`."
-  @spec sync(map()) :: {map(), [non_neg_integer()]}
-  def sync(%{instance_id: 1} = state) do
+  @doc """
+  The zone as the events want it now, and the guids of the units put up.
+  At startup `ScriptHooks.zone_loaded/2` loads all creature scripts together. A running
+  zone passes its effect handler so only the units that come and go change scripts.
+  """
+  @spec sync(map(), function() | nil) :: {map(), [non_neg_integer()]}
+  def sync(state, effect \\ nil)
+
+  def sync(%{instance_id: 1} = state, effect) do
     hand_ins = hand_in_defs(state.zone_id)
 
     wanted =
@@ -43,17 +49,19 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
           into: MapSet.new(),
           do: key
 
-    creatures =
+    state =
       for {key, {guid, _position}} <- standing,
           not MapSet.member?(staying, key),
-          reduce: state.zone_creatures do
-        cs -> Creatures.remove(cs, guid)
+          reduce: state do
+        state ->
+          state = if effect, do: ScriptHooks.detach_creature(state, guid, effect), else: state
+          %{state | zone_creatures: Creatures.remove(state.zone_creatures, guid)}
       end
 
     {creatures, added} =
       for {key, spawn_def} <- Enum.sort(wanted),
           not MapSet.member?(staying, key),
-          reduce: {creatures, []} do
+          reduce: {state.zone_creatures, []} do
         {cs, added} ->
           case Creatures.spawn_dynamic(cs, spawn_def) do
             {{:ok, guid}, cs} ->
@@ -73,10 +81,12 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
       |> Map.put(:zone_creatures, creatures)
       |> Map.put(:event_hand_ins, units_of(creatures, hand_ins))
 
-    {state, Enum.reverse(added)}
+    added = Enum.reverse(added)
+    state = if effect, do: ScriptHooks.attach_creatures(state, added, effect), else: state
+    {state, added}
   end
 
-  def sync(state), do: {state, []}
+  def sync(state, _effect), do: {state, []}
 
   @doc """
   The spawn definitions of the events that are off in `world_id` whose creature takes in a quest
