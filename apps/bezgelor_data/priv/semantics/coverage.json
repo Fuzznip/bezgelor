@@ -4872,8 +4872,8 @@
       "errors": [],
       "handled": 508,
       "routes": {
-        "location": 500,
-        "quest_script": 2,
+        "location": 498,
+        "quest_script": 4,
         "ride": 1,
         "spell_effect": 2,
         "zone_area": 3
@@ -4921,8 +4921,8 @@
       "handled": 152,
       "routes": {
         "event": 1,
-        "public_event": 104,
-        "quest_script": 45,
+        "public_event": 102,
+        "quest_script": 47,
         "spell_effect": 1,
         "undriven": 1
       },
