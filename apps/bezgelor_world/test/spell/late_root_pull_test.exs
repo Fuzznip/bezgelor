@@ -189,7 +189,7 @@ defmodule BezgelorWorld.Spell.LateRootPullTest do
       players = :sys.get_state(pid).player_info
 
       rooted? = fn guid ->
-        Enum.any?(players[guid].auras, fn {_, aura} -> aura[:cc_state] == @root end)
+        Enum.any?(Map.get(players[guid], :auras, %{}), fn {_, aura} -> aura[:cc_state] == @root end)
       end
 
       assert rooted?.(victim) == unquote(not ended?)
