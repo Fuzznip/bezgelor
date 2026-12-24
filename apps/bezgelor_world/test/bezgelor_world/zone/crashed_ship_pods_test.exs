@@ -38,6 +38,8 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
           health: 5_000_000
         )
 
+      assert {:ok, %{max_health: 5_000_000}} = Instance.get_entity(zone, guid)
+
       freed = Enum.map(ship.freed, &elem(&1, 0))
       who = freed ++ ship.corrupted
       before = who_guids(zone, who, at)
@@ -61,6 +63,8 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
       corrupted = for u <- new.(), u.entity.creature_id in ship.corrupted, do: u.entity.guid
       attackers = fn -> for u <- new.(), Map.has_key?(u.ai.threat_table, guid), do: u.entity.guid end
       assert corrupted == [] or eventually(fn -> attackers.() != [] end, 5_000)
+      assert {:ok, %{health: health}} = Instance.get_entity(zone, guid)
+      assert health > 0
 
       # The freed ones go, the enemies stay.
       assert eventually(fn -> Enum.sort(Enum.map(new.(), & &1.entity.guid)) == Enum.sort(corrupted) end, 20_000)
