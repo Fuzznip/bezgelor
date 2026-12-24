@@ -2645,6 +2645,28 @@ Within each area the most gameplay-relevant entries come first.
   tooltips say the same ("closest enemy and the enemies near it"), and three reports. Where:
   `spell/caster.ex` `circle_at_proxy_target/3`.
   Status: derived.
+- **A chain bounces to another unit, and counts its caster's own stacks** (2026-12-24, GitHub #2911). Chain
+  Lightning (Tier 8 Electrocute) is two spells, 70410 and 80424: each hurts its primary target, casts the other
+  at a telegraph target 1 ms later (Proxy rows 212966 and 212967) while Prerequisite 37947 holds (type 60: fewer
+  than 5 stacks of 80425), and puts a stack of 80425 on its caster. (1) A type 60 condition in a damage, vital,
+  transference or proxy row's prerequisiteIdCasterApply takes the caster itself as the other unit, as in a caster
+  persistence condition; with no other unit it never held. A type 130 one (a spell the other unit cast) does the
+  same: Steadfast casts Evasion 87860 once more under the Stalker's own Furor rune set (row 229998, Prerequisite
+  44160), as the set's text 708866 says ("builds an additional ... stack"). (2) The unit just hit is not one of
+  the units the spell's circle (constraints 420: 5 m, 1 target, Random) chooses from, nor a telegraph target:
+  counted, the chain hit the same foe again and split in two. So a chain is at most 6 hits, a lone foe takes
+  one, and the chain may come back to a foe it left. A spell is a chain when it and a second spell cast each
+  other by Proxy rows aimed at telegraph targets alone: also the weapon runes' Chain Lightning (81816, 81818) and
+  Rejuvenating Bonds (81906, 81909). Known gap: the bounce rows of Rejuvenating Bonds (215497, 215504) also ask
+  Prerequisite 38288 of their target (type 103 twice: not under effect 215509 or 215510, which each heal puts on
+  its target for 30 ms), so an ally just healed is not healed again. The server has no rule for type 103 and does
+  not check it, so the chain would go back and forth between two allies. The rune does not fire
+  today (81905's trigger 147 is open to the AMPs in `Spell.Procs` `@heal_crit_amps` alone); 38288 must be
+  enforced before that proc is enabled. Basis: the rows; text 489811, "bounces up to $(spell=80425.sc) times between foes within $(spell=70410.aoeMax)m of each other"
+  (stack group 1504, cap 5), and texts 694444 and 694808 for the runes. That the next unit is
+  another one is our reading of "between foes"; no row says so. Where: `spell/caster.ex` `caster_apply?/2` and
+  `select_targets/5`, `spell/aoe_targets.ex` `chain?/1`. Test: `test/spell/chain_bounce_test.exs`.
+  Status: derived.
 - **A Soldier's SWAT tool hits round the unit it is thrown at** (2026-12-11, issue 992, reports 270, 1381, 1884,
   1907, 1960). The Burrow Buster Grenade (28564, "SWAT: Fire in the Hole", path mission 1028) has no
   Spell4Telegraph row; its damage (effect 50106) aims at telegraph targets only (0x4) and its Spell4AoeTarget
