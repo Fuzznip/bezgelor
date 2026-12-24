@@ -26,6 +26,7 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
   @dominion 7664
   @exile 8054
   @vehicle_slot 0
+  @propane 57_794
   @stomp 42_050
   @root 40_961
   @call 61_038
@@ -166,6 +167,30 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     met = fn id, creature -> Prerequisite.handled?(id) and Prerequisite.met?(id, %{creature_id: creature}, %{}) end
     assert for(id <- [20_339, 20_340, 33_930], do: met.(id, @leacher)) == [true, false, true]
     assert for(id <- [20_339, 20_340, 33_930], do: met.(id, @mauler)) == [false, true, true]
+  end
+
+  test "neither disembark nor the mount key lets the pilot out of a fighting vehicle" do
+    zone = zone()
+    {_id, guid} = player(zone, @exile, [1, 0, 0], FlankTanks.tank(@exile).arrival)
+    seat(zone, guid, @exile)
+    vehicle = riding(zone, guid).guid
+    Instance.dismount(zone, guid)
+    assert %{guid: ^vehicle} = riding(zone, guid)
+
+    # The Equivar press from the mount slot, as in MountTest.
+    {:ok, %{base_spell_id: base}} = BezgelorData.Store.get(:spells, 2823)
+
+    Instance.cast_spell(zone, guid, %{
+      spell4_base_id: base,
+      tier: 1,
+      target_id: guid,
+      client_cast_id: 1509,
+      confirm_cast: true,
+      released: true,
+      mount_slot: true
+    })
+
+    assert %{guid: ^vehicle} = riding(zone, guid)
   end
 
   test "a duel takes its pilot out of the tank" do
@@ -416,6 +441,86 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     press = %{set: @vehicle_slot, index: 1, target: riding(zone, guid).guid, position: nil, client_cast_id: 1}
     assert Instance.bar_button(zone, guid, press) == :cast
     assert eventually(fn -> state(zone).zone_creatures.creatures[strain].entity.health < full end, 8_000)
+  end
+
+  for ride <- [:intact, :destroyed, :replaced] do
+    test "Propane Blast's next pulse with the tank #{ride}" do
+      ride = unquote(ride)
+      {world, instance} = zone = zone()
+      {x, y, z} = at = FlankTanks.tank(@exile).arrival
+      {_id, guid} = player(zone, @exile, [1, 0, 0], at)
+      seat(zone, guid, @exile)
+      tank = riding(zone, guid)
+      # TelegraphDamage 8478 points down -Z at yaw zero.
+      act(zone, [{:spawn, @leacher, {x, y, z - 8.0}, tag: :strain, level: 46}])
+      [%{entity: %{guid: foe, health: full}}] = creatures_of(zone, @leacher, at, 30.0)
+
+      # Deliver the two executions in one zone turn. Neither a timer nor the Leacher's
+      # movement can get between them. Send the packets straight to the test for that turn.
+      test = self()
+
+      state =
+        :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
+          connection = state.player_info[guid].connection
+          state = put_in(state.player_info[guid].connection, test)
+          state = update_in(state.zone_creatures.creatures[foe].entity, &Map.put(&1, :properties, %{33 => 0.0, 101 => 0.0}))
+          press = %{set: @vehicle_slot, index: 2, target: tank.guid, position: nil, client_cast_id: 1}
+          {:reply, :cast, state} = Instance.handle_call({:bar_button, guid, press}, nil, state)
+          cast = pending_id(state, guid, @propane)
+          pulse = {:spell_execute, guid, cast}
+          {:noreply, state} = Instance.handle_info(pulse, state)
+          first = state.zone_creatures.creatures[foe].entity.health
+
+          request = %{spell4_id: @to_the_pain, target_id: guid, user_initiated: false}
+          state = Instance.script_effects(state, {:player_cast, guid, request})
+          other = pending_id(state, guid, @to_the_pain)
+          send(test, {:first_pulse, cast, first, other})
+
+          state =
+            if ride == :intact,
+              do: state,
+              else: Instance.script_effects(state, {:damage, guid, @tank_health, nil})
+
+          state =
+            if ride == :replaced,
+              do: Instance.script_effects(state, {:mount, guid, tank.creature_id}),
+              else: state
+
+          {:noreply, state} = Instance.handle_info(pulse, state)
+          put_in(state.player_info[guid].connection, connection)
+        end)
+
+      assert_received {:first_pulse, cast, first, other}
+      assert first < full
+      assert_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
+      assert pending_id(state, guid, @to_the_pain) == other
+      second = state.zone_creatures.creatures[foe].entity.health
+      mount = state.player_info[guid].mount
+
+      if ride == :intact do
+        assert mount.guid == tank.guid
+        assert second < first
+        assert_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
+        assert state.player_info[guid].caster.pending[cast].step == 2
+      else
+        if ride == :replaced do
+          assert mount.creature_id == tank.creature_id
+          assert mount.guid != tank.guid
+        else
+          assert mount == nil
+        end
+
+        assert second == first
+        refute_received {:"$gen_cast", {:send_packet, :server_spell_go, <<^cast::little-32, _::binary>>}}
+        refute state.player_info[guid].caster.pending[cast]
+        assert_received {:"$gen_cast", {:send_packet, :server_spell_interrupted1, <<^cast::little-32, _::binary>>}}
+      end
+    end
+  end
+
+  defp pending_id(state, guid, spell) do
+    [id] = for {id, cast} <- state.player_info[guid].caster.pending, cast.spell4.id == spell, do: id
+    id
   end
 
   test "the pilot fights with the stats of the tank, whatever their level" do
