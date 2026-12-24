@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Zone.{Instance, SpeedPads}
+  alias BezgelorWorld.Zone.SpeedPads
 
   @moduletag timeout: 300_000
 

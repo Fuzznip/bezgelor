@@ -47,6 +47,8 @@ defmodule BezgelorWorld.Script.Commands do
     "levian_escape" => BezgelorWorld.Cinematic.LevianBayEscape,
     "infestation_arrival" => BezgelorWorld.Cinematic.InfestationArrival,
     "infestation_departure" => BezgelorWorld.Cinematic.InfestationDeparture,
+    "widowmaker_escape" => BezgelorWorld.Cinematic.CrashedShipEscape.Widowmaker,
+    "azrion_escape" => BezgelorWorld.Cinematic.CrashedShipEscape.FistOfAzrion,
     "m13_arrival" => BezgelorWorld.Cinematic.OutpostM13Arrival,
     "m13_departure" => BezgelorWorld.Cinematic.OutpostM13Departure,
     "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter

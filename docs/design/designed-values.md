@@ -22423,6 +22423,25 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move.
   Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
 
+## The end of the crashed ships
+
+- **"Blaze of Glory" (8099 Widowmaker, 7685 Fist of Azrion): the sealed exit, the cryo pod and the ship's end**
+  (2026-12-24, issues 2536 and 3267). Two recordings of the live game show both (iut8KFnDgkQ from 12:49, Bfzosh-Ny0w
+  from 11:13).
+  - **The escape step** (14629, 14346) is done by coming within 15 m of the exit console once the self-destruct system
+    is set: both players have it done before they touch anything. By the general rule for a step done by going somewhere
+    its marker, the entrance outside the ship, would do it. The reach is ours. Status: designed.
+  - **The scene.** Getting into the pod (15847, 15027) sets the player down at WorldLocation2 44886 or 34146, beside the
+    wreck, and the scene starts when the client is there. Its camera is Spline2 19811 or 12652: the client's map, drawn
+    from the path's end, lies on the recording's picture. The explosions stand on the captured Transport Ship FX Emitters
+    (42090, 42222, 42545), where the flashes of both recordings are, at the Dominion recording's times to 0.25 s. The pod
+    comes down 11.2 s in, and the picture is black after 15 s. Status: derived.
+  - **Which effects.** No spell or table names them. Taken by colour and size from the client's own ship explosions:
+    VisualEffect 20245 for the yellow flashes, 20247 and 20248 for the blue ones, 18109 for the small ones, 22713 and
+    20240 for the pod's dust. The landing points beside the pod are ours too. Status: designed, not yet seen in a client.
+    The scene has no sound of its own but that of these effects: none was found.
+  Where: `Cinematic.CrashedShipEscape`, `Scripts.CrashedShipEscape`, `Zone.CrashedShipEscapeTest`.
+
 ## Waterspout launches
 
 - **A Celestion waterspout launches a rider who crosses it** (GitHub #951, Surf's Way Up 7028; designed, not checked in a

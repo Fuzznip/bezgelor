@@ -45,6 +45,8 @@ defmodule BezgelorWorld.CinematicTest do
     CrimsonIsleEldanAnnihilator,
     CrimsonIsleOnCreate,
     CrimsonIsleShieldGenerator,
+    BezgelorWorld.Cinematic.CrashedShipEscape.FistOfAzrion,
+    BezgelorWorld.Cinematic.CrashedShipEscape.Widowmaker,
     LevianBayElderCube,
     LevianBayEscape,
     LevianBayOnCreate,
