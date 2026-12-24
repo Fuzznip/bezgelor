@@ -320,6 +320,76 @@ defmodule BezgelorWorld.Instances.FlowTest do
     refute BezgelorDb.WriteBehind.session?(character.id)
   end
 
+  defp restart_world_manager do
+    :ok = Supervisor.terminate_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
+    {:ok, _} = Supervisor.restart_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
+  end
+
+  test "after WorldManager restarts, character select saves the visit and releases its place",
+       %{character: character, state: state} do
+    {_, first} = log_in(state, character)
+    {_, loading} = Commands.run(["enter", "#{@efte}"], first)
+    inside = enter_world(loading)
+    key = inside.session_data.zone_key
+    guid = inside.session_data.entity_guid
+    {:ok, %{position: {x, y, z}}} = Instance.get_entity(key, guid)
+    Instance.player_moved(key, guid, {x + 1.0, y, z}, nil)
+    restart_world_manager()
+    assert [%{key: ^key, occupants: occupants}] = Instances.list()
+    assert occupants[character.id] == self()
+    assert BezgelorDb.WriteBehind.session?(character.id)
+
+    # The connection stays alive, so its monitor cannot release the place.
+    select = Connection.leave_world(inside)
+    assert Instance.player_count(key) == 0
+    assert [%{key: ^key, occupants: remaining}] = Instances.list()
+    assert remaining == %{}
+    refute BezgelorDb.WriteBehind.session?(character.id)
+    assert %{logged_out_at: %DateTime{}} = BezgelorDb.Instances.get_return(character.id)
+    assert_in_delta Characters.get_character(character.id).location_x, x + 1.0, 0.001
+    {_, back} = log_in(select, character)
+    assert back.session_data.zone_key == key
+    Connection.leave_world(back)
+  end
+
+  test "a replacement retires the visit across a WorldManager restart and stays its sole owner",
+       %{character: character, state: state} do
+    {_, first} = log_in(state, character)
+    {_, loading} = Commands.run(["enter", "#{@efte}"], first)
+    inside = enter_world(loading)
+    key = inside.session_data.zone_key
+    restart_world_manager()
+    parent = self()
+
+    second =
+      Task.async(fn ->
+        {_, current} = log_in(state, character)
+        assert current.session_data.zone_key == {@open, 1}
+        send(parent, {:entered, self()})
+
+        receive do
+          :logout -> Connection.leave_world(current)
+        end
+      end)
+
+    pid = second.pid
+    assert_receive {:entered, ^pid}, 5_000
+    assert Instance.player_count(key) == 0
+    assert [%{key: ^key, occupants: remaining}] = Instances.list()
+    assert remaining == %{}
+
+    # Losing the account registration again cannot revive the old visit.
+    restart_world_manager()
+    refute BezgelorWorld.WorldManager.owns_entry?(:visit, inside.session_data)
+    Connection.leave_world(inside)
+    assert Instance.player_count({@open, 1}) == 1
+    assert BezgelorDb.WriteBehind.session?(character.id)
+    send(pid, :logout)
+    Task.await(second)
+    assert %{world_id: @open, location_x: 10.0} = Characters.get_character(character.id)
+    refute BezgelorDb.WriteBehind.session?(character.id)
+  end
+
   test "logging out while reloading the same expedition releases the place and keeps the destination",
        %{character: character, state: state} do
     {_, first} = log_in(state, character)
