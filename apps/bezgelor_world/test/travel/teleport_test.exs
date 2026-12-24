@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   alias BezgelorDb.{Accounts, ActionSets, Characters, Realms}
   alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
-  alias BezgelorWorld.{Death, Instances}
+  alias BezgelorWorld.{Death, Instances, WorldManager}
   alias BezgelorWorld.Handler.{ClientChatHandler, ClientCheatHandler}
   alias BezgelorWorld.Quest.{MemoryStore, QuestLog}
   alias BezgelorWorld.Social.Friends
@@ -415,6 +415,99 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       stale = put_in(loading.session_data.map_entry_ref, make_ref())
       assert {:error, :stale_transfer} = WorldEntryHandler.handle(<<>>, stale)
       assert enter_world(loading).session_data.entity_guid == EntityId.other(guid)
+    end
+
+    # Both connections enter through the handlers. Keep the first alive so a delayed
+    # objective can run in the process that owned the original unit.
+    defp replace_connection(state, character) do
+      parent = self()
+
+      old =
+        Task.async(fn ->
+          original = log_in(state, character)
+          send(parent, {:registered, self()})
+
+          receive do
+            {:run_old, fun} -> fun.(original)
+          end
+        end)
+
+      pid = old.pid
+      assert_receive {:registered, ^pid}, 5_000
+      assert WorldManager.get_session(state.session_data.account_id).connection_pid == pid
+      current = log_in(state, character)
+      assert WorldManager.get_session(state.session_data.account_id).connection_pid == self()
+      {old, current}
+    end
+
+    test "a replaced connection cannot move the current unit in place", ctx do
+      {old, current} = replace_connection(ctx.state, ctx.character)
+      guid = current.session_data.entity_guid
+      position = current.session_data.entity.position
+      target = %{to(@world_a) | source: :objective}
+      send(old.pid, {:run_old, fn state -> Teleport.teleport_to(state, target) end})
+      result = Task.await(old)
+      assert {:ok, %{position: ^position}} = Instance.get_entity({@world_a, 1}, guid)
+      saved = Characters.get_character(ctx.character.id)
+      assert {saved.location_x, saved.location_y, saved.location_z} == position
+      assert {:error, :not_in_world, [], _} = result
+    end
+
+    test "a replaced connection cannot change the destination or id while its successor loads", ctx do
+      {old, current} = replace_connection(ctx.state, ctx.character)
+      first = current.session_data.entity_guid
+      assert {:ok, packets, loading} = Teleport.teleport_to(current, to(@world_b))
+      guid = changed_to(packets)
+      assert Instance.get_entity({@world_a, 1}, first) == :error
+      assert Instance.get_entity({@world_a, 1}, guid) == :error
+
+      target = %{to(@palaver_point) | position: {7.0, 8.0, 9.0}, source: :objective}
+      send(old.pid, {:run_old, fn state -> Teleport.teleport_to(state, target) end})
+      result = Task.await(old)
+      assert EntityId.player(ctx.character.id) == guid
+      saved = Characters.get_character(ctx.character.id)
+      assert saved.world_id == @world_b
+      assert {saved.location_x, saved.location_y, saved.location_z} == to(@world_b).position
+      assert {:error, :not_in_world, [], _} = result
+      assert enter_world(loading).session_data.entity_guid == guid
+      assert {:ok, %{position: {1.0, 2.0, 3.0}}} = Instance.get_entity({@world_b, 1}, guid)
+    end
+
+    test "a late logout cannot overwrite the replacement's pending destination", ctx do
+      {old, current} = replace_connection(ctx.state, ctx.character)
+      assert {:ok, packets, loading} = Teleport.teleport_to(current, to(@world_b))
+      send(old.pid, {:run_old, &Connection.leave_world/1})
+      Task.await(old)
+      saved = Characters.get_character(ctx.character.id)
+      assert saved.world_id == @world_b
+      assert {saved.location_x, saved.location_y, saved.location_z} == to(@world_b).position
+      assert enter_world(loading).session_data.entity_guid == changed_to(packets)
+    end
+
+    test "a login cannot enter on an id different from the one announced at selection", ctx do
+      current = log_in(ctx.state, ctx.character)
+      parent = self()
+
+      login =
+        Task.async(fn ->
+          {:reply_multi_world_encrypted, packets, selected} =
+            CharacterSelectHandler.handle(<<ctx.character.id::little-64>>, ctx.state)
+
+          send(parent, {:selected, changed_to(packets)})
+
+          receive do
+            :enter -> WorldEntryHandler.handle(<<>>, selected)
+          end
+        end)
+
+      first = current.session_data.entity_guid
+      assert_receive {:selected, ^first}, 5_000
+      assert {:ok, packets, loading} = Teleport.teleport_to(current, to(@world_b))
+      refute changed_to(packets) == first
+      send(login.pid, :enter)
+      assert {:error, :stale_transfer} = Task.await(login)
+      assert WorldManager.get_session(ctx.state.session_data.account_id).connection_pid == self()
+      assert enter_world(loading).session_data.entity_guid == changed_to(packets)
     end
 
     test "a zone that ends while the client loads it: the client's id is the one the session keeps",
