@@ -116,6 +116,21 @@ defmodule BezgelorWorld.Instances.FlowTest do
     refute BezgelorDb.WriteBehind.session?(character.id)
   end
 
+  test "abandoning a failed start at character select closes the inventory cache",
+       %{character: character, state: state} do
+    {:reply_multi_world_encrypted, _, selected} =
+      CharacterSelectHandler.handle(<<character.id::little-64>>, state)
+
+    retry = fail_open_start(selected)
+    assert BezgelorDb.WriteBehind.session?(character.id)
+    select = Connection.leave_world(retry)
+    refute BezgelorDb.WriteBehind.session?(character.id)
+    refute BezgelorWorld.WorldManager.owns_entry?(:selection, retry.session_data)
+    {_, current} = log_in(select, character)
+    assert Instance.player_count({@open, 1}) == 1
+    Connection.leave_world(current)
+  end
+
   test "returning from an expedition can retry an open world startup failure",
        %{character: character, state: state} do
     {_, first} = log_in(state, character)
