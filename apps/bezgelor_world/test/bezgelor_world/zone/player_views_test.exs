@@ -92,9 +92,15 @@ defmodule BezgelorWorld.Zone.PlayerViewsTest do
   defp cast_kick(zone) do
     Instance.cast_spell(zone, guid(1), %{spell4_base_id: 38017, tier: 1, client_cast_id: 1})
 
-    # The cast is asynchronous. A call from the same process lets the zone finish
-    # handling it before the test separates the spell packets from the view sync.
+    # Starting an instant cast schedules its execution in a separate zone message.
+    # Collect both sets of packets before testing what a later view sync sends.
     assert Instance.player_count(zone) == 3
+    {world, instance} = zone
+    via = Instance.via_tuple(world, instance)
+
+    BezgelorWorld.TestHelpers.wait_until(fn ->
+      :sys.get_state(via).player_info[guid(1)].caster.pending == %{}
+    end)
   end
 
   describe "planning (pure)" do
