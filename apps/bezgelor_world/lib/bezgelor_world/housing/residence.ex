@@ -262,7 +262,8 @@ defmodule BezgelorWorld.Housing.Residence do
   Create decor from a ClientHousingDecorUpdate Create (buying it from the
   housing vendor, into the crate or straight into the world): the decor (no id
   yet) and its price, or `{:error, result}`. Decor_InvalidDecor (31) for an
-  unknown decor info, Decor_CannotOwnMore (45) over the owned limit, then the
+  unknown decor info or one the vendor does not sell (`Rules.sold?/1`),
+  Decor_CannotOwnMore (45) over the owned limit, then the
   placement checks when it is placed straight away.
   """
   @spec create_decor(t(), map()) ::
@@ -271,7 +272,7 @@ defmodule BezgelorWorld.Housing.Residence do
     info = Data.decor(update.decor_info_id)
 
     cond do
-      info == nil ->
+      info == nil or not Rules.sold?(info) ->
         {:error, 31}
 
       map_size(r.decor) >= Rules.owned_limit() ->

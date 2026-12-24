@@ -480,6 +480,14 @@ defmodule BezgelorWorld.Housing.Rules do
   end
 
   @doc """
+  Is decor `info` in the housing vendor's catalogue? HousingDecorInfo flag 0x1 keeps a row out of it, as it does
+  in the client's list (`HousingLib.GetDecorCatalogList`): 2,219 of the 3,248 rows, most of them without a price,
+  which come from items, challenges and events.
+  """
+  @spec sold?(map()) :: boolean()
+  def sold?(info), do: band(Map.get(info, :flags) || 0, 0x1) == 0
+
+  @doc """
   The price of decor (HousingDecorInfo `cost` in `costCurrencyTypeId`):
   `{currency_type_id, amount}`, or nil when free.
   """

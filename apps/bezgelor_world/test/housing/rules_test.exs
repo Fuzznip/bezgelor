@@ -391,6 +391,18 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert {:error, 45} = Residence.create_decor(full, update(decor_type: 0))
     end
 
+    test "only the decor of the vendor's catalogue is bought (HousingDecorInfo flag 0x1 hides a row)" do
+      {hidden, sold} = Enum.split_with(Data.decor_list(), &(Bitwise.band(&1.flags, 1) == 1))
+      assert hidden != [] and sold != []
+      buy = &Residence.create_decor(residence(), update(decor_type: 0, decor_info_id: &1.id))
+
+      bought = for d <- hidden, not match?({:error, 31}, buy.(d)), do: d.id
+      assert bought == [], "#{length(bought)} of #{length(hidden)} rows the vendor hides are bought"
+
+      refused = for d <- sold, not match?({:ok, _, _}, buy.(d)), do: d.id
+      assert refused == [], "#{length(refused)} of #{length(sold)} rows the vendor lists are refused"
+    end
+
     test "change: crate to world, move, back to the crate; unknown decor refused" do
       r = residence(decor: %{7 => crated(7)})
 
@@ -427,13 +439,14 @@ defmodule BezgelorWorld.Housing.RulesTest do
 
       lights = Map.new(1..39, &{&1, %{crated(&1, 85) | decor_type: 4}})
       wall = %{crated(40, 85) | decor_type: 3, hook_index: 1}
-      r = residence(decor: Map.put(lights, 40, wall))
+      # (The vendor does not sell the light: it comes out of the crate.)
+      decor = Map.merge(lights, %{40 => wall, 41 => crated(41, 85)})
 
-      assert {:ok, %{decor_type: 4, decor_info_id: 85}, _} =
-               Residence.create_decor(r, update(decor_info_id: 85))
+      assert {:ok, _, %{decor_type: 4, decor_info_id: 85}} =
+               Residence.change_decor(residence(decor: decor), update(id: 41, decor_info_id: 85))
 
-      full = residence(decor: Map.put(lights, 40, %{wall | decor_type: 4, hook_index: 0}))
-      assert {:error, 22} = Residence.create_decor(full, update(decor_info_id: 85))
+      full = residence(decor: %{decor | 40 => %{wall | decor_type: 4, hook_index: 0}})
+      assert {:error, 22} = Residence.change_decor(full, update(id: 41, decor_info_id: 85))
     end
 
     test "delete, crate all, interior wallpaper slots" do
