@@ -14,6 +14,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.{PacketWriter, TcpListener, TrustChecks}
+  alias BezgelorProtocol.Packets.World.ClientHousing
   alias BezgelorWorld.{Housing, Instances, TestClient}
   alias BezgelorWorld.Zone.Instance
 
@@ -332,13 +333,20 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
     Enum.each([o], &TestClient.close/1)
   end
+
+  # A ClientHousingPlaceDecor: residence, the decor id the client reports it under, its decor
+  # info, the operation (0 the crate, 1 a move, 2 a delete) and the place and rotation.
   defp place_decor(rid, decor_info, {x, y, z}) do
+    place_decor(rid, decor_info, {x, y, z}, 4_000_001, 0)
+  end
+
+  defp place_decor(rid, decor_info, {x, y, z}, id, operation) do
     PacketWriter.new()
     |> bits(1, 14)
     |> bits(rid, 64)
-    |> bits(4_000_001, 64)
+    |> bits(id, 64)
     |> bits(decor_info, 32)
-    |> bits(0, 3)
+    |> bits(operation, 3)
     |> f(x)
     |> f(y)
     |> f(z)
@@ -593,5 +601,321 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     {_, y, z} = @outside_door
     assert_in_delta door_y, y, 0.01
     assert_in_delta door_z, z, 0.01
+  end
+
+  # -- the reports in order, on one socket --------------------------------------------------
+
+  # The synthetic decor ids the first case below reports: 1..300, all of them nonzero (0 is the
+  # Remodel panel's preview) and none the burst cases' own id. Nothing here assumes a client
+  # sends distinct ids; this case chooses them so that a lost, repeated or reordered delivery is
+  # visible.
+  @distinct_ids Enum.to_list(1..300)
+  @last_id List.last(@distinct_ids)
+
+  # ClientHousingPlaceDecor's operations: 0 (out of the crate), 1 (a move), 2 (a delete).
+  @decor_operations [0, 1, 2]
+
+  @tag :distinct_decor
+  test "300 distinct decor ids: every report reaches the zone in order and the last id is the door",
+       ctx do
+    reject_limits()
+    %{client: o, residence: rid, zone: zone, guid: guid} = home(ctx)
+    {o, decor} = crate_item(o, rid)
+
+    %{client: o, collected: collected} = report_stream(o, zone, rid, guid, decor)
+
+    # The edit sent before the reports was kept, where the client put it.
+    assert %{decor_type: 4, x: 40.0, y: -700.0, z: -110.0} =
+             BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
+
+    # The zone was handed every report of this burst, once, in the order they were sent, for
+    # this residence and the house's door decor: the 300 distinct outside reports, each at the
+    # outside door's place, then the inside one under the last of those ids.
+    assert length(collected) == 301
+
+    assert Enum.map(collected, & &1.decor_id) == @distinct_ids ++ [@last_id]
+    assert Enum.uniq(Enum.map(collected, & &1.decor_id)) == @distinct_ids
+
+    assert Enum.all?(collected, &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor))
+
+    outside = Enum.take(collected, 300)
+    assert Enum.all?(outside, &(&1.position == @outside_door))
+
+    assert %{decor_id: last_id, position: inside} = List.last(collected)
+    assert last_id == @last_id
+    assert inside == @inside_door
+
+    assert Enum.map(collected, & &1.position) |> Enum.frequencies() == %{
+             @outside_door => 300,
+             @inside_door => 1
+           }
+
+    # One door each side, under the last id the client reported on that side and at the place it
+    # reported: the latest report on a side replaces that side's door, and only that one, so the
+    # zone holds exactly two units (not one a report).
+    two_sides? = fn ->
+      doors = doors_of(zone)
+
+      length(doors) == 2 and
+        Enum.count(doors, fn %{position: {_, y, _}} -> y > -760 end) == 1 and
+        Enum.count(doors, fn %{position: {_, y, _}} -> y < -760 end) == 1 and
+        Enum.all?(doors, &(&1.decor_id == @last_id and &1.decor_info_id == @door_decor))
+    end
+
+    :ok = BezgelorWorld.TestHelpers.wait_until(two_sides?, 20_000)
+
+    assert [inside_unit, outside_unit] =
+             Enum.sort_by(doors_of(zone), fn %{position: {_, y, _}} -> y end)
+
+    assert {x, y, z} = outside_unit.position
+    assert_in_delta x, elem(@outside_door, 0), 0.01
+    assert_in_delta y, elem(@outside_door, 1), 0.01
+    assert_in_delta z, elem(@outside_door, 2), 0.01
+
+    # F on each side's own live unit (the Activate spell cast, as at the exit pad): out, then in.
+    o =
+      TestClient.send_packet(
+        o,
+        :client_activate_unit_cast,
+        <<1::little-32, outside_unit.guid::little-32>>
+      )
+
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    o =
+      TestClient.send_packet(
+        o,
+        :client_activate_unit_cast,
+        <<2::little-32, inside_unit.guid::little-32>>
+      )
+
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    TestClient.close(o)
+  end
+
+  @tag :distinct_decor
+  test "the decor operations 0, 1 and 2 on two ids: all six reports reach the zone in the order sent",
+       ctx do
+    reject_limits()
+    %{client: o, residence: rid, zone: zone, guid: guid} = home(ctx)
+
+    # Two ids, each at one place of its own, so a transition of one id and a repeat of the other
+    # are told apart by the id and the place the zone was handed.
+    a = 301
+    b = 302
+    places = %{a => @outside_door, b => @inside_door}
+
+    # The client's messages in the order it sends them: A0 B0 A1 B2 A0 B0. What the zone is
+    # expected to receive is written out below from that order, not from this list, so a message
+    # sent out of order fails the case instead of changing its own expectation.
+    stream = [{a, 0}, {b, 0}, {a, 1}, {b, 2}, {a, 0}, {b, 0}]
+
+    # Every message is what the client's own reader makes of it: operations 0, 1 and 2 only.
+    Enum.each(stream, fn {id, operation} ->
+      assert operation in @decor_operations
+      {x, y, z} = places[id]
+      payload = place_decor(rid, @door_decor, {x, y, z}, id, operation)
+
+      assert {:ok, request} = ClientHousing.read(:client_housing_place_decor, payload)
+      assert request.residence == {1, rid}
+      assert request.decor_id == id and request.decor_info_id == @door_decor
+      assert request.operation == operation
+      assert Enum.take(request.floats, 3) == [x, y, z]
+    end)
+
+    traced(zone, fn ->
+      o =
+        Enum.reduce(stream, o, fn {id, operation}, o ->
+          TestClient.send_packet(
+            o,
+            :client_housing_place_decor,
+            place_decor(rid, @door_decor, places[id], id, operation)
+          )
+        end)
+
+      _ = TestClient.send_packet(o, :client_housing_edit_mode, edit_mode(rid, true))
+
+      # The zone received all six, in the order they were sent, for this residence and the
+      # house's door decor. What they leave on the two sides of the door is not what this case
+      # says: the deliveries are.
+      collected = collect_reports(zone, guid, rid, [a, b])
+
+      assert Enum.map(collected, &{&1.decor_id, &1.position}) == [
+               {a, @outside_door},
+               {b, @inside_door},
+               {a, @outside_door},
+               {b, @inside_door},
+               {a, @outside_door},
+               {b, @inside_door}
+             ]
+
+      assert Enum.all?(collected, &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor))
+    end)
+
+    TestClient.close(o)
+  end
+
+  # The rate limit in production's ordinary :reject mode for one case, every other key of the
+  # previous setting as it was, the previous setting put back when the test ends.
+  defp reject_limits do
+    previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+    Application.put_env(:bezgelor_protocol, :trust_checks, reject_mode(previous))
+    on_exit(fn -> restore_env(:bezgelor_protocol, :trust_checks, previous) end)
+    assert :reject = TrustChecks.rate_limit().mode
+    assert TrustChecks.rate_limit().families == TrustChecks.defaults().rate_limit.families
+  end
+
+  # The door test's own way home: a real house with plug 293, `!house` into it, the residence
+  # world and the world entered, and the owner's zone and guid there. The connection is closed
+  # when the case ends, however it ends.
+  defp home(ctx) do
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    on_exit(fn -> :gen_tcp.close(o.socket) end)
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: 293, build_state: 4})
+
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    {world_id, instance_id} = key_of(ctx.owner.character.id)
+    pid = GenServer.whereis(Instance.via_tuple(world_id, instance_id))
+    assert is_pid(pid), "the owner's residence zone is not running"
+
+    guid =
+      Enum.find_value(:sys.get_state(pid).player_info, fn {guid, info} ->
+        if info.character.id == ctx.owner.character.id, do: guid
+      end)
+
+    assert is_integer(guid), "the owner is not in the zone's players"
+    %{client: o, residence: rid, zone: pid, guid: guid}
+  end
+
+  # The genuine crate item (the decor test's `!house decor add 4 1`) and the response to it,
+  # before any report.
+  defp crate_item(o, rid) do
+    o = chat(o, "!house decor add 4 1")
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor)
+    [decor] = Db.load(rid).decor
+    assert %{decor_info_id: 4, decor_type: 0} = decor
+    {TestClient.clear(o), decor}
+  end
+
+  # One write stream on this one client, no wait between the calls: the real edit of the crate
+  # item, the 300 reports (the outside door the last of those), the inside door under that same
+  # id, then the trailing edit-mode message. The zone alone is receive-traced first, and the
+  # reports it was handed before the marker are collected in order; the trace is off again, and
+  # its deliveries waited for, on every path out. The socket is closed when any of it fails.
+  defp report_stream(o, zone, rid, guid, decor) do
+    stream = Enum.map(@distinct_ids, &{&1, @outside_door}) ++ [{@last_id, @inside_door}]
+    socket = o.socket
+
+    try do
+      {o, collected} =
+        traced(zone, fn ->
+          o =
+            TestClient.send_packet(
+              o,
+              :client_housing_decor_update,
+              decor_update(rid, decor.id, @edit)
+            )
+
+          o =
+            Enum.reduce(stream, o, fn {id, position}, o ->
+              TestClient.send_packet(
+                o,
+                :client_housing_place_decor,
+                place_decor(rid, @door_decor, position, id, 0)
+              )
+            end)
+
+          o = TestClient.send_packet(o, :client_housing_edit_mode, edit_mode(rid, true))
+          {o, collect_reports(zone, guid, rid, @distinct_ids)}
+        end)
+
+      %{client: o, residence: rid, collected: collected}
+    rescue
+      error ->
+        :gen_tcp.close(socket)
+        reraise error, __STACKTRACE__
+    catch
+      kind, reason ->
+        :gen_tcp.close(socket)
+        :erlang.raise(kind, reason, __STACKTRACE__)
+    end
+  end
+
+  # A receive trace of the owner's residence zone alone (the pid `Housing.zone_request/2` casts
+  # to), from before the first write to after the marker; the trace is off when `fun` raises too,
+  # and its deliveries are waited for with a finite receive.
+  defp traced(zone, fun) do
+    assert :erlang.trace(zone, true, [:receive]) == 1
+
+    try do
+      fun.()
+    after
+      :erlang.trace(zone, false, [:receive])
+      ref = :erlang.trace_delivered(zone)
+
+      receive do
+        {:trace_delivered, ^zone, ^ref} -> :ok
+      after
+        30_000 -> flunk("the zone's trace deliveries did not arrive")
+      end
+    end
+  end
+
+  # The place_decor casts this owner's connection sends the residence's zone before the trailing
+  # edit-mode message: this guid, this residence and these ids. Each is returned as the request
+  # the zone received (its residence, decor id, decor info and place), oldest first. A trace
+  # message that is not one of those is skipped; the wait for the marker is bounded, and its
+  # failure says how many of the reports had arrived.
+  defp collect_reports(zone, guid, rid, ids) do
+    deadline = System.monotonic_time(:millisecond) + 30_000
+    do_collect_reports(zone, guid, rid, ids, deadline, [])
+  end
+
+  defp do_collect_reports(zone, guid, rid, ids, deadline, acc) do
+    left = max(deadline - System.monotonic_time(:millisecond), 0)
+
+    receive do
+      {:trace, ^zone, :receive, {:"$gen_cast", {:housing, ^guid, {:place_decor, request}}}} ->
+        if request.residence == {1, rid} and request.decor_id in ids do
+          [x, y, z | _] = request.floats
+
+          report = %{
+            residence: request.residence,
+            decor_id: request.decor_id,
+            decor_info_id: request.decor_info_id,
+            position: {x, y, z}
+          }
+
+          do_collect_reports(zone, guid, rid, ids, deadline, [report | acc])
+        else
+          do_collect_reports(zone, guid, rid, ids, deadline, acc)
+        end
+
+      {:trace, ^zone, :receive, {:"$gen_cast", {:housing, ^guid, {:edit_mode, true}}}} ->
+        Enum.reverse(acc)
+
+      {:trace, ^zone, :receive, _other} ->
+        do_collect_reports(zone, guid, rid, ids, deadline, acc)
+    after
+      left ->
+        flunk(
+          "the zone received #{length(acc)} of the reports, then no edit-mode message within 30 s"
+        )
+    end
+  end
+
+  # ClientHousingEditMode: the residence's identity and the one enabled bit.
+  defp edit_mode(rid, enabled) do
+    PacketWriter.new()
+    |> bits(1, 14)
+    |> bits(rid, 64)
+    |> bits(if(enabled, do: 1, else: 0), 1)
+    |> PacketWriter.to_binary()
   end
 end
