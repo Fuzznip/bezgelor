@@ -193,6 +193,22 @@ defmodule BezgelorWorld.Quest.KillClustersTest do
       assert Zone.KillClusters.hold_respawn(gone, c.zero) == nil
     end
 
+    test "a unit comes back turned as it was placed, whatever a script or its last fight turned it to",
+         c do
+      placed = c.state.zone_creatures.creatures[c.zero].entity.rotation
+
+      turned =
+        Creatures.update(
+          c.state.zone_creatures,
+          c.zero,
+          &put_in(&1.entity.rotation, {2.5, 0.2, 0.0})
+        )
+
+      state = kill(%{c.state | zone_creatures: turned}, c.zero)
+      back = Creatures.respawn(state.zone_creatures, c.zero).creatures[c.zero]
+      assert back.entity.rotation == placed
+    end
+
     test "one waits while the other fights, and comes back alone when nobody finished the fight",
          c do
       state = c.state |> kill(c.zero) |> put_ai(c.lazilo, %{state: :combat})
