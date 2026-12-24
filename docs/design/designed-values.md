@@ -471,6 +471,15 @@ Within each area the most gameplay-relevant entries come first.
   and Empowered Eradication, the Electro-Drill, Atomic Slash and Mind Burst Empowers. Where:
   `spell/spell_modification.ex`, `spell/vital.ex`, `spell/caster.ex`. Status: designed (the
   formula is the client's; the row list and the rounding are ours).
+- **A Proxy's chance is rolled where its spell modifies a cooldown** (2026-12-23, GitHub #2911, #236). `dataBits03`
+  of a Proxy row is a float32 fraction there, and one roll of 10,000 decides each cast, after the row's prerequisites
+  and cap. Basis: the tooltips print the column as the chance, "There is a $(eff=143767.data03pct) chance that the
+  cooldown of all Support Abilities are reduced" (Reaver tier 8, 0.3), "$(eff=177412.data03pct) chance to have no
+  cooldown" (Breaching Strikes tier 4, 0.25), Antidote's reset of Dematerialize (147297, 0.2) and False Retreat's
+  interrupt (145697, 0.5). 19 rows hold such a fraction; the 179 others that modify a cooldown hold 1.0. The column of
+  every other Proxy row is not read: some hold 100.0 or 1000.0, and fractions such as Mental Boon's 0.2 to 0.8 are not
+  settled. Where: `spell/caster.ex` `proxy_chance_met?/2`; tests `test/spell/proxy_cooldown_chance_test.exs`. Status:
+  derived (tooltips); keeping it to these rows is designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect
   (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
   copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the

@@ -6727,7 +6727,7 @@
         },
         "dataBits03": {
           "name": "chance",
-          "meaning": "Hypothesis: the chance the proxied cast happens (a float, 1.0 in 15,873 rows). Our caster ignores it.",
+          "meaning": "Hypothesis: the chance the proxied cast happens (a float, 1.0 in 15,873 rows). Our caster rolls it only for a value between 0 and 1 on a row whose spell modifies a cooldown (ModifySpellCooldown), where the tooltips print it as the chance.",
           "status": "hypothesis",
           "hypotheses": [
             {
@@ -6756,12 +6756,26 @@
               "kind": "client-table",
               "source": "en-US ability tooltips (texts.json)",
               "note": "\"There is a $(eff=143767.data03pct) chance that the cooldown of all Support Abilities are reduced\" (0.3)"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US ability tooltips (texts.json)",
+              "note": "Three more rows that cast a ModifySpellCooldown spell print it as the chance: \"$(eff=177412.data03pct) chance to have no cooldown\" (text 517819, 0.25), \"have a $(eff=147297.data03pct) chance to reset the cooldown of the opposite ability\" (533182, 0.2), \"there is a $(eff=145697.data03pct) chance that False Retreat's cooldown is reduced\" (515310, 0.5)"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 26",
+              "note": "198 rows of listed spells cast a spell with a ModifySpellCooldown row: 179 hold 1.0, the others 0.2 (10), 0.25 (5), 0.3 (2) and 0.5 (2); none holds 100.0 or 1000.0"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Caster (proxy_chance_met?)"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/proxy_cooldown_chance_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": "Read the 100.0 and 1000.0 rows' spells; in a client session watch a 0.3 proxy (Spell4 59789) fire about one time in three (#236)."
+          "next_experiment": "Read the 100.0 and 1000.0 rows' spells, and the fractions of rows that modify no cooldown (Mental Boon, Mending Banner, Flame Burst); in a client session watch a 0.3 proxy (Spell4 59789) fire about one time in three (#236)."
         },
         "dataBits04": {
           "name": "cap",
