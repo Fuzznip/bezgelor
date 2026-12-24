@@ -59,6 +59,7 @@ defmodule BezgelorWorld.Spell.CarriedBuffs do
 
   @typedoc "One application: its spell, its stacks, and when each of its rows (Spell4Effects id) ends, nil when removed."
   @type t :: %{
+          optional(:ticks) => %{pos_integer() => integer()},
           spell4_id: pos_integer(),
           stacks: pos_integer(),
           rows: %{pos_integer() => integer() | nil}
@@ -89,7 +90,8 @@ defmodule BezgelorWorld.Spell.CarriedBuffs do
       %{
         spell4_id: spell4_id,
         stacks: rows |> Enum.map(&(&1[:stacks] || 1)) |> Enum.max(),
-        rows: Map.new(rows, &{&1.effect_id, &1.expires_at})
+        rows: Map.new(rows, &{&1.effect_id, &1.expires_at}),
+        ticks: for(row <- rows, is_integer(row[:next_tick_at]), into: %{}, do: {row.effect_id, row.next_tick_at})
       }
     end)
   end
@@ -116,7 +118,7 @@ defmodule BezgelorWorld.Spell.CarriedBuffs do
 
   @doc "The cast that puts `carried` on the player `guid` again (`Spell.Caster.cast/5`), or nil when its time is up."
   @spec request(t(), non_neg_integer(), integer()) :: map() | nil
-  def request(%{spell4_id: spell4_id, rows: rows, stacks: stacks}, guid, now) do
+  def request(%{spell4_id: spell4_id, rows: rows, stacks: stacks} = buff, guid, now) do
     left =
       for {row, ends} <- rows,
           left?(ends, now),
@@ -132,6 +134,7 @@ defmodule BezgelorWorld.Spell.CarriedBuffs do
         single_press: true,
         carried_rows: left,
         carried_ends: rows,
+        carried_ticks: Map.get(buff, :ticks, %{}),
         carried_stacks: stacks
       }
   end
@@ -141,8 +144,14 @@ defmodule BezgelorWorld.Spell.CarriedBuffs do
 
   @doc "`aura` of a carried cast: with the stacks it had (`:carried`), so that it lands with them and as nothing new."
   @spec mark(map(), map()) :: map()
-  def mark(aura, %{carried_ends: %{} = ends, carried_stacks: stacks}),
-    do: Map.merge(aura, %{carried: stacks, carried_until: Map.fetch!(ends, aura.effect_id)})
+  def mark(aura, %{carried_ends: %{} = ends, carried_stacks: stacks} = cast) do
+    marked = Map.merge(aura, %{carried: stacks, carried_until: Map.fetch!(ends, aura.effect_id)})
+
+    case get_in(cast, [:carried_ticks, aura.effect_id]) do
+      nil -> marked
+      at -> Map.put(marked, :carried_tick, at)
+    end
+  end
 
   def mark(aura, _cast), do: aura
 

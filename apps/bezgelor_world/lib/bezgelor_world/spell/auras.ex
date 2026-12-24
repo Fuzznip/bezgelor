@@ -528,6 +528,13 @@ defmodule BezgelorWorld.Spell.Auras do
 
   @doc "Schedule a periodic aura's first tick: one tick after it lands, or as it lands for `@tick_on_landing`."
   @spec first_tick(aura(), integer()) :: aura()
+  def first_tick(%{carried_tick: at, periodic: %{tick_ms: tick}} = aura, now)
+      when is_integer(at) and is_integer(tick) and tick > 0 do
+    # Skip the ticks spent loading without resetting the interval or repeating a landing tick.
+    next = if at >= now, do: at, else: now + Integer.mod(at - now, tick)
+    aura |> Map.delete(:carried_tick) |> Map.put(:next_tick_at, next)
+  end
+
   def first_tick(%{periodic: %{tick_ms: tick}, spell4_id: spell4_id} = aura, now)
       when is_integer(tick) and tick > 0 and spell4_id in @tick_on_landing,
       do: Map.put(aura, :next_tick_at, now)

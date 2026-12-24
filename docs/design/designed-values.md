@@ -1928,6 +1928,10 @@ Within each area the most gameplay-relevant entries come first.
   realm, a teleport lockout or a quest's marker would stay on for good). This rule carries nothing over a logout.
   Where: `spell/carried_buffs.ex`, `zone/instance.ex` `{:carried_buffs, ...}`. Status: derived (the bit), reference
   (the recording), designed (the rest).
+- **Periodic buffs keep their tick schedule across a change of world.** A tick due while the player is loading
+  is skipped. The first tick due at or after arrival runs on its original schedule. This avoids both a burst of
+  missed ticks and a new full interval on every transfer. The spell row supplies the interval. The recording
+  above does not establish the timing. See `spell/carried_buffs.ex` and `spell/auras.ex`. Status is designed.
 - **The persistent buffs of a house's statues, Warhorn and Corrupted Laboratory end at the entry of a dungeon, an
   adventure or a raid.** Basis: "Housing buffs are now removed when entering dungeons, adventures, and raids" (patch
   1.0.9, July 2014, https://www.tentonhammer.com/news/wildstar-strain-update-released). Which spells the note means is

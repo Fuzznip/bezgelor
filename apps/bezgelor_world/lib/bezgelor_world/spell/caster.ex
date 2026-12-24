@@ -4107,6 +4107,7 @@ defmodule BezgelorWorld.Spell.Caster do
       carried_rows: Map.get(request, :carried_rows),
       carried_stacks: Map.get(request, :carried_stacks, 1),
       carried_ends: Map.get(request, :carried_ends),
+      carried_ticks: Map.get(request, :carried_ticks),
       restore_cooldown_auras: Map.get(request, :restore_cooldown_auras, %{}),
       # Set off by an execution that struck a hostile unit: its caster is in combat (`strikes?/5`).
       engaged: Map.get(request, :engaged, false),
