@@ -241,7 +241,7 @@ defmodule BezgelorWorld.Loot.Roller do
     looter = if classes != [] and chance?(config.smart_loot, rand), do: pick(classes, rand)
 
     case Enum.filter(list, &(looter == nil or Loot.usable_by?(&1, looter))) do
-      [] -> gear_item(profile, quality, config, [looter], rand)
+      [] -> world_piece(profile, quality, config, looter, rand)
       items -> weighted(Enum.map(items, &{&1, &1.n}), rand)
     end
   end
@@ -254,9 +254,13 @@ defmodule BezgelorWorld.Loot.Roller do
 
   @doc "A gear item of `quality` for a profile and its looters (`looter/1` or a class id), or nil."
   @spec gear_item(Profile.t(), pos_integer(), map(), [Loot.looter()], (-> float())) :: map() | nil
-  def gear_item(%Profile{level: level}, quality, config, classes, rand) do
+  def gear_item(%Profile{} = profile, quality, config, classes, rand) do
+    looter = if classes != [] and chance?(config.smart_loot, rand), do: pick(classes, rand)
+    world_piece(profile, quality, config, looter, rand)
+  end
+
+  defp world_piece(%Profile{level: level}, quality, config, class, rand) do
     band = config.gear_level_band
-    class = if classes != [] and chance?(config.smart_loot, rand), do: pick(classes, rand)
     usable = fn items -> if class, do: Enum.filter(items, &Loot.usable_by?(&1, class)), else: items end
 
     candidates =
