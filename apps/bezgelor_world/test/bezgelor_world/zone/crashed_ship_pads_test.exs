@@ -103,7 +103,9 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
     {:module, _} = Code.ensure_loaded(SupportEffects)
     forced_move = [3 | List.duplicate(:_, 8)]
     :erlang.trace_pattern({SupportEffects, :apply, 9}, [{forced_move, [], [{:return_trace}]}], [])
-    :erlang.trace(pid, true, [:call])
+    # The launch check reads the return value. Copying all nine call arguments
+    # would also keep the zone snapshots in the test mailbox for every pad.
+    :erlang.trace(pid, true, [:call, :arity])
     on_exit(fn -> :erlang.trace_pattern({SupportEffects, :apply, 9}, false, []) end)
   end
 
