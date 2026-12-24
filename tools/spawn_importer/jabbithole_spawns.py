@@ -76,6 +76,10 @@ units per captured spawn there):
      theirs: a Soldier's mission that needs eight cages had five. `CLOSE_UNITS` lists the places of the units whose
      mission needs more of them than step 2 left; `add_close_units` puts a spawn on each that has none.
 
+  7. Of several rows with one name step 3 takes the lowest id when nothing else tells them apart, and that is wrong
+     for some names. `WRONG_ROWS` has four of them with the evidence; `right_rows` gives their spawns the right row,
+     puts the right units on the places the archive saw them at, or leaves them out. It runs before step 6.
+
 Rotation is 0 (the archive has none), the area id 0, the respawn 5 minutes
 (the captures' default). The display is the Creature2 display group's entry,
 chosen by its weight from the spawn's position (two runs give the same file).
@@ -86,7 +90,7 @@ Usage (from the repository root):
     python3 -I tools/spawn_importer/jabbithole_spawns.py EXTRACT.json.gz --world 2979 --zone-name "Star-Comm Basin"
 
 Step 5 reads the client tables (`BezgelorData.DataDir`: BEZGELOR_DATA_DIR, else the default place). It can be run
-with step 6 on the file as it is, without the extract, and changes nothing the second time:
+with steps 6 and 7 on the file as it is, without the extract, and changes nothing the second time:
 
     python3 -I tools/spawn_importer/jabbithole_spawns.py --share-only
 
@@ -506,6 +510,57 @@ CLOSE_UNITS = {
 SAME_PLACE = 1.5    # a spawn this near (seen from above) is the unit of that place
 
 
+# Step 7: the units step 3 took the wrong Creature2 row of the archive's name for: (world, wrong row, the right one or
+# None when it is no standing unit or [(unit, place)] when several share the name, the part of the world as (min z,
+# max z), why).
+WRONG_ROWS = [
+    (1421, 9875, None, None, "a crate by the holdout markers of 7744 and 7745 (13,523 health; 9875 is level 1)"),
+    (1421, 45161, 45961, (-2976.0, 0.0), "\"Meteorite Fall - Farside - Tract 1\"; 45161 is Tract 2's, the moon's"),
+    (1421, 54513, [(54513, (2934.0, -713.4, -1110.0)), (54514, (2937.0, -713.4, -1112.0)),
+                   (54515, (2938.0, -713.4, -1106.0)), (54517, (2893.0, -714.8, -2057.0)),
+                   (54518, (2894.0, -714.7, -2053.0)), (54519, (2898.0, -714.6, -2057.0))], None,
+     "Bio-Dome Expedition Gear: the three units quest 8791 counts and the three of 8792, on the three places the "
+     "archive saw in each camp; which of the three stands on which place is a guess"),
+    (2979, 53480, None, None, "the adventure hub's 70221, which tools/designed_spawns puts on quest 9956's four "
+                              "markers, where the archive saw them; 53480 is the Thayd sim core's"),
+]
+
+
+def right_rows(zone, tables, wrong=WRONG_ROWS):
+    """Step 7 on `zone` (changed in place). Returns [(wrong unit, right unit or None, how many)]."""
+    done = []
+    for world, old, new, part, _why in wrong:
+        if world != zone["world_id"]:
+            continue
+        count = 0
+        for listed in (zone["creature_spawns"], zone["object_spawns"]):
+            hit = [s for s in listed if s["creature_id"] == old
+                   and (part is None or part[0] <= s["position"][2] <= part[1])]
+            if isinstance(new, list):
+                rows = [u for u in listed if u["creature_id"] in {unit for unit, _ in new}]
+                if not hit or len(rows) == len(new):
+                    continue
+                listed[:] = [s for s in listed if s not in rows and s not in hit]
+                hit = [dict(hit[0], position=list(place), creature_id=unit) for unit, place in new]
+                for s in hit:
+                    if "id" in s:
+                        s["id"] = max(u["id"] for u in listed) + 1
+                    listed.append(s)
+            count += len(hit)
+            if new is None:
+                listed[:] = [s for s in listed if s not in hit]
+                continue
+            for s in hit:
+                unit = s["creature_id"] if isinstance(new, list) else new
+                s["creature_id"] = unit
+                s["display_info"] = display({"display_infos": tables["displays"](unit)}, s["position"])
+                if "faction1" in s:
+                    s["faction1"] = s["faction2"] = tables["creatures"][unit].get("factionId") or 0
+        if count:
+            done.append((old, new, count))
+    return done
+
+
 def add_close_units(zone, close=CLOSE_UNITS):
     """Step 6 on `zone` (changed in place): a spawn on each place of CLOSE_UNITS that has none, a copy of the unit's
     first one. Returns [(unit, how many)]."""
@@ -570,10 +625,13 @@ def designed_units(world_id):
 
 
 def finish(zone, tables):
-    """Steps 5 and 6 on `zone`, with a line for each change."""
+    """Steps 5, 7 and 6 on `zone`, with a line for each change."""
     for unit, other, rule, n in share_sightings(zone, tables, designed_units(zone["world_id"])):
         print("world %d: %d %s: %d sighting(s) of %d (rule %s)"
               % (zone["world_id"], unit, tables["name"](unit), n, other, rule))
+    for old, new, n in right_rows(zone, tables):
+        what = "left out" if new is None else "now %s" % (new if isinstance(new, int) else [u for u, _ in new])
+        print("world %d: %d spawn(s) of %d %s" % (zone["world_id"], n, old, what))
     for unit, n in add_close_units(zone):
         print("world %d: %d %s: %d place(s) step 2 had merged" % (zone["world_id"], unit, tables["name"](unit), n))
 
@@ -581,7 +639,7 @@ def finish(zone, tables):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("extract", nargs="?", help="the archive extract (gzip JSON)")
-    ap.add_argument("--share-only", action="store_true", help="only steps 5 and 6, on every world of the file as it is")
+    ap.add_argument("--share-only", action="store_true", help="only steps 5 to 7, on every world of the file as it is")
     ap.add_argument("--resolve", help="the renamed creatures found another way (gzip JSON)")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--world", type=int, default=WORLD_ID, help="the world the extract is of (default 1421, Farside)")

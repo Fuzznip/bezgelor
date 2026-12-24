@@ -778,6 +778,10 @@ FACTION_GATES = (18, 19)
 # Settler hub missions whose depot this tool places (PathMission ids). The other hubs without one (Bloodstone Canyon 1166
 # and Megatech Station 1185 on Crimson Isle, the worlds the server has no units for) are left as they are.
 SETTLER_DEPOT_MISSIONS = (1155,)  # Savage Coast, Crimson Isle
+# Units on a marker of their own that face as its WorldLocation2 row does. The Transimulator Interfaces of Sim Core L-86
+# ("Sim Core: Bay of Betrayal", 9956) stand in four alcoves round a hall; the four rows face the hall. Of the captured
+# objects that stand on a WorldLocation2 row (within 0.15 m), 405 of 563 face exactly as the row does.
+FACE_AS_MARKER = (70221,)
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
 POINT_MARKER_RADIUS = 5.0        # a marker no wider than this marks one unit's place (`named_markers`)
@@ -3673,6 +3677,12 @@ def main():
     for e in out:
         if e['quest_id'] in SWITCHED_QUESTS:
             e['switch'] = SWITCHED_QUESTS[e['quest_id']]
+    for e in out:
+        if e['creature_id'] in FACE_AS_MARKER:
+            rows = [w for w in wl.values() if w['worldId'] == e['world_id']
+                    and math.dist((w['position0'], w['position1'], w['position2']), e['position']) < 0.1]
+            if rows:
+                e['rotation'] = [round(2 * math.atan2(rows[0]['facing1'], rows[0]['facing3']), 6), 0.0, 0.0]
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))
     doc = {

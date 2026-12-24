@@ -37,7 +37,8 @@ file and `build_spawns.py` are not involved. One run places one world (`--world`
 
 The archive keys a creature by name, so one of two units with the same name had the sightings of both. Step 5 gives
 a quest's unit that stood nowhere its own back (`share_sightings`). Step 6 puts back the units of a mission that step 2
-had merged with a neighbour (`add_close_units`). `--share-only` runs both on the file as it is.
+had merged with a neighbour (`add_close_units`). Step 7 corrects names that several units share (`right_rows`).
+`--share-only` runs all three on the file as it is.
 
 ## Credit
 

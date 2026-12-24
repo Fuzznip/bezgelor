@@ -9177,6 +9177,18 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Checked by `test/bezgelor_world/path/mission_units_test.exs` for the activation missions of the ten worlds it
   loads; 2450, whose target 48878 has no Creature2 row, has none of its units. Status: reference (the
   places), derived (the heights, the panels' props).
+- **Four names of the Jabbithole import get the right unit** (2026-12-24). The archive does not name a creature's
+  Creature2 row, and of the rows with these names the import took the lowest id. Step 7 of
+  `tools/spawn_importer/jabbithole_spawns.py` (`WRONG_ROWS`) corrects them. The Transimulator Interfaces of Star-Comm
+  Basin are the adventure hub's 70221, not the Thayd sim core's 53480: "Sim Core: Bay of Betrayal" (9956) counts four
+  of them and has a marker of 1 m on each of the four places the archive saw. One stands on each marker now and
+  faces as its row does, into the hall; before, the marker 49782 had none. The Bio-Dome Expedition Gear of "The Journey Ahead" is three units for the Exiles (54513 to
+  54515, quest 8791) and three for the Dominion (54517 to 54519, 8792), and the archive saw three places in each camp;
+  the import had one 54513 in each. The Meteorite Falls of Bio-Dome 4 are 45961 ("Farside - Tract 1"); 45161 is Tract
+  2's, the moon's, and the one "Shallow Impact" (427) counts. The two Supply Crates (9875) of the Arid Sands are gone:
+  with 13,523 health in the archive they are not the level 1 crate 9875. One stood 3 m from the holdout marker of
+  "Staying Hydrated" (7744), whose crate is 38980, the other 5 m from that of "Surveyor Support" (7745). Status:
+  derived; which of a camp's three pieces of gear stands on which of its three places is a guess.
 - **Givers, receivers and objective targets the captures lack get the client's
   own pointer** (2026-10-16, the level 1-15 coverage audit): the sweep found
   121 quest creatures and path mission targets no world data spawns. A receiver

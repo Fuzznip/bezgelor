@@ -71,6 +71,41 @@ class CloseUnits(unittest.TestCase):
         self.assertEqual(js.add_close_units(self.zone(world=2979), self.CLOSE), [])
 
 
+class RightRows(unittest.TestCase):
+    TABLES = {"creatures": {600: {"factionId": 219}}, "displays": lambda unit: [{"displayInfoId": 6, "weight": 1}]}
+
+    def zone(self):
+        def spawn(cid, z):
+            return {"creature_id": cid, "position": [1.0, 0.0, z], "display_info": 5, "faction1": 7, "faction2": 7}
+        return {"world_id": 1421, "object_spawns": [], "creature_spawns": [spawn(500, 10.0), spawn(500, 90.0)]}
+
+    def test_the_spawns_of_one_part_become_the_right_row(self):
+        zone = self.zone()
+        self.assertEqual(js.right_rows(zone, self.TABLES, [(1421, 500, 600, (0.0, 50.0), "")]), [(500, 600, 1)])
+        self.assertEqual([(s["creature_id"], s["display_info"], s["faction1"]) for s in zone["creature_spawns"]],
+                         [(600, 6, 219), (500, 5, 7)])
+        self.assertEqual(js.right_rows(zone, self.TABLES, [(1421, 500, 600, (0.0, 50.0), "")]), [])
+
+    def test_a_name_of_several_units_puts_each_on_its_place(self):
+        zone, tables = self.zone(), dict(self.TABLES, creatures={600: {"factionId": 219}, 601: {"factionId": 166}})
+        for i, s in enumerate(zone["creature_spawns"]):
+            s["id"] = i + 1
+        zone["creature_spawns"].append(dict(zone["creature_spawns"][0], id=3, creature_id=7))
+        wrong = [(1421, 500, [(600, (1.0, 2.0, 3.0)), (601, (4.0, 5.0, 6.0))], None, "")]
+        self.assertEqual(js.right_rows(zone, tables, wrong), [(500, wrong[0][2], 2)])
+        self.assertEqual([(s["id"], s["creature_id"], s["position"], s["faction1"]) for s in zone["creature_spawns"]],
+                         [(3, 7, [1.0, 0.0, 10.0], 7), (4, 600, [1.0, 2.0, 3.0], 219), (5, 601, [4.0, 5.0, 6.0], 166)])
+        self.assertEqual(js.right_rows(zone, tables, wrong), [])
+
+    def test_no_right_row_leaves_them_out(self):
+        zone = self.zone()
+        self.assertEqual(js.right_rows(zone, self.TABLES, [(1421, 500, None, None, "")]), [(500, None, 2)])
+        self.assertEqual(zone["creature_spawns"], [])
+
+    def test_another_world_is_left_alone(self):
+        self.assertEqual(js.right_rows(self.zone(), self.TABLES, [(22, 500, None, None, "")]), [])
+
+
 class Build(unittest.TestCase):
     def extract(self, **jh):
         row = {"id": "9", "name": "Sand Runt", "creature_type": "NonPlayer", "public_event_creatures_count": "0"}
