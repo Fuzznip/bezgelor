@@ -130,14 +130,17 @@ defmodule BezgelorWorld.WorldManager do
     GenServer.call(__MODULE__, {:track_entry, {kind, account, id}, ref, zone_key})
   end
 
-  @doc "Does this connection still own this character's exact selection or visit?"
-  @spec owns_entry?(entry_kind(), map()) :: boolean()
+  @doc "Does this connection own the exact selection, visit or active account visit?"
+  @spec owns_entry?(entry_kind() | :active, map()) :: boolean()
   def owns_entry?(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref})
       when is_reference(ref) do
     GenServer.call(__MODULE__, {:owns_entry, {kind, account, id}, ref})
   catch
-    :exit, {:noproc, _} -> false
-    :exit, {:shutdown, _} -> false
+    :exit, {reason, _} when reason in [:noproc, :shutdown] ->
+      # A connection can leave for character select while the worker is down.
+      # Only finalization can use this fallback. Admission and travel wait for
+      # the manager to check the selection or the active account as well.
+      kind == :visit and owns_entry?({:visit, account, id}, self(), ref)
   end
 
   def owns_entry?(_kind, _session), do: false
@@ -301,6 +304,11 @@ defmodule BezgelorWorld.WorldManager do
     {:reply, reply, state}
   end
 
+  def handle_call({:owns_entry, {:active, account, id}, ref}, {pid, _}, state) do
+    active = owns_entry?({:account, account}, pid, id) and owns_entry?({:visit, account, id}, pid, ref)
+    {:reply, active, state}
+  end
+
   def handle_call({:owns_entry, key, ref}, {pid, _}, state) do
     {:reply, owns_entry?(key, pid, ref), state}
   end
@@ -321,6 +329,12 @@ defmodule BezgelorWorld.WorldManager do
       bot: character_name != nil and BezgelorDb.BotNames.bot?(character_name)
     }
 
+    # Several characters on one account can still have visits to close.
+    # Only the last registered character can travel, even after a restart
+    # clears the chat indexes. The account row holds its id and connection.
+    key = {:account, account_id}
+    drop_entry(key)
+    monitor_entry(key, connection_pid, character_id, nil)
     state = put_session(state, account_id, session)
 
     # Maintain name index for O(1) lookup
@@ -437,6 +451,14 @@ defmodule BezgelorWorld.WorldManager do
         {:noreply, state}
 
       session ->
+        # After a restart the owner can survive without a chat session.
+        key = {:account, account_id}
+
+        case :ets.lookup(@entries_table, key) do
+          [{_, owner, _, _, _}] when is_nil(connection_pid) or connection_pid == owner -> drop_entry(key)
+          _ -> :ok
+        end
+
         {:noreply, drop_session(state, account_id, session)}
     end
   end
@@ -450,6 +472,8 @@ defmodule BezgelorWorld.WorldManager do
 
   defp owns_entry?(key, pid, ref) do
     match?([{_, ^pid, ^ref, _, _}], :ets.lookup(@entries_table, key))
+  rescue
+    ArgumentError -> false
   end
 
   defp monitor_entry(key, pid, ref, zone_key) do
