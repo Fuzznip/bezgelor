@@ -2260,6 +2260,12 @@ defmodule BezgelorWorld.Spell.Caster do
             do: Enum.map(DesignedLinks.on_cast(spell4), &%{spell4_id: &1}) ++ designed,
             else: designed
 
+        # ... and when its damage landed (Quick Draw's Tier 4 Swiftness, a hit).
+        designed =
+          if Enum.any?(targets, &damage_landed?/1),
+            do: Enum.map(DesignedLinks.on_hit(spell4), &%{spell4_id: &1}) ++ designed,
+            else: designed
+
         # Barrier's proc row 228564 calls this self-removal spell on the next Crisis Wave.
         # Dispatch it for the successful modified cast only, not for a refused press.
         designed =
@@ -8346,6 +8352,11 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp visual_target(targets, _cast), do: targets
+
+  # Did a damage row land on the target? A deflected, immune or refused hit has neither a damage
+  # result nor a rolled one (`land_damage/6`; `:hit_result` is a hit that settles on its impact).
+  defp damage_landed?(%{effects: effects}),
+    do: Enum.any?(effects, &(is_map_key(&1, :damage) or is_map_key(&1, :hit_result)))
 
   # The targets ServerSpellGo leaves out because every effect on them was dropped, when one of
   # those was deflected: 0x07FB names them for the cast with miss reason 0 (Dodge), which the

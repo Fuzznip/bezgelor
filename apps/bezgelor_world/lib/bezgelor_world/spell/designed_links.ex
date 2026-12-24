@@ -133,6 +133,14 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       row 179343) names an Absorb, and nothing casts that. Cast on the Engineer when the
       Defense runs out (`on_expire/1`).
 
+    * Quick Draw (Spell4Base 27638, surged 52215; Spellslinger, issue 2911). Tier 4 (text 506142):
+      "Each hit grants a Swiftness for `$(eff=84403.durationMS)s`", the row of "Quick Draw - Speed
+      Buff" (38940). Tier 8 (text 506143): "On channel end, grants an Empower for
+      `$(eff=177990.durationMS)s`", a row of "Quick Draw - Damage Dealt Buff" (70264). No row of
+      Quick Draw casts either; the one row that casts 38940 is in the deprecated Precision Fire
+      (34606), next to a damage row of its own. The Swiftness is cast on the caster when a shot's
+      damage spell lands on a foe (`on_hit/1`), the Empower when the cast ends (`on_finish/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -159,11 +167,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse (normal and surged) and Disruptive Module: `{tier index, spell}`, cast from that tier
-  # index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
+  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
+    27_638 => [{9, 70_264}],
+    52_215 => [{9, 70_264}],
     26_010 => [{5, 70_508}]
   }
 
@@ -224,6 +234,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @doc "Spell4 ids to cast on the caster when a Spell4 first executes (a channel: with its first pulse)."
   @spec on_cast(map()) :: [non_neg_integer()]
   def on_cast(spell4), do: Map.get(@cast_links, Map.get(spell4, :id), [])
+
+  # Spell4Base => `{tier index, spell}`, from that tier index up (5 is the displayed Tier 4, 9 is
+  # Tier 8). Quick Draw's damage spells (Impact Right and Left, normal and surged) => its Swiftness.
+  @hit_links Map.new([27_668, 27_669, 52_216, 52_217], &{&1, [{5, 38_940}]})
+
+  @doc """
+  Spell4 ids to cast on the caster when an execution of a Spell4 has landed damage on a unit: once,
+  however many units it struck.
+  """
+  @spec on_hit(map()) :: [non_neg_integer()]
+  def on_hit(spell4),
+    do: from_tier(@hit_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
 
   @doc "Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing."
   @spec on_finish(map()) :: [non_neg_integer()]
@@ -433,6 +455,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do:
       List.wrap(bot_buff_of(spell4)) ++
         on_cast(spell4) ++
+        on_hit(spell4) ++
         on_finish(spell4) ++ on_finish_around(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
