@@ -15203,8 +15203,10 @@ are not listed.
   owner's scale. A parent of linked decor keeps its scale on the client too,
   since the client uses it to place the children.
   A placed microphone (decor 2464, creature 72513) uses the landing-pad
-  display 27637 at the owner's scale, including after a move or resize.
-  HookAsset 590 draws the model at 0.333. The unit display draws it at 1.
+  display 27637 at 0.333 times the saved decor scale, including after a move
+  or resize. This preserves the size of existing decorations. HookAsset 590
+  draws the same model at 0.333 and the unit display at 1 (derived).
+  The event microphone on the landing pad keeps its original size.
   With an invisible unit the microphone appeared small, its ribbons floated
   above it and a visitor could not activate it. Whether drawing the unit
   restores selection and activation still needs a client check.

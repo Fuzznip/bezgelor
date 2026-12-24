@@ -30,9 +30,10 @@ defmodule BezgelorWorld.Housing.Props do
   @invisible_display 21_780
   @invisible_displays [@invisible_display, 32_614]
 
-  # Decor 2464 and the unit use the same microphone model. HookAsset 590 draws it at 0.333,
-  # apart from the unit's ribbons. Use the working landing-pad display (27637) at the owner's scale.
+  # Decor 2464 and the unit use the same microphone model. Match HookAsset 590 (0.333)
+  # when drawing the placed unit with Creature2DisplayInfo 27637 (1.0).
   @caroling_microphone 72_513
+  @microphone_scale 0.333
 
   @doc """
   Who draws a usable decor (a HousingDecorInfo row). The client always draws the decor's own model and the unit's
@@ -63,8 +64,10 @@ defmodule BezgelorWorld.Housing.Props do
       else: @invisible_display
   end
 
-  @doc "The placed microphone follows its decor's scale. Other units keep their own size."
-  def unit_scale(@caroling_microphone, scale) when is_number(scale) and scale > 0, do: scale
+  @doc "Keep the placed microphone at its decor's apparent size. Other units keep their own size."
+  def unit_scale(@caroling_microphone, scale) when is_number(scale) and scale > 0,
+    do: @microphone_scale * scale
+
   def unit_scale(_, _), do: 1.0
 
   # The two player factions (Exile, Dominion).

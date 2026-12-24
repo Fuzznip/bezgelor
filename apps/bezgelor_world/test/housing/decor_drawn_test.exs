@@ -79,7 +79,9 @@ defmodule BezgelorWorld.Housing.DecorDrawnTest do
   end
 
   test "the microphone unit draws the model at the chosen size, even on a resize without a move" do
-    Enum.reduce([0.2, 1.0, 8.0], home([]), fn scale, state ->
+    sizes = [{0.2, 0.0666}, {1.0, 0.333}, {8.0, 2.664}]
+
+    Enum.reduce(sizes, home([]), fn {scale, expected}, state ->
       mic = decor(1, @microphone, scale: scale)
       state = put_in(state.housing.residence.decor, %{1 => mic}) |> HousingProps.reconcile()
       guid = HousingProps.unit_of(state, 1)
@@ -87,7 +89,7 @@ defmodule BezgelorWorld.Housing.DecorDrawnTest do
       packet = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(unit)
 
       assert packet.display_info == 27_637
-      assert packet.scale == scale
+      assert_in_delta packet.scale, expected, 0.000001
       assert packet.quest_checklist_idx == 7
       assert sent(state) == %{1 => 0.01}
       assert map_size(state.zone_creatures.creatures) == 1

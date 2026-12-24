@@ -205,7 +205,8 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
     refute moved == original
     assert Instance.get_creature(key, original) == nil
     assert [%{id: ^id, scale: 2.0, x: 25.0}] = Db.load(ctx.rid).decor
-    assert %{display_info: 27_637, scale: 2.0} = Instance.get_creature(key, moved).spawn_def
+    assert %{display_info: 27_637, scale: scale} = Instance.get_creature(key, moved).spawn_def
+    assert_in_delta scale, 0.666, 0.000001
   end
 
   defp attached(who, residence, decor) do
