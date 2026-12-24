@@ -233,6 +233,162 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     move_and_log_out(q)
   end
 
+  describe "a second login with a pending communicator call" do
+    alias BezgelorProtocol.PacketReader
+
+    @call 3479
+    @quest 9087
+
+    setup do
+      previous = Application.fetch_env!(:bezgelor_world, :quest_store)
+      Application.put_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
+      on_exit(fn -> Application.put_env(:bezgelor_world, :quest_store, previous) end)
+    end
+
+    test "the new log includes the last abandon in the expedition", ctx do
+      selected = select_character(ctx.port, "Quest")
+      id = selected.character.id
+      {:ok, info} = BezgelorWorld.Quest.Info.get(@quest)
+      objectives = Enum.map(info.objectives, fn _ -> 0 end)
+      {:ok, _} = BezgelorDb.Quests.save_quest_state(id, @quest, :accepted, objectives, 0)
+      p = selected |> loaded() |> go_in() |> loaded()
+      %{zone_key: key, entity_guid: guid} = session(p)
+      old = zone_pid(key)
+      assert %{state: 1} = :sys.get_state(old).player_info[guid].quests.quests[@quest]
+      q = pending_call(ctx.port, p)
+      :ok = :sys.suspend(old)
+
+      q =
+        try do
+          payload = PacketWriter.new() |> PacketWriter.write_bits(@quest, 15) |> PacketWriter.to_binary()
+          TestClient.send_packet(p.client, :client_quest_abandon, payload)
+
+          wait_until(fn ->
+            {:messages, messages} = Process.info(old, :messages)
+            {:"$gen_cast", {:quest_abandon, guid, @quest}} in messages
+          end, 5_000)
+
+          enter_behind_visit(q, old)
+        after
+          :ok = :sys.resume(old)
+        end
+
+      q = entered(q)
+      assert Instance.player_count(key) == 0
+      assert :ok = BezgelorDb.WriteBehind.flush(id)
+      refute BezgelorDb.Quests.get_quest(id, @quest)
+      assert %{state: :mentioned} = BezgelorDb.Quests.get_quest(id, @call)
+      log = :sys.get_state(zone_pid(@home)).player_info[guid].quests
+      assert %{state: 5} = log.quests[@call]
+
+      # A stale active entry would write the entire deleted quest back.
+      Instance.quest_track(@home, guid, @quest, true)
+      assert Instance.player_count(@home) == 1
+      assert :ok = BezgelorDb.WriteBehind.flush(id)
+      row = BezgelorDb.Quests.get_quest(id, @quest)
+      assert {log.quests[@quest], row} == {nil, nil}
+
+      changes =
+        for {:server_quest_state_change, data} <- q.client.inbox,
+            {:ok, @call, reader} <- [PacketReader.read_bits(PacketReader.new(data), 15)],
+            do: PacketReader.read_uint32(reader) |> elem(1)
+
+      assert changes == [5]
+      log_out(p)
+      assert_active(q)
+      move_and_log_out(q)
+    end
+
+    for failure <- [:timeout, :destination_stopped] do
+      test "the old visit survives a delayed retirement (#{failure})", ctx do
+        p = ctx.port |> log_in("Playing") |> go_in() |> loaded()
+        old = zone_pid(session(p).zone_key)
+        q = pending_call(ctx.port, p)
+        down = Process.monitor(q.connection)
+        :ok = :sys.suspend(old)
+
+        failure = unquote(failure)
+
+        try do
+          enter_behind_visit(q, old)
+          interrupt_retirement(failure, down)
+        after
+          :ok = :sys.resume(old)
+        end
+
+        if failure == :destination_stopped do
+          assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+        end
+
+        assert Instance.player_count(old) == 1
+        assert [%{occupants: occupants}] = Instances.list()
+        assert occupants[p.character.id] == p.connection
+        assert_refused(p)
+      end
+    end
+
+    test "a stalled tracker cannot block the zone or take a late login", ctx do
+      p = log_in(ctx.port, "Playing")
+      q = pending_call(ctx.port, p)
+      zone = zone_pid(@home)
+      tracker = BezgelorWorld.Progress.whereis(p.character.id)
+      down = Process.monitor(q.connection)
+      :ok = :sys.suspend(tracker)
+
+      probe =
+        try do
+          TestClient.send_packet(q.client, :client_entered_world, <<0::little-16>>)
+          wait_until(fn -> asked_by?(tracker, zone) or asked_by?(tracker, q.connection) end, 5_000)
+          request = :gen_server.send_request(zone, :player_count)
+          result = :gen_server.receive_response(request, 1_000)
+          assert_receive {:DOWN, ^down, :process, _, :normal}, 12_000
+          result
+        after
+          :ok = :sys.resume(tracker)
+        end
+
+      assert probe == {:reply, 1}
+      assert :sys.get_state(tracker).connection == p.connection
+      assert_refused(p)
+    end
+
+    defp interrupt_retirement(:timeout, down) do
+      assert_receive {:DOWN, ^down, :process, _, :normal}, 12_000
+    end
+
+    defp interrupt_retirement(:destination_stopped, _) do
+      :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@open), zone_pid(@home))
+    end
+
+    defp pending_call(port, p) do
+      q = second_selection(port, p, :same)
+      assert session(q).spawn_location.world_id == @open
+
+      payload =
+        PacketWriter.new()
+        |> PacketWriter.write_bits(@call, 15)
+        |> PacketWriter.write_bits(1, 1)
+        |> PacketWriter.to_binary()
+
+      client = TestClient.send_packet(q.client, :client_communicator_action, payload)
+      wait_until(fn -> session(q)[:pending_communicator] == [{@call, true}] end, 5_000)
+      %{q | client: client}
+    end
+
+    defp enter_behind_visit(q, old) do
+      client = TestClient.send_packet(q.client, :client_entered_world, <<0::little-16>>)
+      wait_until(fn -> asked_by?(old, q.connection) end, 5_000)
+      %{q | client: client}
+    end
+
+    defp assert_refused(p) do
+      assert_active(p)
+      assert :ok = BezgelorDb.WriteBehind.flush(p.character.id)
+      refute BezgelorDb.Quests.get_quest(p.character.id, @call)
+      move_and_log_out(p)
+    end
+  end
+
   defp playing_during(p, :shutdown), do: p |> go_in() |> loaded()
   defp playing_during(p, :expiry), do: p
 
