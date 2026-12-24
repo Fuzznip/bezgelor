@@ -472,6 +472,8 @@ defmodule BezgelorWorld.Housing.RulesTest do
       # One kept without its room, which the client shows in none, goes with the slot's next change.
       old = residence(decor: %{1 => option.(1, 0), 2 => option.(2, 434)})
       assert {:ok, _, [1], %{zone_id: 412}, _} = Residence.set_wallpaper(old, 412, 2, 4)
+      assert {:error, 24} = Residence.set_wallpaper(old, 0, 2, 4)
+      assert {:ok, _, [1], nil, nil} = Residence.set_wallpaper(old, 0, 2, 5)
     end
   end
 end
