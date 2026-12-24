@@ -400,7 +400,8 @@ defmodule BezgelorWorld.Spell.Caster do
   its auras are gone, `held` while a threshold window it opened is open, `children` the
   casts it proxied that haven't finished, `impact_results` results that still need the cast
   on the client, `on_hit` proxies waiting for the first landed damage, `parent` the cast
-  that proxied it, `aura_targets` units it put auras on.
+  that proxied it, `aura_targets` units it put auras on,
+  `standing` a field that takes who walks into it until its time is up (`stand_field/8`).
   """
   @type finishing :: %{
           required(:due) => boolean(),
@@ -409,7 +410,8 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:impact_results) => non_neg_integer(),
           optional(:on_hit) => [map()],
           required(:parent) => pos_integer() | nil,
-          optional(:aura_targets) => [non_neg_integer()]
+          optional(:aura_targets) => [non_neg_integer()],
+          optional(:standing) => map()
         }
 
   @typedoc """
@@ -1543,9 +1545,15 @@ defmodule BezgelorWorld.Spell.Caster do
     BezgelorWorld.Zone.SlowMessages.note_spell(pending_spell4_id(pending))
 
     case pending do
-      # Cancelled or already executed.
+      # Cancelled or already executed; a field that stands looks at who is in it (`stand_field/8`).
       nil ->
-        {caster, []}
+        case Map.get(caster.finishing, cast_id) do
+          %{standing: %{until: until} = field} when now < until ->
+            check_field(caster, cast_id, field, unit, now, world)
+
+          _ ->
+            {caster, []}
+        end
 
       # A client-side interaction nobody answered by its time limit: it fails. (The
       # open window's timer, when the client's start answer moved the limit, changes nothing.)
@@ -1572,6 +1580,143 @@ defmodule BezgelorWorld.Spell.Caster do
            do: drop(caster, cast_id, cast, []),
            else: execute_step(caster, cast_id, cast, unit, now, world)
     end
+  end
+
+  # A field a player laid at their feet (`@fields_at_caster`, Defense Grid) stands for its spell's duration: "granting
+  # a Defense to allies inside the field" and, at tier 8, "Restore 31.75% shield to yourself and party members when they
+  # enter the field". Its press took the units inside it then; every `@field_check_ms` after that the units that came in
+  # take its rows, for the time the field has left, and those that went out lose what it put on them. Coming back in is
+  # entering again: the tier 8 Proxy row (137988) has no prerequisite and no limit that says otherwise. The field is kept
+  # with the cast's `finishing` entry, not among the pending casts: it is on the ground, so nothing interrupts it, and
+  # a check costs nothing and starts no cooldown.
+  # Designed (docs/design/designed-values.md): how often it looks, and that who leaves loses the Defense at once.
+  @field_check_ms 250
+
+  defp stand_field(caster, next, cast_id, %{owns_field_unit: true} = cast, targets, telegraphs, params, now) do
+    duration = Map.get(cast.spell4, :duration) || 0
+
+    if field_at_caster?(cast.spell4) and is_map_key(caster.finishing, cast_id) and
+         duration > 0 and duration < 0xFFFF_FFFF do
+      field = %{
+        cast: cast,
+        telegraphs: telegraphs,
+        params: params,
+        until: now + duration,
+        inside: for(t <- targets, in_field?(t), do: t.unit.guid)
+      }
+
+      # Its Finish, which takes the field unit away, waits for the field's end even with nobody left in it.
+      next =
+        Enum.map(next, fn
+          {:schedule_finish, hold, ^cast_id} -> {:schedule_finish, max(hold, duration), cast_id}
+          action -> action
+        end)
+
+      {put_in(caster.finishing[cast_id][:standing], field), next ++ [{:schedule, @field_check_ms, cast_id}]}
+    else
+      {caster, next}
+    end
+  end
+
+  defp stand_field(caster, next, _cast_id, _cast, _targets, _telegraphs, _params, _now), do: {caster, next}
+
+  # A unit the field's area took (the field unit itself is only its primary target).
+  defp in_field?(%{flags: flags, unit: unit}),
+    do: Bitwise.band(flags, @target_telegraph) != 0 and not FieldUnit.field_unit?(unit)
+
+  defp check_field(caster, cast_id, %{cast: cast, inside: inside} = field, unit, now, world) do
+    {stayed, left} = Enum.split_with(inside, &still_in_field?(&1, field, unit, world))
+
+    # Who is inside keeps their place among the spell's AoE target count.
+    {targets, _missed} =
+      select_targets(Map.put(cast, :spared, inside), unit, field.telegraphs, world, field.params.phase)
+
+    entered =
+      targets
+      |> Enum.filter(&(in_field?(&1) and &1.unit.guid not in inside))
+      |> Enum.take(field_places(cast.spell4, stayed))
+
+    off = for guid <- left, do: {:remove_auras, guid, {:cast_id, cast_id}, :removed, []}
+    {caster, on} = enter_field(caster, cast_id, field, entered, unit, now, world)
+    came = Enum.map(entered, & &1.unit.guid)
+
+    caster =
+      update_in(caster.finishing[cast_id], fn entry ->
+        entry
+        |> put_in([:standing, :inside], stayed ++ came)
+        |> Map.update(:aura_targets, came, &Enum.uniq(&1 ++ came))
+      end)
+
+    again = if now + @field_check_ms < field.until, do: [{:schedule, @field_check_ms, cast_id}], else: []
+    {caster, off ++ on ++ again}
+  end
+
+  defp field_places(spell4, stayed) do
+    case Store.spell4_aoe_target_constraints(spell4.id) do
+      %{targetCount: n} when is_integer(n) and n > 0 -> max(n - length(stayed), 0)
+      _ -> 1_000
+    end
+  end
+
+  defp still_in_field?(guid, %{cast: cast, telegraphs: telegraphs, params: params}, unit, world) do
+    lookup = Map.get(world, :unit)
+
+    held =
+      cond do
+        guid == unit.guid -> unit
+        is_function(lookup, 1) -> lookup.(guid)
+        true -> nil
+      end
+
+    held != nil and SupportEffects.healable?(held, unit) and
+      telegraphs
+      |> TelegraphRows.hit_areas(params.phase)
+      |> Enum.any?(&Telegraph.inside?(&1, flat_position(cast, &1, held.position), Map.get(held, :hit_radius, 1.0)))
+  end
+
+  defp enter_field(caster, _cast_id, _field, [], _unit, _now, _world), do: {caster, []}
+
+  # The field's rows on the units that came in. The spell's duration is the time the field has left, which its rows
+  # last (`AuraEffects.bounded/2`). They are listed in a Go of the same cast, as each tick of `field_step/2` lists its
+  # own, so the client shows their buff; it names no telegraphs, which the first Go placed.
+  defp enter_field(caster, cast_id, %{cast: cast, params: params} = field, entered, unit, now, world) do
+    spell4 = Map.put(cast.spell4, :duration, field.until - now)
+    {targets, actions, proxies} = execute_effects(spell4, unit, entered, world, params)
+
+    actions =
+      Enum.map(actions, fn
+        {:apply_aura, target, aura} -> {:apply_aura, target, Map.merge(aura, %{cast_id: cast_id, single_cast: true})}
+        action -> action
+      end)
+
+    {caster, proxied} =
+      Enum.reduce(proxies, {caster, []}, fn proxied, {caster, acc} ->
+        request =
+          proxied
+          |> Map.drop([:proxy_effect_id, :proxy_delay_ms, :spread_ms])
+          |> Map.merge(%{
+            user_initiated: false,
+            parent_spell4_id: spell4.id,
+            root_spell4_id: root_spell4_id(cast, spell4),
+            activate_root: params.cast_root
+          })
+          |> with_target_position(unit, world)
+
+        {caster, more} = cast(caster, request, unit, now)
+        {caster, acc ++ more}
+      end)
+
+    go =
+      encode(%ServerSpellGo{
+        server_unique_id: cast_id,
+        primary_destination: Map.get(cast, :ground_position) || unit.position,
+        target_infos: target_infos(targets, spell4, unit.guid, 0, true),
+        initial_positions: go_initial_positions(unit, nil, nil),
+        telegraph_positions: [],
+        phase: params.phase
+      })
+
+    {caster, actions ++ [{:to_all, :server_spell_go, go}] ++ proxied}
   end
 
   # A cast that ends without running to its end (failed, cancelled, interrupted, its
@@ -2464,6 +2609,11 @@ defmodule BezgelorWorld.Spell.Caster do
             true ->
               schedule_finish(caster, cast_id, ended, spell4, effect_actions, children)
           end
+
+        {caster, next} =
+          if last?,
+            do: stand_field(caster, next, cast_id, cast, targets, telegraphs, params, now),
+            else: {caster, next}
 
         # Queue the capacity proxy before arming the heal that depends on it.
         {shield_heals, effect_actions} = Enum.split_with(effect_actions, &shield_heal_impact?/1)
@@ -4511,6 +4661,8 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp ground_position(_spell4, _request, _unit), do: nil
+
+  defp field_at_caster?(%{base_spell_id: base}), do: base in @fields_at_caster
 
   defp within_reach({x, y, z} = point, %{position: {cx, _cy, cz}}, spell4) do
     range = Map.get(spell4, :max_range) || 0.0

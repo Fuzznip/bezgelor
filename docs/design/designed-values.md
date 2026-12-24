@@ -2018,6 +2018,24 @@ Within each area the most gameplay-relevant entries come first.
   `spell/aoe_targets.ex` `starts_at_caster?/1`, `spell/caster.ex`
   `round_caster/2`. Status: derived (the mechanic, the rows and the tooltips);
   which row types are read is designed.
+- **The Warrior's Defense Grid takes who walks into it, for as long as it
+  stands** (2026-12-24, GitHub #2911). The press put its rows on the units in
+  the 15 m circle at that moment and never looked again, so an ally who came
+  later got neither the Defense nor tier 8's shield, and one who left kept the
+  Defense. The tooltips say "granting a Defense to allies inside the field" and
+  "Restore ... shield to yourself and party members when they enter the field"
+  (Spell4 57685, Proxy row 137988 to 78280). Now, for the spell's 10 s, a unit
+  that comes in takes the rows for the time the field has left, and one that
+  goes out loses the Defense. Coming back in is entering again and restores the
+  shield again: the Proxy row has no prerequisite or limit against it. The
+  count of the spell's Spell4AoeTargetConstraints row (391: 10 units) holds for
+  the units inside at one time, and who is inside keeps their place. The field
+  looks every 250 ms, and the Defense goes at the first look after a unit left:
+  both are our choice. Only this field (`@fields_at_caster`) works so. A
+  Warrior who dies ends the looks: who is inside then keeps the Defense to its
+  end. Where: `spell/caster.ex` `stand_field/8`, `check_field/6`,
+  `@field_check_ms`. Status: derived (the tooltips and rows); the interval, the
+  loss on leaving and the second restore are designed.
 - **The on-death spell of a player who is not held goes off before the death**
   (2026-12-21, GitHub #2911). Final Salvo's DelayDeath (56710, mode 2) has no
   hold time, so its spell started and the death that followed at once ended it
