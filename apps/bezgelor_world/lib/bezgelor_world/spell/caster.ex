@@ -1711,7 +1711,7 @@ defmodule BezgelorWorld.Spell.Caster do
         server_unique_id: cast_id,
         primary_destination: Map.get(cast, :ground_position) || unit.position,
         target_infos: target_infos(targets, spell4, unit.guid, 0, true),
-        initial_positions: go_initial_positions(unit, nil, nil),
+        initial_positions: [initial_position(unit)],
         telegraph_positions: [],
         phase: params.phase
       })
