@@ -146,6 +146,60 @@ defmodule BezgelorWorld.Combat.QuickDrawTiersTest do
   @shot 49_036
   @guard 58_472
 
+  test "a creature that evades after launch grants nothing and releases the shot", ctx do
+    [foe] = ctx.creatures
+    {state, id, impacts} = launch(ctx)
+    state = put_in(state.zone_creatures.creatures[foe].ai.state, :evade)
+    {:noreply, state} = Instance.handle_info(Map.fetch!(impacts, foe), state)
+    assert state.zone_creatures.creatures[foe].entity.health == @health
+    caster = state.player_info[ctx.player].caster
+    refute @swiftness in pending(caster)
+    refute Map.has_key?(caster.finishing, id)
+  end
+
+  @tag foes: 2
+  test "a shield raised in flight leaves the grant for the next accepted impact", ctx do
+    [shielded, other] = ctx.creatures
+    {state, id, impacts} = launch(ctx)
+
+    state =
+      update_in(state.zone_creatures.creatures[shielded], fn creature ->
+        Map.put(creature, :script_flags, %{invulnerable: true})
+      end)
+
+    {:noreply, state} = Instance.handle_info(Map.fetch!(impacts, shielded), state)
+    assert state.zone_creatures.creatures[shielded].entity.health == @health
+    refute @swiftness in pending(state.player_info[ctx.player].caster)
+
+    {:noreply, state} = Instance.handle_info(Map.fetch!(impacts, other), state)
+    assert state.zone_creatures.creatures[other].entity.health < @health
+    caster = state.player_info[ctx.player].caster
+    assert pending(caster) == [@swiftness]
+    assert %{children: 1, impact_results: 0} = caster.finishing[id]
+  end
+
+  # Drive the real shot on a zone snapshot so Finish arrives before either impact.
+  defp launch(ctx) do
+    state = zone_state(ctx.zone)
+    world = Instance.spell_world(state)
+    unit = world.unit.(ctx.player)
+    now = System.monotonic_time(:millisecond)
+    request = %{spell4_id: @shot, target_id: hd(ctx.creatures)}
+    {caster, _} = Caster.cast(Caster.new(), request, unit, now, world)
+    [id] = Map.keys(caster.pending)
+    {caster, actions} = Caster.execute(caster, id, unit, now, world)
+
+    impacts =
+      for {:impact, _, target, [{:on_hit, ^id} | _] = landed, blocked} <- actions, into: %{} do
+        {target, {:spell_impact, ctx.player, target, landed, blocked}}
+      end
+
+    assert map_size(impacts) == length(ctx.creatures)
+    state = put_in(state.player_info[ctx.player].caster, caster)
+    {:noreply, state} = Instance.handle_info({:spell_finish, ctx.player, id}, state)
+    {state, id, impacts}
+  end
+
   @tag foes: 0
   test "Sentinel deflects the only impact and gives no Swiftness", ctx do
     {target, _} = opponents(ctx, guard: true, second: false)
