@@ -1287,7 +1287,7 @@
     },
     "prerequisiteIdTargetApply": {
       "name": "prerequisiteIdTargetApply",
-      "meaning": "A Prerequisite the target must meet for the row to apply. Our aura effects check it; Damage, Heal, Proxy and the caster's other types don't.",
+      "meaning": "A Prerequisite the target must meet for the row to apply. Our aura effects check it, and so do the caster's Damage, DistributedDamage, Transference, Heal, VitalModifier, SapVital, Proxy and ProxyLinearAE rows when every condition of the prerequisite has a rule; most of the caster's other types don't.",
       "status": "probable",
       "evidence": [
         {
@@ -1297,13 +1297,15 @@
         }
       ],
       "consumers": [
-        "BezgelorWorld.Spell.AuraEffects"
+        "BezgelorWorld.Spell.AuraEffects",
+        "BezgelorWorld.Spell.Caster.run_effect/6"
       ],
       "tests": [
-        "apps/bezgelor_world/test/spell/aura_effects_test.exs"
+        "apps/bezgelor_world/test/spell/aura_effects_test.exs",
+        "apps/bezgelor_world/test/spell/heal_target_prerequisite_test.exs"
       ],
       "hypotheses": [],
-      "next_experiment": "Check it per target for every type in Caster.run_effect/6 (#235).",
+      "next_experiment": "Check it per target for the remaining types in Caster.run_effect/6 (#235).",
       "special_cases": [
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",

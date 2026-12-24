@@ -5417,8 +5417,8 @@
       "errors": [],
       "handled": 3098,
       "routes": {
-        "action": 3062,
-        "gated": 36
+        "action": 2985,
+        "gated": 113
       },
       "rows": 3098,
       "static_handled": 3098,
