@@ -170,6 +170,25 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
     assert shown == dust
   end
 
+  test "7685: Nerissa Artan and Ringo Hax are gone from the exit once the system is set", %{id: id} do
+    save(id, 7685, [0, 0, 0])
+    {zone, guid} = aboard(id, 166, 1, {1500.0, -1530.0, -4262.0})
+    at = {1532.0, -1530.3, -4271.7}
+    people = for who <- [38_380, 39_804], unit <- creatures_of(zone, who, at, 5.0), do: unit.entity.guid
+    assert length(people) == 2
+    gone? = fn -> Enum.all?(people, &MapSet.member?(Instance.hidden_units(zone, guid), &1)) end
+    refute gone?.()
+    fire = fn -> creatures_of(zone, 42_017, {1520.0, -1530.3, -4285.0}, 3.0) end
+    assert fire.() == []
+
+    {:ok, _} = Instance.quest_command(zone, guid, {:step, 7685, 1})
+    assert eventually(gone?, 5_000)
+    assert [%{spawn_def: %{only_for: ^guid}}] = eventually(fn -> fire.() != [] && fire.() end, 5_000)
+    Instance.quest_abandon(zone, guid, 7685)
+    assert eventually(fn -> fire.() == [] end, 5_000)
+    assert eventually(fn -> not Enum.any?(people, &MapSet.member?(Instance.hidden_units(zone, guid), &1)) end, 5_000)
+  end
+
   defp aboard(id, faction, race, at) do
     zone =
       start_zone(world_id: 1061, instance_id: 865_000 + System.unique_integer([:positive]), scripts: @scripts)

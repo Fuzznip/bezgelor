@@ -34,6 +34,11 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
     7685 => %{escape: 14_346, landing: 34_146, scene: FistOfAzrion}
   }
   @quests Map.keys(@ships)
+  # Those who wait at the exit, {creatures, place}: with the system set they are in their own pods, closed beside the door.
+  @people %{7685 => {[38_380, 39_804], {1532.0, -1530.3, -4271.7}}}
+  # "Big Fire", on the growth at the platform's edge while the self-destruct runs, for that player: seen by the Dominion's
+  # exit (Bfzosh-Ny0w at 11:12), its place read from that picture; the Exiles' own row in the same place of their ship.
+  @fires %{7685 => {42_017, {1520.0, -1530.3, -4285.0}}, 8099 => {50_869, {2020.0, -1530.3, -4285.0}}}
 
   @impl true
   def on_signal(:at_exit, {guid, quest}, ctx) when quest in @quests do
@@ -54,12 +59,37 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
     {[
        # (Mounted, the player would leave the world for the move, and the scene with them.)
        {:dismount, guid},
+       {:despawn, {:spawned, {:fire, guid}}},
        {:teleport, guid, {:world_location, @ships[quest].landing}},
        {:timer, {:outside, guid}, @grace_ms, guid}
      ], Map.put(leaving(ctx), guid, quest)}
   end
 
+  # Dropped or handed in: they are there again.
+  def on_quest_state_change(%{guid: guid}, quest, new, _old, ctx)
+      when quest in @quests and new not in [@accepted, @achieved],
+      do: [{:despawn, {:spawned, {:fire, guid}}}, {:show_to, guid, people(ctx, quest)}]
+
   def on_quest_state_change(_player, _quest, _new, _old, _ctx), do: :ok
+
+  @impl true
+  def on_objective_update(%{guid: guid}, quest, 0, done, ctx) when quest in @quests and done > 0,
+    do: burning(guid, quest, ctx)
+
+  def on_objective_update(_player, _quest, _index, _done, _ctx), do: :ok
+
+  # Back in the world with the system set.
+  @impl true
+  def on_add_to_map(%{type: :player, guid: guid}, ctx) do
+    Enum.flat_map(@quests, fn quest ->
+      if Context.quest_state(ctx, guid, quest) == @accepted and
+           match?([set | _] when set > 0, Context.quest_objectives(ctx, guid, quest)),
+         do: burning(guid, quest, ctx),
+         else: []
+    end)
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
 
   @impl true
   def on_enter_zone(%{guid: guid}, @outside, ctx), do: play(guid, ctx)
@@ -71,9 +101,7 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
 
   @impl true
   def on_remove_from_map(%{guid: guid}, ctx) do
-    if Map.has_key?(leaving(ctx), guid),
-      do: {[{:cancel_timer, {:outside, guid}}], Map.delete(leaving(ctx), guid)},
-      else: :ok
+    {[{:cancel_timer, {:outside, guid}}, {:despawn, {:spawned, {:fire, guid}}}], Map.delete(leaving(ctx), guid)}
   end
 
   defp play(guid, ctx) do
@@ -83,6 +111,23 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
 
       {quest, rest} ->
         {[{:cancel_timer, {:outside, guid}}, {:cinematic, guid, @ships[quest].scene}], rest}
+    end
+  end
+
+  defp burning(guid, quest, ctx) do
+    {fire, at} = @fires[quest]
+
+    [
+      {:hide_from, guid, people(ctx, quest)},
+      {:despawn, {:spawned, {:fire, guid}}},
+      {:spawn, fire, at, %{tag: {:fire, guid}, only_for: guid, keep_height: true}}
+    ]
+  end
+
+  defp people(ctx, quest) do
+    case @people[quest] do
+      {creatures, at} -> for u <- Context.creatures_in_range(ctx, at, 5.0), u.creature_id in creatures, do: u.guid
+      nil -> []
     end
   end
 

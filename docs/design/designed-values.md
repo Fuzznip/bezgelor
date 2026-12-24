@@ -22478,8 +22478,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
     client's floor there; three stand on the platforms. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
-  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. No way up from the cargo hold under
-    the main deck is known.
+  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. The way up
+    from the cargo hold is the client's: the wreck at its north end is a ramp to the main deck.
   Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
 
 ## The end of the crashed ships
@@ -22490,11 +22490,19 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **The escape step** (14629, 14346) is done by coming within 15 m of the exit console once the self-destruct system
     is set: both players have it done before they touch anything. By the general rule for a step done by going somewhere
     its marker, the entrance outside the ship, would do it. The reach is ours. Status: designed.
+  - **The pods at the Dominion's exit.** Captain Sabes's stands on its foot there, as the recording Bfzosh-Ny0w shows (1:10,
+    11:13); the model lies, so the unit is tipped by 75 degrees. Nerissa Artan's and Ringo Hax's (42055, 42056) lie beside
+    the way to the door, open, and the client shuts them by itself once the system is set (prerequisite 16509); the two
+    people are out of the player's view from then on. The places are set beside the recording's picture in a client, to
+    about 1 m. Status: derived; which pod is whose: guess. The Widowmaker's pod lies, as its recording shows.
+  - **The fire** by the exit while the self-destruct runs (42017; 50869 for the Exiles), for that player alone: the Dominion
+    recording shows it at 11:12. Its place is read from that one picture, and mirrored on the Widowmaker: guess.
   - **The scene.** Getting into the pod (15847, 15027) sets the player down at WorldLocation2 44886 or 34146, beside the
     wreck, and the scene can be sent once the server has the player outside, or 8 s after the pod was used (designed). Its camera is Spline2 19811 or 12652: the client's map, drawn
     from the path's end, lies on the recording's picture. The explosions stand on the captured Transport Ship FX Emitters
     (42090, 42222, 42545), where the flashes of both recordings are, at the Dominion recording's times to 0.25 s. The pod
-    comes down 11.2 s in, and the picture is black after 15 s. Status: derived.
+    comes down 11.2 s in, and the picture is black after 15 s. Status: derived. Not as in the
+    recordings: the pod lands lying where theirs stands, and the sky is orange for the first 4 s.
   - **Which effects.** No spell or table names them. Taken by colour and size from the client's own ship explosions:
     VisualEffect 20245 for the yellow flashes, 20247 and 20248 for the blue ones, 18109 for the small ones, 22713 and
     20240 for the pod's dust. The landing points beside the pod are ours too. Status: designed, not yet seen in a client.
@@ -22515,7 +22523,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     20028), the beast the unit made for it (59233, 59232). Status: derived. That the field is open for everyone meanwhile,
     and closes when no player still has the beast to kill and nobody is inside, 41.5 m round it, looked
     at every 3 s, is ours: designed. It opens too for a player who comes back into the world inside the paddock.
-  - Not done: the beast's movements in the scene, and the red light of the room until it is dead; nothing found names them.
+  - Not done: the beast's movements in the scene, nothing found names them. The red light of the room until it is
+    dead is the client's own (seen in a client).
   Where: `Scripts.ShipDepartments`, `Cinematic.DepartmentWeapon`, `Zone.ShipDepartmentsTest`.
 
 ## Waterspout launches

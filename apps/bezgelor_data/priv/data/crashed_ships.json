@@ -3178,8 +3178,34 @@
    "entity_type": 10,
    "position": [
     1530.91,
-    -1530.8,
+    -1528.6,
     -4277.74
+   ],
+   "rotation": [
+    3.1416,
+    -1.309,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7685,
+   "role": "activate",
+   "basis": "Vacant Cryo Pod: at the client's own direction for the step (QuestDirection 469, WorldLocation2 33788), on the platform of the exit door. Recording Bfzosh-Ny0w (2017) shows it stand on its foot, open (1:10, 11:13): the model lies, so it is tipped up, 75 degrees by eye beside that picture in a client",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 42056,
+   "entity_type": 10,
+   "position": [
+    1534.0,
+    -1530.8,
+    -4273.5
    ],
    "rotation": [
     0.0,
@@ -3192,9 +3218,35 @@
    "faction2": 219,
    "level": 1,
    "respawn_time_ms": 60000,
-   "quest_id": 7685,
-   "role": "activate",
-   "basis": "Vacant Cryo Pod: at the client's own direction for the step (QuestDirection 469, WorldLocation2 33788), on the platform of the exit door, where recording Bfzosh-Ny0w (2017) shows it at 11:13",
+   "quest_id": 0,
+   "role": "display",
+   "basis": "Ringo Hax's Cryo Pod: recording Bfzosh-Ny0w (2017) shows two open pods lie by the way to the exit door (1:02 to 1:10), closed at the end (11:13), which the client does by itself (prerequisite 16509). The place is set beside the picture of 1:10 in a client, to about 1 m; which of the two is whose is a guess",
+   "provenance": "derived",
+   "keep_height": false
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 42055,
+   "entity_type": 10,
+   "position": [
+    1524.5,
+    -1530.8,
+    -4273.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "display",
+   "basis": "Nerissa Artan's Cryo Pod: recording Bfzosh-Ny0w (2017) shows two open pods lie by the way to the exit door (1:02 to 1:10), closed at the end (11:13), which the client does by itself (prerequisite 16509). The place is set beside the picture of 1:10 in a client, to about 1 m; which of the two is whose is a guess",
    "provenance": "derived",
    "keep_height": false
   },
