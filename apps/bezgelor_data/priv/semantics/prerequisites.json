@@ -9290,6 +9290,15 @@
      "match": "@checked_is_creature",
      "reason": "Prerequisites 43916 (75487), 43918 (75489), 43919 (75498) and 43920 (75496) are checked: they gate the Disguise rows of 87572 and 87571, the look of the robbed Drunkard and the beaten Pugilist of \"So, Ye Wanna Be a Pirate\"; unchecked, no look landed. No other row names them.",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    },
+    {
+     "ids": [
+      22151
+     ],
+     "issue": "#2911",
+     "match": "@checked_is_creature",
+     "reason": "Prerequisite 22151 (any unit but 42682, the Repairbot) is checked: it stands on the Defense rows 133445 and 133446 of Tier 8 Shield Boost (55919); unchecked, they landed on no one. Its other rows are the bot's shield rows (35658, 55872, 55873, 55876 to 55881, 77251), which nothing casts yet.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],
    "status": "hypothesis",

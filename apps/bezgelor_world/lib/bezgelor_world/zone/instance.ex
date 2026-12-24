@@ -5146,12 +5146,18 @@ defmodule BezgelorWorld.Zone.Instance do
   # owner's target when they may be sent at it (`pet_cast_target/5`), else at the unit the owner's
   # cast took (`taken`), else at themselves. A spell that takes its targets round its caster (the
   # Companion's heal 42223, for the ally missing the most health) is cast at the pet whatever the
-  # owner has targeted. A pet that is gone or dead does nothing.
+  # owner has targeted, and one that calls the pet back at the owner (`DesignedLinks.owner_command?/1`).
+  # A pet that is gone or dead does nothing.
   defp apply_state_action(state, _guid, {:pet_cast, owner, summon_spell4_id, spell4_id, taken}) do
     case state.player_info[owner] do
       %{} = info ->
-        round_pet? = Caster.round_caster_spell?(spell4_id)
-        target = if round_pet?, do: 0, else: pet_cast_target(state, owner, info, summon_spell4_id, taken)
+        target =
+          cond do
+            Caster.round_caster_spell?(spell4_id) -> 0
+            # Shield Boost: "return to you".
+            DesignedLinks.owner_command?(spell4_id) -> owner
+            true -> pet_cast_target(state, owner, info, summon_spell4_id, taken)
+          end
 
         info
         |> Map.get(:pets, %{})

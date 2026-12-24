@@ -410,6 +410,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   #     Pirate": the Disguise rows of their windows' spells 87572 and 87571, one for each side. Unchecked, no look landed
   #     and the robbed Drunkard kept his coat; the recording shows him without it (#2962). No other row names them.
   #     (43919 names the Exile Pugilist's look 75498, not him, 75497: he keeps his gloves, as the recording shows.)
+  #   * 22151 (any unit but 42682, the Repairbot): the Defense rows 133445 and 133446 of the Repairbot's Shield Boost
+  #     (55919), for the allies round the bot and not the bot. Unchecked, the rows landed on no one (#2911). Else only
+  #     the shield rows of 35658, 55872, 55873, 55876 to 55881 and 77251 name it, which nothing casts yet.
   @type_is_creature 38
   # (22204 and 38919: on Blitz's damage and Taunt rows)
   @checked_is_creature [
@@ -425,7 +428,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     43_916,
     43_918,
     43_919,
-    43_920
+    43_920,
+    22_151
   ]
 
   # Spell233 (client 0x14049d820) compares the selected rank against the required Spell4's rank.

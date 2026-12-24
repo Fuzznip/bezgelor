@@ -72,6 +72,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(spell=49502.channelPulseMS)`s: 49502 is the channel the bot casts for its command. That is
       cast at the unit Barrage took, as Blitz's.
 
+    * Shield Boost (Spell4Base 21307, the Repairbot's button; issue 2911): its tooltips (284889,
+      490474 to 490481) "command the" Repairbot "to return to you". The spell its PetCastSpell has
+      the bot cast (Spell4Base 47607), whose proxy is the move (47609), is cast at the owner
+      (`owner_command?/1`): at the owner's target, as the other bots' commands are, the bot went to
+      the foe. Displayed Tier 8 (text 491770) "grants a Defense: Technology and Magic Damage Taken
+      reduced by `$(eff=133445.data02pctSub)`", a row of 55919 (4 s, 5 allies within 10 m of its
+      caster), which no row casts: cast by the bot when that tier's move (70651) is done
+      (`after_move/1`).
+
     * Preparation (Spell4Base 32921, Stalker; issue 2050): its tooltips (463323 and one per tier)
       say "At the end of the channel, gain an Empower and a Defense for
       `$(eff=119526.durationMS)`s", the rows of "Preparation - Proxy Buff" (Spell4Base 32954, the
@@ -140,6 +149,24 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   # Blitz's leap -> its damage and Taunt (see the moduledoc).
   @blitz_leap %{21_195 => 55_469}
 
+  # The Repairbot's Shield Boost (see the moduledoc): the command its bot casts at its owner, by
+  # Spell4Base, and what the last tier's move casts once it is done, by Spell4.
+  @owner_commands [47_607]
+  @after_move %{70_651 => [55_919]}
+
+  @doc "Does a bot cast this spell of its owner's command at the owner, whatever the owner has targeted?"
+  @spec owner_command?(non_neg_integer()) :: boolean()
+  def owner_command?(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, %{base_spell_id: base}} -> base in @owner_commands
+      _ -> false
+    end
+  end
+
+  @doc "Spell4 ids to cast on the caster once the move of a Spell4 is done, from where it then stands."
+  @spec after_move(map()) :: [non_neg_integer()]
+  def after_move(spell4), do: Map.get(@after_move, Map.get(spell4, :id), [])
+
   @doc "Is what a Spell4Base's cast casts when it finishes (`on_finish/1`) cast at the unit it took?"
   @spec aimed_command?(map()) :: boolean()
   def aimed_command?(spell4), do: Map.get(spell4, :base_spell_id) in @aimed_commands
@@ -171,7 +198,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     Map.get(@links, base, []) ++
       volatility(base) ++
       food(spell4) ++
-      same_tier(@bot_commands, spell4) ++ same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
+      same_tier(@bot_commands, spell4) ++
+      same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
   end
 
   def on_finish(_spell4), do: []
@@ -335,7 +363,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do: [@assassinate_refill | on_finish(spell4)]
 
   def reachable(spell4),
-    do: List.wrap(bot_buff_of(spell4)) ++ on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
+    do:
+      List.wrap(bot_buff_of(spell4)) ++
+        on_cast(spell4) ++ on_finish(spell4) ++ after_move(spell4) ++ on_start(spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
