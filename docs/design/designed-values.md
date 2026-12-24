@@ -725,6 +725,51 @@ Within each area the most gameplay-relevant entries come first.
   the last step, since nothing says the player walked back to the giver in their own look.
   Where: `Scripts.VeggingOut`. Status: reference (that it is taken off, and its visual), designed (the moment).
 
+- **A Disguise row lands at its own delay** (2026-12-24, GitHub #3324). A Disguise row (Spell4Effects 31) with a
+  `delayTime` later than its spell's earliest row puts its aura on that much after the cast; it was put on with the
+  first row. The splorg and the rowsdower of "Crafty Critter" (47545, 47578: 500 ms) play their flash at once and
+  change the player under it, as the quest's recording shows (youtube ARysIPJ9RPw, 20:15.8 to 20:16.2). 34 rows of the
+  544 have such a delay. Where: `Spell.Caster` (`disguise_delay/2`). Status: established (the rows; the two recorded),
+  derived for the others.
+
+- **A polymorph that a fight ends holds its player's abilities** (2026-12-24, GitHub #3324). An AbilityRestriction (27)
+  row aimed at the caster alone, until removed, lands when its spell also has a Disguise until removed and the spell's
+  `prerequisiteIdTargetPersistence` asks that its holder is not in combat. These are the two polymorphs of "Crafty
+  Critter" (47545, 47578); its recording shows the action bar grey from the potion to the end of each. The potions
+  and the charges can still be used (the potions' spells name no Spell4CCConditions row, and the charges' row, 2, has no
+  states). The Veggie Disguise (34861) and the
+  Hobo Disguise (47019) have such a row and do not end in a fight: they stay out. This rule does not read timed rows
+  (for those see "A crowd-control state a player puts on itself"). Where: `Spell.AuraEffects` (`polymorph_cc?/4`).
+  Status: established for the two (rows, recording).
+
+- **Trigger volume 8011 is Southern Wilderrun (WorldZone 1405)** (2026-12-24, GitHub #3324). The rowsdower of "Crafty
+  Critter" lasts while its holder is in volume 8011 (Prerequisite 36553), and the server has no volumes: the condition
+  read as not met and took the rowsdower off at once. The speed rows of both polymorphs name zone 1405 for the same
+  purpose (Prerequisite 20272). Where: `Spell.Prerequisite` (`@volume_zones`). Status: designed (the bounds).
+
+- **Crafty Critter** (2026-12-24, 8910, GitHub #3324), after a recording of the whole quest on the retail servers
+  (Kirsti, "Let's Play WildStar [Part 91]", 2015-03-09, youtube ARysIPJ9RPw, 19:46 to 22:54; times read at a quarter
+  second or finer).
+  From the recording: Lucy Lazarin's lines (LocalizedText 455534 as step 0 is done and 455547 5.5 s later; 546433 0.8 s
+  after the first potion; 455537 as step 3 is done and 455616 4 s later; 447575 1.7 s after the second); the operatives'
+  (449033 as the player comes to the first charge, 449034 3 s later, 452122 as it goes off; 449007, 449008 1 s later and
+  452121 at the second) and who says each; the splorg ending with step 3 and the rowsdower with the hand-in, both with
+  the client's "Pollymorph Disguise Remove Visuals" (64864); the explosion with the cast's end; the places and facings
+  of the four operatives.
+  From the client's tables: who sees the operatives and when they fall (Creature2 visibility and animation
+  prerequisites), the step 1.2 s after the cast (the delay of the Activate rows 161722 and 161723), the Bomb Explosion
+  (58473) as the look of it, the ring round Lucy's place (58321) on the marker of steps 0 and 3.
+  Our choice: that the operatives speak at 4 m from the charge (the recording: about 3 m, with the player running), and
+  again only after 30 s; that dropping the quest ends the polymorph,
+  also one whose potion was half drunk; that a player who drinks within 5.5 s of the ring does not hear 455547, and one who
+  sets the charge off within 3 s does not hear 449034; that nobody can fight the operatives (whether retail let players
+  is not known); the operatives' aim is Emotes 88 (2HGun_Ready_Aim), chosen by comparing it with the recording; that only the player who set off the charge sees
+  the explosion, whose unit goes after 3.5 s (its visuals last 2.8 s); that a potion stays usable while the quest has an
+  open step, so a polymorph lost in a fight can be
+  had again (the client offers it while its step or the next is active, Prerequisites 27923 and 27925).
+  Where: `Scripts.CraftyCritter`, `Zone.PlayerQuests` (`ride_kept?/4`), `designed_scenery.json`. Status: reference
+  (lines, times, places), designed (as listed).
+
 - **Knockback, Pushback and Pull move the creature they land on with the spell their CC row names** (2026-12-13,
   issue 1235: Grapple rooted and did not pull). A CCStateSet of state 16, 17 or 18 names a CCStateAdditionalData row
   (`dataBits07`) of the same state; every such row names in `dataInt00` a "Generic Knockback / Pushback / Pull" spell
@@ -23509,7 +23554,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 
 ## A crowd-control state a player puts on itself
 
-- **A CCState row aimed at its caster alone (Spell4Effects `targetFlags` 1) lands on a player caster only when its spell
+- **A CCState row aimed at its caster alone (Spell4Effects `targetFlags` 1) lands on a player caster when its spell
   is a world unit's activate spell, the row names its state and it has a duration** (GitHub #935, branch fix/935-xas-cannon, 2026-12-10).
   The server let a CC state land only on a hostile target or on a creature's own self, so the rows that hold a player who
   used a unit were dropped from its ServerSpellGo and from its auras. 445 spells have such a row; 37 of them are in some
@@ -23517,9 +23562,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Endorsements, door and hazmat closets, the Thayd dance, the XAS cannon). The XAS Retrofitted Cannon's 40526 ("entering
   cannon", cast time 3 s, cast on Creature2 37346) has row 90878: state 12 (Disable) for 7.5 s, beside the disguise (90879),
   the action bar set 355 (90885) and the two launch moves (ForcedMove kind 3, 108601 at 6.5 s and 108600 at 7 s); it was
-  the only one of the five its ServerSpellGo left out. The other 408 spells stay as before: class abilities (Savage
-  Strike's Grounded), action bar sets (gourds, hay creatures: Disable 60 s), toys, disguises and titles. A row with no
-  `dataBits00` is not read as Stun on this path, and an until-removed row (no `durationTime`: Indecision 32826 Disorient,
+  the only one of the five its ServerSpellGo left out. This rule leaves the other 408 spells as they
+  were (some land by rules of their own, such as "A polymorph that a fight ends holds its player's abilities"): class
+  abilities (Savage Strike's Grounded), action bar sets (gourds, hay creatures: Disable 60 s), toys, disguises and
+  titles. A row with no `dataBits00` is not read as Stun on this path, and an until-removed row (no `durationTime`: Indecision 32826 Disorient,
   Veggie Disguise 34861, Blindness 42005) does not land, since nothing would take it off. That leaves 32 of the 37 spells
   (the other five: those three and 76985 and 82232, which name no state). The longest remaining durations: Spider Bot
   Disguise 41433 300 s, The Plague 75867 59.5 s, Celebratory Incense 42746 45 s, Thayd dance 58836 33 s, Wilderrun Pray

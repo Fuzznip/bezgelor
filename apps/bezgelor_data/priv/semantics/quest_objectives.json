@@ -947,6 +947,16 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
+     "match": "@polymorph_potions",
+     "ids": [
+      50364,
+      50369
+     ],
+     "issue": "#3324",
+     "reason": "Designed: the polymorph potions of Crafty Critter stay usable while the quest has an open step, since a fight ends the polymorph and the client offers each potion while its own step or the next is active (Creature2 prerequisiteIdAnimState 27923 and 27925)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
      "match": "quest_id == 5925",
      "issue": "#1778",
      "reason": "Workaround: the Bonebound Totem stall in A Meeting in Darkness."
