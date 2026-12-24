@@ -6,10 +6,12 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
   The reset sends out the players who are inside. One on the way in is not inside yet, so the arrival has to do it:
   whatever the moment, the player ends up where they came from, on the same connection and in a zone that runs.
+  (An instance the server still has is started again for a player who only waited for its zone.)
 
     * the transfer is being put together;
     * the client is loading;
     * the zone stops while it takes the player in (also when it is not a reset and the instance is still known);
+    * the player waits for a zone that is still loading, and it stops (the same two cases);
     * a group: one is inside, the other arrives after the zone has stopped or in the two seconds before;
     * a player who is inside loads the instance again (the wake at the Holo-Crypt).
 
@@ -18,6 +20,7 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   """
   use BezgelorDb.DataCase
 
+  import ExUnit.CaptureLog
   import BezgelorWorld.TestHelpers, only: [wait_until: 1, wait_until: 2]
 
   alias BezgelorCore.EntityId
@@ -116,13 +119,11 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     key = loading_key()
     zone = zone_pid(key)
 
-    :ok = :sys.suspend(zone)
-    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
-    wait_until(fn -> asked_by?(zone, p.connection) end)
+    p = asks_to_enter(p, zone)
     ref = Process.monitor(zone)
     reset(key)
     assert_receive {:DOWN, ^ref, :process, _, _}, 5_000
-    %{p | client: client} |> entered() |> sent_back()
+    p |> entered() |> sent_back()
   end
 
   # Not a reset: the world's supervisor stops the zone (as when another instance of the world keeps crashing), and
@@ -133,13 +134,44 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     key = loading_key()
     zone = zone_pid(key)
 
-    :ok = :sys.suspend(zone)
-    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
-    wait_until(fn -> asked_by?(zone, p.connection) end)
+    p = asks_to_enter(p, zone)
     :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@efte), zone)
-    p = entered(%{p | client: client})
+    p = entered(p)
     assert [%{key: ^key}] = Instances.list()
     sent_back(p)
+  end
+
+  test "the zone stops while the player waits for it to load: still connected, and sent back", ctx do
+    p = ctx.port |> log_in("Waiter") |> go_in()
+    key = loading_key()
+    p = waits_for(p, zone_pid(key))
+    reset(key)
+    p |> entered() |> sent_back()
+  end
+
+  # Like somebody who arrives a moment later: nothing of the entry has happened, and the instance is there.
+  test "the zone goes while the player waits for it, and the instance is still known: it is started again", ctx do
+    p = ctx.port |> log_in("Patient") |> go_in()
+    key = loading_key()
+    zone = zone_pid(key)
+    p = waits_for(p, zone)
+
+    # What the client sends meanwhile is handled after the entry: Walk, then Sprint.
+    client = TestClient.send_packet(p.client, :client_player_movement_speed_update, <<0::little-32>>)
+    client = TestClient.send_packet(client, :client_player_movement_speed_update, <<2::little-32>>)
+    wait_until(fn -> length(session(p).entry_wait.held) == 2 end)
+    p = %{p | client: client}
+
+    :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@efte), zone)
+    p = entered(p)
+
+    assert is_pid(zone_pid(key)) and zone_pid(key) != zone
+    assert session(p).zone_key == key
+    refute session(p)[:pending_teleport]
+    assert {:ok, _} = Instance.get_entity(key, EntityId.player(p.character.id))
+    assert [%{key: ^key, occupants: occupants}] = Instances.list()
+    assert Map.keys(occupants) == [p.character.id]
+    wait_until(fn -> session(p)[:move_speed_mode] == 2 end)
   end
 
   describe "a group, one inside and one loading" do
@@ -169,17 +201,30 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
       zone = zone_pid(key)
 
       # The zone has the arrival in hand when the reset comes, and takes the player in after it.
-      :ok = :sys.suspend(zone)
-      client = TestClient.send_packet(b.client, :client_entered_world, <<0::little-16>>)
-      wait_until(fn -> asked_by?(zone, b.connection) end)
+      b = asks_to_enter(b, zone)
       reset(key)
       :ok = :sys.resume(zone)
-      b = entered(%{b | client: client})
+      b = entered(b)
 
       wait_until(fn -> zone_pid(key) == nil end, 10_000)
       sent_back(b)
       sent_back(a)
     end
+  end
+
+  test "a zone that crashes while the player waits for it closes the connection", ctx do
+    p = ctx.port |> log_in("Unlucky") |> go_in()
+    zone = zone_pid(loading_key())
+    p = waits_for(p, zone)
+    ref = Process.monitor(p.connection)
+
+    log =
+      capture_log(fn ->
+        Process.exit(zone, :kill)
+        assert_receive {:DOWN, ^ref, :process, _, :normal}, 5_000
+      end)
+
+    assert log =~ "did not load"
   end
 
   test "a player inside who loads the instance again when it is reset (the wake) is sent back",
@@ -229,6 +274,41 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   end
 
   # -- holding a moment ----------------------------------------------------------------------------
+
+  # The client has loaded, the zone has said that it is there, and the connection's request to take the player in
+  # waits in the zone's mailbox: the zone is suspended while the connection is at the step before, the WorldManager's.
+  defp asks_to_enter(p, zone) do
+    has_loaded(zone)
+    manager = Process.whereis(WorldManager)
+    :ok = :sys.suspend(manager)
+
+    client =
+      try do
+        client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+        wait_until(fn -> asked_by?(manager, p.connection) end, 5_000)
+        :ok = :sys.suspend(zone)
+        client
+      after
+        # Every login of the run needs it.
+        :ok = :sys.resume(manager)
+      end
+
+    wait_until(fn -> asked_by?(zone, p.connection) end, 5_000)
+    %{p | client: client}
+  end
+
+  # The client has loaded, and the connection waits for a zone that has not (`EnteredWorldHandler`): a suspended
+  # zone stands for one that is still loading, both leave every message waiting.
+  defp waits_for(p, zone) do
+    has_loaded(zone)
+    :ok = :sys.suspend(zone)
+    client = TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>)
+    wait_until(fn -> is_map_key(session(p), :entry_wait) end, 5_000)
+    %{p | client: client}
+  end
+
+  # A zone answers nothing before it has loaded, and the first load of a run builds tables.
+  defp has_loaded(zone), do: _ = :sys.get_state(zone, 60_000)
 
   # Has `connection` a call waiting in the mailbox of the suspended process `pid`?
   defp asked_by?(pid, connection) do
