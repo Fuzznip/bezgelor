@@ -19,10 +19,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       ActivateEntity, data = targetGroupIdRewardPane = 2143, the Captive Exile
       Soldiers 12537/21015/21016; 8565, data = 2815 with no targetGroupIdRewardPane).
     * **VirtualCollect (32)**, data a VirtualItem: progresses when the player
-      activates or kills a creature of the objective's TargetGroup ("Gather
-      supplies from the Exile Supply Crates", TargetGroup 4372 = crate 12919;
-      "collect ... by jumping into them or by destroying them", TargetGroup
-      4985 = Frostbite / Crystal Guardian). The virtual item itself is only a
+      activates a creature of the objective's TargetGroup, or picks up what the kill of one
+      left (`BezgelorWorld.Quest.KillDrops`). Hidden objectives count the kill itself.
+      Examples include TargetGroup 4372 (crate 12919) and TargetGroup 4985
+      (Frostbite and Crystal Guardian). The virtual item itself is only a
       name and an icon (VirtualItem.tbl); nothing is put in the inventory. For the objectives
       of `looted?/1` the unit drops the virtual item instead, as a pinata the player loots, and
       the loot is the progress (`BezgelorWorld.Zone.Loot.virtual_dropped/4`).
@@ -89,10 +89,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @scripted_dummies [70_966, 70_967, 70_968, 70_975, 71_382, 71_386]
 
   # VirtualCollect objectives whose unit drops the virtual item for the player to loot, rather than
-  # counting the use itself (designed, from recordings of the retail quest; docs/design/designed-values.md,
-  # Quests, "Marauder pieces dropped as loot"): the Pantaloons from the Clothesline and the Boots from
-  # the Footlocker of "So, Ye Wanna Be a Pirate" (10587: 21444, 21458; 10592: 21460, 21462).
-  @looted_objectives MapSet.new([21_444, 21_458, 21_460, 21_462])
+  # counting the use itself (from recordings of the retail quest; docs/design/designed-values.md,
+  # Quests, "Marauder pieces dropped as loot"): the Pantaloons from the Clothesline, the Gloves from the
+  # Pugilist, the Boots from the Footlocker and the Jacket from the Drunkard of "So, Ye Wanna Be a Pirate"
+  # (10587: 21444, 21457, 21458, 21459; 10592: 21460, 21463, 21462, 21461).
+  @looted_objectives MapSet.new([21_444, 21_457, 21_458, 21_459, 21_460, 21_461, 21_462, 21_463])
 
   # Steps of `event_success_objectives/0` that keep their marker as well while their event has no success in
   # production: Infestation's 19346 (10127). Event 95 has 6 production runs, all reset (2026-12-08), and the walk
@@ -251,14 +252,16 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc """
   Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective). An objective a script
-  does itself (`BezgelorWorld.Script.Registry.owned_objective?/1`) is advanced by no event here.
+  does itself (`BezgelorWorld.Script.Registry.owned_objective?/1`) is advanced by no event here, nor is one that is a
+  holdout (`BezgelorData.QuestHoldouts`): using a stone of "Sanctuary Enshrined" starts its defence, which does the step.
   """
   @spec matches?(map(), {atom(), non_neg_integer()}, [non_neg_integer()] | MapSet.t()) ::
           boolean()
   def matches?(objective, event, groups) do
     not BezgelorWorld.Script.Registry.owned_objective?(Map.get(objective, :id)) and
       not BezgelorWorld.Quest.ResidenceSteps.housing_step?(objective) and
-      event_matches?(objective, event, groups)
+      event_matches?(objective, event, groups) and
+      not BezgelorData.QuestHoldouts.holdout?(Map.get(objective, :id))
   end
 
   defp event_matches?(_objective, {kind, creature_id}, _groups)
@@ -281,11 +284,23 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # tour's sights does not count it.
   defp event_matches?(%{id: objective_id} = objective, event, groups) do
     not BezgelorWorld.Escorts.on_arrival?(objective_id) and is_nil(activation_order(objective)) and
+      not passed_over?(objective_id, event) and
       (unit_matches?(objective, event, groups) or boards?(objective, event) or
          designed_credit?(objective_id, event))
   end
 
   defp event_matches?(objective, event, groups), do: unit_matches?(objective, event, groups)
+
+  # Kill objectives of which one unit of the TargetGroup counts alone: objective id => creature id.
+  # "WANTED: Bashing the Beastlord" (8110), "Kill Beastlord Renkel and his pets" (14657, count 1): TargetGroup 5232 is
+  # Renkel 40736 and his pets 40737 and 40738. In a retail recording both pets die and the quest stays open until
+  # Renkel's death (docs/design/designed-values.md, Quests; GitHub #1926).
+  @sole_kill_units %{14_657 => 40_736}
+
+  defp passed_over?(objective_id, {:kill, creature_id}),
+    do: Map.get(@sole_kill_units, objective_id, creature_id) != creature_id
+
+  defp passed_over?(_objective_id, _event), do: false
 
   # -- units used in a set order ------------------------------------------------------
 
@@ -417,11 +432,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp text_names?(_objective, _creature_id), do: false
 
   # A VirtualCollect (32) with no TargetGroup and no unit the client ties to it names where its
-  # virtual item comes from only in its text: "Jump through $m(creature=58900) to charge the
-  # $(creature=58867)" (Tresayne's Late Arrival 7759), "Collect $vitem=1173 by killing
-  # $(creature=27743)" (18496). `data` is the virtual item, not a unit. Using or killing the
-  # creature the text names counts, except where that unit drops the item as loot (`looted?/1`:
-  # the loot is the progress).
+  # virtual item comes from only in its text (creature 58900 for quest 7759 and creature
+  # 27743 for objective 18496). `data` identifies the virtual item. Using or killing the
+  # creature the text names serves the step, as a TargetGroup's creature does, except where using
+  # that unit drops the item as loot (`looted?/1`: the loot is the progress).
   defp virtual_text_names?(objective, creature_id),
     do: not looted?(objective) and creature_id in virtual_collect_text_units(objective)
 
@@ -584,6 +598,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   def warm do
     touch_collectables()
     anim_unit_steps()
+    ride_steps()
     inert_steps()
     event_success_objectives()
     prime_event_success_objectives()
@@ -623,10 +638,46 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # boarding: "Take the Hot Rod to Hycrest" (18949, WorldZone 38).
   defp boards?(%{id: objective_id} = objective, {:activate, creature_id}) do
     destination_zone(objective) == nil and
-      match?({:ok, %{objective_id: ^objective_id}}, Store.get_vehicle_route(creature_id))
+      (match?({:ok, %{objective_id: ^objective_id}}, Store.get_vehicle_route(creature_id)) or
+         Map.get(ride_steps(), objective_id) == creature_id)
   end
 
   defp boards?(_objective, _event), do: false
+
+  @doc """
+  The ride steps with nothing but a text to say so, as objective id => the vehicle: an ActivateEntity with no
+  `data` and no TargetGroup whose text names a creature that has a route (`vehicle_routes.json`). "Ride in
+  $(creature=75504) to get to Deadstar Ravine" (21481 of "So, Ye Wanna Be a Pirate" 10587, 21484 of 10590; 21482 and
+  21483 of the Dominion's 10592 and 10599, all four there are): Ish'amel's Leaky Blimp serves two quests, and a
+  route names one step. They are done by boarding (`boards?/2`), not by coming to the marker the vehicle stands at
+  (`location_objective?/1`). Built once from the client tables.
+  """
+  @spec ride_steps() :: %{non_neg_integer() => non_neg_integer()}
+  def ride_steps do
+    case :persistent_term.get({__MODULE__, :ride_steps}, nil) do
+      nil ->
+        rows = Store.list(:quest_objectives)
+
+        steps =
+          for %{type: @activate_entity, data: 0} = row <- rows,
+              Map.get(row, :targetGroupIdRewardPane) in [0, nil],
+              id = Map.get(row, :id) || Map.get(row, :ID),
+              vehicle =
+                Enum.find(
+                  text_units(%{id: id}, ~r/\$[mp]?\(?creature=(\d+)/),
+                  &match?({:ok, _}, Store.get_vehicle_route(&1))
+                ),
+              into: %{},
+              do: {id, vehicle}
+
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if rows != [], do: :persistent_term.put({__MODULE__, :ride_steps}, steps)
+        steps
+
+      steps ->
+        steps
+    end
+  end
 
   # -- units the client ties to an objective --------------------------------------------
 
@@ -904,6 +955,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
                            Enum.map([23_739, 23_741, 23_742], &{[:activate], &1})
                          )
 
+  # "Collect Fireflies by jumping through them" (Nature's Nightlight 6680, 10491): an ActivateEntity with neither
+  # `data` nor TargetGroup, count 6. Its unit is Creature2 30974 "Q6680 - Fireflies ... (Quest Target)", 36 captured
+  # spawns, half of them inside its three markers, each an on-foot pad of Spell4 35740 "Q6680 - Firefly Flourish"
+  # (`speed_pads.json`, `activates`). Each swarm counts one, as in two recordings; being in the markers does not
+  # (`location_objective?/1`). Report 1275, #1451.
+  @designed_credit_units Map.put(@designed_credit_units, 10_491, [{[:activate], 30_974}])
+
   # "Locate the Elder Cube's hiding place" (A Great Discovery, 8551 objective 15226, 7375 objective 13656, Malgrave):
   # EnterZone 1978, Exo-Lab XC42, whose zones are the micro-instance world 1833, which has no spawns or instance data
   # on this server. The way in is the Unstable Ground 36236 on the step's marker (activate spell 64956 "Opening
@@ -925,10 +983,20 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # It is kept out of `@designed_credit_units`: an objective listed there counts as completed by another rule
   # (`designed_credit_objective?/1`), which would switch the approach rule off for the step.
   @tower_loftite_crystal 11_205
+  @crystallized_water 26_215
+  # Crystals a collection step is also done with, by jumping into them, though no column of the step names them.
+  @jump_crystals [@tower_loftite_crystal, @crystallized_water]
   @extra_credit_units %{
     12_905 => [{[:activate], 33_624}],
     # Empowered Tower (4485) also says to jump into the crystals. Its target group names only the guardians.
-    4485 => [{[:activate], @tower_loftite_crystal}]
+    4485 => [{[:activate], @tower_loftite_crystal}],
+    # Into the Undertow (5887 Exile, 5888 Dominion; GitHub #1190), "Collect Crystallized Primal Water samples around
+    # Silverscale Station" (25): the step's group 4196 names the Ikthians who carry them. The 24 captured Crystallized
+    # Water 26215 of the station ("Q5887 and Q5888 - Crystalized Water - Quest Objective") are named by no column.
+    # They have nothing to press, and wear the model (1265) of the Loftite Crystals 13120 that 5076 collects "by
+    # jumping through it"; players remember doing the same here.
+    8858 => [{[:activate], @crystallized_water}],
+    8859 => [{[:activate], @crystallized_water}]
   }
 
   @designed_credit_switches %{
@@ -1332,7 +1400,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # sequential after lighting the same flames (40448), so moving into unlit flames must count nothing
   # (reports 617, 936, 1839). Our choice (docs/design/designed-values.md, Quests). (Show and Tell's return
   # to Mesmer Radu, 4766's 7525, is done by its script, `BezgelorWorld.Scripts.ShowAndTell`, as retail's was.)
-  @stand_in_steps %{40_448 => {6341, 2}, 33_624 => {5925, 3}}
+  #
+  # "Find the Torine Pumera Relic" (Torine Battlecall 6558, 10179): the client offers the relic 29736 only while the
+  # relic step of Pumera Tamers (6173, 6374) is open (its prerequisiteIdAnimState 10723), so a player with 6558 alone
+  # has nothing to press. The quest is no longer offered; this is how a player who holds it finishes it (#3001).
+  @stand_in_steps %{40_448 => {6341, 2}, 33_624 => {5925, 3}, 29_736 => {6558, 0}}
 
   # The Special Delivery supplies (TargetGroup 6286) check the Exile quest 5837 in the client
   # before offering their activate spell. Dominion quest 9105 uses the same three units.
@@ -1669,11 +1741,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   Neither is a step a tutorial credits from a unit (`BezgelorWorld.Tutorial.unit_objective?/1`: the
   NPE's Bigger Explosive Sim-Mine, 21340, a data-less ActivateEntity whose marker is the mine), nor a hidden
-  step its tied unit does (`anim_unit_steps/0`: Burn the Vermin Out's turret locations).
+  step its tied unit does (`anim_unit_steps/0`: Burn the Vermin Out's turret locations), nor an ActivateEntity
+  that says to move through its target (`pass_through_text?/1`): "Collect Fireflies by jumping through them"
+  (Nature's Nightlight 6680, 10491) has no `data`, and its 80 to 160 m markers only show where some of the
+  fireflies are; nor a ride whose vehicle stands at the marker (`ride_steps/0`: Ish'amel's Leaky Blimp).
   """
   def location_objective?(objective) do
     # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
-    # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
+    # it goes) is done by its unit, not by the player being at the marker (BezgelorWorld.Escorts).
     # An EnterArea that a ride also does ("Travel to Sylvan Glade", 16393: the Caravan Kurg) stays a
     # place: getting there some other way is travelling there (reports 1660, 1936, 1977). So does a
     # marker step a ride also does ("Escape the blast", 12933: Lukov's Speeder).
@@ -1688,13 +1763,15 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       is_nil(scripted_purchase(objective)) and
       not BezgelorWorld.Scripts.OpeningDoors.scripted_objective?(Map.get(objective, :id)) and
       not MapSet.member?(anim_unit_steps(), Map.get(objective, :id)) and
+      not Map.has_key?(ride_steps(), Map.get(objective, :id)) and
       not BezgelorWorld.Quest.Abilities.spell_advanced?(Map.get(objective, :id)) and
       not BezgelorWorld.Quest.PrimalLifeEnergy.objective?(Map.get(objective, :id)) and
       (objective.type == @enter_area or
          (objective.type == @enter_zone and destination_zone(objective) == nil) or
          (objective.type == @activate_entity and
             (objective.data == 0 or Map.get(objective, :volume_area, false)) and
-            Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
+            Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective) and
+            not pass_through_text?(Map.get(objective, :id))) or
          event_stand_in?(objective) or trail?(objective) or marker_step?(objective) or
          Map.get(objective, :stand_in, false))
   end
@@ -1830,9 +1907,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def defeat_step?(_objective_id), do: false
 
-  @doc "Whether the creature is a Loftite Crystal outside Exo-Lab 729."
-  @spec tower_loftite_crystal?(non_neg_integer()) :: boolean()
-  def tower_loftite_crystal?(creature_id), do: creature_id == @tower_loftite_crystal
+  @doc """
+  Whether the creature is a crystal that a collection step is done with by jumping into it, though no column of the
+  step names it: the Loftite Crystals outside Exo-Lab 729 (4485) and the Crystallized Water of Silverscale Station
+  (8858, 8859).
+  """
+  @spec jump_crystal?(non_neg_integer()) :: boolean()
+  def jump_crystal?(creature_id), do: creature_id in @jump_crystals
 
   # -- passing through ------------------------------------------------------------
 
@@ -1912,7 +1993,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
           objectives
           |> build_pass_through_units()
           |> MapSet.union(means_targets())
-          |> MapSet.put(@tower_loftite_crystal)
+          |> MapSet.union(MapSet.new(@jump_crystals))
 
         # Static data not loaded yet (a test without the Store): don't cache.
         if objectives != [], do: :persistent_term.put({__MODULE__, :pass_through_units}, units)
@@ -2085,9 +2166,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc """
   CompleteEvent (25) objective whose public event the server doesn't run: the
-  seven Exile 1-15 quests that name one ("Rowsdower at Stake" 316, "Ghost
-  Intel" 314, "Coming in Hot!" 99, "Primal Extraction" 336, and "Gallow's
-  Departed" 92, "Ravenous Dusk" 334 and "The Lifeblood Pool" 319, see below)
+  seven Exile 1-15 quests that name one ("Ghost Intel" 314, "Coming in Hot!"
+  99, "Primal Extraction" 336, and "Gallow's Departed" 92, "Ravenous Dusk" 334,
+  "The Lifeblood Pool" 319 and "Rowsdower at Stake" 316, see below)
   point at events that are missing from PublicEvent.tbl (92, 316), have no
   objectives (99) or belong to housing-dungeon maps (314, 319, 334, 336), and their
   objectives' map markers are in Algoroc and Celestion (336 has none). With no event to run, being in the
@@ -2098,8 +2179,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   quest's, or an open-world event whose level is above the quest's (see
   `unserved?/1` below); the marker stands in then.
 
-  A step whose `data` is a holdout the server runs (`BezgelorData.QuestHoldouts`, "Defend the Gate", "Ravenous Dusk",
-  "Gallow's Departed", the two of "Last One In, Shut the Door" and "The Lifeblood Pool") has no stand-in:
+  A step whose `data` is a holdout the server runs (one with a record in `BezgelorData.QuestHoldouts`, as "Defend the
+  Gate" has) has no stand-in:
   `BezgelorWorld.Scripts.QuestHoldouts` does it. The other steps of this type most likely name a holdout
   (PathSoldierEvent) too, and not a public event (see that module); they keep the rules here until they have a record.
   """
@@ -2110,7 +2191,6 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       not BezgelorWorld.Scripts.HostileNegotiations.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.StrangeIdol.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.BuzzbingOnslaught.handles?(Map.get(objective, :id)) and
-      not BezgelorWorld.Scripts.BlademothersTrial.handles?(Map.get(objective, :id)) and
       not BezgelorWorld.Scripts.HoldTheLine.handles?(Map.get(objective, :id)) and
       (not event_defined?(objective.data) or unserved?(objective))
   end
@@ -2299,10 +2379,12 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   would begin. Objectives with a marker keep `event_stand_in?/1`, which asks
   only for a definition: a quest outside a dungeon that names the dungeon's
   event (20 of the 24 defined ones) is completed by the run, not by walking
-  to its entrance.
+  to its entrance. A holdout the server runs (`BezgelorData.QuestHoldouts`,
+  "Terminated!") is not one either: winning it does the step.
   """
   def paired_event?(objective) do
     objective.type == @complete_event and Map.get(objective, :locations, []) == [] and
+      not BezgelorData.QuestHoldouts.holdout?(Map.get(objective, :id)) and
       event_use_units(objective) == [] and not event_runs_for_quest?(objective)
   end
 
@@ -2629,13 +2711,12 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   #     own, at any level (GitHub #2020; before, only when the quest's level was below the instance's entry level,
   #     #343). The run that starts it is in another world, and the objectives that name one describe an open-world
   #     task at a marker of the quest's world: Dark Moodie Magic (level 8, Deradune) names the Skullcano dungeon and
-  #     Recognition of Faith (level 6) a step of the Crimelords of Whitevale adventure; In Too Deep (7670, level 46,
-  #     Grimvault) "Defend the Locked Cryo Pod" names Leveling the Field (422), a step of the Hycrest Insurrection
-  #     (world 1149), while its Exile twin 8127 names an event the server does not run (451), so its marker did the
-  #     step. The 2015-05-05 patch notes call 7670 an open-world holdout ("the number of holdout waves for the quest
-  #     'In Too Deep' in Southern Grimvault has been reduced from five to three"); no source names its attackers, so
-  #     none spawn. 13 quests had waited for such a run (5724, 6919, 7068, 7069, 7095, 7426, 7464, 7670, 7753, 8075,
-  #     8095, 9493, 9494);
+  #     Recognition of Faith (level 6) a step of the Crimelords of Whitevale adventure. 13 quests had waited for such
+  #     a run (5724, 6919, 7068, 7069, 7095, 7426, 7464, 7670, 7753, 8075, 8095, 9493, 9494); one of them, In Too Deep
+  #     (7670, level 46, Grimvault), is a holdout the server runs now (`BezgelorData.QuestHoldouts`). It names Leveling
+  #     the Field (422), a step of the Hycrest Insurrection (world 1149), and the 2015-05-05 patch notes call it an
+  #     open-world holdout ("the number of holdout waves for the quest 'In Too Deep' in Southern Grimvault has been
+  #     reduced from five to three");
   #   * an open-world event of a world that is none of the quest's: Breaking and Entering (5078, level 23, Whitevale)
   #     names 100, which is Deradune's Bloodfire Arena, and the second flare of Here They Come (5655, level 25, Whitevale)
   #     names 163, the Iron Sentry of Levian Bay. The numbers are holdouts' (PathSoldierEvent 100 and 163 exist), not
@@ -2702,27 +2783,24 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
   markers are points with radius 1; for an EnterArea that says to move through its
   target, the radius plus the pass-through reach and no floor) horizontally, and within its
-  maxVerticalDistance (or the radius, at least #{@min_height}) vertically; or
-  inside one of its designed columns (`Quest.DesignedAreas`: the ground under a
-  marker in the air).
+  maxVerticalDistance (or the radius, at least #{@min_height}) vertically.
   """
-  def at_location?(objective, world_id, {x, y, z} = position) do
-    in_column?(objective, world_id, position) or
-      Enum.any?(Map.get(objective, :locations, []), fn id ->
-        case Store.get_world_location(id) do
-          {:ok, %{worldId: ^world_id} = l} ->
-            radius = marker_radius(objective, l.radius || 0.0)
-            vertical = Map.get(l, :maxVerticalDistance) || 0.0
-            height = if vertical > 0, do: vertical, else: max(radius, @min_height)
+  def at_location?(objective, world_id, {x, y, z}) do
+    Enum.any?(Map.get(objective, :locations, []), fn id ->
+      case Store.get_world_location(id) do
+        {:ok, %{worldId: ^world_id} = l} ->
+          radius = marker_radius(objective, l.radius || 0.0)
+          vertical = Map.get(l, :maxVerticalDistance) || 0.0
+          height = if vertical > 0, do: vertical, else: max(radius, @min_height)
 
-            dx = x - l.position0
-            dz = z - l.position2
-            dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
+          dx = x - l.position0
+          dz = z - l.position2
+          dx * dx + dz * dz <= radius * radius and abs(y - l.position1) <= height
 
-          _ ->
-            false
-        end
-      end)
+        _ ->
+          false
+      end
+    end)
   end
 
   # An EnterArea step that says to move through its target (`pass_through_text?/1`) is the target's
@@ -2739,20 +2817,4 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   end
 
   defp marker_radius(_objective, radius), do: max(radius, @min_radius)
-
-  defp in_column?(objective, world_id, {x, y, z}) do
-    Enum.any?(Map.get(objective, :columns, []), fn column ->
-      case Store.get_world_location(column.world_location) do
-        {:ok, %{worldId: ^world_id} = l} ->
-          dx = x - l.position0
-          dz = z - l.position2
-
-          dx * dx + dz * dz <= column.radius * column.radius and y <= l.position1 and
-            l.position1 - y <= column.depth
-
-        _ ->
-          false
-      end
-    end)
-  end
 end

@@ -2722,29 +2722,30 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
     end
   end
 
-  # Was the player told within `timeout` ms to draw `unit` `size` times as large?
-  defp sized?(unit, size, timeout) do
-    {:ok, w} =
-      BezgelorProtocol.Packets.World.ServerEntityCommand.write(
-        %BezgelorProtocol.Packets.World.ServerEntityCommand{
-          guid: unit,
-          time: 0,
-          commands: [%{type: :set_scale, scale: size, blend: true}]
-        },
-        BezgelorProtocol.PacketWriter.new()
-      )
+  # The size `unit` is created in for a client that is sent it now.
+  defp kept_size(key, unit), do: zone_state(key).zone_creatures.creatures[unit].spawn_def[:scale]
 
-    # (the guid, the time it was sent, the size)
-    <<guid::binary-size(4), _::binary-size(4), sized::binary>> =
-      BezgelorProtocol.PacketWriter.to_binary(w)
+  # Was a client told to draw `unit` in another size? None of the packets that came is taken.
+  defp size_sent?(unit) do
+    {:messages, messages} = Process.info(self(), :messages)
 
-    receive do
-      {:"$gen_cast",
-       {:send_packet, :server_entity_command, <<^guid::binary-size(4), _::binary-size(4), ^sized::binary>>}} ->
-        true
-    after
-      timeout -> false
-    end
+    Enum.any?(
+      messages,
+      # (the unit, the time, two flags and the number of commands, then the first command's id, five bits: 22 is SetScale)
+      fn
+        {:"$gen_cast", {:send_packet, :server_entity_command, <<^unit::little-32, _time::32, rest::binary>>}} ->
+          set_scale?(rest)
+
+        _ ->
+          false
+      end
+    )
+  end
+
+  defp set_scale?(data) do
+    alias BezgelorProtocol.PacketReader
+    {:ok, _, reader} = PacketReader.read_bits(PacketReader.new(data), 7)
+    match?({:ok, 22, _}, PacketReader.read_bits(reader, 5))
   end
 
   # The player stands `back` metres north of `spot`, facing it (yaw: forward is -sin, -cos).
@@ -2805,8 +2806,8 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
            )
 
     assert length(piles.()) == length(MakingItSnow.piles()) - 3
-    assert sized?(pile, MakingItSnow.size(MakingItSnow.vacuumed(), 2), 500)
-    assert sized?(pile, MakingItSnow.size(MakingItSnow.vacuumed(), 3), 500)
+    # Drawn smaller by the casts alone.
+    refute size_sent?(pile)
     # What was left of them is gone: without what shrank it, it would lie there at its full size.
     assert wait_until(
              fn -> length(units(key, MakingItSnow.pile())) == length(MakingItSnow.piles()) - 3 end,
@@ -2823,17 +2824,20 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
     assert stacks(key, ball, MakingItSnow.inflate()) == 3
     assert stacks(key, guid, MakingItSnow.storage()) == 0
 
-    # Drawn larger with each: the client draws the first stack by itself, the field sends the rest.
-    assert sized?(ball, MakingItSnow.size(MakingItSnow.inflate(), 2), 500)
-    assert sized?(ball, MakingItSnow.size(MakingItSnow.inflate(), 3), 500)
+    # Drawn larger by each breath, which stays a cast of its own: a size sent beside them would count twice. A client
+    # that is sent the ball now gets it as large as that.
+    snow = in_zone(key, & &1).zone_creatures.creatures[ball].auras
+    assert snow |> Map.values() |> Enum.uniq_by(& &1.cast_id) |> length() == 3
+    assert wait_until(fn -> kept_size(key, ball) == MakingItSnow.size(MakingItSnow.inflate(), 3) end, 2_000)
+    assert_in_delta kept_size(key, ball), 2.374, 0.001
+    refute size_sent?(ball)
 
     # Not full: the Detonator does nothing (its use takes half a second).
     use_unit(key, guid, detonator)
     Process.sleep(1_500)
     assert match?(%{count: 0}, running(key, guid, @snow))
 
-    # Its snow gone (nobody blew at it for a minute): another ball lies there, small.
-    snow = in_zone(key, & &1).zone_creatures.creatures[ball].auras
+    # Its snow gone (each breath a minute after it was blown): another ball lies there, small.
     in_zone(key, &put_in(&1.zone_creatures.creatures[ball].auras, %{}))
 
     assert wait_until(
@@ -2850,12 +2854,31 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
              MakingItSnow.pile_ms() + 3_000
            )
 
-    # Full: it explodes, counts one, and more snow falls; another ball lies there, small again.
-    in_zone(key, fn state ->
-      full = Map.new(snow, fn {k, a} -> {k, %{a | stacks: MakingItSnow.full()}} end)
-      update_in(state.zone_creatures.creatures[ball], &Map.put(&1, :auras, full))
-    end)
+    # Full with the tenth breath: it explodes, counts one, and more snow falls; another ball lies there, small again.
+    [breath | _] = Map.values(snow)
 
+    casts = fn unit, spell, count ->
+      now = System.monotonic_time(:millisecond)
+
+      auras =
+        for n <- 1..count, reduce: %{} do
+          auras ->
+            aura = %{breath | spell4_id: spell, effect_unique_id: n, cast_id: n, stacks: 1}
+            auras |> BezgelorWorld.Spell.Auras.add(aura, now) |> elem(0)
+        end
+
+      # (the new ball has carried none yet)
+      in_zone(key, fn state ->
+        update_in(state.zone_creatures.creatures[unit], &Map.put(&1, :auras, auras))
+      end)
+    end
+
+    blow = &casts.(ball, MakingItSnow.inflate(), &1)
+    blow.(MakingItSnow.full() - 1)
+    assert stacks(key, ball, MakingItSnow.inflate()) == MakingItSnow.full() - 1
+    refute in_use?(detonator.entity.guid, false, 2 * MakingItSnow.watch_ms())
+    blow.(MakingItSnow.full())
+    assert stacks(key, ball, MakingItSnow.inflate()) == MakingItSnow.full()
     assert units(key, MakingItSnow.snowfall()) == []
     assert in_use?(detonator.entity.guid, false, 2_000)
     use_unit(key, guid, detonator)
@@ -2873,6 +2896,12 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
              end,
              MakingItSnow.ball_ms() + 3_000
            )
+
+    # A pile half vacuumed up is as small for a client that is sent it now.
+    [half | _] = guids(piles.())
+    casts.(half, MakingItSnow.vacuumed(), 2)
+    assert wait_until(fn -> kept_size(key, half) == MakingItSnow.size(MakingItSnow.vacuumed(), 2) end, 2_000)
+    assert_in_delta kept_size(key, half), 0.445, 0.001
 
     # The end of the run takes the device, and the Translocator is back.
     :ok = Instance.activity(key, {:challenge, guid, :advance, @snow, 2})

@@ -167,6 +167,21 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              :server_movement_control
            ] = opcodes(packets)
 
+    # A door between two places the client has loaded (`loading_screen: false`) cuts from one to the other.
+    near = %{world_id: @world_a, position: {90.0, 50.0, -200.0}, loading_screen: false, source: :objective}
+    assert {:ok, cut, _state} = Teleport.teleport_to(state, near)
+
+    assert [:server_movement_control_remove, :server_entity_command, :server_movement_control] =
+             opcodes(cut)
+
+    assert {:ok, _, state} =
+             Teleport.teleport_to(state, %{
+               world_id: @world_a,
+               position: destination,
+               rotation: {1.5, 0.0, 0.0},
+               source: :recall
+             })
+
     {:server_entity_command, command} = List.keyfind(packets, :server_entity_command, 0)
     # The player's own unit (guid in the first 32 bits); the encoding is oracle-tested
     # in bezgelor_protocol's travel_packets_test.exs.

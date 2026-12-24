@@ -34,7 +34,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   centre, once per `cooldown/1` per pad, so a client test can tune a radius
   (or place a miss) from the log.
 
-  The pad's spell is cast by the rider on itself: the boost spells target the
+  The pad's spell is cast by the rider on itself, or at the pad's unit when the
+  record says `targets_unit`: the boost spells target the
   caster (targetFlags 1: 82500, 88618, the holoring tiers) or the caster as
   primary target (targetFlags 2: 85424's MountSpeedMultiplier row), so the
   rider is the caster of the pad's own spell. It goes through the ordinary
@@ -102,7 +103,11 @@ defmodule BezgelorWorld.Zone.SpeedPads do
       spawn's respawn time (300 s);
     * the Explorer path's trail markers (47945 Trailblazing, 49872 Skyblazing,
       60274 Cloudblazing, 54101 a Grimvault special node): each casts the spell
-      of its own internal name, for an Explorer (`path` "explorer").
+      of its own internal name, for an Explorer (`path` "explorer");
+    * the Fireflies of Nature's Nightlight (30974, quest 6680): a player who jumps through a swarm
+      casts Firefly Flourish (35740) at it (`targets_unit`). The spell's own rows give the player 15 s
+      of JumpHeight and MoveSpeedMultiplier (not a hoverboard rider, prerequisite 38811) and take the swarm away 250 ms later (DespawnUnit on the
+      target); `activates` counts the swarm for the quest and for the challenge Chasing Fireflies (493).
   """
 
   require Logger
@@ -139,7 +144,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           path: String.t() | nil,
           prerequisite_id: non_neg_integer() | nil,
           center_height: float(),
-          activates: boolean()
+          activates: boolean(),
+          targets_unit: boolean()
         }
 
   @doc """
@@ -326,8 +332,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
 
   @doc """
   Player `guid` moved from `from` to `to`: each live pad the segment crosses
-  casts its spell on the player (`cast.(state, spell4_id)`), at most once per
-  `cooldown/1` per pad. The pads it fired and their cooldowns are kept in the
+  casts its spell (`cast.(state, spell4_id, target_guid)`: at the player, or at the
+  pad's unit for a `targets_unit` record), at most once per `cooldown/1` per pad. The pads it fired and their cooldowns are kept in the
   player's info (`:speed_pads`, `%{pad_guid => until}`), and dropped when the
   player leaves it with the rest of its zone state. A live pad the segment
   passes near without crossing logs a near-miss debug line, rate-limited the
@@ -343,7 +349,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           non_neg_integer(),
           tuple(),
           tuple(),
-          (map(), non_neg_integer() -> map()),
+          (map(), non_neg_integer(), non_neg_integer() -> map()),
           (map(), non_neg_integer() -> map()),
           (map(), pad() -> map())
         ) :: map()
@@ -493,7 +499,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     state = put_in(state.player_info[guid], remember(info, :speed_pads, fired))
 
     Enum.reduce(fired_pads, state, fn pad, state ->
-      state = cast.(state, pad.spell4_id)
+      target = if Map.get(pad, :targets_unit, false), do: pad.guid, else: guid
+      state = cast.(state, pad.spell4_id, target)
       state = if Map.get(pad, :despawn, false), do: despawn.(state, pad.guid), else: state
       if Map.get(pad, :activates, false), do: launched.(state, pad), else: state
     end)
@@ -576,7 +583,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         path: Map.get(record, :path),
         prerequisite_id: Map.get(record, :prerequisite_id),
         center_height: height,
-        activates: Map.get(record, :activates) == true
+        activates: Map.get(record, :activates) == true,
+        targets_unit: Map.get(record, :targets_unit) == true
       }
     else
       _ -> nil
