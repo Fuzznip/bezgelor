@@ -1454,7 +1454,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # "Secure the Flank Points" (Gates of Fire, Exile 8054 QuestObjective 14573, Dominion 7664 14042; issue 963,
   # reports 1539, 1728, 2078, 2079): Unknown10, count 3, on TargetGroup 7796 / 7797 = the Flank Point 40419 / 38456
   # alone, a plain unit with no activate spell, prompt or gossip; players reached the points and the step, and the
-  # Monolith Mauler kill behind it, never moved.
+  # Monolith Mauler kill behind it, never moved. In the Flank Tank (`BezgelorWorld.Scripts.FlankTanks`) recordings show the
+  # point count as the tank comes to it; on foot it is our choice.
   # Designed (docs/design/designed-values.md, Quests).
   @listed_approach_units %{
     6_159 => [16_595],
@@ -2997,6 +2998,15 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       end
     end)
   end
+
+  @doc """
+  Is the player where an optional step they skipped is completed for them (`Quest.DesignedAreas`, `"skipped": true`)?
+  """
+  @spec skipped_at?(map(), non_neg_integer(), {number(), number(), number()}) :: boolean()
+  def skipped_at?(%{skipped_at: places} = objective, world_id, position),
+    do: at_location?(%{objective | locations: places}, world_id, position)
+
+  def skipped_at?(_objective, _world_id, _position), do: false
 
   # An EnterArea step that says to move through its target (`pass_through_text?/1`) is the target's
   # contact volume, not the area about it: the marker's radius (at least a unit's default hit radius,
