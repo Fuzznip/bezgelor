@@ -120,6 +120,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
       (e.g. "[AUTO-ATTACK](ct) Yeti": 0.55 scaling below difficulty 6, 0.8
       above 7). Players have no difficulty, so it never holds for them.
+    * 115 (NexusForever "Unit") - the unit's UnitProperty2 `objectId` compared with
+      its UnitProperty2 `value`. Read from the data, not from the client's code: the
+      spell that uses 6411 and 6412 is named "Unit Property Compare Prereq test"
+      (Spell4 28339), and the other rows name pairs of ratings, 36 SupportRating
+      against 35 AssaultRating in 43986, the prerequisite of Bolster's Psi Point
+      ("If your Support Power is greater than your Assault Power").
     * 117 PublicEvent - the public event `objectId` is one the client knows (the
       player is in it: `:public_events`, a set of event ids); NotEqual: it isn't.
       The client's function (WildStar64.exe FUN_1404a0540) looks the event up and
@@ -316,6 +322,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown50 50
   @type_unknown64 64
   @type_script_counter 76
+  @type_unit_property 115
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
@@ -491,6 +498,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_vital_percent,
                    @type_dead_state,
                    @type_world,
+                   @type_unit_property,
                    @type_stealth,
                    @type_public_event,
                    @type_public_event_objective,
@@ -854,6 +862,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :vitals,
         :tradeskills,
         :in_combat?,
+        :properties,
         :stealthed?,
         :public_events,
         :public_event_objectives,
@@ -1172,6 +1181,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_casting_spell, comparison, _object_id, value}, unit)
        when comparison in [@equal, @not_equal],
        do: compare_value(comparison, Map.get(unit, :casting_spell4_id) || 0, value)
+
+  # Unit property (115): UnitProperty2 `objectId` compared with UnitProperty2 `value` (the moduledoc).
+  defp condition_met?({@type_unit_property, comparison, property, other}, unit) do
+    case Map.get(unit, :properties) do
+      %{} = properties -> compare_value(comparison, property(properties, property), property(properties, other))
+      _ -> :unhandled
+    end
+  end
 
   # Stealth (116): the unit is (not) stealthed.
   defp condition_met?({@type_stealth, comparison, _object_id, _value}, unit) do
@@ -2153,6 +2170,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       nil -> (Map.get(unit, :health) || 1) <= 0
     end
   end
+
+  # A property the unit does not list has the default of its UnitProperty2 row.
+  defp property(properties, id), do: Map.get(properties, id) || Store.unit_property_default(id)
 
   defp compare_value(@equal, actual, value), do: actual == value
   defp compare_value(@not_equal, actual, value), do: actual != value

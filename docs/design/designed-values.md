@@ -4057,6 +4057,15 @@ table or NF data has drop rates) and **to tune**.
 - **Neutralize casts its Suit Power cost debuff (Spell4 58664)** when it executes: its
   tooltip says each use raises the Suit Power cost by 5 for 8 s and stacks, but no row of
   Neutralize casts the debuff. Where: `spell/designed_links.ex` `@links`. Status: designed.
+- **Bolster casts "Focus Point Add (1) - Caster - Combat Check" (Spell4 87530)** on the Esper
+  when it executes, at every tier, if the Esper meets that spell's cast prerequisite (43986):
+  Support Power greater than Assault Power, in combat. The tooltips give the Psi Point and the
+  comparison; the combat condition is the prerequisite's alone, and no table links the two spells.
+  Where: `spell/designed_links.ex` `@conditional_links`. Status: designed.
+- **Prerequisite type 115 compares two of the unit's properties** (UnitProperty2 `objectId` with
+  UnitProperty2 `value`), read from the 18 rows that use it and the name of Spell4 28339, "Unit
+  Property Compare Prereq test"; the client's own code for it is not read. A property the unit
+  does not list has its table default. Where: `spell/prerequisite.ex`. Status: derived.
 - **Pulse Blast casts "Add 15 Volatility" (Spell4 42148)** when its last phase
   executes. The tooltip names it but no table links it. Where:
   `spell/designed_links.ex` `@links`. Status: designed.
