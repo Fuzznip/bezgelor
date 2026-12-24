@@ -19,9 +19,6 @@ defmodule BezgelorWorld.Cinematic.DepartmentWeapon do
   @doc "How long the scene is (ms)."
   def duration_ms, do: @duration
 
-  @doc "When the force field goes out (ms)."
-  def field_out_ms, do: @field_out
-
   @doc false
   def scene(camera, {beast, beast_at}, {field, field_at}) do
     import BezgelorWorld.Cinematic
