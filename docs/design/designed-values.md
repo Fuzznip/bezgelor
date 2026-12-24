@@ -441,6 +441,14 @@ Within each area the most gameplay-relevant entries come first.
   protects against the next strike, including a Multi-Hit (2026-12-12, #1597). This is a design
   choice implemented in `zone/player_resources.ex` by `add_absorb/3`, `consume_absorb/3`,
   `retain_absorbs/2` and `active_absorb/2`. Status: designed.
+- **Tier 8 Bolster's and Tier 8 Warden's absorbs add up.** Each tick's grant goes on top of what the caster's
+  earlier ticks have left, and the pool lasts for the newest grant's duration. Basis: tooltips 507879 ("Grants
+  ... absorb each tick. Stacks up to $(spell=87531.sc) times") and 507952 (the same for 56072), with
+  Spell4StackGroup 2411 (cap 25) and 1282 (cap 5). At the cap a tick refills the pool to at most the cap times
+  that tick's grant and never lowers it; this is our reading, since the client only names the cap. Other
+  absorbs in groups with a cap above 1 have no such text and keep the larger of remainder and new grant.
+  Where: `zone/player_auras.ex` `@adding_absorbs`, `zone/player_resources.ex` `stack_absorb/5`. Status:
+  client text and table; the refill at the cap designed.
 - **ForcedMove (Gate):** moves the caster `dataBits02` metres (20) along its
   facing, height kept. Where: `spell/support_effects.ex`. Status: designed
   (data value, behaviour ours).
