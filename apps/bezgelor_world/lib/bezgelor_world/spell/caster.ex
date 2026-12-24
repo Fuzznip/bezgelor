@@ -6724,11 +6724,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # hit 41254) and Emission's "T8 Counter/Heal" (52223, row 212854: 3 stacks -> the extra heal 80392).
   # Each tick of the ability adds one stack (cap 3, 600 ms), and the tooltips give the bonus "after
   # landing a hit with all ticks"; read before that stack, the count stays one short on the last tick
-  # and the bonus never came.
+  # and the bonus never came. (`id` is that prerequisite.)
   @prerequisite_spell_stack 60
 
-  defp with_own_stack(effect, target, %{id: spell4_id}, caster_unit) do
-    if counts_own_stacks?(Map.get(effect, :dataBits07, 0), spell4_id) do
+  defp with_own_stack(id, target, %{id: spell4_id}, caster_unit) do
+    if counts_own_stacks?(id, spell4_id) do
       key = {spell4_id, caster_unit.guid}
       stacks = Map.get(target, :aura_caster_stacks) || %{}
       cap = max(BezgelorWorld.Spell.Auras.rule(spell4_id).cap, 1)
@@ -6738,7 +6738,22 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  defp with_own_stack(_effect, target, _spell4, _caster_unit), do: target
+  defp with_own_stack(_id, target, _spell4, _caster_unit), do: target
+
+  # A Proxy row's caster prerequisite (dataBits06). One that asks for its own spell's stacks reads those
+  # the caster put on itself, with the one this execution adds, as `with_own_stack/4` does on a target.
+  # Two rows ask so: Collider's Residual Energy (79729, row 210176: at least 2 stacks -> 79730, the
+  # Actuator; GitHub #1874) and a deprecated Quantum Cascade counter (60094, row 208408). Any other is
+  # checked with `other` as the other unit.
+  defp proxy_caster_holds?(effect, spell4, caster_unit, other) do
+    id = Map.get(effect, :dataBits06, 0)
+
+    if counts_own_stacks?(id, Map.get(spell4, :id)) do
+      Prerequisite.met?(id, with_own_stack(id, caster_unit, spell4, caster_unit), caster_unit)
+    else
+      Prerequisite.met?(id, caster_unit, other)
+    end
+  end
 
   defp counts_own_stacks?(id, spell4_id) when is_integer(id) and id > 0 do
     case Store.get_prerequisite(id) do
@@ -6848,10 +6863,10 @@ defmodule BezgelorWorld.Spell.Caster do
     proxies =
       if room? and not scripted_proxy?(effect, caster_unit) and
            proxy_target_eligible?(effect, t, caster_unit) and
-           (deferred > 0 or Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit, other)) and
+           (deferred > 0 or proxy_caster_holds?(effect, spell4, caster_unit, other)) and
            proxy_target_holds?(
              Map.get(effect, :dataBits07, 0),
-             with_own_stack(effect, t.unit, spell4, caster_unit),
+             with_own_stack(Map.get(effect, :dataBits07, 0), t.unit, spell4, caster_unit),
              caster_unit
            ) and proxy_chance_met?(effect, opts) do
         proxies ++

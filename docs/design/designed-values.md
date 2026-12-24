@@ -675,7 +675,10 @@ Within each area the most gameplay-relevant entries come first.
   own spell. Read before the tick's stack lands, the count stayed one short on the last tick. Ours: such a check
   counts the stack this execution adds, up to the stack cap (`Spell.Caster`, `with_own_stack/4`). Basis: the
   tooltips' "after landing a hit with all ticks"; in which order retail resolved the two rows is not in the data.
-  Status: designed, not checked in a client.
+  The same holds for a counter on the caster, whose Proxy asks it in its caster prerequisite (`proxy_caster_holds?/4`,
+  2026-12-24): Collider's Residual Energy (79729, cap 2) builds its Actuator with the second stack (37343: type 60, at
+  least 2; text 575288, "Build 1 Actuator at 2 stacks"), not with a third hit. A deprecated Quantum Cascade counter
+  (60094) is the only other such row. Status: designed, not checked in a client.
 - **A push or pull never moves a gathering node** (2026-12-19, issue 2577: Grapple pulled a Whimlarch Tree to the
   Warrior). A HarvestUnit (entity type 5: trees, ore and relic nodes, plants) is still hit, rooted and broken by
   abilities (`Zone.Harvest`: hitting a node gathers it), but `Spell.SupportEffects` moves no such unit. Basis: a
@@ -920,6 +923,15 @@ Within each area the most gameplay-relevant entries come first.
   `hit_links/4` and `cast_on_hit/4`. A timed shot waits for its first landed impact. Sentinel can deflect all three
   shots as one attack (see Sentinel's Guard below). Status: client (spells, amounts, durations, texts), designed
   (the link and its moments), not checked in a client.
+- **Collider puts its Tier 4 passive on with each press** (2026-12-24). Text 575288 has a hit grant a stack of
+  Residual Energy (Spell4 79729, 2 s) and two stacks build an Actuator. The client's "Medic - Collider - T4 - Residual
+  Energy - Stacks/Power Core" (79737) is a Proc row on damage from Collider's own damage spells (Spell4Base 20712), at
+  most once in 250 ms, that casts the stack; no Spell4Effects row casts 79737. Ours: a player's own press of Collider
+  casts it on the player, from tier index 5 (Tier 4) up. Basis for the moment: it lasts 1000 ms, and Collider's two hits
+  come 200 and 533 ms after the press, so each hit gives one stack however many foes it takes, and a press whose two
+  hits land builds one Actuator. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, as for the Spellslinger's
+  passives above. Status: client (spells, proc, amounts, durations), designed (the link and its moment), not checked in a
+  client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one

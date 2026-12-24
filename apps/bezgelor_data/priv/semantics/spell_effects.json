@@ -6482,10 +6482,12 @@
           77240,
           21650,
           21677,
-          77226
+          77226,
+          47793,
+          79737
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire and True Shot put on the Tier 4 and Tier 8 passives that no client row casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot and Collider put on the Tier 4 and Tier 8 passives that no client row casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

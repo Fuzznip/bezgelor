@@ -323,7 +323,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def on_expire(_aura), do: []
 
-  # -- the Spellslinger's tier passives ------------------------------------------------------
+  # -- the tier passives a press puts on -----------------------------------------------------
 
   # Spell4Base of an ability's first press (normal and surged) => `{tier index, holder}`: the
   # holder spell goes on with a cast of that tier index or a higher one (5 is the displayed
@@ -337,20 +337,23 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     53_001 => [{5, 77_240}],
     # True Shot: 77226 (a hit casts 77172: True Power 77171, then 77173, +15 Spell Power).
     21_650 => [{5, 77_226}],
-    21_677 => [{5, 77_226}]
+    21_677 => [{5, 77_226}],
+    # The Medic's Collider: 79737 (a hit casts 79729, a stack of Residual Energy; two build an Actuator).
+    47_793 => [{5, 79_737}]
   }
 
   @doc """
   Spell4 ids to cast on the caster with its own press of an ability, as the cast starts (a
   Multiphase ability, Arcane Missiles: as its first phase runs): the passives of the
-  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8. Each is a spell
+  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8, and of the Medic's
+  Collider at Tier 4 (79737, "Medic - Collider - T4 - Residual Energy"; tooltip text 575288). Each is a spell
   with a Proc row for the ability's own damage, and no client row casts it. `root` is the spell of
   the ability's first press, which carries the tier: a later tap (Rapid Fire, True Shot) is a
   spell of its own whose tier index is not the ability's.
 
   The holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
-  2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
-  action set. Designed (docs/design/designed-values.md).
+  2000 ms cast and the 6000 ms window of Tier 8; Collider: 1000 ms, its hits at 200 and 533 ms), so they
+  go on with each press and not once with the action set. Designed (docs/design/designed-values.md).
   """
   @spec on_start(map() | nil) :: [non_neg_integer()]
   def on_start(%{base_spell_id: base} = root),
