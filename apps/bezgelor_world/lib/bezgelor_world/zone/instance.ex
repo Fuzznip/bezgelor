@@ -4187,7 +4187,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state =
       with true <- impact_target?(state, target),
            %{} = info <- Map.get(state.player_info, guid) do
-        landed = impact_actions(state, guid, target, landed, blocked)
+        landed = state |> impact_actions(guid, target, landed, blocked) |> still_piloting(info)
         {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
@@ -7348,6 +7348,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = BezgelorWorld.Zone.OutfitAuras.aura_events(state, guid, Map.get(changes, :events, []))
     # A Disguise came or went: the zone sees the player's look again (Zone.DisguiseAuras).
     state = BezgelorWorld.Zone.DisguiseAuras.aura_events(state, guid, Map.get(changes, :events, []))
+    state = dress_probe(state, guid, Map.get(changes, :events, []))
     # A creature's Tether that ended takes its placed anchor away (Zone.TetherAnchors).
     state = TetherAnchors.aura_events(state, guid, Map.get(changes, :events, []))
 
@@ -9540,6 +9541,12 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.merge(BezgelorWorld.Zone.PlayerPaths.unit_view(info))
     # Is a creature of a Creature2 id within a range of a point (prerequisite 31)?
     |> Map.put(:creature_near?, creature_near_fun(state))
+    # The remote-controlled probe it is in and the spells of its bar, which the client is to play on the probe
+    # (Spell.Caster.as_shown/3).
+    |> Map.put(
+      :shown_as,
+      with(%{mount: %{return_to: {_, _}, guid: probe} = mount} <- info, do: {probe, Mounts.bar_spells(mount)}, else: (_ -> nil))
+    )
   end
 
   defp summon_creatures(state, owner, summon) do
@@ -13795,14 +13802,24 @@ defmodule BezgelorWorld.Zone.Instance do
   # A script's `{:mount, player, creature_id}`: a mount no spell summoned, on its creature's UnitVehicle
   # (the mount table holds only the creatures a spell summons; on UnitVehicle 0, which has no seat, the client
   # shows the rider standing in the model).
-  defp script_effect(state, {:mount, guid, creature_id}) do
+  defp script_effect(state, {:mount, guid, creature_id}), do: script_effect(state, {:mount, guid, creature_id, []})
+
+  # With `returns: true` the mount keeps where the rider is now (`return_to`), for `return_pilot/4`.
+  defp script_effect(state, {:mount, guid, creature_id, opts}) do
+    back =
+      with true <- Keyword.get(opts, :returns, false),
+           %Entity{} = entity <- state.entities[guid],
+           do: {entity.position, entity.rotation || {0.0, 0.0, 0.0}},
+           else: (_ -> nil)
+
     state
     |> script_effect({:leave_vehicle, guid})
     |> summon_mount(guid, %{
       spell4_id: 0,
       creature_id: creature_id,
       vehicle_id: unit_vehicle(creature_id),
-      item_display_id: 0
+      item_display_id: 0,
+      return_to: back
     })
   end
 
@@ -13939,12 +13956,12 @@ defmodule BezgelorWorld.Zone.Instance do
         # The riding spells' lasting modifiers (Spell.AuraEffects keeps them
         # as until-removed auras) end with the ride, as do the spells the ride's
         # summoning spell cast on the rider (Mounts.ride_spells/1: the tutorial
-        # hoverboard's Ability Disable).
+        # hoverboard's Ability Disable) and those of the vehicle's bar (Mounts.bar_spells/1).
         state =
           change_player_auras(state, guid, fn info ->
             riding =
               Mounts.riding_spells(Map.get(info, :learned_spells, [])) ++
-                Mounts.ride_spells(mount)
+                Mounts.ride_spells(mount) ++ Mounts.bar_spells(mount)
 
             PlayerAuras.remove(info, guid, &(&1.spell4_id in riding), :removed)
           end)
@@ -13955,12 +13972,50 @@ defmodule BezgelorWorld.Zone.Instance do
         send_pilot_visuals(state, guid, mount, false)
         send_modified_property(state, guid, Mounts.mount_speed_property())
         Logger.info("Player #{guid} dismounted #{mount.guid}")
-        state
+        return_pilot(state, guid, mount, opts)
 
       _ ->
         state
     end
   end
+
+  # A look a vehicle's bar gives its pilot some time after the cast (Clone 32888: 4 s) does not land on one who is out of
+  # it by then: the end of the ride has taken off what was there, and nothing would take this off.
+  defp still_piloting(landed, info) do
+    Enum.reject(landed, fn
+      {:apply_aura, _guid, %{disguise: look, spell4_id: spell4_id}} when is_integer(look) ->
+        Mounts.vehicle_bar_spell?(spell4_id) and spell4_id not in Mounts.bar_spells(info[:mount])
+
+      _ ->
+        false
+    end)
+  end
+
+  # A Disguise of the pilot of a remote-controlled probe came or went: the probe shows it (`Mounts.dress/2`).
+  defp dress_probe(state, guid, events) do
+    with true <- Enum.any?(events, &BezgelorWorld.Zone.DisguiseAuras.disguise_event?/1),
+         %{mount: %{return_to: {_, _}} = mount} = info <- state.player_info[guid] do
+      mount = Mounts.dress(mount, BezgelorWorld.Zone.DisguiseAuras.look(info))
+      send_mount_outbound(state, guid, [{:all, Mounts.visual_update(mount)}])
+      put_in(state.player_info[guid].mount, mount)
+    else
+      _ -> state
+    end
+  end
+
+  # Puts the pilot of a remote-controlled probe (`Quest.RemoteProbes`) back where they took it over. Not a dead one,
+  # whose body lies where it fell, nor one a taxi takes away (`control_back: false`).
+  defp return_pilot(state, guid, %{return_to: {position, {yaw, _, _}}}, opts) do
+    case state.entities[guid] do
+      %Entity{health: health} when health > 0 ->
+        if Keyword.get(opts, :control_back, true), do: carry(state, guid, position, yaw: yaw), else: state
+
+      _ ->
+        state
+    end
+  end
+
+  defp return_pilot(state, _guid, _mount, _opts), do: state
 
   # A player's facing lock on a unit (SetRotationFaceUnit), until its next SetRotation.
   defp set_face_unit(state, guid, unit) do

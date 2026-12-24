@@ -98,14 +98,20 @@ defmodule BezgelorWorld.Zone.Mounts do
   # Set 249 holds one button, Spell4 31757 "Q5835 - Plushie Cannon", the `data` of "Use the Protostar
   # B.L.I.M.P. ... to airdrop promotional plushies" (QuestObjective 8930): the blimp 26359's, whose rider
   # is a passenger on its tour (`info.taxi`; "Creative Marketing: the blimp's plushie cannon").
+  # Sets 265 and 271 are the bars of the two projectionbots (`BezgelorWorld.Quest.RemoteProbes`): set 265 holds the
+  # spells tagged Q6346 (Clone 32888, Detonate 32900) and set 271 the one tagged Q6440 (33665), each with "Sever
+  # Connection" (77161), whose tooltip names the probe; the vehicles 28230 and 29059 carry the same quest tags, and a
+  # recording of the retail quests shows both bars.
   @vehicle_slot 0
   # Hycrest's Securitybot ("Clearance", public event 429) 48438: sets 440 and 1572 are alike, and the only ones with
   # Spell4 46792 "Security Clearance - PE429 Merciful 4", the scan (which of the two: guess).
-  @vehicle_bars %{22_404 => 320, 26_359 => 249, 48_438 => 440}
+  @vehicle_bars %{22_404 => 320, 26_359 => 249, 48_438 => 440, 28_230 => 265, 29_059 => 271}
 
-  # Vehicles whose own spell keeps creatures off the pilot until the ride ends: the Securitybot's "Piloting Security
-  # Bot" 49814, an AggroImmune (77) row until removed.
-  @aggro_immune_vehicles [48_438]
+  # Vehicles whose pilot idle creatures leave alone until the ride ends. The Securitybot's own spell does it:
+  # "Piloting Security Bot" 49814, an AggroImmune (77) row until removed. The projectionbots have no such spell: a
+  # recording has one among the fighting Blackhearts at Gildgrass Manor's gate and in their village, and none turns to
+  # it (the bot's faction and that of the detonator's look, 219, is nobody's foe).
+  @aggro_immune_vehicles [48_438, 28_230, 29_059]
 
   @type mount :: %{
           guid: non_neg_integer(),
@@ -118,7 +124,9 @@ defmodule BezgelorWorld.Zone.Mounts do
           position: {float(), float(), float()},
           rotation: {float(), float(), float()},
           faction: non_neg_integer(),
-          flairs: [non_neg_integer()]
+          flairs: [non_neg_integer()],
+          return_to: {{float(), float(), float()}, {float(), float(), float()}} | nil,
+          look: {pos_integer(), pos_integer()} | nil
         }
 
   @typedoc "An item visual as the packets take it: ItemSlot, ItemDisplay, colour set, dye."
@@ -187,7 +195,7 @@ defmodule BezgelorWorld.Zone.Mounts do
   FallingDamageMultiplier modifier on the rider. [] for no mount.
   """
   @spec ride_spells(map() | nil) :: [non_neg_integer()]
-  def ride_spells(%{spell4_id: spell4_id}) when is_integer(spell4_id) do
+  def ride_spells(%{spell4_id: spell4_id}) when is_integer(spell4_id) and spell4_id > 0 do
     for row <- Store.get_spell4_effects(spell4_id),
         Map.get(row, :effectType) == @effect_proxy and Map.get(row, :targetFlags) == 1,
         id = Map.get(row, :dataBits00, 0),
@@ -196,6 +204,23 @@ defmodule BezgelorWorld.Zone.Mounts do
   end
 
   def ride_spells(_mount), do: []
+
+  @doc """
+  The spells on the bar of `mount` (`vehicle_bar/1`), [] for one without. What they left on the pilot ends with the ride:
+  the detonator's look a projectionbot's Clone gives (Spell4 32888) lasts until it is removed.
+  """
+  @spec bar_spells(map() | nil) :: [non_neg_integer()]
+  def bar_spells(mount), do: set_spells(vehicle_bar(mount))
+
+  @doc "Is `spell4_id` on the bar of some vehicle (`vehicle_bar/1`)?"
+  @spec vehicle_bar_spell?(non_neg_integer()) :: boolean()
+  def vehicle_bar_spell?(spell4_id), do: Enum.any?(Map.values(@vehicle_bars), &(spell4_id in set_spells(&1)))
+
+  defp set_spells(nil), do: []
+
+  defp set_spells(set) do
+    for index <- 0..11, {type, id} when type in [6, 7, 10] <- [Store.action_bar_shortcut(set, index)], id > 0, do: id
+  end
 
   @doc """
   Does a cast the rider starts take them off `mount`? Yes for an ordinary ride (NexusForever
@@ -252,7 +277,9 @@ defmodule BezgelorWorld.Zone.Mounts do
   A new mount for `player` (`%{guid, position, rotation, faction}` and, for the
   flair it chose, `character_id`) from a SummonMount effect (`%{spell4_id,
   creature_id, vehicle_id, item_display_id}`), and the packets that summon it and
-  seat the pilot.
+  seat the pilot. `return_to` in the effect, `{position, rotation}`, is kept with the mount for
+  `return_pilot/4` of the zone (a remote-controlled probe, `BezgelorWorld.Quest.RemoteProbes`); without it they
+  stay where the mount was.
   """
   @spec summon(map(), map(), non_neg_integer()) :: {mount(), outbound()}
   def summon(player, effect, mount_guid) do
@@ -273,7 +300,9 @@ defmodule BezgelorWorld.Zone.Mounts do
       position: player.position,
       rotation: player.rotation || {0.0, 0.0, 0.0},
       faction: player.faction,
-      flairs: []
+      flairs: [],
+      return_to: Map.get(effect, :return_to),
+      look: nil
     }
 
     mount = %{mount | flairs: chosen_flairs(mount, Map.get(player, :character_id))}
@@ -432,8 +461,19 @@ defmodule BezgelorWorld.Zone.Mounts do
         do: {slot, display, 0, 0}
   end
 
+  @doc """
+  A remote-controlled probe (`Quest.RemoteProbes`) with the look of its pilot's Disguise (`Zone.DisguiseAuras.look/1`), or
+  its own for nil: the pilot is not seen, the probe is, and in a recording it is the probe that becomes the hologram.
+  """
+  @spec dress(mount(), {pos_integer(), pos_integer()} | nil) :: mount()
+  def dress(mount, look), do: Map.put(mount, :look, look)
+
   @doc "ServerEntityVisualUpdate for a mount that is out: its creature, model and flair as they are now."
   @spec visual_update(mount()) :: ServerEntityVisualUpdate.t()
+  def visual_update(%{look: {creature_id, display_info}} = mount) do
+    %ServerEntityVisualUpdate{unit_id: mount.guid, creature_id: creature_id, display_info: display_info, item_visuals: []}
+  end
+
   def visual_update(mount) do
     %ServerEntityVisualUpdate{
       unit_id: mount.guid,
@@ -479,12 +519,14 @@ defmodule BezgelorWorld.Zone.Mounts do
   end
 
   defp create_packet(mount, passengers, flags) do
+    display_info = with(%{look: {_creature_id, look}} <- mount, do: look, else: (_ -> mount.display_info))
+
     ServerEntityCreate.mount(%{
       guid: mount.guid,
       creature_id: mount.creature_id,
       vehicle_id: mount.vehicle_id,
       owner_id: mount.owner,
-      display_info: mount.display_info,
+      display_info: display_info,
       position: mount.position,
       rotation: mount.rotation,
       passengers: passengers,

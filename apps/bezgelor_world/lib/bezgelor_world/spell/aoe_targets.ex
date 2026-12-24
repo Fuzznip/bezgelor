@@ -127,6 +127,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   #     (14231: a group of 14230, one creature, and of 2081, the players' factions) and 83380 (1116).
   #   * Security Clearance 46792 (base 30764): group 6786, Hycrest's two Fleeing Farmers, whom its ally
   #     mechanic would leave out.
+  #   * Detonate Detonator Projection 32900 ("Q6346_YetiDetonateHuts_02", base 19109): group 3138
+  #     "Q6346_DetonateHuts", the Blackheart Hut's target unit 28280.
   # Only the spells listed are read this way; the rest keep their mechanic's disposition.
   @aoe_groups %{
     31_757 => 2329,
@@ -140,7 +142,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     78_059 => 1116,
     80_273 => 1116,
     83_443 => 14_231,
-    83_380 => 1116
+    83_380 => 1116,
+    32_900 => 3138
   }
   # A group of groups (type 11) is followed this deep.
   @group_depth 3

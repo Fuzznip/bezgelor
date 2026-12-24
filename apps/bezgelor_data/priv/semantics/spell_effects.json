@@ -6581,12 +6581,6 @@
           },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
-          "match": "id == 33_665",
-          "issue": "#1723",
-          "reason": "Designed: the Dominion Reserves hologram spell shows its units on the copy."
-        },
-        {
-          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
           "match": "couple_fuel_tank_activation(actions, %{id: 34_728})",
           "issue": "#1714",
           "reason": "Designed: the Point Firestorm fuel tank's arming cast owns its activation credit."
@@ -7433,7 +7427,15 @@
         "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+          "match": "@caster_effect_persistence",
+          "ids": [13624],
+          "issue": "#3209",
+          "reason": "Client: Spell4 32900's caster persistence row (prerequisite 13624) asks for the Disguise effect of Clone, so Detonate is refused without that look."
+        }
+      ],
       "next_experiment": "A client test of a Transmorph Shroom (30920): does the client change the model from ServerSpellGo alone?",
       "columns": {
         "dataBits00": {
@@ -12646,6 +12648,13 @@
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+          "match": "@round_player_spells",
+          "ids": [32900],
+          "issue": "#3209",
+          "reason": "Derived: Detonate's area (constraints 169) lies round the player who presses it, whatever they have targeted."
+        },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
           "match": "@ravel_signal_left_out",

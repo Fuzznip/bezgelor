@@ -141,6 +141,8 @@ defmodule BezgelorWorld.Script.Actions do
       `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
       turning to its target under a crowd control that stops it acting; every other creature
       holds its facing then, a Moment of Opportunity included),
+      `shared_kill` (`true`, with `never_fights`: everyone who hit it has a share in its kill, as with a creature that
+      fights; without it the last hit alone),
       `untargetable` (`true`: no spell takes it as a target, `Spell.Unit.attackable?/1`),
       `teleport_to` (`%{spell4_id => :location | {x, y, z}}`: a Teleport of that spell moves it, to the
       spell's WorldLocation or to the point; no other Teleport moves a creature),
@@ -237,7 +239,10 @@ defmodule BezgelorWorld.Script.Actions do
       (`BezgelorWorld.Zone.Pets.companion/4`; `Context.companion?/3` tells whether they have one)
     * `{:mount, player, creature_id}`, `{:dismount, player}` - the player rides a mount of that
       vehicle Creature2, out of any world vehicle it sits in (nothing for one who is dead or
-      mounted already); the player gets off its mount or world vehicle
+      mounted already); the player gets off its mount or world vehicle.
+      `{:mount, player, creature_id, returns: true}` puts them back where they were when they get off it, or are taken
+      off it alive and stay in the zone, but for a taxi or a seat in a world vehicle (a remote-controlled probe,
+      `Quest.RemoteProbes`)
     * `{:quest_push, player, quest_id}` - start a quest for the player with no
       quest giver (its prerequisites are checked): tutorial steps
     * `{:quest_finish, player, quest_id}` - complete an Achieved quest with its
