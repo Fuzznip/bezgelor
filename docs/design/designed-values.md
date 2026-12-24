@@ -2741,8 +2741,8 @@ Within each area the most gameplay-relevant entries come first.
   other by Proxy rows aimed at telegraph targets alone: also the weapon runes' Chain Lightning (81816, 81818) and
   Rejuvenating Bonds (81906, 81909). Known gap: the bounce rows of Rejuvenating Bonds (215497, 215504) also ask
   Prerequisite 38288 of their target (type 103 twice: not under effect 215509 or 215510, which each heal puts on
-  its target for 30 ms), so an ally just healed is not healed again. The server has no rule for type 103 and does
-  not check it, so the chain would go back and forth between two allies. The rune does not fire
+  its target for 30 ms), so an ally just healed is not healed again. The server checks type 103 for Prerequisite 37296
+  (Cheap Shot) alone and not for this one, so the chain would go back and forth between two allies. The rune does not fire
   today (81905's trigger 147 is open to the AMPs in `Spell.Procs` `@heal_crit_amps` alone); 38288 must be
   enforced before that proc is enabled. Basis: the rows; text 489811, "bounces up to $(spell=80425.sc) times between foes within $(spell=70410.aoeMax)m of each other"
   (stack group 1504, cap 5), and texts 694444 and 694808 for the runes. That the next unit is
