@@ -463,7 +463,13 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
         :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
           connection = state.player_info[guid].connection
           state = put_in(state.player_info[guid].connection, test)
-          state = update_in(state.zone_creatures.creatures[foe].entity, &Map.put(&1, :properties, %{33 => 0.0, 101 => 0.0}))
+
+          # Remove deflect chance so both live pulses always land.
+          state =
+            update_in(state.zone_creatures.creatures[foe].entity, fn entity ->
+              Map.put(entity, :properties, %{33 => 0.0, 101 => 0.0})
+            end)
+
           press = %{set: @vehicle_slot, index: 2, target: tank.guid, position: nil, client_cast_id: 1}
           {:reply, :cast, state} = Instance.handle_call({:bar_button, guid, press}, nil, state)
           cast = pending_id(state, guid, @propane)
@@ -521,6 +527,34 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
   defp pending_id(state, guid, spell) do
     [id] = for {id, cast} <- state.player_info[guid].caster.pending, cast.spell4.id == spell, do: id
     id
+  end
+
+  test "a bar press waiting on the global cooldown cannot start from a replacement tank" do
+    {world, instance} = zone = zone()
+    {_id, guid} = player(zone, @exile, [1, 0, 0], FlankTanks.tank(@exile).arrival)
+    seat(zone, guid, @exile)
+    tank = riding(zone, guid)
+    press = %{set: @vehicle_slot, index: 2, target: tank.guid, position: nil, client_cast_id: 1}
+    pid = GenServer.whereis(Instance.via_tuple(world, instance))
+
+    # Keep the abilities channel busy until after the tank is replaced.
+    :sys.replace_state(pid, fn state ->
+      put_in(state.player_info[guid].caster.global_cooldowns[0], System.monotonic_time(:millisecond) + 60_000)
+    end)
+
+    assert Instance.bar_button(zone, guid, press) == :cast
+    assert %{spell4_id: @propane} = state(zone).player_info[guid].caster.queued[0]
+    act(zone, [{:hurt, guid, @tank_health, nil}, {:mount, guid, tank.creature_id}])
+    assert riding(zone, guid).guid != tank.guid
+
+    state =
+      :sys.replace_state(pid, fn state ->
+        state = update_in(state.player_info[guid].caster.global_cooldowns, &Map.delete(&1, 0))
+        {:noreply, state} = Instance.handle_info({:spell_queued, guid, 0}, state)
+        state
+      end)
+
+    refute Enum.any?(state.player_info[guid].caster.pending, fn {_, cast} -> cast.spell4.id == @propane end)
   end
 
   test "the pilot fights with the stats of the tank, whatever their level" do
