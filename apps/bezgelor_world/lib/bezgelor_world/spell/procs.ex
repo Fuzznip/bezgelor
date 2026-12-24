@@ -65,7 +65,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 182 | the holder landed a Taunt or an Intimidate on a creature (fired for the Engineer's two AMPs) | their tooltips: "Landing a Taunt or Intimidate grants you a ... absorb" (43189), "Landing a Taunt or Intimidate applies a Blunder" (Dirty Tricks, 57446) |
   | 252 | the holder took a Multi-Hit (target 12: the attacker) | one row, 210907 on Critical Priority's mark 79899 (the Medic AMP 718, on the foe its damage hits): it casts the Empower 79900 at the attacker, the Medic or a party member by its tooltip (GitHub #2911; `fire/6`, `:owner_group?`), who must not have the Empower's 1 s Fluff 221103 (prerequisite 39937) |
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
-  | 87 | a vital of the holder changed (fired for a VitalModifier's change, `Zone.Instance`) | the 31 rows read a resource in their condition: Augmented Blade's and Power Link's "Spell Remove" when Kinetic Energy is below 250 (Prerequisite 37374, GitHub #2142), Kinetic Fury's, Kinetic Buffer's and Full Defense's buffs and removals at 500 and 750 Kinetic Energy, the Medic's Emission cost by Actuators, the Engineer item sets' buff at 25 Volatility, the Engineer AMPs "While between ? and ? Volatility ..." (Cruisin' for a Bruisin', Extra Hurtin', Razor's Edge, Volatility Rising: 30 to 70 Volatility, `@volatility_rows`) |
+  | 87 | a vital of the holder changed (fired for a VitalModifier's change, `Zone.Instance`) | the 31 rows read a resource in their condition: Augmented Blade's and Power Link's "Spell Remove" when Kinetic Energy is below 250 (Prerequisite 37374, GitHub #2142), Kinetic Fury's, Kinetic Buffer's and Full Defense's buffs and removals at 500 and 750 Kinetic Energy, the Medic's Emission cost by Actuators, the Engineer item sets' buff at 25 Volatility, the Engineer AMPs "While between ? and ? Volatility ..." (Cruisin' for a Bruisin', Extra Hurtin', Razor's Edge, Volatility Rising: 30 to 70 Volatility, `@volatility_rows`) and Volatile Injection's Empower from tier 4 (the same rows) |
   | 6 | the holder cast a spell, once a cast whatever its phases (the Warrior's On Start only) | the Warrior's On Start 46707 row 230417 names group 730 (Menacing Strike) and casts "Rive - Reduce Cooldown" (88014, a ModifySpellCooldown on Rive and a 5 s buff), which Rive's tooltip describes: "Menacing Strike has a 30% chance of reseting the cooldown of Rive". The other two rows (Readiness' 8529, a Stalker rune set's 228275) are left unread |
   | 10 | the holder's cast executed (`Zone.Instance`; the source is the spell cast): with each pulse or phase for Mental Overflow and Neutralize's debuff (`:spell_cast`), once a cast for the class AMPs, which count uses of an ability (`:ability_used`) | Mental Overflow (41594); the class AMPs "Using a Spell Surged ability grants ..." (group 488), Clarity "Using an ability ...", Holy Roller "Using a Support Ability ...", Speed of the Void "Using Gate, Spatial Shift, Void Slip, or Phase Shift ...", Surgical "Every second cast of Gamma Rays and Triage ..." (`@cast_amps`) |
   | 124 | the holder dashed (a dash the zone accepted, `Zone.Instance`) | every one of the 61 rows' tooltips: "Dashing grants a Swiftness" (Speed Burst), "Dashing restores a Dash Token" (Can't Stop This), "whenever you Dash" (the Hustle, Moving Target and Dasher item specials). Tactician's row on it (227048) stays off: its tooltip is about standing still |
@@ -656,7 +656,7 @@ defmodule BezgelorWorld.Spell.Procs do
   # Energy gain a Defense", 148129/148130, 147855/147856), the Medic's In Flux ("While between ? and ?
   # Actuators gain an Empower", 147232/147235), and Radiate ("When you reach maximum Kinetic Energy
   # ...", 141708 at 99% Kinetic Energy; its aura 60883 lasts its 6 s spell duration), and the Engineer's
-  # Volatility AMPs (`@volatility_rows`).
+  # Volatility AMPs and Volatile Injection (`@volatility_rows`).
   #
   # The Engineer's "While between ? and ? Volatility" AMPs: each row's holder condition is 38897
   # (Volatility above 29 and below 71, or an ExoSuit stance's Activate Bonus, group 503), and the buff's
@@ -670,11 +670,16 @@ defmodule BezgelorWorld.Spell.Procs do
   # buff is already on, so a buff already on, or one its persistence would take off at once, is not cast
   # again (`worth_casting?/6`).
   #
+  # Volatile Injection's "While between ? and ? Volatility, you gain an Empower" from its fourth tier is the same
+  # (GitHub #2911): one row for each tier 4 to 8 (222259, 222261, 222263, 222265, 222267 on the listeners 84001, 84003
+  # to 84006, 15 s to 20 s) casts 83154 under 38897. That Empower's persistence is 39109: 38897 and a spell of group
+  # 673 (the listeners and the ability's own buffs, which last as long), so it ends with the range or the ability.
+  #
   # And the class tier rows whose buffs are ModifySpell rows (Spell.SpellModification): the Engineer's On
   # Start (58450) puts "Bio Shell is now instant" (69557, row 174680) and "Ricochet is now instant" (70521,
   # row 179192) on at tier 5 between 30 and 70 Volatility, the Esper's (75261) "Pyrokinetic Flame is now
   # instant" (78231, row 205153) at 3 Psi Points.
-  @volatility_rows [98_635, 98_755, 136_686, 137_100]
+  @volatility_rows [98_635, 98_755, 136_686, 137_100, 222_259, 222_261, 222_263, 222_265, 222_267]
   @vital_changed_rows @volatility_rows ++ [
     210_339,
     210_455,
