@@ -1625,7 +1625,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature killed: dead AI (no more patrol or wandering), stopped where it
-  # is (a flyer falls to the terrain below, Zone.CorpseFall),
+  # is (a flyer falls to the floor or the terrain below, Zone.CorpseFall),
   # ServerEntityDeathState to its viewers, respawn timer.
   defp kill(creature_state, world_id, now) do
     guid = creature_state.entity.guid
@@ -1639,8 +1639,8 @@ defmodule BezgelorWorld.Zone.Creatures do
              died_at,
              own_floor(creature_state)
            ) do
-        {:fall, landing, fall_ms} ->
-          fall_corpse(creature_state, world_id, died_at, landing, fall_ms)
+        {:fall, landing, fall_ms, surface} ->
+          fall_corpse(creature_state, world_id, died_at, landing, fall_ms, surface)
 
         :stay ->
           # Stop it, and stop it turning to face its target (a corpse would keep following the player round): it
@@ -1722,17 +1722,17 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  # The floor its script spawned it on (`floor`), where the terrain lies under a building.
-  defp own_floor(%{spawn_def: %{floor: y}}) when is_number(y), do: fn _x, _z -> y end
+  # The floor its script spawned it on (`floor`), for a place the floors' files do not know.
+  defp own_floor(%{spawn_def: %{floor: y}}) when is_number(y), do: y
   defp own_floor(_creature_state), do: nil
 
-  # A flyer's corpse comes down to the terrain (Zone.CorpseFall); returns where it lands.
-  defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms) do
+  # A flyer's corpse comes down to the surface below (Zone.CorpseFall); returns where it lands.
+  defp fall_corpse(%{entity: entity} = creature_state, world_id, died_at, landing, fall_ms, surface) do
     drop = elem(died_at, 1) - elem(landing, 1)
 
     broadcast_entity_commands(
       entity.guid,
-      CorpseFall.commands(died_at, landing, fall_ms, CreatureCombat.death_rotation(creature_state, died_at))
+      CorpseFall.commands(died_at, landing, fall_ms, CreatureCombat.death_rotation(creature_state, died_at), surface)
     )
 
     Logger.debug(
@@ -4092,8 +4092,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   Where a crab at `from` in world `world_id` runs, away from `away` (or in a direction set by `jitter`,
   -0.5..0.5 of a turn, without one): `{:ok, to}` on the terrain, or `:stay`.
 
-  The server knows only the terrain (`BezgelorData.Terrain`, the client's heightmaps), not buildings,
-  props or rocks placed on it. A way is clear when every #{@scurry_sample} m of it rises or drops no more
+  The way is tried on the terrain only (`BezgelorData.Terrain`, the client's heightmaps), not against
+  buildings, props or rocks placed on it. A way is clear when every #{@scurry_sample} m of it rises or drops no more
   than #{@scurry_step} m (a wall of rock, a cliff) and the ground keeps within #{@scurry_bump} m of the
   straight line run. The directions are tried the nearest to straight away first (a turn in
   #{@scurry_directions} steps), each #{inspect(@scurry_distances)} m far. `:stay` with no terrain file,
