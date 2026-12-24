@@ -1,9 +1,8 @@
 defmodule BezgelorWorld.Scripts.Swallowed do
   @moduledoc """
-  The quests in which somebody has been eaten: "An Ooze Ate My Brother!" (7964, Dominion, GitHub #3158) and its Exile twin
-  "An Ooze Ate My Lover!" (8044). Each has one step the player sees, "Find <somebody>",
-  whose units are the beasts, and a hidden tally of the same beasts: 15 oozes. "Eaten!" (3297, Deradune) is built the same, with 4
-  mammodins.
+  The quests in which somebody has been eaten: "An Ooze Ate My Brother!" (7964, Dominion, GitHub #3158), its Exile twin
+  "An Ooze Ate My Lover!" (8044) and "Eaten!" (3297, Deradune). Each has one step the player sees, "Find <somebody>",
+  whose units are the beasts, and a hidden tally of the same beasts: 15 oozes, 4 mammodins.
 
   **The one eaten is in the beast whose death fills the tally.** A recording of "Eaten!" on the retail servers (youtube
   -DUw6GjDXHQ, 24:55 to 27:52) shows it: the quest is taken, three mammodins die, and out of the fourth comes Scout
@@ -19,6 +18,8 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   The step is this script's (`objectives:`), and a kill does the tally alone. When it is full, the one eaten stands
   a second later where the beast fell, for that player only, and the step is done.
 
+    * **"Eaten!"** has more: the mammodin with Furlo in it speaks with his voice as it is hit and as it dies, a panel tells
+      of its bursting, he calls once at half the tally, takes the quest in on the spot, and says a line after.
     * **The camps.** Furlo Gre and Vessa stand in one place until the brother or lover is found and in another, with him
       beside them, from then on: the quest's two alternate receivers are under prerequisites of its own state (16207 to
       16210). Vessa's first place is where she was captured, not her receiver location 32167. A player of the quest's
@@ -30,8 +31,9 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   Designed (docs/design/designed-values.md, Quests): how long the one found stays, and when the beast's body
   leaves the view.
   """
-  use BezgelorWorld.Script, map: 1061, objectives: [14_378, 14_544]
+  use BezgelorWorld.Script, map: [22, 1061], objectives: [4299, 14_378, 14_544]
 
+  alias BezgelorProtocol.Packets.World.ServerStoryPanelCustomShow
   alias BezgelorWorld.Quest.Info
   alias BezgelorWorld.Script.Context
 
@@ -40,6 +42,7 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   @completed 3
 
   @oozes [38_073, 48_126, 49_493, 62_214]
+  @mammodins [15_600, 61_490, 61_492, 61_531]
 
   # `step` and `tally`: the objectives' ids and indexes. `camps`: {creature, {x, z}} before and after.
   @quests %{
@@ -60,6 +63,20 @@ defmodule BezgelorWorld.Scripts.Swallowed do
       eaten: 40_080,
       before: [{40_081, {1720.86, -649.65}}],
       after: [{40_081, {1959.65, -556.51}}, {40_080, {1961.36, -553.40}}]
+    },
+    3297 => %{
+      faction: 166,
+      step: {4299, 1},
+      tally: {7943, 0},
+      beasts: @mammodins,
+      eaten: 10_278,
+      before: [],
+      after: [],
+      call: 191_554,
+      hit: 191_572,
+      dies: 191_573,
+      panel: 193_224,
+      thanks: 94_941
     }
   }
 
@@ -68,9 +85,24 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   # (`Zone.Creatures`).
   @bursts_ms 400
   @body_ms 31_000
+  @panel_ms 5_000
   @stay_ms 60_000
+  @leave_ms 10_000
   # A unit of a camp was placed this near its place.
   @at_camp 3.0
+
+  @doc """
+  The quests `beast` is a beast of for a player with `log_of` (`fn quest_id -> {state, objectives} end`) whose next kill
+  fills the tally: the beast with somebody in it.
+  """
+  def inside(beast, log_of) do
+    for {quest_id, %{beasts: beasts} = q} <- @quests,
+        beast in beasts,
+        {@accepted, progress} when is_list(progress) <- [log_of.(quest_id)],
+        open?(q, progress),
+        last_one?(quest_id, q, progress),
+        do: {quest_id, q}
+  end
 
   @impl true
   def on_load(_ctx), do: {[], %{due: %{}}}
@@ -96,6 +128,9 @@ defmodule BezgelorWorld.Scripts.Swallowed do
       progress >= full(quest_id, q) ->
         due(ctx, guid, quest_id, at)
 
+      is_map_key(q, :call) and progress * 2 == full(quest_id, q) ->
+        [{:talking_head, guid, {:text, q.call, q.eaten}}]
+
       true ->
         :ok
     end
@@ -110,7 +145,21 @@ defmodule BezgelorWorld.Scripts.Swallowed do
 
     filled = for {{_guid, quest_id} = key, nil} <- due, id in @quests[quest_id].beasts, do: key
 
-    {for({guid, _quest_id} <- filled, do: {:timer, {:bursts, guid, beast}, @bursts_ms}),
+    # The beast speaks once, however many players' tallies it filled; each of them has the panel.
+    lines =
+      for {_guid, quest_id} <- filled, %{dies: line} <- [@quests[quest_id]], uniq: true, do: line
+
+    panels =
+      for {guid, quest_id} <- filled, %{panel: panel} <- [@quests[quest_id]], do: {guid, panel}
+
+    {for(line <- lines, do: {:say, beast, {:text_id, line}}) ++
+       for(
+         {guid, panel} <- panels,
+         do:
+           {:packet, guid,
+            ServerStoryPanelCustomShow.new(:default, panel, duration_ms: @panel_ms)}
+       ) ++
+       for({guid, _quest_id} <- filled, do: {:timer, {:bursts, guid, beast}, @bursts_ms}),
      %{s | due: Enum.reduce(filled, due, &Map.put(&2, &1, at))}}
   end
 
@@ -129,13 +178,15 @@ defmodule BezgelorWorld.Scripts.Swallowed do
         {_, height, _} = place = at || fallback
         {x, _, z} = player_at
 
+        stays =
+          if is_map_key(q, :thanks), do: [], else: [{:timer, {:gone, guid, quest_id}, @stay_ms}]
+
         [
           {:spawn, q.eaten, place, %{tag: tag, only_for: guid}},
           # (at his own height: `CreatureCombat.script_face/4` tilts a unit to a point higher or lower)
           {:face, {:spawned, tag}, {x, height, z}},
-          {:advance_objective, guid, elem(q.step, 0), 1},
-          {:timer, {:gone, guid, quest_id}, @stay_ms}
-        ]
+          {:advance_objective, guid, elem(q.step, 0), 1}
+        ] ++ stays
       else
         _ -> []
       end
@@ -200,12 +251,31 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   @impl true
   def on_quest_state_change(%{guid: guid} = player, quest_id, new, _old, ctx)
       when is_map_key(@quests, quest_id) do
-    gone =
-      if new in [@accepted, @achieved, @completed],
-        do: [],
-        else: [{:despawn, {:spawned, tag(guid, quest_id)}}]
+    q = @quests[quest_id]
+    tag = tag(guid, quest_id)
 
-    gone ++ camps(ctx, player, quest_id, @quests[quest_id])
+    leaves =
+      case {new, q} do
+        {@accepted, _} ->
+          []
+
+        {@achieved, _} ->
+          []
+
+        {@completed, %{thanks: line}} ->
+          [
+            {:say, {:spawned, tag}, {:text_id, line}},
+            {:timer, {:gone, guid, quest_id}, @leave_ms}
+          ]
+
+        {@completed, _} ->
+          []
+
+        _ ->
+          [{:despawn, {:spawned, tag}}]
+      end
+
+    leaves ++ camps(ctx, player, quest_id, q)
   end
 
   def on_quest_state_change(_player, _quest_id, _new, _old, _ctx), do: :ok
@@ -240,6 +310,12 @@ defmodule BezgelorWorld.Scripts.Swallowed do
 
   defp open?(%{step: {_id, index}}, progress), do: Enum.at(progress, index) == 0
 
+  defp last_one?(quest_id, %{tally: {_id, index}} = q, progress) do
+    tally = objective(quest_id, index)
+    left = full(quest_id, q) - (Enum.at(progress, index) || 0)
+    left > 0 and left * tally.count <= full(quest_id, q)
+  end
+
   defp full(quest_id, %{tally: {_id, index}}), do: Info.max_progress(objective(quest_id, index))
 
   defp objective(quest_id, index) do
@@ -248,4 +324,51 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   end
 
   defp tag(guid, quest_id), do: {:eaten, guid, quest_id}
+end
+
+defmodule BezgelorWorld.Scripts.Swallowed.Beast do
+  @moduledoc """
+  A Stonetusk mammodin of "Eaten!" with Scout Furlo in it (`BezgelorWorld.Scripts.Swallowed`): the first hit of the player
+  whose tally its death would fill makes it speak with his voice, once a fight.
+  """
+  use BezgelorWorld.Script, creature: [15_600, 61_490, 61_492, 61_531]
+
+  alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Scripts.Swallowed
+
+  @class_names %{
+    1 => "Warrior",
+    2 => "Engineer",
+    3 => "Esper",
+    4 => "Medic",
+    5 => "Stalker",
+    7 => "Spellslinger"
+  }
+
+  @impl true
+  def on_add_to_map(_ctx), do: {[], %{spoke?: false}}
+
+  @impl true
+  def on_damaged(attacker, _amount, ctx) do
+    with false <- spoke?(ctx),
+         %{alive?: true, creature_id: beast} <- Context.owner(ctx),
+         %{class: class} <- Context.player(ctx, attacker),
+         log_of =
+           &{Context.quest_state(ctx, attacker, &1), Context.quest_objectives(ctx, attacker, &1)},
+         [{_quest, %{hit: text_id}} | _] <- Swallowed.inside(beast, log_of),
+         {:ok, line} <- BezgelorData.get_text(text_id) do
+      {[{:say, :self, String.replace(line, "$(player.class)", Map.get(@class_names, class, ""))}],
+       %{spoke?: true}}
+    else
+      _ -> :ok
+    end
+  end
+
+  @impl true
+  def on_reset(_ctx), do: {[], %{spoke?: false}}
+
+  @impl true
+  def on_death(_killer, _ctx), do: {[], %{spoke?: false}}
+
+  defp spoke?(ctx), do: match?(%{spoke?: true}, state(ctx))
 end

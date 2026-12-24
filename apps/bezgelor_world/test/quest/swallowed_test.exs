@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Quest.SwallowedTest do
   @moduledoc """
-  "An Ooze Ate My Brother!" (7964, Dominion, GitHub #3158) and "An Ooze Ate My Lover!" (8044, Exile): the one eaten is in the beast whose death fills the quest's hidden tally (`BezgelorWorld.Scripts.Swallowed`).
+  "An Ooze Ate My Brother!" (7964, Dominion, GitHub #3158), "An Ooze Ate My Lover!" (8044, Exile) and "Eaten!" (3297):
+  the one eaten is in the beast whose death fills the quest's hidden tally (`BezgelorWorld.Scripts.Swallowed`).
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -26,6 +27,8 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
   @ooze 48_126
   @farlo 39_136
   @nooks 40_080
+  @furlo 10_278
+  @behemoth 61_490
   @beast_at {20.0, 0.0, 0.0}
 
   # Furlo Gre before and after, and Farlo beside him; and a Farlo elsewhere, who belongs to no camp.
@@ -42,18 +45,21 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
     test "does the tally alone, not the step the player sees" do
       for {quest, before, beast, expected} <- [
             {7964, [0, 3], @ooze, [0, 4]},
-            {8044, [0, 0], @ooze, [0, 1]}
+            {8044, [0, 0], @ooze, [0, 1]},
+            {3297, [0, 0], @behemoth, [250, 0]},
+            {3297, [500, 0], 15_600, [750, 0]}
           ] do
         assert kill(quest, before, beast) == {1, expected}, "#{quest}"
       end
     end
 
-    test "fills the tally at the fifteenth ooze" do
+    test "fills the tally at the fifteenth ooze and the fourth mammodin" do
       assert kill(7964, [0, 14], @ooze) == {1, [0, 15]}
+      assert kill(3297, [750, 0], @behemoth) == {1, [1000, 0]}
     end
 
     test "the visible steps are the script's" do
-      for step <- [14_378, 14_544],
+      for step <- [4299, 14_378, 14_544],
           do: assert(BezgelorWorld.Script.Registry.owned_objective?(step))
 
       refute ObjectiveRules.matches?(
@@ -176,8 +182,14 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
     for e <- rows, do: assert(e.respawn_time_ms > 0, inspect(e))
   end
 
-  test "the script is bound to the quests' world" do
-    assert List.keymember?(BezgelorWorld.Script.Registry.lookup(:map, 1061), Swallowed, 0)
+  test "the scripts are bound to the beasts and the worlds of the quests" do
+    alias BezgelorWorld.Script.Registry
+
+    for world <- [22, 1061],
+        do: assert(List.keymember?(Registry.lookup(:map, world), Swallowed, 0))
+
+    for beast <- [15_600, 61_490, 61_492, 61_531],
+        do: assert(List.keymember?(Registry.lookup(:creature, beast), Swallowed.Beast, 0))
   end
 
   describe "a character who comes into the zone" do
@@ -236,11 +248,88 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
     end
   end
 
+  describe "Eaten!" do
+    test "Furlo calls at the second mammodin", %{id: id} do
+      zone = zone([{@behemoth, @beast_at}])
+      guid = holder(zone, id, 3297, [250, 0])
+      hit_and_kill(zone, @behemoth, guid)
+      assert_action(zone, {:talking_head, ^guid, {:text, 191_554, @furlo}})
+      refute Enum.any?(actions(zone), &match?({_, {:say, _, _}}, &1))
+    end
+
+    test "the fourth speaks with his voice, bursts, and he takes the quest in where it fell", %{
+      id: id
+    } do
+      zone = zone([{@behemoth, @beast_at}])
+      guid = holder(zone, id, 3297, [750, 0])
+      [%{entity: %{guid: beast}}] = creatures_of(zone, @behemoth, @beast_at)
+
+      damage(zone, beast, guid, 1)
+      damage(zone, beast, guid, 1)
+
+      assert_action(
+        zone,
+        {:say, :self, "Stupid Warrior! Too slow! Execute mammodin at once! Unable to bre-"}
+      )
+
+      assert Enum.count(actions(zone), &match?({_, {:say, :self, _}}, &1)) == 1
+
+      damage(zone, beast, guid, 10_000_000)
+      assert_action(zone, {:say, ^beast, {:text_id, 191_573}})
+
+      assert eventually(fn -> quest(id, 3297) == {2, [1000, 1]} end, 5_000),
+             inspect(quest(id, 3297))
+
+      assert [_] = creatures_of(zone, @furlo, @beast_at, 5.0)
+      assert script_errors(zone) == []
+    end
+
+    test "the ones before say nothing", %{id: id} do
+      zone = zone([{@behemoth, @beast_at}])
+      guid = holder(zone, id, 3297, [500, 0])
+      hit_and_kill(zone, @behemoth, guid)
+      assert eventually(fn -> quest(id, 3297) == {1, [750, 0]} end, 3_000)
+      refute Enum.any?(actions(zone), &match?({_, {:say, _, _}}, &1))
+    end
+
+    test "two players' fourth says its last line once, and each has the panel", %{id: id} do
+      zone = zone([{@behemoth, @beast_at}])
+      guid = holder(zone, id, 3297, [750, 0])
+      other = holder(zone, id + 1, 3297, [750, 0])
+      [%{entity: %{guid: beast}}] = creatures_of(zone, @behemoth, @beast_at)
+
+      damage(zone, beast, other, 1)
+      damage(zone, beast, guid, 1)
+      damage(zone, beast, guid, 10_000_000)
+
+      assert eventually(
+               fn ->
+                 quest(id, 3297) == {2, [1000, 1]} and quest(id + 1, 3297) == {2, [1000, 1]}
+               end,
+               5_000
+             )
+
+      assert Enum.count(actions(zone), &match?({_, {:say, ^beast, {:text_id, 191_573}}}, &1)) == 1
+
+      assert Enum.sort(for({_, {:packet, to, _}} <- actions(zone), do: to)) ==
+               Enum.sort([guid, other])
+    end
+
+    test "nobody is in a mammodin once the tally is full" do
+      inside = fn tally ->
+        for {quest, _} <- Swallowed.inside(@behemoth, fn _ -> {1, [tally, 0]} end), do: quest
+      end
+
+      assert {inside.(500), inside.(750), inside.(1000)} == {[], [3297], []}
+    end
+  end
+
   defp zone(units) do
     start_zone(
       scripts: [
         {:map, :all, Stage, units},
-        {:map, :all, Swallowed, nil}
+        {:map, :all, Swallowed, nil},
+        {:creature, [@behemoth], Swallowed.Beast, nil}
       ]
     )
   end
@@ -264,6 +353,13 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
 
   defp kill_beast(zone, creature, guid) do
     [%{entity: %{guid: beast}}] = creatures_of(zone, creature, @beast_at)
+    damage(zone, beast, guid, 10_000_000)
+  end
+
+  # A hit the beast survives first: its voice needs one.
+  defp hit_and_kill(zone, creature, guid) do
+    [%{entity: %{guid: beast}}] = creatures_of(zone, creature, @beast_at)
+    damage(zone, beast, guid, 1)
     damage(zone, beast, guid, 10_000_000)
   end
 

@@ -4336,6 +4336,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`clusterContributionValueDifficulty`, Challenger 0.8): in "Indigenous Intelligence" (3668, count 5) a Skeech
   Scratcher (Challenger) gave 40% and a Skeech Diviner (Minion) 12% (an older patch: 17% and 5%), 1.0 : 0.3. That
   quest's scale (100% = 2.5) does not fit 0.27 per count. Open. A creature with no XpMultiplier (difficulty 0, critter archetypes) counts as `1/count`, as before.
+  The hidden tally of "Eaten!" (7943) counts every kill the same too ("The one eaten is in the beast that fills the hidden tally").
   Objectives with flag 0x200 are not dynamic and count every kill the same (Crash Site Chaos 4947, count 8: 12.5% a
   kill, observed). Where: `BezgelorWorld.Quest.KillCredit`, `QuestLog.apply_progress/3`. Status: reference (weights and ratio), designed (the scale
   0.27 per count, fitted to one quest, holding for two more; rounding up).
@@ -8353,19 +8354,23 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   alcove, within the usual 15 m. Three recordings have the step done on landing there. They are done as well beside the unit
   inside (WorldLocation2 31574 and 39783), for a player who is in the alcove already with the step open. Where:
   `designed_quest_areas.json`. Status: reference (the edge), derived (the second place), designed (the 15 m).
-- **The one eaten is in the beast that fills the hidden tally** (2026-12-23, GitHub #3158). "An Ooze Ate My Brother!" (7964)
-  and "An Ooze Ate My Lover!" (8044), and "Eaten!" (3297) like them, have a visible step "Find <somebody>" over the beasts
-  and a hidden tally of the same beasts: 15 oozes, 4 mammodins. The first kill did the visible step; the oozes' tally, which
-  the quest needs, then kept it open with nothing on screen. Now a kill does the tally alone; when it is full, the one eaten
+- **The one eaten is in the beast that fills the hidden tally** (2026-12-23, GitHub #3158). "An Ooze Ate My Brother!"
+  (7964), "An Ooze Ate My Lover!" (8044) and "Eaten!" (3297) have a visible step "Find <somebody>" over the beasts and a
+  hidden tally of the same beasts: 15 oozes, 4 mammodins. The first kill did the visible step; the oozes' tally, which the
+  quest needs, then kept it open with nothing on screen. Now a kill does the tally alone; when it is full, the one eaten
   stands where the beast fell, for that player only, 1 s later, and the step is done. The beast's body leaves that player's
   view (from **0.4 s** after its death, for 31 s), as the mammodin of the recording bursts and leaves none; the body would
-  hide the one who stands in its place. Basis: a retail recording of "Eaten!" (youtube -DUw6GjDXHQ, 24:55 to 27:52), where
-  Furlo comes out of the fourth mammodin killed; the client's calls of Farlo and Nooks at 5 and 10 kills (prerequisites
-  15317, 15318, 15930, 15931); Jabbithole's sightings of all three all over the beasts' ground. (An older recording,
-  gRe74TbG27I, with the interface of the beta, has him in about the sixth.) Designed: Farlo and Nooks stay **60 s** where
-  they came out. The body is hidden **0.4 s** after the death and shown again **31 s** later, when the corpse is gone from
-  the zone. Where: `BezgelorWorld.Scripts.Swallowed`. Status: inferred from the recording of 3297 and the client data, as no
-  recording of 7964 or 8044 is known (derived), designed (these times).
+  hide the one who stands in its place. The bubble of the mammodin's last line (191573) goes with it, where the retail
+  servers kept it for some 5 s; the line stays in the chat window. Basis: a retail recording of "Eaten!" (youtube
+  -DUw6GjDXHQ, 24:55 to 27:52), where Furlo comes out of the fourth mammodin killed; the client's calls of Farlo and Nooks
+  at 5 and 10 kills (prerequisites 15317, 15318, 15930, 15931); Jabbithole's sightings of all three all over the beasts'
+  ground. (An older recording, gRe74TbG27I, with the interface of the beta, has him in about the sixth.) A kill for the
+  tally of "Eaten!" (7943) is one of four whatever the mammodin's rank, not its weight: by weight one Behemoth or Flattener,
+  or two Tramplers, would fill the tally. Designed: Farlo and Nooks stay **60 s** where they came out, Furlo **10 s** after
+  the hand-in (he still stood there 6 s after it in the recording). The body is hidden **0.4 s** after the death and shown
+  again **31 s** later, when the corpse is gone from the zone. Where: `BezgelorWorld.Scripts.Swallowed`, `Quest.KillCredit`.
+  Status: reference (3297), inferred from it and the client data for 7964 and 8044, of which no recording is known
+  (derived), designed (these times).
 - **Furlo Gre and Vessa move once the one eaten is found** (2026-12-23, GitHub #3158). The two alternate receivers of 7964
   and 8044 are under prerequisites of the quest's own state (16207 to 16210: achieved or completed, or neither), and
   Jabbithole's users saw Furlo Gre in both places. Vessa they saw in the later one and where she was captured, 78 m from her

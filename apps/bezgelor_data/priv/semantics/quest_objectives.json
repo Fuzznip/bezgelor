@@ -1153,7 +1153,17 @@
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
-   "special_cases": [],
+   "special_cases": [
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/kill_credit.ex",
+     "match": "@plain_tallies",
+     "ids": [
+      7943
+     ],
+     "issue": "#3158",
+     "reason": "The hidden tally of \"Eaten!\" (3297), 4 mammodins: a kill is one of four whatever the mammodin's rank. A retail recording has Scout Furlo in the fourth killed; by weight one Behemoth or Flattener, or two Tramplers, would fill the tally. The player never sees it."
+    }
+   ],
    "next_experiment": "",
    "coverage": "a :kill of a member of TargetGroup `data` matches"
   },
