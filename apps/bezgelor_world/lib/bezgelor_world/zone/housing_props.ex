@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
   alias BezgelorProtocol.Packets.World.Housing, as: P
   alias BezgelorWorld.Housing.{Props, Rules}
   alias BezgelorWorld.Quest.ResidenceSteps
-  alias BezgelorWorld.Zone.{Creatures, HousingMicrophone, Instance}
+  alias BezgelorWorld.Zone.{Creatures, Instance}
 
   require Logger
 
@@ -118,9 +118,9 @@ defmodule BezgelorWorld.Zone.HousingProps do
 
         state = %{state | zone_creatures: cs, housing: %{state.housing | props: props}}
 
-        # A move or resize replaces the visible microphone. Stationary viewers get no movement
-        # sync, so show them the new unit before attaching it to the decor.
-        if creature == HousingMicrophone.creature_id() and map_size(state.player_info) > 0 do
+        # A move can replace the prop. Stationary viewers get no movement sync, so show
+        # them the new unit before attaching it to the decor.
+        if map_size(state.player_info) > 0 do
           Instance.script_effects(state, {:introduce_creature, guid})
         end
 
