@@ -771,7 +771,9 @@
    "tests": []
   },
   "106": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -790,26 +792,41 @@
     },
     {
      "kind": "data-correlation",
-     "note": "10 conditions; comparisons {1: 10}",
+     "note": "10 conditions; comparisons {1: 10}; objectId 0 in all ten, value 0 in eight",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-table",
+     "note": "type 106 Equal is its only condition, and its own failure text is 'Your target is not in your party'",
+     "source": "Prerequisite.tbl 14680 localizedTextIdFailure 349234"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "the traps of Rejuvenator (40653) and Mirage (40682, through 37377) ask it of the unit that sets them off, and the abilities' tooltips say 'party member'",
+     "source": "Spell4Effects.tbl, SummonTrap rows, dataBits05"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
-     "counter_evidence": [],
-     "evidence": [
-      "PrerequisiteType.tbl 106"
+     "confidence": "medium",
+     "counter_evidence": [
+      "40265 and 40266 set a value (83847, 83848); whether the client reads it is not known"
      ],
-     "statement": "The condition tests what the failure text names ('Requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "evidence": [
+      "Prerequisite.tbl 14680 and its failure text 349234",
+      "the tooltips of Mirage and Rejuvenator"
+     ],
+     "statement": "The unit is in the party of the other unit of the check; objectId and value are not read"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Requirement not met'.",
+   "meaning": "Probably: the unit is in the other unit's party (Equal) or is not (NotEqual, which no row uses). Read from the tables and texts; the client's function has not been read. The server leaves it undecided when there is no other unit.",
    "name": "Unknown106",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "next_experiment": "Decompile the client's per-type function named in the evidence (0x14049e900): it should compare the two units' groups. Whether a raid counts as the party, and whether value is read, would follow from it.",
    "special_cases": [],
    "status": "hypothesis",
-   "tests": []
+   "tests": [
+    "apps/bezgelor_world/test/spell/ally_trap_test.exs"
+   ]
   },
   "107": {
    "consumers": [

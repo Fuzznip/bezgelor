@@ -1527,6 +1527,34 @@ Within each area the most gameplay-relevant entries come first.
   take it is our choice; the tables do not say. Basis: the SummonTrap rows and the AMP's tooltip
   (359341). Where: `spell/traps.ex`, `zone/traps.ex`, `Zone.Instance.trap_collector/5`. Status:
   designed.
+- **A SummonTrap whose spell is for allies waits for an ally**: whom a trap waits for is its
+  spell's Spell4TargetMechanics flags (0x8 without 0x10: allies). Mirage, Rejuvenator, the
+  Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
+  owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
+  Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
+  up. Prerequisite type 106 is read as "in the other unit's
+  party" for these checks. It is read so for an aura's persistence too, with the aura's caster as the
+  other unit: the Explorer's Safe Fall (57781 to 57783, Prerequisite 33469: out of combat and in the
+  party) now stays on party members, where it went within 250 ms, and still leaves everyone else. No
+  other spell persists by this type. Basis: derived from the client's tables (prerequisite 14680 is type 106
+  alone and its failure text is "Your target is not in your party"; the tooltips say "party
+  member"); the client's function for it has not been read. Where: `spell/traps.ex`,
+  `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
+- **An area that names its heal only by its ticks takes allies**: a Proxy row with a tickTime, a
+  spell to cast each tick (dataBits01) and no dataBits00 is read by the ticked spell when that spell
+  only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
+  rule: it changes 62 spells, among them Rejuvenator's fields, the field of Field Probes at tier 8
+  (60461), the Dawngrazer heal auras, 57412, 60923 and 61234. Basis: derived; the Spell4TargetMechanics
+  flags of all 62 say allies. Rows whose ticked spell does more or other than heal are read as before,
+  so the fields of Field Probes below tier 8, whose ticks give no heal, still take foes though their
+  mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
+- **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
+  tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
+  its field every 500 ms, and its Heal lands only when no later cast renewed the heal over time, and never
+  twice within that heal over time's length (a zone that ran late would land several at once). One other
+  spell has such a row: the potion 35001 (row 69958, its "bloom"). Basis:
+  the row's delayTime and the tooltip (515447, "when Rejuvenator expires"). Where:
+  `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex` `heal_renewed?/2`. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own

@@ -257,6 +257,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     * 60 the unit's stacks of the aura Spell4 `objectId` that the other unit (`met?/3`)
       put on it, compared with `value` (stacks < 2, = 2, ...). Only that caster's
       applications count. With no other unit, Equal fails and NotEqual holds.
+    * 106 (NexusForever "Unknown106") - the unit is in the party of the other unit (`met?/3`), Equal or
+      NotEqual. Derived from the client's tables; its function (0x14049e900) has not been read.
+      Prerequisite 14680 is this condition alone and its failure text (349234) is "Your target is not
+      in your party"; the traps of Mirage and Rejuvenator name it (40682, 40653) and their tooltips
+      say "party member". All ten conditions are Equal. With no other unit it is not decided. Not in
+      `@handled_types` (see its clause).
     * 108 PositionalRequirement - where the other unit (`met?/3`) stands round the unit:
       the PositionalRequirement row `objectId` (`angleCenter`, `angleRange`, degrees;
       `flags` bit 0 measures the unit round the other unit instead). The bearing is
@@ -280,7 +286,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ">= 15" and "< 25".
   """
 
+  alias BezgelorCore.EntityId
   alias BezgelorData.Store
+  alias BezgelorWorld.Group.Manager, as: Groups
   alias BezgelorWorld.LiveEvents
   alias BezgelorWorld.Path.Missions
   alias BezgelorWorld.Quest.QuestLog
@@ -325,6 +333,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown50 50
   @type_unknown64 64
   @type_script_counter 76
+  @type_in_party 106
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
@@ -843,6 +852,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :item
       ],
       optional: [
+        :guid,
         :account_id,
         :creature_near?,
         :achievement_data,
@@ -1039,6 +1049,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       _ -> :unhandled
     end
   end
+
+  # 106: the unit is in the other unit's party (the moduledoc). Read from the group table, so a zone asks
+  # without a call. With no other unit it stays undecided, as before. Not in `@handled_types`: the damage
+  # and AoE target rows that name it (45151; 82553, 82557) keep landing as before. An aura's persistence is
+  # checked with its caster as the other unit, so the Explorer's Safe Fall (57781 to 57783, by 33469) stays on
+  # a party member out of combat; it is the only spell that persists by this type.
+  defp condition_met?(
+         {@type_in_party, comparison, _object_id, _value},
+         %{prerequisite_other: other} = unit
+       ),
+       do: yes_no(comparison, same_party?(Map.get(unit, :guid), other))
 
   # Unknown50 (NexusForever's name): every use names a Spell4 (Spell Surge's
   # 20118 "not 47439", Stealth's 16152/16153 the AMP 59389); read as
@@ -2194,6 +2215,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set
   defp compare_membership(_comparison, _object_id, _set), do: :unhandled
+
+  # The group table is keyed by character id: a player's guid less the base of the player range
+  # (`BezgelorCore.EntityId.player/1`).
+  defp same_party?(guid, other) do
+    with true <- EntityId.player?(guid) and EntityId.player?(other),
+         group when group != nil <- Groups.group_id(guid - EntityId.player(1) + 1) do
+      Groups.group_id(other - EntityId.player(1) + 1) == group
+    else
+      _ -> false
+    end
+  end
 
   # The client's shared tail for yes/no checks (0x1404a22ec): Equal the answer, NotEqual its
   # negation, any other comparison false.
