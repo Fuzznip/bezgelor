@@ -20,7 +20,8 @@ defmodule BezgelorWorld.Housing.MannequinFlowTest do
     ServerEntityVisualUpdate
   }
 
-  alias BezgelorWorld.Account.Unlocks
+  alias BezgelorWorld.Account.{Currencies, Unlocks}
+  alias BezgelorWorld.Storefront.Mode
   alias BezgelorWorld.Appearance.{CostumeRules, Costumes}
   alias BezgelorWorld.{CreatureViewers, Housing, Instances}
   alias BezgelorWorld.Handler.CostumeHandler
@@ -452,6 +453,76 @@ defmodule BezgelorWorld.Housing.MannequinFlowTest do
     save(state, id, 0, dyed)
     assert save_result(owner_gets(:server_costume_save_result)) == 0
     assert Inventory.get_currency(ctx.owner.id, :gold) == 10
+  end
+
+  describe "service tokens for mannequin dyes" do
+    setup ctx do
+      previous = Application.fetch_env(:bezgelor_world, :storefront_mode)
+
+      on_exit(fn ->
+        case previous do
+          {:ok, mode} -> Application.put_env(:bezgelor_world, :storefront_mode, mode)
+          :error -> Application.delete_env(:bezgelor_world, :storefront_mode)
+        end
+      end)
+
+      Mode.put(:paid)
+      unlock(ctx.account.id, ctx.owner, [@chest], [1])
+      home = with_mannequin(ctx)
+      flush(home.key)
+      {:ok, Map.put(home, :dyed, %{0 => {@chest, [@ramp_a, 0, 0]}})}
+    end
+
+    test "a missing or crated row refuses the save without spending or announcing it", ctx do
+      account = ctx.account.id
+      token = Currencies.service_token()
+      {:ok, 25, _} = Currencies.grant(account, token, 25, "test")
+      history = BezgelorDb.AccountCurrencies.transactions(account)
+
+      # The zone still has the placed mannequin. Its stored row has changed under it.
+      :ok = Db.update_decor(ctx.rid, [{ctx.id, %{decor_type: 0}}])
+      crated = stored(ctx.rid, ctx.id)
+
+      for expected <- [crated, nil] do
+        if is_nil(expected), do: Db.delete_decor(ctx.rid, [ctx.id])
+        save(ctx.state, ctx.id, 0, ctx.dyed, tokens: true)
+        assert save_result(owner_gets(:server_costume_save_result)) == 12
+        assert stored(ctx.rid, ctx.id) == expected
+        assert Currencies.balances(account)[token] == 25
+        assert BezgelorDb.AccountCurrencies.transactions(account) == history
+        refute_received {:"$gen_cast", {:send_packet, :server_account_currency_grant, _}}
+        refute_received {:"$gen_cast", {:send_packet, :server_costume, _}}
+      end
+    end
+
+    test "only a successful change costs tokens, once", ctx do
+      account = ctx.account.id
+      token = Currencies.service_token()
+      before = stored(ctx.rid, ctx.id)
+      save(ctx.state, ctx.id, 0, ctx.dyed, tokens: true)
+      assert save_result(owner_gets(:server_costume_save_result)) == 10
+      assert stored(ctx.rid, ctx.id) == before
+      refute_received {:"$gen_cast", {:send_packet, :server_account_currency_grant, _}}
+
+      {:ok, 25, _} = Currencies.grant(account, token, 25, "test")
+      save(ctx.state, ctx.id, 0, ctx.dyed, tokens: true)
+      assert save_result(owner_gets(:server_costume_save_result)) == 0
+      assert bits(owner_gets(:server_account_currency_grant), [5, 64]) == [token, 15]
+      assert Appearance.unpack_dye_data(stored(ctx.rid, ctx.id).mannequin.items[0].dye_data) == [6, 0, 0]
+
+      save(ctx.state, ctx.id, 0, ctx.dyed, tokens: true)
+      assert save_result(owner_gets(:server_costume_save_result)) == 0
+      assert Currencies.balances(account)[token] == 15
+      refute_received {:"$gen_cast", {:send_packet, :server_account_currency_grant, _}}
+    end
+
+    test "a free storefront saves the dyes without a debit", ctx do
+      Mode.put(:free)
+      save(ctx.state, ctx.id, 0, ctx.dyed, tokens: true)
+      assert save_result(owner_gets(:server_costume_save_result)) == 0
+      assert Appearance.unpack_dye_data(stored(ctx.rid, ctx.id).mannequin.items[0].dye_data) == [6, 0, 0]
+      refute_received {:"$gen_cast", {:send_packet, :server_account_currency_grant, _}}
+    end
   end
 
   test "refused: a visitor, another index, an item that isn't unlocked, decor that isn't a placed mannequin",

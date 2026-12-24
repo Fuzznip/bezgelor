@@ -153,6 +153,38 @@ defmodule BezgelorWorld.Housing.InteriorOptionsTest do
     assert shown() == left
   end
 
+  test "only the last choice per room and slot is stored, unlocked and charged", ctx do
+    before = Inventory.get_currency(ctx.owner.id, :gold)
+
+    entries =
+      for {room, option} <- [{@hall, @metal}, {@room, @wood}, {@hall, @wood}, {@hall, 0}],
+          do: %{flags: room, hook_index: 2, decor_info_id: option}
+
+    ask(ctx, {:interior_wallpaper, %{decor: entries}})
+    home = Db.load(ctx.rid)
+    assert length(Enum.filter(home.decor, &(&1.decor_type == 3))) == 2
+    assert home.unlocked_wallpapers == [@wood]
+    assert Inventory.get_currency(ctx.owner.id, :gold) == before - 1000
+    expected = %{{@hall, 2} => @wood, {@room, 2} => @wood}
+    assert stored(ctx.rid) == expected
+    assert shown() == expected
+  end
+
+  test "a final removal discards a pending purchase and clears the old choice", ctx do
+    choose(ctx, @hall, 2, @wood)
+    before = Inventory.get_currency(ctx.owner.id, :gold)
+
+    entries =
+      for option <- [@metal, @none],
+          do: %{flags: @hall, hook_index: 2, decor_info_id: option}
+
+    ask(ctx, {:interior_wallpaper, %{decor: entries}})
+    assert stored(ctx.rid) == %{}
+    assert shown() == %{}
+    assert Db.get(ctx.rid).unlocked_wallpapers == [@wood]
+    assert Inventory.get_currency(ctx.owner.id, :gold) == before
+  end
+
   test "one bought for a room is free in the others", ctx do
     before = Inventory.get_currency(ctx.owner.id, :gold)
     choose(ctx, @hall, 2, @wood)
