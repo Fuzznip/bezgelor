@@ -2159,6 +2159,7 @@ defmodule BezgelorWorld.Spell.Caster do
               {:apply_aura, target,
                aura
                |> Map.put(:cast_id, cast_id)
+               |> with_closing_heal(target, effect_actions)
                # Whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
                |> Map.put(:single_cast, Map.get(cast, :kind, :single) == :single)
                |> Tether.anchored(Map.get(cast, :origin_unit))
@@ -6100,7 +6101,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # An instant Heal row that comes due as the spell's own heal over time runs out (Rejuvenator tier 8's
   # 77067: a 3000 ms Heal over time and a Heal at 3000 ms, "when Rejuvenator expires") closes it. It
   # lands at its own delay, and only if no later cast has renewed that heal over time by then
-  # (`{:closing_heal, target, caster, spell4_id, cast_id, ms}` in the impact, which the zone checks): the
+  # (`{:closing_heal, slot, application}` in the impact, which the zone checks): the
   # field casts the spell again every 500 ms, and landed with each cast the row healed at every pulse.
   defp closing_heal_delay(%{effectType: @effect_heal} = effect, spell4) do
     late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
@@ -6123,10 +6124,30 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp closing_heal(result, 0, _t, _caster_unit, _spell4, _cast_id), do: result
 
-  defp closing_heal({targets, actions, proxies}, ms, t, caster_unit, spell4, cast_id) do
-    closing = {:closing_heal, t.unit.guid, caster_unit.guid, spell4.id, cast_id, ms}
+  defp closing_heal({targets, actions, proxies}, _ms, t, caster_unit, spell4, cast_id) do
+    slot =
+      case BezgelorWorld.Spell.Auras.rule(spell4.id) do
+        %{grouped: true, shared: true, cap: 1, group: group} -> {t.unit.guid, group}
+        _ -> {t.unit.guid, caster_unit.guid, spell4.id}
+      end
+
+    closing = {:closing_heal, slot, {caster_unit.guid, spell4.id, cast_id}}
     {targets, actions ++ [closing], proxies}
   end
+
+  # Give the periodic row the same marker as its scheduled impact. Only the zone knows whether
+  # the aura wins its slot, and the aura may already have expired when the impact is processed.
+  defp with_closing_heal(%{periodic: %{kind: :heal}} = aura, target, actions) do
+    closing =
+      Enum.find_value(actions, fn
+        {:impact, _, ^target, landed, _} -> List.keyfind(landed, :closing_heal, 0)
+        _ -> nil
+      end)
+
+    if closing, do: Map.put(aura, :closing_heal, closing), else: aura
+  end
+
+  defp with_closing_heal(aura, _target, _actions), do: aura
 
   defp shield_heal_impact?({:impact, _, _, [{:resolve_shield_heal, _, _}], _}), do: true
   defp shield_heal_impact?(_action), do: false
