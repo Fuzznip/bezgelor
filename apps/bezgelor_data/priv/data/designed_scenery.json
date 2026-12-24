@@ -6156,6 +6156,346 @@
    "provenance": "guess"
   },
   {
+   "world_id": 51,
+   "creature_id": 25648,
+   "entity_type": 10,
+   "position": [
+    3905.47,
+    -955.909,
+    -743.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1245,
+   "display_info": 21420,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Icky Goo', the puddle under the first groomsman (24119), shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 26:47 against the marker of the groomsman 24119, on which the puddle lies.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3906.92,
+    -955.544,
+    -744.66
+   ],
+   "rotation": [
+    2.14,
+    1.5,
+    0.0
+   ],
+   "area_id": 1245,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 26:47 against the marker of the groomsman 24119, on which the puddle lies.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30786,
+   "entity_type": 10,
+   "position": [
+    3677.9,
+    -936.006,
+    -695.4
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 25232,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Lovely Snowlopp', which the groomsman 24122 courts, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30785,
+   "entity_type": 10,
+   "position": [
+    3678.18,
+    -934.476,
+    -695.33
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26762,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Snow Bow', at one ear of the snow lopp, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 30785,
+   "entity_type": 10,
+   "position": [
+    3677.67,
+    -934.306,
+    -695.3
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26762,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Snow Bow', at the other ear of the snow lopp, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 31077,
+   "entity_type": 10,
+   "position": [
+    3677.65,
+    -935.388,
+    -696.2
+   ],
+   "rotation": [
+    3.45,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26776,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Bra', on the snow lopp's tail, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:28 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3678.55,
+    -936.228,
+    -693.8
+   ],
+   "rotation": [
+    3.44,
+    0.15,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 29:08 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25632,
+   "entity_type": 0,
+   "position": [
+    3676.35,
+    -921.506,
+    -846.85
+   ],
+   "rotation": [
+    3.05,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 30744,
+   "outfit_info": 8919,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Female Granok', passed out, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25632,
+   "entity_type": 0,
+   "position": [
+    3673.42,
+    -921.9,
+    -847.34
+   ],
+   "rotation": [
+    0.19,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 30744,
+   "outfit_info": 8919,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Female Granok', passed out, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3674.46,
+    -921.711,
+    -847.7
+   ],
+   "rotation": [
+    3.67,
+    1.5,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 31077,
+   "entity_type": 10,
+   "position": [
+    3676.85,
+    -921.446,
+    -846.32
+   ],
+   "rotation": [
+    1.32,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 26776,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Bra', shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 30:00 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3800.9,
+    -926.08,
+    -540.3
+   ],
+   "rotation": [
+    4.53,
+    1.4,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle in the hay, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 32:06 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 25633,
+   "entity_type": 10,
+   "position": [
+    3803.15,
+    -926.18,
+    -541.1
+   ],
+   "rotation": [
+    3.47,
+    1.4,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 21652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5539,
+   "role": "scenery",
+   "keep_height": true,
+   "basis": "Where Have All the Groomsmen Gone? (5539): Creature2 'Granok Drink', a bottle in the hay, shown while 5539 has the caravan found and is not handed in (visibility prerequisite 8632); no capture has it. Place and turn read by eye in Kirsti, 'Let's Play WildStar [Part 60]' (https://www.youtube.com/watch?v=mHBc_VcrU2Q) at 32:06 against the groomsman beside it, whose marker is known.",
+   "provenance": "guess"
+  },
+  {
    "world_id": 22,
    "creature_id": 75489,
    "entity_type": 0,
@@ -6564,6 +6904,964 @@
    "role": "activate",
    "basis": "Ish'amel's Leaky Blimp, the Taxi of 10587's optional ride (step 21481, LocalizedText 763005), never captured, at the step's marker WorldLocation2 53134, 1.1 m from the first node of Spline2 22897, its route (vehicle_routes.json); facing along it.",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53701,
+   "entity_type": 10,
+   "position": [
+    1885.5,
+    -878.38,
+    381.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2082,
+   "display_info": 26829,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7674,
+   "role": "scenery",
+   "basis": "Trilius Pates's Journal, in the alcove of \"Light at the End\" (7674) beside Trilius (39407): Jabbithole's users saw it at (1885, 381), whole metres (Datacube creatures/10290 and 27351), and a recording on the retail servers has it there (youtube ruuZRgLYlWQ, 15:30 and 15:47). The capture has its Exile twin, Moris Dustland's Journal 53687, beside Moris, and not this one. Height: Trilius's, 10 m away; display: the twin's.",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 54885,
+   "entity_type": 8,
+   "position": [
+    -2582.0,
+    -864.19,
+    -1949.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 857,
+   "display_info": 23220,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9306,
+   "role": "activate",
+   "basis": "The Cassian Urn of \"An Earnest Request\" (9306), step 17790: where Jabbithole's users saw it (jabbithole_positions.json; creature 23791 on https://datacube.nexus), 1.4 m from the step's marker WorldLocation2 43265, on the terrain. Its gate (Prerequisite 24842) shows it while that step is open. Reference: the place; guess: the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 54883,
+   "entity_type": 0,
+   "position": [
+    -2577.0,
+    -863.88,
+    -1950.0
+   ],
+   "rotation": [
+    1.7682,
+    0.0,
+    0.0
+   ],
+   "area_id": 857,
+   "display_info": 27259,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9306,
+   "role": "scenery",
+   "basis": "The Ghost of Lady Maxia beside her urn in \"An Earnest Request\" (9306): the place of hers nearest the urn in Jabbithole's archive (creature 23936 on https://datacube.nexus), on the terrain. The archive does not tell her Creature2 rows apart; this one (\"Cassian Ghost\") has the urn's own gate (Prerequisite 24842: step 17790 open). Reference: the place; guess: the facing, towards the urn.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1257.0,
+    -788.81,
+    -2804.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1202.0,
+    -789.12,
+    -2800.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1169.0,
+    -785.75,
+    -2736.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1250.0,
+    -787.88,
+    -2724.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1255.5,
+    -789.62,
+    -2777.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain, half a metre aside of a prop), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1297.0,
+    -788.0,
+    -2754.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1183.0,
+    -787.06,
+    -2722.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1192.5,
+    -790.28,
+    -2776.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain, half a metre aside of a prop), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1227.0,
+    -791.38,
+    -2753.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1241.0,
+    -790.5,
+    -2787.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1169.0,
+    -788.06,
+    -2772.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1289.0,
+    -788.25,
+    -2753.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53556,
+   "entity_type": 8,
+   "position": [
+    1248.0,
+    -790.94,
+    -2781.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25278,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Plushie\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24753 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1243.0,
+    -786.62,
+    -2707.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1300.0,
+    -787.5,
+    -2795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1185.0,
+    -788.94,
+    -2795.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1264.0,
+    -786.44,
+    -2707.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53568,
+   "entity_type": 8,
+   "position": [
+    1265.0,
+    -789.06,
+    -2793.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 25277,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Cushion\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24754 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1195.0,
+    -787.31,
+    -2725.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1260.0,
+    -786.5,
+    -2716.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1180.0,
+    -788.25,
+    -2794.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1188.0,
+    -788.94,
+    -2799.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1266.0,
+    -789.25,
+    -2788.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1306.0,
+    -787.88,
+    -2792.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1190.0,
+    -787.06,
+    -2723.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53558,
+   "entity_type": 8,
+   "position": [
+    1247.0,
+    -789.88,
+    -2796.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 30236,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Pillow\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24756 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1246.0,
+    -788.56,
+    -2807.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1173.0,
+    -787.0,
+    -2743.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53569,
+   "entity_type": 8,
+   "position": [
+    1259.0,
+    -786.69,
+    -2709.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1494,
+   "display_info": 21733,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9276,
+   "role": "activate",
+   "basis": "\"Incongruous Item\" of \"Incongruous Implications\" (9276), step 17741: a place where Jabbithole's users saw it (creature 24757 on https://datacube.nexus; places within 5 m of another are left out). Reference: the place; guess: the height (on the terrain), the 60 s until it is back.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54876,
+   "entity_type": 0,
+   "position": [
+    4270.0,
+    -986.0,
+    -4773.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 36414,
+   "outfit_info": 9842,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Maldak, in none of the captures. Reference: the place, the densest of the 74 places where Jabbithole's users saw it (creature 27014 on https://datacube.nexus; 5 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54928,
+   "entity_type": 0,
+   "position": [
+    4980.0,
+    -865.2,
+    -5381.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4182,
+   "display_info": 21716,
+   "faction1": 554,
+   "faction2": 554,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "keep_height": true,
+   "role": "kill",
+   "basis": "The rare Flametongue, in none of the captures. Reference: the place, the densest of the 21 places where Jabbithole's users saw it (creature 26781 on https://datacube.nexus; 7 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the flat top of the rock that 9 of the places lie on, 12 m above the terrain; the archive has no heights) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54929,
+   "entity_type": 0,
+   "position": [
+    5386.0,
+    -877.38,
+    -4435.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4184,
+   "display_info": 21599,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Slab, in none of the captures. Reference: the place, the densest of the 25 places where Jabbithole's users saw it (creature 27056 on https://datacube.nexus; 12 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54930,
+   "entity_type": 0,
+   "position": [
+    5483.0,
+    -875.34,
+    -4225.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4184,
+   "display_info": 21584,
+   "faction1": 298,
+   "faction2": 298,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Final Flight, in none of the captures. Reference: the place, the densest of the 27 places where Jabbithole's users saw it (creature 26761 on https://datacube.nexus; 13 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the rock that is there, 0.7 m above the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54932,
+   "entity_type": 0,
+   "position": [
+    5605.0,
+    -850.75,
+    -5288.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4183,
+   "display_info": 21921,
+   "faction1": 1029,
+   "faction2": 1029,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Growth, in none of the captures. Reference: the place, the densest of the 66 places where Jabbithole's users saw it (creature 26754 on https://datacube.nexus; 27 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 59851,
+   "entity_type": 0,
+   "position": [
+    2648.0,
+    -923.31,
+    -6355.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2857,
+   "display_info": 30520,
+   "faction1": 310,
+   "faction2": 310,
+   "level": 50,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "stand_in": false,
+   "role": "kill",
+   "basis": "The rare Fool's Gold, in none of the captures. Reference: the place, the densest of the 98 places where Jabbithole's users saw it (creature 21650 on https://datacube.nexus; 40 of them within 8 m). Derived: the 5 minutes until it is back, as all captured rares of Blighthaven and The Defile have. Guess: the height (on the terrain) and the facing. Whether it walked is not known: one unit stands still.",
+   "provenance": "guess"
   }
  ]
 }
