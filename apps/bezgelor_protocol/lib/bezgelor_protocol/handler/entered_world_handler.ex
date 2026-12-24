@@ -20,16 +20,9 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  @compile {:no_warn_undefined,
-            [
-              BezgelorWorld.Instances,
-              BezgelorWorld.Zone.Instance,
-              BezgelorWorld.Zone.InstanceSupervisor
-            ]}
 
   alias BezgelorProtocol.{Connection, ConnectionLimits, Opcode}
   alias BezgelorProtocol.Handler.WorldEntryHandler
-  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
 
@@ -43,8 +36,8 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
   def handle(payload, state) do
     with false <- answered_at_once?(state),
          zone_key = zone_key(state.session_data),
-         {:ok, zone} <- start_zone(zone_key),
-         {:wait, ref} <- loaded(zone) do
+         {:ok, ref} <- WorldEntryHandler.watch_zone_load(zone_key),
+         {:wait, ^ref} <- loaded(ref) do
       wait = %{
         ref: ref,
         timer: :erlang.start_timer(@load_timeout_ms, self(), :entry_wait),
@@ -76,15 +69,8 @@ defmodule BezgelorProtocol.Handler.EnteredWorldHandler do
     {place.world_id, session[:instance_id] || 1}
   end
 
-  defp start_zone({world_id, 1}),
-    do: BezgelorWorld.Zone.InstanceSupervisor.get_or_start_instance(world_id, 1)
-
-  defp start_zone(zone_key), do: BezgelorWorld.Instances.ensure_running(zone_key)
-
   # A zone that ends meanwhile leaves its `:DOWN` for the connection.
-  defp loaded(zone) do
-    ref = ZoneInstance.notify_loaded(zone)
-
+  defp loaded(ref) do
     receive do
       {:zone_loaded, ^ref} ->
         Process.demonitor(ref, [:flush])

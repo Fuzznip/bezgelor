@@ -32,9 +32,6 @@ bezgelor_protocol BezgelorProtocol.Handler.DashHandler -> bezgelor_world Bezgelo
 bezgelor_protocol BezgelorProtocol.Handler.DefaultAttackHandler -> bezgelor_world BezgelorWorld.Zone.Instance
 bezgelor_protocol BezgelorProtocol.Handler.EmoteHandler -> bezgelor_world BezgelorWorld.Handler.ChairHandler  # #727
 bezgelor_protocol BezgelorProtocol.Handler.EmoteHandler -> bezgelor_world BezgelorWorld.Zone.Instance
-bezgelor_protocol BezgelorProtocol.Handler.EnteredWorldHandler -> bezgelor_world BezgelorWorld.Instances
-bezgelor_protocol BezgelorProtocol.Handler.EnteredWorldHandler -> bezgelor_world BezgelorWorld.Zone.Instance
-bezgelor_protocol BezgelorProtocol.Handler.EnteredWorldHandler -> bezgelor_world BezgelorWorld.Zone.InstanceSupervisor
 bezgelor_protocol BezgelorProtocol.Handler.EntityCommandHandler -> bezgelor_world BezgelorWorld.VisibilityBroadcaster
 bezgelor_protocol BezgelorProtocol.Handler.EntityCommandHandler -> bezgelor_world BezgelorWorld.Zone.Instance
 bezgelor_protocol BezgelorProtocol.Handler.EntitySelectHandler -> bezgelor_world BezgelorWorld.BugReport.Activity

@@ -115,8 +115,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   # selection, still held by this connection, can admit the login.
   defp current_transfer?(session, _id), do: WorldManager.owns_entry?(:selection, session)
 
-  defp start_open_world({world_id, 1}) do
-    with {:ok, _pid} <- InstanceSupervisor.get_or_start_instance(world_id, 1), do: :ok
+  @doc "Start the destination and monitor it until the zone reports that loading is complete."
+  @spec watch_zone_load({integer(), integer()}) :: {:ok, reference()} | {:error, term()}
+  def watch_zone_load(zone_key) do
+    with {:ok, zone} <- start_zone(zone_key), do: {:ok, ZoneInstance.notify_loaded(zone)}
+  end
+
+  defp start_zone({world_id, 1}), do: InstanceSupervisor.get_or_start_instance(world_id, 1)
+  defp start_zone(zone_key), do: BezgelorWorld.Instances.ensure_running(zone_key)
+
+  defp start_open_world({_world_id, 1} = zone_key) do
+    with {:ok, _pid} <- start_zone(zone_key), do: :ok
   end
 
   defp start_open_world(_zone_key), do: :ok
@@ -376,7 +385,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   defp ensure_instance({_world_id, 1}), do: :ok
 
   defp ensure_instance(zone_key) do
-    with {:ok, _pid} <- BezgelorWorld.Instances.ensure_running(zone_key), do: :ok
+    with {:ok, _pid} <- start_zone(zone_key), do: :ok
   end
 
   defp enter_zone(
