@@ -14364,6 +14364,15 @@ defmodule BezgelorWorld.Zone.Instance do
   defp dismount_player(state, guid, opts \\ []) do
     case state.player_info[guid] do
       %{mount: %{} = mount, connection: connection} ->
+        # The pilot keeps their caster. End the vehicle's spells before its bar goes away,
+        # even if another vehicle with the same bar takes its place in this turn.
+        ending = Mounts.ending_spells(mount)
+
+        state =
+          if Mounts.fights?(mount),
+            do: update_caster(state, guid, &Caster.cancel_vehicle_spells(&1, mount.guid, ending)),
+            else: state
+
         send_mount_outbound(state, guid, Mounts.dismount(mount, opts))
         deliver(state, guid, Mounts.bar_packets(mount, guid, :dismount, PlayerAuras.shown_bar(state.player_info[guid], 0)))
         send(connection, {:control_unit, nil})
@@ -14378,7 +14387,7 @@ defmodule BezgelorWorld.Zone.Instance do
           change_player_auras(state, guid, fn info ->
             riding =
               Mounts.riding_spells(Map.get(info, :learned_spells, [])) ++
-                Mounts.ride_spells(mount) ++ Mounts.ending_spells(mount)
+                Mounts.ride_spells(mount) ++ ending
 
             PlayerAuras.remove(info, guid, &(&1.spell4_id in riding), :removed)
           end)

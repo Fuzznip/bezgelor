@@ -3478,6 +3478,25 @@ defmodule BezgelorWorld.Spell.Caster do
     {%{caster | pending: Map.merge(caster.pending, kept)}, actions, stopped}
   end
 
+  @doc """
+  End a fighting vehicle's casts when its pilot gets out. A bar press waiting on the
+  global cooldown has no cast id yet. A shot already in flight keeps its impact and Finish.
+  """
+  @spec cancel_vehicle_spells(t(), non_neg_integer(), [non_neg_integer()]) :: {t(), [action()]}
+  def cancel_vehicle_spells(caster, vehicle, spells) do
+    queued =
+      Map.reject(caster.queued, fn
+        {_, %{bar_button: true, spell4_id: id}} -> id in spells
+        _ -> false
+      end)
+
+    # Viewers saw the vehicle as the caster in ServerSpellStart (as_shown/3).
+    {caster, actions, _stopped} =
+      interrupt_matching(caster, &(&1.id in spells), @cast_result_spell_cancelled, vehicle)
+
+    {%{caster | queued: queued}, actions}
+  end
+
   # A cancelled charge must not fire at key-up, on its timer, or from a held-key repeat.
   defp cancel_charges(caster, unit, now, cast_result, match?) do
     caster.thresholds
