@@ -150,6 +150,16 @@ Within each area the most gameplay-relevant entries come first.
   a level 3 Warrior (the trail and the sound play with the swing). Where: `spell/caster.ex`
   `start/6`, `early_go?/2`, `go_timing/3`, `target_infos/4`;
   Status: designed.
+- **A missile's flight before a proxied hit** (2026-12-24): a player's Proxy row with Spell4Effects flags 0x1, of a
+  spell with a first client missile, casts its spell when the missile arrives, by the client's flight time for a hit
+  of the thrown spell, with Spell4 missileSpeed as the speed where it is the higher of the two (Unsteady Miasma: 120
+  against 30). On the official preview of 2014-07-06, at one target, Mortar Strike (30 m/s) hits 0.67 s after the shot
+  and Bio Shell (60 m/s) 0.35 s. Not held back: a spell that only gives its caster a class resource (a Psi Point; a
+  queued finisher would miss it, GitHub #1488), a row with the caster among its targets, a row that ticks, and
+  creatures' casts (GitHub #303). A player who is dead or gone from the zone when the missile arrives casts nothing,
+  as for a row's own delayTime. Basis: docs/research/2026-12-24-missile-proxies.md. Where: `spell/hit_timing.ex`
+  `proxy_timing/3`, `spell/caster.ex` `missile_delay/4`. Status: derived (the wait; missileSpeed from one recording),
+  designed (the exceptions).
 - **A missile's hit lands when the missile arrives**: a Damage, Heal,
   DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row
   with Spell4Effects flags 0x1, of a spell with a first client missile, takes
@@ -1407,9 +1417,9 @@ Within each area the most gameplay-relevant entries come first.
   the caster, as the cast's primary target (ServerSpellStart's and ServerSpellConfirmCast's
   PrimaryTargetId; the client sends missiles with targetFlags 0x2 to it, 0x140545760, so Fear
   Fetish's water ball flies to the point). Ours: it goes when its cast's ServerSpellFinish goes
-  out, or as long after it as the client draws a circle of a cast proxied at it (GOOP Cannon's 69964, 1 s; the client
-  draws such a circle only at a unit it knows), or when the cast ends without running (retail's lifetime is not in the
-  data), and at the latest
+  out, or later, by at least the wait of a cast proxied at it (such as its missile's flight) and the time its circle
+  is drawn (GOOP Cannon's 69964: the flight and 1 s; the client draws such a circle only at a unit it knows), or when
+  the cast ends without running (retail's lifetime is not in the data), and at the latest
   **60 s** after it appeared (a caster who left); no telegraph or AoE takes it, it is not among
   the units a spell is said to have hit (quest SpellSuccess), and the casts its cast proxies at it
   carry it and the point on. 255 bases name an ordinary creature instead (`CreationTypeEnum` 0),

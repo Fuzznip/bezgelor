@@ -98,6 +98,43 @@ defmodule BezgelorWorld.Combat.MissileImpactTest do
     refute Map.has_key?(zone_state(zone).player_info[caster].caster.finishing, cast_id)
   end
 
+  # Mortar Strike's blast is a second spell, cast as the shell arrives (500 ms at 15 m): a dead player casts none.
+  test "a player who dies with the shell in the air: no blast, and Mortar Strike finishes", ctx do
+    target = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 15.0), health: 100_000)
+    {player, cast_id} = shoot_and_die(ctx.zone, target)
+
+    assert_receive {:sent, 1, :server_spell_finish, <<^cast_id::little-32>>}, 3_000
+    refute Map.has_key?(zone_state(ctx.zone).player_info[player].caster.finishing, cast_id)
+    assert health(ctx.zone, target) == 100_000
+  end
+
+  test "the same with no foe in the lane: the unit at its end goes too", ctx do
+    {player, cast_id} = shoot_and_die(ctx.zone, 0)
+
+    assert_receive {:sent, 1, :server_spell_finish, <<^cast_id::little-32>>}, 3_000
+    refute Map.has_key?(zone_state(ctx.zone).player_info[player].caster.finishing, cast_id)
+    eventually(fn -> field_units(ctx.zone) == [] end, 2_000, "the unit at the lane's end stayed")
+  end
+
+  @mortar_strike 25_739
+  defp shoot_and_die(zone, target) do
+    player = enter_player(zone, 1, class: 2, level: 15, position: @pos)
+    if target != 0, do: view(target, conn(zone, player))
+    Instance.change_vital(zone, player, 6, 50)
+    flush_sent()
+    cast(zone, player, @mortar_strike, target)
+
+    assert_receive {:sent, 1, :server_spell_go, <<cast_id::little-32, _::binary>>}, 2_000
+    if target == 0, do: assert([_] = field_units(zone))
+    assert {:ok, :killed} = Instance.death_admin(zone, player, :kill)
+    assert zone_state(zone).player_info[player].ghost
+    {player, cast_id}
+  end
+
+  defp field_units(zone) do
+    for {guid, %{spawn_def: %{field_unit: _}}} <- zone_state(zone).zone_creatures.creatures, do: guid
+  end
+
   test "a creature that dies before the missile arrives takes nothing; no crash", ctx do
     yaw = 0.0
 
