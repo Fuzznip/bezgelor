@@ -4231,11 +4231,13 @@ defmodule BezgelorWorld.Zone.Instance do
     do: handle_info({:spell_impact, guid, target, landed, blocked, nil}, state)
 
   def handle_info({:spell_impact, guid, target, landed, blocked, ride}, state) do
+    {state, actions} = take_closing_heal(state, landed)
+
     state =
-      with true <- impact_target?(state, target),
+      with true <- actions != nil and impact_target?(state, target),
            %{} = info <- Map.get(state.player_info, guid) do
         landed =
-          state |> impact_actions(guid, target, landed, blocked) |> still_piloting(info, ride)
+          state |> impact_actions(guid, target, actions, blocked) |> still_piloting(info, ride)
 
         {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
@@ -4249,15 +4251,16 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A creature's missile reached its target: as for a player's, from a creature still in the zone.
   def handle_info({:creature_spell_impact, guid, target, landed, blocked}, state) do
+    {state, actions} = take_closing_heal(state, landed)
+
     state =
-      if impact_target?(state, target) and is_map_key(state.zone_creatures.creatures, guid),
-        do:
-          perform_creature_actions(
-            state,
-            guid,
-            impact_actions(state, guid, target, landed, blocked)
-          ),
-        else: state
+      if actions != nil and impact_target?(state, target) and
+           is_map_key(state.zone_creatures.creatures, guid) do
+        actions = impact_actions(state, guid, target, actions, blocked)
+        perform_creature_actions(state, guid, actions)
+      else
+        state
+      end
 
     {:noreply, complete_impact_results(state, guid, landed, &update_creature_caster/3)}
   end
@@ -5112,6 +5115,7 @@ defmodule BezgelorWorld.Zone.Instance do
     :proxy_tick,
     :proxy_pulse,
     :avoided,
+    :spend_deflect,
     :glanced,
     :took_crit,
     :cast_started,
@@ -5145,6 +5149,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
   defp state_action?({:cast_executed, _}), do: true
+  defp state_action?({:cast_landed, _, _}), do: true
   defp state_action?({:actuators_spent, _}), do: true
   defp state_action?({:quest_advance_step, _, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
@@ -5355,6 +5360,10 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.cast(guid, spell4_id, hit, &script_effect/2)
     |> cast_procs(guid, spell4_id)
   end
+
+  # A cast that reached a foe, for a player holding a proc that asks for one (Flame Burst's Tier 4).
+  defp apply_state_action(state, guid, {:cast_landed, spell4_id, launcher}),
+    do: fire_player_procs(state, guid, :cast_landed, guid, source: %{spell4_id: spell4_id, root_spell4_id: launcher})
 
   # Once a cast, where `:spell_success` comes with every pulse and phase: a proc that counts casts
   # ("Each cast of Discharge ...", Menacing Strike's one roll for Rive) counts Discharge's three pulses once.
@@ -5858,9 +5867,12 @@ defmodule BezgelorWorld.Zone.Instance do
           do: state,
           else:
             state
+            |> track_closing_heal(target_guid, aura)
             |> psi_charge_landed(guid, target_guid, aura)
             |> buff_procs(guid, target_guid, aura)
-            |> aura_gained_procs(guid, target_guid, aura)
+            |> aura_gained_procs(guid, target_guid, aura, :aura_gained)
+            # (Affinity links its Spellslinger to the ally this way, Spell.Procs trigger 76)
+            |> aura_gained_procs(guid, target_guid, aura, :spell_received)
     end
   end
 
@@ -5870,7 +5882,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}) do
     eligible_threat? = &living_player?(state, &1)
     zone_creatures = Creatures.apply_aura(state.zone_creatures, target_guid, aura, now(), eligible_threat?)
-    state = taunt_landed(%{state | zone_creatures: zone_creatures}, target_guid, aura)
+    state = track_closing_heal(%{state | zone_creatures: zone_creatures}, target_guid, aura)
+    state = taunt_landed(state, target_guid, aura)
     by = Map.get(aura, :caster_guid)
 
     # An interrupting CC that got through stops the creature's cast.
@@ -6559,6 +6572,36 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # The nearest unit within `radius` of a trap at `position` that its owner may heal, the owner included,
+  # and that meets the trap's prerequisite with the owner as the other unit (Zone.Traps). Never a trap: it is
+  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off.
+  defp trap_ally(state, owner, position, radius, prerequisite) do
+    traps = Traps.traps(state)
+
+    with %{} = info <- Map.get(state.player_info, owner),
+         %Entity{} = entity <- Map.get(state.entities, owner),
+         [_ | _] = reached <-
+           spell_world(state).units_near_where.(position, radius + 2.0, fn u ->
+             not FieldUnit.field_unit?(u) and not is_map_key(traps, u.guid) and
+               distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0)
+           end) do
+      owner_unit = spell_unit(state, entity, info)
+
+      reached
+      |> Enum.filter(fn u ->
+        BezgelorWorld.Spell.SupportEffects.healable?(u, owner_unit) and
+          BezgelorWorld.Spell.Prerequisite.met?(prerequisite, u, owner_unit)
+      end)
+      |> Enum.min_by(&distance(&1.position, position), fn -> nil end)
+      |> case do
+        nil -> nil
+        u -> u.guid
+      end
+    else
+      _ -> nil
+    end
+  end
+
   # What a timed hit does as it lands: `landed`, or for a targeted hit (`blocked` not nil,
   # `Spell.Caster.targeted_hit?/2`) whose line from the caster to the target the terrain now
   # covers (BezgelorWorld.Sight.clear?/3, where both stand now), `blocked` instead: the hit
@@ -6567,6 +6610,45 @@ defmodule BezgelorWorld.Zone.Instance do
     if damage_impact_allowed?(state, caster, target, landed),
       do: impact_in_sight(state, caster, target, landed, blocked),
       else: []
+  end
+
+  # Rejuvenator's heal over time has one slot across Medics (stack group 1763). Only an accepted
+  # application takes over its closing heal. Keep the owner through the expiry sweep so that a
+  # late zone still knows which cast to close, even when several impacts are already due.
+  defp track_closing_heal(state, target, %{closing_heal: marker, effect_unique_id: id}) do
+    auras =
+      case state.player_info[target] do
+        nil -> Creatures.auras(state.zone_creatures, target)
+        info -> Map.get(info, :auras, %{})
+      end
+
+    if match?(%{closing_heal: ^marker}, auras[id]) do
+      {:closing_heal, slot, application} = marker
+      pending = Map.get(state, :closing_heals, %{})
+      Map.put(state, :closing_heals, Map.put(pending, slot, application))
+    else
+      state
+    end
+  end
+
+  defp track_closing_heal(state, _target, _aura), do: state
+
+  # Retire the winning marker even if either unit left or died. A superseded impact still releases
+  # its cast's finish hold through complete_impact_results/4, without touching the current owner.
+  defp take_closing_heal(state, landed) do
+    case List.keytake(landed, :closing_heal, 0) do
+      nil ->
+        {state, landed}
+
+      {{:closing_heal, slot, application}, actions} ->
+        case Map.get(state, :closing_heals, %{}) do
+          %{^slot => ^application} = pending ->
+            {Map.put(state, :closing_heals, Map.delete(pending, slot)), actions}
+
+          _ ->
+            {state, nil}
+        end
+    end
   end
 
   # Admission at launch does not protect an in-flight attack from a truce,
@@ -6704,7 +6786,8 @@ defmodule BezgelorWorld.Zone.Instance do
         state,
         now,
         &trap_foe(state, &1, &2, &3, &4),
-        &trap_collector(state, &1, &2, &3, &4)
+        &trap_collector(state, &1, &2, &3, &4),
+        &trap_ally(state, &1, &2, &3, &4)
       )
 
     # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
@@ -7059,6 +7142,10 @@ defmodule BezgelorWorld.Zone.Instance do
       {:heal, _target, _amount} = action, state ->
         apply_state_action(state, Pets.owner(state, guid) || guid, action)
 
+      # That heal's procs, as a tick of its heal over time sets them off (run_periodic_auras/2).
+      {:dealt_heal, _healer, _target, _source} = action, state ->
+        apply_state_action(state, guid, action)
+
       _other, state ->
         state
     end)
@@ -7092,8 +7179,14 @@ defmodule BezgelorWorld.Zone.Instance do
 
         victim ->
           # A damage tick is announced to the clients only while its caster is in the zone
-          # (they drop the cast with the unit): `Caster.periodic_tick/3`.
-          caster_unit = unit_of(state, aura.caster_guid, now)
+          # (they drop the cast with the unit): `Caster.periodic_tick/3`. A periodic Proxy's caster
+          # prerequisite reads the player as its own casts do, in combat or not: Sprint's Kinetic
+          # Drive row (73046, prerequisite 24579) never ticked while that was missing.
+          caster_unit =
+            if match?(%{kind: :proxy}, aura.periodic),
+              do: proc_unit(state, aura.caster_guid, now),
+              else: unit_of(state, aura.caster_guid, now)
+
           present? = Map.has_key?(state.player_info, aura.caster_guid) or caster_unit != nil
 
           attacker = periodic_attacker(state, victim, aura)
@@ -7322,9 +7415,10 @@ defmodule BezgelorWorld.Zone.Instance do
     request = Map.put_new(request, :user_initiated, false)
 
     if Map.has_key?(state.player_info, caster_guid),
+      # With the world, for a proc's limit per target (Cheap Shot's: `Spell.Caster`).
       do:
         update_caster(state, caster_guid, fn caster, unit, info ->
-          Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now)
+          Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now, spell_world(state))
         end),
       else: update_creature_caster(state, caster_guid, &Caster.cast(&1, request, &2, now))
   end
@@ -7784,7 +7878,8 @@ defmodule BezgelorWorld.Zone.Instance do
     request = Map.put_new(request, :user_initiated, false)
 
     update_caster(state, caster_guid, fn caster, unit, info ->
-      {caster, actions} = Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now)
+      {caster, actions} =
+        Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now, spell_world(state))
 
       {caster,
        Enum.map(actions, fn
@@ -8564,6 +8659,15 @@ defmodule BezgelorWorld.Zone.Instance do
     state
     |> avoidance_procs(victim, attacker, source)
     |> deflected_procs(attacker, victim, source)
+  end
+
+  # A certain deflect took a hit (Sentinel's Guard): one is spent for the attack, the aura stays.
+  defp aura_action(state, _guid, {:spend_deflect, victim, attack}) do
+    update_player_info(state, victim, fn info ->
+      auras = Map.get(info, :auras, %{})
+      auras = BezgelorWorld.Spell.ForcedAction.spend_deflect(auras, attack, now())
+      Map.put(info, :auras, auras)
+    end)
   end
 
   # An attack glanced: the victim's glance procs (trigger 249).
@@ -9731,7 +9835,9 @@ defmodule BezgelorWorld.Zone.Instance do
             absorb_pools: pools,
             cc_states: Auras.cc_states(Map.get(info, :auras, %{}), at),
             personal_mods: Auras.personal_mods(Map.get(info, :auras, %{})),
-            personal_damage_modifiers: Auras.personal_damage_modifiers(Map.get(info, :auras, %{}))
+            personal_damage_modifiers: Auras.personal_damage_modifiers(Map.get(info, :auras, %{})),
+            forced_deflects:
+              BezgelorWorld.Spell.ForcedAction.deflects(Map.get(info, :auras, %{}), at)
           }
           |> Map.merge(PvpHooks.unit_fields_of(info))
         end
@@ -9835,6 +9941,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:forced_actions, forced_actions)
     # The Preparation buff's additional crit and deflect rolls (Spell.DamageCalculator).
     |> Map.put(:extra_rolls, BezgelorWorld.Spell.ForcedAction.extra_rolls(own_auras, at))
+    # The attacks it is certain to deflect (Sentinel's Guard, Spell.Caster).
+    |> Map.put(:forced_deflects, BezgelorWorld.Spell.ForcedAction.deflects(own_auras, at))
     |> Map.put(
       :runic_stationary?,
       BezgelorWorld.Spell.RunicHealing.stationary?(info[:runic_moved_at], at)
@@ -10055,12 +10163,13 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The player gained an aura (any caster, itself too): its procs on that (`Spell.Procs` trigger 29, the aura's
-  # spell as the source; Void Stone on the Void Slip and Gather Focus buffs).
-  defp aura_gained_procs(state, caster, target, aura) do
+  # spell as the source; Void Stone on the Void Slip and Gather Focus buffs), or on receiving a spell
+  # (`:spell_received`, trigger 76; Affinity's cast on the carrier it puts there).
+  defp aura_gained_procs(state, caster, target, aura, trigger) do
     with %{auras: held} when map_size(held) > 0 <- state.player_info[target],
          true <- Map.has_key?(held, aura.effect_unique_id),
-         true <- Procs.watches?(held, :aura_gained) do
-      fire_player_procs(state, target, :aura_gained, caster,
+         true <- Procs.watches?(held, trigger) do
+      fire_player_procs(state, target, trigger, caster,
         source: %{spell4_id: aura.spell4_id, root_spell4_id: Map.get(aura, :root_spell4_id, 0)}
       )
     else
