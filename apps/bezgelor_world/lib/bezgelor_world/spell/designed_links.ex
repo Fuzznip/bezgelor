@@ -96,7 +96,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.FoodBuffs
+  alias BezgelorWorld.Spell.{FoodBuffs, SupportEffects}
 
   @links %{
     22522 => [42148],
@@ -297,6 +297,32 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def marker_creature(_spell4, _root_spell4_id), do: nil
 
+  # The Spell4 whose crowd control stopped a cast => the spell whose Proxy rows are then due: the
+  # Knockdown of the Damage Proxy of False Retreat's displayed Tier 8 (tier index 9) =>
+  # "Stalker - Proxy Cooldown".
+  @interrupt_links %{60_313 => 60_340}
+  @effect_proxy 0x1A
+
+  @doc """
+  Spell4 ids to cast on the player whose spell `spell4_id` just stopped a foe's cast. Tier 8 False
+  Retreat (text 515310): "If you successfully interrupt a foe's spell cast there is a
+  $(eff=145697.data03pct) chance that False Retreat's cooldown is reduced by
+  $(eff=145698.data03msfabs)s". 145697 is the Proxy row of 60340 (dataBits03 0.5) and casts 60341,
+  whose row 145698 takes 6000 ms off the cooldown of 60287; no row casts 60340. The chance and the
+  spell are read from that row and rolled here, once for each foe interrupted. Designed
+  (docs/design/designed-values.md): the link, and that only False Retreat's own Knockdown counts.
+  """
+  @spec on_interrupt(non_neg_integer() | nil, (-> float())) :: [non_neg_integer()]
+  def on_interrupt(spell4_id, random \\ &:rand.uniform/0) do
+    with id when is_integer(id) <- Map.get(@interrupt_links, spell4_id) do
+      for %{effectType: @effect_proxy} = row <- Store.get_spell4_effects(id),
+          random.() < SupportEffects.bits_to_float(Map.get(row, :dataBits03)),
+          do: row.dataBits00
+    else
+      nil -> []
+    end
+  end
+
   # Spell4Base whose cast, when it fired none of its proxies, casts this Spell4Base's spell of
   # the same tier on the caster: Pounce -> Pounce - Blink no Target.
   @unaimed %{26_865 => 26_867}
@@ -335,7 +361,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do: [@assassinate_refill | on_finish(spell4)]
 
   def reachable(spell4),
-    do: List.wrap(bot_buff_of(spell4)) ++ on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
+    do:
+      List.wrap(bot_buff_of(spell4)) ++
+        List.wrap(Map.get(@interrupt_links, Map.get(spell4, :id))) ++
+        on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 

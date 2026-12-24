@@ -6499,6 +6499,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@interrupt_links",
+          "ids": [
+            60313,
+            60340
+          ],
+          "issue": "#2911",
+          "reason": "Tier 8 False Retreat's Knockdown (60313) rolls the Proxy row of 60340, the chance to cut False Retreat's cooldown, when it stops a foe's cast; only its tooltip (515310) says so and no client row casts 60340"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@blitz_leap",
           "ids": [
             21195,
