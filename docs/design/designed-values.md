@@ -22422,7 +22422,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     from the names of the pipes beside it, which Jabbithole's users saw; six are true, five give a shock. The client
     draws a pipe live by the number of circuits repaired. Three kinds of pipe have no unit for the Exiles' quest in the
     client's tables and stay plain props there.
-  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`.
+  - **"Come Out and Play" (8095, 7681).** The Luring Flare inside, at the exit, starts a holdout (`QuestHoldouts`): four
+    Starblight Pests, three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
+    own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Which wave comes from which of
+    the client's points round the platform is a guess.
+  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`.
 
 ## The jump pads of the crashed ships
 
