@@ -15,7 +15,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.{PacketWriter, TcpListener, TrustChecks}
   alias BezgelorProtocol.Packets.World.ClientHousing
-  alias BezgelorWorld.{Housing, Instances, TestClient}
+  alias BezgelorWorld.{Housing, HousingDecode, Instances, TestClient}
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 400_000
@@ -761,6 +761,105 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
                &(&1.residence == {1, rid} and &1.decor_info_id == @door_decor)
              )
     end)
+
+    TestClient.close(o)
+  end
+
+  # ClientHousingRemodel: the residence's identity, the seven remodel slots (wallpaper, roof,
+  # entryway, door, sky, music, ground; 0 leaves a slot as it is) and the operation.
+  defp remodel(rid, door) do
+    PacketWriter.new()
+    |> bits(1, 14)
+    |> bits(rid, 64)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(door, 32)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(0, 32)
+    |> bits(1, 3)
+    |> PacketWriter.to_binary()
+  end
+
+  @tag :remodel_report
+  test "the door report after a remodel: the same report reaches the zone again", ctx do
+    reject_limits()
+    assert TrustChecks.rate_limit().flood_drops == 200
+
+    # The remodel is paid for; the gold is in the wallet before the character enters.
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(ctx.owner.character.id, :gold, 100_000)
+
+    %{client: o, residence: rid, zone: zone, guid: guid} = home(ctx)
+
+    # The outside door as the client reports it, primed on this socket and proved at the zone.
+    report = place_decor(rid, @door_decor, @outside_door, @door_report_id, 0)
+
+    assert {:ok, sent} = ClientHousing.read(:client_housing_place_decor, report)
+    assert sent.residence == {1, rid} and sent.decor_id == @door_report_id
+    assert sent.decor_info_id == @door_decor and sent.operation == 0
+    assert Enum.take(sent.floats, 3) == Tuple.to_list(@outside_door)
+
+    {o, primed} =
+      traced(zone, fn ->
+        o = TestClient.send_packet(o, :client_housing_place_decor, report)
+        _ = TestClient.send_packet(o, :client_housing_edit_mode, edit_mode(rid, true))
+        {o, collect_reports(zone, guid, rid, [@door_report_id])}
+      end)
+
+    assert [
+             %{
+               residence: {1, ^rid},
+               decor_id: @door_report_id,
+               decor_info_id: @door_decor,
+               operation: 0,
+               position: @outside_door
+             }
+           ] = primed
+
+    # The door the report makes is the visible one on the outside of the house.
+    outside_door? = fn ->
+      Enum.any?(doors_of(zone), fn %{position: {_, y, _}, decor_id: id, decor_info_id: info} ->
+        id == @door_report_id and info == @door_decor and y > -760
+      end)
+    end
+
+    :ok = BezgelorWorld.TestHelpers.wait_until(outside_door?, 20_000)
+
+    # A real remodel to another door and back to the one the report named, on this socket: the
+    # reply is observed and the change is in the database after each of the two.
+    o =
+      Enum.reduce([655, @door_decor], o, fn door, o ->
+        payload = remodel(rid, door)
+
+        assert {:ok, %{residence: {1, ^rid}, door: ^door, operation: 1}} =
+                 ClientHousing.read(:client_housing_remodel, payload)
+
+        o = TestClient.send_packet(o, :client_housing_remodel, payload)
+        {o, residences} = TestClient.expect(o, :server_housing_residences)
+        assert [%{id: ^rid, door: ^door}] = HousingDecode.residences(residences)
+        assert %{door_decor_info_id: ^door} = Db.get(rid)
+        o
+      end)
+
+    # The same report again, with no place report, map change or relog in between: it reaches the
+    # zone again as it was sent, under the same residence, decor, info and place.
+    {o, repeated} =
+      traced(zone, fn ->
+        o = TestClient.send_packet(o, :client_housing_place_decor, report)
+        _ = TestClient.send_packet(o, :client_housing_edit_mode, edit_mode(rid, true))
+        {o, collect_reports(zone, guid, rid, [@door_report_id])}
+      end)
+
+    assert [
+             %{
+               residence: {1, ^rid},
+               decor_id: @door_report_id,
+               decor_info_id: @door_decor,
+               operation: 0,
+               position: @outside_door
+             }
+           ] = repeated
 
     TestClient.close(o)
   end
