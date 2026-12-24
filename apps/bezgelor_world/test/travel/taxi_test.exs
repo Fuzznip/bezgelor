@@ -554,6 +554,11 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert_receive {:entered, ^pid, position}, 5_000
     refute position == flying.session_data.taxi_flight.destination.position
     assert {:ok, %{position: ^position}} = Instance.get_entity({@gallow, 1}, ctx.guid)
+    # A tick queued before replacement may reach the old connection first.
+    tick = {:taxi_flight, flying.session_data.taxi_flight.ref, :tick}
+    assert {:noreply, ^flying} = Connection.handle_info(tick, flying)
+    assert {:ok, %{position: ^position}} = Instance.get_entity({@gallow, 1}, ctx.guid)
+
     Connection.leave_world(flying)
     assert {:ok, %{position: ^position}} = Instance.get_entity({@gallow, 1}, ctx.guid)
 
