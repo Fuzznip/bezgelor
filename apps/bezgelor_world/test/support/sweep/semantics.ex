@@ -106,6 +106,9 @@ defmodule BezgelorWorld.Sweep.Semantics do
           match?({:ok, _}, Store.get_vehicle_route(vehicle)) ->
         :ride
 
+      projection?(o) ->
+        :quest_script
+
       BezgelorWorld.Scripts.OpeningDoors.scripted_objective?(o.id) ->
         :quest_script
 
@@ -187,6 +190,20 @@ defmodule BezgelorWorld.Sweep.Semantics do
   # ritual is complete" (8994, `BezgelorWorld.Scripts.CalmwaterRitual`).
   defp script_route(o),
     do: if(BezgelorWorld.Script.Registry.owned_objective?(o.id), do: :quest_script)
+
+  # The probe's bar activates a soldier through the script even if the soldier has no interaction prompt.
+  # The normal activation rule still awards credit, so this is not a script-owned objective.
+  defp projection?(o) do
+    with soldier when is_integer(soldier) <- BezgelorWorld.Scripts.DominionReserves.projection_target(o),
+         vehicle when is_integer(vehicle) <- BezgelorWorld.Quest.RemoteProbes.for_quest(o.quest_id),
+         true <- ObjectiveRules.matches?(o, {:activate, soldier}, Relations.target_groups(soldier)) do
+      Enum.any?(BezgelorWorld.Zone.Mounts.bar_spells(%{creature_id: vehicle}), fn spell ->
+        List.keymember?(BezgelorWorld.Script.Registry.lookup(:spell, spell), BezgelorWorld.Scripts.DominionReserves, 0)
+      end)
+    else
+      _ -> false
+    end
+  end
 
   defp event_route(o, ctx) do
     # A kill objective (8, 16) may name a FactionIdGroup: the creatures of its factions

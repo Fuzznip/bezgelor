@@ -54,6 +54,17 @@ defmodule BezgelorWorld.Scripts.DominionReserves do
   @stands_ms 20_000
   @offset_m 4.0
 
+  @doc "The soldier the projection spell uses for this objective, if any."
+  def projection_target(%{quest_id: @quest, id: id}) do
+    {:ok, quest} = BezgelorWorld.Quest.Info.get(@quest)
+
+    Enum.find_value(@copies, fn {soldier, %{step: step}} ->
+      if match?(%{id: ^id}, Enum.at(quest.objectives, step)), do: soldier
+    end)
+  end
+
+  def projection_target(_objective), do: nil
+
   @impl true
   def on_cast(player, _spell, hit, ctx) do
     with %{guid: unit, creature_id: source} <- Enum.find_value(hit, &soldier(ctx, &1)),
