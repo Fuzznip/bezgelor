@@ -7,6 +7,7 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Scripts.CrashedShipRefrigerators
+  alias BezgelorWorld.Zone.ClientSideInteractions
 
   # (The refrigerator's activate spell, 51348, reaches 2 m.)
   for {quest, unit, faction, at} <- [
@@ -40,7 +41,13 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
       out = fn -> creatures_of(zone, CrashedShipRefrigerators.fridgelet(), at, 12.0) end
       assert out.() == []
 
+      # Its spell opens a window of the client (ClientSideInteraction 940): the cast waits for the player to finish it.
       Instance.activate_unit(zone, guid, refrigerator.entity.guid, :cast, 1)
+      <<cast_id::little-32, _::binary>> = await_packet(:server_spell_start)
+      assert out.() == []
+      for answer <- [:started, :succeeded],
+          do: Instance.client_side_interaction(zone, guid, cast_id, ClientSideInteractions.code(answer))
+
       assert eventually(fn -> length(out.()) == 1 end, 10_000)
     end
   end
