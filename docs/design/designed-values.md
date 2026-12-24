@@ -1585,11 +1585,15 @@ Within each area the most gameplay-relevant entries come first.
   runs out, the summoner leaves the zone, or (put into a creature's fight) that fight ends: the
   summoner evades and resets, dies or is gone. A creature with a **creature script** (an
   encounter) puts none: its script places its adds on its own timings and spots and clears them
-  on a reset, so its SummonCreature rows are left to it. dataBits01 and dataBits06 to dataBits09
-  are not read.
+  on a reset, so its SummonCreature rows are left to it (one that only listens is named in
+  `Zone.Summons`). Where dataBits06 is a TelegraphDamage of the row's own spell (70 rows of 30 spells), the spot is that
+  telegraph's, as the caster faces: Divide and Conquer (57345) brings its Spawnlings out 6 m ahead and 6 m to either
+  side, as a retail recording shows (youtube ruuZRgLYlWQ, 15:38 to 15:40; GitHub #3150). The reading is derived: the ids
+  match, and that one spell is seen. dataBits01, dataBits07 to dataBits09 and dataBits06 in its other 22 rows (15
+  spells) are not read.
   The row's durationTime still holds the cast's ServerSpellFinish (and with it a ground cast's
   field unit). Basis: the 1,951 rows (`spell/summons.ex`). Where: `spell/summons.ex`
-  (`@undated_ms`), `zone/summons.ex`. Status: designed.
+  (`@undated_ms`), `zone/summons.ex`. Status: derived (the telegraphs' spots), designed (the rest).
 - **The Settler's Campfire goes at the placed point** (2026-12-12): SettlerCampfire (0x69, no
   NexusForever handler; only the three tiers of Spell4Base 18975, Spell4 32759, 32771, 32772) puts
   the fire of the row's tier (dataBits00 0, 1, 2: Creature2 28142, 28161, 28162 "Settler's
