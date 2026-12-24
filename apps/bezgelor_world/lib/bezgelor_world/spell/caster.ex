@@ -87,7 +87,8 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:teleport_unit, guid, position}` - a Teleport moves a creature within its zone
     * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
-      the jump), for players and for creatures that opt in (`delay_proxies`)
+      the jump), for players and for creatures that opt in (`delay_proxies`);
+      or a player's Proxy effect that waits for its spell's missile
     * `{:impact, delay_ms, target_guid, actions, blocked}` - a hit the client times by the
       spell's missile or the caster's animation (`BezgelorWorld.Spell.HitTiming`): perform
       `actions` (the damage or heal, its combat log, the threat) after the delay, when the
@@ -99,7 +100,8 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:spawn_field_unit, field}` / `{:despawn_field_unit, guid}` - a ground-targeted cast's
       invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
       cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
-      cast ends; `{:despawn_field_unit, guid, ms}` removes it after a delay (a circle still drawn there)
+      cast ends; `{:despawn_field_unit, guid, ms}` removes it after a delay (a proxied cast
+      still to come, or a circle still drawn there)
     * `{:summon_trap, owner_guid, trap}` - a SummonTrap effect (`BezgelorWorld.Spell.Traps`):
       the zone places the trap unit and casts its spell for the owner when a foe comes near
     * `{:summon_creature, owner_guid, summon}` - a SummonCreature effect (`BezgelorWorld.Spell.Summons`):
@@ -1587,8 +1589,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
   # ServerSpellFinish, or when it ends without running to its end. (`entry` is a cast or its
-  # `finishing` entry.) With a circle of a cast it proxied still drawn at the unit (`field_circle_ms/2`), it goes
-  # when that is over.
+  # `finishing` entry.) While a cast it proxied at the unit is still to come, or its circle still drawn
+  # there (`field_circle_ms/2`), the unit stays.
   defp field_unit_gone(%{field_circle_ms: ms} = entry) when ms > 0 do
     for {:despawn_field_unit, guid} <- field_unit_gone(Map.delete(entry, :field_circle_ms)),
         do: {:despawn_field_unit, guid, ms}
@@ -1605,35 +1607,44 @@ defmodule BezgelorWorld.Spell.Caster do
   defp owned_field_unit(%{owns_field_unit: true, field_unit: %{guid: guid}}), do: guid
   defp owned_field_unit(_cast), do: nil
 
-  # How long the circles of the casts `proxies` at the field unit of `cast` are drawn there, in ms from now. The client
+  # How long the casts `proxies` still need the field unit of `cast`, in ms from now: until a cast still to come goes
+  # off
+  # (its row's delayTime, its missile's flight), then its cast time and as long as its circles are drawn there, or, with
+  # no circle, at most `@field_unit_lead_ms` more. The client
   # draws a TelegraphDamage row with 0x1000 (without 0x4000 and 0x140) at the InitialPosition of a unit it knows, and
   # looks the unit up again in every frame (WildStar64.exe 0x140547837, 0x14054b320): with the unit gone as the GOOP
   # Cannon's shot (69964, row 2120, 1 s) started, its circle was not drawn. A recording of the beta has the circle at
   # the point for more than a second after the goop landed (https://www.youtube.com/watch?v=RmmguYW-61w&t=291).
+  @field_unit_lead_ms 100
   @telegraph_at_initial_position 0x1000
   @telegraph_not_there 0x4140
   @telegraph_drawn 0xC
   defp field_circle_ms(%{owns_field_unit: true, field_unit: %{guid: guid}}, proxies) do
     for %{target_id: ^guid, spell4_id: id} = proxied <- proxies,
         {:ok, spell4} <- [Store.get(:spells, id)],
-        row <- Store.get_spell4_telegraphs(id),
+        reduce: 0 do
+      longest ->
+        # (a cast still to come, its missile in the air, needs the unit too)
+        delay = Map.get(proxied, :proxy_delay_ms, 0)
+        drawn = drawn_at_target_ms(id)
+        max(longest, delay + if(drawn > 0, do: (Map.get(spell4, :cast_time) || 0) + drawn, else: min(delay, @field_unit_lead_ms)))
+    end
+  end
+
+  defp field_circle_ms(_cast, _proxies), do: 0
+
+  # How long the client draws `spell4_id`'s circles at the InitialPosition of its primary target.
+  defp drawn_at_target_ms(spell4_id) do
+    for row <- Store.get_spell4_telegraphs(spell4_id),
         flags = Map.get(row, :telegraphDamageFlags) || 0,
         target = Map.get(row, :targetTypeFlags) || 0,
         Bitwise.band(flags, @telegraph_at_initial_position) != 0,
         Bitwise.band(flags, @telegraph_not_there) == 0,
         target == 0 or Bitwise.band(target, 0x2) != 0,
         Bitwise.band(Map.get(row, :displayFlags) || 0, @telegraph_drawn) != 0,
-        reduce: 0 do
-      longest ->
-        max(
-          longest,
-          Map.get(proxied, :proxy_delay_ms, 0) + (Map.get(spell4, :cast_time) || 0) +
-            (Map.get(row, :telegraphTimeEndMs) || 0)
-        )
-    end
+        reduce: 0,
+        do: (longest -> max(longest, Map.get(row, :telegraphTimeEndMs) || 0))
   end
-
-  defp field_circle_ms(_cast, _proxies), do: 0
 
   # A player's press of a spell (Spell4Base) whose cast bar is still running
   # doesn't cast it again, and never cancels the cast under way: a cast can't
@@ -3383,6 +3394,20 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec stationary_drift_m() :: number()
   def stationary_drift_m,
     do: Application.get_env(:bezgelor_world, :stationary_cast_drift_m, @stationary_drift_m)
+
+  @doc """
+  A delayed Proxy (`{:delayed_cast, ...}`) whose caster died before it was due: it is not cast. The cast that set it
+  off no longer waits for it, and the unit it would have placed itself (an empty-point shot's) goes.
+  """
+  @spec drop_delayed(t(), request()) :: {t(), [action()]}
+  def drop_delayed(caster, request) do
+    {caster, actions} = release_parents(caster, [request], [])
+
+    case request do
+      %{places_field_unit: true, field_unit: %{guid: guid}} -> {caster, actions ++ [{:despawn_field_unit, guid}]}
+      _ -> {caster, actions}
+    end
+  end
 
   # Casts that were cancelled no longer keep the casts that proxied them.
   defp release_parents(caster, casts, actions) do
@@ -6860,7 +6885,10 @@ defmodule BezgelorWorld.Spell.Caster do
             |> proxied_spell()
             |> Map.merge(target)
             |> Map.put(:proxy_effect_id, effect_id)
-            |> Map.put(:proxy_delay_ms, proxy_delay(effect, spell4))
+            |> Map.put(
+              :proxy_delay_ms,
+              proxy_delay(effect, spell4) + missile_delay(effect, spell4, caster_unit, Map.get(t.unit, :position))
+            )
             |> with_caster_prerequisite(deferred)
           ]
       else
@@ -7170,8 +7198,32 @@ defmodule BezgelorWorld.Spell.Caster do
   defp proxy_delay(effect, spell4),
     do: max((Map.get(effect, :delayTime) || 0) - effect_delay(spell4), 0)
 
-  # A Proxy row's caster prerequisite (dataBits06) is tested when the proxy goes off: a delayed
-  # proxy carries it to its cast (`cast/4`), which casts nothing when it no longer holds. Tested
+  # The flight of the missile a player's Proxy row waits for (`HitTiming.proxy_timing/3`), to where the row lands: the
+  # Mortar Strike's blast comes as the shell does. Not waited for (docs/design/designed-values.md, "A missile's
+  # flight before a proxied hit"): a row with the caster among its targets, and one whose spell gives its caster a
+  # class resource and nothing else (a Psi Point): a queued finisher would go off before it (GitHub #1488). A creature's
+  # cast does not wait (GitHub #303).
+  defp missile_delay(effect, spell4, %{type: :player, position: {_, _, _} = from} = unit, {_, _, _} = to) do
+    with 0 <- Bitwise.band(Map.get(effect, :targetFlags, 0) || 0, @target_caster),
+         %{} = timing <- HitTiming.proxy_timing(effect, spell4, unit),
+         false <- own_resource?(Map.get(effect, :dataBits00, 0)) do
+      HitTiming.impact_ms(timing, from, to)
+    else
+      _ -> 0
+    end
+  end
+
+  defp missile_delay(_effect, _spell4, _unit, _to), do: 0
+
+  defp own_resource?(spell4_id) do
+    rows = Store.get_spell4_effects(spell4_id)
+
+    rows != [] and Enum.all?(rows, &(Map.get(&1, :targetFlags) == @target_caster)) and
+      Enum.any?(rows, &(Map.get(&1, :effectType) == @effect_vital_modifier))
+  end
+
+  # A Proxy row's caster prerequisite (dataBits06) is tested when the proxy goes off: a proxy
+  # delayed by its row's delayTime carries it to its cast (`cast/4`), which casts nothing when it no longer holds. Tested
   # when the row ran, a prerequisite on what an earlier proxy of the same cast puts on could never
   # hold: Tactical Retreat 38912 proxies its 2 s stealth 38913 at 250 ms and "Stealth - Stalker -
   # On" 38784 at 2000 ms under 30001 (SpellObj group 512, a group of 38913), so the lasting stealth
@@ -7292,7 +7344,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # casts 69964, whose 5 m circle lands there. Designed: retail put an invisible unit at the point
   # (Spell4Base creature2IdPositionalAoe, Creature2 "Invisible Unit for Field Spell Visuals") as the
   # cast's primary target; until that unit exists, the point stands in for it for Proxy rows only.
-  defp ground_proxies(spell4, %{ground_position: {_, _, _}}, targets, unit, params) do
+  defp ground_proxies(spell4, %{ground_position: {_, _, _} = point}, targets, unit, params) do
     if Enum.any?(targets, &(Bitwise.band(&1.flags, @target_primary) != 0)) do
       []
     else
@@ -7308,7 +7360,10 @@ defmodule BezgelorWorld.Spell.Caster do
           do:
             effect
             |> proxied_spell()
-            |> Map.put(:proxy_delay_ms, proxy_delay(effect, spell4))
+            |> Map.put(
+              :proxy_delay_ms,
+              proxy_delay(effect, spell4) + missile_delay(effect, spell4, unit, point)
+            )
             |> with_caster_prerequisite(deferred)
     end
   end
@@ -7322,8 +7377,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # The spell's base names a positional unit (Spell4Base creature2IdPositionalAoe). As for a ground
   # cast (Spell.FieldUnit), a cast that found no foe places that unit at the point and casts the
   # AoE at it, and the unit goes when that cast finishes. The unit is placed with the cast and the
-  # AoE is cast `@field_unit_lead_ms` later: cast in the same instant, the client dropped the first
-  # one. Proxy rows in `@not_at_empty_point` reward a foe hit and are not cast at the point.
+  # AoE is cast at least `@field_unit_lead_ms` later (after its missile's flight, when that is longer): cast in the
+  # same instant, the client dropped the first one. Proxy rows in `@not_at_empty_point` reward a foe hit and are not
+  # cast at the point.
   #
   # Empty-point shots are kept to the spells listed.
   @shots_at_empty_point [
@@ -7354,7 +7410,6 @@ defmodule BezgelorWorld.Spell.Caster do
   ]
   # Focus Point Add (Pyrokinetic Flame's Focus per foe hit)
   @not_at_empty_point [30_900]
-  @field_unit_lead_ms 100
 
   defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, proxies, telegraphs, %{type: :player} = unit, params)
        when base in @shots_at_empty_point do
@@ -7390,7 +7445,11 @@ defmodule BezgelorWorld.Spell.Caster do
               field_spawned: true,
               ground_position: field.position,
               target_position: field.position,
-              proxy_delay_ms: max(proxy_delay(effect, spell4), @field_unit_lead_ms)
+              proxy_delay_ms:
+                max(
+                  proxy_delay(effect, spell4) + missile_delay(effect, spell4, unit, point),
+                  @field_unit_lead_ms
+                )
             })
     else
       _ -> []

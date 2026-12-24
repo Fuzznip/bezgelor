@@ -4385,8 +4385,8 @@ defmodule BezgelorWorld.Zone.Instance do
        update_finishing_caster(state, guid, &BezgelorWorld.Zone.SpellFinish.due(state, &1, guid, cast_id))}
 
   # A player's delayed Proxy (Spell.Caster `{:delayed_cast, ...}`): cast from where the player
-  # is now (Leap's landing). A player who left, logged out or died meanwhile casts nothing
-  # (update_caster/3 skips them).
+  # is now (Leap's landing). A player who left or logged out meanwhile casts nothing; nor does one who is dead, whose
+  # parent cast still finishes.
   def handle_info({:spell_delayed_cast, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
     spell4 = Map.get(request, :spell4_id) || Map.get(request, :spell4_base_id)
@@ -4401,7 +4401,13 @@ defmodule BezgelorWorld.Zone.Instance do
       parent_spell4_id: Map.get(request, :parent_spell4_id)
     })
 
-    {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+    case state.player_info[guid] do
+      %{ghost: ghost} when not is_nil(ghost) ->
+        {:noreply, update_finishing_caster(state, guid, &Caster.drop_delayed(&1, request))}
+
+      _ ->
+        {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+    end
   end
 
   # A player's missile reached its target (Spell.Caster `{:impact, ...}`): the hit lands now on a
@@ -10892,11 +10898,12 @@ defmodule BezgelorWorld.Zone.Instance do
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 
-  # A field unit whose cast is over, with a circle still drawn at it (`Caster.field_circle_ms/2`).
+  # A field unit whose cast is over, with a proxied cast still to come or a circle still drawn at it
+  # (`Caster.field_circle_ms/2`).
   defp perform_spell_action(_state, _guid, _info, {:despawn_field_unit, unit_id, delay_ms}),
     do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
 
-  # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
+  # A Proxy effect that waits (its own delay, as Leap's landing hit, or its spell's missile): cast when that runs out.
   defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
     do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
 
