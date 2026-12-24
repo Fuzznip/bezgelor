@@ -131,6 +131,15 @@ defmodule BezgelorWorld.WorldManager do
     GenServer.call(__MODULE__, {:track_entry, {kind, account, id}, ref, zone_key})
   end
 
+  @doc "The same character's visit in another zone, read under the account lock before admission."
+  @spec other_visit(map(), zone_key()) :: {zone_key(), pid(), reference()} | nil
+  def other_visit(%{account_id: account, character_id: id}, zone_key) do
+    case :ets.lookup(@entries_table, {:visit, account, id}) do
+      [{_, pid, ref, _, old_zone}] when old_zone != zone_key -> {old_zone, pid, ref}
+      _ -> nil
+    end
+  end
+
   @doc "Does this connection own the exact selection, visit or active account visit?"
   @spec owns_entry?(entry_kind() | :active, map()) :: boolean()
   def owns_entry?(kind, %{account_id: account, character_id: id, character: %{id: id}, map_entry_ref: ref})

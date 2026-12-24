@@ -84,6 +84,7 @@ defmodule BezgelorWorld.Zone.Instance do
     VehicleSeats
   }
 
+  alias BezgelorWorld.Zone.Admission
   alias BezgelorWorld.Zone.EmptyZone
   alias BezgelorWorld.Zone.SlowMessages
   alias BezgelorWorld.Zone.TickPhases
@@ -243,16 +244,20 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Client API
 
+  # As in EnteredWorldHandler. All direct callers share one deadline per zone start.
+  @load_timeout_ms 60_000
+
   @doc """
   Start a zone instance.
   """
   def start_link(opts) do
     zone_id = Keyword.fetch!(opts, :zone_id)
     instance_id = Keyword.fetch!(opts, :instance_id)
+    loading = {:loading, System.monotonic_time(:millisecond) + @load_timeout_ms}
 
     # A message that holds the zone up too long is logged with its kind (Zone.SlowMessages).
     GenServer.start_link(__MODULE__, opts,
-      name: via_tuple(zone_id, instance_id),
+      name: {:via, Registry, {BezgelorWorld.ZoneRegistry, {zone_id, instance_id}, loading}},
       debug: SlowMessages.debug_options(zone_id, instance_id)
     )
   end
@@ -298,6 +303,56 @@ defmodule BezgelorWorld.Zone.Instance do
   @airborne_timeout_ms 100
 
   @doc """
+  Ask the zone to send the caller `{:zone_loaded, ref}` once it has loaded (at once when it has). Returns
+  `ref`, which also monitors the zone. For world entry: a zone answers nothing before it has loaded.
+  """
+  @spec notify_loaded(pid()) :: reference()
+  def notify_loaded(zone) do
+    ref = Process.monitor(zone)
+    GenServer.cast(zone, {:notify_loaded, self(), ref})
+    ref
+  end
+
+  # Direct callers can arrive as soon as init returns. Only the caller waits,
+  # and only while the registry still says this instance is loading. Use the
+  # same PID for both calls so a restart cannot redirect a pending entry.
+  defp call_when_loaded({zone_id, instance_id} = key, request) do
+    case Registry.lookup(BezgelorWorld.ZoneRegistry, key) do
+      [{pid, status}] ->
+        await_loaded(pid, status)
+        GenServer.call(pid, request, @call_timeout)
+
+      [] ->
+        server = via_tuple(zone_id, instance_id)
+        exit({:noproc, {GenServer, :call, [server, request, @call_timeout]}})
+    end
+  end
+
+  defp call_when_loaded(pid, request) when is_pid(pid) do
+    await_loaded(pid)
+    GenServer.call(pid, request, @call_timeout)
+  end
+
+  @doc "Wait for this zone's remaining startup budget before taking a world entry lock."
+  @spec await_loaded(pid()) :: :ok
+  def await_loaded(pid) when is_pid(pid) do
+    with [key] <- Registry.keys(BezgelorWorld.ZoneRegistry, pid),
+         [status] <- Registry.values(BezgelorWorld.ZoneRegistry, key, pid) do
+      await_loaded(pid, status)
+    end
+
+    :ok
+  end
+
+  # A monitored call ends on death or timeout and drops any late reply.
+  defp await_loaded(pid, {:loading, deadline}) do
+    remaining = max(0, deadline - System.monotonic_time(:millisecond))
+    :ok = GenServer.call(pid, :await_loaded, remaining)
+  end
+
+  defp await_loaded(_pid, _count), do: :ok
+
+  @doc """
   Register a player (owned by `connection`) in the zone.
 
   `character` is the character record used to describe the player to others
@@ -305,12 +360,8 @@ defmodule BezgelorWorld.Zone.Instance do
   ServerEntityCreate and this player is sent theirs.
   """
   @spec enter({non_neg_integer(), instance_id()}, Entity.t(), map(), pid()) :: :ok
-  def enter({zone_id, instance_id}, %Entity{type: :player} = entity, character, connection) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:enter, entity, character, connection},
-      @call_timeout
-    )
+  def enter({_, _} = zone, %Entity{type: :player} = entity, character, connection) do
+    call_when_loaded(zone, {:enter, entity, character, connection})
   end
 
   @doc """
@@ -318,9 +369,10 @@ defmodule BezgelorWorld.Zone.Instance do
   remaining_ms}`) from the instance the player left (`transfer_out/4`).
   Transfers can also carry shared cooldowns and spent charge pools.
   The map entry reference scopes ability inventory changes to this visit.
+  Initial entry goes through `login/6` instead.
   """
   def enter(
-        {zone_id, instance_id},
+        zone,
         %Entity{type: :player} = entity,
         character,
         connection,
@@ -328,10 +380,9 @@ defmodule BezgelorWorld.Zone.Instance do
         map_entry_ref \\ nil,
         spell_state \\ %{}
       ) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:enter, entity, character, connection, cooldowns, map_entry_ref, spell_state},
-      @call_timeout
+    call_when_loaded(
+      zone,
+      {:enter, entity, character, connection, cooldowns, map_entry_ref, spell_state}
     )
   end
 
@@ -399,12 +450,9 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.call(via_tuple(zone_id, instance_id), {:leave_status, guid, connection}, @call_timeout)
   end
 
-  @doc "Retire only the visit displaced by a login in a different zone."
-  @spec leave_visit({non_neg_integer(), instance_id()}, non_neg_integer(), pid(), reference()) :: :ok
-  def leave_visit({zone_id, instance_id}, guid, connection, ref) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:leave_visit, guid, connection, ref}, @call_timeout)
-  catch
-    :exit, {reason, _call} when reason in [:noproc, :normal, :shutdown] -> :ok
+  @doc "Admit a login on the exact ready PID, sharing the call budget across both zones."
+  def login(zone, key, entity, character, session, spells) do
+    Admission.enter(zone, key, entity, character, session, spells, @call_timeout)
   end
 
   @doc """
@@ -1628,23 +1676,19 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc "Creatures within range of a position (`include_dead`: corpses too)."
   @spec creatures_in_range({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
           [map()]
-  def creatures_in_range({zone_id, instance_id}, position, range, include_dead \\ false) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:creatures_in_range, position, range, include_dead},
-      @call_timeout
-    )
+  def creatures_in_range({_, _} = zone, position, range, include_dead \\ false) do
+    call_when_loaded(zone, {:creatures_in_range, position, range, include_dead})
   end
 
   @doc """
   `creatures_in_range/4` as a player's view needs them (`Zone.Creatures.view_state/1`): without
   their patrols' waypoint lists, which the reply would copy into the connection.
   """
-  @spec creatures_in_view({non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
+  @spec creatures_in_view(pid() | {non_neg_integer(), instance_id()}, tuple(), float(), boolean()) ::
           [map()]
-  def creatures_in_view({zone_id, instance_id}, position, range, include_dead \\ false) do
+  def creatures_in_view(zone, position, range, include_dead \\ false) do
     GenServer.call(
-      via_tuple(zone_id, instance_id),
+      view_target(zone),
       {:creatures_in_view, position, range, include_dead},
       @call_timeout
     )
@@ -1679,12 +1723,15 @@ defmodule BezgelorWorld.Zone.Instance do
   not show (`Zone.VisibilityGates`) and those they used up. Empty when the instance isn't
   running or the player isn't in it.
   """
-  @spec hidden_units({non_neg_integer(), instance_id()}, non_neg_integer()) :: MapSet.t()
-  def hidden_units({zone_id, instance_id}, guid) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:hidden_units, guid}, @call_timeout)
+  @spec hidden_units(pid() | {non_neg_integer(), instance_id()}, non_neg_integer()) :: MapSet.t()
+  def hidden_units(zone, guid) do
+    GenServer.call(view_target(zone), {:hidden_units, guid}, @call_timeout)
   catch
     :exit, _ -> MapSet.new()
   end
+
+  defp view_target(pid) when is_pid(pid), do: pid
+  defp view_target({zone_id, instance_id}), do: via_tuple(zone_id, instance_id)
 
   @doc "A creature of this instance, or nil (also nil if the instance isn't running)."
   @spec get_creature({non_neg_integer(), instance_id()}, non_neg_integer()) :: map() | nil
@@ -1743,13 +1790,7 @@ defmodule BezgelorWorld.Zone.Instance do
   Get zone info.
   """
   @spec info(pid() | {non_neg_integer(), instance_id()}) :: map()
-  def info(instance) when is_pid(instance) do
-    GenServer.call(instance, :info, @call_timeout)
-  end
-
-  def info({zone_id, instance_id}) do
-    GenServer.call(via_tuple(zone_id, instance_id), :info, @call_timeout)
-  end
+  def info(instance), do: call_when_loaded(instance, :info)
 
   # Server Callbacks
 
@@ -1760,9 +1801,6 @@ defmodule BezgelorWorld.Zone.Instance do
     zone_id = Keyword.fetch!(opts, :zone_id)
     instance_id = Keyword.fetch!(opts, :instance_id)
     zone_data = Keyword.get(opts, :zone_data, %{})
-
-    # Note: Registration with metadata happens via the :via tuple in start_link
-    # The Registry stores metadata as the value during registration
 
     state = %{
       zone_id: zone_id,
@@ -1813,8 +1851,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_continue(:load_spawns, state) do
-    # Creatures are this instance's own (a large world takes well under a
-    # second).
+    # Started by a player while the server still builds the tables every zone reads: they come first.
+    BezgelorWorld.StartUp.await_tables()
+
+    # Creatures are this instance's own.
     loading_started_ms = System.monotonic_time(:millisecond)
     {_count, zone_creatures} = BezgelorWorld.Zone.InstanceHooks.load_spawns(state)
     spawns_done_ms = System.monotonic_time(:millisecond)
@@ -1875,6 +1915,14 @@ defmodule BezgelorWorld.Zone.Instance do
         "scripts #{loaded_ms - indexes_done_ms})"
     )
 
+    # Replace :loading with the initial count only after all indexes and scripts are ready.
+    {:noreply, publish_player_count(state)}
+  end
+
+  # Handled after `:load_spawns`, like every message.
+  @impl true
+  def handle_cast({:notify_loaded, pid, ref}, state) do
+    send(pid, {:zone_loaded, ref})
     {:noreply, state}
   end
 
@@ -3119,6 +3167,10 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Like :notify_loaded, this cannot reply until :load_spawns returns.
+  @impl true
+  def handle_call(:await_loaded, _from, state), do: {:reply, :ok, state}
+
   # A player uses an item whose ItemSpecial casts `request` (BezgelorWorld.Handler.ItemUseHandler):
   # the item special's prerequisite is checked on the player's spell unit, then the
   # cast goes through the normal path (cooldowns, costs, global cooldown). Replies
@@ -3216,11 +3268,66 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Answer the login on this PID without displacing its current player.
+  def handle_call({:enter, _, %{prepare_login: timer}, _, _, _, _}, _from, state) do
+    reply = if Admission.current?(timer), do: :ready, else: {:error, :ability_entry_expired}
+    {:reply, reply, state}
+  end
+
+  def handle_call({:check_visit, guid, connection, ref}, _from, state) do
+    case state.player_info[guid] do
+      %{connection: ^connection, map_entry_ref: ^ref} -> {:reply, :present, state}
+      _ -> {:reply, :absent, state}
+    end
+  end
+
+  # The old zone may now commit this entry. We will not check the
+  # selection timer again after it has removed the incumbent.
+  def handle_call(
+        {:enter, _, _, connection, _, _, _, %{handover: true} = guard},
+        {connection, _},
+        state
+      ) do
+    reply = if Admission.live?(guard, connection), do: :drain, else: {:error, :login_cancelled}
+    {:reply, reply, state}
+  end
+
+  def handle_call(
+        {:enter, entity, character, connection, cooldowns, ref, spells, guard},
+        {connection, _} = from,
+        state
+      ) do
+    if Admission.take?(guard, connection, character.id) do
+      request = {:enter, entity, character, connection, cooldowns, ref, spells}
+      handle_call({:install_login, request, guard}, from, state)
+    else
+      {:reply, {:error, :login_cancelled}, state}
+    end
+  end
+
+  def handle_call(
+        {:install_login, {:enter, entity, character, connection, cooldowns, ref, spells}, guard},
+        {connection, _} = from,
+        state
+      ) do
+    if guard.zone == self() and :atomics.get(guard.gate, 1) == 1 and
+         Process.alive?(connection) and Process.alive?(guard.tracker) do
+      check_replacement(state.player_info[entity.guid], connection)
+      character = Map.put(character, :login_tracker, {guard.tracker, guard.gate})
+      handle_call({:enter, entity, character, connection, cooldowns, ref, spells}, from, state)
+    else
+      {:reply, {:error, :login_cancelled}, state}
+    end
+  end
+
   def handle_call(
         {:enter, entity, character, connection, cooldowns, map_entry_ref, spell_state},
         _from,
         state
       ) do
+    {login_calls, character} = Map.pop(character, :login_calls)
+    {tracker, character} = Map.pop(character, :login_tracker)
+
     # The character's unit on another connection (one that is lost and not timed out yet, or a second client)
     # goes, for the other players too: a character has one unit in a zone.
     state =
@@ -3261,6 +3368,10 @@ defmodule BezgelorWorld.Zone.Instance do
     # below; ServerEntityCreate only had a placeholder.
     max_health = player_max_health(properties, entity)
     entity = %{entity | health: max_health, max_health: max_health}
+
+    # The timer has passed its check. Only now apply the communicator
+    # actions sent during login, to the very log the entry hooks will use.
+    {quests, changes} = PlayerQuests.load(character, login_calls || [])
 
     info = %{
       connection: connection,
@@ -3303,7 +3414,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # When it entered (the resource decay clock's start, Vital.decay/5).
       entered_at: System.monotonic_time(:millisecond),
       # The quest log (NexusForever QuestManager), from the quest store.
-      quests: PlayerQuests.load(character),
+      quests: quests,
       # Paths, path XP and path missions (PlayerPaths), from the path store.
       path: PlayerPaths.load(character)
     }
@@ -3332,6 +3443,20 @@ defmodule BezgelorWorld.Zone.Instance do
         players: MapSet.put(state.players, entity.guid),
         player_info: Map.put(state.player_info, entity.guid, info)
     }
+
+    # A login follows the new connection only once the unit is installed.
+    # Entry hooks below publish progress and read its reputation cache.
+    # Transfers already have a tracker and direct zone calls have none.
+    reply =
+      if login_calls do
+        {pid, gate} = tracker
+        Progress.follow_login(pid, connection, gate)
+        Progress.send_initial(character.id)
+        Progress.attach_zone(character.id, {state.zone_id, state.instance_id}, entity.guid)
+        {:ok, map_size(quests.quests), changes ++ BezgelorWorld.Quest.Abilities.entry_packets(quests)}
+      else
+        :ok
+      end
 
     Enum.each(recharge_actions, &perform_spell_action(state, entity.guid, info, &1))
     state = publish_player_count(state)
@@ -3461,7 +3586,7 @@ defmodule BezgelorWorld.Zone.Instance do
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
     )
 
-    {:reply, :ok, state}
+    {:reply, reply, state}
   end
 
   @impl true
@@ -3472,14 +3597,19 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_call({:leave_visit, guid, connection, ref}, from, state) do
+  def handle_call({:leave_visit, guid, connection, ref, guard}, {caller, _}, state) do
     case state.player_info[guid] do
-      %{connection: ^connection, map_entry_ref: ^ref} ->
-        {:reply, _, state} = handle_call({:leave_status, guid}, from, state)
-        {:reply, :ok, state}
+      %{connection: ^connection, map_entry_ref: ^ref, character: character} ->
+        if Admission.take?(guard, caller, character.id) do
+          check_replacement(state.player_info[guid], caller)
+          {:reply, _, state} = leave_player(state, guid, :replaced)
+          {:reply, :retired, state}
+        else
+          {:reply, {:error, :login_cancelled}, state}
+        end
 
       _ ->
-        {:reply, :ok, state}
+        {:reply, :absent, state}
     end
   end
 
@@ -3490,27 +3620,8 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # `leave_status` is the logout and disconnect path (`BezgelorProtocol.Connection.leave_zone/1`), and where a
-  # player's god mode ends (`BezgelorWorld.GodMode`). A move to another zone is `leave/2`: the same drop
-  # (`leave_for_move`), which leaves god mode on, as it holds across zones.
-  def handle_call({:leave_status, guid}, from, state) do
-    reply = handle_call({:leave_for_move, guid}, from, state)
-    if match?({:reply, {:ok, _, _}, _}, reply), do: BezgelorWorld.GodMode.set(guid, false)
-    reply
-  end
-
-  def handle_call({:leave_for_move, guid}, _from, state) do
-    case Map.get(state.entities, guid) do
-      %Entity{type: :player} = entity ->
-        place = BezgelorWorld.Zone.FallDamage.place(state, guid)
-        GroupHooks.left(get_in(state.player_info, [guid, :character]))
-        state = ScriptHooks.player_logout(state, guid, &script_effect/2)
-        {:reply, {:ok, entity, place}, drop_player(state, guid, :disconnect, :logout)}
-
-      _ ->
-        {:reply, :error, state}
-    end
-  end
+  def handle_call({:leave_status, guid}, _from, state), do: leave_player(state, guid, :logout)
+  def handle_call({:leave_for_move, guid}, _from, state), do: leave_player(state, guid, :move)
 
   @impl true
   def handle_call({:bar_button, guid, b}, _from, state) do
@@ -4622,6 +4733,32 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_info(_msg, state), do: {:noreply, state}
+
+  # Once retired, the incumbent can no longer play. Let its own connection
+  # check the outcome after the account lock is released, even on caller death.
+  defp check_replacement(%{connection: pid, map_entry_ref: ref}, caller)
+       when is_pid(pid) and pid != caller and is_reference(ref) do
+    send(pid, {:visit_retired, ref})
+  end
+
+  defp check_replacement(_, _), do: :ok
+
+  defp leave_player(state, guid, reason) do
+    case Map.get(state.entities, guid) do
+      %Entity{type: :player} = entity ->
+        place = BezgelorWorld.Zone.FallDamage.place(state, guid)
+        # A replacement stays online across the handover.
+        unless reason == :replaced, do: GroupHooks.left(get_in(state.player_info, [guid, :character]))
+        state = ScriptHooks.player_logout(state, guid, &script_effect/2)
+        state = drop_player(state, guid, :disconnect, :logout)
+        # God mode holds across a move but ends on logout and replacement.
+        unless reason == :move, do: BezgelorWorld.GodMode.set(guid, false)
+        {:reply, {:ok, entity, place}, state}
+
+      _ ->
+        {:reply, :error, state}
+    end
+  end
 
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason, transition \\ :leave) do
