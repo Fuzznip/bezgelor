@@ -6895,7 +6895,10 @@ defmodule BezgelorWorld.Spell.Caster do
   # (60225, "Detonate triggers upon taking damage that would normally cause death", Spell4 60169's
   # tier text). When the holder is the Medic who cast the probes, the primary target is the caster
   # and the proxies went out with no target: the detonation healed no one and left the probes on.
-  @self_proxy_rows [209_364, 209_365]
+  # Flash's detonation of the probes, from their fourth tier, has the same shape (GitHub #2911):
+  # Flash casts "Mending Probes - Detonate Holder" (70756) at each holder, the Medic included, and
+  # its five rows, one for each rank of the probes, cast the detonations 60221 to 60225.
+  @self_proxy_rows [209_364, 209_365, 180_595, 180_596, 180_597, 180_598, 180_599]
 
   defp self_proxy?(%{id: id}, _target, _caster_unit, _spell4) when id in @self_proxy_rows, do: true
 
