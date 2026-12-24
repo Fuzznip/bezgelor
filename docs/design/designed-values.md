@@ -15173,8 +15173,9 @@ are not listed.
   15 spells of one RestedXpDecorBonus effect (109, a float 0.2 / 0.4 / 0.6 by
   size, five categories Comfort, Lighting, Aroma, Ambience, Pride). Designed:
   **all placed decor counts (the tables don't say which is inside); a player
-  inside the house (position x and z below -10,000, the interiors being at
-  about -20,000 to -31,000) has the distinct spells cast on it as lasting
+  inside the house (50 m or more under the plot's ground and above the void: every
+  interior is some hundred metres below its house, `Housing.Doors.in_house?/2`) has the
+  distinct spells cast on it as lasting
   passives; per category the best counts, the categories add up (at most
   3.0); its rested pool grows at the offline rate (5 % of the level's XP span
   per hour) times 1 + bonus, up to 1.5 levels, checked every 30 s and saved with

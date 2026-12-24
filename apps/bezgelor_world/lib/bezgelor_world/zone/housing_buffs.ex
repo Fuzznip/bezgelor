@@ -5,7 +5,8 @@ defmodule BezgelorWorld.Zone.HousingBuffs do
 
   A timer (`{:housing, :interior_tick}`, every 30 s; `config :bezgelor_world,
   :housing_buff_tick_ms`) looks at every player in the residence. A player whose
-  position is inside a house (`Housing.Plugs.interior?/1`):
+  position is inside the house (`Zone.HousingDoors.in_house?/2`: the client has the
+  interior under the house, at the same x and z):
 
     * gets the spells of the residence's decor buffs (`spell4IdInteriorBuff`)
       cast on it as lasting passives, the way class passives are
@@ -21,8 +22,8 @@ defmodule BezgelorWorld.Zone.HousingBuffs do
   """
 
   alias BezgelorProtocol.RestedXp
-  alias BezgelorWorld.Housing.{Buffs, Plugs}
-  alias BezgelorWorld.Zone.HousingHooks
+  alias BezgelorWorld.Housing.Buffs
+  alias BezgelorWorld.Zone.{HousingDoors, HousingHooks}
 
   require Logger
 
@@ -58,7 +59,7 @@ defmodule BezgelorWorld.Zone.HousingBuffs do
     state =
       Enum.reduce(state.player_info, state, fn {guid, _info}, st ->
         case st.entities[guid] do
-          %{position: position} -> player(st, guid, Plugs.interior?(position), spells, bonus, seconds)
+          %{position: position} -> player(st, guid, HousingDoors.in_house?(r, position), spells, bonus, seconds)
           _ -> st
         end
       end)

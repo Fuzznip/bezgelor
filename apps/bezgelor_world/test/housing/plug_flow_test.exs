@@ -776,8 +776,9 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert Map.get(buffs, oguid) == nil
     assert pool.() == before
 
-    # Into the house: the decor's spell goes on, the pool grows; the event says so.
-    Instance.update_entity_position(key, oguid, {-30_465.0, -1221.0, -30_464.0})
+    # Into the house (the Cozy Cassian's place inside, `HouseFloorTest`): the decor's spell goes on, the pool
+    # grows; the event says so.
+    Instance.update_entity_position(key, oguid, {1482.4, -811.4, 1444.5})
     wait_until(fn -> match?({:ok, %{^oguid => %{spells: [^spell]}}}, call(key, :interior)) end, 3_000)
     assert_receive {:event, :housing_interior_buffs, %{residence_id: ^rid, spells: [^spell], entered: true, rested_bonus: bonus}}
     assert bonus > 0.19
