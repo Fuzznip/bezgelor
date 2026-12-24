@@ -368,6 +368,8 @@ defmodule BezgelorWorld.Zone.Instance do
   remaining_ms}`) from the instance the player left (`transfer_out/4`).
   Transfers can also carry shared cooldowns and spent charge pools.
   The map entry reference scopes ability inventory changes to this visit.
+  For a login with `:login_calls`, return `{:ok, quest_count, quest_packets}`
+  from the log the zone accepted, or an error if the selection expired.
   """
   def enter(
         zone,
@@ -3289,6 +3291,8 @@ defmodule BezgelorWorld.Zone.Instance do
         _from,
         state
       ) do
+    {login_calls, character} = Map.pop(character, :login_calls)
+
     # The character's unit on another connection (one that is lost and not timed out yet, or a second client)
     # goes, for the other players too: a character has one unit in a zone.
     state =
@@ -3329,6 +3333,10 @@ defmodule BezgelorWorld.Zone.Instance do
     # below; ServerEntityCreate only had a placeholder.
     max_health = player_max_health(properties, entity)
     entity = %{entity | health: max_health, max_health: max_health}
+
+    # The timer has passed its check. Only now apply the communicator
+    # actions sent during login, to the very log the entry hooks will use.
+    {quests, changes} = PlayerQuests.load(character, login_calls || [])
 
     info = %{
       connection: connection,
@@ -3371,7 +3379,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # When it entered (the resource decay clock's start, Vital.decay/5).
       entered_at: System.monotonic_time(:millisecond),
       # The quest log (NexusForever QuestManager), from the quest store.
-      quests: PlayerQuests.load(character),
+      quests: quests,
       # Paths, path XP and path missions (PlayerPaths), from the path store.
       path: PlayerPaths.load(character)
     }
@@ -3400,6 +3408,19 @@ defmodule BezgelorWorld.Zone.Instance do
         players: MapSet.put(state.players, entity.guid),
         player_info: Map.put(state.player_info, entity.guid, info)
     }
+
+    # A login follows the new connection only once the unit is installed.
+    # Entry hooks below publish progress and read its reputation cache.
+    # Transfers already have a tracker and direct zone calls have none.
+    reply =
+      if login_calls do
+        Progress.start_tracker(connection, character)
+        Progress.send_initial(character.id)
+        Progress.attach_zone(character.id, {state.zone_id, state.instance_id}, entity.guid)
+        {:ok, map_size(quests.quests), changes ++ BezgelorWorld.Quest.Abilities.entry_packets(quests)}
+      else
+        :ok
+      end
 
     Enum.each(recharge_actions, &perform_spell_action(state, entity.guid, info, &1))
     state = publish_player_count(state)
@@ -3529,7 +3550,7 @@ defmodule BezgelorWorld.Zone.Instance do
       "Player #{entity.guid} entered zone #{state.zone_id} (#{MapSet.size(state.players)} players)"
     )
 
-    {:reply, :ok, state}
+    {:reply, reply, state}
   end
 
   @impl true
@@ -3540,10 +3561,10 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_call({:leave_visit, guid, connection, ref}, from, state) do
+  def handle_call({:leave_visit, guid, connection, ref}, _from, state) do
     case state.player_info[guid] do
       %{connection: ^connection, map_entry_ref: ^ref} ->
-        {:reply, _, state} = handle_call({:leave_status, guid}, from, state)
+        {:reply, _, state} = leave_player(state, guid, :replaced)
         {:reply, :ok, state}
 
       _ ->
@@ -3558,27 +3579,8 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # `leave_status` is the logout and disconnect path (`BezgelorProtocol.Connection.leave_zone/1`), and where a
-  # player's god mode ends (`BezgelorWorld.GodMode`). A move to another zone is `leave/2`: the same drop
-  # (`leave_for_move`), which leaves god mode on, as it holds across zones.
-  def handle_call({:leave_status, guid}, from, state) do
-    reply = handle_call({:leave_for_move, guid}, from, state)
-    if match?({:reply, {:ok, _, _}, _}, reply), do: BezgelorWorld.GodMode.set(guid, false)
-    reply
-  end
-
-  def handle_call({:leave_for_move, guid}, _from, state) do
-    case Map.get(state.entities, guid) do
-      %Entity{type: :player} = entity ->
-        place = BezgelorWorld.Zone.FallDamage.place(state, guid)
-        GroupHooks.left(get_in(state.player_info, [guid, :character]))
-        state = ScriptHooks.player_logout(state, guid, &script_effect/2)
-        {:reply, {:ok, entity, place}, drop_player(state, guid, :disconnect, :logout)}
-
-      _ ->
-        {:reply, :error, state}
-    end
-  end
+  def handle_call({:leave_status, guid}, _from, state), do: leave_player(state, guid, :logout)
+  def handle_call({:leave_for_move, guid}, _from, state), do: leave_player(state, guid, :move)
 
   @impl true
   def handle_call({:bar_button, guid, b}, _from, state) do
@@ -4690,6 +4692,23 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_info(_msg, state), do: {:noreply, state}
+
+  defp leave_player(state, guid, reason) do
+    case Map.get(state.entities, guid) do
+      %Entity{type: :player} = entity ->
+        place = BezgelorWorld.Zone.FallDamage.place(state, guid)
+        # A replacement has already announced the new visit to the group.
+        unless reason == :replaced, do: GroupHooks.left(get_in(state.player_info, [guid, :character]))
+        state = ScriptHooks.player_logout(state, guid, &script_effect/2)
+        state = drop_player(state, guid, :disconnect, :logout)
+        # God mode holds across a move but ends on logout and replacement.
+        unless reason == :move, do: BezgelorWorld.GodMode.set(guid, false)
+        {:reply, {:ok, entity, place}, state}
+
+      _ ->
+        {:reply, :error, state}
+    end
+  end
 
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason, transition \\ :leave) do

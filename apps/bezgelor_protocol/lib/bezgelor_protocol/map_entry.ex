@@ -121,10 +121,16 @@ defmodule BezgelorProtocol.MapEntry do
     # World entry also opens the character's session cache: this read (after the writes
     # queued by the last session) is what the zone's `BezgelorWorld.Inventory.load/1`
     # serves until logout (BezgelorDb.WriteBehind, "The session cache").
+    # A second selection must leave the existing owner's cache in place.
+    # Read the same flushed rows now and take ownership only on admission.
+    deferred_inventory = player_create? and BezgelorDb.WriteBehind.session?(character.id)
+
     items =
-      character.id
-      |> Inventory.seed_session()
-      |> Enum.filter(&(&1.container_type in [:equipped, :bag, :bank]))
+      if deferred_inventory,
+        do: Inventory.get_items(character.id),
+        else: Inventory.seed_session(character.id)
+
+    items = Enum.filter(items, &(&1.container_type in [:equipped, :bag, :bank]))
 
     inventory = Enum.map(items, &NetworkItem.from_db/1)
 
@@ -212,6 +218,7 @@ defmodule BezgelorProtocol.MapEntry do
         character_name: character.name,
         character: character,
         spawn_location: spawn,
+        deferred_inventory: deferred_inventory,
         player_guid: player_guid,
         zone_id: spawn.zone_id,
         # The zone instance world entry joins (BezgelorWorld.Instances picked it).
