@@ -13,7 +13,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorDb.Housing, as: Db
-  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorProtocol.{PacketWriter, TcpListener, TrustChecks}
   alias BezgelorWorld.{Housing, Instances, TestClient}
   alias BezgelorWorld.Zone.Instance
 
@@ -404,5 +404,194 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     o = loaded(o)
 
     TestClient.close(o)
+  end
+
+  # -- the door under a burst ------------------------------------------------------------
+
+  # The two bursts below report the house's own door decor (633) 500 times at the place a real
+  # client reported it: the outside door, and the matching inside one a hundred metres lower.
+  # `place_decor/3` reports them under decor id 4_000_001. They are the only callers of
+  # `flood_the_door/2`, which runs the rate limit in its ordinary :reject mode (production's),
+  # every default limit unchanged, and puts the previous setting back when the test ends.
+  @door_decor 633
+  @door_report_id 4_000_001
+  @outside_door {1487.921875, -711.7042236328125, 1440.810546875}
+  @inside_door {1482.39453125, -811.41650390625, 1444.5390625}
+  @edit {40.0, -700.0, -110.0}
+
+  # 500 reports of one outside door that mostly repeat within the 0.5 m the door itself counts
+  # as the same place (a 0.25 m step) and go back 1.75 m every eighth: near repeats and several
+  # changes of more than 0.5 m, every one of them inside the plot.
+  defp door_drift do
+    {x, y, z} = @outside_door
+    for i <- 0..499, do: {x + rem(i, 8) * 0.25, y, z}
+  end
+
+  defp report_door(rid, position, client),
+    do:
+      TestClient.send_packet(
+        client,
+        :client_housing_place_decor,
+        place_decor(rid, @door_decor, position)
+      )
+
+  defp doors_of(zone), do: :sys.get_state(zone).housing.doors
+
+  # The rate limit in its ordinary :reject mode, every other key of the previous setting as it
+  # was (the families, the flood window, the movement and zone checks).
+  defp reject_mode(nil), do: [rate_limit: [mode: :reject]]
+
+  defp reject_mode(previous) when is_list(previous),
+    do: Keyword.update(previous, :rate_limit, [mode: :reject], &Keyword.put(&1, :mode, :reject))
+
+  defp reject_mode(previous) when is_map(previous),
+    do: Map.update(previous, :rate_limit, %{mode: :reject}, &Map.put(&1, :mode, :reject))
+
+  defp restore_env(app, key, nil), do: Application.delete_env(app, key)
+  defp restore_env(app, key, value), do: Application.put_env(app, key, value)
+
+  # What both burst cases do, and only they: the happy path of the door test above (a real house
+  # with plug 293), a genuine crate item (the decor test's `!house decor add 4 1`) and its
+  # response, then 250 door reports, a real decor edit of that item, the remaining 250 reports
+  # and the matching inside door, all written on this one client without a sleep or a reply
+  # waited for. Then what the server kept: the edit, one door each side under the id the client
+  # reported them with, and F on each door's unit taking the player through. A loss or a
+  # disconnect in the burst fails this: the edit is not in the database, a side has no door, or
+  # the player is gone.
+  defp flood_the_door(ctx, reports) do
+    previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+
+    over = reject_mode(previous)
+
+    Application.put_env(:bezgelor_protocol, :trust_checks, over)
+    on_exit(fn -> restore_env(:bezgelor_protocol, :trust_checks, previous) end)
+
+    assert :reject = TrustChecks.rate_limit().mode
+    assert TrustChecks.rate_limit().families == TrustChecks.defaults().rate_limit.families
+
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: 293, build_state: 4})
+
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    # The genuine crate item, and the response to it, before the burst starts.
+    o = chat(o, "!house decor add 4 1")
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor)
+    [decor] = Db.load(rid).decor
+    assert %{decor_info_id: 4, decor_type: 0} = decor
+    o = TestClient.clear(o)
+
+    # One write stream: 250 reports, the real edit, 250 reports, the inside door.
+    o = Enum.reduce(Enum.take(reports, 250), o, &report_door(rid, &1, &2))
+
+    o =
+      TestClient.send_packet(o, :client_housing_decor_update, decor_update(rid, decor.id, @edit))
+
+    o = Enum.reduce(Enum.drop(reports, 250), o, &report_door(rid, &1, &2))
+    o = report_door(rid, @inside_door, o)
+
+    # The edit's reply, which the zone broadcasts when it applies the edit (or resyncs the
+    # entries it refused). A burst that cost the connection fails here: a flood disconnect
+    # sends ServerForceKick and closes the socket, and the client reports the closed connection.
+    {o, _} = TestClient.expect(o, :server_housing_residence_decor, 30_000)
+
+    # The edit in the middle of the burst was kept, where the client put it.
+    edited? = fn ->
+      case BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id) do
+        %{decor_type: 4, x: x} -> abs(x - elem(@edit, 0)) < 0.01
+        _ -> false
+      end
+    end
+
+    :ok = BezgelorWorld.TestHelpers.wait_until(edited?, 20_000)
+
+    assert %{decor_type: 4, x: 40.0, y: -700.0, z: -110.0} =
+             BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
+
+    # One door each side, in the owner's instance, under the id the client reported them with.
+    {world_id, instance_id} = key_of(ctx.owner.character.id)
+    zone = Instance.via_tuple(world_id, instance_id)
+
+    two_sides? = fn ->
+      doors = doors_of(zone)
+
+      Enum.count(doors, fn %{position: {_, y, _}} -> y > -760 end) == 1 and
+        Enum.count(doors, fn %{position: {_, y, _}} -> y < -760 end) == 1 and
+        Enum.all?(doors, &(&1.decor_id == @door_report_id and &1.decor_info_id == @door_decor))
+    end
+
+    :ok = BezgelorWorld.TestHelpers.wait_until(two_sides?, 20_000)
+
+    doors = doors_of(zone)
+
+    assert [inside_unit, outside_unit] =
+             Enum.sort_by(doors, fn %{position: {_, y, _}} -> y end)
+
+    assert Enum.all?(doors, &(&1.decor_id == @door_report_id and &1.decor_info_id == @door_decor))
+
+    # F on the door's unit (the Activate spell cast, as at the exit pad): out, then in again.
+    o =
+      TestClient.send_packet(
+        o,
+        :client_activate_unit_cast,
+        <<1::little-32, outside_unit.guid::little-32>>
+      )
+
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    o =
+      TestClient.send_packet(
+        o,
+        :client_activate_unit_cast,
+        <<2::little-32, inside_unit.guid::little-32>>
+      )
+
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    TestClient.close(o)
+
+    %{residence: rid, decor: decor, doors: doors, outside: outside_unit}
+  end
+
+  @tag :door_flood
+  test "the house door: 500 identical reports of the outside door lose neither the edit nor the door",
+       ctx do
+    %{outside: outside_unit} = flood_the_door(ctx, List.duplicate(@outside_door, 500))
+
+    # The repeats are the same door: it stands exactly where the client reported it.
+    assert {x, y, z} = outside_unit.position
+    assert_in_delta x, elem(@outside_door, 0), 0.01
+    assert_in_delta y, elem(@outside_door, 1), 0.01
+    assert_in_delta z, elem(@outside_door, 2), 0.01
+  end
+
+  @tag :door_flood
+  test "the house door: 500 drifting reports of the outside door lose neither the edit nor the door",
+       ctx do
+    reports = door_drift()
+
+    # The drift is what the case claims: near repeats and several changes of at least 0.5 m.
+    steps =
+      reports
+      |> Enum.map(fn {rx, _, _} -> rx end)
+      |> Enum.chunk_every(2, 1, :discard)
+      |> Enum.map(fn [a, b] -> abs(b - a) end)
+
+    assert 0.25 in steps
+    assert Enum.count(steps, &(&1 >= 0.5)) >= 60
+
+    %{outside: outside_unit} = flood_the_door(ctx, reports)
+
+    # The door stands at one of the places the client reported, off the outside door's outset.
+    assert {x, door_y, door_z} = outside_unit.position
+    assert x in Enum.map(reports, fn {rx, _, _} -> rx end)
+    refute x == elem(@outside_door, 0)
+    {_, y, z} = @outside_door
+    assert_in_delta door_y, y, 0.01
+    assert_in_delta door_z, z, 0.01
   end
 end
