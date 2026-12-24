@@ -724,10 +724,21 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
       # The observer has its own mailbox. No packet to the pilot can satisfy these checks.
       observer =
         Task.async(fn ->
-          enter(zone, connection(), id: 91_000 + System.unique_integer([:positive]), position: beside(at, 5.0))
-          assert <<^vehicle::little-32, _::binary>> = await_packet(:server_unit_in_use)
-          assert await_packet(:server_entity_cc_state_set) == set
-          await_packet(:server_entity_cc_state_remove, 17_000)
+          conn = connection()
+
+          try do
+            enter(zone, conn,
+              id: 91_000 + System.unique_integer([:positive]),
+              position: beside(at, 5.0)
+            )
+
+            assert <<^vehicle::little-32, _::binary>> = await_packet(:server_unit_in_use)
+            assert await_packet(:server_entity_cc_state_set) == set
+            await_packet(:server_entity_cc_state_remove, 17_000)
+          after
+            Process.unlink(conn)
+            Process.exit(conn, :shutdown)
+          end
         end)
 
       assert_receive {:sent, :server_entity_cc_state_remove,
