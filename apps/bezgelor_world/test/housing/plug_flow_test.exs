@@ -1074,6 +1074,87 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     refute :sys.get_state(away_pid).player_info[guid][:house_bar]
   end
 
+  # Longer than the script takes to look whether a bar's unit still stands (`PlugUnits.watch_bar/3`, two seconds).
+  @looked_ms 3_000
+
+  # `bars` are on each of `guids` while the plug on `plot` stands, looked at once at least, and off them once it is gone.
+  defp goes_with_its_plug(state, key, pid, plot, guids, bars) do
+    up? = fn guid -> Enum.all?(bars, &(&1 in auras(pid, guid))) end
+    wait_until(fn -> Enum.all?(guids, up?) end, 4_000)
+    Process.sleep(@looked_ms)
+    assert Enum.all?(guids, up?), "a bar went with its plug still there"
+    _ = floating_bars(key)
+
+    {_, _state} = Commands.run(["unplug", "#{plot}"], state)
+    wait_until(fn -> nodes(key, plot) == [] end, 3_000)
+
+    Process.sleep(@looked_ms)
+    left = for guid <- guids, bar <- bars, bar in auras(pid, guid), do: {guid, bar}
+    assert left == [], "the plug is gone, and these bars are still up: #{inspect(left)}"
+  end
+
+  test "the Training Grounds' bars go with the plug, the owner's and a visitor's, and the house's is back",
+       %{owner: owner, visitor: visitor, state: state} do
+    {state, key, pid, oguid, unit} = training_grounds(state, owner)
+    %{guid: bench, position: at} = unit.(TrainingGrounds.workbench())
+    %{guid: computer, position: computer_at} = unit.(TrainingGrounds.computer())
+    [computer_bar, bench_bar] = TrainingGrounds.bars()
+    vguid = join(key, visitor, forwarder(:visitor), at)
+
+    # No button is pressed: nothing the plug brought is there, only the bars.
+    for guid <- [oguid, vguid] do
+      Instance.player_moved(key, guid, at, nil)
+      Instance.activate_unit(key, guid, bench)
+      wait_until(fn -> bench_bar in auras(pid, guid) end, 4_000)
+      Instance.player_moved(key, guid, computer_at, nil)
+      Instance.activate_unit(key, guid, computer)
+    end
+
+    # One of them walks out of the plot with the bars up.
+    {x, y, z} = computer_at
+    wait_until(fn -> computer_bar in auras(pid, vguid) end, 4_000)
+    Instance.player_moved(key, vguid, {x + 150.0, y, z}, nil)
+
+    goes_with_its_plug(state, key, pid, @large_plot, [oguid, vguid], [computer_bar, bench_bar])
+    assert List.last(floating_bars(key)) == {@house_bar, oguid}
+    assert List.last(for {@floating, set, unit} <- visitor_bars([]), do: {set, unit}) == {@house_bar, vguid}
+  end
+
+  test "a bar stays when another plug goes", %{owner: owner, state: state} do
+    {state, key, pid, oguid, unit} = training_grounds(state, owner)
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    %{guid: computer, position: at} = unit.(TrainingGrounds.computer())
+    [bar, _] = TrainingGrounds.bars()
+    Instance.player_moved(key, oguid, at, nil)
+    Instance.activate_unit(key, oguid, computer)
+    wait_until(fn -> bar in auras(pid, oguid) end, 4_000)
+
+    {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    Process.sleep(@looked_ms)
+    assert bar in auras(pid, oguid)
+  end
+
+  test "the Tiki Lounge's bars go with the plug, and the house's is back", %{owner: owner, state: state} do
+    {bell_id, board_id} = TikiLounge.fixtures()
+    {state, key, pid, oguid, bell} = plug_at_home(state, owner, 377, bell_id, 8)
+    [bell_bar, board_bar] = TikiLounge.bars()
+    Instance.activate_unit(key, oguid, bell.guid)
+    wait_until(fn -> bell_bar in auras(pid, oguid) end, 4_000)
+    Instance.activate_unit(key, oguid, Enum.find(nodes(key), &(&1.creature_id == board_id)).guid)
+    goes_with_its_plug(state, key, pid, @mining_plot, [oguid], [bell_bar, board_bar])
+    assert List.last(floating_bars(key)) == {@house_bar, oguid}
+  end
+
+  @tag :wishing_well
+  test "the Wishing Well's bar goes with the plug, and the house's is back", %{owner: owner, state: state} do
+    {state, key, pid, guid, well} = at_the_well(state, owner)
+    Instance.activate_unit(key, guid, well, :plain)
+    goes_with_its_plug(state, key, pid, @mining_plot, [guid], [WishingWell.bar()])
+    assert floating_bars(key) == [{@house_bar, guid}]
+  end
+
   @wishing_well 213
 
   defp wells(key), do: Enum.filter(nodes(key), &(&1.kind == :wishing_well))
