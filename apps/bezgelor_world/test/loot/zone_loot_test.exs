@@ -115,7 +115,7 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     end)
   end
 
-  defp join(zone, p, tag, position \\ @position) do
+  defp join(zone, p, tag, position \\ @position, faction \\ 167) do
     c = p.character
     conn = connection(tag)
 
@@ -137,7 +137,7 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
       race: 1,
       level: 10,
       total_xp: 0,
-      faction_id: 167,
+      faction_id: faction,
       active_path: 0,
       world_id: elem(zone, 0),
       world_zone_id: 0,
@@ -300,6 +300,18 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     log = DropLog.recent(10)
     assert Enum.any?(log, &(&1.item_id == gear.drop.item_id and &1.how == :pickup))
     assert Enum.any?(log, &(&1.credits == cash.drop.count))
+  end
+
+  # "[RARE] Pusbelly" (54868): nearly half of what its list has for a Warrior is an Exile's.
+  test "a rare boss's own list gives a Dominion Warrior nothing only an Exile can wear", ctx do
+    a = join(ctx.zone, player("Domo", level: 10), :a, @position, 166)
+    list = MapSet.new(BezgelorData.Loot.boss_items(54_868), & &1.id)
+
+    for _ <- 1..25, do: kill(ctx.world_id, spawn_creature(ctx.world_id, 54_868, 50), a)
+
+    ids = for %{drop: %{item_id: id}} <- drops(ctx.pid), id in list, do: id
+    assert length(ids) >= 25
+    for id <- ids, do: assert(elem(BezgelorData.get_item(id), 1).faction_required in [0, 166], "#{id}")
   end
 
   test "a creature a script marked no_loot drops nothing", ctx do

@@ -3744,10 +3744,32 @@ table or NF data has drop rates) and **to tune**.
   [level-3, level], widened by 3 each way when empty. Where: generator
   `build_gear`; `Loot.Config` `gear_level_band`, `gear_widen`. Status:
   derived (pool) / designed (band).
-- **Smart loot:** 100% of gear rolls pick from what the looter's class can use
-  (Item2Category.itemProficiencyId -> ItemProficiency bit against
-  Class.startingItemProficiencies; a random member's class for a group).
-  Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
+- **Items that carry an imbuement drop** (2026-12-24). The client gives them no source (itemSourceId 0), so the pool
+  above left them out; 75 of the 222 below are in a vendor's stock or a quest's rewards. Jabbithole's archive, read
+  through [Datacube](https://datacube.nexus), recorded who dropped them. 222 items, all bind on pickup, came from many
+  creatures whose level was the item's required level in the median, 1 below to 3 above in the middle 80 %: they join
+  the pool above (as its exceptions: source 0, bind on pickup, three of them quest rewards), with no chance of their
+  own. 225 items, all bind on equip, came from the rare and world bosses of level 50 in Blighthaven and The Defile:
+  each of these 22 bosses has its own list, which takes the place of the pool for its gear. The rest of its recorded
+  gear is left out: 1 to 5 % for eleven of them, 13 to 23 % for The Outsider, Deathbite and Gargantua, and 42 to 60 %
+  for Tessa, Maldak, Flood, Flametongue, Slab, Final Flight, The Enlightened and Growth, there mostly items with an
+  imbuement the server does not offer. A boss gives as many pieces as its tier, and when that is none, one with the
+  realm gear multiplier as its chance: over all of them the archive has about four pieces of the lists for each grey
+  junk item (0.4 for Maldak, 8 for Gargantua), where a solo Superior's chances would give a piece in one of five
+  kills. Within the list the recorded counts are the weights. One looter is drawn for each piece; one who can use
+  nothing in the list, by class and faction, gets world gear. The list, not the tier, sets the quality: Gargantua's
+  three pieces are weapons, 67 to 91 % blue by class and the rest purple, where his tier has 90 % purple and 10 %
+  orange. Only items with an imbuement the server offers are taken. 131 offered items of 15 quests still have no
+  source, neither a dropper that could be used nor a quest reward nor a vendor; `without_source` in the file counts
+  them by quest. For 9504, 9534, 9539, 10142, 10464 and 10596 that is every item. One of the archive's bosses
+  (Quickclaw Assassin) is three Creature2 rows marked rare. Nothing is invented for them. Six of the bosses are not
+  placed in the world yet (Maldak, Flametongue, Slab, Final Flight, Growth, Fool's Gold), so their 45 items, among
+  them all 20 of quest 9529, cannot be had. Where: `tools/loot/imbuement_drops.py` -> `loot/imbuements.json`;
+  `Loot.boss_items/1`; `Loot.Roller`. Status: reference (who drops what, the weights), derived (the pool), designed
+  (the number of pieces).
+- **Smart loot:** 100% of gear rolls pick from what the looter can use, by class (Item2Category.itemProficiencyId ->
+  ItemProficiency bit against Class.startingItemProficiencies) and by faction (Item2.faction2IdRequired); for a group,
+  one random member's class and faction. Where: `Loot.Config` `smart_loot`. Status: designed, to tune.
 - **Realm multipliers** credits/gear/junk/materials, 0..10, default 1, stored in
   `loot_settings`, set from /admin/loot, audit-logged. A chance times its
   multiplier caps at 1. Where: `Loot.Settings`. Status: designed.
@@ -16459,7 +16481,7 @@ Nexus Survival Kit, had been salvaged into materials).
   sets the reward's required level. `Crafting.LootBags.roll_gear/3` picks
   uniformly from class-usable world drops at that level and the base power
   tier (level plus 0 for good, 2 for excellent or 4 for superb).
-  The world-drop table lacks accessories, so the four accessory bags use
+  The world-drop table has no full accessory sets, so the four accessory bags use
   the matching Item2 sets for the class's weapons. At level six the
   attachments and support systems are in separate blocks in weapon order.
   The pools, level rule and upgrade chance are designed.
