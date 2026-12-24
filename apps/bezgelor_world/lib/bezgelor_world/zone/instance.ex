@@ -3027,9 +3027,22 @@ defmodule BezgelorWorld.Zone.Instance do
     answer = ClientSideInteractions.answer(response)
     # Read the cast's unit before the update runs it (an instant cast leaves
     # the pending table when it executes).
-    unit_id = if answer == :succeeded, do: pending_activation_unit(state, guid, cast_id)
     failed = if answer == :failed, do: pending_interaction(state, guid, cast_id)
     asked = if answer != :started, do: waiting_interaction(state, guid, cast_id)
+
+    # The player can enter combat while the Housing Model's question is open.
+    # Cancel that cast before its teleport runs. The exhibit already credited the step.
+    answer =
+      if answer == :succeeded and BezgelorWorld.Scripts.HousingModel.question?(asked) and
+           MapSet.member?(state.players_in_combat, guid) do
+        message = BezgelorWorld.Zone.HousingExit.combat_message()
+        send_packet_to_player(state, guid, BezgelorProtocol.Packets.World.Chat.ServerChat.system(message))
+        :cancelled
+      else
+        answer
+      end
+
+    unit_id = if answer == :succeeded, do: pending_activation_unit(state, guid, cast_id)
 
     state =
       update_caster(state, guid, fn caster, unit ->

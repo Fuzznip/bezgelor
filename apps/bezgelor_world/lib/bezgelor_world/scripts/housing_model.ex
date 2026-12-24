@@ -31,6 +31,9 @@ defmodule BezgelorWorld.Scripts.HousingModel do
   @doc "Is it the Housing Model? The zone does not hide it as a spent quest unit."
   def unit?(creature_id), do: creature_id == 26_350
 
+  @doc "The question that offers a trip from the exhibit to the player's residence."
+  def question?(spell4_id), do: spell4_id == @question
+
   @impl true
   def on_activate(%{guid: player}, _unit, :activate, ctx) do
     cond do
