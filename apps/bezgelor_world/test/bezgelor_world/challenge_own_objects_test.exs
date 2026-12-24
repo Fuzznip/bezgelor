@@ -56,6 +56,26 @@ defmodule BezgelorWorld.ChallengeOwnObjectsTest do
     end
   end
 
+  test "the other challenge's object on a shared pane gives no credit" do
+    for {challenge, own, other} <- [
+          {@exile_challenge, @exile_heart, @dominion_heart},
+          {@dominion_challenge, @dominion_heart, @exile_heart},
+          {1083, @camera, @feathers},
+          {@feather_challenge, @feathers, @camera}
+        ] do
+      {s, _} = Challenge.unlock(%Challenge{}, challenge, 0)
+      {s, _} = Challenge.activate(s, challenge, 1_000, %{force: true})
+      wrong = {:activate, other, Challenge.creature_groups(other)}
+      assert Challenge.crediting(s, wrong) == []
+      {s, _} = Challenge.event(s, wrong, 2_000)
+      assert s.active[challenge].count == 0
+
+      assert Challenge.crediting(s, {:activate, own, Challenge.creature_groups(own)}) == [
+               challenge
+             ]
+    end
+  end
+
   test "each lab has the hearts of its own challenge" do
     {:ok, farside} = Store.get_creature_spawns(1421)
 
@@ -72,6 +92,35 @@ defmodule BezgelorWorld.ChallengeOwnObjectsTest do
       near = fn {x, z} -> :math.sqrt((x - m.position0) ** 2 + (z - m.position2) ** 2) < 500 end
       assert Enum.count(at.(heart), near) == seen, "#{challenge}"
       refute Enum.any?(at.(other), near), "#{challenge}"
+    end
+  end
+end
+
+defmodule BezgelorWorld.ChallengeOwnObjectsZoneTest do
+  use BezgelorWorld.ScriptCase, async: false
+
+  defmodule Objects do
+    use BezgelorWorld.Script
+
+    @impl true
+    def on_load(_ctx), do: [{:spawn, 57_145, {2.0, 0.0, 0.0}}, {:spawn, 57_150, {3.0, 0.0, 0.0}}]
+
+    # The zone calls this after settling challenge credit for a successful activation.
+    @impl true
+    def on_activate(_player, unit, :activate, _ctx), do: {[], unit.creature_id}
+  end
+
+  test "using a camera during Feather in Your Cap leaves the count for the feathers" do
+    zone = start_zone(scripts: [{:map, :all, Objects, nil}])
+    guid = enter(zone, connection(), id: 78_000 + System.unique_integer([:positive]))
+    assert :ok = activity(zone, {:challenge, guid, :unlock, 1084, 1})
+    assert :ok = activity(zone, {:challenge, guid, :activate, 1084, 1})
+
+    for {id, expected} <- [{57_145, 0}, {57_150, 1}] do
+      [object] = creatures_of(zone, id, {0.0, 0.0, 0.0})
+      Instance.activate_unit(zone, guid, object.entity.guid)
+      assert eventually(fn -> script_state(zone, "Objects") == id end, 5_000)
+      assert activity(zone, {:player_challenges, guid}).challenges.active[1084].count == expected
     end
   end
 end

@@ -143,7 +143,8 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   def on_unit_death(%{type: :creature, guid: beast, creature_id: id, position: at}, _killer, ctx) do
     %{due: due} = s = state(ctx)
 
-    filled = for {{_guid, quest_id} = key, nil} <- due, id in @quests[quest_id].beasts, do: key
+    filled =
+      for {{_guid, quest_id} = key, %{fell: nil}} <- due, id in @quests[quest_id].beasts, do: key
 
     # The beast speaks once, however many players' tallies it filled; each of them has the panel.
     lines =
@@ -160,38 +161,24 @@ defmodule BezgelorWorld.Scripts.Swallowed do
             ServerStoryPanelCustomShow.new(:default, panel, duration_ms: @panel_ms)}
        ) ++
        for({guid, _quest_id} <- filled, do: {:timer, {:bursts, guid, beast}, @bursts_ms}),
-     %{s | due: Enum.reduce(filled, due, &Map.put(&2, &1, at))}}
+     %{s | due: Enum.reduce(filled, due, fn key, acc -> put_in(acc[key].fell, at) end)}}
   end
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
 
   @impl true
-  def on_timer({:out, guid, quest_id, fallback}, _data, ctx) do
-    {at, due} = Map.pop(state(ctx).due, {guid, quest_id})
-    q = @quests[quest_id]
+  def on_timer({:out, guid, quest_id, _ref} = name, _data, ctx) do
+    s = state(ctx)
+    key = {guid, quest_id}
 
-    actions =
-      with %{position: player_at} <- Context.player(ctx, guid),
-           @accepted <- Context.quest_state(ctx, guid, quest_id),
-           true <- open?(q, Context.quest_objectives(ctx, guid, quest_id) || []) do
-        tag = tag(guid, quest_id)
-        {_, height, _} = place = at || fallback
-        {x, _, z} = player_at
+    case s.due[key] do
+      %{timer: ^name, fell: fell, fallback: fallback} ->
+        {rescue_actions(ctx, guid, quest_id, fell || fallback),
+         %{s | due: Map.delete(s.due, key)}}
 
-        stays =
-          if is_map_key(q, :thanks), do: [], else: [{:timer, {:gone, guid, quest_id}, @stay_ms}]
-
-        [
-          {:spawn, q.eaten, place, %{tag: tag, only_for: guid}},
-          # (at his own height: `CreatureCombat.script_face/4` tilts a unit to a point higher or lower)
-          {:face, {:spawned, tag}, {x, height, z}},
-          {:advance_objective, guid, elem(q.step, 0), 1}
-        ] ++ stays
-      else
-        _ -> []
-      end
-
-    {actions, %{state(ctx) | due: due}}
+      _ ->
+        {[], s}
+    end
   end
 
   # Nothing is left of the beast for the player whose tally it filled: its body would hide the one who stands where it lay.
@@ -205,12 +192,43 @@ defmodule BezgelorWorld.Scripts.Swallowed do
 
   def on_timer(_name, _data, _ctx), do: :ok
 
-  # `fell` is where the beast fell; nil until its death is heard of (`on_unit_death/3`).
-  defp due(ctx, guid, quest_id, at, fell \\ nil) do
-    s = state(ctx)
+  defp rescue_actions(ctx, guid, quest_id, {_, height, _} = place) do
+    q = @quests[quest_id]
 
-    {[{:timer, {:out, guid, quest_id, at}, @out_ms}],
-     %{s | due: Map.put(s.due, {guid, quest_id}, fell)}}
+    with %{position: {x, _, z}} <- Context.player(ctx, guid),
+         @accepted <- Context.quest_state(ctx, guid, quest_id),
+         progress when is_list(progress) <- Context.quest_objectives(ctx, guid, quest_id),
+         true <- ready?(quest_id, q, progress) do
+      tag = tag(guid, quest_id)
+
+      stays =
+        if is_map_key(q, :thanks), do: [], else: [{:timer, {:gone, guid, quest_id}, @stay_ms}]
+
+      [
+        {:spawn, q.eaten, place, %{tag: tag, only_for: guid}},
+        # (at his own height: `CreatureCombat.script_face/4` tilts a unit to a point higher or lower)
+        {:face, {:spawned, tag}, {x, height, z}},
+        {:advance_objective, guid, elem(q.step, 0), 1}
+      ] ++ stays
+    else
+      _ -> []
+    end
+  end
+
+  # The same player can take the quest again at the same place. Only this timer owns the rescue.
+  # `fell` is nil until the beast's death is heard of (`on_unit_death/3`).
+  defp due(ctx, guid, quest_id, at, fell \\ nil) do
+    {cancel, s} = cancel_due(state(ctx), guid, quest_id)
+    name = {:out, guid, quest_id, make_ref()}
+    pending = %{timer: name, fallback: at, fell: fell}
+    {cancel ++ [{:timer, name, @out_ms}], put_in(s.due[{guid, quest_id}], pending)}
+  end
+
+  defp cancel_due(s, guid, quest_id) do
+    case Map.pop(s.due, {guid, quest_id}) do
+      {nil, _} -> {[], s}
+      {%{timer: name}, due} -> {[{:cancel_timer, name}], %{s | due: due}}
+    end
   end
 
   # -- players come and go --------------------------------------------------------------------------
@@ -226,7 +244,7 @@ defmodule BezgelorWorld.Scripts.Swallowed do
           Context.quest_state(ctx, guid, quest_id) != @accepted ->
             {actions ++ more, s}
 
-          open?(q, progress) and Enum.at(progress, elem(q.tally, 1), 0) >= full(quest_id, q) ->
+          ready?(quest_id, q, progress) ->
             {out, s} = due(%{ctx | state: s}, guid, quest_id, at, at)
             {actions ++ more ++ out, s}
 
@@ -240,10 +258,11 @@ defmodule BezgelorWorld.Scripts.Swallowed do
 
   @impl true
   def on_remove_from_map(%{type: :player, guid: guid}, ctx) do
-    s = state(ctx)
-
-    {for(quest_id <- Map.keys(@quests), do: {:despawn, {:spawned, tag(guid, quest_id)}}),
-     %{s | due: Map.reject(s.due, fn {{player, _}, _} -> player == guid end)}}
+    for quest_id <- Map.keys(@quests), reduce: {[], state(ctx)} do
+      {actions, s} ->
+        {cancel, s} = cancel_due(s, guid, quest_id)
+        {actions ++ cancel ++ [{:despawn, {:spawned, tag(guid, quest_id)}}], s}
+    end
   end
 
   def on_remove_from_map(_entity, _ctx), do: :ok
@@ -275,7 +294,8 @@ defmodule BezgelorWorld.Scripts.Swallowed do
           [{:despawn, {:spawned, tag}}]
       end
 
-    leaves ++ camps(ctx, player, quest_id, q)
+    {cancel, s} = cancel_due(state(ctx), guid, quest_id)
+    {cancel ++ leaves ++ camps(ctx, player, quest_id, q), s}
   end
 
   def on_quest_state_change(_player, _quest_id, _new, _old, _ctx), do: :ok
@@ -309,6 +329,9 @@ defmodule BezgelorWorld.Scripts.Swallowed do
   end
 
   defp open?(%{step: {_id, index}}, progress), do: Enum.at(progress, index) == 0
+
+  defp ready?(quest_id, %{tally: {_, index}} = q, progress),
+    do: open?(q, progress) and (Enum.at(progress, index) || 0) >= full(quest_id, q)
 
   defp last_one?(quest_id, %{tally: {_id, index}} = q, progress) do
     tally = objective(quest_id, index)

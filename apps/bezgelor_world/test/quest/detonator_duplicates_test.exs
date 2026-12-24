@@ -322,6 +322,40 @@ defmodule BezgelorWorld.Quest.DetonatorDuplicatesTest do
     refute @clone in auras(zone, guid)
   end
 
+  test "Clone cannot give a replacement probe the old probe's look" do
+    zone = zone()
+    {id, guid} = player(zone, [0, 0, 0], @beside_supply)
+    use_supply(zone, guid)
+    first = riding(zone, guid).guid
+    walk(zone, guid, @village_at)
+
+    [%{entity: %{guid: detonator}} | _] =
+      creatures_of(zone, @village_detonator, @village_at, 15.0)
+
+    press(zone, guid, 0, detonator)
+    assert eventually(fn -> steps(id) == [1, 1, 0] end, 1_500)
+    act(zone, [{:dismount, guid}, {:mount, guid, @probe}])
+    assert %{creature_id: @probe, guid: second} = riding(zone, guid)
+    refute first == second
+
+    refute eventually(fn -> @clone in auras(zone, guid) end, 4_600)
+    assert Map.get(riding(zone, guid), :look) == nil
+  end
+
+  test "the blast ends only the connection that fired it" do
+    zone = zone()
+    {_id, guid} = player(zone, [1, 1, 0], @beside_supply)
+    use_supply(zone, guid)
+    first = riding(zone, guid).guid
+    act(zone, [{:dismount, guid}, {:mount, guid, @probe}])
+    assert %{creature_id: @probe, guid: second} = riding(zone, guid)
+    refute first == second
+
+    trigger(zone, "DetonatorDuplicates", :on_timer, [{:blown, guid}, first])
+    assert %{guid: ^second} = riding(zone, guid)
+    assert script_errors(zone) == []
+  end
+
   test "the supply used from a mount of their own puts the player in the bot" do
     zone = zone()
     {_id, guid} = player(zone, [0, 0, 0], @beside_supply)

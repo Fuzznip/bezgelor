@@ -146,6 +146,51 @@ defmodule BezgelorWorld.Quest.SwallowedTest do
     end
   end
 
+  describe "a pending rescue" do
+    defp context(tally, state) do
+      player = %BezgelorCore.Entity{guid: 1, type: :player}
+
+      %BezgelorWorld.Script.Context{
+        state: state,
+        z: %{entities: %{1 => player}, player_info: %{1 => %{quests: log(7964, [0, tally])}}}
+      }
+    end
+
+    defp pending do
+      {[], initial} = Swallowed.on_load(nil)
+      player = %{guid: 1, position: @beast_at}
+
+      {[{:timer, name, _}], state} =
+        Swallowed.on_objective_update(player, 7964, 1, 15, context(15, initial))
+
+      {name, state}
+    end
+
+    test "abandoning clears the rescue and its callback cannot credit a fresh acceptance" do
+      {name, state} = pending()
+      result = Swallowed.on_quest_state_change(%{guid: 1}, 7964, nil, 1, context(15, state))
+      after_exit = if is_tuple(result), do: elem(result, 1), else: state
+      assert {[], _} = Swallowed.on_timer(name, nil, context(0, after_exit))
+      assert after_exit.due == %{}
+      assert {:cancel_timer, name} in elem(result, 0)
+    end
+
+    test "even a matching callback needs the full tally" do
+      {name, state} = pending()
+      assert {[], %{due: due}} = Swallowed.on_timer(name, nil, context(14, state))
+      assert due == %{}
+    end
+
+    test "an earlier callback cannot take a new rescue at the same position" do
+      {old, _} = pending()
+      {current, state} = pending()
+      assert {[], ^state} = Swallowed.on_timer(old, nil, context(15, state))
+      assert {actions, cleared} = Swallowed.on_timer(current, nil, context(15, state))
+      assert {:advance_objective, 1, 14_378, 1} in actions
+      assert {[], ^cleared} = Swallowed.on_timer(current, nil, context(15, cleared))
+    end
+  end
+
   test "Furlo Gre moves while the player is there, though he is dead in the later place", %{
     id: id
   } do
