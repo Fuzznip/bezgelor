@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
     # The pad is a prop: a client told to set the unit down on the ground looks for the terrain under it.
     assert creature.spawn_def.keep_height
 
-    # No decor draws it, so it has the microphone's own display, not the unseen one of a placed decor's unit.
+    # The landing pad and a placed microphone use the same display.
     assert creature.spawn_def.display_info == 27_637
   end
 
@@ -139,7 +139,7 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
       ours = microphone!(key)
       assert ours != placed
       assert_in_delta away(place(key, placed), world), 0.0, 0.01
-      assert Instance.get_creature(key, placed).spawn_def.display_info == 21_780
+      assert Instance.get_creature(key, placed).spawn_def.display_info == 27_637
 
       for {first, second} <- [{ours, placed}, {placed, ours}] do
         give(ctx.guest, @exile)
@@ -169,6 +169,52 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
       # The owner's microphone is all the home has stored.
       assert [%{decor_info_id: 2_464}] = Db.load(ctx.rid).decor
     end
+  end
+
+  test "a visitor gets the placed unit and the owner can move it without saving the hidden size", ctx do
+    plot = 0x7FFF_FFFF
+    decor = placed_microphone(plot, {23.5, 0.29, 39.85})
+    {:ok, [%{id: id}]} = Db.insert_decor(ctx.rid, [%{decor | scale: 2.0}])
+    key = {world, instance} = home(ctx.rid)
+    host = join(key, ctx.host, forwarder(:owner))
+    give(ctx.guest, @dominion)
+    join(key, ctx.guest, forwarder(:visitor))
+    original = attached(:visitor, ctx.rid, id)
+    assert attached(:owner, ctx.rid, id) == original
+
+    session = %{world_id: world, instance_id: instance, entity_guid: host}
+    Housing.zone_request(session, {:edit_mode, true})
+
+    move = %{
+      residence: {1, ctx.rid},
+      id: id,
+      decor_type: 4,
+      decor_info_id: 2464,
+      hook_index: 0,
+      plot_index: plot,
+      parent_id: 0,
+      colour_shift: 0,
+      scale: 0.009999999776482582,
+      position: {25.0, 0.29, 39.85},
+      rotation: {0.0, 0.0, 0.0, 1.0}
+    }
+
+    Housing.zone_request(session, {:decor_update, 1, [move]})
+    moved = attached(:owner, ctx.rid, id)
+    assert attached(:visitor, ctx.rid, id) == moved
+    refute moved == original
+    assert Instance.get_creature(key, original) == nil
+    assert [%{id: ^id, scale: 2.0, x: 25.0}] = Db.load(ctx.rid).decor
+    assert %{display_info: 27_637, scale: 2.0} = Instance.get_creature(key, moved).spawn_def
+  end
+
+  defp attached(who, residence, decor) do
+    assert_receive {^who, :server_housing_attach_unit_to_decor_item, data}, 2_000
+    {:ok, _realm, r} = PacketReader.read_bits(PacketReader.new(data), 14)
+    {:ok, ^residence, r} = PacketReader.read_bits(r, 64)
+    {:ok, ^decor, r} = PacketReader.read_bits(r, 64)
+    {:ok, guid, _} = PacketReader.read_bits(r, 32)
+    guid
   end
 
   test "nothing of it is stored and it is no decor of the home", ctx do

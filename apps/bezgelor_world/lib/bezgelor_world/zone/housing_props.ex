@@ -18,14 +18,14 @@ defmodule BezgelorWorld.Zone.HousingProps do
   `world_place/3`). Display infos come from
   `apps/bezgelor_data/priv/data/housing_props.json` (`tools/housing/generate_props.py`).
 
-  The client draws the decor and its unit, so one of the two is sent unseen (`Props.drawn_by/1`): the unit with an
-  invisible model, or, for a Holo-Target, the decor at a hundredth of its size (`as_seen/2`, `as_stored/2`). In the
-  edit mode a click on the unit selects the decor it is attached to, so it needs no exception. (The client does not
-  tell when the player is done: closing the decorating window leaves its edit mode on.)
+  The client draws both the decor and its unit (`Props.drawn_by/1`). Usually the unit has an
+  invisible model. For a Holo-Target or caroling microphone the decor is sent at scale 0.01
+  instead (`as_seen/2`, `as_stored/2`). In edit mode a click on the unit selects the attached
+  decor. Closing the decorating window leaves edit mode on.
 
   `reconcile/1` brings the props in line with the decor after any change; it
   walks the residence's decor once and only touches the creatures that differ
-  (state: `state.housing.props`, decor id => `%{guid, creature_id, position, yaw}`).
+  (state: `state.housing.props`, decor id => the unit guid and its spawn settings).
   """
 
   alias BezgelorData.Housing, as: Data
@@ -54,16 +54,20 @@ defmodule BezgelorWorld.Zone.HousingProps do
 
     Enum.reduce(want, state, fn {decor_id, w}, st ->
       case Map.get(st.housing.props, decor_id) do
-        nil -> spawn_prop(st, r, decor_id, w)
-        %{creature_id: c, position: p, yaw: y} when c == w.creature_id and p == w.position and y == w.yaw -> st
-        _ -> st |> remove(decor_id) |> spawn_prop(r, decor_id, w)
+        nil ->
+          spawn_prop(st, r, decor_id, w)
+
+        current ->
+          if Map.delete(current, :guid) == w,
+            do: st,
+            else: st |> remove(decor_id) |> spawn_prop(r, decor_id, w)
       end
     end)
   end
 
   def reconcile(state), do: state
 
-  # decor id => %{creature_id, position, yaw, display_info} (in the world) for the placed decor with an active prop.
+  # decor id => %{creature_id, position, yaw, display_info, scale} (in the world) for the placed decor with an active prop.
   @doc false
   def wanted(r) do
     # Interior wallpaper (type 3) holds a HousingWallpaperInfo id, not a decor row.
@@ -73,7 +77,8 @@ defmodule BezgelorWorld.Zone.HousingProps do
         display = Props.unit_display(row),
         into: %{} do
       {position, yaw} = Rules.world_place(d.position, d.rotation, Rules.decor_axes(r, Map.get(d, :plot_index)))
-      {id, %{creature_id: creature, position: position, yaw: yaw, display_info: display}}
+      scale = Props.unit_scale(creature, Map.get(d, :scale))
+      {id, %{creature_id: creature, position: position, yaw: yaw, display_info: display, scale: scale}}
     end
   end
 
@@ -89,6 +94,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
       keep_height: true,
       area_id: 0,
       display_info: w.display_info,
+      scale: w.scale,
       outfit_info: 0,
       faction1: Props.faction(creature),
       faction2: 0,
@@ -104,7 +110,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
     case Creatures.spawn_dynamic(state.zone_creatures, spawn_def) do
       {{:ok, guid}, cs} ->
         cs = if dummy?, do: cs, else: Creatures.update(cs, guid, &passive/1)
-        props = Map.put(state.housing.props, decor_id, %{guid: guid, creature_id: creature, position: {x, y, z}, yaw: yaw})
+        props = Map.put(state.housing.props, decor_id, Map.put(w, :guid, guid))
 
         Logger.info("[Housing] decor #{decor_id} of residence #{r.id}: active prop #{creature} (unit #{guid})", residence_id: r.id)
         :telemetry.execute([:bezgelor, :housing, :active_prop], %{count: 1}, %{action: :spawn, creature_id: creature})

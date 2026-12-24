@@ -30,6 +30,10 @@ defmodule BezgelorWorld.Housing.Props do
   @invisible_display 21_780
   @invisible_displays [@invisible_display, 32_614]
 
+  # Decor 2464 and the unit use the same microphone model. HookAsset 590 draws it at 0.333,
+  # apart from the unit's ribbons. Use the working landing-pad display (27637) at the owner's scale.
+  @caroling_microphone 72_513
+
   @doc """
   Who draws a usable decor (a HousingDecorInfo row). The client always draws the decor's own model and the unit's
   over it, so one of the two has to be sent unseen:
@@ -37,14 +41,14 @@ defmodule BezgelorWorld.Housing.Props do
     * `:unit`: the decor's own model is the invisible box (the people, animals and mannequins).
     * `:decor`: the decor shows and its unit is only there to be used. A unit's model is mostly another thing (every
       chair's is the same Aurin leaf chair, every lamp's the same candle).
-    * `:unit_alone`: the Holo-Targets. Decor and unit have the same model, and only the unit's is the hologram
-      (`Creature2ActionSet` 3829, "Target Dummy Shader"); see `Zone.HousingProps.as_seen/2`.
+    * `:unit_alone`: the Holo-Targets and the caroling microphone. The model is the same, but only the
+      unit has the hologram shader or the microphone's ribbons. See `Zone.HousingProps.as_seen/2`.
   """
   @spec drawn_by(map()) :: :unit | :decor | :unit_alone
   def drawn_by(%{creature2IdActiveProp: creature} = row) do
     cond do
       Map.get(row, :hookAssetId) in @invisible_boxes -> :unit
-      training_dummy?(creature) -> :unit_alone
+      creature == @caroling_microphone or training_dummy?(creature) -> :unit_alone
       true -> :decor
     end
   end
@@ -58,6 +62,10 @@ defmodule BezgelorWorld.Housing.Props do
       do: own,
       else: @invisible_display
   end
+
+  @doc "The placed microphone follows its decor's scale. Other units keep their own size."
+  def unit_scale(@caroling_microphone, scale) when is_number(scale) and scale > 0, do: scale
+  def unit_scale(_, _), do: 1.0
 
   # The two player factions (Exile, Dominion).
   @player_factions [167, 166]
