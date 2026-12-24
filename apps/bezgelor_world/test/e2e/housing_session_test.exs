@@ -438,14 +438,29 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   defp doors_of(zone), do: :sys.get_state(zone).housing.doors
 
   # The rate limit in its ordinary :reject mode, every other key of the previous setting as it
-  # was (the families, the flood window, the movement and zone checks).
-  defp reject_mode(nil), do: [rate_limit: [mode: :reject]]
+  # was (the families, the flood window, the movement and zone checks), with `extra` laid over the
+  # rate limit's own keys where a case asks for one.
+  defp reject_mode(previous, extra \\ [])
 
-  defp reject_mode(previous) when is_list(previous),
-    do: Keyword.update(previous, :rate_limit, [mode: :reject], &Keyword.put(&1, :mode, :reject))
+  defp reject_mode(nil, extra), do: [rate_limit: Keyword.merge([mode: :reject], extra)]
 
-  defp reject_mode(previous) when is_map(previous),
-    do: Map.update(previous, :rate_limit, %{mode: :reject}, &Map.put(&1, :mode, :reject))
+  defp reject_mode(previous, extra) when is_list(previous),
+    do:
+      Keyword.update(
+        previous,
+        :rate_limit,
+        Keyword.merge([mode: :reject], extra),
+        &Keyword.merge(&1, [mode: :reject] ++ extra)
+      )
+
+  defp reject_mode(previous, extra) when is_map(previous),
+    do:
+      Map.update(
+        previous,
+        :rate_limit,
+        Map.merge(%{mode: :reject}, Map.new(extra)),
+        &Map.merge(&1, Map.new([{:mode, :reject} | extra]))
+      )
 
   defp restore_env(app, key, nil), do: Application.delete_env(app, key)
   defp restore_env(app, key, value), do: Application.put_env(app, key, value)
@@ -621,14 +636,34 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   test "a player who comes home three times on one connection reports its doors on the way in each time",
        ctx do
     previous = Application.get_env(:bezgelor_protocol, :trust_checks)
-
     over = reject_mode(previous)
+    three_visits(ctx, previous, over, TrustChecks.defaults().rate_limit.flood_drops)
+  end
 
+  # The same three visits with the connection kept: flood disconnects are pushed far beyond the
+  # burst a visit writes, every other setting as it was. Only the connection's outcome differs.
+  @tag :entry_high
+  test "a player who comes home three times on one connection keeps the connection when rejects do not disconnect",
+       ctx do
+    previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+    over = reject_mode(previous, flood_drops: 10_000)
+    three_visits(ctx, previous, over, 10_000)
+  end
+
+  # What both three-visit cases run, and only they: the override (put in place, and put back when
+  # the test ends, even when a visit failed), the settings it leaves in force (reject mode, the
+  # default families, the flood window as it was and the flood threshold the case asks for) and the
+  # visits themselves.
+  defp three_visits(ctx, previous, over, flood_drops) do
     Application.put_env(:bezgelor_protocol, :trust_checks, over)
     on_exit(fn -> restore_env(:bezgelor_protocol, :trust_checks, previous) end)
 
     assert :reject = TrustChecks.rate_limit().mode
     assert TrustChecks.rate_limit().families == TrustChecks.defaults().rate_limit.families
+    assert TrustChecks.rate_limit().flood_drops == flood_drops
+
+    assert TrustChecks.rate_limit().flood_window_ms ==
+             TrustChecks.defaults().rate_limit.flood_window_ms
 
     start_world = ctx.owner.character.world_id
 
