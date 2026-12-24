@@ -22401,6 +22401,28 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **Not covered.** The Grimvault vista's platforms (56907, 56909, path mission 3239): one Invisible Jumping Target
     (49666) stands by for each, and their tagged spell 63395 is a directed jump to a unit (kind 15), another mechanism.
 
+## The jump pads of the crashed ships
+
+- **The orange jump pads and the beam tethers between the decks of the Fist of Azrion and the Widowmaker** (2026-12-24,
+  issues 2536 and 3267). "The ship's jump pads still work... most of the time", a quest giver says (LocalizedText 389822).
+  No deck is joined to the next on foot. Neither the captures nor Jabbithole's database have a pad: Jabbithole's add-on
+  did not write that kind of unit down.
+  - **What a pad does.** Pad and spell carry the same tag: 38965 with 41115 ("Mid", 90 m), 39048 with 41209 ("Junior",
+    20 m), 39156 with 41143 ("45 Top", 120 m), and the pads of the challenge Might as Well Jump, 40163 with 41861 and
+    53787 with 58694. The heights follow from the rule of the vista trampolines above. 39001 ("Delux") has no spell of
+    its own name and takes 38965's. Trigger: 4.6 m, the model's half width at its scale of 1.5. Status: derived.
+  - **Where they stand.** 21 pads a ship, all 38965, whose spell clears both gaps between the decks (42 and 62 m). Which
+    of the client's pad units each one was is not known: designed. Fifteen places are measured on recordings of the
+    live game: the camera of a frame is solved from the client's own geometry, then the pad's pixel is cast onto the
+    map. Pads seen in several frames agree within 0.5 to 4 m. Pads seen in one frame, or placed by their size in the
+    picture, are guesses. Six come from the coordinates that one recording prints on the screen. The two ships are one
+    map 500 m apart, so a pad seen in one stands in both. Each unit's basis names its recording. Status: derived or
+    guess, as each entry says; to be compared with the recordings in a client.
+  - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
+    client's floor there. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
+  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move.
+  Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
+
 ## Waterspout launches
 
 - **A Celestion waterspout launches a rider who crosses it** (GitHub #951, Surf's Way Up 7028; designed, not checked in a

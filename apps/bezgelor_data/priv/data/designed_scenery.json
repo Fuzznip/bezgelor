@@ -6714,6 +6714,2502 @@
    "role": "door",
    "basis": "The pad before the Department 5150 console, on WorldLocation2 38044: recording iut8KFnDgkQ (2015) shows it at 0:46 and at 10:59. The client names its unit for the Fist of Azrion only; the same unit is taken for the twin ship.",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1812.3,
+    -1503.5,
+    -4084.7
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the lower disc of the south-west lift tower; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26 and 30:29): the camera of the frame solved from the client's own geometry; two frames 0.5 m apart.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1812.0,
+    -1461.3,
+    -4097.6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the upper disc of the south-west lift tower; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26, 31:24 and 31:27): the camera of the frame solved from the client's own geometry; three frames within 0.7 m.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1820.5,
+    -1530.79,
+    -4140.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the edge of the south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 30:29, 31:24 and 31:27): the camera of the frame solved from the client's own geometry; three frames within 2 m.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1816.0,
+    -1536.29,
+    -4100.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the main deck, south of the south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 30:29 and 31:27): the camera of the frame solved from the client's own geometry; two frames within 2 m.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1909.5,
+    -1530.7,
+    -4127.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the north rim of the cryo hall; measured on a recording of the live game (O73R1erF2sA (2015) at 23:02 and 31:27): the camera of the frame solved from the client's own geometry; two frames 4 m apart.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1882.0,
+    -1535.25,
+    -4131.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the north rim of the cryo hall, its west end; measured on a recording of the live game (O73R1erF2sA (2015) at 23:02): the camera of the frame solved from the client's own geometry; one frame.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1814.0,
+    -1487.5,
+    -4061.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, at the north rail of the second level, its west end; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26): the camera of the frame solved from the client's own geometry; one frame.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1833.5,
+    -1424.0,
+    -4148.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the rail of the upper south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 31:32): the camera of the frame solved from the client's own geometry; one frame.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2009.6,
+    -1530.6,
+    -4141.4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the edge of the south-east platform; measured on a recording of the live game (yKt3Us7JVIk (2014) at 2:32): the camera of the frame solved from the client's own geometry; one frame.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2003.0,
+    -1535.83,
+    -4113.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the main deck, south of the south-east platform; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2006.0,
+    -1511.0,
+    -4096.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, at the south-east lift tower; measured on a recording of the live game (yKt3Us7JVIk at 2:32 and iut8KFnDgkQ at 11:17): the camera of the frame solved from the client's own geometry; its height by the pad's size.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2008.0,
+    -1499.5,
+    -4078.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, at the south-east lift tower; measured on a recording of the live game (yKt3Us7JVIk at 2:32 and iut8KFnDgkQ at 11:17): the camera of the frame solved from the client's own geometry; its height by the pad's size.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2011.4,
+    -1482.7,
+    -4104.2
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, high at the south-east lift tower; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2008.0,
+    -1485.5,
+    -4194.8
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, high on the east side, north of the south-east platform; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1993.0,
+    -1535.87,
+    -4233.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the main deck, the north-east; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2027.0,
+    -1488.1,
+    -4032.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, by the pipes of the second level, its east end; recording 4Oz5NwRejsw (2014) prints the player's place, 1527 -4031 in the Fist of Azrion, as it crosses the pad at 0:15; the floor there is the client's. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1806.0,
+    -1443.0,
+    -4021.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the first plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:10. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1838.0,
+    -1443.0,
+    -4021.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the second plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it stands on the pad at 1:12. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1885.0,
+    -1443.0,
+    -4021.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the third plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:16. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    2005.0,
+    -1442.6,
+    -3987.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the plank off the upper deck; recording 4Oz5NwRejsw (2014) prints the player's place as it runs onto the pad at 1:24. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1997.0,
+    -1426.3,
+    -4255.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Widowmaker, never captured, on the west edge of the upper north-east platform; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:39. Taken over from the twin ship, which is the same map 500 m to the west.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1795.5,
+    -1443.0,
+    -4023.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1842.5,
+    -1443.0,
+    -4023.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1887.5,
+    -1443.1,
+    -4024.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1946.5,
+    -1443.0,
+    -4014.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1974.5,
+    -1446.1,
+    -4006.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1987.5,
+    -1446.1,
+    -4006.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    2001.5,
+    -1444.1,
+    -3984.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    2028.5,
+    -1435.6,
+    -3989.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1822.5,
+    -1426.8,
+    -4177.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1822.5,
+    -1426.8,
+    -4138.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1828.5,
+    -1487.54,
+    -4055.9
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1843.5,
+    -1487.54,
+    -4055.9
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1960.5,
+    -1487.54,
+    -4055.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1990.5,
+    -1487.54,
+    -4055.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1830.5,
+    -1426.8,
+    -4273.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1830.5,
+    -1426.8,
+    -4261.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1830.5,
+    -1426.8,
+    -4250.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1981.5,
+    -1426.8,
+    -4157.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1985.5,
+    -1426.8,
+    -4171.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1983.5,
+    -1426.8,
+    -4143.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1990.5,
+    -1426.8,
+    -4177.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1990.5,
+    -1426.8,
+    -4137.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1998.5,
+    -1426.8,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    2005.5,
+    -1426.7,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    2013.5,
+    -1426.8,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1981.5,
+    -1426.8,
+    -4262.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    2025.5,
+    -1426.8,
+    -4239.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Widowmaker, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1312.3,
+    -1503.5,
+    -4084.7
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the lower disc of the south-west lift tower; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26 and 30:29): the camera of the frame solved from the client's own geometry; two frames 0.5 m apart. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1312.0,
+    -1461.3,
+    -4097.6
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the upper disc of the south-west lift tower; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26, 31:24 and 31:27): the camera of the frame solved from the client's own geometry; three frames within 0.7 m. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1320.5,
+    -1530.79,
+    -4140.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the edge of the south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 30:29, 31:24 and 31:27): the camera of the frame solved from the client's own geometry; three frames within 2 m. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1316.0,
+    -1536.29,
+    -4100.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the main deck, south of the south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 30:29 and 31:27): the camera of the frame solved from the client's own geometry; two frames within 2 m. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1409.5,
+    -1530.7,
+    -4127.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the north rim of the cryo hall; measured on a recording of the live game (O73R1erF2sA (2015) at 23:02 and 31:27): the camera of the frame solved from the client's own geometry; two frames 4 m apart. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1382.0,
+    -1535.25,
+    -4131.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the north rim of the cryo hall, its west end; measured on a recording of the live game (O73R1erF2sA (2015) at 23:02): the camera of the frame solved from the client's own geometry; one frame. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1314.0,
+    -1487.5,
+    -4061.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, at the north rail of the second level, its west end; measured on a recording of the live game (O73R1erF2sA (2015) at 30:26): the camera of the frame solved from the client's own geometry; one frame. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1333.5,
+    -1424.0,
+    -4148.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the rail of the upper south-west platform; measured on a recording of the live game (O73R1erF2sA (2015) at 31:32): the camera of the frame solved from the client's own geometry; one frame. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1509.6,
+    -1530.6,
+    -4141.4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the edge of the south-east platform; measured on a recording of the live game (yKt3Us7JVIk (2014) at 2:32): the camera of the frame solved from the client's own geometry; one frame. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1503.0,
+    -1535.83,
+    -4113.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the main deck, south of the south-east platform; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1506.0,
+    -1511.0,
+    -4096.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, at the south-east lift tower; measured on a recording of the live game (yKt3Us7JVIk at 2:32 and iut8KFnDgkQ at 11:17): the camera of the frame solved from the client's own geometry; its height by the pad's size. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1508.0,
+    -1499.5,
+    -4078.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, at the south-east lift tower; measured on a recording of the live game (yKt3Us7JVIk at 2:32 and iut8KFnDgkQ at 11:17): the camera of the frame solved from the client's own geometry; its height by the pad's size. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1511.4,
+    -1482.7,
+    -4104.2
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, high at the south-east lift tower; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1508.0,
+    -1485.5,
+    -4194.8
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, high on the east side, north of the south-east platform; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame, by the pad's size. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1493.0,
+    -1535.87,
+    -4233.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the main deck, the north-east; measured on a recording of the live game (iut8KFnDgkQ (2015) at 11:17): the camera of the frame solved from the client's own geometry; one frame. Taken over from the twin ship, which is the same map 500 m to the east.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1527.0,
+    -1488.1,
+    -4032.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, by the pipes of the second level, its east end; recording 4Oz5NwRejsw (2014) prints the player's place, 1527 -4031 in the Fist of Azrion, as it crosses the pad at 0:15; the floor there is the client's.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1306.0,
+    -1443.0,
+    -4021.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the first plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:10.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1338.0,
+    -1443.0,
+    -4021.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the second plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it stands on the pad at 1:12.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1385.0,
+    -1443.0,
+    -4021.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the third plank of the upper wall; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:16.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1505.0,
+    -1442.6,
+    -3987.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the plank off the upper deck; recording 4Oz5NwRejsw (2014) prints the player's place as it runs onto the pad at 1:24.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38965,
+   "entity_type": 32,
+   "position": [
+    1497.0,
+    -1426.3,
+    -4255.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26896,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "jump pad",
+   "basis": "Jump pad of the Fist of Azrion, never captured, on the west edge of the upper north-east platform; recording 4Oz5NwRejsw (2014) prints the player's place as it crosses the pad at 1:39.",
+   "provenance": "guess",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1295.5,
+    -1443.0,
+    -4023.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1342.5,
+    -1443.0,
+    -4023.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1387.5,
+    -1443.1,
+    -4024.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1446.5,
+    -1443.0,
+    -4014.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1474.5,
+    -1446.1,
+    -4006.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1487.5,
+    -1446.1,
+    -4006.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1501.5,
+    -1444.1,
+    -3984.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1528.5,
+    -1435.6,
+    -3989.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1322.5,
+    -1426.8,
+    -4177.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1322.5,
+    -1426.8,
+    -4138.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1328.5,
+    -1487.54,
+    -4055.9
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1343.5,
+    -1487.54,
+    -4055.9
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1460.5,
+    -1487.54,
+    -4055.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1490.5,
+    -1487.54,
+    -4055.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1330.5,
+    -1426.8,
+    -4273.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1330.5,
+    -1426.8,
+    -4261.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1330.5,
+    -1426.8,
+    -4250.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1481.5,
+    -1426.8,
+    -4157.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1485.5,
+    -1426.8,
+    -4171.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1483.5,
+    -1426.8,
+    -4143.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1490.5,
+    -1426.8,
+    -4177.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1490.5,
+    -1426.8,
+    -4137.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1498.5,
+    -1426.8,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1505.5,
+    -1426.7,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1513.5,
+    -1426.8,
+    -4234.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1481.5,
+    -1426.8,
+    -4262.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39073,
+   "entity_type": 10,
+   "position": [
+    1525.5,
+    -1426.8,
+    -4239.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27453,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "tether",
+   "basis": "Beam Tether Anchor of the Fist of Azrion, never captured: Jabbithole's users saw one in this square metre aboard one of the two ships, which are the same map; its height is the client's floor there.",
+   "provenance": "derived",
+   "keep_height": true
   }
  ]
 }

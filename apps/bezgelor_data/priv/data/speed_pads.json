@@ -260,6 +260,90 @@
       }
     },
     {
+      "creature_id": 38965,
+      "spell4_id": 41115,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 38965 'Jump Pad' and Spell4 41115 'Custodial Jump Pad Mid Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 45 m, doubled by its GravityMultiplier 0.5 to 90 m; the ship's decks lie 42 and 62 m apart.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39001,
+      "spell4_id": 41115,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39001 'Jump Pad Delux' has the model and scale of 38965 and no spell of its own name; the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. It takes the same 'Mid' spell, 41115.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39048,
+      "spell4_id": 41209,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39048 'Jump Pad Junior' and Spell4 41209 'Custodial Jump Pad Junior Mid Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 10 m, doubled to 20 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 39156,
+      "spell4_id": 41143,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 39156 'Jump Pad 45' and Spell4 41143 'Custodial Jump Pad 45 Top Spell': the same tag in their internal names, the jump pads aboard the crashed ships of Western Grimvault. Kind 11 arc 60 m, doubled to 120 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 40163,
+      "spell4_id": 41861,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 40163 'C700 C1006 - Mega Jump Pad' and Spell4 41861 'C700 - Mega Jump Pad 45': the challenge Might as Well Jump (700, 1006). Kind 11 arc 50 m, doubled to 100 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
+      "creature_id": 53787,
+      "spell4_id": 58694,
+      "kind": "trampoline",
+      "on_foot": true,
+      "provenance": "derived",
+      "basis": "Creature2 53787 'C700 C1006 - Big Jump Pad' and Spell4 58694 'C700 - Big Jump Pad': the challenge Might as Well Jump (700, 1006). Kind 11 arc 36 m, doubled to 72 m.",
+      "trigger": {
+        "radius": 4.6,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The pad the player sees: its model is 3.08 m to each side by its header bounds (as the Thayd vista's), times modelScale 1.5 = 4.6."
+      }
+    },
+    {
       "creature_id": 39097,
       "spell4_id": 41263,
       "kind": "trampoline",
