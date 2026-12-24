@@ -6,6 +6,8 @@ defmodule BezgelorWorld.Housing.Props do
   missing file means no usable decor spawns anything.
   """
 
+  import Bitwise
+
   alias BezgelorData.Store
   alias BezgelorWorld.Faction
 
@@ -46,6 +48,52 @@ defmodule BezgelorWorld.Housing.Props do
       Map.get(row, :hookAssetId) in @invisible_boxes -> :unit
       training_dummy?(creature) -> :unit_alone
       true -> :decor
+    end
+  end
+
+  # Creature2 activationFlags: a house door, any decor that is used itself, a unit that can be sat on.
+  @door_flag 0x4
+  @used_flag 0x400
+  @chair_flag 0x200000
+
+  # The generic Activate spell: it counts the use and does nothing else.
+  @activate 1817
+
+  @doc """
+  What using a decor (a HousingDecorInfo row) does to the decor itself, from its creature's `activationFlags`:
+
+    * `:sit`: a seat. The player sits on it (`BezgelorWorld.Handler.ChairHandler`).
+    * `:switch`: a lamp, a gate, a cage, a screen. It changes between its two states (`Zone.HousingProps.used/2`).
+    * `nil`: nothing. The decor is only the place of its unit (a mailbox, a candy bowl, a person), its unit has a
+      spell that is the use (the Shade Trap, the Smoldering Doll, the Redmoon Terror teleporter), or it is a house door,
+      which has its own units (`Zone.HousingDoors`).
+
+  The unit of a decor that sits or switches is bound to the decor (`active_prop_id`, `socket_id`), as the captured
+  benches and doors of the world are to their props: the unit then has the decor's seat and its states. With only the
+  invisible man's model, which has neither, no request to sit down came from a client.
+  """
+  @spec used_as(map()) :: :sit | :switch | nil
+  def used_as(%{creature2IdActiveProp: creature} = row) do
+    flags = activation_flags(creature)
+
+    cond do
+      drawn_by(row) != :decor or (flags &&& @used_flag) == 0 or (flags &&& @door_flag) != 0 -> nil
+      (flags &&& @chair_flag) != 0 -> :sit
+      creature_field(creature, :spell4IdActivate00) in [0, @activate] -> :switch
+      true -> nil
+    end
+  end
+
+  defp activation_flags(creature_id), do: creature_field(creature_id, :activationFlags)
+
+  @doc "The entity type an active prop's Creature2 names (`CreationTypeEnum`): Simple (10) for nearly all of them."
+  @spec entity_type(non_neg_integer()) :: non_neg_integer()
+  def entity_type(creature_id), do: creature_field(creature_id, :CreationTypeEnum)
+
+  defp creature_field(creature_id, field) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, %{^field => value}} when is_integer(value) -> value
+      _ -> 0
     end
   end
 
