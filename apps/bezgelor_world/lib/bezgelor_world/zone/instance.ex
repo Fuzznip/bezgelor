@@ -6679,7 +6679,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # covers (BezgelorWorld.Sight.clear?/3, where both stand now), `blocked` instead: the hit
   # misses. Telegraph hits have no check. A unit no longer found counts as clear.
   defp impact_actions(state, caster, target, landed, blocked) do
-    if damage_impact_allowed?(state, caster, target, landed),
+    if hostile_impact_allowed?(state, caster, target, landed),
       do: impact_in_sight(state, caster, target, landed, blocked),
       else: []
   end
@@ -6723,13 +6723,17 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  @cc_root 2
+
   # Admission at launch does not protect an in-flight attack from a truce,
   # team change, or ended duel. Use the same gate as the player's health debit
   # before settling the hit, announcing it, or spending either defense.
   # A pet counts as its owner (`Pets.with_owner_side/2`).
-  defp damage_impact_allowed?(state, caster, target, landed) do
+  defp hostile_impact_allowed?(state, caster, target, landed) do
     hostile_hit? =
       Enum.any?(landed, fn
+        # A pull's delayed Root lands separately, without a damage row of its own.
+        {:apply_aura, ^target, %{cc_state: @cc_root}} -> true
         {:resolve_hit, ^target, _hit} -> true
         {:damage, ^target, _amount, _source} -> true
         {:avoided, ^target, _attacker, _source} -> true
@@ -10339,7 +10343,6 @@ defmodule BezgelorWorld.Zone.Instance do
   # Crowd control from another unit on the player (`Spell.Procs` triggers 41 and 46 for the states that
   # interrupt, 159 for a Root, 197 for a Snare; the other unit is the CC's caster). A state the player
   # put on itself (a vehicle's Disable) is not crowd control done to it.
-  @cc_root 2
   @cc_snare 21
 
   # The unit whose interrupting crowd control just landed (`player_aura_changes/4` events), or nil.
