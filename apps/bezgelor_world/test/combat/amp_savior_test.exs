@@ -187,6 +187,44 @@ defmodule BezgelorWorld.Combat.AmpSaviorTest do
     refute has?(ctx, ally, @savior_heal), "the heal outlived its 4 s"
   end
 
+  test "the last of two Spellslingers to grant Savior owns its two healing ticks", ctx do
+    first = slinger(ctx, 2151, @savior_amp)
+    second = slinger(ctx, 2152, @savior_amp)
+    target = ally(ctx, 2153)
+    attacker = foe(ctx)
+    set_percent(ctx, target, 50)
+
+    # Both the waiting proc and the heal use a shared slot with a cap of one.
+    owners = fn row ->
+      for %{effect_id: ^row, caster_guid: owner} <- Map.values(auras(ctx, target)), do: owner
+    end
+
+    grant(ctx, first, target)
+    assert owners.(@savior_proc_row) == [first]
+    heal(ctx, second, target)
+
+    eventually(
+      fn -> owners.(@savior_proc_row) == [second] end,
+      3_000,
+      "the second Savior did not replace the first"
+    )
+
+    refute has?(ctx, target, @savior_heal)
+    hit_down_to(ctx, attacker, target, 20)
+
+    eventually(
+      fn -> owners.(@savior_heal_row) == [second] end,
+      1_500,
+      "the new Savior did not start its heal on the ally"
+    )
+
+    refute has?(ctx, target, @savior)
+    refute has?(ctx, first, @savior_heal)
+    refute has?(ctx, second, @savior_heal)
+    assert [_, _] = gains(ctx, target, 5_000)
+    refute has?(ctx, target, @savior_heal)
+  end
+
   test "a heal on an ally still below 30% starts the heal at once", ctx do
     slinger = slinger(ctx, 2143, @savior_amp)
     ally = ally(ctx, 2144)
