@@ -15,6 +15,12 @@ defmodule BezgelorWorld.Zone.ScanMissionMarkersTest do
 
   @moduletag :path_missions
 
+  setup_all do
+    # Build the same scan index as the server's startup task.
+    BezgelorWorld.Quest.ScanSteps.all()
+    :ok
+  end
+
   @scientist 2
   @defile 1061
   @primals_mission 3247
@@ -42,7 +48,7 @@ defmodule BezgelorWorld.Zone.ScanMissionMarkersTest do
       )
 
     guid =
-      enter(zone, connection(),
+      enter(zone, Keyword.get_lazy(opts, :connection, &connection/0),
         id: id,
         position: place,
         character: [
@@ -134,30 +140,60 @@ defmodule BezgelorWorld.Zone.ScanMissionMarkersTest do
     scan(zone, guid, console, fn -> flags(zone, guid, 3122).completed end)
   end
 
+  # Measure the packets delivered to the connection in the original window. Checking the
+  # whole survey with the client parser can itself take longer than the window.
+  defp scan_packets(ms) do
+    deadline = System.monotonic_time(:millisecond) + ms
+    packets = receive_scans(deadline, [])
+
+    if BezgelorProtocol.ClientOracle.available?() do
+      for {op, data} <- packets do
+        assert :ok = BezgelorProtocol.ClientOracle.accepts?(op, data)
+      end
+    end
+
+    packets
+  end
+
+  defp receive_scans(deadline, acc) do
+    left = deadline - System.monotonic_time(:millisecond)
+
+    if left > 0 do
+      receive do
+        {:"$gen_cast", {:send_packet, op, data}} ->
+          receive_scans(deadline, [{op, data} | acc])
+      after
+        left -> Enum.reverse(acc)
+      end
+    else
+      Enum.reverse(acc)
+    end
+  end
+
   test "a marked target that is killed keeps its mark: a corpse can be scanned" do
     # Rancid Peep, "A Strain Peep or Creeper or Skitter" of "Creatures of the Strain" (Exile 3188, Dominion 3198).
     peep = 37_962
     {:ok, defs, _} = BezgelorWorld.Zone.Creatures.world_spawn_defs(@defile)
     d = Enum.find(defs, &(&1.creature_id == peep))
     [x, y, z] = place(d.position)
-    {zone, guid} = scientist_at(@defile, d.area_id, {x, y, z}, 9_103_086)
+    {zone, guid} = scientist_at(@defile, d.area_id, {x, y, z}, 9_103_086, connection: self())
     unit = unit(zone, peep, {x, y, z})
     Instance.path_mission(zone, guid, {:request_scanbot, 1})
 
     marked =
       for {:server_path_scientist_add_specimen_survey_to_creature, data} <-
-            collect_packets_for(3_000),
+            scan_packets(3_000),
           do: hd(read(data, [32, 14, 32]))
 
     assert unit in marked
     connection = run_get(zone, & &1.player_info[guid].connection)
     BezgelorWorld.CreatureViewers.add(unit, connection)
-    _ = collect_packets_for(1_500)
+    _ = scan_packets(1_500)
 
     assert {:ok, :killed, _} = Instance.damage_creature(zone, unit, guid, 100_000_000)
 
     taken_back =
-      for {:server_path_scientist_unit_scan_parameters, data} <- collect_packets_for(3_500),
+      for {:server_path_scientist_unit_scan_parameters, data} <- scan_packets(3_500),
           [^unit, _, 0] <- [read(data, [32, 32, 1])],
           do: unit
 
