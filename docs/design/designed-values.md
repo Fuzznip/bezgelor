@@ -678,8 +678,9 @@ Within each area the most gameplay-relevant entries come first.
   (not blocked by interrupt armor, not resisted away), the caster casts the named spell at it as a proxy, and the
   ForcedMove rules of `Spell.SupportEffects` move it (kind 9 stops 1.5 m short of the caster; kind 4 and 12 push it
   away). A spell with a ForcedMove row of its own on its targets is left alone (20 rows), and players are not moved.
-  The named spells of kind 3 (46 Pull rows: Stalker's Collapse, the "Generic Pull - N m" spells) move nothing yet,
-  because the server has no reading of kind 3 on a unit other than the caster. Basis: the tables (the named spells'
+  The named spells of kind 3 (46 Pull rows, the "Generic Pull - N m" spells) move nothing yet, but for Tier 8
+  Whirlwind's and Collapse's (below), because the server has no general reading of kind 3 on a unit other than the
+  caster. Basis: the tables (the named spells'
   names and rows) and the client function above; who casts the move in retail is not in the data. Where:
   `Spell.AuraEffects` `cc_move/6`. Status: designed, not checked in a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
@@ -690,17 +691,34 @@ Within each area the most gameplay-relevant entries come first.
   The Tier 8 channel (48302) casts it once, with its first pulse. Its CCStateSet row 210012 is the only Pushback
   (17) that names a Pull (CCStateAdditionalData 309, state 18). That row names Spell4 53596, a ForcedMove of kind 3.
   The foe travels up to 10 m toward the Warrior and stops 1.5 m short. Interrupt armor blocks only the pull.
-  Other kind 3 pulls still move nothing. See `Spell.DesignedLinks.on_cast/1`, `Spell.AuraEffects.cc_move/6` and
-  `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from the client. The link, timing,
-  direction and stop are designed and have not been checked in a client.
+  Other kind 3 pulls still move nothing, but for Collapse's (next entry). See `Spell.DesignedLinks.on_cast/1`,
+  `Spell.AuraEffects.cc_move/6` and `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from
+  the client. The link, timing, direction and stop are designed and have not been checked in a client.
+- **Collapse pulls its foes to the Stalker, and a Root that follows a Pull lands at its own delay** (2026-12-23, issue
+  2911). Texts 320951 and 514611 to 514618 say Collapse pulls the furthest foes. Its Pull row (no delay) names Spell4
+  72356 "Generic Pull - 10m", the same ForcedMove of kind 3 as Whirlwind's 53596 but for `dataBits05`; it moved no one.
+  Ours: it moves a foe as Whirlwind's does, up to 10 m toward the caster, 1.5 m short. The other spells whose Pull
+  names 72356 move their targets the same way: Levian Bay's Collapse 77946, creature spells 72527 and 73118, and
+  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisher Bot's Strobe aura). No live
+  caster was found for the last three: no effect row casts 39917 or 56076, and only test and deprecated Engineer spells
+  lead to 42870 (through 41348).
+  From the fifth tier in the tables (59963) Collapse also has a Root of 1500 ms at 700 ms, and Grapple's Root of
+  1200 ms is at 532 ms with its Pull at 266 ms. A timed Root in a spell with an earlier Pull row is put on at its own
+  `delayTime`, for its `durationTime`, instead of with the cast (`late_cc/2`, next entry); armor and resistance are
+  still settled at the cast, and a foe that dies before then is not rooted. Collapse's Root ends when it did before
+  (2200 ms after the press); a pressed Grapple's ends at 1732 ms, not 1466, because its cast goes out at the press.
+  Basis: the Spell4Effects rows and those texts. Where: `Spell.SupportEffects` `@ahead_pulls`, `Spell.Caster`
+  `root_after_pull/2` and `land_later/4`. Status: the delays, durations and 10 m are reference; the direction, the stop
+  and the limit to a Root after a Pull are designed, not checked in a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that
   much early. Grapple's Pull is at 266 ms and its Root (1200 ms) at 532 ms: the Root held the creature from the cast to
   1200 ms, 934 ms after the pull, not 1200. The client times an effect as the row's delay plus its duration
   (docs/research/2026-12-06-buff-time.md); ours: the state lasts `durationTime` plus the row's delay beyond the earliest
-  (Grapple's Root 1466 ms from the cast, 1200 ms after the pull). A row at the earliest delay (Kick's Knockdown) is
-  unchanged. Basis: the Spell4Effects rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
+  (Incapacitate's state, 4000 ms at 400 ms, 4400 ms from the cast). A row at the earliest delay (Kick's Knockdown) is
+  unchanged. Since 2026-12-23 Grapple's Root lands at its own delay instead (entry above). Basis: the Spell4Effects
+  rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
   Status: designed, not checked in a client.
 - **A lasting spell's periodic Proxy at the units round its holder; the proximity AMPs give their buff** (2026-12-12,
   player report 2504). The Medic AMP Danger Zone's augment spell (58912, tooltip 533200: "While within 8m of a foe gain

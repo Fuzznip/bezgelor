@@ -1970,17 +1970,19 @@
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs",
         "apps/bezgelor_world/test/spell/forced_move_blink_test.exs",
-        "apps/bezgelor_world/test/spell/whirlwind_pull_test.exs"
+        "apps/bezgelor_world/test/spell/whirlwind_pull_test.exs",
+        "apps/bezgelor_world/test/spell/late_root_pull_test.exs"
       ],
       "special_cases": [
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
           "match": "@ahead_pulls",
           "ids": [
-            53596
+            53596,
+            72356
           ],
           "issue": "#2911",
-          "reason": "Tier 8 Whirlwind's pull (53596) is a kind 3 row on its target. Text 516891 gives the direction toward the Warrior. The other kind 3 pulls (Collapse, the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
+          "reason": "Tier 8 Whirlwind's pull (53596) and Collapse's (72356) are kind 3 rows on their target. Texts 516891 and 320951 give the direction toward the caster. The other kind 3 pulls (the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
         }
       ],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
