@@ -416,7 +416,8 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert [%{creature_id: 23_172, plug_item_id: 92, guid: kiosk, position: {x, _y, z} = at}] =
              stations(key)
 
-    assert nodes(key) == stations(key)
+    # Beside it, the vendbot of the kiosk's vending machine.
+    assert [%{creature_id: 67_549}] = nodes(key) -- stations(key)
 
     # On the cell's table: the plot's centre plus the table's offset.
     property = Housing.residence_of(owner.id).property_info_id
@@ -451,6 +452,71 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
 
     # The kiosk's unit is gone from the zone.
     assert {:error, :no_station} = Crafting.start(ctx, %{cooking | station_unit_id: kiosk})
+  end
+
+  test "a Crafting Kiosk's vending machine sells crafting supplies; unplugging removes it", %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "92"], state)
+    vendors = fn -> Enum.filter(nodes(key), &(&1.kind == :vendor)) end
+    wait_until(fn -> length(vendors.()) == 1 end, 3_000)
+    assert [%{creature_id: 67_549, plug_item_id: 92, guid: vendbot}] = vendors.()
+
+    assert %{entity_type: 0, display_info: 21_780, faction1: 219} =
+             ServerEntityCreate.from_creature(Instance.get_creature(key, vendbot))
+
+    assert BezgelorWorld.Handler.NpcHandler.vendor_unit(vendbot, key) != nil
+    assert {:ok, %{items: items}} = BezgelorWorld.Vendor.open(67_549, vendbot)
+    # The Artisan's Relic Blaster of its archived list and a reagent every vendbot is given. The list's first item,
+    # the Fur-Lined Pelt, is retired and not offered.
+    offered = Enum.map(items, & &1.item_id)
+    assert 22_156 in offered
+    assert 81_866 in offered
+    refute 14_247 in offered
+
+    {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+  end
+
+  test "a visitor can open the kiosk's own shop until the owner removes it",
+       %{owner: owner, visitor: visitor, state: state} do
+    alias BezgelorProtocol.Packets.World.{ClientEntityInteract, ServerVendorItemsUpdated}
+
+    {state, {world, instance} = key, _pid} = at_home(state, owner)
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "92"], state)
+    vendors = fn -> Enum.filter(nodes(key), &(&1.kind == :vendor)) end
+    wait_until(fn -> length(vendors.()) == 1 end, 3_000)
+    assert [%{creature_id: 67_549, guid: vendbot, position: position}] = vendors.()
+    parent = self()
+
+    # Run the interaction in the visitor's process, separate from the owner's vendor session.
+    guest =
+      spawn_link(fn ->
+        receive do
+          {:open, guid} ->
+            session = %{world_id: world, instance_id: instance, entity_guid: guid}
+            packet = %ClientEntityInteract{unit_id: vendbot, type: ClientEntityInteract.vendor()}
+            :ok = BezgelorWorld.Handler.NpcHandler.handle_interact(self(), packet, session)
+        end
+
+        receive do
+          {:send_packet, %ServerVendorItemsUpdated{} = shop} -> send(parent, {:visitor_shop, shop})
+        end
+
+        receive do
+          :done -> :ok
+        end
+      end)
+
+    guid = join(key, visitor, guest, position)
+    send(guest, {:open, guid})
+    assert_receive {:visitor_shop, %{guid: ^vendbot, items: items}}, 2_000
+    assert Enum.any?(items, &(&1.item_id == 22_156))
+    refute Enum.any?(items, &(&1.item_id == 14_247))
+
+    {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    refute Instance.get_unit(key, vendbot)
+    send(guest, :done)
   end
 
   test "a Vending Machine sells, a Storage Unit opens the bank and has its turret; unplugging removes them",

@@ -13243,8 +13243,8 @@ stated.
   ones**: Weak Ferrocite, Coranium, Exogen, Ignium and Dynamic Power Core
   (84106-84110) at the client's vendor price (10, 50, 250, 1250 and 6250
   copper), at every vendor whose archived list sells Weak Quartz to Weak
-  Starshard Power Core (31461-31465): the U-Craft vendbots 35997, 36130, 36131
-  and 36133 and the tradeskill supply vendors 36411, 36428, 36430, 36432,
+  Starshard Power Core (31461-31465): the U-Craft vendbots 35997, 36130, 36131,
+  36133 and 67549 and the tradeskill supply vendors 36411, 36428, 36430, 36432,
   36452, 36454, 36466, 36467 and 36469. Basis: the crafting window's core list
   (`CraftingLib.GetAvailablePowerCores`, native `0x14059c630`) offers only
   items of Item2Category 143 (the `GetItemCategory` field, `+0x148`); the old
@@ -16183,6 +16183,18 @@ are not listed.
   `Zone.HousingPlugs.sync/1`. Status: designed (the kiosk's creature, the model, the
   height); derived (the grill, the places); crafting at the kiosk and cooking at the
   grill checked in a client.
+- **The Crafting Kiosk's vending machine (plug 92) sells crafting supplies** (#1020): the U-Craft
+  Ultimate Vendbot 67549 ("U-Craft Ultimate Vendbot - Tier 5 - Housing - MBC"), whose own model is the
+  vending machine the kiosk's cell draws. An archived fan database recorded it in the housing zone at
+  that machine, to the metre, with the 116 items it sold. **Chosen:** its place 0.6 m before the
+  machine's front (the recorded one is inside the prop, where a client does not offer it), its height
+  (the plot's ground) and the invisible model (21780), as the cell draws the machine. The reagents and
+  the Weak power cores it sells besides are the server's additions to every such vendbot (above). 90 of
+  the 116 are retired items, which no vendor offers: the window shows 26 of the list and the 30 additions.
+  Evidence: `docs/research/2026-12-21-housing-crafting-stations.md`. Where:
+  `Housing.Plugs.prop_units/2`, `vendor_stock.json`. Status: reference (the unit, its place to the
+  metre, its stock); designed (the rest); used in a client with the interact key (a right click on the
+  machine does nothing there).
 - **The Vending Machine (plug 206), the Storage Unit (351) and the Training Grounds (91) have their
   units** (#1020): the Snack-O-Matic 3000 (Creature2 39021, a vendor with its archived stock of 14
   items), the Private Storage (42328, a banker) and the Antsy Insecurity Turret (42351), and the
