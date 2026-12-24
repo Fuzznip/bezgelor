@@ -15320,9 +15320,20 @@ are not listed.
   Interior wallpaper ids are HousingWallpaperInfo rows with an interior flag (0x1, 0x4, 0x8, 0x10, 0x20, 0x80:
   the masks `HousingLib.GetRemodelWallpaperInteriorList` lists by slot), so they are priced from that table,
   not from the HousingDecorInfo row that has the same id. Where: `Housing.Rules.remodel/2`, `owned?/3`,
-  `unlock_bits/1`, `Housing.Residence.set_wallpaper/3`, `Zone.HousingHooks`. Status: designed (the per-residence
+  `unlock_bits/1`, `Housing.Residence.set_wallpaper/4`, `Zone.HousingHooks`. Status: designed (the per-residence
   scope); the bits: client function read; tested in the client (sky, music, ground, exterior walls and the interior lists
   at cost 0 once bought, 2026-12-18).
+- **An interior option is one room's, and Crate All leaves it** (floor, ceiling, trim, walls, lighting, music). The
+  client names the room, its WorldZone id, in the entry's flags and shows the option there only. The option is bought
+  once for the residence, so it is free in the other rooms. Crate All and removing a plug leave the options in place,
+  and a reset that keeps the decor drops them: in the crate, their HousingWallpaperInfo ids would be read as
+  HousingDecorInfo ids. An option stored before the room was (zone 0) shows in no room; it is removed by the next
+  change of its slot, in any room, and stays bought. A room that is no WorldZone row is refused with
+  Decor_CouldNotValidate (24). Where: `Housing.Residence.set_wallpaper/4`, `interior_option?/1`,
+  `BezgelorDb.Housing.reset/4`. Status: the room: client; one price for all rooms, Crate All and the reset: designed.
+- **The last choice for a room and slot in one interior change wins.** Empty entries leave the slot alone.
+  An explicit removal clears it. Only the final choices are priced and unlocked, so a single change cannot
+  buy an option it immediately replaces. `Zone.HousingHooks` applies this designed rule before saving the rooms.
 - **A house plug's HousingResidenceInfo row is the one whose inside/outside
   WorldLocation2 lies in one of the plug's worlds (`worldIdPlug00..03`)**; the
   client tables have no direct link (no table has a residence-info column).
@@ -15549,9 +15560,9 @@ are not listed.
   the house's plot (plot index 0: around the house and everything inside it) is read
   from the house's building instead, as the client does (`0x1404c27a0`): each house's
   own place, turn and scale, from its plug world's area props (`Rules.decor_axes/2`;
-  derived, not yet looked at in a client; the Construction Yard keeps the
-  residence's axes, and which ones the client uses there is open). It is sent
-  with its Creature2's own faction, Friendly To All (219) for all but the five
+  derived; in the Spacious Granok House within 2 cm of the place a client reported; the
+  Construction Yard keeps the residence's axes, and which ones the client uses there is
+  open). It is sent with its Creature2's own faction, Friendly To All (219) for all but the five
   Holo-Targets (65803 to 65807, #2557), whose faction 1277 the players may
   attack: those are training dummies (Combat: creatures, "A training dummy").
   The client draws both the decor and its unit, so one of the two is sent unseen
@@ -18333,8 +18344,32 @@ as choices; only what we picked is here.
 - **A costume piece must fit its slot** (UnusableItem otherwise): NF has this as a
   TODO and accepts anything unlocked. Where: `Appearance.Costumes`. Status: NF
   deviation. Class and race restrictions of the item are not checked.
-- **Mannequin costumes are refused** (UnknownMannequinError): NF throws. They
-  belong to housing. Status: designed gap.
+- **A mannequin's costume is saved by its home and priced as a character's** (#153):
+  a ClientCostumeSave of type 1 is for the zone of the residence. The owner and the
+  roommates may dress it (UnknownMannequinError for anyone else), though the client
+  offers a mannequin to the owner only (Prerequisite 22570); the pieces come from
+  the wardrobe of who dresses it, and a piece or a dye that is on it already needs no
+  unlock, for the client sends the whole costume every time. The dyes of an empty slot
+  are dropped and cost nothing: the client's editor starts from the dyes of the gear the
+  player wears, and shows a price for them that is not taken. NF throws on type 1. Where:
+  `Zone.HousingHooks`, `Housing.Mannequins`, `Appearance.Costumes.check/3`. Status:
+  designed; client check.
+- **A dressed mannequin can't be put in the crate or destroyed by a player**: the
+  client's texts 477005 "Cannot Remove Mannequin" and 477001 "Items are still equipped on
+  the mannequin." state the rule. The stock Housing addon opens a window with them on
+  `HousingLib.HousingResult_Mannequin_NotEmpty`, a result this client build does not
+  define, so the server answers with Decor_CannotModifyDecor (29) or
+  Decor_CannotDeleteDecor (30) and shows text 477001 in a story panel. Any slot with an
+  item counts, a hidden one too. "Crate All" leaves the dressed ones standing. Where:
+  `Housing.Residence.change_decor/2`, `Zone.HousingHooks`. Status: the rule is the
+  client's, the answer designed.
+- **A dressed mannequin on a plot whose plug is removed goes to the crate with its
+  clothes on**, and wears them when it is placed again; so does one of a home that is
+  reset with its decor kept. Nothing the player chose or paid for is lost. Where:
+  `Housing.Residence.crate_decor/2`. Status: designed.
+- **A mannequin from before this, or with a pose the client has no row for, stands in
+  pose 1 "Stand"** (HousingMannequinPose 1 to 3), the one the client places it in.
+  Status: designed.
 - **The costume swap cooldown (15 s) is enforced per session and a refused change
   keeps the stored costume**; the client has already switched by then and gets no
   message to revert. Where: `Handler.CostumeHandler.Set`. Status: designed.
@@ -23548,6 +23583,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (`{:error, :locked}`), and the hooks refuse it with the invalid-option code. The price 75 is our choice between the
   30 of the consumables and the 100 of the Orbitron mount; the client gives the item no buy price. Where:
   `Housing.Rules.remodel/3`. Status: derived (the lock). The second Orbitron (92114) stays off sale.
+- **A holiday's remodel options can be bought while its live event is on** (HousingWallpaperInfo 188 "Shade's Eve
+  Supernatural", 189 "Things That Go Bump in the Night" and 243 "Holiday Cheer, For Money!"). Their
+  `prerequisiteIdUnlock` (35911, 38855) asks for a PublicEvent (type 117), 648 Shade's Eve or 671 Winterfest. The
+  server counts it as met while the event of ours that carries that id is on. A bought option stays the
+  residence's after the event. Where: `LiveEvents.public_event_ids/0`, `Zone.HousingHooks`. Status: derived (the
+  lock); when an event is on is ours (`docs/design/live-events.md`).
 - **The Winterfest city dailies are not in `designed_spawns.json`** (2026-12-19): the generator leaves repeatable
   quests out unless `PLACED_REPEATABLES` names them, and these units stand only while the event is on, so they go
   in the live event's file instead (`BezgelorWorld.LiveEvents.spawn_defs/1` puts them up and takes them down).
