@@ -155,7 +155,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # 1. Still registered in another zone instance (ClientEnteredWorld without a
     # teleport having left it): leave it first.
-    leave_other_zone(session[:zone_key], zone_key, guid)
+    if login?,
+      do: replace_visit(session, guid),
+      else: leave_other_zone(session[:zone_key], zone_key, guid)
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
@@ -216,7 +218,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         })
 
     # WorldManager's session (replaced on re-entry) for chat, whispers and the portal.
-    if login?, do: WorldManager.track_entry(:visit, session)
     WorldManager.register_session(account_id, character.id, character.name, self())
     WorldManager.set_entity_guid(account_id, guid)
     WorldManager.update_session_zone(account_id, world_id, instance_id)
@@ -342,6 +343,22 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
        do: [{:server_spec_changed, encode(%ServerSpecChanged{action_set_index: active})}]
 
   defp transfer_spec_packets(_pending, _active), do: []
+
+  # A fresh connection has no previous zone of its own. The same character
+  # can still be in an instance when its login selects the open-world return.
+  defp replace_visit(session, guid) do
+    case WorldManager.track_entry(:visit, session) do
+      {:replaced, key, pid, ref} ->
+        try do
+          ZoneInstance.leave_visit(key, guid, pid, ref)
+        after
+          BezgelorWorld.Instances.replaced(key, session.character_id, pid)
+        end
+
+      :ok ->
+        :ok
+    end
+  end
 
   # The connection is still in another zone instance: leave it. Same instance:
   # the zone replaces the registration itself (Zone.Instance.enter/7).

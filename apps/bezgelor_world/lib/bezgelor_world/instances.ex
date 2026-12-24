@@ -100,6 +100,13 @@ defmodule BezgelorWorld.Instances do
   def left(zone_key, character_id, reason),
     do: Manager.cast({:left, zone_key, character_id, reason})
 
+  @doc "Release the old connection's place on a login in another zone."
+  @spec replaced({non_neg_integer(), non_neg_integer()}, non_neg_integer(), pid()) :: :ok
+  def replaced({_world_id, @open_world}, _character_id, _connection), do: :ok
+
+  def replaced(zone_key, character_id, connection),
+    do: Manager.cast({:replaced, zone_key, character_id, connection})
+
   @doc """
   Make sure the zone process of a known instance runs (world entry): `{:ok,
   pid}`, or `{:error, :instance_not_found}` when the Manager doesn't know it.

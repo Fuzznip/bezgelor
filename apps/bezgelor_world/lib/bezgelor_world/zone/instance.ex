@@ -399,6 +399,14 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.call(via_tuple(zone_id, instance_id), {:leave_status, guid, connection}, @call_timeout)
   end
 
+  @doc "Retire only the visit displaced by a login in a different zone."
+  @spec leave_visit({non_neg_integer(), instance_id()}, non_neg_integer(), pid(), reference()) :: :ok
+  def leave_visit({zone_id, instance_id}, guid, connection, ref) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:leave_visit, guid, connection, ref}, @call_timeout)
+  catch
+    :exit, {reason, _call} when reason in [:noproc, :normal, :shutdown] -> :ok
+  end
+
   @doc """
   A player cast an ability (resolved to its Spell4Base id and tier by the
   connection). Non-blocking; results go to the players as spell packets.
@@ -3461,6 +3469,17 @@ defmodule BezgelorWorld.Zone.Instance do
     case handle_call({:leave_for_move, guid}, from, state) do
       {:reply, {:ok, entity, _place}, state} -> {:reply, {:ok, entity}, state}
       other -> other
+    end
+  end
+
+  def handle_call({:leave_visit, guid, connection, ref}, from, state) do
+    case state.player_info[guid] do
+      %{connection: ^connection, map_entry_ref: ^ref} ->
+        {:reply, _, state} = handle_call({:leave_status, guid}, from, state)
+        {:reply, :ok, state}
+
+      _ ->
+        {:reply, :ok, state}
     end
   end
 

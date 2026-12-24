@@ -1333,7 +1333,11 @@ defmodule BezgelorProtocol.Connection do
 
   @doc "Record the server-side map reference while holding the account lock."
   @spec track_map_entry(:selection | :visit, map()) :: :ok
-  def track_map_entry(kind, session), do: BezgelorWorld.WorldManager.track_entry(kind, session)
+  def track_map_entry(kind, session) do
+    # A teleport has already left its previous zone.
+    BezgelorWorld.WorldManager.track_entry(kind, session)
+    :ok
+  end
 
   @doc "Is this connection still the registered player for the account?"
   @spec owns_world_session?(map()) :: boolean()
