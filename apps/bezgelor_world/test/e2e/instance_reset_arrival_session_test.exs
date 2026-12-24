@@ -26,7 +26,7 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   alias BezgelorCore.EntityId
   alias BezgelorDb.{Accounts, Characters}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
-  alias BezgelorWorld.{Instances, ProcessLookup, TestClient, WorldManager}
+  alias BezgelorWorld.{Instances, ProcessLookup, StartUp, TestClient, WorldManager}
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, WorldSupervisor}
 
@@ -112,6 +112,69 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   defp flask_deadlines(guid) do
     info = :sys.get_state(zone_pid(@home)).player_info[guid]
     for {_, %{spell4_id: @flask} = aura} <- Map.get(info, :auras, %{}), do: aura.expires_at
+  end
+
+  test "a deferred login cannot enter a replacement for the zone that answered", ctx do
+    p = select_character(ctx.port, "Deferred")
+    {:ok, zone} = InstanceSupervisor.get_or_start_instance(@open, 1)
+    p = waits_for(p, zone)
+    down = Process.monitor(p.connection)
+
+    replacement =
+      during_ownership_check(p, fn -> :sys.resume(zone) end, fn :ok ->
+        replace_while_loading(@home)
+      end)
+
+    wait_until(fn -> asked_by?(replacement, p.connection) or not Process.alive?(p.connection) end, 5_000)
+    refute asked_by?(replacement, p.connection)
+    assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+    refute WorldManager.get_session(p.character.account_id)
+    refute BezgelorDb.WriteBehind.session?(p.character.id)
+    assert Registry.lookup(BezgelorProtocol.AbilityEntryGuard, p.character.id) == []
+  end
+
+  test "a selection that expires during the ownership check is never admitted", ctx do
+    p = select_character(ctx.port, "Expiring")
+    {:ok, zone} = InstanceSupervisor.get_or_start_instance(@open, 1)
+    p = waits_for(p, zone)
+    timer = session(p).ability_entry.timer
+    down = Process.monitor(p.connection)
+
+    during_ownership_check(p, fn -> :sys.resume(zone) end, fn :ok ->
+      assert is_integer(Process.cancel_timer(timer))
+      send(p.connection, {:timeout, timer, :ability_entry})
+    end)
+
+    assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+    refute WorldManager.get_session(p.character.account_id)
+    refute BezgelorDb.WriteBehind.session?(p.character.id)
+    assert Instance.player_count(@home) == 0
+  end
+
+  test "a managed arrival returns without waiting for a replacement zone", ctx do
+    p = ctx.port |> log_in("Changing") |> go_in()
+    key = loading_key()
+    has_loaded(zone_pid(key))
+
+    {client, replacement} =
+      during_ownership_check(
+        p,
+        fn -> TestClient.send_packet(p.client, :client_entered_world, <<0::little-16>>) end,
+        fn client -> {client, replace_while_loading(key)} end
+      )
+
+    # The connection can process the queued return while the new zone answers nothing.
+    try do
+      :sys.get_state(p.connection)
+    after
+      refute asked_by?(replacement, p.connection)
+    end
+
+    assert %{zone_id: @open} = WorldManager.get_session(p.character.account_id)
+    %{p | client: client} |> entered() |> sent_back()
+    assert [%{key: ^key, occupants: occupants, reserved: reserved}] = Instances.list()
+    assert occupants == %{} and reserved == %{}
+    refute asked_by?(replacement, p.connection)
   end
 
   test "the zone stops while it takes the player in: still connected, and sent back", ctx do
@@ -275,6 +338,45 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
   # -- holding a moment ----------------------------------------------------------------------------
 
+  # The ready reply has been consumed and the connection holds the account lock.
+  defp during_ownership_check(p, start, change) do
+    manager = Process.whereis(WorldManager)
+    :ok = :sys.suspend(manager)
+
+    try do
+      result = start.()
+      wait_until(fn -> asked_by?(manager, p.connection) end, 5_000)
+      change.(result)
+    after
+      :ok = :sys.resume(manager)
+    end
+  end
+
+  defp replace_while_loading({world, id} = key) do
+    :ok = StartUp.await_tables(:infinity)
+    test = self()
+
+    hold = fn ->
+      send(test, {:building, self()})
+      receive do: (:built -> :ok)
+    end
+
+    {:ok, _} = StartUp.start([{:hold, hold}], fn -> :ok end)
+    assert_receive {:building, step}, 5_000
+
+    on_exit(fn ->
+      send(step, :built)
+      StartUp.await_tables()
+    end)
+
+    zone = zone_pid(key)
+    :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(world), zone)
+    wait_until(fn -> zone_pid(key) == nil end)
+    {:ok, replacement} = InstanceSupervisor.start_instance(world, id)
+    assert [{^replacement, {:loading, _}}] = Registry.lookup(BezgelorWorld.ZoneRegistry, key)
+    replacement
+  end
+
   # The client has loaded, the zone has said that it is there, and the connection's request to take the player in
   # waits in the zone's mailbox: the zone is suspended while the connection is at the step before, the WorldManager's.
   defp asks_to_enter(p, zone) do
@@ -350,6 +452,12 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   # -- the player ----------------------------------------------------------------------------------
 
   defp log_in(port, name) do
+    p = port |> select_character(name) |> loaded()
+    %{connection_pid: connection} = WorldManager.list_sessions()[p.character.account_id]
+    %{p | client: TestClient.clear(p.client), connection: connection}
+  end
+
+  defp select_character(port, name) do
     email = "reset#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
     session_key = :crypto.strong_rand_bytes(16)
@@ -385,9 +493,8 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
-    p = loaded(%{client: TestClient.clear(client), character: character, connection: nil})
-    %{connection_pid: connection} = WorldManager.list_sessions()[account.id]
-    %{p | client: TestClient.clear(p.client), connection: connection}
+    [{connection, _}] = Registry.lookup(BezgelorWorld.AccountConnections, account.id)
+    %{client: TestClient.clear(client), character: character, connection: connection}
   end
 
   # A number as letters: a group invitation names the player, and a name has no digits.
