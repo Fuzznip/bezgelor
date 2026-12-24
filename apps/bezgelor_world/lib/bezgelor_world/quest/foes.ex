@@ -35,6 +35,9 @@ defmodule BezgelorWorld.Quest.Foes do
   reading. Once the scan is done the kill is wanted as any other, and `Zone.QuestFoes` re-evaluates
   the zone on the objective change (a scan credits like any activation).
 
+  A creature a script turns itself (`turns:` of its binding, `BezgelorWorld.Script`) is wanted by no kill here: Agent
+  Lazilo and Agent Zero of "Kill the Double Agent" (5080) talk first (`BezgelorWorld.Scripts.DoubleAgents`).
+
   Faction 218 is the hostile faction Creature2 itself uses for "Hates Player" units, and the
   captures show retail spawning units on a faction other than their Creature2 row (the Air
   Bursterbot 53057, Creature2 218, captured on 170); which faction 6591's script set is not known.
@@ -43,6 +46,7 @@ defmodule BezgelorWorld.Quest.Foes do
   alias BezgelorData.{Paths, Store}
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Quest.{Info, KillClusters, ObjectiveRules, QuestLog, Relations}
+  alias BezgelorWorld.Script.Registry
 
   # QuestObjectiveType: KillCreature, KillTargetGroups, kill cluster, KillTargetGroup, KillCreature2.
   @kill_types [2, 8, 15, 16, 46]
@@ -84,6 +88,7 @@ defmodule BezgelorWorld.Quest.Foes do
         QuestLog.objective_active?(log, quest_id, index),
         id <- targets(objective),
         not awaits_activation?(log, quest_id, info, index, id),
+        not Registry.scripted_turn?(id),
         into: MapSet.new(),
         do: id
   end

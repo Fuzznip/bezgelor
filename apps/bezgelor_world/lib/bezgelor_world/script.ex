@@ -43,6 +43,10 @@ defmodule BezgelorWorld.Script do
   also completed once the quest's required ones are done. For a step retail's server script ran in its
   own order (Show and Tell's illusions, return and epilogue).
 
+  A script that turns a quest's foes itself, after a scene of theirs, names the creatures: `turns: [20_305, 20_306]`.
+  `BezgelorWorld.Quest.Foes` then does not turn them as the kill step opens (`Registry.scripted_turn?/1`): the script's
+  `{:turn_foes, ...}` does.
+
   Scripts are found at boot among the world app's modules
   (`BezgelorWorld.Script.Registry`); data-driven encounters come from the
   instance JSON (`BezgelorWorld.Script.Encounter`).
@@ -313,7 +317,7 @@ defmodule BezgelorWorld.Script do
 
   @doc false
   # The binding from `use` options:
-  # %{type, ids, kind, range, range_height, sweep, name, objectives}.
+  # %{type, ids, kind, range, range_height, sweep, name, objectives, turns}.
   def binding!(opts, module) do
     {type, ids} =
       case Enum.filter(opts, fn {k, _} -> k in @types end) do
@@ -338,7 +342,8 @@ defmodule BezgelorWorld.Script do
       range_height: Keyword.get(opts, :range_height, 0.0) / 1,
       sweep: Keyword.get(opts, :sweep, false) == true,
       name: Keyword.get(opts, :name, module |> Module.split() |> List.last()),
-      objectives: List.wrap(Keyword.get(opts, :objectives, []))
+      objectives: List.wrap(Keyword.get(opts, :objectives, [])),
+      turns: List.wrap(Keyword.get(opts, :turns, []))
     }
   end
 end

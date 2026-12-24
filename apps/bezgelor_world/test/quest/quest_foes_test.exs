@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
   alias BezgelorWorld.{CombatCase, CreatureViewers, DesignedSpawns, Faction}
   alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Quest.{Foes, Info, MemoryStore, QuestLog}
+  alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.{Creatures, Instance, InstanceSupervisor, QuestFoes}
 
@@ -70,6 +71,15 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
     test "3834: the Black Hood Infiltrators are wanted after the two steps at the marker" do
       assert Foes.wanted(log(3834, [1, 0, 0])) == MapSet.new()
       assert Foes.wanted(log(3834, [1, 1, 0])) == MapSet.new([13_526, 13_527])
+    end
+
+    test "5080: Agent Lazilo and Agent Zero are turned by their script, after their talk" do
+      assert Foes.wanted(log(5080, [1, 0])) == MapSet.new()
+      assert Registry.scripted_turn?(20_305) and Registry.scripted_turn?(20_306)
+      refute Registry.scripted_turn?(@pyrius)
+      # friends until then, whatever content asks for their kill
+      agent = %{type: :creature, faction: 171, creature_id: 20_306}
+      refute Faction.units_hostile?(Map.put(player(@exile), :type, :player), agent)
     end
 
     test "a quest for both sides is left alone (9258, the Dominion Ultrabot)" do

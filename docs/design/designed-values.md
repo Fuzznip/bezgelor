@@ -4753,7 +4753,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`Faction.units_hostile?/2`) and which is no service NPC, takes Faction2 **218** "Hates Player" (its spawn
   definition and entity; ServerEntityFaction to its viewers) and, within **30** units of the player, starts its
   fight with that player. It stays so until it dies and takes its own faction back at its respawn, unless a
-  player in the zone still needs it turned. "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
+  player in the zone still needs it turned. A creature a script turns itself (`turns:` of its binding) is left to the
+  script ("Kill the Double Agent"). "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
   Evil Guy - Script Spawned", Faction2 170 "Dominion NPC", Beloved to Dominion players) turns when the
   confrontation (objective 16170) is done. Basis: the creature's own row says it was a script's combat copy and
   the quest asks for the kill; 218 is the client's own hostile faction (its rows: level 0 towards 165, the
@@ -6075,6 +6076,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `zone/kill_clusters.ex`, `tools/designed_spawns/generate.py` (`cluster_units`). Status: reference (all of them dead, the common return; seen for 7409), derived (the same for the
   other clusters, from their type and text), designed (who is credited, the wait for a unit that still fights, the return
   after a fight nobody finished).
+- **Kill the Double Agent (5080): Agent Zero and Agent Lazilo talk before they attack** (2026-12-24, GitHub #3322, report
+  3719). From three recordings: Kirsti 2014 (the link above, from 16:20), a group in 2015
+  (<https://www.youtube.com/watch?v=pMD7xT6GlF4&t=2363>) and the beta (<https://www.youtube.com/watch?v=gkLQ3a0kVe4&t=212>).
+  They are friends of the Exiles until a player with the kill step to do comes within 16 m (the radius of the step's
+  marker, WorldLocation2 15096, measured from Zero, 1.6 m from it); then the lines 352710 (Zero), 352711 (Lazilo) and
+  352712 (Zero) 4.5 s apart, each with its gesture (VisualEffect 131), and at 13.5 s both turn (Faction2 218) and attack.
+  Both turn to the player at the first line, and Zero to Lazilo at the second. Coming starts it: in the group's recording a
+  player who took the quest there stood beside them for 95 s without a word. They come back after 40 s
+  (`creature_respawns.json`). Where: `scripts/double_agents.ex`; a script's binding names the foes it turns (`turns:`),
+  which `Quest.Foes` then leaves to it. Status: reference (lines, times, facing, respawn), designed (faction 218; a player
+  who waits for their return starts the talk; they let it be when nobody on the step is within 16 m at its end; friends
+  again after a fight nobody won, each turned as at first; a talk that a death or a fight breaks off starts again from its
+  first line; a turn takes 0.5 s; whether both are back is looked at every
+  second), derived (the 16 m, from the marker's radius).
 - **Unknown10 with `data` 0 reads its own TargetGroup, and a kill counts as
   well as an activation.** Basis: "Caretaker Showdown" (6972) "Destroy the
   Power Core" is type 10 with data 0 and TargetGroup 4021 = Power Core 33721,
