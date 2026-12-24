@@ -11,7 +11,7 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
 
   import ExUnit.CaptureLog
 
-  alias BezgelorProtocol.{PacketWriter, RateLimit}
+  alias BezgelorProtocol.{PacketWriter, RateLimit, TrustChecks}
   alias BezgelorProtocol.Packets.World.ClientHousing
 
   @residence 1229
@@ -174,6 +174,239 @@ defmodule BezgelorProtocol.HousingDecorRateLimitTest do
     assert fx == x
     assert fy == y
     assert fz == z
+  end
+
+  # -- the live threshold changing under a session that already has state --------------
+  #
+  # `TrustChecks.rate_limit/0` is read for every message, so a setting changed while a
+  # connection lives is the setting the next report is judged by. What the session
+  # already holds (its last places, its soft allowance, its raw budget, its drop window
+  # and its families' buckets) survives that change untouched.
+
+  @high_drops 10_000
+  @default_drops 200
+
+  # Every report in `payloads` goes through the rate limit and the handler, in order.
+  defp send_all(state, payloads) do
+    Enum.reduce(payloads, state, fn payload, state ->
+      {:ok, state} = RateLimit.dispatch(state, :client_housing_place_decor, payload, Forwarded)
+      state
+    end)
+  end
+
+  # The setting the server reads for the next report, and the mode it reads it in.
+  defp assert_setting(drops) do
+    config = TrustChecks.rate_limit()
+    assert config.mode == :reject
+    assert config.flood_drops == drops
+  end
+
+  # The decor statistics as `decor_over/3` leaves them just below the two boundary
+  # drops of a cutoff: `cutoff - 2` drops in the window that is still open (stamped
+  # ahead, so no report starts a new one), nothing logged and nothing pending.
+  defp seeded_stats(cutoff),
+    do: %{total: cutoff - 2, window_at: now() + 60_000, window: cutoff - 2}
+
+  # A session with the old family state and a hard bucket that holds no token: every
+  # report is over the raw bound, and no test sleeps for one to refill (stamped ahead,
+  # the elapsed time is clamped to zero).
+  defp hard_session,
+    do: %{session_data: Map.put(old_session(), :decor_hard, %{tokens: 0.0, at: now() + 60_000})}
+
+  # The old session's family bucket and statistics, with nothing counted in them.
+  defp assert_families_unmoved(state) do
+    assert state.session_data[:rate_limit][:other] == @other_bucket
+    assert state.session_data[:rate_limit_stats][:other] == @other_stats
+  end
+
+  describe "the live threshold changing under a populated session" do
+    test "an old session keeps its decor state and its families across a change" do
+      previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+
+      Application.put_env(:bezgelor_protocol, :trust_checks,
+        rate_limit: [mode: :reject, flood_drops: @high_drops]
+      )
+
+      on_exit(fn -> restore(previous) end)
+      assert_setting(@high_drops)
+
+      # An old session: family buckets and statistics, no decor keys, no entity_guid.
+      session = old_session()
+      state = send_report(%{session_data: session}, place_decor(@residence, 41, @outside))
+
+      assert [%{decor_id: 41}] = delivered(state)
+      assert_position(last_delivered(state).floats, @outside)
+      remembered = state.session_data[:decor_last]
+      soft = state.session_data[:decor_soft]
+      assert is_map(remembered)
+      assert is_map(state.session_data[:decor_hard])
+
+      # Its immediate repeat is suppressed and remembered nowhere: no second delivery,
+      # and the place remembered stays the admitted one.
+      budget = state.session_data[:decor_hard].tokens
+      state = send_report(state, place_decor(@residence, 41, @outside))
+      assert [%{decor_id: 41}] = delivered(state)
+      assert state.session_data[:decor_last] == remembered
+      assert state.session_data[:decor_hard].tokens <= budget
+
+      # The setting changes under that same populated state, in the same process.
+      Application.put_env(:bezgelor_protocol, :trust_checks, rate_limit: [mode: :reject])
+      assert_setting(@default_drops)
+
+      # The near repeat is still suppressed by the surviving memory, and still costs
+      # nothing of the soft allowance.
+      state = send_report(state, place_decor(@residence, 41, @outside))
+      assert [%{decor_id: 41}] = delivered(state)
+      assert state.session_data[:decor_last] == remembered
+      assert state.session_data[:decor_soft] == soft
+
+      # The other side of the house is still delivered, and so is a new decor id.
+      state = send_report(state, place_decor(@residence, 41, @inside))
+      assert [_, %{decor_id: 41} = inside] = delivered(state)
+      assert_position(inside.floats, @inside)
+
+      state = send_report(state, place_decor(@residence, 42, @outside))
+      assert [_, _, %{decor_id: 42}] = delivered(state)
+
+      # A first report of the same id and place after a world entry passes under the
+      # stricter setting, and costs the raw budget the session already had one token,
+      # as every raw report does. Nothing starts that budget again.
+      before_entry = state.session_data[:decor_hard].tokens
+      entered = put_in(state.session_data[:map_entry_ref], make_ref())
+      entered = send_report(entered, place_decor(@residence, 41, @outside))
+
+      assert [_, _, _, %{decor_id: 41}] = delivered(entered)
+      assert_position(last_delivered(entered).floats, @outside)
+
+      after_entry = entered.session_data[:decor_hard].tokens
+      assert after_entry >= before_entry - 1.0
+      assert after_entry <= before_entry
+
+      # The old families are byte for byte what they were, with nothing counted.
+      assert_old_family_state(entered)
+
+      assert :erlang.term_to_binary(entered.session_data[:rate_limit_stats]) ==
+               :erlang.term_to_binary(session[:rate_limit_stats])
+
+      assert RateLimit.totals(entered.session_data) == %{other: @other_stats.total}
+      refute Map.has_key?(entered.session_data, :decor_stats)
+      refute_received {:disconnect, :packet_flood}
+
+      # The setup's setting is the one restored, and it reads the default cutoff.
+      restore(previous)
+      assert_setting(@default_drops)
+    end
+
+    test "210 drops past 200 stay connected under 10_000, and the next one at 200 does not" do
+      previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+
+      Application.put_env(:bezgelor_protocol, :trust_checks,
+        rate_limit: [mode: :reject, flood_drops: @high_drops]
+      )
+
+      on_exit(fn -> restore(previous) end)
+      assert_setting(@high_drops)
+
+      # 210 raw drops over an empty hard bucket: past the default cutoff, far below the
+      # live one.
+      state =
+        send_all(hard_session(), for(_ <- 1..210, do: place_decor(@residence, 41, @outside)))
+
+      assert_setting(@high_drops)
+      assert delivered(state) == []
+      assert %{total: 210, window: 210} = state.session_data[:decor_stats]
+      refute state.session_data[:packet_flood]
+      refute_received {:disconnect, :packet_flood}
+      assert_old_family_state(state)
+
+      # The same state and process under the default setting: its next drop reaches the
+      # cutoff in the window the session already has, and disconnects exactly once.
+      Application.put_env(:bezgelor_protocol, :trust_checks, rate_limit: [mode: :reject])
+      assert_setting(@default_drops)
+
+      log =
+        capture_log(fn ->
+          send(
+            self(),
+            {:verdict,
+             RateLimit.dispatch(
+               state,
+               :client_housing_place_decor,
+               place_decor(@residence, 41, @outside),
+               Forwarded
+             )}
+          )
+        end)
+
+      assert_received {:verdict, {:ok, disconnected}}
+      assert_setting(@default_drops)
+      assert disconnected.session_data[:packet_flood]
+      assert %{total: 211, window: 211} = disconnected.session_data[:decor_stats]
+      assert delivered(disconnected) == []
+      # The marker, once: the second one is not there.
+      assert_received {:disconnect, :packet_flood}
+      refute_received {:disconnect, :packet_flood}
+
+      assert log =~ "211 decor reports dropped within 10000 ms; disconnecting (packet flood)"
+      assert_families_unmoved(disconnected)
+
+      # Everything after the disconnect is dropped, whatever the setting then reads.
+      assert {:drop, _} = RateLimit.admit(disconnected, :client_housing_place_decor, now())
+    end
+
+    test "each cutoff disconnects one drop past it, and not on the drop below it" do
+      previous = Application.get_env(:bezgelor_protocol, :trust_checks)
+      on_exit(fn -> restore(previous) end)
+
+      for cutoff <- [@default_drops, @high_drops] do
+        Application.put_env(:bezgelor_protocol, :trust_checks,
+          rate_limit: [mode: :reject, flood_drops: cutoff]
+        )
+
+        assert_setting(cutoff)
+
+        # Seeded as the runtime leaves the statistics just below the boundary, over an
+        # empty hard bucket: the next report is the last drop below the cutoff.
+        state = put_in(hard_session().session_data[:decor_stats], seeded_stats(cutoff))
+        payload = place_decor(@residence, 41, @outside)
+
+        state = send_all(state, [payload])
+
+        assert_setting(cutoff)
+        assert delivered(state) == []
+        assert %{total: total, window: window} = state.session_data[:decor_stats]
+        assert {total, window} == {cutoff - 1, cutoff - 1}
+        refute state.session_data[:packet_flood]
+        refute_received {:disconnect, :packet_flood}
+        assert_families_unmoved(state)
+
+        # One more reaches the cutoff at that setting: one disconnect and one marker.
+        log =
+          capture_log(fn ->
+            send(
+              self(),
+              {:verdict,
+               RateLimit.dispatch(state, :client_housing_place_decor, payload, Forwarded)}
+            )
+          end)
+
+        assert_received {:verdict, {:ok, disconnected}}
+        assert_setting(cutoff)
+        assert disconnected.session_data[:packet_flood]
+
+        assert %{total: total, window: window} = disconnected.session_data[:decor_stats]
+        assert {total, window} == {cutoff, cutoff}
+        assert delivered(disconnected) == []
+        # The marker, once: the second one is not there.
+        assert_received {:disconnect, :packet_flood}
+        refute_received {:disconnect, :packet_flood}
+
+        assert log =~
+                 "#{cutoff} decor reports dropped within 10000 ms; disconnecting (packet flood)"
+
+        assert_families_unmoved(disconnected)
+      end
+    end
   end
 
   describe "a change under an already seen decor id, with the soft allowance spent" do
