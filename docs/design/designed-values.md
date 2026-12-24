@@ -14924,11 +14924,22 @@ are not listed.
 - **When the privacy tightens or a neighbour is evicted, visitors who may no
   longer stay are sent back where they came from (with Visit_Private).** NF
   leaves them. Where: `Zone.HousingHooks.remove_unwelcome/2`. Status: designed.
-- **Roommates may place, move, crate, buy and destroy decor and change the
-  interior wallpaper; remodel, rename, privacy, flags and plugs are the
-  owner's.** Basis: the Lua housing datachron ("Roommates can only modify
-  interior & exterior decor"); NF: owner only (roommate TODO). Where:
-  `Housing.Rules.may_decorate?/1`, `may_manage?/1`. Status: designed.
+- **Roommates may place, move, crate and buy decor and change the interior
+  wallpaper; destroying decor, remodel, rename, privacy, flags and plugs are
+  the owner's.** Basis: the Lua housing datachron ("Roommates can only modify
+  interior & exterior decor"); the Strain patch notes ("Roommates can no longer
+  delete decor.",
+  https://www.tentonhammer.com/news/wildstar-strain-update-released); NF: owner
+  only (roommate TODO). Where: `Housing.Rules.may_decorate?/1`,
+  `may_destroy?/1`, `may_manage?/1`. Status: reference (destroying), designed.
+- **The owner's other characters are roommates of the residence, without an
+  invite** (one account has one character online, so they could not answer
+  one). Basis: the same patch notes ("Characters on the same account can now
+  properly edit the houses of their alt characters.") and the client's "This
+  neighbor is a roommate on your account" (text 635258). They are not added to
+  the neighbour list, and a private residence stays the owner's alone: ours.
+  Where: `Housing.Rules.relation/2`. Status: reference (that they may edit),
+  designed.
 - **Decor positions are checked against a box of ±1024 horizontally and
   -4096..4096 vertically around the property origin** (the client sends
   property-relative positions, NF's commented `IsValidPlotForPosition`);
@@ -15052,7 +15063,9 @@ are not listed.
   `Zone.HousingDoors.moved/3`. Status: designed (#1828).
 - **Neighbours are mutual**: an accepted invite links both residences, an
   eviction unlinks both. Both players must own a residence and be of the same
-  faction; 50 neighbours at most; an invite waits 60 s (Neighbour_RequestTimedOut
+  faction; 50 neighbours at most in either list, looked at when the invite is
+  sent and again when it is accepted (the client has a line for each list being
+  full, texts 458022 and 458033); an invite waits 60 s (Neighbour_RequestTimedOut
   to the inviter after). Permission 2 (Account) only for the owner's own
   characters. NF has no neighbour storage or logic. Where:
   `Housing.Neighbours` (`limit/0`, `invite_timeout_ms/0`), `Housing.Invites`.

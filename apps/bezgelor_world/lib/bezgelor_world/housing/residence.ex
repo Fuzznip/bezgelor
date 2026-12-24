@@ -59,6 +59,12 @@ defmodule BezgelorWorld.Housing.Residence do
         _ -> nil
       end
 
+    owner_account_id =
+      case Map.get(row, :owner) do
+        %{account_id: account_id} -> account_id
+        _ -> nil
+      end
+
     plots =
       Map.new(loaded(row.plots), fn p ->
         {p.index,
@@ -74,6 +80,7 @@ defmodule BezgelorWorld.Housing.Residence do
     Map.merge(base, %{
       owner_name: owner_name,
       owner_level: owner_level,
+      owner_account_id: owner_account_id,
       plots: plots,
       decor: Map.new(loaded(row.decor), &{&1.id, decor_from_db(&1)}),
       neighbours: neighbours
@@ -147,8 +154,8 @@ defmodule BezgelorWorld.Housing.Residence do
   @doc "Crated decor."
   def crated(r), do: for({_id, d} <- r.decor, d.decor_type == 0, do: d)
 
-  @doc "The relation of a character to the residence (`Rules.relation/2`)."
-  def relation(r, character_id), do: Rules.relation(r, character_id)
+  @doc "The relation of a character (`%{id, account_id}`) to the residence (`Rules.relation/2`)."
+  def relation(r, character), do: Rules.relation(r, character)
 
   # Interior wallpaper (type 3) holds a HousingWallpaperInfo id, not a decor row, and
   # counts toward no decor limit.
