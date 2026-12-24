@@ -155,6 +155,48 @@ defmodule BezgelorWorld.Spell.LateRootPullTest do
 
   # -- a zone --
 
+  for ended? <- [false, true] do
+    test "Collapse checks the duel when its Root lands (ended: #{ended?})" do
+      {zone, world} = start_zone()
+      pid = GenServer.whereis(Instance.via_tuple(world, 1))
+      id = 14_500 + System.unique_integer([:positive])
+      other = id + 1
+      caster = enter_player(zone, id, class: @stalker, level: 50, position: @pos)
+      victim = enter_player(zone, other, level: 50, position: ahead(@pos, 0.0, 10.0))
+      observer = enter_player(zone, id + 2, level: 50, position: ahead(@pos, 0.0, 4.0))
+      Instance.set_target(zone, caster, victim)
+      Instance.duel(zone, caster, :initiate)
+      assert_receive {:sent, ^other, :server_duel_challenge, _}, 5_000
+      Instance.duel(zone, victim, :accept)
+      assert_receive {:sent, ^id, :server_duel_countdown, _}, 5_000
+      duel = BezgelorWorld.Zone.Duels.duel_of(:sys.get_state(pid).duels, caster)
+      send(pid, {:duel_timer, duel.id, :countdown})
+      assert_receive {:sent, ^id, :server_duel_start, _}, 5_000
+
+      # Take the actual delayed action from Collapse. Deliver it explicitly so a slow
+      # test cannot forfeit on the wrong side of the 700 ms boundary.
+      timed = run(@collapse_root, @stalker, [foe(1, 10.0)])
+      assert [{700, {:apply_aura, _, root}}] =
+               for({700, {:apply_aura, _, %{cc_state: @root}}} = row <- timed, do: row)
+
+      if unquote(ended?) do
+        Instance.duel(zone, victim, :forfeit)
+        assert_receive {:sent, ^id, :server_duel_result, _}, 5_000
+      end
+
+      landed = [{:apply_aura, victim, %{root | caster_guid: caster}}]
+      send(pid, {:spell_impact, caster, victim, landed, nil})
+      players = :sys.get_state(pid).player_info
+
+      rooted? = fn guid ->
+        Enum.any?(players[guid].auras, fn {_, aura} -> aura[:cc_state] == @root end)
+      end
+
+      assert rooted?.(victim) == unquote(not ended?)
+      refute rooted?.(observer)
+    end
+  end
+
   defp pressed(class, spell4_id, distance) do
     {zone, world} = start_zone()
     id = 13_500 + System.unique_integer([:positive])

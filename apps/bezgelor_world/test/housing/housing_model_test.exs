@@ -116,6 +116,29 @@ defmodule BezgelorWorld.Housing.HousingModelTest do
     refute_received {:teleport_to, _}
   end
 
+  test "combat starting while the question is open prevents the trip but keeps the step" do
+    {zone, character, quest} = city("Illium", 14)
+    {:ok, _residence} = Housing.ensure_residence(character)
+    {guid, _unit} = use_hologram(zone, character, "Illium")
+    {cast, _said} = await_question()
+
+    {_, _, {x, y, z}, _} = @cities["Illium"]
+    foe = place(zone, {x + 3.0, y, z})
+    :ok = Instance.update_creature(zone, foe, &Map.put(&1, :auto_attack, false))
+    Instance.creature_enter_combat(zone, foe, guid)
+    assert eventually(fn -> MapSet.member?(zone_state(zone).players_in_combat, guid) end, 4_000)
+    assert Map.has_key?(zone_state(zone).player_info[guid].caster.pending, cast)
+
+    answer(zone, guid, cast, @yes)
+    refute Map.has_key?(zone_state(zone).player_info[guid].caster.pending, cast)
+    refute_received {:teleport_to, _}
+    line = ServerChat.system(BezgelorWorld.Zone.HousingExit.combat_message())
+    {:ok, writer} = ServerChat.write(line, PacketWriter.new())
+    expected = PacketWriter.to_binary(writer)
+    assert_receive {:sent, :server_chat, ^expected, _}, 5_000
+    assert eventually(fn -> objectives(character.id, quest) == [1, 1, 4, 1] end, 4_000)
+  end
+
   test "a player in combat stays, and is told, not asked" do
     {zone, character, quest} = city("Illium", 14)
     {:ok, _residence} = Housing.ensure_residence(character)
