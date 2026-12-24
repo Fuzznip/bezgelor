@@ -6955,6 +6955,7 @@ defmodule BezgelorWorld.Zone.Instance do
       Enum.any?(landed, fn
         # A pull's delayed Root lands separately, without a damage row of its own.
         {:apply_aura, ^target, %{cc_state: @cc_root}} -> true
+        {:swap_positions, ^caster, ^target} -> true
         {:resolve_hit, ^target, _hit} -> true
         {:damage, ^target, _amount, _source} -> true
         {:avoided, ^target, _attacker, _source} -> true
