@@ -2160,6 +2160,17 @@ Within each area the most gameplay-relevant entries come first.
   the hit on 10 foes round the target (34589). Basis: tooltip 465895, which names 34589, 49502 and the damage row 71574
   of 35548. The hit area is the spells' 7 m circle (TelegraphDamage 675). Where: `spell/designed_links.ex`. Status:
   derived (the link, the numbers of the rows).
+- **The Diminisherbot's Strobe casts what its tooltip says** (#2911). Its button commands the bot to its target
+  ("Strobe - Move", Spell4Base 47622), and the client's rows end there. Two links are restored, each in the tier of the
+  spell before it: the move casts "Strobe - Base" (27143: 42958, 56039-56046), which proxies the damage channel (42963,
+  56048-56055: 5 foes within 10 m, a pulse every 1 s for 4 s), and that casts "Strobe - Aura" (35782: 55049,
+  56064-56071), the Snare on 5 foes within 10 m for the spell's 4 s. Basis: tooltip 390920 and one per tier, which name
+  the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
+  spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
+  client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
+  walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
+  Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
+  designed (the order of the links, and who the field Snares), not checked in a client.
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's

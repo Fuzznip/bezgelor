@@ -6565,6 +6565,17 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@strobe_chain",
+          "ids": [
+            47622,
+            27143,
+            35782
+          ],
+          "issue": "#2911",
+          "reason": "The Diminisherbot's move (47622) casts Strobe - Base (27143) of its tier, which proxies the damage channel, and that casts Strobe - Aura (35782), the Snare tooltip 390920 names; no client row links them, so a rule would need the client's link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@unaimed",
           "ids": [
             26865,

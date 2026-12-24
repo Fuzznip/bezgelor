@@ -72,6 +72,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(spell=49502.channelPulseMS)`s: 49502 is the channel the bot casts for its command. That is
       cast at the unit Barrage took, as Blitz's.
 
+    * Strobe (Spell4Base 47569, the Diminisherbot's button; tiers 70593, 70673-70680): its command has the
+      bot cast "Strobe - Proxy Move" (47570), whose proxy "Strobe - Move" (47622) takes it to the target, and
+      there the client's rows end. Its tooltip (390920 and one per tier) "deals
+      `$(eff=123310.input0pct)` technology damage to `$(spell=42963.aoeTc)` foes every
+      `$(spell=42963.channelPulseMS)`s for `$(spell=42963.channelMaxMS)`s and creates a
+      `$(spell=56076.aoeMax)`m field that applies Snare", the Snare being the row 131273 of 55049. 42963 is
+      the channel "Strobe - Base" (27143: 42958) proxies, 55049 is "Strobe - Aura" (35782), and no row casts
+      either base. The bot casts the base when its move has executed (`on_finish/1`), and the field when the
+      base has, each in the tier of the spell before it. The field waits for the base because a spell cast as
+      the move executes is still placed where the bot was. Tier 8's pull (text 491783, spell 56076) is not
+      linked here. Collapse uses the same pull (72356), but this chain only adds the Snare field.
+
     * Preparation (Spell4Base 32921, Stalker; issue 2050): its tooltips (463323 and one per tier)
       say "At the end of the channel, gain an Empower and a Defense for
       `$(eff=119526.durationMS)`s", the rows of "Preparation - Proxy Buff" (Spell4Base 32954, the
@@ -156,6 +168,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   # Blitz's leap -> its damage and Taunt (see the moduledoc).
   @blitz_leap %{21_195 => 55_469}
 
+  # Strobe's move -> its base, which proxies the damage -> its Snare field (see the moduledoc).
+  @strobe_chain %{47_622 => 27_143, 27_143 => 35_782}
+
   @doc "Is what a Spell4Base's cast casts when it finishes (`on_finish/1`) cast at the unit it took?"
   @spec aimed_command?(map()) :: boolean()
   def aimed_command?(spell4), do: Map.get(spell4, :base_spell_id) in @aimed_commands
@@ -189,7 +204,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       from_tier(@tier_links, base, Map.get(spell4, :tier_index) || 1) ++
       food(spell4) ++
       same_tier(@bot_commands, spell4) ++
-      same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
+      same_tier(@blitz_leap, spell4) ++
+      same_tier(@strobe_chain, spell4) ++ channel_end_buff(spell4)
   end
 
   def on_finish(_spell4), do: []
