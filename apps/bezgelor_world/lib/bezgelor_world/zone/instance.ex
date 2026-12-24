@@ -3274,13 +3274,46 @@ defmodule BezgelorWorld.Zone.Instance do
     {:reply, reply, state}
   end
 
+  def handle_call({:check_visit, guid, connection, ref}, _from, state) do
+    case state.player_info[guid] do
+      %{connection: ^connection, map_entry_ref: ^ref} -> {:reply, :present, state}
+      _ -> {:reply, :absent, state}
+    end
+  end
+
+  # The old zone may now commit this entry. We will not check the
+  # selection timer again after it has removed the incumbent.
+  def handle_call(
+        {:enter, _, _, connection, _, _, _, %{handover: true} = guard},
+        {connection, _},
+        state
+      ) do
+    reply = if Admission.live?(guard, connection), do: :drain, else: {:error, :login_cancelled}
+    {:reply, reply, state}
+  end
+
   def handle_call(
         {:enter, entity, character, connection, cooldowns, ref, spells, guard},
         {connection, _} = from,
         state
       ) do
     if Admission.take?(guard, connection, character.id) do
-      character = Map.put(character, :login_tracker, guard.tracker)
+      request = {:enter, entity, character, connection, cooldowns, ref, spells}
+      handle_call({:install_login, request, guard}, from, state)
+    else
+      {:reply, {:error, :login_cancelled}, state}
+    end
+  end
+
+  def handle_call(
+        {:install_login, {:enter, entity, character, connection, cooldowns, ref, spells}, guard},
+        {connection, _} = from,
+        state
+      ) do
+    if guard.zone == self() and :atomics.get(guard.gate, 1) == 1 and
+         Process.alive?(connection) and Process.alive?(guard.tracker) do
+      check_replacement(state.player_info[entity.guid], connection)
+      character = Map.put(character, :login_tracker, {guard.tracker, guard.gate})
       handle_call({:enter, entity, character, connection, cooldowns, ref, spells}, from, state)
     else
       {:reply, {:error, :login_cancelled}, state}
@@ -3416,7 +3449,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # Transfers already have a tracker and direct zone calls have none.
     reply =
       if login_calls do
-        Progress.follow_login(tracker, connection)
+        {pid, gate} = tracker
+        Progress.follow_login(pid, connection, gate)
         Progress.send_initial(character.id)
         Progress.attach_zone(character.id, {state.zone_id, state.instance_id}, entity.guid)
         {:ok, map_size(quests.quests), changes ++ BezgelorWorld.Quest.Abilities.entry_packets(quests)}
@@ -3567,6 +3601,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case state.player_info[guid] do
       %{connection: ^connection, map_entry_ref: ^ref, character: character} ->
         if Admission.take?(guard, caller, character.id) do
+          check_replacement(state.player_info[guid], caller)
           {:reply, _, state} = leave_player(state, guid, :replaced)
           {:reply, :retired, state}
         else
@@ -4698,6 +4733,15 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_info(_msg, state), do: {:noreply, state}
+
+  # Once retired, the incumbent can no longer play. Let its own connection
+  # check the outcome after the account lock is released, even on caller death.
+  defp check_replacement(%{connection: pid, map_entry_ref: ref}, caller)
+       when is_pid(pid) and pid != caller and is_reference(ref) do
+    send(pid, {:visit_retired, ref})
+  end
+
+  defp check_replacement(_, _), do: :ok
 
   defp leave_player(state, guid, reason) do
     case Map.get(state.entities, guid) do

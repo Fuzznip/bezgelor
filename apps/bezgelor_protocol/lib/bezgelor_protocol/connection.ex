@@ -378,6 +378,18 @@ defmodule BezgelorProtocol.Connection do
     handle_cast({:send_packet, opcode, payload}, state)
   end
 
+  # A competing login removed this unit. If it died before publishing its
+  # visit, close the stranded session through the ordinary logout path.
+  def handle_info({:visit_retired, ref}, %{session_data: %{map_entry_ref: ref} = session} = state) do
+    if with_world_lock(session, fn -> BezgelorWorld.WorldManager.owns_entry?(:visit, session) end) do
+      {:stop, :normal, disconnect_reason(state, :zone_not_loaded)}
+    else
+      {:noreply, state}
+    end
+  end
+
+  def handle_info({:visit_retired, _}, state), do: {:noreply, state}
+
   # A sustained flood over the rate limits (BezgelorProtocol.RateLimit, :reject mode):
   # stop normally, so terminate/2 runs the logout path.
   def handle_info({:disconnect, :packet_flood}, state) do

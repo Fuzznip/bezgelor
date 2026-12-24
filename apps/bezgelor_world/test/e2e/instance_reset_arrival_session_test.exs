@@ -333,21 +333,9 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
         timer = session(q).ability_entry.timer
         down = Process.monitor(q.connection)
         zone = zone_pid(@home)
-        :ok = :sys.suspend(old)
-
-        try do
-          enter_behind_visit(q, old)
-          :ok = :sys.suspend(zone)
-        after
-          :ok = :sys.resume(old)
-        end
-
-        try do
-          final_login_queued(q.connection, zone)
+        with_final_login_queued(q, old, zone, fn ->
           interrupt_login(unquote(failure), q.connection, timer)
-        after
-          :ok = :sys.resume(zone)
-        end
+        end)
 
         assert_receive {:DOWN, ^down, :process, _, reason}, 5_000
         assert reason == disconnect_reason(unquote(failure))
@@ -380,6 +368,80 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
       assert is_pid(BezgelorWorld.Progress.whereis(q.character.id))
       assert_active(q)
       move_and_log_out(q)
+    end
+
+    test "an abandon while final admission waits reaches the replacement", ctx do
+      selected = select_character(ctx.port, "Quest")
+      id = selected.character.id
+      {:ok, info} = BezgelorWorld.Quest.Info.get(@quest)
+      objectives = Enum.map(info.objectives, fn _ -> 0 end)
+      {:ok, _} = BezgelorDb.Quests.save_quest_state(id, @quest, :accepted, objectives, 0)
+      p = selected |> loaded() |> go_in() |> loaded()
+      %{zone_key: key, entity_guid: guid} = session(p)
+      old = zone_pid(key)
+      zone = zone_pid(@home)
+      q = pending_call(ctx.port, p)
+
+      q =
+        with_final_login_queued(q, old, zone, fn ->
+          assert %{state: 1} = :sys.get_state(old).player_info[guid].quests.quests[@quest]
+          Instance.quest_abandon(key, guid, @quest)
+          refute :sys.get_state(old).player_info[guid].quests.quests[@quest]
+        end)
+        |> entered()
+
+      assert :ok = BezgelorDb.WriteBehind.flush(id)
+      refute BezgelorDb.Quests.get_quest(id, @quest)
+      refute :sys.get_state(zone).player_info[guid].quests.quests[@quest]
+      log_out(p)
+      assert_active(q)
+      move_and_log_out(q)
+    end
+
+    test "a requester lost after retirement leaves no stranded visit", ctx do
+      p = ctx.port |> log_in("Playing") |> go_in() |> loaded()
+      old = zone_pid(session(p).zone_key)
+      q = pending_call(ctx.port, p)
+      zone = zone_pid(@home)
+      hold = hold_query(%{connection: zone}, "quests")
+      down = Process.monitor(p.connection)
+
+      try do
+        TestClient.send_packet(q.client, :client_entered_world, <<0::little-16>>)
+        held(hold)
+        assert Instance.player_count(old) == 0
+        interrupt_login(:killed, q.connection, nil)
+      after
+        release(hold)
+      end
+
+      assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+      wait_until(fn -> Instance.player_count(zone) == 0 end)
+      wait_until(fn -> WorldManager.get_session(p.character.account_id) == nil end)
+      wait_until(fn -> BezgelorWorld.Progress.whereis(p.character.id) == nil end)
+      refute BezgelorDb.WriteBehind.session?(p.character.id)
+      assert Enum.all?(Instances.list(), &is_nil(&1.occupants[p.character.id]))
+    end
+
+    defp with_final_login_queued(q, old, zone, action) do
+      :ok = :sys.suspend(old)
+
+      q =
+        try do
+          q = enter_behind_visit(q, old)
+          :ok = :sys.suspend(zone)
+          q
+        after
+          :ok = :sys.resume(old)
+        end
+
+      try do
+        final_login_queued(q.connection, zone)
+        action.()
+        q
+      after
+        :ok = :sys.resume(zone)
+      end
     end
 
     defp incumbent_gone?(tracker, connection) do

@@ -96,23 +96,23 @@ defmodule BezgelorWorld.Progress do
   """
   @spec start_tracker(pid(), map()) :: {:ok, pid()} | {:error, term()}
   def start_tracker(connection, character) do
-    with {:ok, pid} <- prepare_tracker(connection, character, @tracker_timeout) do
-      follow_login(pid, connection)
+    with {:ok, pid} <- prepare_tracker(connection, character, @tracker_timeout, :ready) do
+      GenServer.cast(pid, {:connection, connection})
       {:ok, pid}
     end
   end
 
-  @doc """
-  Find a responsive tracker without redirecting an existing connection.
-  Only a confirmed exit can require a second start, never a call timeout.
-  """
-  @spec prepare_tracker(pid(), map(), non_neg_integer()) :: {:ok, pid()} | {:error, term()}
-  def prepare_tracker(connection, character, timeout) do
-    deadline = System.monotonic_time(:millisecond) + min(timeout, @tracker_timeout)
-    prepare_tracker(connection, character, deadline, true)
+  @doc "Keep a tracker alive through admission without displacing its current connection."
+  def reserve_login(character, gate, timeout) do
+    prepare_tracker(self(), character, timeout, {:reserve, self(), gate})
   end
 
-  defp prepare_tracker(connection, character, deadline, retry?) do
+  defp prepare_tracker(connection, character, timeout, request) do
+    deadline = System.monotonic_time(:millisecond) + min(timeout, @tracker_timeout)
+    prepare_tracker(connection, character, deadline, request, true)
+  end
+
+  defp prepare_tracker(connection, character, deadline, request, retry?) do
     args = %{
       connection: connection,
       character: Map.take(character, [:id, :name, :level, :race, :class, :faction_id, :active_path, :world_id, :world_zone_id])
@@ -132,12 +132,17 @@ defmodule BezgelorWorld.Progress do
       {:error, {:already_started, pid}} ->
         try do
           timeout = max(0, deadline - System.monotonic_time(:millisecond))
-          :ok = GenServer.call(pid, :ready, timeout)
+          :ok = GenServer.call(pid, request, timeout)
           {:ok, pid}
         catch
           :exit, _ ->
+            case request do
+              {:reserve, _, gate} -> release_login(pid, gate)
+              :ready -> :ok
+            end
+
             if retry? and not Process.alive?(pid) and System.monotonic_time(:millisecond) < deadline do
-              prepare_tracker(connection, character, deadline, false)
+              prepare_tracker(connection, character, deadline, request, false)
             else
               {:error, :tracker_unavailable}
             end
@@ -160,8 +165,30 @@ defmodule BezgelorWorld.Progress do
       :ok
   end
 
-  @doc "Redirect the prepared tracker before sending the entry events, in sender order."
-  def follow_login(pid, connection), do: GenServer.cast(pid, {:connection, connection})
+  @doc "Redirect before entry events in sender order. Only the connection waits for the reply."
+  def follow_login(pid, connection, gate), do: GenServer.cast(pid, {:admit, connection, gate})
+
+  @doc false
+  def await_login(pid, gate) do
+    monitor = Process.monitor(pid)
+
+    try do
+      receive do
+        {:following, ^pid, ^gate} ->
+          if Process.alive?(pid), do: :ok, else: {:error, :tracker_unavailable}
+
+        {:DOWN, ^monitor, :process, ^pid, _} ->
+          {:error, :tracker_unavailable}
+      after
+        @tracker_timeout -> {:error, :tracker_unavailable}
+      end
+    after
+      Process.demonitor(monitor, [:flush])
+    end
+  end
+
+  @doc false
+  def release_login(pid, gate), do: GenServer.cast(pid, {:release, gate})
 
   @doc "Stop a character's tracker (the player left the world)."
   @spec stop(integer()) :: :ok
