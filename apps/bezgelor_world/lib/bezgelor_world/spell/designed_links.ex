@@ -509,7 +509,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_hit(spell4) ++
         on_finish(spell4) ++
         on_finish_around(spell4) ++
-        after_move(spell4) ++ conditional(spell4) ++ on_start(spell4) ++ same_tier(@expiry_links, spell4)
+        after_move(spell4) ++
+        conditional(spell4) ++
+        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
@@ -576,6 +578,25 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   """
   @spec pulse_links(non_neg_integer()) :: [non_neg_integer()]
   def pulse_links(spell4_id), do: Map.get(@pulse_links, spell4_id, [])
+
+  # -- the end of an absorb ------------------------------------------------------------------
+
+  # A passive on an absorb's caster => the spell it casts at the unit whose absorb ended.
+  @absorb_end_links %{57_044 => 57_656}
+
+  @doc """
+  Spell4 ids an absorb's caster casts at the unit that held it when the absorb ends, by the spells
+  the caster is under (`held`). The Spellslinger AMP Enhanced Shields (57044, issue 2911): text
+  532584, "When an absorb that you applied is removed, grant a Defense to that ally for ...s", names
+  row 137921 of 57656. The AMP's own row is a Fluff. The client's link is "Spellslinger -
+  OnAbsorbEnd - Proxy" (57655): its row 137916 casts 57656 at the target while the caster is under
+  57044 (Prerequisite 37095), and no row casts 57655, so the server did as an absorb ended. Its other
+  row (217136) is a rune set's heal and is not run here. Which endings count is designed
+  (docs/design/designed-values.md, `Zone.Instance`).
+  """
+  @spec on_absorb_end([non_neg_integer()]) :: [non_neg_integer()]
+  def on_absorb_end(held),
+    do: for({passive, spell4_id} <- @absorb_end_links, passive in held, do: spell4_id)
 
   # -- a pet's death at the end of its life --------------------------------------------------
 

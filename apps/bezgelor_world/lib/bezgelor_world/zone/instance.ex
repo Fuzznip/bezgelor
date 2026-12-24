@@ -7916,8 +7916,52 @@ defmodule BezgelorWorld.Zone.Instance do
     # Crowd control from another unit landed or ended: the AMPs that act on it (proc triggers 41, 46, 159,
     # 197). After the interrupt above, which would otherwise stop the casts these procs start.
     state = Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
-    Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
+    state = Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
+    absorbs_ended(state, guid, Map.get(changes, :events, []))
   end
+
+  # Absorbs on `guid` ended: spent by a hit, run out, or taken off (a dispel, a cancel, another
+  # caster's spell in its place). What their casters' passives give the holder
+  # (`Spell.DesignedLinks.on_absorb_end/1`, Enhanced Shields) is cast at it, once for each
+  # application. A recast by the same caster renews the absorb and ends nothing; a dead holder gets
+  # nothing.
+  defp absorbs_ended(state, guid, events) do
+    ended =
+      for {:removed, %{absorb: amount} = aura, reason} when amount > 0 <- events,
+          not (reason == :replaced and renewed?(aura, events)),
+          uniq: true,
+          do: {aura.cast_key, aura.spell4_id}
+
+    if ended != [] and living_player?(state, guid),
+      do: Enum.reduce(ended, state, &absorb_ended(&2, guid, &1)),
+      else: state
+  end
+
+  defp absorb_ended(state, guid, {{caster, _cast_id} = cast_key, spell4_id}) do
+    held = get_in(state.player_info, [guid, :auras]) || %{}
+
+    # A sibling absorb row of the same application still holds.
+    still? =
+      Enum.any?(held, fn {_id, aura} ->
+        Map.has_key?(aura, :absorb) and aura.cast_key == cast_key and aura.spell4_id == spell4_id
+      end)
+
+    case state.player_info[caster] do
+      %{auras: auras} when not still? ->
+        auras
+        |> Auras.spell_ids()
+        |> DesignedLinks.on_absorb_end()
+        |> Enum.reduce(state, &cast_for(&2, caster, %{spell4_id: &1, target_id: guid}, now()))
+
+      _ ->
+        state
+    end
+  end
+
+  # Its caster's own spell took its place: the same absorb again, or another of its stack group (Runes
+  # of Protection's normal and Spell Surged absorbs are two Spell4Bases in group 1838, cap 1).
+  defp renewed?(%{caster_guid: caster}, events),
+    do: Enum.any?(events, &match?({:added, %{caster_guid: ^caster}}, &1))
 
   # An aura of a living player ran out: the spells its tooltip promises "on expiration"
   # (`DesignedLinks.on_expire/1`). One a recast replaced after its deadline, before the zone's sweep

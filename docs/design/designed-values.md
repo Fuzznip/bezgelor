@@ -905,6 +905,17 @@ Within each area the most gameplay-relevant entries come first.
   ability casts. Ours: they are cast on the Engineer when the ability executes, hit or not (both rows give only in
   combat). Where: `BezgelorWorld.Spell.DesignedLinks`. Status: client (spells and amounts), designed (the link and its moment).
 
+- **Enhanced Shields gives its Defense when the Spellslinger's absorb ends** (2026-12-24, issue 2911). The AMP (57044)
+  has one Fluff row. Its tooltip (text 532584) says "When an absorb that you applied is removed, grant a Defense to
+  that ally" and names row 137921 of 57656 (Shield Mitigation to 100% for 5 s). The client's link is "Spellslinger -
+  OnAbsorbEnd - Proxy" (57655): row 137916 casts 57656 at the target while the caster is under 57044 (Prerequisite
+  37095). No row casts 57655. Ours: the absorb's caster casts 57656 at the holder when the absorb is spent by a hit,
+  runs out, or is taken off (a dispel, a cancel, another caster's spell in its place), once for each application. The
+  same caster's recast renews the absorb and gives nothing, and so does Runes of Protection's Spell Surged absorb in
+  place of the normal one (stack group 1838, cap 1). A dead holder gets nothing. Row 217136 of 57655, a rune set's
+  heal, is not run. Where: `BezgelorWorld.Spell.DesignedLinks.on_absorb_end/1`, `Zone.Instance` `absorbs_ended/3`.
+  Status: client (spells, amount, duration, condition), designed (which endings count), not checked in a client.
+
 - **Arcane Missiles, Rapid Fire and True Shot put their Tier 4 and Tier 8 passives on with each press** (2026-12-21).
   The client has a spell for each passive, with a Proc row for the ability's own damage, and no Spell4Effects row
   casts them: Arcane Missiles 77184 (Tier 4: a hit casts 77180, 5 Spell Power) and 77186 (Tier 8: a hit casts 77181,
