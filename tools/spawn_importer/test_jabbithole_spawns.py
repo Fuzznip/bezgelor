@@ -70,6 +70,34 @@ class CloseUnits(unittest.TestCase):
     def test_another_world_is_left_alone(self):
         self.assertEqual(js.add_close_units(self.zone(world=2979), self.CLOSE), [])
 
+    def test_an_object_spawn_gets_its_places_too(self):
+        # A collectable stands in object_spawns, whose rows have no id; its display is picked again for each place.
+        zone = {"world_id": 1421, "creature_spawns": [], "object_spawns": [
+            {"creature_id": 500, "position": [10.0, -1.5, 10.0], "display_info": 1, "entity_type": 8}]}
+        done = js.add_close_units(zone, self.CLOSE, lambda unit: [{"displayInfoId": unit * 10, "weight": 1}])
+        self.assertEqual(done, [(500, 2)])
+        self.assertEqual(zone["object_spawns"][1:], [
+            {"creature_id": 500, "position": [20.0, -2.0, 10.0], "display_info": 5000, "entity_type": 8},
+            {"creature_id": 500, "position": [30.0, -3.0, 10.0], "display_info": 5000, "entity_type": 8}])
+        self.assertEqual(zone["creature_spawns"], [])
+
+    def test_no_two_places_of_a_unit_are_one(self):
+        for (world, unit), spots in js.CLOSE_UNITS.items():
+            for i, p in enumerate(spots):
+                for q in spots[:i]:
+                    self.assertGreater(js.d2(p, q), js.SAME_PLACE ** 2, (world, unit, p, q))
+
+    def test_the_committed_file_has_every_place(self):
+        doc = js.json.loads(js.OUT.read_text())
+        have = {}
+        for zone in doc["zone_spawns"]:
+            for s in zone["creature_spawns"] + zone["object_spawns"]:
+                have.setdefault((zone["world_id"], s["creature_id"]), []).append(s["position"])
+        for key, spots in js.CLOSE_UNITS.items():
+            for p in spots:
+                self.assertTrue(any(js.math.hypot(p[0] - q[0], p[2] - q[2]) <= js.SAME_PLACE for q in have.get(key, [])),
+                                (key, p))
+
 
 class RightRows(unittest.TestCase):
     TABLES = {"creatures": {600: {"factionId": 219}}, "displays": lambda unit: [{"displayInfoId": 6, "weight": 1}]}
