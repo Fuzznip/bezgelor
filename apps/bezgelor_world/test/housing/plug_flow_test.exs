@@ -771,6 +771,20 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert kinds(key) == %{garden: 6}
   end
 
+  test "a reset takes the old plugs' units and what was sown", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    state = put_plug(state, key, 8, 6)
+    sow(pid, state.session_data.entity_guid, hd(nodes(key)), 3)
+
+    assert :ok = call(key, {:reset, []})
+    assert plot(rid).plug_item_id == 0
+    assert nodes(key) == []
+    assert stored_garden(rid) == %{}
+    put_plug(state, key, 8, 6)
+    assert kinds(key) == %{garden: 6}
+  end
+
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:harvest_refused])
     {state, key, pid} = at_home(state, owner)

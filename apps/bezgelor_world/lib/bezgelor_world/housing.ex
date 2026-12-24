@@ -669,15 +669,19 @@ defmodule BezgelorWorld.Housing do
 
   @doc """
   Reset a residence's rows to a new residence's (decor deleted, or crated with
-  `keep_decor: true`; default remodel, name and plots).
+  `keep_decor: true`; default remodel, name and plots, nothing sown).
   """
   @spec reset_rows(integer(), String.t() | nil, keyword()) :: :ok | {:error, term()}
   def reset_rows(residence_id, owner_name, opts) do
     attrs =
-      Map.merge(Rules.default_remodel(), %{name: Rules.default_name(owner_name || "Someone")})
+      Map.merge(Rules.default_remodel(), %{
+        name: Rules.default_name(owner_name || "Someone"),
+        garden: %{}
+      })
 
     plots =
-      Rules.default_plots(Data.residence_property()) |> Enum.map(&Map.delete(&1, :plot_info_id))
+      Rules.default_plots(Data.residence_property())
+      |> Enum.map(&(&1 |> Map.delete(:plot_info_id) |> Map.put(:upkeep_expires_at, nil)))
 
     safe(fn -> Db.reset(residence_id, attrs, plots, opts) end) || {:error, :database}
   end

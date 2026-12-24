@@ -1307,7 +1307,9 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         )
 
         HousingDoors.put_out(state, new)
-        {:ok, state |> put_residence(new) |> HousingDoors.clear()}
+        for {_index, ref} <- state.housing.builds, do: Process.cancel_timer(ref)
+        state = put_in(state.housing.builds, %{}) |> put_residence(new) |> HousingDoors.clear()
+        {:ok, Enum.reduce(Map.keys(new.plots), state, &HousingPlugs.plot_changed(&2, &1))}
 
       error ->
         {error, state}
