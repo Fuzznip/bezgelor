@@ -15,6 +15,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       (`Spell.Caster`), so the first blast at a creature builds too. Cast when
       Pulse Blast's own last phase executed, before its damage spell had hit
       anything, it built nothing until the zone had put the Engineer in combat.
+      From displayed Tier 4 (tier index 5) it also casts "Add 5 Volatility" (70453): text 491161
+      gives "an additional `$(eff=178842.data01rawint)` Volatility" between 30 and 70, and 178842's
+      own prerequisite 38896 is that range. At Tier 8 (tier index 9) it also casts "Pulse Blast - T8
+      Buff" (42277), the Empower of text 491180. No live row casts either: 42277's only Proxy is in
+      the "[DEPRECATED]" 42279, which nothing casts.
 
     * Volatile Injection (Spell4Base 25951, Engineer, level 5): its tooltip
       says "Generate `$(eff=95324.data01rawint)` Volatility every
@@ -105,6 +110,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     23218 => [58664]
   }
 
+  # Pulse Blast's damage spell (Spell4Base) => `{tier index, bonus}`: cast from that tier index up
+  # (5 is the displayed Tier 4, 9 is Tier 8). They go before `@links`, so that the Volatility range
+  # of 70453 is checked before the blast's own 15 is added.
+  @pulse_blast_bonuses %{22_522 => [{5, 70_453}, {9, 42_277}]}
+
   # Ricochet and Bio Shell's Volatility, by Spell4Base.
   @volatility_links %{
     25626 => [35741],
@@ -168,13 +178,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def on_finish(spell4) when is_map(spell4) do
     base = Map.get(spell4, :base_spell_id)
 
-    Map.get(@links, base, []) ++
+    pulse_blast_bonuses(base, Map.get(spell4, :tier_index) || 1) ++
+      Map.get(@links, base, []) ++
       volatility(base) ++
       food(spell4) ++
-      same_tier(@bot_commands, spell4) ++ same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
+      same_tier(@bot_commands, spell4) ++
+      same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
   end
 
   def on_finish(_spell4), do: []
+
+  defp pulse_blast_bonuses(base, tier),
+    do: for({from, bonus} <- Map.get(@pulse_blast_bonuses, base, []), tier >= from, do: bonus)
 
   # Spell4Base of a channel => the Spell4Base of the buff its end gives, tier for tier.
   @channel_end_buffs %{32_921 => 32_954}
