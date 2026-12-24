@@ -71,10 +71,45 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     assert azrion == places.(:widowmaker, 0.0)
   end
 
+  test "each sample tube is its refrigerator's: the client shows it by the refrigerator's bit" do
+    for {refrigerator, tube} <- [{51_176, 51_319}, {50_989, 51_030}] do
+      by_place = fn creature ->
+        Map.new(spawns([creature]), &{&1.position, &1.quest_checklist_idx})
+      end
+
+      assert map_size(by_place.(tube)) == 8
+      assert by_place.(tube) == by_place.(refrigerator)
+      assert by_place.(tube) |> Map.values() |> Enum.sort() == Enum.to_list(0..7)
+    end
+  end
+
+  test "Ashella Sunfell, who only calls (59879), stands nowhere" do
+    assert spawns([59_879]) == []
+  end
+
+  test "the platforms and the Dominion's power pipes are Platforms, as their rows say" do
+    platforms =
+      for s <- DesignedSpawns.for_world(@world),
+          aboard(s) != nil,
+          s.entity_type == 11,
+          do: s.creature_id
+
+    assert Enum.count(platforms, &(&1 == 39_989)) == 8
+    assert length(platforms) == 38
+
+    for id <- platforms do
+      assert {:ok, %{CreationTypeEnum: 11}} = BezgelorData.Store.get_creature_full(id)
+    end
+  end
+
   # The Strain, every enemy aboard.
   @strain 978
   defp enemies,
-    do: Enum.filter(DesignedSpawns.for_world(@world), &(aboard(&1) != nil and &1.faction1 == @strain))
+    do:
+      Enum.filter(
+        DesignedSpawns.for_world(@world),
+        &(aboard(&1) != nil and &1.faction1 == @strain)
+      )
 
   defp spawns(creatures),
     do: Enum.filter(DesignedSpawns.for_world(@world), &(&1.creature_id in creatures))

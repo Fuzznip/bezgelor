@@ -312,7 +312,7 @@
   {
    "world_id": 1061,
    "creature_id": 50612,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     2002.204,
     -1536.293,
@@ -339,7 +339,7 @@
   {
    "world_id": 1061,
    "creature_id": 50616,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     2002.226,
     -1536.293,
@@ -366,7 +366,7 @@
   {
    "world_id": 1061,
    "creature_id": 50616,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     2002.032,
     -1525.167,
@@ -393,7 +393,7 @@
   {
    "world_id": 1061,
    "creature_id": 50616,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1999.058,
     -1508.54,
@@ -420,7 +420,7 @@
   {
    "world_id": 1061,
    "creature_id": 50616,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1999.058,
     -1494.565,
@@ -447,7 +447,7 @@
   {
    "world_id": 1061,
    "creature_id": 50619,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1999.066,
     -1487.684,
@@ -474,7 +474,7 @@
   {
    "world_id": 1061,
    "creature_id": 50626,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1977.708,
     -1487.669,
@@ -501,7 +501,7 @@
   {
    "world_id": 1061,
    "creature_id": 50626,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1978.68,
     -1487.669,
@@ -582,7 +582,7 @@
   {
    "world_id": 1061,
    "creature_id": 50627,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1977.829,
     -1488.176,
@@ -609,7 +609,7 @@
   {
    "world_id": 1061,
    "creature_id": 50628,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1977.829,
     -1488.176,
@@ -636,7 +636,7 @@
   {
    "world_id": 1061,
    "creature_id": 50631,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1983.415,
     -1488.372,
@@ -663,7 +663,7 @@
   {
    "world_id": 1061,
    "creature_id": 50631,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1989.45,
     -1488.372,
@@ -690,7 +690,7 @@
   {
    "world_id": 1061,
    "creature_id": 50642,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1994.251,
     -1488.372,
@@ -717,7 +717,7 @@
   {
    "world_id": 1061,
    "creature_id": 50642,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1994.226,
     -1489.417,
@@ -744,7 +744,7 @@
   {
    "world_id": 1061,
    "creature_id": 50642,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1965.193,
     -1488.261,
@@ -771,7 +771,7 @@
   {
    "world_id": 1061,
    "creature_id": 50642,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1965.12,
     -1488.128,
@@ -798,7 +798,7 @@
   {
    "world_id": 1061,
    "creature_id": 50642,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1956.53,
     -1488.055,
@@ -825,7 +825,7 @@
   {
    "world_id": 1061,
    "creature_id": 50643,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1964.105,
     -1488.167,
@@ -852,7 +852,7 @@
   {
    "world_id": 1061,
    "creature_id": 50641,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1994.233,
     -1478.966,
@@ -879,7 +879,7 @@
   {
    "world_id": 1061,
    "creature_id": 50641,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1970.002,
     -1474.179,
@@ -906,7 +906,7 @@
   {
    "world_id": 1061,
    "creature_id": 50652,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1947.316,
     -1487.717,
@@ -933,7 +933,7 @@
   {
    "world_id": 1061,
    "creature_id": 50651,
-   "entity_type": 20,
+   "entity_type": 0,
    "position": [
     1947.324,
     -1487.716,
@@ -3276,7 +3276,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 0,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3301,7 +3302,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 0,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3382,7 +3384,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 1,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3407,7 +3410,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 1,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3488,7 +3492,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 2,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3513,7 +3518,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 2,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3594,7 +3600,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 3,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3619,7 +3626,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 3,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3700,7 +3708,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 4,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3725,7 +3734,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 4,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3806,7 +3816,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 5,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3831,7 +3842,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 5,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3912,7 +3924,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 6,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -3937,7 +3950,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 6,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -4018,7 +4032,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 7,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {
@@ -4043,7 +4058,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "quest_checklist_idx": 7,
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map. The client shows it once that refrigerator is open: its visibility prerequisite reads the bit of its QuestChecklistIdx, which is therefore the refrigerator's",
    "provenance": "derived"
   },
   {

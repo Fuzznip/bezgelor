@@ -58,6 +58,8 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
     for {_, at} <- @ships do
       platforms = places(zone, @platform, at)
       assert length(platforms) == 4
+      # As a plain object the client lets the player fall through it.
+      assert Enum.all?(creatures_of(zone, @platform, at, 250.0), &(&1.spawn_def.entity_type == 11))
       pads = places(zone, @pad, at)
 
       for {x, _, z} <- platforms do

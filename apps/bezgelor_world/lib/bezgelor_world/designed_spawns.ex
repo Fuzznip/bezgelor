@@ -14,6 +14,8 @@ defmodule BezgelorWorld.DesignedSpawns do
   (Creature2 CreationTypeEnum, see the generator). Missing file: no designed spawns.
   """
 
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
+
   require Logger
 
   @file_name "designed_spawns.json"
@@ -205,14 +207,17 @@ defmodule BezgelorWorld.DesignedSpawns do
   # The generator gives each entry the entity type its Creature2 CreationTypeEnum names, as
   # the captures carry it (a Simple quest object such as 5960's Skeech Burrow 26640 is not a
   # NonPlayer combatant); only the unit kinds the creature pipeline spawns, else NonPlayer.
-  # An InstancePortal (14) is the one other kind: the way into an instanced map, as the captured
-  # object spawns of a portal carry it (a training room's entrance teleporter, `role` "entrance").
+  # An InstancePortal (14) is one other kind: the way into an instanced map, as the captured
+  # object spawns of a portal carry it (a training room's entrance teleporter, `role` "entrance"). And a Platform (11):
+  # the Utility Platforms (39989) inside the crashed ships of Western Grimvault, which the client lets a player fall
+  # through as any other type, and the Dominion's power pipes there.
   @instance_portal 14
 
   defp entity_type(type) do
-    if type in BezgelorProtocol.Packets.World.ServerEntityCreate.unit_model_types() or type == @instance_portal,
-      do: type,
-      else: 0
+    if type in ServerEntityCreate.unit_model_types() or
+         type in [@instance_portal, ServerEntityCreate.platform_type()],
+       do: type,
+       else: 0
   end
 
   @moves_file "designed_spawn_moves.json"

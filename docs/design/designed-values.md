@@ -22421,21 +22421,25 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     departments behind the same ships are: same place, half a turn on. Status: derived. Which circuit is which follows
     from the names of the pipes beside it, which Jabbithole's users saw; six are true, five give a shock. The client
     draws a pipe live by the number of circuits repaired. Three kinds of pipe have no unit for the Exiles' quest in the
-    client's tables and stay plain props there.
+    client's tables and stay plain props there. The repair step's TargetGroup (4685) holds one circuit of the Dominion's;
+    that any of a ship's six counts follows from the groups its reward pane shows (7753, 7461). Status: derived.
   - **"Come Out and Play" (8095, 7681).** The Luring Flare inside, at the exit, starts a holdout (`QuestHoldouts`): four
     Starblight Pests, three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
-    own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Which wave comes from which of
-    the client's points round the platform is a guess.
+    own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Each wave comes from one of the
+    client's points round the platform, read from where one recording aboard the Widowmaker shows it coming in (derived);
+    mirrored aboard the Fist of Azrion (guess).
   - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it with one of the
     client's lines, or an infested one that attacks: a recording of the live game shows one of each (status: reference).
-    That an enemy comes out of one pod in two, and that a freed one stays for 10 s, is ours: designed.
+    A used pod stays open, as there. That an enemy comes out of one pod in two, and that a freed one stays for 10 s, is
+    ours: designed.
   - **The captains (8823, 8539).** Commander Vaxul cowers on the upper deck, stands up when talked to, runs to the rail along
     the client's path (Spline2 16024) and, on the lower deck, runs off along 16025: from a recording of the live game
     (status: reference). Captain Sabes is mirrored with his own rows, paths and lines (guess). Ours: a complaint every 8 s
     while a player of the quest is within 12 m, a pace of 4.7 m/s, and that the copy at the rail goes after 2 minutes.
   - **The refrigerators of "Refrigerator Raiders" (8848, 8025).** A Corrupted Fridgelet (51027) comes out of an opened one and
     attacks: Jabbithole's users saw most of them just in front of a refrigerator (status: derived). That each opening
-    brings one, 1 s later, and none for 60 s after it, is ours: designed.
+    brings one, 1 s later, and none for 60 s after it, is ours: designed. The Filled Sample Tube in each has its
+    refrigerator's QuestChecklistIdx, by which the client shows it once that one is open (derived).
   Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`,
   `Scripts.CrashedShipCaptains`, `Scripts.CrashedShipRefrigerators`.
 
@@ -22459,7 +22463,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **The floating platforms.** Four of the pads sit at the far end of a metal pallet that the client's map does not
     have. It is the Utility Platform (39989), the ship's only unit with that model, 9.6 m by 8.3 m at its scale of 1.5.
     Its middle is where Jabbithole's users saw the anchor beside it, which agrees with the player's place on the
-    recording's screen. Its height is not known: it lies on the ledge below. Status: guess.
+    recording's screen. Its height is not known: it lies on the ledge below. Status: guess. It is spawned as the
+    Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
     client's floor there. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
   - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move.

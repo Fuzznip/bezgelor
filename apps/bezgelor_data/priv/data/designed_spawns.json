@@ -50031,31 +50031,6 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 59879,
-   "entity_type": 0,
-   "position": [
-    804.699,
-    -1044.562,
-    -4141.809
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2751,
-   "display_info": 29868,
-   "faction1": 171,
-   "faction2": 171,
-   "level": 48,
-   "respawn_time_ms": 0,
-   "quest_id": 8094,
-   "role": "giver",
-   "basis": "quest 8094 giver at the first objective marker (WorldLocation2 38258)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
    "creature_id": 40394,
    "entity_type": 10,
    "position": [

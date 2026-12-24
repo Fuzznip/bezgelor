@@ -580,6 +580,8 @@ PLACED_ELSEWHERE |= {(1061, creature, quest) for quest, creatures in {
     8095: (40389,), 8096: (37853, 40392, 46859), 8097: (40491, 58526), 8098: (46817,), 8099: (40731, 46952),
     8831: (47678, 47682), 8848: (51319,),
 }.items() for creature in creatures}
+# Ashella Sunfell "COMM ONLY" calls to offer Cryoship Down (8094; CommunicatorMessages 5017 delivers it): nobody stands there.
+PLACED_ELSEWHERE |= {(1061, 59879, 8094)}
 
 # People to speak with who come back when they are killed (NPCs do not otherwise): the six who may lead the band of "Fallen
 # Stars" (9618, 9621). A player of the other faction's quest sees them too, and can kill them.
