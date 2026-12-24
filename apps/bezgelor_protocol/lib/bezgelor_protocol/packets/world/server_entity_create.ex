@@ -987,31 +987,36 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   A player's mount (NexusForever `MountEntity` / `VehicleEntity.Initialise`):
   entity type 7 with its creature, UnitVehicle, owner and passengers; Health
   800, Level 3 and Sheathed 800 (NexusForever's placeholder stats, "temp") and
-  BaseHealth 800; at the owner's position and facing, with the creature's
+  BaseHealth 800, or the `:health`, `:max_health` and `:level` of a vehicle that fights
+  with its own (the client draws them in the pilot's frame); at the owner's position and facing, with the creature's
   display info and the default commands of a new entity.
 
   `mount` has `:guid, :creature_id, :vehicle_id, :owner_id, :display_info,
   :position, :rotation, :passengers, :faction`, `:visible_items` (its flair, as
   item visuals) and `:create_flags` (UseDefaultBirthSequence 0x01 when it
   appears, Immediate 0x02 for later viewers, as NexusForever's
-  MountEntity.OnAddToMap).
+  MountEntity.OnAddToMap). With `vehicle: true` it is a Vehicle (3) instead: the client's player
+  is then in a vehicle and not mounted, and their frame shows the vehicle's health (TargetFrame.lua,
+  `IsInVehicle`).
   """
   @spec mount(map()) :: t()
   def mount(mount) do
+    max_health = Map.get(mount, :max_health) || 800
+
     %__MODULE__{
       guid: mount.guid,
-      entity_type: @entity_type_mount,
+      entity_type: if(Map.get(mount, :vehicle, false), do: @entity_type_vehicle, else: @entity_type_mount),
       creature_id: mount.creature_id,
       unit_vehicle_id: mount.vehicle_id,
       owner_id: mount.owner_id,
       passengers: Map.get(mount, :passengers, []),
       create_flags: Map.get(mount, :create_flags, 0x01),
       stats: [
-        {@stat_health, @stat_type_integer, 800},
-        {@stat_level, @stat_type_integer, 3},
+        {@stat_health, @stat_type_integer, Map.get(mount, :health) || 800},
+        {@stat_level, @stat_type_integer, Map.get(mount, :level) || 3},
         {@stat_sheathed, @stat_type_integer, 800}
       ],
-      properties: [{@property_base_health, 800.0, 800.0}],
+      properties: [{@property_base_health, max_health / 1, max_health / 1}],
       time: BezgelorCore.EntityClock.now(),
       faction1: Map.get(mount, :faction, 0),
       faction2: Map.get(mount, :faction, 0),

@@ -80,6 +80,10 @@ defmodule BezgelorWorld.Script.Context do
 
   # -- players ---------------------------------------------------------------------
 
+  @doc "Is `unit_id` a unit the player's client is not sent: used up, hidden by a script or by its own visibility gate?"
+  def unseen?(%__MODULE__{z: z}, player_guid, unit_id),
+    do: BezgelorWorld.Zone.Instance.unseen?(z.player_info[player_guid] || %{}, unit_id)
+
   @doc "Every player in the zone."
   def players(%__MODULE__{z: z}) do
     for {guid, info} <- z.player_info, %Entity{} = e <- [z.entities[guid]], do: player_view(e, info)

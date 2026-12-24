@@ -3033,11 +3033,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # 19133 and 21155). The suit belongs to the city's quest and stays there (`Scripts.SnowblowerSuitCity`, #3059).
   @power_suits [70_902, 72_523]
   # And the Projectionbot Supplies of 6346 and 6440: every later step is done with the bot
-  # (`BezgelorWorld.Quest.RemoteProbes`).
+  # (`BezgelorWorld.Quest.RemoteProbes`). And the Flank Tanks of 7664 and 8054, for who comes back without one
+  # (`BezgelorWorld.Quest.FlankTanks`).
 
   defp ride_kept?(quest, info_q, creature_id, unit_key) do
     (creature_id in @delivery_uniforms or creature_id in @power_suits or
-       BezgelorWorld.Quest.RemoteProbes.supply?(creature_id) or vehicle_unit?(creature_id)) and
+       BezgelorWorld.Quest.RemoteProbes.supply?(creature_id) or BezgelorWorld.Quest.FlankTanks.activator?(creature_id) or
+       vehicle_unit?(creature_id)) and
       Enum.any?(info_q.objectives, &QuestLog.unit_used?(quest, &1.id, unit_key)) and
       info_q.objectives
       |> Enum.with_index()

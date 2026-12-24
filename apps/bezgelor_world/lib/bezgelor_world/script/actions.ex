@@ -235,7 +235,8 @@ defmodule BezgelorWorld.Script.Actions do
       mounted already); the player gets off its mount or world vehicle.
       `{:mount, player, creature_id, returns: true}` puts them back where they were when they get off it, or are taken
       off it alive and stay in the zone, but for a taxi or a seat in a world vehicle (a remote-controlled probe,
-      `Quest.RemoteProbes`)
+      `Quest.RemoteProbes`). `{:dismount, player, wreck: true}` leaves the vehicle behind as it dies, with its model's
+      death, and takes the wreck away some seconds later (a Flank Tank that blows up, `Zone.Mounts.dismount/2`)
     * `{:quest_push, player, quest_id}` - start a quest for the player with no
       quest giver (its prerequisites are checked): tutorial steps
     * `{:quest_finish, player, quest_id}` - complete an Achieved quest with its
