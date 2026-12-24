@@ -160,6 +160,7 @@ defmodule BezgelorWorld.Quest.MutuallyAssuredDestructionTest do
         Instance.activate_unit(zone, guid, soldier, :cast, 1)
         assert eventually(fn -> @pack in auras(zone, guid) end, 6_000)
         assert {0, 408, ^guid} = bar(await_packet(:server_show_action_bar))
+        assert pack_effects(zone, guid) == [102_519, 102_523, 102_543]
 
         cast(zone, guid, 44_478)
         assert eventually(fn -> @pack not in auras(zone, guid) end, 3_000)
@@ -168,7 +169,7 @@ defmodule BezgelorWorld.Quest.MutuallyAssuredDestructionTest do
         Instance.activate_unit(zone, guid, soldier, :cast, 1)
         assert eventually(fn -> @pack in auras(zone, guid) end, 6_000)
         assert {0, 408, ^guid} = bar(await_packet(:server_show_action_bar))
-        assert Enum.count(auras(zone, guid), &(&1 == @pack)) == 1
+        assert pack_effects(zone, guid) == [102_519, 102_523, 102_543]
         assert quest(id, unquote(quest)).objectives == [0, 0, 0]
         assert script_errors(zone) == []
       end
@@ -533,6 +534,12 @@ defmodule BezgelorWorld.Quest.MutuallyAssuredDestructionTest do
       end)
 
     guid
+  end
+
+  # One application has three Spell4Effects rows, including the action bar (102519).
+  defp pack_effects(zone, guid) do
+    for(a <- spell_auras(zone, guid), a.spell4_id == @pack, do: a.effect_id)
+    |> Enum.sort()
   end
 
   defp spell_auras(zone, guid), do: (Instance.spell_state(zone, guid) || %{})[:auras] || []
