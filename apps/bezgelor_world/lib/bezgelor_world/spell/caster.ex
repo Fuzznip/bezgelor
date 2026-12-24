@@ -2059,7 +2059,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
             true ->
               Map.get(cast, :telegraphs) ||
-                telegraphs(spell4, placed_unit(unit, cast), placement)
+                spell4
+                |> telegraphs(placed_unit(unit, cast), placement)
+                |> field_rows_at_origin(spell4, cast, unit, placement)
           end
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
@@ -4111,6 +4113,8 @@ defmodule BezgelorWorld.Spell.Caster do
       costs: if(carried?, do: [], else: cast_costs(spell4, unit)),
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       pre_move_origin: Map.get(request, :pre_move_origin),
+      # Where its caster stood and faced as it began: its field position (`field_rows_at_origin/5`).
+      field_origin: field_origin(placed_unit(unit, request)),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer
       # until `csi_deadline` (the client's start answer moves it).
       csi: if(csi?, do: :waiting),
@@ -8936,6 +8940,27 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp clamp_to_traveled(t, _traveled), do: t
+
+  defp field_origin(%{position: {_, _, _} = position} = unit), do: %{position: position, yaw: yaw(unit)}
+  defp field_origin(_unit), do: nil
+
+  # A player's Multiphase cast keeps its field rows (targetTypeFlags 0x8) where it began, in every
+  # phase: the client draws them at the spell's field position (`@telegraph_at_field`), which our
+  # ServerSpellStart gives as the caster's place and facing then. Tier 8 Bum Rush (58512) Snares along
+  # its 20 m rush with four 5 m segments, one per phase, 0 to 15 m ahead of the start, and moves the
+  # caster in the first of them: placed at the caster again, the other three lay past the landing point.
+  # Rows on the caster (0x1) or on a target (0x2) are placed at each execution, as before.
+  defp field_rows_at_origin(telegraphs, spell4, %{kind: :multiphase, field_origin: %{} = origin}, unit, placement) do
+    began = Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+
+    telegraphs
+    |> Enum.zip(telegraphs(spell4, began, placement))
+    |> Enum.map(fn {now, at_origin} ->
+      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field, do: at_origin, else: now
+    end)
+  end
+
+  defp field_rows_at_origin(telegraphs, _spell4, _cast, _unit, _placement), do: telegraphs
 
   # A Subdue (CCState 24) keeps the point its cast chose for the dropped weapon (Zone.SubdueHooks).
   defp with_subdue_at(%{cc_state: 24} = aura, {_, _, _} = at), do: Map.put(aura, :subdue_at, at)
