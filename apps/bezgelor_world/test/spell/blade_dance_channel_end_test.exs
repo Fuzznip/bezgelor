@@ -50,6 +50,24 @@ defmodule BezgelorWorld.Spell.BladeDanceChannelEndTest do
       assert amounts == amounts |> Enum.uniq() |> Enum.sort()
     end
 
+    test "the closing tick shares the melee bonus from three Illusions" do
+      foe = foe(1, 4.0)
+      unit = esper(List.last(@spent))
+
+      # IllusionaryBladesTest checks that three stacks give property 138 a multiplier of 1.03.
+      [plain, boosted] =
+        for multiplier <- [1.0, 1.03] do
+          caster = put_in(unit.properties[138], multiplier)
+          timed = run_as(caster, @tier_8, [foe], nil)
+          assert [{_, pulse} | _] = damage(timed, foe.guid, @tier_8)
+          assert [{_, ^pulse}] = damage(timed, foe.guid, @tick)
+          pulse
+        end
+
+      assert boosted > plain
+      assert_in_delta boosted, plain * 1.03, 1.0
+    end
+
     test "the tick pierces the armor its pulses pierce" do
       foe = foe(1, 4.0, %{properties: %{@magic_mitigation => 0.4}})
       timed = run(@tier_8, [foe])
@@ -280,8 +298,10 @@ defmodule BezgelorWorld.Spell.BladeDanceChannelEndTest do
   # The channel, cast by the server as its base's Proxy row does, and everything it schedules, in
   # time order: [{time, action}]. `stop` is `{at, fun}`: what happens to the caster at `at` ms.
   defp run(channel, units, spent \\ hd(@spent), stop \\ nil) do
-    unit = esper(spent)
+    run_as(esper(spent), channel, units, stop)
+  end
 
+  defp run_as(unit, channel, units, stop) do
     {caster, actions} =
       Caster.cast(Caster.new(), %{spell4_id: channel, user_initiated: false}, unit, 0)
 
