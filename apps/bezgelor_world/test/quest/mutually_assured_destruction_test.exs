@@ -151,6 +151,28 @@ defmodule BezgelorWorld.Quest.MutuallyAssuredDestructionTest do
     end
 
     for {quest, faction, jetpack, _marker, _climb, _escape} <- @sides do
+      test "#{quest}: the same soldier offers the jetpack again after Remove Jetpack",
+           %{zone: zone, id: id} do
+        save(id, unquote(quest), 1, [0, 0, 0])
+        guid = player(zone, id, unquote(faction))
+        soldier = spawn_unit(zone, unquote(jetpack))
+
+        Instance.activate_unit(zone, guid, soldier, :cast, 1)
+        assert eventually(fn -> @pack in auras(zone, guid) end, 6_000)
+        assert {0, 408, ^guid} = bar(await_packet(:server_show_action_bar))
+
+        cast(zone, guid, 44_478)
+        assert eventually(fn -> @pack not in auras(zone, guid) end, 3_000)
+        assert {0, 0, 0} = bar(await_packet(:server_show_action_bar))
+
+        Instance.activate_unit(zone, guid, soldier, :cast, 1)
+        assert eventually(fn -> @pack in auras(zone, guid) end, 6_000)
+        assert {0, 408, ^guid} = bar(await_packet(:server_show_action_bar))
+        assert Enum.count(auras(zone, guid), &(&1 == @pack)) == 1
+        assert quest(id, unquote(quest)).objectives == [0, 0, 0]
+        assert script_errors(zone) == []
+      end
+
       test "#{quest}: the soldier's jetpack gives the bar, and dropping the quest takes it",
            ctx do
         %{zone: zone, id: id} = ctx
