@@ -1409,7 +1409,17 @@
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
-   "special_cases": [],
+   "special_cases": [
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/checklist_index.ex",
+     "match": "defp scan_group(709, creature)",
+     "ids": [
+      709
+     ],
+     "issue": "#3309",
+     "reason": "Quest and path checklists share the spawn index allocator. This exception applies only to Scientist path mission 709. Its four Eldan Buttons have index zero, but other targets elsewhere have assigned indices. Number the buttons as their own group until the mission data identifies the puzzle group."
+    }
+   ],
    "next_experiment": "Client test: watch the tracker of 'Burn Skeech' while activating (count or checklist?).",
    "coverage": "an :activate of a member of TargetGroup `data` matches"
   },
