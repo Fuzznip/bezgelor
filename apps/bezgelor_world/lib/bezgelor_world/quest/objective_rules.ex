@@ -996,7 +996,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # They have nothing to press, and wear the model (1265) of the Loftite Crystals 13120 that 5076 collects "by
     # jumping through it"; players remember doing the same here.
     8858 => [{[:activate], @crystallized_water}],
-    8859 => [{[:activate], @crystallized_water}]
+    8859 => [{[:activate], @crystallized_water}],
+    # "Danger! High Voltage" (8096 Exile, 7682 Dominion; GitHub #3267), "Repair the Power Circuits aboard the Widowmaker":
+    # the step's group 4685 names the first of the Dominion's six circuits alone. The six of each ship are TargetGroups 7751
+    # and 7459, the first halves of the groups the steps' reward panes show (7753, 7461). The hidden count of the false
+    # ones (14624) has the Dominion's group too; the Exiles' own are the rows described "Circuit C/D/F False - Q8096".
+    14_622 => Enum.map([50_601, 50_603, 50_604, 50_605, 50_606, 50_607], &{[:activate], &1}),
+    13_965 => Enum.map([39_974, 39_975, 39_976, 39_977, 39_978], &{[:activate], &1}),
+    14_624 => Enum.map([50_608, 50_609, 50_610, 50_695, 50_696, 50_697], &{[:activate], &1})
   }
 
   @designed_credit_switches %{
