@@ -9189,6 +9189,18 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   with 13,523 health in the archive they are not the level 1 crate 9875. One stood 3 m from the holdout marker of
   "Staying Hydrated" (7744), whose crate is 38980, the other 5 m from that of "Surveyor Support" (7745). Status:
   derived; which of a camp's three pieces of gear stands on which of its three places is a guess.
+- **Two Collect challenges count their own object, which their reward pane does not name** (2026-12-24). The pane is
+  shared by two challenges and names only the first one's object. TargetGroup 5013 names the Elemental Heart (39638) of
+  the Exiles' "Elemental Grab Bag" (659), and the Dominion's (661) has its own, 39656. TargetGroup 8712 names the camera
+  of "Surveillance Scrounger" (1083), and "Feather in Your Cap" (1084) has its own Razorbeak Feathers (57150). A unit
+  with the activate spells of a pane's unit, whose own AnimState prerequisite reads that a challenge of the pane is
+  active, counts as in the pane (`BezgelorWorld.Challenge.creature_groups/1`); of the 64 panes of Item and Collect
+  challenges these two have such a unit. Status: derived.
+- **The Dominion's "Elemental Grab Bag" (661) has hearts of its own in the world** (2026-12-24). The client offers 39638
+  to an Exile only (AnimState prerequisite 15475) and 39656 to the Dominion only (15478), neither while its challenge is
+  unlocked and not running. Entering a challenge's lab unlocks it, so there the client offers none until the challenge
+  is started. The world had 39638 in both labs; the 28 in and around the Primal Energy Lab are 39656 now
+  (`WRONG_ROWS`). Status: derived.
 - **374 places of 45 objects the Jabbithole import had merged are back** (2026-12-24). The import takes one place for
   all sightings within 25 m (35 m for collectables), so objects of Farside, the Northern Wastes, Star-Comm Basin and
   the Crimson Badlands that a quest, path mission or challenge counts lost those nearer than that to another: Venombite

@@ -97,7 +97,7 @@ units per captured spawn there):
        * Exit Tunnel (39529): its second sighting may be the tunnel of another mission (43995).
 
   7. Of several rows with one name step 3 takes the lowest id when nothing else tells them apart, and that is wrong
-     for some names. `WRONG_ROWS` has four of them with the evidence; `right_rows` gives their spawns the right row,
+     for some names. `WRONG_ROWS` has five of them with the evidence; `right_rows` gives their spawns the right row,
      puts the right units on the places the archive saw them at, or leaves them out. It runs before step 6.
 
 Rotation is 0 (the archive has none), the area id 0, the respawn 5 minutes
@@ -559,9 +559,11 @@ CLOSE_UNITS = {
     (1421, 38816): [(4422.0, -944.4, -1191.0)],
     # Lopp Dirt Mound, path mission 2277.
     (1421, 39437): [(3906.0, -929.1, -1443.0), (4218.0, -916.9, -1346.0)],
-    # Elemental Heart, challenges 659 and 661 (one reward group, which names 39638; 661's own heart is 39656).
-    (1421, 39638): [(1308.0, -929.1, -1129.0), (1319.0, -924.7, -1159.0), (1602.0, -928.1, -2004.0),
-                    (1688.0, -925.9, -1009.0), (1700.0, -930.6, -1053.0)],
+    # Elemental Heart, challenge 659 (the Exiles' lab).
+    (1421, 39638): [(1308.0, -929.1, -1129.0), (1319.0, -924.7, -1159.0), (1688.0, -925.9, -1009.0),
+                    (1700.0, -930.6, -1053.0)],
+    # Elemental Heart, challenge 661 (the Dominion's lab).
+    (1421, 39656): [(1602.0, -928.1, -2004.0)],
     # Infused Willoweep, challenge 673.
     (1421, 39767): [(1799.0, -914.1, -1342.0), (1867.0, -932.1, -1287.0), (1886.0, -924.0, -1666.0),
                     (1923.0, -932.6, -1278.0)],
@@ -726,6 +728,7 @@ SAME_PLACE = 1.5    # a spawn this near (seen from above) is the unit of that pl
 WRONG_ROWS = [
     (1421, 9875, None, None, "a crate by the holdout markers of 7744 and 7745 (13,523 health; 9875 is level 1)"),
     (1421, 45161, 45961, (-2976.0, 0.0), "\"Meteorite Fall - Farside - Tract 1\"; 45161 is Tract 2's, the moon's"),
+    (1421, 39638, 39656, (-2976.0, -1500.0), "challenge 661's own Elemental Heart, in and round the Dominion's lab"),
     (1421, 54513, [(54513, (2934.0, -713.4, -1110.0)), (54514, (2937.0, -713.4, -1112.0)),
                    (54515, (2938.0, -713.4, -1106.0)), (54517, (2893.0, -714.8, -2057.0)),
                    (54518, (2894.0, -714.7, -2053.0)), (54519, (2898.0, -714.6, -2057.0))], None,

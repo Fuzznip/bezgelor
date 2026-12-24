@@ -35,7 +35,7 @@ defmodule BezgelorWorld.Challenge do
       labelled with it (Dig Site Security's lights; `labelled_creatures/1`) or chosen for it (Chasing Fireflies'
       swarms; `@designed_units`), else reaching its indicator location; Item (4) and Collect (5) kills or
       uses (activations) of the
-      units in `targetGroupIdRewardPane` (designed: a drop each). The panes say
+      units in the group of `targetGroupIdRewardPane` (`creature_groups/1`; designed: a drop each). The panes say
       which: of the 75 Collect challenges, 36 panes hold only challenge objects
       (Creature2 creation type 8, such as Pilfering Pearls' Seaspine Mollusk, used
       and never killed) and 18 only creatures ("by killing Slateface Gronyx");
@@ -653,7 +653,8 @@ defmodule BezgelorWorld.Challenge do
   The challenge TargetGroups (targets of Combat, ChecklistActivate and
   General challenges, reward panes) a creature belongs to. Challenge groups
   use types the quest index doesn't (9: Creature2 ids as type 1; 11: groups of
-  groups), so they get their own reverse index.
+  groups), so they get their own reverse index. A unit that a reward pane does not name
+  can be in its group too (`own_objects/1`).
   """
   def creature_groups(creature_id) do
     index =
@@ -698,12 +699,47 @@ defmodule BezgelorWorld.Challenge do
       end)
       |> Enum.uniq()
 
-    Enum.reduce(wanted, %{}, fn tg, acc ->
-      tg
-      |> group_members(groups, MapSet.new())
-      |> Enum.reduce(acc, fn cid, acc -> Map.update(acc, cid, [tg], &[tg | &1]) end)
-    end)
+    members = for tg <- wanted, cid <- group_members(tg, groups, MapSet.new()), do: {cid, tg}
+
+    (members ++ own_objects(members))
+    |> Enum.reduce(%{}, fn {cid, tg}, acc -> Map.update(acc, cid, [tg], &[tg | &1]) end)
   end
+
+  # The objects of an Item or Collect challenge that its reward pane leaves out: a unit with the activate spells of one
+  # of the pane's units, whose own `prerequisiteIdAnimState` reads that a challenge of the pane is active. On the
+  # client's tables these are two, and both are the second challenge's of a pane two challenges share: the Elemental
+  # Heart 39656 of 661 (pane 5013 names 659's, 39638) and the Razorbeak Feathers 57150 of "Feather in Your Cap" (1084;
+  # pane 8712 names the camera 57145 of 1083). Only one Collect challenge runs at a time, so neither counts twice.
+  defp own_objects(members) do
+    challenges =
+      for c <- Store.list(:challenges),
+          c.challengeTypeEnum in [@type_item, @type_collect],
+          c.targetGroupIdRewardPane > 0,
+          reduce: %{} do
+        acc -> Map.update(acc, c.targetGroupIdRewardPane, [c.id], &[c.id | &1])
+      end
+
+    uses =
+      for {cid, tg} <- members,
+          Map.has_key?(challenges, tg),
+          {:ok, c} <- [Store.get_creature_full(cid)],
+          offered_when(c) > 0,
+          [_ | _] = spells <- [activate_spells(c)],
+          reduce: %{} do
+        acc -> Map.update(acc, spells, [tg], &Enum.uniq([tg | &1]))
+      end
+
+    listed = MapSet.new(members)
+
+    for c <- Store.list(:creatures_full),
+        offered_when(c) > 0,
+        tg <- Map.get(uses, activate_spells(c), []),
+        not MapSet.member?(listed, {row_id(c), tg}),
+        Enum.any?(challenges[tg], &offered_for?(offered_when(c), &1)),
+        do: {row_id(c), tg}
+  end
+
+  defp offered_when(c), do: Map.get(c, :prerequisiteIdAnimState) || 0
 
   # A General target that is also a Spell4 id is read as the group when it is a list of creatures
   # (TargetGroup types 1, 9, 11 with a member): the nine challenges that never counted (253, 442,
