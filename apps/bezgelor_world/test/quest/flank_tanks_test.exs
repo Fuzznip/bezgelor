@@ -734,7 +734,12 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
 
             assert <<^vehicle::little-32, _::binary>> = await_packet(:server_unit_in_use)
             assert await_packet(:server_entity_cc_state_set) == set
-            await_packet(:server_entity_cc_state_remove, 17_000)
+            # The pilot and vehicle both release the hold. Compare the vehicle on both clients.
+            assert_receive {:sent, :server_entity_cc_state_remove,
+                            <<^vehicle::little-32, _::binary>> = released, :ok},
+                           17_000
+
+            released
           after
             Process.unlink(conn)
             Process.exit(conn, :shutdown)
