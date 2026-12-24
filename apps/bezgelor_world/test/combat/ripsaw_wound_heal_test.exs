@@ -181,10 +181,16 @@ defmodule BezgelorWorld.Combat.RipsawWoundHealTest do
   end
 
   test "the Wound's own row listens, and other rows on trigger 21 stay as they were" do
-    row = Store.get_spell4_effects(@wound) |> Enum.find(&(&1.id == @wound_proc))
-
-    assert %{dataBits00: 21, dataBits01: @retaliation, dataBits03: 12, dataBits04: @window_ms} =
-             row
+    # The Wound's spell is let in as a whole (`Spell.Procs`), so this must be its only Proc row (14).
+    assert [
+             %{
+               id: @wound_proc,
+               dataBits00: 21,
+               dataBits01: @retaliation,
+               dataBits03: 12,
+               dataBits04: @window_ms
+             }
+           ] = Store.get_spell4_effects(@wound) |> Enum.filter(&(&1.effectType == 14))
 
     proc = %{
       trigger: 21,

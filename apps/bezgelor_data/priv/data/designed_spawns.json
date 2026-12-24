@@ -316,6 +316,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 29558,
+   "entity_type": 10,
+   "position": [
+    1944.295,
+    -728.085,
+    -3413.662
+   ],
+   "rotation": [
+    -2.39246,
+    0.0,
+    -0.0
+   ],
+   "area_id": 1523,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 35,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1634: the other faction's beacon, on the spot of beacon 29673 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 29597,
    "entity_type": 10,
    "position": [
@@ -337,6 +362,31 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "holdout path mission 1638 beacon at the mission location (WorldLocation2 22795)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 29619,
+   "entity_type": 10,
+   "position": [
+    2624.848,
+    -771.961,
+    -2624.686
+   ],
+   "rotation": [
+    0.414585,
+    0.0,
+    0.0
+   ],
+   "area_id": 1437,
+   "display_info": 22985,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1645: the other faction's beacon, on the spot of beacon 49210 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -562,6 +612,31 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "path mission 1648 beacon at the mission location (WorldLocation2 23076)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 29674,
+   "entity_type": 10,
+   "position": [
+    1937.458,
+    -817.362,
+    -2631.639
+   ],
+   "rotation": [
+    -3.010405,
+    0.0,
+    0.0
+   ],
+   "area_id": 1408,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 35,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1661: the other faction's beacon, on the spot of beacon 29675 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -2491,6 +2566,331 @@
   },
   {
    "world_id": 22,
+   "creature_id": 39490,
+   "entity_type": 10,
+   "position": [
+    2132.815,
+    -775.145,
+    -4490.782
+   ],
+   "rotation": [
+    -0.610865,
+    0.0,
+    0.0
+   ],
+   "area_id": 2073,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2305: the other faction's beacon, on the spot of beacon 39491 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39492,
+   "entity_type": 10,
+   "position": [
+    2418.6,
+    -749.5,
+    -5024.405
+   ],
+   "rotation": [
+    -2.879793,
+    0.0,
+    0.0
+   ],
+   "area_id": 2077,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2306: the other faction's beacon, on the spot of beacon 39493 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39494,
+   "entity_type": 10,
+   "position": [
+    1521.315,
+    -716.168,
+    -4277.68
+   ],
+   "rotation": [
+    -1.190385,
+    0.0,
+    0.0
+   ],
+   "area_id": 2075,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2308: the other faction's beacon, on the spot of beacon 39495 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39496,
+   "entity_type": 10,
+   "position": [
+    3085.024,
+    -802.587,
+    -5006.943
+   ],
+   "rotation": [
+    0.221887,
+    0.0,
+    0.0
+   ],
+   "area_id": 2078,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2303: the other faction's beacon, on the spot of beacon 39497 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39625,
+   "entity_type": 0,
+   "position": [
+    3407.5,
+    -872.97,
+    -4704.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1402,
+   "display_info": 24696,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 40,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 7214 and 29085): a place its users saw this unit path mission 2303 counts, 1 of the 3 the capture lacks; the height is the client's floor",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39625,
+   "entity_type": 0,
+   "position": [
+    3438.5,
+    -873.69,
+    -4695.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1402,
+   "display_info": 24696,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 40,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 7214 and 29085): a place its users saw this unit path mission 2303 counts, 2 of the 3 the capture lacks; the height is the client's floor",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39625,
+   "entity_type": 0,
+   "position": [
+    3444.5,
+    -874.85,
+    -4718.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1402,
+   "display_info": 24696,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 40,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 7214 and 29085): a place its users saw this unit path mission 2303 counts, 3 of the 3 the capture lacks; the height is the client's floor",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39661,
+   "entity_type": 10,
+   "position": [
+    1848.673,
+    -765.961,
+    -4152.04
+   ],
+   "rotation": [
+    0.672082,
+    0.0,
+    0.0
+   ],
+   "area_id": 2074,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2293: the other faction's beacon, on the spot of beacon 39662 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39663,
+   "entity_type": 10,
+   "position": [
+    2833.503,
+    -802.587,
+    -4015.584
+   ],
+   "rotation": [
+    -2.247472,
+    0.0,
+    0.0
+   ],
+   "area_id": 2122,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2294: the other faction's beacon, on the spot of beacon 39664 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39665,
+   "entity_type": 10,
+   "position": [
+    2394.348,
+    -773.298,
+    -4508.304
+   ],
+   "rotation": [
+    1.957649,
+    0.0,
+    0.0
+   ],
+   "area_id": 2073,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2296: the other faction's beacon, on the spot of beacon 39666 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39667,
+   "entity_type": 10,
+   "position": [
+    1373.732,
+    -702.459,
+    -4073.7
+   ],
+   "rotation": [
+    -3.141593,
+    0.0,
+    0.0
+   ],
+   "area_id": 2075,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2297: the other faction's beacon, on the spot of beacon 39668 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39669,
+   "entity_type": 10,
+   "position": [
+    1277.234,
+    -701.109,
+    -3511.498
+   ],
+   "rotation": [
+    -1.047197,
+    0.0,
+    0.0
+   ],
+   "area_id": 2076,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2300: the other faction's beacon, on the spot of beacon 39670 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 39671,
+   "entity_type": 10,
+   "position": [
+    3365.86,
+    -792.462,
+    -4517.704
+   ],
+   "rotation": [
+    -3.141593,
+    0.0,
+    0.0
+   ],
+   "area_id": 2071,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2302: the other faction's beacon, on the spot of beacon 39672 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 39876,
    "entity_type": 10,
    "position": [
@@ -2788,6 +3188,211 @@
    "role": "activate",
    "basis": "path mission 2347 location WorldLocation2 32015 (12 of 12)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49447,
+   "entity_type": 10,
+   "position": [
+    1212.047,
+    -748.96,
+    -3275.977
+   ],
+   "rotation": [
+    -2.829699,
+    0.0,
+    0.0
+   ],
+   "area_id": 2555,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 35,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3077: the other faction's beacon, on the spot of beacon 49448 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49571,
+   "entity_type": 10,
+   "position": [
+    2247.971,
+    -724.96,
+    -3351.979
+   ],
+   "rotation": [
+    2.636018,
+    0.0,
+    0.0
+   ],
+   "area_id": 1443,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 35,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3082: the other faction's beacon, on the spot of beacon 49572 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 49604,
+   "entity_type": 10,
+   "position": [
+    2014.24,
+    -779.586,
+    -2975.543
+   ],
+   "rotation": [
+    -2.422638,
+    0.0,
+    0.0
+   ],
+   "area_id": 1446,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 35,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3085: the other faction's beacon, on the spot of beacon 49605 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53122,
+   "entity_type": 10,
+   "position": [
+    -787.932,
+    -640.856,
+    -3562.202
+   ],
+   "rotation": [
+    -2.4824,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22610,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 6231 and 30355): a place its users saw this unit path mission 3162 counts, 3 of the 5 the capture lacks; on the map's own prop there",
+   "provenance": "reference",
+   "active_prop_id": 24743307867125
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53122,
+   "entity_type": 10,
+   "position": [
+    -742.818,
+    -639.404,
+    -3518.494
+   ],
+   "rotation": [
+    -1.2864,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22610,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 6231 and 30355): a place its users saw this unit path mission 3162 counts, 4 of the 5 the capture lacks; on the map's own prop there",
+   "provenance": "reference",
+   "active_prop_id": 24953761264629
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53122,
+   "entity_type": 10,
+   "position": [
+    -623.96,
+    -659.391,
+    -3579.064
+   ],
+   "rotation": [
+    -0.8829,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22610,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 6231 and 30355): a place its users saw this unit path mission 3162 counts, 2 of the 5 the capture lacks; on the map's own prop there",
+   "provenance": "reference",
+   "active_prop_id": 23901494277109
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53122,
+   "entity_type": 10,
+   "position": [
+    -615.654,
+    -653.561,
+    -3634.041
+   ],
+   "rotation": [
+    -1.7285,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22610,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 6231 and 30355): a place its users saw this unit path mission 3162 counts, 1 of the 5 the capture lacks; on the map's own prop there",
+   "provenance": "reference",
+   "active_prop_id": 23394688136181
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53122,
+   "entity_type": 10,
+   "position": [
+    -597.648,
+    -643.388,
+    -3406.065
+   ],
+   "rotation": [
+    0.1739,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22610,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 6231 and 30355): a place its users saw this unit path mission 3162 counts, 5 of the 5 the capture lacks; on the map's own prop there",
+   "provenance": "reference",
+   "active_prop_id": 23429047874549
   },
   {
    "world_id": 22,
@@ -4399,7 +5004,7 @@
     -1729.59
    ],
    "rotation": [
-    0.0,
+    -0.611484,
     0.0,
     0.0
    ],
@@ -4411,7 +5016,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5630,
    "role": "giver",
-   "basis": "quest 5630 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17937), after quest 3751",
+   "basis": "quest 5630 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17937), after quest 3751; corrected by hand: faces as WorldLocation2 17937 says, to the Plagued Hycrest Guard beside him, as a recording of the quest shows (#2062)",
    "provenance": "derived"
   },
   {
@@ -6094,7 +6699,7 @@
    "creature_id": 27455,
    "entity_type": 0,
    "position": [
-    2205.065,
+    2202.065,
     -747.238,
     -2251.023
    ],
@@ -6762,31 +7367,6 @@
    "quest_id": 6541,
    "role": "activate",
    "basis": "objective 10158 has no marker: QuestDirection 741 entry 1498, WorldLocation2 23050 (activate of 1)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 29929,
-   "entity_type": 10,
-   "position": [
-    2202.065,
-    -747.238,
-    -2251.023
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 25175,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 33,
-   "respawn_time_ms": 0,
-   "quest_id": 6558,
-   "role": "giver",
-   "basis": "quest 6558 giver at the receiver location of the quest it follows, 6227 (WorldLocation2 22084)",
    "provenance": "derived"
   },
   {
@@ -7516,15 +8096,40 @@
   },
   {
    "world_id": 22,
+   "creature_id": 30248,
+   "entity_type": 10,
+   "position": [
+    -2948.0706,
+    -818.9601,
+    -3661.3374
+   ],
+   "rotation": [
+    -0.222859,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 0,
+   "quest_id": 6589,
+   "role": "activate",
+   "basis": "quest 6589 objective 10251 holdout starter (use) at its marker WorldLocation2 23356; corrected by hand: on the marker of the step (WorldLocation2 23356), facing as that row does; the poisoned spirit-walker to examine (30248) and the one to talk to (30561) lie in one place, and a player sees one of them",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 30561,
    "entity_type": 0,
    "position": [
-    -2948.071,
-    -818.96,
-    -3661.337
+    -2948.0706,
+    -818.9601,
+    -3661.3374
    ],
    "rotation": [
-    0.0,
+    -0.222859,
     0.0,
     0.0
    ],
@@ -7536,7 +8141,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6589,
    "role": "giver",
-   "basis": "quest 6589 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23356), after quest 6588",
+   "basis": "quest 6589 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23356), after quest 6588; corrected by hand: on the marker of the step (WorldLocation2 23356), facing as that row does; the poisoned spirit-walker to examine (30248) and the one to talk to (30561) lie in one place, and a player sees one of them",
    "provenance": "derived"
   },
   {
@@ -13339,6 +13944,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 26484,
+   "entity_type": 10,
+   "position": [
+    2418.63,
+    -1058.608,
+    557.59
+   ],
+   "rotation": [
+    -1.11429,
+    0.0,
+    0.0
+   ],
+   "area_id": 1315,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1295: the other faction's beacon, on the spot of beacon 26483 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 26523,
    "entity_type": 10,
    "position": [
@@ -13360,6 +13990,56 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "holdout path mission 1318 beacon at the mission location (WorldLocation2 19777)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26548,
+   "entity_type": 10,
+   "position": [
+    3929.489,
+    -909.647,
+    748.396
+   ],
+   "rotation": [
+    1.735333,
+    0.0,
+    0.0
+   ],
+   "area_id": 1318,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1319: the other faction's beacon, on the spot of beacon 26547 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26593,
+   "entity_type": 10,
+   "position": [
+    4052.899,
+    -891.034,
+    1066.114
+   ],
+   "rotation": [
+    1.957175,
+    0.0,
+    0.0
+   ],
+   "area_id": 1318,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1333: the other faction's beacon, on the spot of beacon 26592 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -15335,6 +16015,31 @@
    "quest_id": 0,
    "role": "activate",
    "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 517 counts (in its reward pane, or a Combat challenge's target) in world 51 (Jabbithole creature 5228)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 34284,
+   "entity_type": 10,
+   "position": [
+    3657.5,
+    -840.06,
+    -2702.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2906,
+   "display_info": 21364,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creature 7968): a place its users saw this unit path mission 1851 counts, 1 of the 1 the capture lacks; the height is the client's floor",
    "provenance": "reference"
   },
   {
@@ -21486,7 +22191,7 @@
     -3239.532
    ],
    "rotation": [
-    0.0,
+    -2.194554,
     0.0,
     0.0
    ],
@@ -21498,7 +22203,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4803,
    "role": "giver",
-   "basis": "quest 4803 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16048), after quest 5168",
+   "basis": "quest 4803 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16048), after quest 5168; corrected by hand: faces as WorldLocation2 16048 says, to who comes up to her at the Staging Point, as a recording of \"Striking Morale\" shows (#1741)",
    "provenance": "derived"
   },
   {
@@ -21511,7 +22216,7 @@
     -3503.491
    ],
    "rotation": [
-    0.0,
+    -2.748515,
     0.0,
     0.0
    ],
@@ -21523,7 +22228,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4806,
    "role": "giver",
-   "basis": "quest 4806 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16053), after quest 4805",
+   "basis": "quest 4806 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16053), after quest 4805; corrected by hand: faces as WorldLocation2 16053 says, down the ramp to who comes up to him, as a recording of \"Striking Morale\" shows (#1741)",
    "provenance": "derived"
   },
   {
@@ -22281,12 +22986,12 @@
    "creature_id": 18843,
    "entity_type": 0,
    "position": [
-    5194.587,
+    5193.95,
     -885.577,
-    -2319.761
+    -2318.95
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -22298,8 +23003,8 @@
    "respawn_time_ms": 0,
    "quest_id": 4926,
    "role": "receiver",
-   "basis": "quest 4926 receiver location (WorldLocation2 13672)",
-   "provenance": "derived"
+   "basis": "quest 4926 receiver location (WorldLocation2 13672); corrected by hand: where Jabbithole's users saw Sergeant Kara, (5193, -2318), and a recording of the live game shows her (youtube p02b2-jlGXQ, 2016, 2:46), her back to the wall",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -28407,31 +29112,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 24571,
-   "entity_type": 0,
-   "position": [
-    3445.795,
-    -942.053,
-    -462.208
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 227,
-   "display_info": 23460,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 0,
-   "quest_id": 5588,
-   "role": "cast",
-   "basis": "objective 8393: beside a captured spawn of 25165 its text names (1 of 1)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 34203,
    "entity_type": 0,
    "position": [
@@ -29060,12 +29740,12 @@
    "creature_id": 34846,
    "entity_type": 0,
    "position": [
-    2718.81,
-    -1072.5,
-    1200.353
+    2714.5,
+    -1072.25,
+    1184.5
    ],
    "rotation": [
-    0.0,
+    -2.057829,
     0.0,
     0.0
    ],
@@ -29077,20 +29757,20 @@
    "respawn_time_ms": 0,
    "quest_id": 5853,
    "role": "talk",
-   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3)",
-   "provenance": "derived"
+   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3); corrected by hand: where Jabbithole's users saw the Lightning-Chanters; a recording of the retail quest shows three, side by side; that they face the crystal is our placement (#2586)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 34846,
    "entity_type": 0,
    "position": [
-    2718.81,
-    -1072.399,
-    1179.568
+    2724.5,
+    -1072.563,
+    1177.5
    ],
    "rotation": [
-    0.0,
+    -3.116718,
     0.0,
     0.0
    ],
@@ -29102,20 +29782,20 @@
    "respawn_time_ms": 0,
    "quest_id": 5853,
    "role": "talk",
-   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3)",
-   "provenance": "derived"
+   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3); corrected by hand: where Jabbithole's users saw the Lightning-Chanters; a recording of the retail quest shows three, side by side; that they face the crystal is our placement (#2586)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 34846,
    "entity_type": 0,
    "position": [
-    2736.81,
-    -1072.373,
-    1189.96
+    2734.0,
+    -1072.2,
+    1183.5
    ],
    "rotation": [
-    0.0,
+    2.183491,
     0.0,
     0.0
    ],
@@ -29127,8 +29807,8 @@
    "respawn_time_ms": 0,
    "quest_id": 5853,
    "role": "talk",
-   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3)",
-   "provenance": "derived"
+   "basis": "objective 8895 marker WorldLocation2 19605 (talk of 3); corrected by hand: where Jabbithole's users saw the Lightning-Chanters; a recording of the retail quest shows three, side by side; that they face the crystal is our placement (#2586)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -30203,81 +30883,6 @@
    "quest_id": 6997,
    "role": "activate",
    "basis": "objective 12983 marker WorldLocation2 26434 (activate of 1)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 33385,
-   "entity_type": 0,
-   "position": [
-    2157.49,
-    -910.669,
-    -1722.14
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 307,
-   "display_info": 21619,
-   "faction1": 368,
-   "faction2": 368,
-   "level": 9,
-   "respawn_time_ms": 60000,
-   "quest_id": 7000,
-   "role": "activate",
-   "basis": "objective 12751 marker WorldLocation2 25415 (activate of 3)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 33385,
-   "entity_type": 0,
-   "position": [
-    2166.969,
-    -900.581,
-    -1666.531
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 307,
-   "display_info": 21619,
-   "faction1": 368,
-   "faction2": 368,
-   "level": 9,
-   "respawn_time_ms": 60000,
-   "quest_id": 7000,
-   "role": "activate",
-   "basis": "objective 12751 marker WorldLocation2 25416 (activate of 3)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 33385,
-   "entity_type": 0,
-   "position": [
-    2267.19,
-    -899.613,
-    -1651.44
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 307,
-   "display_info": 21619,
-   "faction1": 368,
-   "faction2": 368,
-   "level": 9,
-   "respawn_time_ms": 60000,
-   "quest_id": 7000,
-   "role": "activate",
-   "basis": "objective 12751 marker WorldLocation2 50240 (activate of 3)",
    "provenance": "derived"
   },
   {
@@ -41744,31 +42349,6 @@
   },
   {
    "world_id": 870,
-   "creature_id": 25378,
-   "entity_type": 0,
-   "position": [
-    -7713.555,
-    -935.975,
-    -602.192
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1227,
-   "display_info": 26316,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 4,
-   "respawn_time_ms": 0,
-   "quest_id": 5684,
-   "role": "receiver",
-   "basis": "quest 5684 receiver on the ground (WorldLocation2 24644, 3 m east): the receiver location stands 75 m above the terrain, where the client shows no floor: guess",
-   "provenance": "guess"
-  },
-  {
-   "world_id": 870,
    "creature_id": 24982,
    "entity_type": 0,
    "position": [
@@ -42490,6 +43070,506 @@
    "quest_id": 10077,
    "role": "giver",
    "basis": "quest 10077 giver inside WorldZone 1414 (accept prerequisite 15514): at the receiver location (WorldLocation2 50334)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35005,
+   "entity_type": 10,
+   "position": [
+    946.049,
+    -1001.082,
+    4371.128
+   ],
+   "rotation": [
+    0.058236,
+    0.0,
+    0.0
+   ],
+   "area_id": 1853,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1885: the other faction's beacon, on the spot of beacon 35004 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35007,
+   "entity_type": 10,
+   "position": [
+    619.443,
+    -973.479,
+    3715.016
+   ],
+   "rotation": [
+    -2.106346,
+    0.0,
+    0.0
+   ],
+   "area_id": 1850,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1888: the other faction's beacon, on the spot of beacon 35006 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35009,
+   "entity_type": 10,
+   "position": [
+    1106.213,
+    -975.909,
+    3895.5
+   ],
+   "rotation": [
+    2.102003,
+    0.0,
+    -0.0
+   ],
+   "area_id": 1855,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1889: the other faction's beacon, on the spot of beacon 35008 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35012,
+   "entity_type": 10,
+   "position": [
+    2185.102,
+    -921.386,
+    3900.732
+   ],
+   "rotation": [
+    -2.810656,
+    0.0,
+    0.0
+   ],
+   "area_id": 1846,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1886: the other faction's beacon, on the spot of beacon 35010 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35014,
+   "entity_type": 10,
+   "position": [
+    2081.125,
+    -921.966,
+    3751.347
+   ],
+   "rotation": [
+    -0.045618,
+    0.0,
+    0.0
+   ],
+   "area_id": 431,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1890: the other faction's beacon, on the spot of beacon 35013 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35016,
+   "entity_type": 10,
+   "position": [
+    2361.989,
+    -882.714,
+    4198.556
+   ],
+   "rotation": [
+    1.218941,
+    0.0,
+    0.0
+   ],
+   "area_id": 415,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1891: the other faction's beacon, on the spot of beacon 35015 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35018,
+   "entity_type": 10,
+   "position": [
+    2936.629,
+    -898.673,
+    4174.051
+   ],
+   "rotation": [
+    1.54938,
+    0.0,
+    0.0
+   ],
+   "area_id": 414,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1895: the other faction's beacon, on the spot of beacon 35017 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35020,
+   "entity_type": 10,
+   "position": [
+    3037.94,
+    -806.588,
+    4474.125
+   ],
+   "rotation": [
+    1.591586,
+    0.0,
+    0.0
+   ],
+   "area_id": 416,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1898: the other faction's beacon, on the spot of beacon 35019 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35022,
+   "entity_type": 10,
+   "position": [
+    2997.854,
+    -806.119,
+    4336.378
+   ],
+   "rotation": [
+    -3.08692,
+    0.0,
+    0.0
+   ],
+   "area_id": 1860,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1903: the other faction's beacon, on the spot of beacon 35021 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 35435,
+   "entity_type": 10,
+   "position": [
+    1580.135,
+    -978.092,
+    4250.263
+   ],
+   "rotation": [
+    -0.448825,
+    0.0,
+    0.0
+   ],
+   "area_id": 430,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1965: the other faction's beacon, on the spot of beacon 35434 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36731,
+   "entity_type": 10,
+   "position": [
+    2176.923,
+    -814.99,
+    2849.18
+   ],
+   "rotation": [
+    0.764689,
+    0.0,
+    0.0
+   ],
+   "area_id": 4034,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2059: the other faction's beacon, on the spot of beacon 36730 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36733,
+   "entity_type": 10,
+   "position": [
+    2692.143,
+    -848.12,
+    3341.578
+   ],
+   "rotation": [
+    0.659319,
+    0.0,
+    0.0
+   ],
+   "area_id": 1943,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2066: the other faction's beacon, on the spot of beacon 36732 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36735,
+   "entity_type": 10,
+   "position": [
+    2383.974,
+    -876.164,
+    3494.716
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1933,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2069: the other faction's beacon, on the spot of beacon 36734 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36737,
+   "entity_type": 10,
+   "position": [
+    1503.084,
+    -866.632,
+    2956.503
+   ],
+   "rotation": [
+    -0.454143,
+    0.10472,
+    0.0
+   ],
+   "area_id": 1929,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2053: the other faction's beacon, on the spot of beacon 36736 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36740,
+   "entity_type": 10,
+   "position": [
+    1671.419,
+    -839.091,
+    2671.459
+   ],
+   "rotation": [
+    1.832596,
+    0.0,
+    0.0
+   ],
+   "area_id": 1935,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2072: the other faction's beacon, on the spot of beacon 36739 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36742,
+   "entity_type": 10,
+   "position": [
+    1364.06,
+    -966.061,
+    3112.56
+   ],
+   "rotation": [
+    0.331613,
+    0.0,
+    0.0
+   ],
+   "area_id": 1932,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2076: the other faction's beacon, on the spot of beacon 36741 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36744,
+   "entity_type": 10,
+   "position": [
+    2478.89,
+    -855.31,
+    3000.167
+   ],
+   "rotation": [
+    -0.379086,
+    0.0,
+    0.0
+   ],
+   "area_id": 1938,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2077: the other faction's beacon, on the spot of beacon 36743 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36746,
+   "entity_type": 10,
+   "position": [
+    1256.25,
+    -856.521,
+    2658.527
+   ],
+   "rotation": [
+    -3.141593,
+    0.0,
+    0.0
+   ],
+   "area_id": 1975,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2042: the other faction's beacon, on the spot of beacon 36745 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36748,
+   "entity_type": 10,
+   "position": [
+    2775.075,
+    -820.727,
+    3042.159
+   ],
+   "rotation": [
+    1.396263,
+    0.0,
+    0.0
+   ],
+   "area_id": 1933,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2078: the other faction's beacon, on the spot of beacon 36747 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 36750,
+   "entity_type": 10,
+   "position": [
+    2857.476,
+    -848.743,
+    3571.026
+   ],
+   "rotation": [
+    1.396264,
+    0.0,
+    0.0
+   ],
+   "area_id": 1943,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2079: the other faction's beacon, on the spot of beacon 36749 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -43369,6 +44449,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 53070,
+   "entity_type": 10,
+   "position": [
+    3120.641,
+    -941.716,
+    -6503.24
+   ],
+   "rotation": [
+    2.131144,
+    0.0,
+    0.0
+   ],
+   "area_id": 2954,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3157: the other faction's beacon, on the spot of beacon 53068 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 53095,
    "entity_type": 10,
    "position": [
@@ -43390,6 +44495,56 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "path mission 3160 beacon at the mission location (WorldLocation2 41720)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53176,
+   "entity_type": 10,
+   "position": [
+    2409.527,
+    -1243.794,
+    -6709.632
+   ],
+   "rotation": [
+    -1.172509,
+    0.0,
+    0.0
+   ],
+   "area_id": 4152,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3166: the other faction's beacon, on the spot of beacon 53145 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53186,
+   "entity_type": 10,
+   "position": [
+    2887.949,
+    -1001.788,
+    -5874.466
+   ],
+   "rotation": [
+    2.920005,
+    0.0,
+    0.0
+   ],
+   "area_id": 4747,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3167: the other faction's beacon, on the spot of beacon 53185 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -43465,6 +44620,31 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 3249 location WorldLocation2 43787 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56611,
+   "entity_type": 10,
+   "position": [
+    4617.342,
+    -977.38,
+    -4338.026
+   ],
+   "rotation": [
+    0.040402,
+    0.0,
+    0.0
+   ],
+   "area_id": 4706,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3245: the other faction's beacon, on the spot of beacon 56610 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -43665,6 +44845,56 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "path mission 3249 beacon at the mission location (WorldLocation2 43787)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56692,
+   "entity_type": 10,
+   "position": [
+    5326.79,
+    -1312.252,
+    -4894.3
+   ],
+   "rotation": [
+    2.438045,
+    0.0,
+    0.0
+   ],
+   "area_id": 3018,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3253: the other faction's beacon, on the spot of beacon 56693 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56749,
+   "entity_type": 10,
+   "position": [
+    4729.928,
+    -955.217,
+    -4613.496
+   ],
+   "rotation": [
+    2.235251,
+    0.0,
+    0.0
+   ],
+   "area_id": 3018,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3256: the other faction's beacon, on the spot of beacon 56750 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -44597,9 +45827,9 @@
    "creature_id": 42237,
    "entity_type": 10,
    "position": [
-    439.423,
-    -970.375,
-    4012.685
+    407.57,
+    -970.38,
+    4014.12
    ],
    "rotation": [
     0.0,
@@ -44614,7 +45844,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310)",
+   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310); corrected by hand: by the five nearest piles of two or more belongings to the Dreg tents and tarps of the client's map (the marker's ring stood in the open)",
    "provenance": "derived"
   },
   {
@@ -44622,9 +45852,9 @@
    "creature_id": 42237,
    "entity_type": 10,
    "position": [
-    439.423,
-    -970.375,
-    4026.792
+    410.51,
+    -970.16,
+    4037.67
    ],
    "rotation": [
     0.0,
@@ -44639,7 +45869,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310)",
+   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310); corrected by hand: by the five nearest piles of two or more belongings to the Dreg tents and tarps of the client's map (the marker's ring stood in the open)",
    "provenance": "derived"
   },
   {
@@ -44647,9 +45877,9 @@
    "creature_id": 42237,
    "entity_type": 10,
    "position": [
-    452.839,
-    -970.093,
-    4008.326
+    424.81,
+    -970.38,
+    4024.14
    ],
    "rotation": [
     0.0,
@@ -44664,7 +45894,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310)",
+   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310); corrected by hand: by the five nearest piles of two or more belongings to the Dreg tents and tarps of the client's map (the marker's ring stood in the open)",
    "provenance": "derived"
   },
   {
@@ -44672,9 +45902,9 @@
    "creature_id": 42237,
    "entity_type": 10,
    "position": [
-    452.839,
-    -969.665,
-    4031.151
+    435.53,
+    -970.38,
+    4031.85
    ],
    "rotation": [
     0.0,
@@ -44689,7 +45919,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310)",
+   "basis": "objective 13224 marker WorldLocation2 27310 (activate of 5); corrected by hand: by the five nearest piles of two or more belongings to the Dreg tents and tarps of the client's map (the marker's ring stood in the open)",
    "provenance": "derived"
   },
   {
@@ -44697,9 +45927,9 @@
    "creature_id": 42237,
    "entity_type": 10,
    "position": [
-    461.131,
-    -967.647,
-    4019.738
+    476.55,
+    -965.25,
+    4029.44
    ],
    "rotation": [
     0.0,
@@ -44714,7 +45944,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "objective 13224 marker WorldLocation2 27310 (activate of 5)",
+   "basis": "top-up to count 5 for objective 13224 (marker WorldLocation2 27310); corrected by hand: by the five nearest piles of two or more belongings to the Dreg tents and tarps of the client's map (the marker's ring stood in the open)",
    "provenance": "derived"
   },
   {
@@ -44847,9 +46077,9 @@
    "creature_id": 42239,
    "entity_type": 10,
    "position": [
-    501.505,
-    -971.846,
-    4200.768
+    493.04,
+    -974.25,
+    4201.06
    ],
    "rotation": [
     0.0,
@@ -44864,7 +46094,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308)",
+   "basis": "objective 13225 marker WorldLocation2 27308 (activate of 5); corrected by hand: by the five nearest piles of two or more belongings to the Dreg house and awnings of the client's map (the marker's ring hung 2.4 m over the floor)",
    "provenance": "derived"
   },
   {
@@ -44872,9 +46102,9 @@
    "creature_id": 42239,
    "entity_type": 10,
    "position": [
-    501.505,
-    -971.846,
-    4214.875
+    520.94,
+    -974.25,
+    4208.63
    ],
    "rotation": [
     0.0,
@@ -44889,7 +46119,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308)",
+   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308); corrected by hand: by the five nearest piles of two or more belongings to the Dreg house and awnings of the client's map (the marker's ring hung 2.4 m over the floor)",
    "provenance": "derived"
   },
   {
@@ -44897,9 +46127,9 @@
    "creature_id": 42239,
    "entity_type": 10,
    "position": [
-    514.922,
-    -971.846,
-    4196.409
+    527.38,
+    -974.25,
+    4220.07
    ],
    "rotation": [
     0.0,
@@ -44914,7 +46144,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308)",
+   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308); corrected by hand: by the five nearest piles of two or more belongings to the Dreg house and awnings of the client's map (the marker's ring hung 2.4 m over the floor)",
    "provenance": "derived"
   },
   {
@@ -44922,9 +46152,9 @@
    "creature_id": 42239,
    "entity_type": 10,
    "position": [
-    514.922,
-    -971.846,
-    4219.234
+    533.81,
+    -974.25,
+    4225.77
    ],
    "rotation": [
     0.0,
@@ -44939,7 +46169,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308)",
+   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308); corrected by hand: by the five nearest piles of two or more belongings to the Dreg house and awnings of the client's map (the marker's ring hung 2.4 m over the floor)",
    "provenance": "derived"
   },
   {
@@ -44947,9 +46177,9 @@
    "creature_id": 42239,
    "entity_type": 10,
    "position": [
-    523.213,
-    -971.846,
-    4207.821
+    540.59,
+    -974.25,
+    4213.64
    ],
    "rotation": [
     0.0,
@@ -44964,7 +46194,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7162,
    "role": "activate",
-   "basis": "objective 13225 marker WorldLocation2 27308 (activate of 5)",
+   "basis": "top-up to count 5 for objective 13225 (marker WorldLocation2 27308); corrected by hand: by the five nearest piles of two or more belongings to the Dreg house and awnings of the client's map (the marker's ring hung 2.4 m over the floor)",
    "provenance": "derived"
   },
   {
@@ -54326,6 +55556,60 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 56099,
+   "entity_type": 10,
+   "position": [
+    4137.479,
+    -995.3499,
+    -4937.5078
+   ],
+   "rotation": [
+    2.657779,
+    -0.088103,
+    -1.570796
+   ],
+   "area_id": 3017,
+   "display_info": 28834,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9177,
+   "role": "activate",
+   "basis": "quest 9177 objective 16615 holdout starter (use) at its marker WorldLocation2 43349; corrected by hand: stands on the map's own generator (prop 6067010, prp_arkship_generatorsmall_000.m3, the model the unit is drawn with), lying on its side as that prop does",
+   "provenance": "derived",
+   "active_prop_id": 6067010,
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56100,
+   "entity_type": 10,
+   "position": [
+    4255.3784,
+    -995.4091,
+    -4847.8462
+   ],
+   "rotation": [
+    0.747662,
+    -0.065474,
+    -1.570796
+   ],
+   "area_id": 3017,
+   "display_info": 28834,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9177,
+   "role": "activate",
+   "basis": "quest 9177 objective 16616 holdout starter (use) at its marker WorldLocation2 49907; corrected by hand: stands on the map's own generator (prop 6067002, prp_arkship_generatorsmall_000.m3, the model the unit is drawn with), lying on its side as that prop does",
+   "provenance": "derived",
+   "active_prop_id": 6067002,
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
    "creature_id": 55049,
    "entity_type": 8,
    "position": [
@@ -54423,6 +55707,60 @@
    "role": "receiver",
    "basis": "quest 9182 receiver location (WorldLocation2 43364)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56101,
+   "entity_type": 10,
+   "position": [
+    4072.3066,
+    -995.3466,
+    -4852.3794
+   ],
+   "rotation": [
+    -2.335241,
+    -0.101848,
+    -1.570796
+   ],
+   "area_id": 3017,
+   "display_info": 28834,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9183,
+   "role": "activate",
+   "basis": "quest 9183 objective 17859 holdout starter (use) at its marker WorldLocation2 44195; corrected by hand: stands on the map's own generator (prop 6066913, prp_arkship_generatorsmall_000.m3, the model the unit is drawn with), lying on its side as that prop does",
+   "provenance": "derived",
+   "active_prop_id": 6066913,
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56102,
+   "entity_type": 10,
+   "position": [
+    4192.7114,
+    -995.3978,
+    -4761.876
+   ],
+   "rotation": [
+    -0.580726,
+    -0.050218,
+    -1.570796
+   ],
+   "area_id": 3017,
+   "display_info": 28834,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9183,
+   "role": "activate",
+   "basis": "quest 9183 objective 17860 holdout starter (use) at its marker WorldLocation2 44194; corrected by hand: stands on the map's own generator (prop 6066973, prp_arkship_generatorsmall_000.m3, the model the unit is drawn with), lying on its side as that prop does",
+   "provenance": "derived",
+   "active_prop_id": 6066973,
+   "keep_height": true
   },
   {
    "world_id": 1061,
@@ -54529,9 +55867,9 @@
    "creature_id": 54977,
    "entity_type": 0,
    "position": [
-    5037.263,
-    -829.66,
-    -3933.441
+    5089.6328,
+    -830.2781,
+    -3792.6746
    ],
    "rotation": [
     0.0,
@@ -54546,7 +55884,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9188,
    "role": "kill",
-   "basis": "objective 17668 marker WorldLocation2 43401 (kill of 1)",
+   "basis": "objective 17668 marker WorldLocation2 43401 (kill of 1); corrected by hand: WorldLocation2 43397 (radius 1), the first entry of the step's QuestDirection 2006, in the inner hall of the Queen's Den, where a recording of the retail quest shows her and Jabbithole's users saw her (54 sightings); the marker is the way in",
    "provenance": "derived"
   },
   {
@@ -54554,12 +55892,12 @@
    "creature_id": 56364,
    "entity_type": 10,
    "position": [
-    5040.263,
-    -827.987,
-    -3933.441
+    5077.6484,
+    -831.2731,
+    -3796.3511
    ],
    "rotation": [
-    0.0,
+    -1.468559,
     0.0,
     0.0
    ],
@@ -54571,7 +55909,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9188,
    "role": "activate",
-   "basis": "objective 17669 marker WorldLocation2 43401 (activate of 1)",
+   "basis": "objective 17669 marker WorldLocation2 43401 (activate of 1); corrected by hand: WorldLocation2 43573 (radius 1), the first entry of the step's QuestDirection 2022, on the floor of the Queen's Den's inner hall, where Jabbithole's users saw it, facing as that row does; the marker is the way in",
    "provenance": "derived"
   },
   {
@@ -54601,40 +55939,15 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 56098,
-   "entity_type": 0,
-   "position": [
-    5095.0,
-    -831.0,
-    -3822.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 0,
-   "display_info": 27880,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 9191,
-   "role": "receiver",
-   "basis": "Jabbithole's database (its users' copy): the median of 2 sightings of the creature in world 1061, all within 25 units (Jabbithole creature 26614)",
-   "provenance": "reference"
-  },
-  {
-   "world_id": 1061,
    "creature_id": 56175,
    "entity_type": 10,
    "position": [
-    5035.051,
-    -830.607,
-    -3931.414
+    5104.9741,
+    -831.9257,
+    -3803.1572
    ],
    "rotation": [
-    0.0,
+    1.67086,
     0.0,
     0.0
    ],
@@ -54646,7 +55959,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9191,
    "role": "activate",
-   "basis": "objective 17629 marker WorldLocation2 43401 (activate of 1)",
+   "basis": "objective 17629 marker WorldLocation2 43401 (activate of 1); corrected by hand: WorldLocation2 43394 (radius 1), the first entry of the step's QuestDirection 2021, on the floor of the Queen's Den's inner hall, where a recording of the retail quest shows it and Jabbithole's users saw it, facing as that row does; the marker is the way in",
    "provenance": "derived"
   },
   {
@@ -55527,6 +56840,362 @@
    "quest_id": 9614,
    "role": "talk",
    "basis": "objective 18422 marker WorldLocation2 46790 (talk of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63555,
+   "entity_type": 10,
+   "position": [
+    4331.522,
+    -930.287,
+    -4267.64
+   ],
+   "rotation": [
+    0.4749,
+    0.0,
+    0.0
+   ],
+   "area_id": 4185,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "activate",
+   "basis": "objective 18469 marker WorldLocation2 46782 (activate of 1); corrected by hand: turned as the marker is, as the captured singers of the Exiles' quest are",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63616,
+   "entity_type": 0,
+   "position": [
+    4071.335,
+    -946.419,
+    -4557.526
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3020,
+   "display_info": 36343,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "activate",
+   "basis": "objective 18479 marker WorldLocation2 46789 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 63620,
+   "entity_type": 0,
+   "position": [
+    4125.0,
+    -935.94,
+    -4391.0
+   ],
+   "rotation": [
+    -0.4441,
+    0.0,
+    0.0
+   ],
+   "area_id": 4159,
+   "display_info": 35163,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64847,
+   "entity_type": 10,
+   "position": [
+    4355.912,
+    -946.79,
+    -4493.479
+   ],
+   "rotation": [
+    2.5397,
+    0.0,
+    0.0
+   ],
+   "area_id": 4185,
+   "display_info": 36229,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "activate",
+   "basis": "objective 18470 marker WorldLocation2 46783 (activate of 1); corrected by hand: turned as the marker is, as the captured singers of the Exiles' quest are",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64870,
+   "entity_type": 10,
+   "position": [
+    4615.161,
+    -943.983,
+    -4430.596
+   ],
+   "rotation": [
+    1.2867,
+    0.0,
+    0.0
+   ],
+   "area_id": 3019,
+   "display_info": 36339,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "activate",
+   "basis": "objective 18475 marker WorldLocation2 46989 (activate of 1); corrected by hand: turned as the marker is, as the captured singers of the Exiles' quest are",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64887,
+   "entity_type": 0,
+   "position": [
+    4326.033,
+    -970.691,
+    -4682.655
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 36341,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "activate",
+   "basis": "objective 18478 marker WorldLocation2 46995 (activate of 1); goes round Spline2 20835, which begins at the marker, as her twin 65056 of the Exiles' quest does; her pace, 3 m/s, is the most common one of captured patrols, a guess",
+   "provenance": "derived",
+   "patrol_path_id": 20835,
+   "patrol_mode": 2,
+   "patrol_speed": 3.0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64909,
+   "entity_type": 0,
+   "position": [
+    4138.0,
+    -935.01,
+    -4385.0
+   ],
+   "rotation": [
+    -0.2077,
+    0.0,
+    0.0
+   ],
+   "area_id": 4159,
+   "display_info": 36333,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 64914,
+   "entity_type": 0,
+   "position": [
+    4142.0,
+    -934.95,
+    -4406.0
+   ],
+   "rotation": [
+    -0.2181,
+    0.0,
+    0.0
+   ],
+   "area_id": 4159,
+   "display_info": 36342,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: 1 m beside where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65070,
+   "entity_type": 0,
+   "position": [
+    3989.0,
+    -933.96,
+    -4369.0
+   ],
+   "rotation": [
+    -0.1505,
+    0.0,
+    0.0
+   ],
+   "area_id": 4158,
+   "display_info": 36363,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65072,
+   "entity_type": 0,
+   "position": [
+    3982.0,
+    -935.12,
+    -4384.0
+   ],
+   "rotation": [
+    -0.4707,
+    0.0,
+    0.0
+   ],
+   "area_id": 4158,
+   "display_info": 36328,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65074,
+   "entity_type": 0,
+   "position": [
+    3969.0,
+    -935.12,
+    -4378.0
+   ],
+   "rotation": [
+    -0.6868,
+    0.0,
+    0.0
+   ],
+   "area_id": 4158,
+   "display_info": 36364,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9618,
+   "role": "talk",
+   "basis": "objective 18480 marker WorldLocation2 46792 (talk of 6); corrected by hand: where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the client's collision mesh; turned to the camp's stage, a guess",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65054,
+   "entity_type": 10,
+   "position": [
+    4615.161,
+    -943.983,
+    -4430.596
+   ],
+   "rotation": [
+    1.2867,
+    0.0,
+    0.0
+   ],
+   "area_id": 3019,
+   "display_info": 36351,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9621,
+   "role": "activate",
+   "basis": "objective 18508 marker WorldLocation2 46989 (activate of 1); corrected by hand: turned as the marker is, as the captured singers of the Exiles' quest are",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65056,
+   "entity_type": 0,
+   "position": [
+    4326.033,
+    -970.691,
+    -4682.655
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4181,
+   "display_info": 36352,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9621,
+   "role": "activate",
+   "basis": "objective 18509 marker WorldLocation2 46995 (activate of 1); corrected by hand: its twin of 9618 is out of the player's view; goes round Spline2 20835, which begins at the marker and on which Jabbithole's users saw her some 80 times; her pace, 3 m/s, is the most common one of captured patrols, a guess",
+   "provenance": "derived",
+   "patrol_path_id": 20835,
+   "patrol_mode": 2,
+   "patrol_speed": 3.0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 65057,
+   "entity_type": 0,
+   "position": [
+    4071.335,
+    -946.419,
+    -4557.526
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3020,
+   "display_info": 36334,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9621,
+   "role": "activate",
+   "basis": "objective 18510 marker WorldLocation2 46789 (activate of 1); corrected by hand: its twin of 9618 is out of the player's view",
    "provenance": "derived"
   },
   {
@@ -56881,6 +58550,81 @@
   },
   {
    "world_id": 1421,
+   "creature_id": 28906,
+   "entity_type": 10,
+   "position": [
+    4476.0,
+    -600.5,
+    -7217.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1573: the other faction's beacon, on the spot of beacon 28905 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 28908,
+   "entity_type": 10,
+   "position": [
+    2966.0,
+    -680.5,
+    -5613.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1574: the other faction's beacon, on the spot of beacon 28907 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 28910,
+   "entity_type": 10,
+   "position": [
+    3494.0,
+    -740.5,
+    -5430.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1575: the other faction's beacon, on the spot of beacon 28909 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
    "creature_id": 29122,
    "entity_type": 10,
    "position": [
@@ -56981,6 +58725,81 @@
   },
   {
    "world_id": 1421,
+   "creature_id": 39202,
+   "entity_type": 10,
+   "position": [
+    2011.0,
+    -913.5,
+    -1392.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2217: the other faction's beacon, on the spot of beacon 39201 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39271,
+   "entity_type": 10,
+   "position": [
+    1978.0,
+    -921.5,
+    -1663.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2223: the other faction's beacon, on the spot of beacon 39270 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39316,
+   "entity_type": 10,
+   "position": [
+    1773.0,
+    -929.5,
+    -1140.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2242: the other faction's beacon, on the spot of beacon 39315 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
    "creature_id": 39339,
    "entity_type": 10,
    "position": [
@@ -57002,6 +58821,156 @@
    "quest_id": 0,
    "role": "beacon",
    "basis": "holdout path mission 2349 beacon at the mission location (WorldLocation2 32027)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39440,
+   "entity_type": 10,
+   "position": [
+    4068.0,
+    -927.5,
+    -1316.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2277: the other faction's beacon, on the spot of beacon 39439 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39457,
+   "entity_type": 10,
+   "position": [
+    4224.0,
+    -938.5,
+    -1193.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2278: the other faction's beacon, on the spot of beacon 39456 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39466,
+   "entity_type": 10,
+   "position": [
+    3971.0,
+    -947.5,
+    -1628.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2279: the other faction's beacon, on the spot of beacon 39465 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39596,
+   "entity_type": 10,
+   "position": [
+    4722.0,
+    -974.5,
+    -1290.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2298: the other faction's beacon, on the spot of beacon 39595 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39629,
+   "entity_type": 10,
+   "position": [
+    1238.0,
+    -946.5,
+    -1331.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2309: the other faction's beacon, on the spot of beacon 39628 (each is shown to its own faction only)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 39688,
+   "entity_type": 10,
+   "position": [
+    4788.0,
+    -983.5,
+    -1363.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2320: the other faction's beacon, on the spot of beacon 39687 (each is shown to its own faction only)",
    "provenance": "derived"
   },
   {
@@ -61311,7 +63280,7 @@
    "creature_id": 16742,
    "role": "giver",
    "quest_id": 4549,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
+   "reason": "no Creature2 row receives the quest, so nobody can take the hand-in"
   },
   {
    "creature_id": 16742,
@@ -61461,7 +63430,7 @@
    "creature_id": 16747,
    "role": "giver",
    "quest_id": 4550,
-   "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
+   "reason": "no Creature2 row receives the quest, so nobody can take the hand-in"
   },
   {
    "creature_id": 16747,
@@ -62028,6 +63997,12 @@
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
+   "creature_id": 29929,
+   "role": "giver",
+   "quest_id": 6558,
+   "reason": "no Creature2 row receives the quest, so nobody can take the hand-in"
+  },
+  {
    "creature_id": 31271,
    "role": "receiver",
    "quest_id": 6072,
@@ -62190,6 +64165,12 @@
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
+   "creature_id": 56098,
+   "role": "receiver",
+   "quest_id": 9191,
+   "reason": "BezgelorWorld.Scripts.EightLeggedHeelTurn spawns him for the player who frees him (GitHub #3060)"
+  },
+  {
    "creature_id": 56166,
    "role": "giver",
    "quest_id": 9203,
@@ -62205,7 +64186,7 @@
    "creature_id": 56244,
    "role": "receiver",
    "quest_id": 9188,
-   "reason": "no receiver location in Quest2, and no other source row"
+   "reason": "BezgelorWorld.Scripts.EightLeggedHeelTurn spawns her for the player who frees her (GitHub #3060)"
   },
   {
    "creature_id": 56272,

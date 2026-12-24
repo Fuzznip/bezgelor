@@ -1,7 +1,8 @@
 defmodule BezgelorWorld.Scripts.Escorts do
   @moduledoc """
-  Walks the escort and watch objectives' units (bez-yvb, `BezgelorWorld.Escorts`). Bound by
-  `BezgelorWorld.Script.Registry` to every world that has one, beside the world's own scripts.
+  Walks the escort and watch objectives' units (bez-yvb, `BezgelorWorld.Escorts`), but for the anomalies
+  (`BezgelorWorld.AnomalyChases`). Bound by `BezgelorWorld.Script.Registry` to every world that has such a unit,
+  beside the world's own scripts.
 
   A player whose escort objective can be done now (`Escorts.ready?/2`: its quest accepted, the objective
   open, the required objectives before it done) and who stands within `Escorts.start_range/0` of the
@@ -18,9 +19,6 @@ defmodule BezgelorWorld.Scripts.Escorts do
     * an escort's unit waits at a point while its player is farther than `Escorts.wait_range/0` from it,
       and goes on when they come back; a player who went on ahead along the way (nearest a point it
       has not yet passed) is not waited for, and not lost;
-    * where the route rises higher than a player can jump (`route.jumps`), a follower within
-      `Escorts.jump_range/0` of the foot, once the unit has left it, casts the jump spells on themselves,
-      again every `Escorts.jump_again_ms/0` while they stay (4526's two rises);
     * at the last point the objective is done (`{:advance_objective, ...}`); the unit stays
       `Escorts.park_ms/0`, then goes.
 
@@ -77,9 +75,8 @@ defmodule BezgelorWorld.Scripts.Escorts do
     s = state(ctx)
     {fail, s} = stop_runs(s, ctx, &failed?(&1, &2, ctx))
     {start, s} = start_ready(s, ctx, Context.players(ctx))
-    {jump, s} = jumps(s, ctx)
     {maul, s} = mauled(s, ctx)
-    {fail ++ start ++ jump ++ maul ++ [{:timer, :tick, @tick_ms}], s}
+    {fail ++ start ++ maul ++ [{:timer, :tick, @tick_ms}], s}
   end
 
   def on_timer({:leg, key, leg}, _data, ctx), do: leg_end(state(ctx), key, leg, ctx)
@@ -163,9 +160,6 @@ defmodule BezgelorWorld.Scripts.Escorts do
       leg: 1,
       done: false,
       hidden: home,
-      waiting: false,
-      # Jump node => when its spells were last cast on the follower.
-      jumped: %{},
       # A protect escort: the wave points it has already sent (point index => true), and the
       # truffle points it has already dug up.
       waves: MapSet.new(),
@@ -206,10 +200,10 @@ defmodule BezgelorWorld.Scripts.Escorts do
           run.route.kind == :escort and not last? and
             flat(player.position, unit.position) > Escorts.wait_range() and
               not ahead?(player, run) ->
-            {[{:timer, {:leg, key, leg}, @wait_ms}], put_run(s, %{run | waiting: true})}
+            {[{:timer, {:leg, key, leg}, @wait_ms}], s}
 
           last? ->
-            done = %{run | done: true, waiting: false}
+            done = %{run | done: true}
 
             {more, done} = at_point(done, leg, ctx)
 
@@ -218,7 +212,7 @@ defmodule BezgelorWorld.Scripts.Escorts do
             {actions ++ [{:timer, {:park, key}, Escorts.park_ms()}], put_run(s, done)}
 
           true ->
-            next = %{run | leg: leg + 1, waiting: false}
+            next = %{run | leg: leg + 1}
             {more, next} = at_point(next, leg, ctx)
             {event(run, leg, ctx) ++ more ++ walk(next, at), put_run(s, next)}
         end
@@ -338,44 +332,7 @@ defmodule BezgelorWorld.Scripts.Escorts do
     end
   end
 
-  # -- jumps ------------------------------------------------------------------------------------
-
-  defp jumps(s, ctx) do
-    now = System.monotonic_time(:millisecond)
-
-    Enum.reduce(s.runs, {[], s}, fn {_key, run}, {actions, s} ->
-      case jump_due(run, ctx, now) do
-        [] ->
-          {actions, s}
-
-        nodes ->
-          casts = for spell <- run.route.jumps.spells, do: {:apply_aura, run.guid, spell}
-          jumped = Map.merge(run.jumped, Map.new(nodes, &{&1, now}))
-          {actions ++ casts, put_run(s, %{run | jumped: jumped})}
-      end
-    end)
-  end
-
-  # The rises the follower stands at the foot of, that the unit has gone up, not cast for lately.
-  defp jump_due(%{route: %{jumps: %{nodes: nodes}}} = run, ctx, now) do
-    case Context.player(ctx, run.guid) do
-      %{position: position, alive?: true} ->
-        Enum.filter(nodes, fn node ->
-          left?(run, node) and
-            flat(position, Enum.at(run.route.points, node)) <= Escorts.jump_range() and
-            now - Map.get(run.jumped, node, now - Escorts.jump_again_ms()) >=
-              Escorts.jump_again_ms()
-        end)
-
-      _ ->
-        []
-    end
-  end
-
-  defp jump_due(_run, _ctx, _now), do: []
-
-  # Has the unit reached point `node`: gone past it, or waiting there for its player.
-  defp left?(run, node), do: run.done or run.leg > node or (run.waiting and run.leg == node)
+  # -- node events and failing ---------------------------------------------------------------------
 
   # A node event at point `leg`: the player uses the nearest unit of its creature where the data saw it.
   defp event(run, leg, ctx) do

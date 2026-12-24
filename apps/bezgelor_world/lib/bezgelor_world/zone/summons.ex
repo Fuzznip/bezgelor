@@ -12,7 +12,8 @@ defmodule BezgelorWorld.Zone.Summons do
       resets, dies or is gone). One killed stays dead.
     * **A scripted creature's are its script's.** An encounter script places its own adds, on
       its own timings and spots, and clears them on a reset (`BezgelorWorld.Script.Encounter`); a
-      creature with a creature script puts nothing through this module (`Zone.Instance`).
+      creature with a creature script puts nothing through this module (`Zone.Instance`). The script that only listens
+      to a quest holdout's attacker (`BezgelorWorld.Scripts.PathHoldout.Attacker`) does not count: it places nothing.
 
   Kept in the zone's state under `:summons` (`%{guid => %{owner, creature_id, spell4_id,
   expires_at}}`). Designed where the data is silent (docs/design/designed-values.md, "Spells:

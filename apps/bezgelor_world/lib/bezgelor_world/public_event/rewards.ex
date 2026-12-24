@@ -10,6 +10,8 @@ defmodule BezgelorWorld.PublicEvent.Rewards do
       xp      = Quest2Difficulty.xpMultiplier x XpPerLevel[level].baseQuestXpPerLevel
       credits = level ^ GameFormula[530].datafloat0 x Quest2Difficulty.cashRewardMultiplier
 
+  cut off to a whole number (a quest's credits are rounded; no source shows either for events).
+
   Public events, by reward tier: no medal (participation) as difficulty 2
   (half a normal quest), bronze 3 (a normal quest), silver 4, gold 5 (twice a
   normal quest). Challenges, by tier achieved: bronze 2, silver 3, gold 4.

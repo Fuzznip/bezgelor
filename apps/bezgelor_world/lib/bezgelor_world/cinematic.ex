@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Cinematic do
   `packets/2` follows NF `CinematicBase.StartPlayback`: ServerCinematicNotify
   (flags, cancel mode, duration, id), the start transition, the actors (each
   ServerCinematicActorAdd, ActorAngle, its visual effects and extra packets),
-  the player actor with ServerCinematicStart / ActorVisibility (hide) /
+  the player actor with ServerCinematicStart / ActorVisibility (hide, unless `hide_units: false`) /
   ServerCinematic022B / TransitionPosition, the subtitles, the cameras, then the
   cinematic's own `play_extra` packets (NF's overridden `Play`: the scale
   transition and the keyframes), the end transition, a closing
@@ -70,6 +70,7 @@ defmodule BezgelorWorld.Cinematic do
             duration: 0,
             initial_flags: 0,
             initial_cancel_mode: 0,
+            hide_units: true,
             actors: [],
             player_actor: nil,
             texts: [],
@@ -121,13 +122,17 @@ defmodule BezgelorWorld.Cinematic do
 
   # -- builders (NF CinematicBase / Actor / Camera / Transition / VisualEffect) -------
 
-  @doc "A new cinematic (NF `Setup`'s CinematicId, Duration, InitialFlags, InitialCancelMode)."
+  @doc """
+  A new cinematic (NF `Setup`'s CinematicId, Duration, InitialFlags, InitialCancelMode). `hide_units: false` leaves the
+  world's units and players in view, which are hidden otherwise.
+  """
   def new(opts) do
     struct!(__MODULE__,
       cinematic_id: Keyword.get(opts, :id, 0),
       duration: Keyword.fetch!(opts, :duration),
       initial_flags: Keyword.get(opts, :flags, 0),
-      initial_cancel_mode: Keyword.get(opts, :cancel, 0)
+      initial_cancel_mode: Keyword.get(opts, :cancel, 0),
+      hide_units: Keyword.get(opts, :hide_units, true)
     )
   end
 
@@ -399,10 +404,8 @@ defmodule BezgelorWorld.Cinematic do
   defp player_actor_packets(c, viewer) do
     own = if c.player_actor, do: actor_packets(c.player_actor), else: []
 
-    common = [
-      %World.ServerCinematicStart{delay: 0, show: true, animate: false},
-      %World.ServerCinematicActorVisibility{delay: 0, unit_id: 0, hide: true}
-    ]
+    hide = if c.hide_units, do: [%World.ServerCinematicActorVisibility{delay: 0, unit_id: 0, hide: true}], else: []
+    common = [%World.ServerCinematicStart{delay: 0, show: true, animate: false} | hide]
 
     tail =
       if c.player_actor,

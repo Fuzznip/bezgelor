@@ -799,6 +799,7 @@ defmodule BezgelorWorld.PublicEvent do
       for {id, o} <- e.objectives,
           o.status == :active,
           id not in except,
+          not script_only?(e, id, what),
           not entry_done?(o, entry),
           n = credit_amount_for(e, o.def, what, guid),
           n > 0,
@@ -830,6 +831,12 @@ defmodule BezgelorWorld.PublicEvent do
 
   defp mark_entry(e, _id, _entry), do: e
 
+  # A use of a unit doesn't advance an objective the definition leaves to its script (`script_only`).
+  defp script_only?(e, id, {kind, _creature_id, _groups}) when kind in [:activate, :interact],
+    do: id in Map.get(e.definition, :script_only, [])
+
+  defp script_only?(_e, _id, _what), do: false
+
   # An entry already done counts once for the whole group: the second player at a closed vent adds nothing.
   defp entry_done?(o, entry) when is_integer(entry) and entry in 0..31,
     do: (Map.get(o, :entries, 0) &&& 1 <<< entry) != 0
@@ -840,7 +847,7 @@ defmodule BezgelorWorld.PublicEvent do
   @spec crediting(t(), tuple()) :: [non_neg_integer()]
   def crediting(%__MODULE__{status: :active} = e, what),
     do:
-      for({id, o} <- e.objectives, o.status == :active, credit_amount(e, o.def, what) > 0, do: id)
+      for({id, o} <- e.objectives, o.status == :active, not script_only?(e, id, what), credit_amount(e, o.def, what) > 0, do: id)
 
   def crediting(_e, _what), do: []
 
@@ -1547,6 +1554,14 @@ defmodule BezgelorWorld.PublicEvent do
               now - o.activated_at >= o.def.failure_ms ->
             then_status({e, out}, o.id, :succeeded, now)
 
+          # (the definition's `retry`: the clock starts again instead, with nothing counted)
+          o.def.failure_ms > 0 and o.def.type != :timed_win and
+            now - o.activated_at >= o.def.failure_ms and o.id in Map.get(e.definition, :retry, []) ->
+            again = %{o | count: 0, ratio: 0.0, activated_at: now}
+            tried = if o.count > 0, do: [{:transition, {:objective, o.id, :retry, o.count}}], else: []
+            update = {:members, %World.ServerPublicEventObjectiveUpdate{objective: objective_view(e, again, now)}}
+            {update_objective(e, o.id, fn _ -> again end), out ++ [update | tried]}
+
           o.def.failure_ms > 0 and o.def.type != :timed_win and
               now - o.activated_at >= o.def.failure_ms ->
             then_status({e, out}, o.id, :failed, now)
@@ -1660,10 +1675,18 @@ defmodule BezgelorWorld.PublicEvent do
     end)
   end
 
+  # When the time of an objective began: now, or with the definition's `same_clock` when that of the other one did.
+  defp clock_start(e, id, now) do
+    with other when is_integer(other) <- Map.get(Map.get(e.definition, :same_clock, %{}), id),
+         %{activated_at: at} when is_integer(at) <- e.objectives[other],
+         do: at,
+         else: (_ -> now)
+  end
+
   defp then_activate({e, out}, id, now) do
     case e.objectives[id] do
       %{status: :inactive} = o ->
-        o = %{o | status: :active, activated_at: now}
+        o = %{o | status: :active, activated_at: clock_start(e, id, now)}
         o = %{o | dynamic_max: if(o.dynamic_max == 0, do: dynamic_units(e, id, o), else: o.dynamic_max)}
         o = case Map.get(Map.get(e.definition, :counts, %{}), id) do
           n when is_integer(n) -> %{o | dynamic_max: n}

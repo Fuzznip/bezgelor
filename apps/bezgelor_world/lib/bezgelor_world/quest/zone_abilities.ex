@@ -265,6 +265,16 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   @spec spends_unit?(non_neg_integer()) :: boolean()
   def spends_unit?(spell4_id), do: not MapSet.member?(data().aimed, link_spell(spell4_id))
 
+  # Rowsdower Roundup turns the Rowsdower it rounds up friendly (the recording of "Rowsdower at Stake": a wild one's
+  # nameplate is neutral before, friendly after), so one already friendly to the player counts as rounded up (its
+  # target prerequisite 12467, "That rowsdower has already been rounded up!"): the Amorous and Lost Rowsdowers
+  # (33411, 45892) and the quest's own (33385). Designed.
+  @friendly_spent [36_312]
+
+  @doc "Is a unit already friendly to the player one the ability has done (Rowsdower Roundup)?"
+  @spec friendly_spent?(non_neg_integer()) :: boolean()
+  def friendly_spent?(spell4_id), do: link_spell(spell4_id) in @friendly_spent
+
   @doc false
   def parse(%{"abilities" => abilities}) do
     %{

@@ -67,6 +67,8 @@ defmodule BezgelorWorld.Zone.CreatureViewStateTest do
       {"spawn_def pet owner", put_spawn(plain, :entity_type, 24),
        plain |> put_spawn(:entity_type, 24) |> put_spawn(:pet, %{owner: EntityId.player(7), level: 3})},
       {"spawn_def birth", plain, put_spawn(plain, :birth, true)},
+      # (`:keep_scale`: a ball of snow the player's casts have made larger)
+      {"spawn_def scale", plain, put_spawn(plain, :scale, 1.5625)},
       {"spawn_def interrupt_armor_max", plain, put_spawn(plain, :interrupt_armor_max, 3)},
       {"a patrol spline", plain, spline_patrol(plain)},
       # (A corpse is sent without its rest pose: the case shows that the AI's state goes along.)

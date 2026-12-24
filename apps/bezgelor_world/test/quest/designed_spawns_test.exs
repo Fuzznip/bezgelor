@@ -35,7 +35,9 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     # from the cages the players see. Jabbithole's users saw the cage at (5899, -144) and (5950, -175), where
     # the client's map has a cage prop each; the units stand on the props' origins, as the captured one does.
     cages =
-      for s <- DesignedSpawns.for_world(51), s.creature_id == 20_427, do: {Enum.at(s.position, 0), Enum.at(s.position, 2)}
+      for s <- DesignedSpawns.for_world(51),
+          s.creature_id == 20_427,
+          do: {Enum.at(s.position, 0), Enum.at(s.position, 2)}
 
     assert Enum.sort(cages) == [{5899.805, -144.358}, {5950.71, -175.349}]
   end
@@ -445,6 +447,35 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert reason =~ "no place inside zone 1083"
   end
 
+  test "no giver is placed for a quest that no creature receives (Torine Battlecall 6558, report 3511)" do
+    # Torine Battlecall is handed in over the datachron (Quest2 flag 0x8), but no Creature2 row names it in
+    # questIdReceive, and the client takes the contact it offers to call from those rows: the quest could be taken from
+    # its placed giver 29929 and never handed in.
+    placed =
+      for e <- designed_entries(), e["role"] == "giver", do: {e["creature_id"], e["quest_id"]}
+
+    assert length(placed) > 100
+
+    assert Enum.filter(placed, fn {_creature, quest} -> Relations.receivers(quest) == [] end) ==
+             []
+
+    assert %{"role" => "giver", "reason" => reason} =
+             Enum.find(
+               designed_unplaced(),
+               &(&1["creature_id"] == 29_929 and &1["quest_id"] == 6558)
+             )
+
+    assert reason =~ "no Creature2 row receives the quest"
+    assert for(%{creature_id: 29_929} = spawn <- DesignedSpawns.for_world(22), do: spawn) == []
+
+    # The receiver of the quest it follows (6227) takes the spot the giver held.
+    assert %{"position" => [2202.065, -747.238, -2251.023]} =
+             Enum.find(
+               designed_entries(),
+               &(&1["creature_id"] == 27_455 and &1["quest_id"] == 6227)
+             )
+  end
+
   defp designed_unplaced do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/designed_spawns.json")
     path |> File.read!() |> Jason.decode!() |> Map.fetch!("unplaced")
@@ -671,7 +702,11 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
     assert units["provenance"] == "reference"
 
-    for e <- designed_entries(), e["provenance"] == "reference", e["quest_id"] == 0 do
+    # (The units of a path mission are sighted too: `BezgelorWorld.Path.MissionUnitsTest`.)
+    for e <- designed_entries(),
+        e["provenance"] == "reference",
+        e["quest_id"] == 0,
+        not (e["basis"] =~ "this unit path mission") do
       assert Enum.any?(
                units["units"],
                &(&1["creature_id"] == e["creature_id"] and &1["world_id"] == e["world_id"] and
@@ -778,15 +813,25 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   end
 
   test "Ellevar's daily quest givers return after an Exile kills them" do
-    {_count, cs} = Creatures.load_spawns(Creatures.new(22), [])
-    exile = %{type: :player, faction: 167}
+    assert_return(22, 167, [51_166, 58_644])
+  end
+
+  test "the leads of Fallen Stars (9618, 9621) return after the other faction kills them" do
+    assert_return(1061, 167, [63_620, 64_909, 64_914])
+    assert_return(1061, 166, [65_070, 65_072, 65_074])
+  end
+
+  # Each of `ids`, killed by a player of `faction`, is back where it stood, in full health.
+  defp assert_return(world, faction, ids) do
+    {_count, cs} = Creatures.load_spawns(Creatures.new(world), [])
+    killer = %{type: :player, faction: faction}
     now = System.monotonic_time(:millisecond)
 
-    for id <- [51_166, 58_644] do
+    for id <- ids do
       assert [{guid, %{entity: entity}}] =
                Enum.filter(cs.creatures, fn {_guid, c} -> c.entity.creature_id == id end)
 
-      assert BezgelorWorld.Faction.units_hostile?(exile, entity)
+      assert BezgelorWorld.Faction.units_hostile?(killer, entity)
 
       assert {{:ok, :killed, _}, dead} =
                Creatures.damage(cs, guid, 0x2000_0001, entity.health, now)
@@ -849,43 +894,17 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert Enum.any?(designed, &(&1.creature_id == 61_415))
   end
 
-  test "an activation whose standing group members cannot be activated gets the member that can (7000: Rowsdower 33385)" do
+  test "no unit is placed for a step on a member its quest ability is refused on (7000: Rowsdower 33385)" do
     # Objective 12751 (type 23, TargetGroup 4015 = 32882, 33411, 45892, 33385): the three captured Rowsdowers
-    # have no activation spell, and 33385, the quest's own with Spell4 35900, stood nowhere (reports 260, 507,
-    # 509, 661: "unable to click on the sheep").
+    # have no activation spell, and 33385, the quest's own with Spell4 35900, stood nowhere. Rowsdower Roundup
+    # (36312) is the step's tool and is refused on a Rowsdower already friendly to the player, which 33385 is
+    # (Faction2 368), so the step is done on the captured wild ones (32882) and none is placed.
     {:ok, rowsdower} = Store.get_creature_full(33_385)
     assert (Map.get(rowsdower, :spell4IdActivate00) || 0) > 0
+    assert BezgelorWorld.Quest.ZoneAbilities.friendly_spent?(36_312)
 
-    for id <- [32_882, 33_411, 45_892] do
-      {:ok, look_alike} = Store.get_creature_full(id)
-      assert (Map.get(look_alike, :spell4IdActivate00) || 0) == 0
-    end
-
-    markers =
-      for id <- [25_415, 25_416, 50_240] do
-        {:ok, wl} = Store.get_world_location(id)
-        {[wl.position0, wl.position1, wl.position2], wl.radius}
-      end
-
-    designed =
-      Enum.filter(
-        DesignedSpawns.for_world(51),
-        &(&1.creature_id == 33_385 and &1.quest_id == 7000)
-      )
-
-    assert length(designed) >= 3
-
-    # Activating one is what the objective counts (an ActivateTargetGroup matches a member of its group).
-    assert BezgelorWorld.Quest.ObjectiveRules.matches?(
-             %{type: 23, data: 4015, target_group: 4015},
-             {:activate, 33_385},
-             Relations.target_groups(33_385)
-           )
-
-    for s <- designed do
-      assert Enum.any?(markers, fn {at, radius} -> distance(s.position, at) <= radius + 12.0 end),
-             "Rowsdower at #{inspect(s.position)} is on none of objective 12751's markers"
-    end
+    assert Enum.filter(DesignedSpawns.for_world(51), &(&1.quest_id == 7000 and &1.creature_id in [33_385, 32_882])) ==
+             []
   end
 
   test "A Healing Hand (6575) has its six Injured Radiant Guards: a creature that shares the activation spell's id is not one" do

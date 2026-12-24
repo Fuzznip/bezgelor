@@ -27,7 +27,9 @@ defmodule BezgelorProtocol.Teleport do
   world without the teardown of ServerChangeWorld. The server takes control, sends the
   player's own unit an entity command that puts it at the destination,
   ServerLoadingScreen (the client's loading screen for the world it is in, without
-  the world change), and gives control back (`relocate/2`). The client's movement is
+  the world change), and gives control back (`relocate/2`). A location with
+  `loading_screen: false` goes without ServerLoadingScreen (an entry of
+  `BezgelorWorld.ObjectiveTeleports` can ask for it). The client's movement is
   then ignored until it acknowledges that control (0x0635,
   `BezgelorProtocol.Handler.MovementControlAckHandler`): what it sent before came from
   where it stood. Instanced worlds and a mounted player keep the full world change.
@@ -419,7 +421,7 @@ defmodule BezgelorProtocol.Teleport do
 
     Logger.info(
       "Teleporting #{character.name} (#{character.id}) within world #{spawn.world_id} " <>
-        "zone #{zone_id} to #{inspect(position)} (loading screen, no world change)"
+        "zone #{zone_id} to #{inspect(position)} (#{if location[:loading_screen] == false, do: "no "}loading screen, no world change)"
     )
 
     :telemetry.execute([:bezgelor, :teleport, :in_world], %{count: 1}, %{
@@ -429,14 +431,19 @@ defmodule BezgelorProtocol.Teleport do
 
     teleport_events(character, session, spawn, location[:source])
 
+    # (`loading_screen: false`: a door between two places the client has loaded, which cuts from one to the other)
+    screen =
+      if location[:loading_screen] == false,
+        do: [],
+        else: [{:server_loading_screen, encode(%ServerLoadingScreen{})}]
+
     {:ok,
-     [
-       control_remove(),
-       {:server_entity_command, command},
-       {:server_loading_screen, encode(%ServerLoadingScreen{})},
-       {:server_movement_control,
-        encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
-     ], state}
+     [control_remove(), {:server_entity_command, command}] ++
+       screen ++
+       [
+         {:server_movement_control,
+          encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
+       ], state}
   end
 
   @doc """
@@ -626,7 +633,9 @@ defmodule BezgelorProtocol.Teleport do
   defp flight(opts, from, to) do
     case Keyword.get(opts, :flight) do
       %{ms: ms, height: height} = flight when is_number(ms) and ms > 0 and is_number(height) ->
-        if is_tuple(from) and BezgelorCore.MovementBudget.distance(from, to) > 1.0,
+        # (`hold: true`: flown however short the way, to keep the unit in the server's hands for `ms`: a player held
+        # in the air until its client has loaded the ship it is to stand on)
+        if is_tuple(from) and (flight[:hold] == true or BezgelorCore.MovementBudget.distance(from, to) > 1.0),
           do: flight,
           else: nil
 

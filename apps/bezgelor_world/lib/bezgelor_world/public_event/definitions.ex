@@ -60,6 +60,13 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       `amount` is what each of the extra kills adds, `amounts` what a kill of each creature adds (an objective
       whose creatures weigh differently).
     * `may_fail` - Main objectives whose failure doesn't fail the event.
+    * `retry` - objectives with a failure time that do not fail when it runs out: they stay active, with nothing counted and
+      the clock started again. A script hears it as the status `:retry` when something had been counted. For a
+      timed step the group may try as often as it likes, whose units the client offers only while the
+      objective is active (Jailbreak's balance stabilizers).
+    * `same_clock` - `%{objective_id => other_id}`: the objective's time runs from the moment the other one became active, not
+      from its own. For two steps under one countdown, of which the client shows the second when the first is done (All
+      Aboard: "Plant Explosives inside the Transport", then "Wait for Ayita Sinnatus to spring the trap").
     * `live_event` - the live event (docs/design/live-events.md) the event runs with
       (`BezgelorWorld.LiveEvents`): while it is off the event never starts, whatever its `start`, and
       one that runs as it goes off is reset (not one of a whole instance, `scope`: the SuperMall). The
@@ -110,6 +117,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       do not come back (Fragment Zero's three prototypes, which wait from the airlock on while their steps open later, and
       Project "Matron", who spawns with phase 4 before her step): a
       kill made while the objective is still closed is kept and counts when it opens, so the step cannot be lost;
+    * `script_only` - `[objective_id]`: objectives that using or talking to a unit of theirs does not advance, only the script
+      (Hycrest's captives, 201, who count once each, and only when their guards are down);
     * `phase_on` - `[%{"phase" => n, "on" => "start" | "active:<objective>" |
       "succeeded:<objective>"}]`: phases that begin at those moments (the
       script of the event spawns that phase's creatures);
@@ -254,6 +263,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
           }
         end),
       may_fail: e["may_fail"] || [],
+      retry: e["retry"] || [],
+      same_clock: int_map(e["same_clock"], & &1),
       live_event: e["live_event"],
       not_required: e["not_required"] || [],
       no_complete: e["no_complete"] || [],
@@ -266,6 +277,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       enter: e["enter"] || [],
       enter_zones: int_map(e["enter_zones"], & &1),
       early_kills: e["early_kills"] || [],
+      script_only: e["script_only"] || [],
       resource_pool: e["resource_pool"] || [],
       counts: int_map(e["counts"], & &1),
       phase_on: Enum.map(e["phase_on"] || [], &phase_on/1),

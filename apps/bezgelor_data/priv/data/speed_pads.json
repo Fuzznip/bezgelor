@@ -1,5 +1,5 @@
 {
-  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines of two climbs (kind trampoline, on_foot). A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for; prerequisite_id: the Prerequisite a player must meet for it to fire. The direction arrows (Creature2 72051) are not pads and are not listed. jump_pad: the ramps of the hoverboard courses.",
+  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it; and the touch pickups (on_foot: any player, mounted or not), the Speed Boost critters and the Explorer trail markers; and the trampolines of two climbs (kind trampoline, on_foot). A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. moving: the trigger follows the creature on its patrol; despawn: the creature leaves after it fires and comes back after its spawn's respawn time; path: the player path it fires for; targets_unit: the player casts the spell at the pad's unit, not on itself; prerequisite_id: the Prerequisite a player must meet for it to fire. The direction arrows (Creature2 72051) are not pads and are not listed. jump_pad: the ramps of the hoverboard courses.",
   "speed_pads": [
     {"creature_id": 71787, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 71787 (HA15 Jump, Single, Apex 15) and Spell4 82607 (HA15 Hoverboard Jump, 15 Apex): the same tag in their internal names; the spell's ForcedMove (kind 11) has the arc height 15.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "The ramp the rider sees: PRP_Racing_JumpPad_002.m3 is 3.16 m to each side by its header bounds, times modelScale 1.25 = 3.95. The generic hit radius is 1.25."}},
     {"creature_id": 72040, "spell4_id": 82607, "kind": "jump_pad", "provenance": "derived", "basis": "Creature2 72040 (HA15 Jump, Double, Apex 15) and Spell4 82607: as 71787.", "trigger": {"radius": 4.0, "center_height": 0.0, "provenance": "derived", "basis": "As 71787: the single ramp's half width; the wider ramp's edges are outside it."}},
@@ -199,6 +199,22 @@
         "center_height": 0.0,
         "provenance": "derived",
         "basis": "The 3 m range (max_range) of Q4908 Jump Apply 27915 and Super Jump AOE 27916, round the spawn point. The unit's own model (Creature2ModelInfo 4284) has hitRadius 1.0."
+      }
+    },
+    {
+      "creature_id": 30974,
+      "spell4_id": 35740,
+      "kind": "firefly",
+      "on_foot": true,
+      "activates": true,
+      "targets_unit": true,
+      "provenance": "derived",
+      "basis": "Creature2 30974 \"Q6680 - Fireflies- Celestion - Tract 1 (Quest Target)\" and Spell4 35740 \"Q6680 - Firefly Flourish - Celestion - Tract 1\": the same tag in their internal names. The spell gives its caster JumpHeight, MoveSpeedMultiplier and property 180 modifiers for 15 s and has a DespawnUnit row (0x61, 250 ms) on its target, so the player casts it at the swarm. Two recordings show it: a player who jumps through a swarm sets off a burst on it, gets a 15 s buff and a sixth of the quest, and the swarm goes (Wintherman, 'Wildstar Nature`s Nightlight', 2016-10-11, https://www.youtube.com/watch?v=xoa7GNAP874&t=62; Queen Aga, 2014-05-13, before the launch, https://www.youtube.com/watch?v=WsK4_CD6v_A&t=110).",
+      "trigger": {
+        "radius": 3.0,
+        "center_height": 0.0,
+        "provenance": "guess",
+        "basis": "The unit's hit radius (Creature2ModelInfo 1551: 1.0) plus the 2 m reach of the other units a player moves through (Zone.PassThrough). In the 2016 recording the six bursts start about 0 to 3 m from the player, measured against the character's height."
       }
     },
     {
