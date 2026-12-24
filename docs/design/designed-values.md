@@ -22948,7 +22948,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     (two of the eight tried) the flight passes under the target, within 1 m of it seen from above and 24 m over the
     platform; a player who does not steer flies on past the far side.
     The server matches target positions at the table's precision of 0.1 m. Two targets are only 1.1 m
-    apart. A missing or despawned target prevents the launch and leaves the platform ready for another try.
+    apart. A missing or despawned target prevents the launch without starting the cooldown.
+    The platform works again when the same target returns. A target absent when the zone loads
+    becomes available when the zone rebuilds its platform index.
     This fallback is a server decision.
     Status: derived.
   - **Trigger.** 3.1 m, the platform model's half width. Status: derived.

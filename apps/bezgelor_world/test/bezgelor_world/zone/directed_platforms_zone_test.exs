@@ -104,10 +104,11 @@ defmodule BezgelorWorld.Zone.DirectedPlatformsZoneTest do
         refute Map.has_key?(missed, :launch)
         refute get_in(missed, [:player_info, 1, :speed_pads, pad.guid])
 
-        retried =
-          %{missed | zone_creatures: present}
-          |> SpeedPads.install(SpeedPads.index(present))
-          |> SpeedPads.moved(1, pad.position, pad.position, cast)
+        restored = %{missed | zone_creatures: present}
+        # A respawn keeps its GUID and the zone's original index. A unit absent
+        # at load can only be discovered on the next index build.
+        ready = if @missing == :before_index, do: SpeedPads.install(restored, SpeedPads.index(present)), else: restored
+        retried = SpeedPads.moved(ready, 1, pad.position, pad.position, cast)
 
         assert retried.launch == {@jump, pad.jump_to}
       end

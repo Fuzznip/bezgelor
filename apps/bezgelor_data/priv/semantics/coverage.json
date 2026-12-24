@@ -6020,7 +6020,7 @@
         "action": 5
       },
       "rows": 5,
-      "static_handled": 0,
+      "static_handled": 5,
       "unhandled_count": 0,
       "unhandled_sample": []
     },
