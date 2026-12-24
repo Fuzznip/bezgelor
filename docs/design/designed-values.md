@@ -22418,6 +22418,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     picture, are guesses. Six come from the coordinates that one recording prints on the screen. The two ships are one
     map 500 m apart, so a pad seen in one stands in both. Each unit's basis names its recording. Status: derived or
     guess, as each entry says; to be compared with the recordings in a client.
+  - **The floating platforms.** Four of the pads sit at the far end of a metal pallet that the client's map does not
+    have. It is the Utility Platform (39989), the ship's only unit with that model, 9.6 m by 8.3 m at its scale of 1.5.
+    Its middle is where Jabbithole's users saw the anchor beside it, which agrees with the player's place on the
+    recording's screen. Its height is not known: it lies on the ledge below. Status: guess.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
     client's floor there. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
   - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move.

@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
   @world 1061
   @pad 38_965
   @tether 39_073
+  @platform 39_989
   @mid 41_115
   @wait 20_000
 
@@ -40,6 +41,20 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
       [azrion, widowmaker] = for {_, at} <- @ships, do: places(zone, creature, at)
       assert length(azrion) > 15
       assert widowmaker == Enum.map(azrion, fn {x, y, z} -> {x + 500, y, z} end)
+    end
+  end
+
+  test "each floating platform has a jump pad at its end" do
+    zone = start_zone(world_id: @world, instance_id: instance())
+
+    for {_, at} <- @ships do
+      platforms = places(zone, @platform, at)
+      assert length(platforms) == 4
+      pads = places(zone, @pad, at)
+
+      for {x, _, z} <- platforms do
+        assert Enum.any?(pads, fn {px, _, pz} -> abs(:math.sqrt((px - x) ** 2 + (pz - z) ** 2) - 5.3) < 0.1 end)
+      end
     end
   end
 
