@@ -471,6 +471,15 @@ Within each area the most gameplay-relevant entries come first.
   and Empowered Eradication, the Electro-Drill, Atomic Slash and Mind Burst Empowers. Where:
   `spell/spell_modification.ex`, `spell/vital.ex`, `spell/caster.ex`. Status: designed (the
   formula is the client's; the row list and the rounding are ours).
+- **A Proxy's chance is rolled where its spell modifies a cooldown** (2026-12-23, GitHub #2911, #236). `dataBits03`
+  of a Proxy row is a float32 fraction there, and one roll of 10,000 decides each cast, after the row's prerequisites
+  and cap. Basis: the tooltips print the column as the chance, "There is a $(eff=143767.data03pct) chance that the
+  cooldown of all Support Abilities are reduced" (Reaver tier 8, 0.3), "$(eff=177412.data03pct) chance to have no
+  cooldown" (Breaching Strikes tier 4, 0.25), Antidote's reset of Dematerialize (147297, 0.2) and False Retreat's
+  interrupt (145697, 0.5). 19 rows hold such a fraction; the 179 others that modify a cooldown hold 1.0. The column of
+  every other Proxy row is not read: some hold 100.0 or 1000.0, and fractions such as Mental Boon's 0.2 to 0.8 are not
+  settled. Where: `spell/caster.ex` `proxy_chance_met?/2`; tests `test/spell/proxy_cooldown_chance_test.exs`. Status:
+  derived (tooltips); keeping it to these rows is designed.
 - **ModifySpellCooldown** modes and selectors, as the client applies the effect
   (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
   copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the
@@ -765,6 +774,14 @@ Within each area the most gameplay-relevant entries come first.
   "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a
   damage-over-time tick, and not for a proc's own hit. Where: `BezgelorWorld.Spell.Procs`, `Spell.Caster`. Status: designed (the reading), client (the effects).
 
+- **Shock Pulse's "CDR Proc" answers proc triggers 229 and 230, the holder's direct hits of physical and technology
+  damage** (2026-12-23, GitHub #2911). No source names the triggers. The two rows of 69487 (put on the Engineer for 10 s
+  from the ability's fourth tier) fit the reading: 228626 (229) names spell group 491, the nine ranks of Thresher's
+  damage, which is physical, and casts "Thresher CDR" (70466, -2.5 s); 174297 (230) names group 492, the nine ranks of
+  Particle Ejector, which is technology, and casts "Particle Ejector CDR" (70465, -0.5 s). Ours: as for the AMPs on
+  these triggers, a damage-over-time tick or a proc's own hit does not count. Where: `BezgelorWorld.Spell.Procs`
+  `@shock_pulse_cdr`, `Zone.Instance`. Status: designed (the reading), client (the spells, groups, amounts and windows).
+
 - **Proc trigger 26 is a hit on the holder, for Sigil of Recovery only** (2026-12-21). No source names the trigger; the
   Sigil's tooltip does: "Allies that attack that target will be healed" (text 767145). Its rows (230447, 230675-230682,
   and 231301-231309 of the Spell Surge form) cast the rank's heal at the attacker (dataBits03 12) unless the attacker is
@@ -774,6 +791,30 @@ Within each area the most gameplay-relevant entries come first.
   trigger-26 rows (Skooty's bomb 86965, Jumpstart's "On Hit Buff" 84013, ...) are not fired until each is checked.
   Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance` `damage_procs/4`. Status: designed (the reading), client (the
   spells, target and condition).
+
+- **Proc trigger 21 is a heal taken by the holder** (2026-12-23). No source names the trigger; the tooltip of Ripsaw's
+  Tier 8 (text 569376) does what its row 212306 does: "Deal ... technology damage to any foe that heals a foe Wounded",
+  once every dataBits04 ms for each Wounded foe. Ours: it fires on a direct heal and on a tick of a heal over time, a
+  heal that restores nothing included, and not for a heal one of the healer's own procs cast. Boosted Armor also listens.
+  For it, a creature's direct heal sets off the procs of a heal (triggers 20 and 21), as its ticks already did.
+  Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance`. Status: designed (the reading), client (the effect and its window).
+
+- **Affinity acts on a heal taken by either player** (2026-12-23, GitHub #2911). The tooltip (text 316675): "When one
+  affected ally receives a direct heal, restore ... health to the other ally, and reduce their active cooldowns ...
+  Remove a stack from yourself and the ally with each heal". No source names the triggers of its Proc rows. Ours:
+  trigger 21 is a heal received by the holder, and trigger 76 a spell received by the holder (row 85628 on the ally
+  names group 600, the group of the spell 79079 that the same cast puts there, and answers with 79078 on the
+  Spellslinger). Target codes 9 and 17 are the aura's caster, 10 and 18 the holder, and with 17 and 18 the holder
+  casts: read from the spell names "Caster to Target" and "Target to Caster", and it makes the Spellslinger the caster
+  of both heals. The carriers (79078, 79079) have no duration and no row casts the spells that remove them (79103,
+  79147), so they act only while both players hold a stack this Spellslinger put on them (Prerequisite 36977, which the
+  rows put on one direction only). The removal 79085 takes one stack. A heal that restores nothing counts, a heal cast by
+  one of the healer's own procs does not. A Spellslinger who linked a second ally while the first still holds stacks
+  answers a heal on itself with the link made last, so one heal takes one stack and restores one ally. The target
+  codes and the stack condition are read so for Affinity's spells only; Boosted Armor (57332) and Ripsaw's
+  Wound (80247) keep the ordinary target reading on trigger 21.
+  Where: `BezgelorWorld.Spell.Procs`, `Spell.AuraEffects`, `Spell.Caster`, `Zone.Instance`. Status: designed (the
+  readings, the stack condition on both and the link made last), client (spells, amounts, groups, stacks), not checked in a client.
 
 - **Ricochet and Bio Shell cast their hidden Volatility spells** (2026-12-08). Their tooltips (texts 361760, 360858)
   name the amounts of "Add 20 Volatility" (Spell4 35741) and "Add 30 Volatility" (35967), which no row of either
@@ -1271,13 +1312,28 @@ Within each area the most gameplay-relevant entries come first.
   neither fires. No recording shows the order. Where: `zone/instance.ex`
   `cast_hit_proc/4`. Status: client (stacks, conditions), designed (the order,
   for every such proc).
+- **Flame Burst's fourth tier counts a cast that reached a foe** (GitHub
+  #2911): its proc row 142941 (59598, trigger 10, spell group 474) takes 500 ms
+  off Flame Burst's cooldown when a foe took at least one effect row of a magic
+  attack. A cast that reaches no foe does not count, also with a foe selected
+  outside its area. A deflected attack counts. Ignite's own rows aim at the
+  caster, so the hit of the spell it launches counts as Ignite's. Basis: the
+  tooltip "Landing a magic attack reduces Flame Burst's cooldown" (text
+  506166); the row itself names a cast, not a hit. Where: `spell/caster.ex`
+  `cast_landed/4`, `spell/procs.ex` `@landed_cast_rows`. Status: derived; that
+  a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
   (70634), and the Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
   The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
-  the ability's cast prerequisite 22726 asks for. The Medic's trigger-251 row
+  the ability's cast prerequisite 22726 asks for. Its trigger-10 row (128641)
+  gives the 3 s marker 54379 when a spell of group 568 (Bolstering Strike's
+  shield restore or Emergency Reserves) executes while Shield Burst (37245) is
+  on the action set (holder condition 25979). Shield Burst's Tier 8 restores
+  shield only under that marker (row 200859, condition 22733) and then removes
+  it (row 200860). The Medic's trigger-251 row
   (130893) gives Atomize's Fluff 54913 (prerequisite 22952) while Atomize is
   on the action set; the Engineer's (139875) casts 58451 on its own
   condition. The Medic's trigger-253 row (141665) gives Dual Shock's
@@ -1520,6 +1576,35 @@ Within each area the most gameplay-relevant entries come first.
   take it is our choice; the tables do not say. Basis: the SummonTrap rows and the AMP's tooltip
   (359341). Where: `spell/traps.ex`, `zone/traps.ex`, `Zone.Instance.trap_collector/5`. Status:
   designed.
+- **A SummonTrap whose spell is for allies waits for an ally**: whom a trap waits for is its
+  spell's Spell4TargetMechanics flags (0x8 without 0x10: allies). Mirage, Rejuvenator, the
+  Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
+  owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
+  Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
+  up. Prerequisite type 106 is read as "in the other unit's
+  party" for these checks. It is read so for an aura's persistence too, with the aura's caster as the
+  other unit: the Explorer's Safe Fall (57781 to 57783, Prerequisite 33469: out of combat and in the
+  party) now stays on party members, where it went within 250 ms, and still leaves everyone else. No
+  other spell persists by this type. Basis: derived from the client's tables (prerequisite 14680 is type 106
+  alone and its failure text is "Your target is not in your party"; the tooltips say "party
+  member"); the client's function for it has not been read. Where: `spell/traps.ex`,
+  `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
+- **An area that names its heal only by its ticks takes allies**: a Proxy row with a tickTime, a
+  spell to cast each tick (dataBits01) and no dataBits00 is read by the ticked spell when that spell
+  only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
+  rule: it changes 62 spells, among them Rejuvenator's fields, the field of Field Probes at tier 8
+  (60461), the Dawngrazer heal auras, 57412, 60923 and 61234. Basis: derived; the Spell4TargetMechanics
+  flags of all 62 say allies. Rows whose ticked spell does more or other than heal are read as before,
+  so the fields of Field Probes below tier 8, whose ticks give no heal, still take foes though their
+  mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
+- **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
+  tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
+  its field every 500 ms. Only the last accepted application in the shared slot can deliver
+  the closing heal, even when another Medic applied it. The zone keeps that application through
+  expiry and consumes it once when the delayed heal arrives. The potion 35001 also has a closing
+  heal (row 69958, its "bloom"). Basis: the row's delayTime and the tooltip (515447, "when
+  Rejuvenator expires"). Where: `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex`
+  `track_closing_heal/3` and `take_closing_heal/2`. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own
@@ -1692,6 +1777,16 @@ Within each area the most gameplay-relevant entries come first.
 - **Blunder (Dirty Tricks) adds its 15% to the deflect roll of its holder's attacks,** after Strikethrough has reduced
   the victim's own deflect, so Strikethrough does not reduce it. Basis: the tooltip ("Adds 15% chance to be Deflected");
   the order is ours. Where: `spell/forced_action.ex`, `spell/damage_calculator.ex`. Status: designed.
+- **Sentinel's Guard deflects a number of attacks, one deflect for each.** From its fifth rank the Guard carries a
+  ForcedAction row (205420-205424) with a deflect (dataBits02 1) at a chance of 1.0 for dataBits01 attacks: 1, and 2 at
+  the ninth rank. Basis: the tooltips ("automatically Deflect the next incoming attack", text 518317; "the amount of
+  attacks Deflected to `$(eff=205424.data01rawInt)`", 518328). Ours: the usual deflect roll comes first, and one that
+  succeeds spends nothing; a hit still on its way is settled when it lands, so the first to land is the one deflected;
+  a cast with its phases, its damage rows and the casts it proxies is one attack, and each pulse of a channel or a held
+  cast is one of its own; a tick of damage over time is no attack: it lands and spends nothing; of two Guards the one
+  that ends first is spent first. The Guard keeps its armor and its time once its deflects are spent.
+  Not known: how retail counted any of these. Where: `spell/forced_action.ex` `spend_deflect/3`, `spell/caster.ex`
+  `attack/4`, `land_damage/6` and `resolve_hit/3`. Status: derived (the number, the certainty), designed (the rest).
 - **Code Red's siphon and Tactical Retreat's threat drop reach the units round the caster.** Both are spells the
   ability casts on its player (41602 and its tiers, ThreatTransfer; 34298, ThreatModification) whose rows aim at
   telegraph targets, with no telegraph, only AoE target constraints: 15 m and the 2 closest, 10 m and the 10 closest
@@ -2255,6 +2350,11 @@ Within each area the most gameplay-relevant entries come first.
 - **Transference heals its caster** by the damage dealt times dataBits05 (a
   float, 1.0 in the kits), per hit and per DoT tick; only player casters.
   Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
+- **When a Transference lands:** a player's instant row later than its spell's earliest row lands at its own
+  delayTime, damage, log entry and heal together (Psychic Frenzy from its fourth tier 200 ms, Nano Virus at its
+  eighth 300 ms); the client gives the type no other timing. A creature's row lands with the execution. No
+  recording confirms either. Where: `spell/caster.ex` `transference_delay/3`. Status: derived (the delay),
+  designed (players only).
 - **ModifyAbilityCharges:** dataBits00 a Spell4Base, dataBits01 the charges
   added (capped at the held rank's maximum). Where: `spell/support_effects.ex`,
   `spell/charges.ex` `add/3`. Status: designed (from the Onslaught rows).
@@ -3992,8 +4092,9 @@ table or NF data has drop rates) and **to tune**.
     overload rows. Status: derived.
   - *Armor pierce:* a damage row's dataBits04 pierces armor only for the damage owners listed in
     `@armor_pierce_bases` (owners whose tooltips state a pierce: Breaching Strikes 20 %, Bellow 50 %, surged
-    Charged Shot, True Shot, Blade Dance and others), and full pierce only for the Risen Murder Rune's
-    damage over time (228151); other rows keep their bits unread, since many carry values no tooltip states.
+    Charged Shot, True Shot, Blade Dance, both presses of Shred 38 %, Impale from any side 30 % and others),
+    and full pierce only for the Risen Murder Rune's damage over time (228151); other rows keep their bits
+    unread, since many carry values no tooltip states.
     Where: `spell/damage_calculator.ex`. Status: derived (amounts), designed (the tooltip-backed list).
 
 - **Psi Charge's point comes when the third stack lands** (2026-12-08). The proc of the tier 8 Telekinetic Strike and
