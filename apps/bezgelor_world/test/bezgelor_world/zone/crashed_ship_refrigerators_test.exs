@@ -8,9 +8,10 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Scripts.CrashedShipRefrigerators
 
+  # (The refrigerator's activate spell, 51348, reaches 2 m.)
   for {quest, unit, faction, at} <- [
-        {8848, 51_176, 167, {1768.0, -1426.0, -4396.0}},
-        {8025, 50_989, 166, {1268.0, -1426.0, -4396.0}}
+        {8848, 51_176, 167, {1769.2, -1426.0, -4396.4}},
+        {8025, 50_989, 166, {1269.2, -1426.0, -4396.4}}
       ] do
     test "#{quest}: opening a refrigerator brings one Fridgelet, before it" do
       quest = unquote(quest)
@@ -39,7 +40,7 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
       out = fn -> creatures_of(zone, CrashedShipRefrigerators.fridgelet(), at, 12.0) end
       assert out.() == []
 
-      Instance.activate_unit(zone, guid, refrigerator.entity.guid)
+      Instance.activate_unit(zone, guid, refrigerator.entity.guid, :cast, 1)
       assert eventually(fn -> length(out.()) == 1 end, 10_000)
     end
   end

@@ -44,7 +44,7 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
 
       for pod <- pods do
         Instance.player_relocated(zone, guid, pod.entity.position, nil)
-        Instance.activate_unit(zone, guid, pod.entity.guid)
+        Instance.activate_unit(zone, guid, pod.entity.guid, :plain)
       end
 
       assert eventually(fn -> count.() == before + 15 end, 15_000)

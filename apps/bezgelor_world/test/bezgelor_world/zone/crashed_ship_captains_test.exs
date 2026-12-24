@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Zone.CrashedShipCaptainsTest do
 
       {:ok, _} = Instance.quest_command(zone, guid, {:step, quest, 1})
       assert [copy] = eventually(fn -> some(creatures_of(zone, c.stands, c.at, 5.0)) end, 5_000)
-      assert copy.only_for == guid
+      assert copy.spawn_def.only_for == guid
       assert MapSet.member?(Instance.hidden_units(zone, guid), waiting.entity.guid)
 
       rail = List.last(c.upper)
@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Zone.CrashedShipCaptainsTest do
       c = unquote(Macro.escape(c))
       {zone, guid} = aboard(quest, [1, 1, 1, 0], c.lower_at)
       {:ok, _} = Instance.quest_command(zone, guid, {:complete, quest})
-      mine = fn -> for u <- creatures_of(zone, c.runs, c.lower_at, 100.0), u[:only_for] == guid, do: u end
+      mine = fn -> for u <- creatures_of(zone, c.runs, c.lower_at, 100.0), u.spawn_def[:only_for] == guid, do: u end
       assert eventually(fn -> mine.() != [] end, 5_000)
       assert eventually(fn -> mine.() == [] end, 30_000)
     end

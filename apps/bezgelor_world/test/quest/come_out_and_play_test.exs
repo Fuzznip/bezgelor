@@ -28,7 +28,7 @@ defmodule BezgelorWorld.Quest.ComeOutAndPlayTest do
       @describetag side: %{quest: quest, faction: faction, flare: flare, step: step, event: event, circle: circle, beside: beside}
 
       test "the holdout is the step's event, started by the flare, round the client's circle at the exit", %{side: side} do
-        assert %{start: {:use, flare}, event: event, world: 1061, place: {x, y, z}} = holdout = QuestHoldouts.get(side.step)
+        assert %{start: {:use, flare}, event: event, world: 1061, position: {x, y, z}} = holdout = QuestHoldouts.get(side.step)
         assert {flare, event} == {side.flare, side.event}
         assert holdout.initial_spawn_time == 3_000
         assert holdout.max_time_between_waves == 30_000
