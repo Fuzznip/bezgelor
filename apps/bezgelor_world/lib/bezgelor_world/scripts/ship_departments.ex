@@ -50,7 +50,7 @@ defmodule BezgelorWorld.Scripts.ShipDepartments do
       when quest in @quests and old != @accepted,
       do: [{:cinematic, guid, @weapons[quest].scene}, field(quest, :open)]
 
-  def on_quest_state_change(%{guid: guid}, quest, _new, @accepted, ctx) when quest in @quests,
+  def on_quest_state_change(%{guid: _}, quest, _new, @accepted, ctx) when quest in @quests,
     do: close(quest, nil, ctx)
 
   def on_quest_state_change(_player, _quest, _new, _old, _ctx), do: :ok
