@@ -729,6 +729,16 @@ Within each area the most gameplay-relevant entries come first.
   78232 from tier index 9 (Tier 8). So the first cast's cooldown starts and is set to 0 at once, and a second cast
   within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
   from the client. The link and its moment are designed and have not been checked in a client.
+- **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
+  490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
+  or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
+  (32714; 117263) of the same tier. No client row links the two: the one row that names an Absorb is 179343 of "Delay
+  Death" (70562), which nothing casts. Ours: the Engineer casts the Absorb on themselves when the Defense's time is up,
+  within the zone's 250 ms aura sweep or as a new Defense replaces one whose time was up. A Defense removed early
+  (Stun, Knockdown, a cancel, death) or renewed before its end gives none. 70562 stays uncast: no tooltip of the
+  ability speaks of surviving a fatal hit. Where: `Spell.DesignedLinks.on_expire/1`, `Zone.Instance` `expiry_casts/3`.
+  Status: client (spells, amounts, durations, "on expiration"), designed (the link, and which ends count), not checked in
+  a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at

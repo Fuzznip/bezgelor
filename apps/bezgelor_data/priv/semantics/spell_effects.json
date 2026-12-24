@@ -6563,6 +6563,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@expiry_links",
+          "ids": [
+            28664,
+            32714
+          ],
+          "issue": "#2911",
+          "reason": "Personal Defense Unit's Defense (28664) casts its Absorb (32714) of the same tier when it runs out, which only its tooltips say (419979, 490219-490226); no live row casts it, so a rule would need the client's link between the two"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@channel_end_buffs",
           "ids": [
             32921,
