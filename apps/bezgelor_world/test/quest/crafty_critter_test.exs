@@ -298,6 +298,55 @@ defmodule BezgelorWorld.Quest.CraftyCritterTest do
            ]
   end
 
+  @tag :no_zone
+  test "both potions play their flash before the disguise lands" do
+    alias BezgelorWorld.Spell.{Caster, PlayerProperties}
+
+    player = %{
+      guid: 0x2000_0001,
+      type: :player,
+      unit_type: :player,
+      entity_type: 20,
+      position: @at_lucy,
+      rotation: {0.0, 0.0, 0.0},
+      hit_radius: 1.0,
+      faction: 166,
+      level: 50,
+      class: 3,
+      health: 10_000,
+      max_health: 10_000,
+      shield: 0,
+      max_shield: 0,
+      alive?: true,
+      properties: PlayerProperties.base(3, 50),
+      vitals: %{},
+      abilities: [],
+      action_set: [],
+      auras: [],
+      aura_casters: []
+    }
+
+    world = %{
+      unit: fn _guid -> player end,
+      units_near: fn _, _ -> [player] end,
+      effect_id: fn -> System.unique_integer([:positive]) end
+    }
+
+    for {spell, model} <- [{@splorg, 32_327}, {@rowsdower, 68_829}] do
+      {caster, start} = Caster.cast(Caster.new(), %{spell4_id: spell, user_initiated: false}, player, 0)
+      assert [{ms, id}] = for {:schedule, delay, cast_id} <- start, do: {delay, cast_id}
+      {_, actions} = Caster.execute(caster, id, player, ms, world)
+      guid = player.guid
+
+      assert [] = for {:apply_aura, ^guid, %{disguise: _}} <- actions, do: :immediate
+
+      assert [{500, ^model, ^id}] =
+               for {:impact, delay, ^guid, landed, _} <- actions,
+                   {:apply_aura, ^guid, %{disguise: look, cast_id: cast}} <- landed,
+                   do: {delay, look, cast}
+    end
+  end
+
   # -- helpers -------------------------------------------------------------------------------------
 
   defp at(ctx, objectives, position) do
