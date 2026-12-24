@@ -1452,6 +1452,16 @@ Within each area the most gameplay-relevant entries come first.
   meaning, from the class tooltips and the patch notes of 2016-03-30, "Now heals the lowest health ally (or self)
   within 35m" for Mending Banner; its name is not in the client). A Proxy row with a number of casts gives them to the
   others the area took first (Epiphany's 88086: "up to 3 allies healed"), and to the caster when one is left: designed.
+- **An area whose ticks put a buff on allies is for whom its own mechanic says** (2026-12-23, GitHub #2911, #2588): a
+  Proxy row with a tickTime, a spell to cast each tick (dataBits01) and no dataBits00 was read as a Proxy of Spell4 0,
+  whose rows harm, so the friendly field of Field Probes (41404, 60454 to 60460: tiers 1 to 8 of the data) took foes and
+  no ally got Beacon. Such a row now counts as neither harm nor heal when the ticked spell's own Spell4TargetMechanics
+  flags say allies (0x8 without 0x10) and its rows are property modifiers and procs aimed at its primary target (0x2),
+  at least one of them a modifier; the area's own mechanic then decides (the field's is 33, flags 0x29: allies, and the
+  caster when inside). It applies to 98 spells, all with an ally mechanic of their own: the eight fields and creatures'
+  buff auras and buffing telegraphs. Rows whose ticks do anything else (signals, pushes, a proc alone, a heal) are read
+  as before. Basis: the two mechanics and the tooltip ("allies"). Where: `spell/aoe_targets.ex` `ticks_a_buff?/1`.
+  Status: derived (the mechanics), designed (the shape the ticked spell must have).
 - **Warden with no ally in its line stands at the line's end** (2026-12-19, GitHub #1126). The patch notes of
   2016-08-15 (wiki copy): "It is now a line target and will attach a Warden to the end of the line or the ally with the
   most missing health", healing 15.7% Support Power every second for 10 s, as the client's 36660 does. The press 33392

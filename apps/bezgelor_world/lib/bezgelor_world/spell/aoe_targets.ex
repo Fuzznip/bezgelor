@@ -97,6 +97,9 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   @harm_effects [0x08, 0x0C, 0x05]
   @heal_effects [0x0A, 0x1D, 0x76]
   @effect_proxy 0x1A
+  # UnitPropertyModifier and Proc, the rows of a buff (`ticks_a_buff?/1`).
+  @effect_property_modifier 0x0B
+  @effect_proc 0x0E
   # ThreatTransfer (`Spell.AuraEffects`).
   @effect_threat_transfer 0x2F
   @proxy_depth 3
@@ -457,12 +460,42 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       case Map.get(effect, :effectType) do
         type when type in @harm_effects -> [:harm]
         type when type in @heal_effects -> [:heal]
-        @effect_proxy -> effect_kinds(proxied_spell4_id(effect), @target_primary, depth + 1)
+        @effect_proxy -> proxy_kinds(effect, depth + 1)
         _ -> []
       end
     end)
     |> Enum.uniq()
     |> Enum.sort()
+  end
+
+  defp proxy_kinds(effect, depth) do
+    if ticks_a_buff?(effect),
+      do: [],
+      else: effect_kinds(proxied_spell4_id(effect), @target_primary, depth)
+  end
+
+  # A Proxy row that only casts a spell each tick (dataBits01, no dataBits00) and whose spell puts a buff on an ally:
+  # its target mechanic is for allies, and its rows are property modifiers and procs aimed at its primary target, at
+  # least one of them a modifier. Such a row neither harms nor heals, so the area is for whom its own mechanic says:
+  # the friendly field of Field Probes (41404, 60454 to 60460) gives Beacon to allies. Read from dataBits00 it was
+  # Spell4 0, whose rows harm, and the field took foes. Other ticks (signals, pushes, a proc alone) are read as before.
+  defp ticks_a_buff?(effect) do
+    ticked = Map.get(effect, :dataBits01) || 0
+
+    with true <- (Map.get(effect, :tickTime) || 0) > 0 and ticked > 0,
+         true <- (Map.get(effect, :dataBits00) || 0) == 0,
+         {:ok, spell4} <- Store.get(:spells, ticked),
+         :allies <- mechanic_disposition(spell4) do
+      rows = Store.get_spell4_effects(ticked)
+
+      Enum.any?(rows, &(Map.get(&1, :effectType) == @effect_property_modifier)) and
+        Enum.all?(rows, fn row ->
+          Map.get(row, :effectType) in [@effect_property_modifier, @effect_proc] and
+            Map.get(row, :targetFlags) == @target_primary
+        end)
+    else
+      _ -> false
+    end
   end
 
   # A row without a spell in dataBits00 names spell 0, whose rows harm.
