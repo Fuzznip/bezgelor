@@ -2110,6 +2110,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, key, {:dismount, player}, effect),
     do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1}))
 
+  defp apply_action(state, key, {:dismount, player, opts}, effect),
+    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1, opts}))
+
   defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
     do:
       Enum.reduce(
@@ -2227,14 +2230,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           state
       end
     end)
-  end
-
-  # To their residence, as Recall - House does (the Housing Model): `{:go_home, player}`.
-  defp apply_action(state, key, {:go_home, player}, _e) do
-    for guid <- units(state, key, player),
-        do: BezgelorWorld.Zone.HousingHooks.recall(state, guid)
-
-    state
   end
 
   defp apply_action(state, key, {:teleport, player, location}, _e) do

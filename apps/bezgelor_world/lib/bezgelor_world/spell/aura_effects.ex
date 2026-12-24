@@ -720,6 +720,12 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     end
   end
 
+  # Tank Stomp (42050) belongs to the Flank Tank: cast for a pilot whose tank was destroyed since, it leaves nothing on them.
+  @tank_stomp 42_050
+  defp run(type, _effect, _effect_id, %{unit: %{type: :player}}, _index, %{id: @tank_stomp}, %{shown_as: nil}, acc)
+       when type in [@effect_fluff, @effect_reward_property_modifier],
+       do: acc
+
   # (These Kicks 72268, a Fluff row alone, brings a bar: `weapon_bar/1`)
   defp run(type, effect, effect_id, t, index, spell4, caster, acc)
        when type in [@effect_fluff, @effect_unit_state_set, @effect_scale, @effect_item_visual_swap, @effect_facility_modification],
@@ -1167,7 +1173,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   defp own_cc?(t, effect, spell4, caster),
     do:
       own_slow?(t, effect, spell4, caster) or activate_cc?(t, effect, spell4, caster) or
-        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster)
+        own_root?(t, effect, spell4, caster) or plug_cc?(t, spell4, caster) or tank_root?(t, spell4, caster)
 
   # The Root of the Medic's Acerbic Injection (AMP 767; 60841, row 147526, 2 s) lands on the Medic: "When
   # dropping below 30% health you become Rooted and restore ... health" (text 532905). Its row has the same
@@ -1181,6 +1187,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         Map.get(spell4, :id) == @acerbic_injection and
         Map.get(effect, :id) == @acerbic_injection_root and
         Map.get(effect, :dataBits00) == @cc_root
+
+  # Tank Root (40961, "Q7664": a Root of 15 s on its target) holds the Flank Tank its pilot sits in: the quest's script has
+  # the pilot cast it on themselves (`Scripts.FlankTanks`). Off the tank it lands on nobody.
+  @tank_root 40_961
+  defp tank_root?(t, spell4, caster),
+    do:
+      t.unit.guid == caster.guid and Map.get(caster, :type) == :player and Map.get(spell4, :id) == @tank_root and
+        match?(%{shown_as: {_, _}}, caster)
 
   # What the units of three housing plugs do to the player who uses them, each one row aimed at the target: the drinks
   # of the Tiki Lounge, Spell4 45013 "Packs a Punch" (Knockdown), 45014 "Blackout" (Blind) and 45015 "Disorient", 8 s
