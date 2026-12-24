@@ -2110,6 +2110,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, key, {:dismount, player}, effect),
     do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1}))
 
+  defp apply_action(state, key, {:dismount, player, opts}, effect),
+    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1, opts}))
+
   defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
     do:
       Enum.reduce(

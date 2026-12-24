@@ -1454,7 +1454,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # "Secure the Flank Points" (Gates of Fire, Exile 8054 QuestObjective 14573, Dominion 7664 14042; issue 963,
   # reports 1539, 1728, 2078, 2079): Unknown10, count 3, on TargetGroup 7796 / 7797 = the Flank Point 40419 / 38456
   # alone, a plain unit with no activate spell, prompt or gossip; players reached the points and the step, and the
-  # Monolith Mauler kill behind it, never moved.
+  # Monolith Mauler kill behind it, never moved. In the Flank Tank (`BezgelorWorld.Scripts.FlankTanks`) recordings show the
+  # point count as the tank comes to it; on foot it is our choice.
   # Designed (docs/design/designed-values.md, Quests).
   @listed_approach_units %{
     6_159 => [16_595],

@@ -248,6 +248,20 @@ TEXT_TARGETS = [
     (6346, 28280, 9724, 'the hut the detonator is set off at (#3209)'),
     (6346, 28337, 9724, 'the fire at the hut once it has gone off (#3209)'),
 ]
+# Checklist objectives (type 10) whose units stand at every place their QuestDirection lists, of which the player needs
+# `count`: objective -> (quest, the units of one place, why). The units of a place share its number as their
+# QuestChecklistIdx: their visibility prerequisites read that bit, so both go once the place is done.
+# "Gates of Fire" (7664, 8054; #963) "Secure the Flank Points": QuestDirections 352 and 406 list the three markers and three
+# places more. In two recordings the third point the player secures is one of the latter (WorldLocation2 43083). At
+# each stand the Flank Point and the "Flank Point Arrow - Q7664/8054" 54696, the red arrow and beam the recordings show.
+POINTS_OF_DIRECTION = {
+    14042: (7664, (38456, 54696), 'a Flank Point and its arrow (#963)'),
+    14573: (8054, (40419, 54696), 'a Flank Point and its arrow (#963)'),
+}
+# The arrow is the client's path indicator (display group 26758, "Path Indicator - Malgrave Adventure"), whose model points
+# level. In a recording of 7664 (nKEc9a2ni2E, 14:44 to 14:47) it points down at the point from the air, a chevron some
+# three times its own width above it: pitched down and 15 m over the point it looks the same (measured in the client).
+POINTED_DOWN = {54696: 15.0}
 # Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
 # the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
 # 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why), or (list of positions, why) for
@@ -3582,6 +3596,28 @@ def main():
                                      ' (reward pane TargetGroup %d)' % o['targetGroupIdRewardPane'])),
                         'provenance': 'derived',
                     })
+    # Units of a checklist at every place its quest's direction lists (POINTS_OF_DIRECTION).
+    for oid, (qid, cids, why) in sorted(POINTS_OF_DIRECTION.items()):
+        d = directions[objectives[oid]['questDirectionId']]
+        entries_of = [d.get('questDirectionEntryId%02d' % i, 0) for i in range(16)]
+        locs = [wl[direction_entries[e]['worldLocation2Id']] for e in entries_of if e in direction_entries]
+        for idx, w in enumerate(locs):
+            for cid in cids:
+                c = creatures[cid]
+                on_checklist_units.append({
+                    'world_id': w['worldId'], 'creature_id': cid, 'entity_type': entity_type(c),
+                    'quest_checklist_idx': idx,
+                    'position': [round(w['position%d' % i] + (POINTED_DOWN.get(cid, 0.0) if i == 1 else 0.0), 3)
+                                 for i in range(3)],
+                    'rotation': [0.0, round(-math.pi / 2, 6) if cid in POINTED_DOWN else 0.0, 0.0],
+                    'area_id': w.get('worldZoneId', 0), 'display_info': display_info(cid),
+                    'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
+                    'level': c.get('maxLevel') or c.get('minLevel') or 1, 'respawn_time_ms': RESPAWN_MS,
+                    'quest_id': qid, 'role': 'activate',
+                    'basis': 'objective %d QuestDirection %d entry %d of %d (WorldLocation2 %d): %s'
+                             % (oid, d['ID'], idx + 1, len(locs), w['ID'], why),
+                    'provenance': 'derived',
+                })
     replaced = {(e['world_id'], e['creature_id']) for e in on_checklist_units}
     out = [e for e in out if (e['world_id'], e['creature_id']) not in replaced] + on_checklist_units
     unplaced = [u for u in unplaced if u.get('creature_id') not in {cid for _, cid in replaced}]

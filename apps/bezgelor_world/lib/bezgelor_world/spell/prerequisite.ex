@@ -428,6 +428,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   #     Pirate": the Disguise rows of their windows' spells 87572 and 87571, one for each side. Unchecked, no look landed
   #     and the robbed Drunkard kept his coat; the recording shows him without it (#2962). No other row names them.
   #     (43919 names the Exile Pugilist's look 75498, not him, 75497: he keeps his gloves, as the recording shows.)
+  #   * 20339 (anyone but the Monolith Mauler 48892), 20340 (him alone) and 33930, which both ask for (neither 39644 nor
+  #     58620): the damage rows of the Flank Tank's Ring of Fire 41118, 80% of the target's health and 20% for the Mauler,
+  #     and Propane Blast 57794's. Unchecked, everybody took both of the Ring's; recordings show one number (#963). No
+  #     other row names them.
   @type_is_creature 38
   # (22204 and 38919: on Blitz's damage and Taunt rows)
   @checked_is_creature [
@@ -443,7 +447,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     43_916,
     43_918,
     43_919,
-    43_920
+    43_920,
+    20_339,
+    20_340,
+    33_930
   ]
 
   # Spell233 (client 0x14049d820) compares the selected rank against the required Spell4's rank.

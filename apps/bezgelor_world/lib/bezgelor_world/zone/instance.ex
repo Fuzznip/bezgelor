@@ -1605,6 +1605,11 @@ defmodule BezgelorWorld.Zone.Instance do
   def dismount({zone_id, instance_id}, guid),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:dismount, guid})
 
+  @doc "Take the player off its mount or out of its vehicle, also one its pilot cannot leave (`dismount/2`)."
+  @spec take_off_ride({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def take_off_ride({zone_id, instance_id}, guid),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:take_off_ride, guid})
+
   @doc """
   The player unlocks the mount summoned by `spell4_id` (an UnlockMount effect,
   or the GM command): it joins the player's spells and mount list.
@@ -2204,6 +2209,15 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:dismount, guid}, state) do
+    # The client's exit does not let the pilot out of a vehicle that fights (`Mounts.fights?/1`): in recordings a spell that a
+    # pilot may not cast (Call in Flank Tank 61038) stays barred on the client's tracker, where a client that can leave
+    # does so by itself to cast it.
+    if Mounts.fights?(get_in(state.player_info, [guid, :mount])),
+      do: {:noreply, state},
+      else: handle_cast({:take_off_ride, guid}, state)
+  end
+
+  def handle_cast({:take_off_ride, guid}, state) do
     # The vehicle's exit (ClientVehicleDisembark) leaves a world vehicle as well as a mount.
     state =
       if get_in(state.player_info, [guid, :vehicle]), do: leave_vehicle(state, guid), else: state
@@ -2642,6 +2656,11 @@ defmodule BezgelorWorld.Zone.Instance do
     })
 
     cond do
+      # (barred to the pilot of a vehicle that fights, as Call in Flank Tank 61038 is in recordings)
+      allowed and Mounts.fights?(info[:mount]) ->
+        refuse_cast(state, guid, request, @cast_result_spell_prerequisites)
+        {:noreply, state}
+
       in_reach and match?({:item, _}, source) ->
         {:item, item_ids} = source
         {:noreply, cast_quest_item(state, guid, info.character, request, item_ids)}
@@ -3524,7 +3543,8 @@ defmodule BezgelorWorld.Zone.Instance do
            BezgelorData.Store.action_bar_shortcut(set_id, b.index) do
       request = %{
         spell4_id: BezgelorWorld.Spell.AuraEffects.bar_spell(info[:auras], spell4_id),
-        target_id: b.target,
+        # (from a vehicle that fights the client names that vehicle, which here is its pilot)
+        target_id: if(Mounts.fights?(info[:mount]) and b.target == info.mount.guid, do: guid, else: b.target),
         ground_position: b.position,
         client_cast_id: b.client_cast_id,
         bar_button: true
@@ -3994,6 +4014,12 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # The wreck of a destroyed vehicle goes (`clear_wreck_later/1`).
+  def handle_info({:clear_wreck, vehicle}, state) do
+    send_packet_to_players(state, %ServerEntityDestroy{guid: vehicle})
+    {:noreply, state}
+  end
+
   # No change of the player's position since `stamp`: it stands still again (Spell.EsperProcs).
   def handle_info({:player_still, guid, stamp}, state) do
     case get_in(state.player_info, [guid, :moved_at]) do
@@ -4032,7 +4058,8 @@ defmodule BezgelorWorld.Zone.Instance do
       when is_integer(health) and health > 0 ->
         info = info |> Map.drop([:pending_death, :death_held_until]) |> Map.put(:death_due, true)
         state = put_in(state.player_info[guid], info)
-        state = damage_player(state, guid, health, attacker, 0, source)
+        # (their own death, also in a vehicle they have boarded since)
+        state = if BezgelorWorld.GodMode.on?(guid), do: state, else: apply_player_damage(state, guid, health, attacker, 0, source)
 
         {:noreply,
          update_in(state.player_info[guid], fn
@@ -5287,7 +5314,8 @@ defmodule BezgelorWorld.Zone.Instance do
     max_health =
       case Map.get(state.entities, target) do
         %Entity{max_health: max} when is_integer(max) ->
-          max
+          # (what is taken is a hit, a share of the vehicle that fights for its pilot; what is given is the pilot's)
+          if share > 0, do: max, else: elem(Mounts.health(get_in(state.player_info, [target, :mount]), {0, max}), 1)
 
         _ ->
           case Creatures.get(state.zone_creatures, target, now()) do
@@ -5300,6 +5328,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     cond do
       amount == 0 -> state
+      share > 0 and is_map_key(state.player_info, target) -> heal_player(state, target, amount, guid)
       share > 0 -> apply_state_action(state, guid, {:heal, target, amount})
       true -> apply_state_action(state, guid, {:damage, target, amount, nil})
     end
@@ -5350,7 +5379,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       case vital do
         @vital_health when share > 0 ->
-          apply_state_action(state, guid, {:heal, target, round(amount)})
+          heal_player(state, target, round(amount), guid)
 
         @vital_health ->
           damage_player(state, target, round(-amount), guid, 0, :vital_drain)
@@ -5520,7 +5549,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, guid, {:heal, target, amount}) do
     if Map.has_key?(state.player_info, target) do
-      heal_player(state, target, amount, guid)
+      heal_pilot(state, target, amount, guid)
     else
       # A friendly creature (the Combat Training Room's M.A.C.).
       {_health, creatures} = Creatures.heal(state.zone_creatures, target, amount)
@@ -6735,12 +6764,13 @@ defmodule BezgelorWorld.Zone.Instance do
       {:resolve_health_heal, target, heal} ->
         with %{} = info <- Map.get(state.player_info, target),
              %Entity{} = entity <- Map.get(state.entities, target) do
-          health = entity.health || 0
+          own = entity.health || 0
+          {health, max_health} = Mounts.health(info[:mount], {own, entity.max_health || own})
 
           unit = %{
             guid: entity.guid,
             health: health,
-            max_health: entity.max_health || health,
+            max_health: max_health,
             personal_damage_modifiers: Auras.personal_damage_modifiers(Map.get(info, :auras, %{}))
           }
 
@@ -7360,7 +7390,7 @@ defmodule BezgelorWorld.Zone.Instance do
              do: spell_creature(state, c)
 
       info ->
-        with %Entity{} = entity <- state.entities[guid], do: player_unit(entity, info, now)
+        with %Entity{} = entity <- state.entities[guid], do: combat_unit(entity, info, now)
     end
   end
 
@@ -7464,7 +7494,13 @@ defmodule BezgelorWorld.Zone.Instance do
     case {state.player_info[guid], state.entities[guid]} do
       {%{auras: auras} = info, %Entity{} = entity} when map_size(auras) > 0 ->
         if Enum.any?(Map.values(auras), &(Map.get(&1, :persistence, []) != [])) do
-          unit = spell_unit(state, entity, info, now)
+          # (a buff that lasts while its holder's own health or shield is high is judged on those, in a tank too)
+          own =
+            if Mounts.fights?(info[:mount]),
+              do: Map.take(player_unit(entity, info, now), [:health, :max_health, :shield, :max_shield, :properties, :level, :combat_level]),
+              else: %{}
+
+          unit = state |> spell_unit(entity, info, now) |> Map.merge(own)
           change_player_auras(state, guid, &PlayerAuras.check_persistence(&1, guid, unit))
         else
           state
@@ -7486,10 +7522,28 @@ defmodule BezgelorWorld.Zone.Instance do
       previous_info ->
         {info, outbound, changes} = fun.(previous_info)
         state = put_in(state.player_info[guid], info)
-        deliver(state, guid, outbound)
+        deliver(state, guid, outbound ++ vehicle_hold(previous_info[:mount], Map.get(changes, :events, [])))
         player_aura_changes(state, guid, changes, previous_info)
     end
   end
+
+  # A crowd control of a spell shown on the pilot's vehicle (`Mounts.shown_spells/1`: Tank Root 40961) holds that vehicle,
+  # the unit the pilot's client moves: its state is sent for the vehicle too.
+  defp vehicle_hold(mount, events) do
+    with [_ | _] = holds <- Enum.flat_map(events, &hold_change/1),
+         spells when is_list(spells) <- Mounts.shown_spells(mount) do
+      for {aura, set?} <- holds, aura.spell4_id in spells do
+        {opcode, data} = if set?, do: AuraPackets.cc_set(mount.guid, aura), else: AuraPackets.cc_remove(mount.guid, aura)
+        {:to_all, opcode, data}
+      end
+    else
+      _ -> []
+    end
+  end
+
+  defp hold_change({:added, %{cc_state: cc} = aura}) when is_integer(cc), do: [{aura, true}]
+  defp hold_change({:removed, %{cc_state: cc} = aura, _reason}) when is_integer(cc), do: [{aura, false}]
+  defp hold_change(_event), do: []
 
   defp player_aura_changes(state, guid, changes, previous_info) do
     properties = Map.get(changes, :properties, [])
@@ -9063,9 +9117,35 @@ defmodule BezgelorWorld.Zone.Instance do
       Logger.debug("[GodMode] #{guid} ignored #{amount} damage from #{inspect(attacker)}")
       state
     else
-      apply_player_damage(state, guid, amount, attacker, mask, source)
+      # (a drain, the source :vital_drain, is no hit: the pilot pays their own)
+      case source != :vital_drain && Mounts.hit(get_in(state.player_info, [guid, :mount]), amount) do
+        {:ok, mount} -> damage_vehicle(state, guid, mount, attacker)
+        _ -> apply_player_damage(state, guid, amount, attacker, mask, source)
+      end
     end
   end
+
+  # A hit on the pilot of a vehicle that fights as a unit of its own (`Mounts.fights?/1`): `mount` is the vehicle after
+  # it. The pilot is not hurt. With no health left the vehicle is a wreck and the pilot stands where it was; the hit
+  # that did it takes nothing from them.
+  defp damage_vehicle(state, guid, mount, attacker) do
+    state = put_in(state.player_info[guid].mount, mount)
+    state = creature_hit_player(state, attacker, guid)
+
+    if mount.health == 0 do
+      Logger.info("Player #{guid}'s vehicle #{mount.guid} (creature #{mount.creature_id}) is destroyed")
+      dismount_player(state, guid, wreck: true)
+    else
+      send_mount_outbound(state, guid, [{:all, %ServerEntityHealthUpdate{unit_id: mount.guid, health: mount.health}}])
+      state
+    end
+  end
+
+  # How long the wreck of a destroyed vehicle lies there: the Flank Tanks' are gone 6 to 8 s after the explosion in
+  # three recordings.
+  @wreck_ms 7_000
+
+  defp clear_wreck_later(vehicle), do: Process.send_after(self(), {:clear_wreck, vehicle}, @wreck_ms)
 
   # A player (or its pet) killed another player: the killer's procs on killing a player (proc trigger 2,
   # `Spell.Procs` `@killed_player_amps`). A duel's defeat is no kill.
@@ -9724,7 +9804,7 @@ defmodule BezgelorWorld.Zone.Instance do
     bot_families = Pets.live_bot_families(state, entity.guid)
 
     entity
-    |> player_unit(info, at)
+    |> combat_unit(info, at)
     |> with_instance_difficulty(state)
     |> Map.update!(:aura_stacks, &Map.put(&1, Pets.bot_limiter(), length(bot_families)))
     |> Map.put(:live_bot_families, bot_families)
@@ -9748,11 +9828,11 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.merge(BezgelorWorld.Zone.PlayerPaths.unit_view(info))
     # Is a creature of a Creature2 id within a range of a point (prerequisite 31)?
     |> Map.put(:creature_near?, creature_near_fun(state))
-    # The remote-controlled probe it is in and the spells of its bar, which the client is to play on the probe
-    # (Spell.Caster.as_shown/3).
+    # The vehicle it sits unseen in (a remote-controlled probe, a tank) and the spells the client is to play on that
+    # vehicle (Spell.Caster.as_shown/3).
     |> Map.put(
       :shown_as,
-      with(%{mount: %{return_to: {_, _}, guid: probe} = mount} <- info, do: {probe, Mounts.bar_spells(mount)}, else: (_ -> nil))
+      with(spells when is_list(spells) <- Mounts.shown_spells(info[:mount]), do: {info.mount.guid, spells})
     )
   end
 
@@ -9859,6 +9939,7 @@ defmodule BezgelorWorld.Zone.Instance do
               BezgelorWorld.Spell.ForcedAction.deflects(Map.get(info, :auras, %{}), at)
           }
           |> Map.merge(PvpHooks.unit_fields_of(info))
+          |> Mounts.as_fighter(info[:mount])
         end
     end
   end
@@ -9899,6 +9980,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
     {own, active_own, active_auras, properties, shield, max_shield}
   end
+
+  # The player as spells take it and as it casts: in a vehicle that fights as a unit of its own, with that vehicle's
+  # health and stats (`Mounts.as_fighter/2`). What the client is shown of the player, and its quests, read `player_unit/3`.
+  defp combat_unit(entity, info, at \\ now()),
+    do: entity |> player_unit(info, at) |> Mounts.as_fighter(info[:mount])
 
   defp player_unit(entity, info, at \\ now()) do
     {own, active_own, active_auras, properties, shield, max_shield} =
@@ -10341,6 +10427,18 @@ defmodule BezgelorWorld.Zone.Instance do
     end)
   end
 
+  # A spell's heal on a player: in a vehicle that fights as a unit of its own it is the vehicle's, as the hits are.
+  defp heal_pilot(state, guid, amount, healer) do
+    case Mounts.heal(get_in(state.player_info, [guid, :mount]), amount) do
+      {:ok, mount} ->
+        send_mount_outbound(state, guid, [{:all, %ServerEntityHealthUpdate{unit_id: mount.guid, health: mount.health}}])
+        put_in(state.player_info[guid].mount, mount)
+
+      :other ->
+        heal_player(state, guid, amount, healer)
+    end
+  end
+
   # A heal on a player: its health goes up and everyone is told (as damage_player).
   defp heal_player(state, guid, amount, healer) do
     case Map.get(state.entities, guid) do
@@ -10713,7 +10811,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     players_near = fn position, radius ->
       for {entity, info} <- nearby_players.(position, radius),
-          do: entity |> player_unit(info) |> with_instance_difficulty(state)
+          do: entity |> combat_unit(info) |> with_instance_difficulty(state)
     end
 
     %{
@@ -10721,7 +10819,7 @@ defmodule BezgelorWorld.Zone.Instance do
       world_id: state.zone_id,
       # Every player in the instance (a script's `all_players` cast).
       players: fn ->
-        for {guid, info} <- state.player_info, %Entity{} = entity <- [Map.get(state.entities, guid)], do: player_unit(entity, info)
+        for {guid, info} <- state.player_info, %Entity{} = entity <- [Map.get(state.entities, guid)], do: combat_unit(entity, info)
       end,
       units_near: fn position, radius ->
         creatures =
@@ -10752,7 +10850,7 @@ defmodule BezgelorWorld.Zone.Instance do
         players =
           for {entity, info} <- nearby_players.(position, radius),
               keep?.(Unit.light_from_player(entity)),
-              do: entity |> player_unit(info) |> with_instance_difficulty(state)
+              do: entity |> combat_unit(info) |> with_instance_difficulty(state)
 
         creatures ++ players
       end,
@@ -10776,7 +10874,7 @@ defmodule BezgelorWorld.Zone.Instance do
           nearby_players.(position, radius)
           |> Enum.sort_by(fn {entity, _info} -> distance_to.(entity.position) end)
           |> Enum.find_value(fn {entity, info} ->
-            unit = player_unit(entity, info)
+            unit = combat_unit(entity, info)
             if accept?.(unit), do: unit
           end)
 
@@ -10787,7 +10885,7 @@ defmodule BezgelorWorld.Zone.Instance do
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
           %{character: _} = info ->
-            state.entities |> Map.fetch!(guid) |> player_unit(info) |> with_instance_difficulty(state)
+            state.entities |> Map.fetch!(guid) |> combat_unit(info) |> with_instance_difficulty(state)
 
           nil ->
             # A despawned creature (DespawnUnit, waiting for its respawn) is not in the world.
@@ -14046,8 +14144,10 @@ defmodule BezgelorWorld.Zone.Instance do
     })
   end
 
-  defp script_effect(state, {:dismount, guid}),
-    do: state |> script_effect({:leave_vehicle, guid}) |> dismount_player(guid)
+  defp script_effect(state, {:dismount, guid}), do: script_effect(state, {:dismount, guid, []})
+
+  defp script_effect(state, {:dismount, guid, opts}),
+    do: state |> script_effect({:leave_vehicle, guid}) |> dismount_player(guid, opts)
 
   defp script_effect(state, {:quest_advance, player, objective_id, amount}),
     do: update_quests(state, player, &PlayerQuests.objective_advanced(&1, objective_id, amount))
@@ -14174,17 +14274,18 @@ defmodule BezgelorWorld.Zone.Instance do
         send_mount_outbound(state, guid, Mounts.dismount(mount, opts))
         deliver(state, guid, Mounts.bar_packets(mount, guid, :dismount, PlayerAuras.shown_bar(state.player_info[guid], 0)))
         send(connection, {:control_unit, nil})
+        if Keyword.get(opts, :wreck, false), do: clear_wreck_later(mount.guid)
         state = put_in(state.player_info[guid].mount, nil)
 
         # The riding spells' lasting modifiers (Spell.AuraEffects keeps them
         # as until-removed auras) end with the ride, as do the spells the ride's
         # summoning spell cast on the rider (Mounts.ride_spells/1: the tutorial
-        # hoverboard's Ability Disable) and those of the vehicle's bar (Mounts.bar_spells/1).
+        # hoverboard's Ability Disable) and those of the vehicle itself (Mounts.ending_spells/1).
         state =
           change_player_auras(state, guid, fn info ->
             riding =
               Mounts.riding_spells(Map.get(info, :learned_spells, [])) ++
-                Mounts.ride_spells(mount) ++ Mounts.bar_spells(mount)
+                Mounts.ride_spells(mount) ++ Mounts.ending_spells(mount)
 
             PlayerAuras.remove(info, guid, &(&1.spell4_id in riding), :removed)
           end)
