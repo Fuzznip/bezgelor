@@ -246,6 +246,7 @@ defmodule BezgelorWorld.LiveEvents.MallShutTransferTest do
     assert {:ok, %{health: 0}} = Instance.get_entity(key, guid)
     shut()
     sent_home(p)
+    guid = EntityId.player(p.character.id)
     assert {:ok, %{health: health}} = Instance.get_entity(@city, guid)
     assert health > 0
   end

@@ -127,6 +127,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   #     (14231: a group of 14230, one creature, and of 2081, the players' factions) and 83380 (1116).
   #   * Security Clearance 46792 (base 30764): group 6786, Hycrest's two Fleeing Farmers, whom its ally
   #     mechanic would leave out.
+  #   * Detonate Detonator Projection 32900 ("Q6346_YetiDetonateHuts_02", base 19109): group 3138
+  #     "Q6346_DetonateHuts", the Blackheart Hut's target unit 28280.
   # Only the spells listed are read this way; the rest keep their mechanic's disposition.
   @aoe_groups %{
     31_757 => 2329,
@@ -140,7 +142,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     78_059 => 1116,
     80_273 => 1116,
     83_443 => 14_231,
-    83_380 => 1116
+    83_380 => 1116,
+    32_900 => 3138
   }
   # A group of groups (type 11) is followed this deep.
   @group_depth 3
@@ -457,7 +460,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       case Map.get(effect, :effectType) do
         type when type in @harm_effects -> [:harm]
         type when type in @heal_effects -> [:heal]
-        @effect_proxy -> effect_kinds(proxied_spell4_id(effect), @target_primary, depth + 1)
+        @effect_proxy -> proxy_kinds(effect, depth + 1)
         _ -> []
       end
     end)
@@ -467,9 +470,29 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
   # A row without a spell in dataBits00 names spell 0, whose rows harm.
   defp proxied_spell4_id(effect),
-    do: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00, 0)
+    do: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00) || 0
 
-  defp mechanic_disposition(%{base_spell_id: base}) do
+  # A general rule: an area may name its heal only as the spell each tick casts (dataBits01, with a tickTime and
+  # no dataBits00). Read by dataBits00 alone such a row led to Spell4 0, whose rows harm, so the area took foes.
+  # In the client's tables it changes 62 spells, and the target mechanic of every one says allies: Rejuvenator's
+  # fields (40664, 60378-60385), Field Probes' at tier 8 (60461), the Dawngrazer heal auras, 30791, 57412, 60923
+  # and 61234. Only where the ticked spell just heals: the other rows without a dataBits00 are read as before,
+  # so Field Probes' fields below tier 8 (41404, 60454-60460), whose ticks give no heal, still take foes.
+  defp proxy_kinds(effect, depth) do
+    once = proxied_spell4_id(effect)
+    ticked = Map.get(effect, :dataBits01) || 0
+
+    with true <- once == 0 and ticked > 0 and (Map.get(effect, :tickTime) || 0) > 0,
+         [:heal] <- effect_kinds(ticked, @target_primary, depth) do
+      [:heal]
+    else
+      _ -> effect_kinds(once, @target_primary, depth)
+    end
+  end
+
+  @doc "Whom a spell's target mechanic flags say it is for: 0x10 foes, else 0x8 allies, else `:any`."
+  @spec mechanic_disposition(map()) :: :foes | :allies | :any
+  def mechanic_disposition(%{base_spell_id: base}) do
     with {:ok, %{spell4TargetMechanicId: id}} <- Store.get_spell4_base(base),
          {:ok, %{flags: flags}} <- Store.get(:spell4_target_mechanics, id) do
       cond do
@@ -482,7 +505,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     end
   end
 
-  defp mechanic_disposition(_spell4), do: :any
+  def mechanic_disposition(_spell4), do: :any
 
   # Distances are measured from the cast's point, else from the caster.
   defp origin(%{ground_position: {_, _, _} = point}, _caster), do: point

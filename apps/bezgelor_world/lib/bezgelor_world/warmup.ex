@@ -31,6 +31,7 @@ defmodule BezgelorWorld.Warmup do
     {:self_blocking_spells, &BezgelorWorld.Spell.SelfBlocking.spells/0},
     {:live_event_auras, &BezgelorWorld.Zone.LiveEventAuras.spells/0},
     {:objective_rules, &BezgelorWorld.Quest.ObjectiveRules.warm/0},
+    {:kill_clusters, &BezgelorWorld.Quest.KillClusters.warm/0},
     {:checklist_index, &BezgelorWorld.Quest.ChecklistIndex.objective_keys/0},
     {:scan_steps, &BezgelorWorld.Quest.ScanSteps.all/0},
     {:tag_auras, &BezgelorWorld.Quest.TagAuras.givers/0},
@@ -46,7 +47,8 @@ defmodule BezgelorWorld.Warmup do
     {:settler_structures, &BezgelorWorld.Path.SettlerStructures.warm/0},
     {:loot, &BezgelorData.Loot.families/0},
     {:creature_abilities, &BezgelorData.CreatureAbilities.index/0},
-    {:creature_data, &__MODULE__.creature_data/0}
+    {:creature_data, &__MODULE__.creature_data/0},
+    {:persistent_buffs, &BezgelorWorld.Spell.CarriedBuffs.check_data/0}
   ]
 
   @doc false
@@ -58,6 +60,7 @@ defmodule BezgelorWorld.Warmup do
     BezgelorData.CreatureRespawns.all()
     BezgelorData.UnitFlags.all()
     BezgelorData.UnitNameGroups.members()
+    BezgelorData.UnitNameGroups.stand_ins()
     :ok
   end
 

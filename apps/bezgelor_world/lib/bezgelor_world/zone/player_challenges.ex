@@ -528,14 +528,15 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
   defp apply_item(state, guid, {:reward, id, tiers, first_gold?}, effect) do
     p = players(state)[guid]
     level = (state.entities[guid] && state.entities[guid].level) || 1
-    class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
+    character = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{})
+    class = Map.get(character, :class)
 
     gear =
       Rewards.loot(
         :challenge,
         tiers,
         level,
-        class,
+        BezgelorWorld.Loot.Roller.looter(character),
         BezgelorWorld.Loot.Seed.rand({:challenge_reward, id, class})
       )
 

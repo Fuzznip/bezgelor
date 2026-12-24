@@ -168,6 +168,14 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "The unit id of this ride on `creature_id`, or nil if the player is not riding one."
+  def mount_guid(%__MODULE__{z: z}, guid, creature_id) do
+    case z.player_info[guid] do
+      %{mount: %{creature_id: ^creature_id, guid: ride}} -> ride
+      _ -> nil
+    end
+  end
+
   @doc "Live players within `range` of `position`."
   # Tested alive, then in range, on the entity and its info before each player's view is built (the
   # view's `alive?` and position are these): the same players, in the same order, as `players/1`
@@ -327,6 +335,17 @@ unit the player already used (a taken flag) checks this before acting on the pla
         c.ai.state == :dead,
         not Map.get(c, :despawned, false),
         do: creature_view(c)
+  end
+
+  @doc """
+  The units (guids) of a Creature2 id that were placed within `range` metres of `{x, z}`, wherever they are now: one that
+  fights elsewhere, a body and one waiting to come back count as well.
+  """
+  def placed_at(%__MODULE__{z: z}, creature_id, {px, pz}, range) do
+    for {guid, true} <- Map.get(Creatures.units_by_creature(z.zone_creatures), creature_id, %{}),
+        %{spawn_position: {x, _y, z}} <- [z.zone_creatures.creatures[guid]],
+        :math.sqrt((x - px) ** 2 + (z - pz) ** 2) <= range,
+        do: guid
   end
 
   @doc "Live creatures within range of a position."

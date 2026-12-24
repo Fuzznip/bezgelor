@@ -49,7 +49,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   alias BezgelorWorld.Zone.PlayerQuests
 
-  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.{Connection, PacketWriter, Teleport}
   alias BezgelorCore.Entity
   alias BezgelorWorld.Progress
   alias BezgelorWorld.WorldManager
@@ -60,6 +60,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   @impl true
   def handle(_payload, state) do
+    Connection.with_world_lock(state.session_data, fn -> enter_world(state) end)
+  end
+
+  defp enter_world(state) do
     character = state.session_data[:character]
     map_entry_ref = state.session_data[:map_entry_ref]
 
@@ -74,12 +78,50 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       is_reference(map_entry_ref) and map_entry_ref == state.session_data[:entered_map_entry_ref] ->
         {:reply_multi_world_encrypted, [], state}
 
+      # The id announced by MapEntry also has to match at initial login:
+      # the previous connection may have changed worlds while this one loaded.
+      state.session_data[:player_guid] != BezgelorCore.EntityId.player(character.id) ->
+        {:error, :stale_transfer}
+
+      not current_transfer?(state.session_data, character.id) ->
+        {:error, :stale_transfer}
+
       true ->
-        spawn_player(character, state)
+        session = state.session_data
+        spawn = session[:spawn_location]
+        world_id = if spawn, do: spawn.world_id, else: character.world_id
+        zone_key = {world_id, session[:instance_id] || 1}
+
+        # Start the open world before consuming the selection or publishing a
+        # session. A retry still has to pass the same ownership and expiry checks.
+        case start_open_world(zone_key) do
+          :ok ->
+            spawn_player(character, state, zone_key)
+
+          {:error, reason} ->
+            Logger.error("Could not start world #{world_id}: #{inspect(reason)}")
+            {:reply_multi_world_encrypted, [], state}
+        end
     end
   end
 
-  defp spawn_player(character, state) do
+  # A late ClientEnteredWorld cannot take over a replacement session or its unit.
+  defp current_transfer?(%{pending_teleport: %{} = pending} = session, id) do
+    pending[:owner] == {id, session[:map_entry_ref]} and
+      Connection.owns_world_session?(session)
+  end
+
+  # A second world change can restore the wire GUID. Only the original
+  # selection, still held by this connection, can admit the login.
+  defp current_transfer?(session, _id), do: WorldManager.owns_entry?(:selection, session)
+
+  defp start_open_world({world_id, 1}) do
+    with {:ok, _pid} <- InstanceSupervisor.get_or_start_instance(world_id, 1), do: :ok
+  end
+
+  defp start_open_world(_zone_key), do: :ok
+
+  defp spawn_player(character, state, {world_id, instance_id} = zone_key) do
     session = state.session_data
     # A login (not a teleport's re-entry): mail chime, zone scripts' on_login
     # (NF Player.OnLogin when PreviousMap is null).
@@ -102,7 +144,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         }
       end
 
-    guid = BezgelorCore.EntityId.player(character.id)
+    guid = session.player_guid
 
     entity =
       character
@@ -110,13 +152,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       |> Map.merge(%{position: spawn.position, rotation: spawn.rotation})
 
     zone_id = if spawn_location, do: spawn_location.zone_id, else: character.world_zone_id
-    world_id = if spawn_location, do: spawn_location.world_id, else: character.world_id
-    instance_id = session[:instance_id] || 1
-    zone_key = {world_id, instance_id}
 
     # 1. Still registered in another zone instance (ClientEnteredWorld without a
     # teleport having left it): leave it first.
-    leave_other_zone(session[:zone_key], zone_key, guid)
+    if login?,
+      do: replace_visit(session, guid),
+      else: leave_other_zone(session[:zone_key], zone_key, guid)
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
@@ -214,36 +255,25 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     map_entry_ref = session[:map_entry_ref]
 
-    {state, spec_packets} =
-      case enter_zone(zone_key, entity, character, carried_spell_state(session), map_entry_ref) do
-        :ok ->
-          {put_in(state.session_data[:entered_map_entry_ref], map_entry_ref),
-           transfer_spec_packets(session[:pending_teleport], Map.get(character, :active_spec))}
-
-        {:error, _} ->
-          {state, []}
-      end
-
+    spell_state = Teleport.carried_spell_state(session)
+    result = enter_zone(zone_key, entity, character, spell_state, map_entry_ref)
     state = Connection.finish_ability_entry(state)
+    state = update_in(state.session_data, &Map.delete(&1, :pending_communicator))
 
-    # The movement mode the client reported (it does so once, with its combat
-    # options): the new zone needs it for Sprint mode (Zone.Mobility).
-    with mode when is_integer(mode) <- state.session_data[:move_speed_mode],
-         do: ZoneInstance.mobility(zone_key, entity.guid, {:move_speed, mode})
+    {state, spec_packets} =
+      case result do
+        {:error, _} when instance_id != 1 ->
+          # No unit took the spells. Keep the transfer pending until this visit's
+          # return, and ignore duplicate ClientEnteredWorld while it is queued.
+          send(self(), {:failed_instance_entry, character.id, map_entry_ref})
+          {put_in(state.session_data[:entered_map_entry_ref], map_entry_ref), []}
 
-    # 4. Occupancy of an instanced world (unload timer, group checks, resets).
-    BezgelorWorld.Instances.entered(zone_key, character.id, self())
-
-    # A vanity pet summoned before a teleport is summoned again here (NexusForever
-    # Player.OnAddToMap with PendingTeleport.VanityPetId).
-    with creature_id when is_integer(creature_id) <- session[:vanity_pet],
-         false <- login? do
-      ZoneInstance.summon_vanity_pet(zone_key, guid, creature_id)
-    end
-
-    # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
-    state =
-      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns, :pending_communicator]))
+        :ok ->
+          admitted(session, zone_key, guid, login?)
+          state = put_in(state.session_data[:entered_map_entry_ref], map_entry_ref)
+          {clear_transfer(state),
+           transfer_spec_packets(session[:pending_teleport], Map.get(character, :active_spec))}
+      end
 
     # The zone the map puts the player in (a teleport to coordinates knows none): it
     # enters it now that it is in the zone instance (BezgelorProtocol.WorldZone).
@@ -286,6 +316,26 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     {:reply_multi_world_encrypted, final_packets, state}
   end
 
+  defp clear_transfer(state),
+    do: update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))
+
+  defp admitted(session, zone_key, guid, login?) do
+    # The movement mode the client reported (it does so once, with its combat
+    # options): the new zone needs it for Sprint mode (Zone.Mobility).
+    with mode when is_integer(mode) <- session[:move_speed_mode],
+         do: ZoneInstance.mobility(zone_key, guid, {:move_speed, mode})
+
+    # 4. Occupancy of an instanced world (unload timer, group checks, resets).
+    BezgelorWorld.Instances.entered(zone_key, session.character.id, self())
+
+    # A vanity pet summoned before a teleport is summoned again here (NexusForever
+    # Player.OnAddToMap with PendingTeleport.VanityPetId).
+    with creature_id when is_integer(creature_id) <- session[:vanity_pet],
+         false <- login? do
+      ZoneInstance.summon_vanity_pet(zone_key, guid, creature_id)
+    end
+  end
+
   # The transfer's bars are already loaded, but it skips ServerPlayerCreate.
   # Tell the client if the destination restored a different effective set.
   defp transfer_spec_packets(%{previous_spec: previous}, active)
@@ -293,6 +343,22 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
        do: [{:server_spec_changed, encode(%ServerSpecChanged{action_set_index: active})}]
 
   defp transfer_spec_packets(_pending, _active), do: []
+
+  # A fresh connection has no previous zone of its own. The same character
+  # can still be in an instance when its login selects the open-world return.
+  defp replace_visit(session, guid) do
+    case WorldManager.track_entry(:visit, session) do
+      {:replaced, key, pid, ref} ->
+        try do
+          ZoneInstance.leave_visit(key, guid, pid, ref)
+        after
+          BezgelorWorld.Instances.replaced(key, session.character_id, pid)
+        end
+
+      :ok ->
+        :ok
+    end
+  end
 
   # The connection is still in another zone instance: leave it. Same instance:
   # the zone replaces the registration itself (Zone.Instance.enter/7).
@@ -305,17 +371,12 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     :exit, _ -> :ok
   end
 
-  # Keep deadlines through loading and the destination's zone-entry call.
-  defp carried_spell_state(session) do
-    pending = session[:pending_teleport] || %{}
+  # The open world was started before committing to the visit. A managed
+  # instance can still be reset while the player loads, triggering a return.
+  defp ensure_instance({_world_id, 1}), do: :ok
 
-    %{
-      cooldowns: session[:carried_cooldowns] || %{},
-      shared_cooldowns: Map.get(pending, :shared_cooldowns, %{}),
-      shared_cooldown_resets: Map.get(pending, :shared_cooldown_resets, %{}),
-      cooldown_auras: Map.get(pending, :cooldown_auras, %{}),
-      charges: Map.get(pending, :charges, %{})
-    }
+  defp ensure_instance(zone_key) do
+    with {:ok, _pid} <- BezgelorWorld.Instances.ensure_running(zone_key), do: :ok
   end
 
   defp enter_zone(
@@ -325,25 +386,17 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
          spell_state,
          map_entry_ref
        ) do
-    # An instanced world's instance was started by BezgelorWorld.Instances (with
-    # its spawns and owner); it starts it again if it stopped meanwhile.
-    started =
-      if instance_id == 1,
-        do: InstanceSupervisor.get_or_start_instance(world_id, instance_id),
-        else: BezgelorWorld.Instances.ensure_running(zone_key)
-
-    case started do
-      {:ok, _pid} ->
-        ZoneInstance.enter(
-          zone_key,
-          entity,
-          character,
-          self(),
-          %{},
-          map_entry_ref,
-          spell_state
-        )
-
+    with :ok <- ensure_instance(zone_key) do
+      ZoneInstance.enter(
+        zone_key,
+        entity,
+        character,
+        self(),
+        %{},
+        map_entry_ref,
+        spell_state
+      )
+    else
       {:error, reason} = error ->
         Logger.error(
           "Could not enter zone instance #{world_id}/#{instance_id}: #{inspect(reason)}"
@@ -352,8 +405,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
         error
     end
   catch
-    # The instance was reset and its zone stopped while it took the player in. The entry goes on without it,
-    # as for an instance that had gone before; BezgelorWorld.Instances.entered/3 then has the player sent out.
+    # The instance was reset and its zone stopped while it took the player in.
+    # Send the player back as for an instance that had gone before entry.
     :exit, {reason, _call} when instance_id != 1 and reason in [:shutdown, :noproc, :normal] ->
       Logger.warning("Zone instance #{world_id}/#{instance_id} stopped while a player entered it")
       {:error, :instance_not_found}

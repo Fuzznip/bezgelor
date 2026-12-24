@@ -29,6 +29,7 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
   @moduletag timeout: 400_000
 
+  @flask 52_848
   @efte 3404
   # A small open world without spawns to come from.
   @open 625
@@ -77,11 +78,37 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
   end
 
   test "reset while the client is loading: the player is sent back on arrival", ctx do
-    p = ctx.port |> log_in("Loader") |> go_in()
+    # Keep the persistent bit even with an older extraction (Spell.CarriedBuffs).
+    table = :bezgelor_data_spell4_casting
+    before = :ets.lookup(table, @flask)
+    :ets.insert(table, {@flask, %{ID: @flask, propertyFlags: 0x0800_0000}})
+
+    on_exit(fn ->
+      :ets.delete(table, @flask)
+      :ets.insert(table, before)
+    end)
+
+    p = log_in(ctx.port, "Loader")
+    guid = EntityId.player(p.character.id)
+    Instance.cast_spell(@home, guid, %{spell4_id: @flask, target_id: guid, user_initiated: false})
+    wait_until(fn -> flask_deadlines(guid) != [] end)
+    assert [deadline] = flask_deadlines(guid)
+    assert is_integer(deadline)
+
+    p = go_in(p)
+    assert [%{spell4_id: @flask, rows: rows}] = session(p).pending_teleport.carried_buffs
+    assert Map.values(rows) == [deadline]
     key = loading_key()
     reset(key)
     wait_until(fn -> zone_pid(key) == nil end, 5_000)
     p |> loaded() |> sent_back()
+    assert EntityId.player(p.character.id) == guid
+    assert flask_deadlines(guid) == [deadline]
+  end
+
+  defp flask_deadlines(guid) do
+    info = :sys.get_state(zone_pid(@home)).player_info[guid]
+    for {_, %{spell4_id: @flask} = aura} <- Map.get(info, :auras, %{}), do: aura.expires_at
   end
 
   test "the zone stops while it takes the player in: still connected, and sent back", ctx do

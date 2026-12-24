@@ -185,6 +185,28 @@ defmodule BezgelorBots.BotLinkTest do
   end
 
   describe "in the world" do
+    test "a bot that changes worlds hears the id its own unit has there", %{port: port} do
+      {program, _} = sign_in(port, person().token)
+      {program, [%{"character" => name}]} = create(program, [@warrior])
+      Program.tell(program, %{op: "attach", ref: 2, bots: [%{character: name}]})
+      {program, attached} = Program.hear(program, "attached", fn _ -> true end, 60_000)
+      %{"guid" => before, "pos" => [x, y, z]} = attached["self"]
+      {program, ["self", ^before]} = Program.see(program, &match?(["self", _], &1))
+
+      # (World 625: a small map without creatures.)
+      session = BezgelorWorld.WorldManager.get_session_by_character(character_id(attached["bot"]))
+      send(session.connection_pid, {:teleport_to, %{world_id: 625, position: {x, y, z}}})
+
+      # (`world` and `self` come in one message.)
+      {program, ["self", guid]} =
+        Program.see(program, &match?(["self", now] when now != before, &1))
+
+      Program.tell(program, %{op: "state", bot: attached["bot"], ref: 7})
+      {_, %{"state" => state}} = Program.hear(program, "state")
+      assert %{"guid" => ^guid, "world" => 625} = state["self"]
+      refute Enum.any?(state["units"], &(&1["guid"] == guid))
+    end
+
     test "a bot enters, sees, walks, and leaves", %{port: port} do
       {program, _} = sign_in(port, person().token)
       {program, [%{"character" => name}]} = create(program, [@warrior])
