@@ -1498,6 +1498,8 @@ defmodule BezgelorProtocol.Connection do
 
   defp abandon_ability_entry(%{session_data: %{ability_entry: _} = session} = state) do
     BezgelorWorld.WorldManager.release_entry(:selection, session)
+    # MapEntry opened the inventory cache before admission. Only its owner can close it.
+    BezgelorDb.WriteBehind.close_session(session[:character_id])
 
     # A queued ClientEnteredWorld must not be able to join the old map after another owner edits it.
     session =
