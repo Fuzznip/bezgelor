@@ -37,6 +37,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
       lower: 47_030,
       runs: 47_030,
       at: {2025.2, -1425.9, -4159.1},
+      # The same creature stands at the helm of the main deck too, for "Blaze of Glory" (8099).
+      helm: {1906.1, -1530.4, -4187.4},
       complaints: [431_018, 319_215],
       line: 430_952,
       upper: [
@@ -65,6 +67,7 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
       lower: 42_418,
       runs: 42_431,
       at: {1533.2, -1426.4, -4157.8},
+      helm: nil,
       complaints: [389_997, 390_002],
       line: 389_831,
       upper: [
@@ -85,6 +88,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
     }
   }
   @quests Map.keys(@captains)
+  # QuestState: accepted, achieved (every step done) and completed.
+  @taken [1, 2, 3]
 
   @doc "The captains by quest."
   def captains, do: @captains
@@ -103,8 +108,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
   def on_timer(:complain, _data, ctx) do
     said =
       for {quest, captain} <- @captains,
-          [unit] <- [units(ctx, captain.waits, captain.at)],
           Enum.any?(Context.players_in_range(ctx, captain.at, @near), &waiting?(ctx, &1, quest)),
+          [unit] <- [units(ctx, captain.waits, captain.at)],
           do: {:say, unit, {:text_id, Enum.random(captain.complaints)}}
 
     said ++ [{:timer, :complain, @complains_ms, nil}]
@@ -126,6 +131,7 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
     [
       {:despawn, {:spawned, tag}},
       {:hide_from, guid, units(ctx, c.waits, c.at)},
+      {:show_to, guid, at_helm(ctx, c)},
       {:spawn, c.stands, c.at, %{tag: tag, only_for: guid, keep_height: true, yaw: yaw(c.at, hd(c.upper))}},
       {:say, {:spawned, tag}, {:text_id, c.line}},
       {:timer, {:run, tag, 0}, @waits_ms, {c.upper, c.at, 0}},
@@ -147,24 +153,33 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
 
   def on_objective_update(_player, _quest, _index, _done, _ctx), do: :ok
 
-  # Dropped or handed in: the captains are where they were, for the next time.
+  # He is to be found on the upper deck: talking to the one at the helm would do the step from there.
   @impl true
-  def on_quest_state_change(%{guid: guid}, quest, new, @accepted, ctx)
-      when quest in @quests and new != @accepted do
-    if new == nil do
-      c = @captains[quest]
+  def on_quest_state_change(%{guid: guid}, quest, @accepted, old, ctx) when quest in @quests and old not in @taken,
+    do: [{:hide_from, guid, at_helm(ctx, @captains[quest])}]
 
-      [
-        {:despawn, {:spawned, {:upper, guid}}},
-        {:show_to, guid, units(ctx, c.waits, c.at)},
-        {:show_to, guid, units(ctx, c.lower, c.lower_at)}
-      ]
-    else
-      :ok
-    end
+  # Dropped: the captains are where they were, for the next time. (A quest a call offers is Mentioned then, not gone.)
+  def on_quest_state_change(%{guid: guid}, quest, new, old, ctx)
+      when quest in @quests and old in @taken and new not in @taken do
+    c = @captains[quest]
+
+    [
+      {:despawn, {:spawned, {:upper, guid}}},
+      {:show_to, guid, units(ctx, c.waits, c.at)},
+      {:show_to, guid, units(ctx, c.lower, c.lower_at)},
+      {:show_to, guid, at_helm(ctx, c)}
+    ]
   end
 
   def on_quest_state_change(_player, _quest, _new, _old, _ctx), do: :ok
+
+  # Back in the world with the first step open.
+  @impl true
+  def on_add_to_map(%{type: :player} = player, ctx) do
+    for {quest, c} <- @captains, waiting?(ctx, player, quest), do: {:hide_from, player.guid, at_helm(ctx, c)}
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
 
   @impl true
   def on_remove_from_map(%{guid: guid}, _ctx),
@@ -177,6 +192,9 @@ defmodule BezgelorWorld.Scripts.CrashedShipCaptains do
     do:
       Context.quest_state(ctx, guid, quest) == @accepted and
         match?([0 | _], Context.quest_objectives(ctx, guid, quest))
+
+  defp at_helm(_ctx, %{helm: nil}), do: []
+  defp at_helm(ctx, c), do: units(ctx, c.waits, c.helm)
 
   defp units(ctx, creature, at),
     do: for(u <- Context.creatures_in_range(ctx, at, 5.0), u.creature_id == creature, do: u.guid)

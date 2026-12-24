@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Zone.CrashedShipCaptainsTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Scripts.CrashedShipCaptains
 
   for {quest, c} <- CrashedShipCaptains.captains() do
@@ -32,15 +33,59 @@ defmodule BezgelorWorld.Zone.CrashedShipCaptainsTest do
       {:ok, _} = Instance.quest_command(zone, guid, {:complete, quest})
       mine = fn -> for u <- creatures_of(zone, c.runs, c.lower_at, 100.0), u.spawn_def[:only_for] == guid, do: u end
       assert eventually(fn -> mine.() != [] end, 5_000)
-      assert eventually(fn -> mine.() == [] end, 30_000)
+      gone_by = List.last(c.off)
+      assert eventually(fn -> Enum.any?(mine.(), &(Context.distance(&1.entity.position, gone_by) < 1.5)) end, 30_000)
+      assert eventually(fn -> mine.() == [] end, 10_000)
+    end
+
+    for {steps, how} <- [{[:step], "after the talk"}, {[:step, :complete], "with every step done"}] do
+      test "#{quest}: dropped #{how}, he cowers there again" do
+        quest = unquote(quest)
+        c = unquote(Macro.escape(c))
+        {zone, guid} = aboard(quest, [0, 0, 0, 0], c.at)
+        [waiting] = creatures_of(zone, c.waits, c.at, 5.0)
+        hidden? = fn -> MapSet.member?(Instance.hidden_units(zone, guid), waiting.entity.guid) end
+
+        for step <- unquote(steps) do
+          command = if step == :step, do: {:step, quest, 1}, else: {:complete, quest}
+          {:ok, _} = Instance.quest_command(zone, guid, command)
+        end
+
+        assert eventually(hidden?, 5_000)
+        Instance.quest_abandon(zone, guid, quest)
+        assert eventually(fn -> not hidden?.() end, 5_000)
+      end
     end
   end
+
+  test "the Vaxul at the helm is out of view while he is to be found on the upper deck" do
+    c = CrashedShipCaptains.captains()[8823]
+    {zone, guid} = aboard(8823, [0, 0, 0, 0], c.at)
+    [helm] = creatures_of(zone, c.waits, c.helm, 5.0)
+    hidden? = fn -> MapSet.member?(Instance.hidden_units(zone, guid), helm.entity.guid) end
+    assert eventually(hidden?, 5_000)
+
+    {:ok, _} = Instance.quest_command(zone, guid, {:step, 8823, 1})
+    assert eventually(fn -> not hidden?.() end, 5_000)
+  end
+
+  test "8539: the jump is done on the lower deck, not at the ship's door" do
+    {zone, guid} = aboard(8539, [1, 1, 0, 0], {1476.0, -1531.0, -4152.0})
+    Instance.player_moved(zone, guid, {691.1, -1009.3, -4120.0}, nil)
+    Process.sleep(1_000)
+    assert objectives(8539) == [1, 1, 0, 0]
+    Instance.player_moved(zone, guid, {1486.6, -1530.8, -4152.1}, nil)
+    assert eventually(fn -> match?([1, 1, 1, _], objectives(8539)) end, 5_000)
+  end
+
+  defp objectives(quest), do: MemoryStore.dump(Process.get(:character)).quests[quest].objectives
 
   defp some([]), do: nil
   defp some(list), do: list
 
   defp aboard(quest, objectives, at) do
     id = 77_700 + System.unique_integer([:positive])
+    Process.put(:character, id)
     MemoryStore.reset(id)
     on_exit(fn -> MemoryStore.reset(id) end)
     MemoryStore.save_quest(id, %{id: quest, state: 1, flags: 2, objectives: objectives, reset: nil})
