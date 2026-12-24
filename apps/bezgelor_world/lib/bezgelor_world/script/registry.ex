@@ -221,8 +221,22 @@ defmodule BezgelorWorld.Script.Registry do
             kind: :map
           }
 
+    # The objects that show a story panel when used (designed_object_panels.json, BezgelorWorld.ObjectPanels).
+    panel_bindings =
+      for %{creature_id: creature_id} = panel <- BezgelorWorld.ObjectPanels.all(),
+          do: %{
+            type: :creature,
+            id: creature_id,
+            module: BezgelorWorld.Scripts.ObjectPanels,
+            args: panel,
+            source: "designed_object_panels.json",
+            name: "ObjectPanels(#{creature_id})",
+            kind: :creature
+          }
+
     {boss_bindings ++
-       encounter_bindings ++ talking_head_bindings ++ escort_bindings ++ chase_bindings, world_bosses}
+       encounter_bindings ++
+       talking_head_bindings ++ escort_bindings ++ chase_bindings ++ panel_bindings, world_bosses}
   end
 
   defp boss_binding(slug, boss) do

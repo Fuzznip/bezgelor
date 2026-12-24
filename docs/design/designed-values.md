@@ -271,6 +271,23 @@ Within each area the most gameplay-relevant entries come first.
   that analogy; no client code or retail record says which rows retail hit with.
   Where: `spell/telegraph_rows.ex` `hit_areas/2`. Status: designed (a retail
   recording or combat log of Crushing Rush would settle it).
+- **A player's Multiphase cast keeps its field rows where it began.**
+  TelegraphDamage rows with targetTypeFlags 0x8 are placed, in every phase,
+  where the caster stood and faced when the cast started; rows on the caster
+  (0x1) or on a target (0x2) are placed at each execution, as before. Tier 8 Bum
+  Rush (58512) Snares with four 5 m segments, one per phase, 0 to 15 m ahead of
+  the start, and moves the caster 20 m in the first: placed again at the caster,
+  the other three lay past the landing point and the foes in the middle of the
+  rush were not Snared. The rule also holds the waves of Medic's Fissure (41844)
+  and Annihilation (41625, 41627) in place while the Medic walks. A foe where two
+  segments meet is taken in both phases, and Snares do not add up. Basis: the
+  client draws the 0x8 rows at the spell's field position (0x140541130 ->
+  0x140543630, mode 3;
+  docs/research/2026-10-21-ground-targeted-casts.md), which ServerSpellStart
+  gives as the caster's place at the start. Where: `spell/caster.ex`
+  `field_rows_at_origin/5`; tests `test/spell/field_position_telegraphs_test.exs`.
+  Status: derived (the client's placement); that the server hit there too is
+  inferred.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision
@@ -340,6 +357,17 @@ Within each area the most gameplay-relevant entries come first.
   at 100%. This composition has not been verified against retail damage.
   Where: `spell/damage_calculator.ex`. Status: client (identified rows),
   designed (composition).
+- **Tier 8 Bolt Caster's shield pierce halves the shield's share of a hit.**
+  Between 30 and 70 Volatility its damage row 179055 holds 0.5 in
+  `dataBits05`, which tooltip 489703 prints as "pierces 50% shields". The
+  share the shield takes (ShieldMitigationMax, property 175) is multiplied by
+  `1 - pierce`, as armor pierce does with mitigation, and health takes the
+  rest: 25% to the shield and 75% to health where the shield takes 50%. The
+  size of the hit does not change. Other rows keep `dataBits05` unread, since
+  no tooltip prints it for them. This formula has not been verified against
+  retail damage. Where: `spell/damage_calculator.ex` `apply_shield/2`,
+  `@shield_pierce_effects`. Status: client (row and amount), designed
+  (formula).
 - **Vigor scales rolled damage by `1 + health_fraction × vigor_bonus`.**
   Build 16042's `GetVigor` (`0x14064b820`) gets a multiplier from GameFormula
   1244, RatingVigor (57) and BaseVigor (196), then displays its difference
@@ -687,10 +715,31 @@ Within each area the most gameplay-relevant entries come first.
   (not blocked by interrupt armor, not resisted away), the caster casts the named spell at it as a proxy, and the
   ForcedMove rules of `Spell.SupportEffects` move it (kind 9 stops 1.5 m short of the caster; kind 4 and 12 push it
   away). A spell with a ForcedMove row of its own on its targets is left alone (20 rows), and players are not moved.
-  The named spells of kind 3 (46 Pull rows: Stalker's Collapse, the "Generic Pull - N m" spells) move nothing yet,
-  because the server has no reading of kind 3 on a unit other than the caster. Basis: the tables (the named spells'
+  The named spells of kind 3 (46 Pull rows, the "Generic Pull - N m" spells) move nothing yet, but for Tier 8
+  Whirlwind's and Collapse's (below), because the server has no general reading of kind 3 on a unit other than the
+  caster. Basis: the tables (the named spells'
   names and rows) and the client function above; who casts the move in retail is not in the data. Where:
   `Spell.AuraEffects` `cc_move/6`. Status: designed, not checked in a client.
+- **Regenerative Pulse casts its cooldown window from Tier 4 and its Spell Power at Tier 8** (2026-12-23, issue 2911).
+  Text 506197 says the cooldown is only triggered by a second cast within the duration of row 204584, 5 s. That row
+  belongs to Spell4 78082, which also sets shared cooldown 217 to 0. Spell4 83946 casts 78082 while the caster is not
+  under it (Prerequisite 36533), or 78083, which removes it, while the caster is (36534). Text 506198 restores the 6
+  Spell Power of row 205154 (Spell4 78232). No client row casts 83946 or 78232. The server casts them on the caster
+  each time the ability executes, normal or surged, after its cooldown has started: 83946 from tier index 5 (Tier 4) and
+  78232 from tier index 9 (Tier 8). So the first cast's cooldown starts and is set to 0 at once, and a second cast
+  within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
+  from the client. The window keeps its original deadline across a map change, following the same rule as the
+  ability cooldown. The transfer rule, link and timing of the link are designed and have not been checked in a client.
+- **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
+  490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
+  or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
+  (32714; 117263) of the same tier. No client row links the two: the one row that names an Absorb is 179343 of "Delay
+  Death" (70562), which nothing casts. Ours: the Engineer casts the Absorb on themselves when the Defense's time is up,
+  within the zone's 250 ms aura sweep or as a new Defense replaces one whose time was up. A Defense removed early
+  (Stun, Knockdown, a cancel, death) or renewed before its end gives none. 70562 stays uncast: no tooltip of the
+  ability speaks of surviving a fatal hit. Where: `Spell.DesignedLinks.on_expire/1`, `Zone.Instance` `expiry_casts/3`.
+  Status: client (spells, amounts, durations, "on expiration"), designed (the link, and which ends count), not checked in
+  a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
@@ -699,17 +748,34 @@ Within each area the most gameplay-relevant entries come first.
   The Tier 8 channel (48302) casts it once, with its first pulse. Its CCStateSet row 210012 is the only Pushback
   (17) that names a Pull (CCStateAdditionalData 309, state 18). That row names Spell4 53596, a ForcedMove of kind 3.
   The foe travels up to 10 m toward the Warrior and stops 1.5 m short. Interrupt armor blocks only the pull.
-  Other kind 3 pulls still move nothing. See `Spell.DesignedLinks.on_cast/1`, `Spell.AuraEffects.cc_move/6` and
-  `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from the client. The link, timing,
-  direction and stop are designed and have not been checked in a client.
+  Other kind 3 pulls still move nothing, but for Collapse's (next entry). See `Spell.DesignedLinks.on_cast/1`,
+  `Spell.AuraEffects.cc_move/6` and `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from
+  the client. The link, timing, direction and stop are designed and have not been checked in a client.
+- **Collapse pulls its foes to the Stalker, and a Root that follows a Pull lands at its own delay** (2026-12-23, issue
+  2911). Texts 320951 and 514611 to 514618 say Collapse pulls the furthest foes. Its Pull row (no delay) names Spell4
+  72356 "Generic Pull - 10m", the same ForcedMove of kind 3 as Whirlwind's 53596 but for `dataBits05`; it moved no one.
+  Ours: it moves a foe as Whirlwind's does, up to 10 m toward the caster, 1.5 m short. The other spells whose Pull
+  names 72356 move their targets the same way: Levian Bay's Collapse 77946, creature spells 72527 and 73118, and
+  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisher Bot's Strobe aura). No live
+  caster was found for the last three: no effect row casts 39917 or 56076, and only test and deprecated Engineer spells
+  lead to 42870 (through 41348).
+  From the fifth tier in the tables (59963) Collapse also has a Root of 1500 ms at 700 ms, and Grapple's Root of
+  1200 ms is at 532 ms with its Pull at 266 ms. A timed Root in a spell with an earlier Pull row is put on at its own
+  `delayTime`, for its `durationTime`, instead of with the cast (`late_cc/2`, next entry); armor and resistance are
+  still settled at the cast, and a foe that dies before then is not rooted. Collapse's Root ends when it did before
+  (2200 ms after the press); a pressed Grapple's ends at 1732 ms, not 1466, because its cast goes out at the press.
+  Basis: the Spell4Effects rows and those texts. Where: `Spell.SupportEffects` `@ahead_pulls`, `Spell.Caster`
+  `root_after_pull/2` and `land_later/4`. Status: the delays, durations and 10 m are reference; the direction, the stop
+  and the limit to a Root after a Pull are designed, not checked in a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that
   much early. Grapple's Pull is at 266 ms and its Root (1200 ms) at 532 ms: the Root held the creature from the cast to
   1200 ms, 934 ms after the pull, not 1200. The client times an effect as the row's delay plus its duration
   (docs/research/2026-12-06-buff-time.md); ours: the state lasts `durationTime` plus the row's delay beyond the earliest
-  (Grapple's Root 1466 ms from the cast, 1200 ms after the pull). A row at the earliest delay (Kick's Knockdown) is
-  unchanged. Basis: the Spell4Effects rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
+  (Incapacitate's state, 4000 ms at 400 ms, 4400 ms from the cast). A row at the earliest delay (Kick's Knockdown) is
+  unchanged. Since 2026-12-23 Grapple's Root lands at its own delay instead (entry above). Basis: the Spell4Effects
+  rows and the client's effect time. Where: `Spell.Caster` `late_cc/2`.
   Status: designed, not checked in a client.
 - **A lasting spell's periodic Proxy at the units round its holder; the proximity AMPs give their buff** (2026-12-12,
   player report 2504). The Medic AMP Danger Zone's augment spell (58912, tooltip 533200: "While within 8m of a foe gain
@@ -841,6 +907,19 @@ Within each area the most gameplay-relevant entries come first.
   `BezgelorWorld.Spell.DesignedLinks` `on_start/1` and `tier_passives/2`, `Spell.Caster` `tier_passives/5` and
   `launch_passives/4`, `Zone.SpecHooks` `press_passives/1`. Status: client (spells, procs, amounts, durations),
   designed (the link, its moment and its end with a loadout change), not checked in a client.
+
+- **Quick Draw's Tier 4 Swiftness and Tier 8 Empower** (2026-12-23, issue 2911). Text 506142: "Each hit grants a
+  Swiftness for $(eff=84403.durationMS)s", the row of "Quick Draw - Speed Buff" (Spell4 38940: 20% for 1 s). Text
+  506143: "On channel end, grants an Empower for $(eff=177990.durationMS)s", a row of "Quick Draw - Damage Dealt
+  Buff" (70264: 5% for 6 s). No row of Quick Draw casts either. The one row that casts 38940 (95816) is in the
+  deprecated Precision Fire (34606), which has a damage row of its own and is not used. Ours: from tier index 5 (Tier
+  4) up, normal or surged, each of the three shots whose damage lands on a unit casts 38940 on the Spellslinger, once
+  however many units it strikes; a shot that strikes nothing or is deflected gives none. From tier index 9 (Tier 8)
+  up, the cast's last phase, at 1000 ms, casts 70264, hit or not; a cast stopped before it gives none. The shots'
+  own damage is unchanged. Where: `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `on_finish/1`, `Spell.Caster`
+  `hit_links/4` and `cast_on_hit/4`. A timed shot waits for its first landed impact. Sentinel can deflect all three
+  shots as one attack (see Sentinel's Guard below). Status: client (spells, amounts, durations, texts), designed
+  (the link and its moments), not checked in a client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
@@ -1463,7 +1542,9 @@ Within each area the most gameplay-relevant entries come first.
   the caster, as the cast's primary target (ServerSpellStart's and ServerSpellConfirmCast's
   PrimaryTargetId; the client sends missiles with targetFlags 0x2 to it, 0x140545760, so Fear
   Fetish's water ball flies to the point). Ours: it goes when its cast's ServerSpellFinish goes
-  out or the cast ends without running (retail's lifetime is not in the data), and at the latest
+  out, or as long after it as the client draws a circle of a cast proxied at it (GOOP Cannon's 69964, 1 s; the client
+  draws such a circle only at a unit it knows), or when the cast ends without running (retail's lifetime is not in the
+  data), and at the latest
   **60 s** after it appeared (a caster who left); no telegraph or AoE takes it, it is not among
   the units a spell is said to have hit (quest SpellSuccess), and the casts its cast proxies at it
   carry it and the point on. 255 bases name an ordinary creature instead (`CreationTypeEnum` 0),
@@ -1471,7 +1552,7 @@ Within each area the most gameplay-relevant entries come first.
   its Creature2's type (derived: captured units have the type their Creature2 names), kept at the
   point's height, and neither fights nor is attacked (ours). Basis: docs/research/2026-10-21-ground-targeted-casts.md, "The
   field unit". Where: `spell/field_unit.ex` (`@max_lifetime_ms`), `spell/caster.ex`
-  `field_unit/4`, `field_unit_gone/1`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
+  `field_unit/4`, `field_unit_gone/1`, `field_circle_ms/2`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
 - **An area spell takes at most its AoE target count, the units it is for, by its selection rule**
   (bez-l2d4). The data (derived): Spell4 `spell4AoeTargetConstraintsId` names a
   Spell4AoeTargetConstraints row whose `targetCount` the tooltips print as `$(spell=N.aoeTc)`
@@ -1508,6 +1589,16 @@ Within each area the most gameplay-relevant entries come first.
   meaning, from the class tooltips and the patch notes of 2016-03-30, "Now heals the lowest health ally (or self)
   within 35m" for Mending Banner; its name is not in the client). A Proxy row with a number of casts gives them to the
   others the area took first (Epiphany's 88086: "up to 3 allies healed"), and to the caster when one is left: designed.
+- **An area whose ticks put a buff on allies is for whom its own mechanic says** (2026-12-23, GitHub #2911, #2588): a
+  Proxy row with a tickTime, a spell to cast each tick (dataBits01) and no dataBits00 was read as a Proxy of Spell4 0,
+  whose rows harm, so the friendly field of Field Probes (41404, 60454 to 60460: tiers 1 to 8 of the data) took foes and
+  no ally got Beacon. Such a row now counts as neither harm nor heal when the ticked spell's own Spell4TargetMechanics
+  flags say allies (0x8 without 0x10) and its rows are property modifiers and procs aimed at its primary target (0x2),
+  at least one of them a modifier; the area's own mechanic then decides (the field's is 33, flags 0x29: allies, and the
+  caster when inside). It applies to 98 spells, all with an ally mechanic of their own: the eight fields and creatures'
+  buff auras and buffing telegraphs. Healing ticks follow the healing rule below. Signals, pushes and lone procs keep
+  their previous targeting. Basis: the two mechanics and the tooltip ("allies"). Where: `spell/aoe_targets.ex` `ally_buff?/1`.
+  Status: derived (the mechanics), designed (the shape the ticked spell must have).
 - **Warden with no ally in its line stands at the line's end** (2026-12-19, GitHub #1126). The patch notes of
   2016-08-15 (wiki copy): "It is now a line target and will attach a Warden to the end of the line or the ally with the
   most missing health", healing 15.7% Support Power every second for 10 s, as the client's 36660 does. The press 33392
@@ -1594,9 +1685,8 @@ Within each area the most gameplay-relevant entries come first.
   only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
   rule: it changes 62 spells, among them Rejuvenator's fields, the field of Field Probes at tier 8
   (60461), the Dawngrazer heal auras, 57412, 60923 and 61234. Basis: derived; the Spell4TargetMechanics
-  flags of all 62 say allies. Rows whose ticked spell does more or other than heal are read as before,
-  so the fields of Field Probes below tier 8, whose ticks give no heal, still take foes though their
-  mechanic says allies. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
+  flags of all 62 say allies. The fields of Field Probes below tier 8 give Beacon under the
+  separate rule for buffs above. Where: `spell/aoe_targets.ex` `proxy_kinds/2`. Status: designed.
 - **A Heal row due as its spell's own heal over time ends lands once, at that end**: Rejuvenator
   tier 8 (77067, row 200123: a Heal at 3000 ms beside a 3000 ms heal over time) is cast again by
   its field every 500 ms. Only the last accepted application in the shared slot can deliver
@@ -2124,6 +2214,17 @@ Within each area the most gameplay-relevant entries come first.
   the hit on 10 foes round the target (34589). Basis: tooltip 465895, which names 34589, 49502 and the damage row 71574
   of 35548. The hit area is the spells' 7 m circle (TelegraphDamage 675). Where: `spell/designed_links.ex`. Status:
   derived (the link, the numbers of the rows).
+- **The Diminisherbot's Strobe casts what its tooltip says** (#2911). Its button commands the bot to its target
+  ("Strobe - Move", Spell4Base 47622), and the client's rows end there. Two links are restored, each in the tier of the
+  spell before it: the move casts "Strobe - Base" (27143: 42958, 56039-56046), which proxies the damage channel (42963,
+  56048-56055: 5 foes within 10 m, a pulse every 1 s for 4 s), and that casts "Strobe - Aura" (35782: 55049,
+  56064-56071), the Snare on 5 foes within 10 m for the spell's 4 s. Basis: tooltip 390920 and one per tier, which name
+  the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
+  spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
+  client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
+  walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
+  Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
+  designed (the order of the links, and who the field Snares), not checked in a client.
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's
@@ -3368,6 +3469,18 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Hazards
 
+- **The puddle of a Poison Barrel** (Creature2 21627, `Scripts.PoisonBarrels`): Hazard 50 "Poison". A [recording of
+  the live game](https://www.youtube.com/watch?v=wnkfPYwQB28&t=1185), 2014-10-03, shows its meter at five barrels: from 0,
+  5 % more every half second (rate 1 of 20), the spells of its thresholds at 1 % and 60 % (29021, 29022), all gone as
+  the player walks out. A full meter hurts every half second: spell 29025, "Suffering 425 magic damage every 0.5s", with
+  the regeneration debuff 40375. A [beta recording](https://www.youtube.com/watch?v=GSE2S4qVyqo&t=273) has its lines in the
+  combat log, 322 to 373 magic damage at level 17: 425 after a hit's spread (95-102 %) and the player's magic
+  mitigation, taken from the health and not from the shield. (Those numbers lie further apart, 1.16 times, than our
+  spread allows, 1.07. The beta's spread seems to have been wider: the GOOP Cannon's ticks on one creature,
+  [101 to 121](https://www.youtube.com/watch?v=RmmguYW-61w&t=294) a month earlier, show the same. The usual spread stays, as a
+  retail recording's gathering pulses, 383 to 410, fit it.) The radius is **5 m**: on the recording the player stands with
+  the barrel's key shown and no meter, and has it a step further in. Status: reference (the meter, its spells, the
+  damage), derived (the row's tie to the barrel, the spread), designed (5 m).
 - **Idle hazard units cast while a player is in reach.** Lasers, traps and
   falling rock are at peace with players or drawn as objects, and cactoids are
   hostile but have no attack of their own, so they never enter a fight and never
@@ -4097,6 +4210,17 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
+  the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
+  Buff" (Spell4 70508): Shield Mitigation (property 175) +25% for 6 s, only in combat (Prerequisite 903). Text 491787
+  reads "Engineer - Obstruct Vision - T4" (70543) and row 199194: 1 Interrupt Armor (76767) for 3 s to the Engineer and
+  the 4 closest allies within 10 m (Spell4AoeTargetConstraints 496). Ours: each is cast once when the ability executes,
+  hit or not, from displayed Tier 4 (Spell4 tier index 5) up. 70543 has no telegraph and its target mechanic (7) starts
+  the area at the caster, so its point is where the Engineer stands. Allies are chosen as for any ally area, so a
+  friendly creature or the Engineer's own bot in range can take one of the 4 places. Where: `Spell.DesignedLinks`
+  `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
+  links and their moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.
@@ -4255,6 +4379,16 @@ table or NF data has drop rates) and **to tune**.
 - **Pulse Blast casts "Add 15 Volatility" (Spell4 42148)** when its last phase
   executes. The tooltip names it but no table links it. Where:
   `spell/designed_links.ex` `@links`. Status: designed.
+- **Pulse Blast casts its Tier 4 and Tier 8 bonuses** (2026-12-24) with its last hit, as its 15
+  Volatility. Client: text 491161 gives 5 more Volatility between 30 and 70, effect 178842 of
+  "Add 5 Volatility" (Spell4 70453), whose own prerequisite 38896 holds in combat from 30 through
+  70 Volatility or under a suit aura (Spell4Group 503); text 491180 gives an Empower, effect 178844
+  of "Pulse Blast - T8 Buff" (42277): 9.5% damage for 6 s. No live row casts either spell. Ours:
+  the links, from tier index 5 (Tier 4) and 9 (Tier 8) up; the range is checked before the blast's
+  own 15 is added, so a blast from 20 Volatility gets no extra and one from 70 does; and the
+  Empower comes whether or not the blast hits. Where: `spell/designed_links.ex`
+  `@pulse_blast_bonuses`. Status: client (spells, amounts, range, duration), designed (the links,
+  their moment and order), not checked in a client.
 - **`!character resource <vital> <amount>`** (GM) edits a class resource. Not
   in NF. Where: `handler/client_chat_handler.ex`. Status: designed.
 
@@ -4536,6 +4670,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Objectives with flag 0x200 are not dynamic and count every kill the same (Crash Site Chaos 4947, count 8: 12.5% a
   kill, observed). Where: `BezgelorWorld.Quest.KillCredit`, `QuestLog.apply_progress/3`. Status: reference (weights and ratio), designed (the scale
   0.27 per count, fitted to one quest, holding for two more; rounding up).
+- **Objects that show a text** (2026-12-24, GitHub #3317, report 3713). The client has 2,413 story panels ready made
+  (StoryPanel: the text, the window, how long it stays, its style), and no table says which object opens which. A
+  recording of "Housing of the Future" in Thayd (9160; Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg)
+  and one in Illium (9159; FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50&t=791) show the four signs
+  of each exhibit open rows 2291 to 2294 as the Reading Sign cast ends, each for 10 s or until the next.
+  These objects can now open their row for the player who uses them, or talks to them, with the row's own values: the
+  signs of both exhibits (54400, 54401, 54403, 54404; 65296 to 65299), Toric's seven books and his schedule in
+  "Vigilance" (6604), the three Radiant soldiers of quest 6649, the Dominion Medical Kit and the Stolen ICI Speeder of
+  quest 6045, the eight statues of Illium's Luminous Gardens and the seven exhibits of the Explorers Union in Sylvan
+  Glade. Where: `designed_object_panels.json` (one record per object with its basis), `BezgelorWorld.ObjectPanels`,
+  `Scripts.ObjectPanels`. Status: reference (the signs of both exhibits), derived (the others: the text names the
+  object).
+  The panel before it is closed first (ServerStoryPanelHide): the client's StoryPanel add-on keeps the timer of a panel
+  that is replaced, which then closes the new one early (in our client a panel opened 5 s after another was gone after
+  5 s; in the recordings each text stays for its 10 s or until the next).
+  Left out, because the text does not settle the object or the moment: the Fallen Surveyors (26656 to 26658, quest
+  5970: three units, three rows 1784 to 1786), the Low-Powered Datachrons (39422 to 39425 and 43113 to 43116: "The
+  datachron's battery dies...", 2038, follows a message no table ties to them), the Torine Pumera Relic (29736, row
+  1827, "You feel a shift in the cavern's atmosphere": one relic or all of them), the holoplayers of quest 2599 (row 424
+  speaks of a datachron), the world boss Information Terminals (72080 and 72082, two rows each), the Ship Log of
+  Farside (28790, two entries), Redmoon Propaganda (67658, five rows, no spawn), the terminals of rows 1945 to 1950 (no
+  unit found) and the things of Lightreach Mission a Scientist scans (rows 1853 to 1858: no activate spell).
 - **Exile Status Report in Greyshore** (2026-12-11). Creature2 51022 says "Read" and its activate spell is gated
   on completing "Girrok Ate My Status Report" (8964, Prerequisite 20950). The cast now shows the authored Greyshore
   report (LocalizedText 464282) to the reader only. A default story panel tagged Paper for 10 seconds is our choice, based
@@ -5088,6 +5244,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   pressing one unit N times. Where: `quest/quest_log.ex`
   `objective_update_by_unit/4`, `zone/player_quests.ex` `creature_event/3`.
   Status: designed.
+- **The barrel that gives "Little Barrels of Death" counts as the quest is accepted**
+  (`Quest.GiverCounts`). A [recording of the live game](https://www.youtube.com/watch?v=wnkfPYwQB28&t=1192), 2014-10-03,
+  shows the quest (5265) enter the tracker with one barrel done, of the five the step asked for then (20 % each). The
+  client's table asks for four; that the giver counts there too is assumed. The unit is the nearest giver within **8 m**
+  of the player: the accept does not name it, and the client's dialog reaches 6 m. A quest accepted with no barrel that
+  near, or through a share, starts at 0. Not a rule for every object that gives a quest about itself: "Release the
+  Hounds" (4948) starts at 0 % on [its recording](https://www.youtube.com/watch?v=T9pAQAlpZ3Q&t=240). Status: reference
+  (5265 counts, in 2014), designed (the same with a count of four; 8 m; a start at 0 without a barrel or through a
+  share).
 - **A spent unit stays hidden for that player** (bez-g3x, widened): after an
   activation (not a conversation) the unit is destroyed in the player's view
   and the connection keeps it in a hidden set the creature view sync honours,
@@ -5121,8 +5286,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   A unit whose activate spell plays a visual on it (a Fluff row on the target with a duration of
   up to **2 s**; the limit is ours) is hidden no sooner than that after its use: the cocoons of "An
   Eight-Legged Heel-Turn" (56175 and 56364) after 1 s.
+  The hit of a SpellSuccess step's spell does not spend a unit the player can fight (`foe?/4`; player report 3709,
+  "GOOPed!" 6975): the hit can count, and the unit can still leave by its death or by a DespawnUnit row of the spell
+  (35436 of 6647). A [beta recording](https://www.youtube.com/watch?v=32X1tSERU98&t=181), 2014-01-17, shows an N22
+  Protector hit by the GOOP Cannon with the quest's kills done: it stays and fights. This replaces two exceptions by
+  spell (30832, 34435). No foe in this sense: a hazard (`Zone.Hazards`: the Strain Mines of 8939 and 8940); a unit that
+  is dead when a spell hits it that does no damage, nor the ability that casts it (Spell4 38090 on the dead Augmented of
+  7090 and 7091); and a unit whose faction the spell sets with no duration (43164 on the Defiled Protectors of 8604),
+  since the zone sets the faction of players only. The hit can spend these.
   Where: `Spell.Caster` `unit_activated/3`, `zone/instance.ex`
-  `hide_spent_unit/4`, `show_gate_changes/5`, `protocol/creature_view.ex`. Status: designed.
+  `hide_spent_unit/4`, `show_gate_changes/5`, `credit_spell_success/4`, `foe?/4`, `protocol/creature_view.ex`. Status:
+  designed.
 - **A door is never spent: a unit whose own activate spell moves the player stays in view** (2026-12-15, report 2757
   on 1.2.3, "Portside of Starboard" 5578, Whitevale). The Hull Door of Fortune's Fool (24438, Spell4 38645: Activate and
   Teleport to WorldLocation2 17979) credits "Enter the Fortune's Fool through the hull door" (8232) and was then hidden
@@ -5270,6 +5444,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   being at the marker, as every EnterArea is. Making it a ride had left it to the ride alone, and a player who walked
   there got nothing. It is the only EnterArea among the ride objectives; the other nine stay ride only. Where:
   `Quest.ObjectiveRules.location_objective?/1`. Status: derived (the type's own rule), no switch.
+- **Walking into the Housing of the Future completes the optional steps on the way to it** (2026-12-24, quests 9160 and
+  9159, GitHub #3317). In a recording of Thayd's quest, 9160 (https://www.youtube.com/watch?v=73ba5XMFOCg, 0:14 to 0:21) the
+  player takes it from the Housing Specialist at the exhibit's door and walks in: "Speak to a friendly Protostar Housing
+  Representative" and "Take the Protostar Tram" leave the tracker together, and are announced as completed in that
+  order. The place is the marker of the next step, the displays: WorldLocation2 45178 (radius 60) in Thayd and 45177
+  (69) in Illium, whose edges lie 11 and 12 m inside from the Specialist, where the recording's player then was. Only
+  these four steps (16550, 17643; 16551, 17644) have such a place. Where: `designed_quest_areas.json`
+  (`"skipped": true`), `ObjectiveRules.skipped_at?/3`. Status: derived (that it happens: seen; the place: read from the
+  marker; Illium: from Thayd).
 - **The Protostar Trams of "Housing of the Future" carry their rider** (2026-12-15, quests 9159 and 9160, GitHub
   #1061, report that the tram went from view when used and gave no ride). The four trams of Thayd (54143, 54179,
   54192, 54193) and the three of Illium (54251, 54252, 54254) are units with an activate spell (Spell4 60912) and
@@ -5602,11 +5785,66 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **"Secure the Flank Points" listed** (2026-12-19, issue 963, reports 1539, 1728, 2078, 2079, 2584, 2628, 3036):
   Gates of Fire, Exile 8054 QuestObjective 14573 and Dominion 7664 QuestObjective 14042, are Unknown10 objectives of
   count 3 whose TargetGroup (7796 / 7797) holds only the Flank Point (40419 / 38456), a plain unit with no activate
-  spell, prompt or gossip, so the client offers nothing on it and the step never advanced. Its three designed spawns
-  per side stand on the step's markers. Coming up to a Flank Point (the approach reach, 4 m past its hit radius)
-  secures it, once per point. The seventh and eighth entries of the list. Not retail evidence: how retail secured the
-  points is not in the client tables. The tank ride before it ("Call in Flank Tank" 61038, a client-side script) is
-  not part of this. Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed, not checked in a client.
+  spell, prompt or gossip, so the client offers nothing on it and the step never advanced. Its six designed spawns
+  per side stand on the places of the step's QuestDirection (the next entry). Coming up to a Flank Point (the approach
+  reach, 4 m past its hit radius) secures it, once per point. The seventh and eighth entries of the list. In the Flank
+  Tank this is what recordings show (the next entry); that a point also counts on foot is ours.
+  Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed (on foot), client check pending.
+- **Flank Tanks (7664 "Gates of Fire" Dominion, 8054 Exile; GitHub #963).** Evidence: three recordings of the whole quest,
+  two of the Dominion's (2017, https://www.youtube.com/watch?v=KAH4XsSM9j0&t=520; 2018,
+  https://www.youtube.com/watch?v=nKEc9a2ni2E&t=775) and one of the Exiles' (2015,
+  https://www.youtube.com/watch?v=JKVI6a_HhBw&t=2860), and the rows tagged with the quests: the tanks to use 38462 / 40234
+  (captured), the vehicles 38378 / 40233, the bars 364 / 446, Tank Stomp 42050, Tank Root 40961, the Corrupted Root 54698, the
+  Desolate Leacher 54697, Call in Flank Tank 61038. The quest tags in their names join
+  the tanks to use with the vehicles.
+  - *The way there (reference).* The use fades the screen to black and shows the player in a tank of their own 1.6 to 2 s
+    later. The place is WorldLocation2 32352 for the Exiles: an add-on in the recording shows 96, 185 and 276 m to the three
+    markers, that row's distances to the metre. The Dominion's, 30567, is the one row of that kind there (derived).
+  - *A vehicle that fights (reference; its health and stats derived).* The pilot's frame shows the tank's health and the
+    pilot's own does not move, so a hit on the pilot is the tank's (`Zone.Mounts.hit/2`). Its health and stats are those
+    of its Creature2 row at its level (46: 10,046 health, by the formula that gives the Monolith Mauler's captured
+    29,941). Pilots of level 47 and 49 deal the same to the point in the two later recordings, which does not show whose
+    stats count: the damage of the tank's own spells is a share of the target's health. No riding skill speeds it up: it
+    drives 9 m/s. Its own spells are played on it, as on a projectionbot. At no health it blows up, its wreck lies there for
+    some **7 s** (6 to 8 s seen) and the pilot stands beside it with their own health.
+  - *What the client is told of it (reference).* The tank is a Vehicle (entity type 3), not a mount: the client's frame shows
+    a vehicle's health and, for a mount, the pilot's. It is in use (ServerUnitInUse) while somebody sits in it: its Creature2
+    row offers it to everybody on the quest (`prerequisiteIdAnimState` 28413), and the client lit it up round its own pilot,
+    which no recording shows. The vehicle's own exit does not let the pilot out: Call in Flank Tank stays barred on the tracker in the
+    recordings, where our client left the tank by itself to cast it.
+  - *Ring of Fire (reference).* Its two damage rows are for different targets (prerequisites 20339 and 20340): 80% of the
+    target's health, and 20% of the Monolith Mauler's. Recordings show 3,746 on a level 46 Leacher, ours 3,747 before the
+    roll. Two differences are left: the recordings' numbers fall by 5% for a target one level above the tank and rise by
+    as much for one below, a rule no fight here has; and Propane Blast hits 1.27 times as hard there, for no reason found.
+  - *The points (reference).* QuestDirections 352 and 406 list six places a side, of which three are needed; in two
+    recordings the third one secured is not one of the three markers. Each has the Flank Point and its arrow (54696), which
+    share a QuestChecklistIdx, the bit their visibility prerequisites (14858, 15998, 24746) read, so both go once the
+    point is secured. The arrow's model points level; in the recordings it points down from the air, some three times its
+    own width above the point. Ours: **15 m** over the point, fitted to that picture in the client.
+  - *The roots (reference but for the range).* The tank stands still for 15 s (40961) some 19 and 21 m from a point; the
+    warning panel (359551, 448247) stays 5 s; three Leachers come at the first point, four at the second, five at the third.
+    One of nine points passed in the recordings held nobody; here each holds its player once. Ours: the range (**23 m**), that the
+    Leachers appear **8 m** round the tank **1 s** after the roots, and that those left go after **90 s**.
+  - *Tank Stomp (derived).* The client has it as an aura of 3 m that strikes Peeps and Crawlers (TargetGroup 6861) for five
+    times their health. Here each that comes within **4 m** has the pilot cast it again.
+  - *Another tank (reference but for the place and the tank to use).* The quest tracker offers 61038 beside both steps after the ride, red while
+    in a tank. After its 2 s cast the commander answers (523748, 523876) and a tank stands there some **2.5 s** later. It
+    blows up with the quest's last step though nobody is in it. Ours: **8 m** from the player, seen by that player alone; and
+    that the tank to use (38462 / 40234) stays usable while the quest has an unfinished step, and gives a new tank. The
+    refusals (523747, 523875 with a tank there; 523757, 523877 outside the Desolate Highlands) are derived from their texts; that
+    the commander says "You can call in a Flank Tank at your position" (551527, 552934) on coming back to the Highlands
+    without one is a guess: no recording has it.
+  - *Taken out of the Highlands (derived).* "You cannot take the tank out of the area! Return to the Desolate Highlands and
+    call in a new tank!" (523758, 523874): a tank whose pilot is outside WorldZone 2119 or 2687 blows up, with that text.
+    Ours: only when they are still outside **3 s** later, since the Dominion's Monolith Mauler stands some 15 m from the edge,
+    and not while roots hold the tank there.
+  - *Heals, falls and drains (ours).* A spell's heal on the pilot repairs the tank, and a fall costs the tank a share of its own
+    health. A drain of the pilot's health (To the Pain, 41137) is no hit and stays the pilot's, as the health a gained
+    level restores does.
+  Where: `quest/flank_tanks.ex`, `scripts/flank_tanks.ex`, `zone/mounts.ex` (`@fighting_vehicles`),
+  `zone/instance.ex` (`damage_vehicle/4`, `vehicle_hold/2`), `spell/prerequisite.ex` (`@checked_is_creature`),
+  `tools/designed_spawns/generate.py` (`POINTS_OF_DIRECTION`, `POINTED_DOWN`).
+  Status: designed where marked ours; checked in the client on 2026-12-24, both sides.
 - **The Cleansing Fireball of Encroaching Corruption** (2026-12-12, GitHub #1959, report 2548): Spell4 41170 "Cleansing
   Fireball - Q7782" (0.6 s, 20 m, one Activate on its target 1.9 s later) is granted by no table, and the Surface
   Corruption (39082, TargetGroup 4906) that QuestObjective 13987 names has no activate spell, so the step could not be
@@ -6567,6 +6805,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   hits it and everyone who hit it shares its kill, and one held up on its way (a stun) blows up when it reaches the
   wall, up to 20 s late. Before, the four captured units ran once or not at all. Where:
   `scripts/blackheart_detonators.ex`. Status: reference (routes, speed, period), designed (the rest).
+- **The GOOP Cannon's panel ("GOOPed!" 6975, `BezgelorWorld.Scripts.GoopCannon`).** Its spell 69964 signals a server
+  script of retail's (RavelSignal 18189) that we do not have. A beta recording of 2014-01-17
+  ([part 1](https://www.youtube.com/watch?v=RmmguYW-61w&t=286), [part 2](https://www.youtube.com/watch?v=32X1tSERU98))
+  shows a story panel with the hit, for **5 s**: text 483200 for a clone, 483186 for a construct. Nine of the
+  thirteen shots that hit a unit show one. The other four hit 24 to 44 s after the last shot that showed one. Seven of
+  the nine hit 45 s or more after it; the first one of each recording has no known gap. So a player gets no new panel
+  for **45 s**. Status: reference (texts, 5 s), derived (45 s, the default window). Designed: a shot that hits both
+  shows the text of the first unit hit, and one at a Glitchbyte or a Razortusk, which the recording does not show, none.
 - **A spell whose cast group is an ActivateTargetGroup objective's own group is
   its quest ability (Rowsdower at Stake 7000, "Round up some Rowsdowers").**
   QuestObjective 12751 is ActivateTargetGroup (23) on TargetGroup 4015: Rowsdower
@@ -9530,6 +9776,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Checked by `test/bezgelor_world/path/mission_units_test.exs` for the activation missions of the ten worlds it
   loads; 2450, whose target 48878 has no Creature2 row, has none of its units. Status: reference (the
   places), derived (the heights, the panels' props).
+- **A designed unit on a client marker faces as the marker does** (2026-12-24). `tools/designed_spawns` puts many units
+  exactly on a WorldLocation2 row and left them all facing 0, though the row has a facing. Now such a unit takes the
+  row's (`face_as_markers`), unless the tool gives it one of its own: a correction by hand, a map prop, the unit beside
+  it. 248 units turn. Basis: of the captured units that stand on a row with a facing (within 5 mm, visible, turned at
+  all), 600 of 635 face exactly as the row does (103 of 108 NPCs, 337 of 354 objects, 160 of 173 other creatures). Rows
+  that face 0 are left out, they say nothing (177 of 459), and so are datacubes, which spin (6 of 54). Our choice: a unit
+  within 0.15 m stands on the row. Status: derived.
 - **Four names of the Jabbithole import get the right unit** (2026-12-24). The archive does not name a creature's
   Creature2 row, and of the rows with these names the import took the lowest id. Step 7 of
   `tools/spawn_importer/jabbithole_spawns.py` (`WRONG_ROWS`) corrects them. The Transimulator Interfaces of Star-Comm
@@ -12632,7 +12885,8 @@ stated.
   abilities aren't in any table), with a CombatLogMount "dismounted" entry.
   Where: `zone/instance.ex` `damage_player/5` (`dismount_player(..., dismounted_by_damage: true)`),
   guarded by `zone/mounts.ex` `damage_dismounts?/1`. A vehicle whose vehicle bar is how its pilot
-  acts (the rocket bike, below) does not dismount its pilot. Status: designed.
+  acts (the rocket bike, below) does not dismount its pilot, unless the hit destroys it
+  ("Flank Tanks (7664, 8054)"). Status: designed.
 - **Mount ability items at Ability slots 256 and up**, so class abilities keep
   the lower slots (ours are computed, not stored). Where:
   `bezgelor_protocol/ability_packets.ex` `@mount_slot_base`. Status: designed.
@@ -12642,7 +12896,7 @@ stated.
 - **Unlocked mounts are stored as a character collection** keyed by Spell4 id
   (NF stores them as character spells). Where: `BezgelorDb.Collections`.
   Status: NF deviation.
-- **Mount entity stats Health 800, Level 3** are NF's placeholders ("temp").
+- **Mount entity stats Health 800, Level 3** are NF's placeholders ("temp"), but for a vehicle with its own health.
   Where: `server_entity_create.ex` `mount/1`. Status: NF-default.
 - **No riding skill or level requirement, no mount cooldowns, no passengers**;
   `!mount unlock` stands in for item use. Status: designed gap.
@@ -12718,7 +12972,8 @@ stated.
   (reports 2123, 2470). Basis: the bar's abilities are the pilot's only actions and the
   quest asks the pilot to fight from it; retail's behaviour was not captured. The rule is the cast
   rule (`cast_dismounts?/1`) applied to a hit: a hit takes off an ordinary rider, and not a pilot
-  of a vehicle with a vehicle bar. A fall's damage takes the same path, so the pilot keeps the bike
+  of a vehicle with a vehicle bar, unless it destroys one with its own health
+  ("Flank Tanks (7664, 8054)"). A fall's damage takes the same path, so the pilot keeps the bike
   through a fall too. Not changed: a pilot's death still dismounts it; the default attack and item
   use still dismount (not on the bar); a duel's start dismounts both players. No switch. Where:
   `zone/mounts.ex` `damage_dismounts?/1`, `zone/instance.ex` `damage_player/5`. Status: designed.
@@ -14539,6 +14794,23 @@ are in `stormtalons-lair.json` (`script` blocks, labelled) and
 The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
 `Instances.Directory`, `Instances.Manager`; docs/research/2026-10-11-instances.md).
 
+- **A player waits up to 60 s on the loading screen for a zone that is still loading (for each start of it); a zone that answers
+  within 1 s is entered without the wait.** Just after a server start the zones load while the world
+  listener is already open, and the first player into a world started on demand arrives before it has loaded.
+  The entry's own 10 s limit starts after the wait. During the wait the connection answers pings and holds the
+  client's other messages, as many as its own buffer may hold (`max_buffer_bytes`, 1 MiB). Basis: the slowest
+  load logged on the live server since 14 December is 18.9 s (world 51, 2026-12-18; 14.9 s and 15.4 s on 16 and 19 December), and
+  60 s is three times that. 1 s is four zone ticks. Past 60 s the connection is closed, and also when the zone
+  crashes. When an instance is stopped during the wait (a reset), the player is sent back instead, or enters it
+  once it has been started again when the server still has it. Where: `BezgelorProtocol.Handler.EnteredWorldHandler`
+  (`@load_timeout_ms`, `@prompt_ms`). Tests: `travel/enter_loading_zone_test.exs`,
+  `e2e/instance_reset_arrival_session_test.exs`. Status: designed.
+- **Direct zone entry, creature range and info calls share a 60 s loading deadline per instance start.**
+  World 51 can still be loading spawns after 15 s on a cold start. The same allowance as world entry covers
+  that work and the start-up tables. Each operation keeps its own 10 s limit once the zone is ready.
+  A failed load ends the wait, and a replacement instance does not inherit pending calls.
+  `BezgelorWorld.Zone.Instance` sets `@load_timeout_ms` and `@call_timeout`.
+  `bezgelor_world/zone/direct_readiness_test.exs` checks these rules. Status: designed.
 - **Instanced world kinds: World.tbl `type` 1 expedition, 6 adventure, 9 raid,
   10 micro (quest micro-instance), 11 dungeon, 3 PvP, 5 residence, 2 community,
   7/8 warplot; everything else is open world.** Basis: NF `MapFactory` makes 1,
@@ -14553,6 +14825,13 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   20-player raids (the research's `group_size`); the rest are placeholders
   until matching and housing set them. Where: `Instances.Rules` `@max_players`.
   Status: designed (PvP/housing to tune).
+- **A zone started while the server still builds its start-up tables waits up to 25 s for them.** The world
+  listener opens before those tables are built, and a player who comes in then has their zone started at once.
+  After 25 s the zone loads without them and builds what it needs itself, as every zone did before. Basis: on a
+  busy test machine the tables took 7.5 to 22 s in four starts (the "[StartUp]" and warm-up log lines, with the
+  first of them built twice at the same time by the test setup); 25 s leaves the zone more than half of the
+  minute a player waits. Where: `BezgelorWorld.StartUp` (`@zone_wait_ms`). Test:
+  `bezgelor_world/start_up_wait_test.exs`. Status: designed.
 - **Map locks: one instance per group (or per player outside a group), world
   and difficulty; it lasts while the instance does.** Basis: NF keeps a solo
   lock per character and world and leaves the group lock a TODO; WildStar groups
@@ -14772,9 +15051,13 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   `meterChangeRate` and `minDistanceToUnit` are not used. Status: guess.
 - **The dig bar**: the threshold's spell (50, Spell4 44477, ActionBarSet 410,
   the one button "Dig for Treasure!" 44479) is on the player while the meter is
-  at or above 50 (within 25 m of a treasure), and taken off below it, when the
-  step is done, or when the player dies. Status: derived (the threshold and its
-  spell are the table's).
+  at or above 50 % (within 37.5 m of a treasure), and taken off below it, when
+  the step is done, or when the player dies. The threshold is a percentage: the
+  client's window writes the meter in percent of its maximum and draws the
+  threshold's mark at that percentage of the bar (`UI/Hazards/hazards.lua`),
+  and 60 of the 66 Hazard rows with thresholds and a maximum under 100 have one
+  above that maximum (the Game Huntresses: 60, thresholds 1, 70 and 100).
+  Status: derived (the threshold and its spell are the table's).
 - **The dig** (Spell4 44479, ClientSideInteraction 807, its only effect a
   RavelSignal to retail's script): when the cast completes, a player within
   5 m of a treasure gets one Wigwalli Buried Shiny (Item2 27373, the item the
@@ -15738,11 +16021,16 @@ are not listed.
   exhibits of Illium and Thayd (captured units). Basis: the client's texts, "Use the Housing Model hologram to visit your
   Sky Plot" (552554, 552563), "Interact with the handy Housing Model to teleport to your new plot of land!" (232428, 268800)
   and the last step of "Housing of the Future" (QuestObjective 18081 and 18082); its activate spell (Spell4 116) has
-  only an Activate effect. The trip is Recall - House's, without its 10 s cast or its cooldown, and the exit pad leads
-  back to the hologram. A player without a residence stays and gets the chat line of Recall - House; one in combat stays
-  and gets the exit pad's (text 61374). It stays in view after the quest step it counts for. Where:
-  `Scripts.HousingModel`, the script action `:go_home`. Status: reference (what the use does); designed (the arrival
-  point is Recall - House's, the refusals and their texts).
+  only an Activate effect. Recordings of the live quest in both cities (https://www.youtube.com/watch?v=VZJO0GrTV50&t=836,
+  https://www.youtube.com/watch?v=73ba5XMFOCg&t=55) show the rest: as the cast ends the hologram says 248878 ("[NPC Say]
+  Housing Model") and a window asks "Teleport to your home in the sky?" (ClientSideInteraction 469); the quest's step is
+  done before the answer, and a player who says no stays. Spell4 39110
+  ("Teleport to the Skymap - Yes/No - CSI") opens that window, and its HousingTeleport effect is Recall - House's: the
+  trip has no cast or cooldown, and the exit pad leads back to the hologram. A player without a residence who says yes
+  gets the chat line of Recall - House; one in combat is not asked and gets the exit pad's (text 61374). It stays in view
+  after the quest step it counts for. Where: `Scripts.HousingModel`. Status: reference (the line, the window, when the
+  step counts), derived (that spell among the five that open the window: its name), designed (the refusals and their
+  texts).
 - **The pad refuses a player in combat** with text 61374 ("You cannot use this
   teleporter while you are in combat."), the client's own text for teleporters;
   the housing bar's Escape does not check. Status: designed.
@@ -15807,7 +16095,8 @@ are not listed.
   (39274) and the Workbench (46239), their buttons and the units each names. **Chosen:** a difficulty brings
   its three holograms at once, at the level of the player who chose it, on the side of the platform away
   from the computer (17 m), and they go back beyond 30 m; they give no loot and no experience; choosing
-  again replaces them, and Deactivate or the end of the plug removes them. The adventure's and the dungeon's
+  again replaces them, and Deactivate or the end of the plug removes them. The two bars go with the plug
+  too, within 2 s. The adventure's and the dungeon's
   dummy stand in the armoury's west pit and the raids' in its east one, where the older dummies were
   recorded, one at a time in each; they are training dummies (Combat: creatures, "A training dummy"). The
   debuffs go on both. The raid's buffs have no duration, so they end when the player leaves the residence.
@@ -15824,7 +16113,7 @@ are not listed.
 - **The Tiki Lounge (plug 377)** (#1020): the Service Bell (Creature2 45840) and its three bartenders, the
   Lounge Events board (45957) with Speed Dating and Trivia Night, and three drinks. **Chosen:** a lounge opens
   with Mojo behind the bar and a Trivia Night, each time the plug is built or the residence starts; the bell and the
-  board change them, the board also ends the event, and all go with the plug; a bartender greets when chosen,
+  board change them, the board also ends the event, and all go with the plug, the two bars too; a bartender greets when chosen,
   and whoever comes within 6 m of the bell once a minute, with one of their own lines; no line is said while nobody
   is on the plot (25 m); the order and the pace of the evenings' lines (5 to 7 s apart, over
   again), the bell on the ground before the counter and the board before its sign, up to 1.5 m from the metres they
@@ -15915,7 +16204,8 @@ are not listed.
   20 s; the Stalker comes from 8 m away at the player's level and attacks them for two minutes,
   with his threat, a dying line and his line for when he kills the player; the letters use the
   later copies of the client's texts (414915 to 414932). One wish a day for each character at any
-  well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made;
+  well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made, or
+  with the plug;
   a character who has wished is told "The Wishing Well has granted your wish for today. Come back
   tomorrow." by the well and gets no bar; a wish costs nothing. The well unit, a NonPlayer unit
   drawn as the invisible man (21780), stands at eight places around the fountain's centre (its
