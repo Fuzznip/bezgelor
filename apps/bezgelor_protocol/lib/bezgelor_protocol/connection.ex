@@ -368,6 +368,29 @@ defmodule BezgelorProtocol.Connection do
 
   def handle_info({:timeout, _timer, :entry_wait}, state), do: {:noreply, state}
 
+  # The zone the player is in has ended (watch_zone/2). One that failed is started again by its
+  # supervisor with nobody in it, so the player would stay connected and listed as online, in no
+  # zone: the connection ends through its ordinary logout path, and the player logs in again at the
+  # place last known here. A zone that was stopped (an instance reset, an empty instance unloaded)
+  # is BezgelorWorld.Instances' own flow.
+  def handle_info(
+        {:DOWN, ref, :process, _zone, reason},
+        %{session_data: %{zone_watch: {ref, {world_id, instance_id} = key}}} = state
+      ) do
+    state = update_in(state.session_data, &Map.delete(&1, :zone_watch))
+
+    if state.session_data[:zone_key] == key and zone_failed?(reason) do
+      Logger.error(
+        "Zone instance #{world_id}/#{instance_id} ended (#{inspect(reason, limit: 5, printable_limit: 200)}): " <>
+          "disconnecting character #{inspect(state.session_data[:character_id])}, who was in it"
+      )
+
+      {:stop, :normal, disconnect_reason(state, :zone_down)}
+    else
+      {:noreply, state}
+    end
+  end
+
   # Handle packets sent as structs (from handlers)
   def handle_info({:send_packet, packet}, state) when is_struct(packet) do
     {:noreply, deliver_packet(state, packet)}
@@ -1494,6 +1517,32 @@ defmodule BezgelorProtocol.Connection do
   def finish_ability_entry(state), do: state
 
   @doc """
+  Watch the zone the player has just entered (`WorldEntryHandler`), in place of the one watched
+  before. The connection learns of its end (`handle_info/2`, `:DOWN`): a zone that failed takes
+  the connection with it. Must run in the connection process.
+  """
+  @spec watch_zone(map(), pid()) :: map()
+  def watch_zone(%{session_data: %{zone_key: {_world_id, _instance_id} = key}} = state, zone)
+      when is_pid(zone) do
+    state = unwatch_zone(state)
+    put_in(state.session_data[:zone_watch], {Process.monitor(zone), key})
+  end
+
+  @doc "Stop watching the zone (`watch_zone/2`): the player has left it."
+  @spec unwatch_zone(map()) :: map()
+  def unwatch_zone(%{session_data: %{zone_watch: {ref, _key}}} = state) do
+    Process.demonitor(ref, [:flush])
+    update_in(state.session_data, &Map.delete(&1, :zone_watch))
+  end
+
+  def unwatch_zone(state), do: state
+
+  # A supervisor's stop and a zone's own ending are not failures.
+  defp zone_failed?(reason) when reason in [:normal, :shutdown], do: false
+  defp zone_failed?({:shutdown, _}), do: false
+  defp zone_failed?(_reason), do: true
+
+  @doc """
   Take the connection's player out of the world: on logout back to character
   select (the connection stays open) and on disconnect.
 
@@ -1564,6 +1613,7 @@ defmodule BezgelorProtocol.Connection do
     state = flush_latency(state)
 
     state = abandon_ability_entry(state)
+    state = unwatch_zone(state)
 
     update_in(
       state.session_data,
