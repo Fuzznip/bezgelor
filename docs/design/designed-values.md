@@ -22478,8 +22478,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
     client's floor there; three stand on the platforms. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
-  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. The way up
-    from the cargo hold is the client's: the wreck at its north end is a ramp to the main deck.
+  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. No way up
+    from the cargo hold under the main deck is known: the wreck at its north end can be climbed half way in a client, and no
+    recording shows anybody leave the hold. `/c stuck` gets a player out.
   Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
 
 ## The end of the crashed ships
