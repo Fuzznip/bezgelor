@@ -304,6 +304,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
   """
   def start_holdout(state, guid, mission, beacon, effect) do
     key = {:path_holdout, mission}
+    state = drop_unstarted(state, key)
 
     cond do
       ScriptHooks.running?(state, key) ->
@@ -341,6 +342,14 @@ defmodule BezgelorWorld.Zone.PathHooks do
         Logger.warning("[Path] Holdout #{mission} has no plan; not started")
         state
     end
+  end
+
+  # A holdout whose start failed has no state, and nothing of it stands in the zone. It must not hold the mission's
+  # place: everybody after would join a run that never began. (Its `on_unload` has nothing to end either.)
+  defp drop_unstarted(state, key) do
+    if ScriptHooks.running?(state, key) and ScriptHooks.run_state(state, key) == nil,
+      do: Map.put(state, :scripts, BezgelorWorld.Zone.Scripts.remove(ScriptHooks.scripts(state), key)),
+      else: state
   end
 
   # -- Settler ---------------------------------------------------------------------------

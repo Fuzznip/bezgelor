@@ -685,6 +685,15 @@
         "group": "World",
         "credit": "Community contribution"
       }
+    ],
+    "point_releases": [
+      {
+        "version": "1.2.10.1",
+        "date": "2026-12-24",
+        "fixed": [
+          "Soldiers can start holdouts again. Since 1.2.10, a holdout stopped the moment a Soldier began it. One that got stuck this way starts afresh the next time a Soldier uses it."
+        ]
+      }
     ]
   },
   {
