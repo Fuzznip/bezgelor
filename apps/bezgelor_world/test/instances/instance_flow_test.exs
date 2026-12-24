@@ -143,10 +143,11 @@ defmodule BezgelorWorld.Instances.FlowTest do
 
   test "a player above a normal expedition's level is rallied down to it on entry, a veteran run's is not; leaving ends it",
        %{character: character, state: state} do
-    guid = EntityId.player(character.id)
-
+    # (The player's unit id is another one after each change of world.)
     effective = fn {world, id} ->
-      BezgelorWorld.LevelScaling.effective_level(:sys.get_state(Instance.via_tuple(world, id)).player_info[guid])
+      :sys.get_state(Instance.via_tuple(world, id)).player_info
+      |> Map.fetch!(EntityId.player(character.id))
+      |> BezgelorWorld.LevelScaling.effective_level()
     end
 
     {_, state} = log_in(state, character)

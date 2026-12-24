@@ -489,6 +489,8 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
   test "need/greed: every member hears every roll, the winner's own included; a pass is not listed", ctx do
     p1 = player("Greedier", level: 10)
     p2 = player("Greedish", level: 10)
+    # (One of them has changed worlds: the unit id is the character's other one.)
+    BezgelorCore.EntityId.next_player(p2.character.id)
     a = join(ctx.zone, p1, :a)
     b = join(ctx.zone, p2, :b)
     group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 2, loot_threshold: 3, harvest_rule: 0})

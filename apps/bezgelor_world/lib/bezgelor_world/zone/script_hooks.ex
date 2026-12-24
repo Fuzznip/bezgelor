@@ -1077,6 +1077,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   @doc "A script timer fired (`{:script_timer, key, name, token, data}`); stale ones are ignored."
   def timer(state, key, name, token, data, effect) do
+    {name, data} = Scripts.current(scripts(state), {name, data})
+
     case Scripts.take_timer(scripts(state), key, name, token) do
       {:ok, s} -> state |> put(s) |> fire(key, :on_timer, [name, data], effect)
       :stale -> state

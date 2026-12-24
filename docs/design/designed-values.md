@@ -10720,7 +10720,7 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   world entry; another world needs the map load. Where:
   `BezgelorProtocol.Teleport.in_world?/2`. Status: designed.
 - **ServerPlayerCreate is sent once, at login; a world change's map entry leaves it out**
-  (NexusForever sends it on every map entry). Why: the client fires `CharacterCreated` on every
+  (as NexusForever, which sends it when there is no previous map). Why: the client fires `CharacterCreated` on every
   ServerPlayerCreate (0x1403b5f80), which opened the Welcome window after every world change,
   while retail showed it at login only (a recollection of retail play, not a capture). ServerChangeWorld (0x1403b6de0)
   clears only world-bound state (Ability items, location 4; combat pets; action bar shortcuts)
@@ -24363,3 +24363,19 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
 - **Known limit.** A player who is dead when the event starts and wakes in place sees the sky at the next zone change
   or login.
 - Code: `BezgelorWorld.Zone.LiveEventAuras`. Tests: `test/live_events/winterfest_skies_test.exs`.
+
+## The player's unit id changes with the world (2026-12-23)
+
+- **A player's unit has two ids, `0x2000_0000 + character id` and the same with bit 27 set (`0x0800_0000`); every
+  world change (a teleport that does not move the player in place, `Teleport.in_world?/2`; a Holo-Crypt wake is one)
+  switches to the other one.** Why: the client's player frame binds its buff bars
+  when the player's unit is another one than before (`UI/TargetFrame/TargetFrame.lua`, `UnitFrames:OnFrame`), and
+  units compare by id (WildStar64.exe 0x140662550). With one id for the whole session the bars stay empty after the
+  first world change. NexusForever numbers the units of each map from the map's own counter (`BaseMap.cs`), so its
+  players are numbered anew on each map; ours keeps the character readable from the id. Where:
+  `BezgelorCore.EntityId.next_player/1`, called by `BezgelorProtocol.Teleport`. Status: NF deviation (two fixed ids
+  in turn instead of a counter).
+- **A zone the player comes back to renames what it kept under the old id (loot, threat, credit for kills, auras,
+  units that are the player's alone, uncovered discoveries, used event units, scripts, public events) once, at the
+  entry.** Why: the zone's records are keyed by unit id. Where:
+  `BezgelorWorld.Zone.ReturningPlayer`. Status: designed.

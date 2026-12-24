@@ -106,7 +106,7 @@ what kind of thing it is:
 
 | Kind | GUID |
 |---|---|
-| Player | `0x2000_0000` + character id |
+| Player | `0x2000_0000` or `0x2800_0000` + character id |
 | Creature | `0x4000_0000` + a counter |
 | Object | `0x6000_0000` + a counter |
 | Vehicle | `0x7000_0000` + a counter |

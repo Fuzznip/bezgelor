@@ -781,8 +781,7 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp identity(guid), do: {BezgelorCore.Realm.id(), character_id(guid)}
 
-  # A player's unit id is 0x2000_0000 + its character id (BezgelorCore.EntityId).
-  defp character_id(guid), do: if(EntityId.player?(guid), do: guid - EntityId.player(1) + 1, else: 0)
+  defp character_id(guid), do: EntityId.character_id(guid) || 0
 
   # ---------------------------------------------------------------------------
   # Requests

@@ -124,7 +124,6 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
   } do
     p = player()
     client = enter(port, p)
-    guid = BezgelorCore.EntityId.player(p.character.id)
 
     # The world data's teleporter is a spawned portal object.
     teleporter = unit_near({51, 1}, 71_124, @position)
@@ -145,6 +144,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     [%{key: {3406, instance_id}}] =
       Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
 
+    guid = BezgelorCore.EntityId.player(p.character.id)
     assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
     assert_in_delta x, -282.047, 1.0
     assert_in_delta z, -242.814, 1.0
@@ -163,6 +163,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     {client, 51} = change_world(client)
     client = loaded(client)
 
+    guid = BezgelorCore.EntityId.player(p.character.id)
     assert {:ok, _} = Instance.get_entity({51, 1}, guid)
     TestClient.close(client)
   end
@@ -183,7 +184,6 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
 
     p = player(position: start, faction_id: 166, world_id: 22, world_zone_id: 484, level: 13)
     client = enter(port, p)
-    guid = BezgelorCore.EntityId.player(p.character.id)
     client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(0, 484))
 
     teleporter = unit_near({22, 1}, 71_103, pad)
@@ -234,6 +234,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     [%{key: {3406, instance_id}}] =
       Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
 
+    guid = BezgelorCore.EntityId.player(p.character.id)
     assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
     # The Dominion Tanking room (WorldZone 4820, exit location 50335).
     assert_in_delta x, -282.182, 1.0
@@ -275,6 +276,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     {client, 22} = change_world(client)
     client = loaded(client)
 
+    guid = BezgelorCore.EntityId.player(p.character.id)
     assert {:ok, _} = Instance.get_entity({22, 1}, guid)
     TestClient.close(client)
   end
@@ -338,6 +340,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     [%{key: {3406, instance_id}}] =
       Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
 
+    guid = BezgelorCore.EntityId.player(p.character.id)
     assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
     # The Exile Healing room (WorldZone 4821, exit location 50337).
     assert_in_delta x, 199.89, 1.0

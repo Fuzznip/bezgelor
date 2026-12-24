@@ -55,6 +55,10 @@ defmodule BezgelorWorld.Script do
     * a list of actions - the state is unchanged;
     * `{actions, new_state}`.
 
+  A player's guid can be another one when they come back to the zone (`BezgelorCore.EntityId`). The zone
+  renames it in a script's state, timers and spawn tags (`BezgelorWorld.Zone.ReturningPlayer`); a function
+  that closed over it keeps the old one, so a script must not hold a guid in a closure over an absence.
+
   ## Hooks
 
   All are optional; the zone calls only those a module defines. `ctx` is the
