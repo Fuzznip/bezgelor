@@ -111,6 +111,16 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       No row casts 83946 or 78232. Cast on the caster when the ability executes, after its cooldown
       has started (`@tier_links`).
 
+    * Disruptive Module (Spell4Base 26010, Engineer, issue 2911) from displayed Tier 4 up: text
+      491707, "Increases your Shield Mitigation by `$(eff=179117.data03pct)` for
+      `$(eff=179117.durationMS)`s", the one row of "Disruptive Module - T4 Buff" (Spell4 70508, only
+      in combat), which no row casts. Cast on the caster when the ability executes.
+
+    * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
+      491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
+      `$(spell=70543.aoeMax)`m": "Obstruct Vision - T4" (Spell4 70543), which no row casts. Cast by
+      the caster, its area round them, when the ability executes (`on_finish_around/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -132,15 +142,19 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, normal and surged (moduledoc): `{tier index, spell}`, cast from that tier
+  # Regenerative Pulse (normal and surged) and Disruptive Module: `{tier index, spell}`, cast from that tier
   # index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
-    31_034 => [{5, 83_946}, {9, 78_232}]
+    31_034 => [{5, 83_946}, {9, 78_232}],
+    26_010 => [{5, 70_508}]
   }
 
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
   @cast_links %{48_302 => [53_597]}
+
+  # Obstruct Vision grants Interrupt Armor around the caster.
+  @tier_around_links %{34_176 => [{5, 70_543}]}
 
   @assassinate_tier_8 49_058
   @assassinate_refill 54_652
@@ -209,6 +223,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   end
 
   def on_finish(_spell4), do: []
+
+  @doc """
+  Spell4 ids to cast round the caster (the cast's point is where they stand) when a Spell4Base's cast
+  finishes executing. Obstruct Vision's 70543 has no telegraph and its one row is a Proxy, so without
+  a point it takes no unit but its caster (`Spell.AoeTargets.starts_at_caster?/1`).
+  """
+  @spec on_finish_around(map()) :: [non_neg_integer()]
+  def on_finish_around(spell4),
+    do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
 
   # Spell4Base of a channel => the Spell4Base of the buff its end gives, tier for tier.
   @channel_end_buffs %{32_921 => 32_954}
@@ -371,7 +394,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     do: [@assassinate_refill | on_finish(spell4)]
 
   def reachable(spell4),
-    do: List.wrap(bot_buff_of(spell4)) ++ on_cast(spell4) ++ on_finish(spell4) ++ on_start(spell4)
+    do:
+      List.wrap(bot_buff_of(spell4)) ++
+        on_cast(spell4) ++ on_finish(spell4) ++ on_finish_around(spell4) ++ on_start(spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
