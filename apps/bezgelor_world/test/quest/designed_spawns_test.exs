@@ -62,6 +62,62 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
+  # Units near a row with a facing that keep 0 ({world, creature}): Preceptor Alpha (5843) stands on his receiver
+  # location 42622, which has no facing; row 19359, 3 cm beside it, has one, and nothing says that it is his. The one
+  # captured unit between two such rows (23620) stands on the unset one too and faces 0.
+  @faces_0_on_purpose [{22, 26_070}]
+
+  test "a designed unit on a WorldLocation2 row faces as the row does, unless it has a facing of its own" do
+    turned =
+      for row <- Store.list(:world_locations),
+          yaw = 2 * :math.atan2(row.facing1, row.facing3),
+          abs(:math.atan2(:math.sin(yaw), :math.cos(yaw))) > 0.02,
+          reduce: %{} do
+        acc ->
+          key = {row[:worldId], round(row.position0), round(row.position2)}
+          Map.update(acc, key, [{row, yaw}], &[{row, yaw} | &1])
+      end
+
+    spawns =
+      :code.priv_dir(:bezgelor_data)
+      |> Path.join("data/designed_spawns.json")
+      |> File.read!()
+      |> Jason.decode!()
+      |> Map.fetch!("spawns")
+
+    on_turned_row =
+      for %{"position" => [x, y, z]} = s <- spawns,
+          rows =
+            for(
+              dx <- -1..1,
+              dz <- -1..1,
+              {row, yaw} <- Map.get(turned, {s["world_id"], round(x) + dx, round(z) + dz}, []),
+              :math.sqrt(
+                (row.position0 - x) ** 2 + (row.position1 - y) ** 2 + (row.position2 - z) ** 2
+              ) <= 0.15,
+              do: yaw
+            ),
+          rows != [],
+          do: {s, rows}
+
+    assert length(on_turned_row) > 250
+
+    keeping_0 =
+      for {%{"rotation" => [0.0 | _]} = s, _rows} <- on_turned_row,
+          {:ok, c} = Store.get_creature_full(s["creature_id"]),
+          not String.contains?(String.downcase(c[:description] || ""), "datacube"),
+          do: {s["world_id"], s["creature_id"]}
+
+    assert Enum.sort(keeping_0) == @faces_0_on_purpose
+
+    as_the_row =
+      Enum.count(on_turned_row, fn {%{"rotation" => [yaw | _]}, rows} ->
+        Enum.any?(rows, &(:math.cos(yaw - &1) > 0.999))
+      end)
+
+    assert as_the_row > 0.8 * length(on_turned_row)
+  end
+
   test "The Journey Ahead (8791, 8792): each camp has its own three pieces of Expedition Gear" do
     {:ok, defs, _designed} = Creatures.world_spawn_defs(1421)
 

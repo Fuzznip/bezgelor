@@ -9177,6 +9177,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Checked by `test/bezgelor_world/path/mission_units_test.exs` for the activation missions of the ten worlds it
   loads; 2450, whose target 48878 has no Creature2 row, has none of its units. Status: reference (the
   places), derived (the heights, the panels' props).
+- **A designed unit on a client marker faces as the marker does** (2026-12-24). `tools/designed_spawns` puts many units
+  exactly on a WorldLocation2 row and left them all facing 0, though the row has a facing. Now such a unit takes the
+  row's (`face_as_markers`), unless the tool gives it one of its own: a correction by hand, a map prop, the unit beside
+  it. 257 units turn. Basis: of the captured units that stand on a row with a facing (within 5 mm, visible, turned at
+  all), 600 of 635 face exactly as the row does (103 of 108 NPCs, 337 of 354 objects, 160 of 173 other creatures). Rows
+  that face 0 are left out, they say nothing (177 of 459), and so are datacubes, which spin (6 of 54). Our choice: a unit
+  within 0.15 m stands on the row. Status: derived.
 - **Four names of the Jabbithole import get the right unit** (2026-12-24). The archive does not name a creature's
   Creature2 row, and of the rows with these names the import took the lowest id. Step 7 of
   `tools/spawn_importer/jabbithole_spawns.py` (`WRONG_ROWS`) corrects them. The Transimulator Interfaces of Star-Comm
