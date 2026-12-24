@@ -142,6 +142,18 @@ defmodule BezgelorWorld.Loot.RollerTest do
     assert Enum.any?(kills(gargantua, 200, classes: [@warrior, @esper]), &(only.(gear_of(&1), @warrior) and only.(gear_of(&1), @esper)))
   end
 
+  test "a smart roll keeps its looter when a boss has no usable item" do
+    flood = Profile.for_creature(@flood, 50)
+    list = MapSet.new(Loot.boss_items(@flood), & &1.id)
+    # Only rolls that selected the Esper take the fallback. All others use the boss list.
+    rolls = kills(flood, 200, classes: [@esper], config: config(%{smart_loot: 0.5}))
+    {boss, world} = rolls |> Enum.flat_map(&gear_of/1) |> Enum.split_with(&(&1 in list))
+
+    assert boss != []
+    assert world != []
+    assert Enum.all?(world, &Loot.usable_by?(Loot.gear_item(&1), @esper))
+  end
+
   test "every boss with a list of its own stands in world 1061 once; Gargantua comes with his event" do
     {:ok, %{creature_spawns: captured}} = BezgelorData.Store.get_creature_spawns(1061)
     ids = Enum.map(captured, & &1.creature_id) ++ Enum.map(BezgelorWorld.DesignedSpawns.for_world(1061), & &1.creature_id)
