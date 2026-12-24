@@ -122,7 +122,8 @@ defmodule BezgelorWorld.Quest.LoppGroomsmenTest do
 
   @tag objectives: [1, 0, 0, 0, 0, 0]
   test "a groomsman counts once, and is gone after his lines", %{id: id, zone: zone, guid: guid} do
-    talk(zone, guid, 24_121)
+    speaker = talk(zone, guid, 24_121)
+    assert Map.has_key?(script_state(zone, "LoppGroomsmen"), speaker)
     talk(zone, guid, 24_121)
     assert quest(id).objectives == [1, 1, 0, 0, 1, 0]
     assert Enum.count(timers(zone), &match?({{:line, 24_121, ^guid, 0}, _}, &1)) == 1
@@ -130,6 +131,7 @@ defmodule BezgelorWorld.Quest.LoppGroomsmenTest do
     {_index, at, _yaw} = LoppGroomsmen.groomsmen()[24_121]
     ms = 4 * LoppGroomsmen.line_ms() + 6_000
     assert eventually(fn -> creatures_of(zone, 24_121, at, 80.0) == [] end, ms)
+    refute Map.has_key?(script_state(zone, "LoppGroomsmen"), speaker)
   end
 
   @tag objectives: [1, 0, 0, 0, 0, 0]
@@ -372,7 +374,8 @@ defmodule BezgelorWorld.Quest.LoppGroomsmenTest do
 
   @tag objectives: [1, 0, 0, 0, 0, 0]
   test "who leaves while a groomsman speaks takes the units and the scene along", ctx do
-    talk(ctx.zone, ctx.guid, 24_121)
+    speaker = talk(ctx.zone, ctx.guid, 24_121)
+    assert Map.has_key?(script_state(ctx.zone, "LoppGroomsmen"), speaker)
     Instance.remove_entity(ctx.zone, ctx.guid)
     _ = Instance.info(ctx.zone)
 
@@ -381,6 +384,7 @@ defmodule BezgelorWorld.Quest.LoppGroomsmenTest do
 
     assert unit(ctx.zone, @snoglug, @snoglug_at) == []
     assert_action(ctx.zone, {:cancel_timer, {:line, 24_121, _, 3}})
+    refute Map.has_key?(script_state(ctx.zone, "LoppGroomsmen"), speaker)
   end
 
   test "the scripts are bound to their world and units" do

@@ -115,6 +115,12 @@ defmodule BezgelorWorld.Scripts.LoppGroomsmen do
 
   @impl true
   def on_remove_from_map(%{type: :player, guid: player}, ctx), do: take_away(ctx, player)
+
+  # A private copy can leave at the end of its speech or when the player leaves mid-scene.
+  def on_remove_from_map(%{type: :creature, creature_id: unit, guid: guid}, ctx)
+      when is_map_key(@groomsmen, unit),
+      do: {[], Map.delete(state(ctx), guid)}
+
   def on_remove_from_map(_entity, _ctx), do: :ok
 
   # The units of the open steps that do not stand yet, and step 1 brought up to the talks done.
@@ -265,7 +271,7 @@ defmodule BezgelorWorld.Scripts.LoppGroomsmen do
 
     if Context.spawned(ctx, {unit, player}) == [guid] and s[guid] == nil do
       progress = Context.quest_objectives(ctx, player, @quest) || []
-      # (never removed: a second talk while he speaks starts nothing)
+      # Keep the guard until the speaker leaves so a second talk cannot restart the scene.
       {turn_to(ctx, guid, unit, player) ++ speech(unit, player, 0) ++ caught_up(player, progress),
        Map.put(s, guid, true)}
     else
