@@ -20,6 +20,8 @@ defmodule BezgelorWorld.Spell.Caster do
       that name spells check (`Spell.Procs`); `{:dealt_crit, attacker, victim,
       source}`, `{:avoided, victim, attacker, source}`, `{:glanced, victim,
       attacker, source}` and `{:took_crit, victim, attacker, source}` carry it too
+    * `{:spend_deflect, victim_guid, attack}` - a certain deflect (`Spell.ForcedAction`) took a
+      hit of `attack` (sent just before its `:avoided`): one is spent for each attack
     * `{:schedule_queued, delay_ms, channel}` - call `cast_queued/4` for that
       global cooldown channel after the delay
     * `{:schedule_threshold, delay_ms, spell4_id}` - call `threshold_expired/4` after the delay
@@ -2097,6 +2099,7 @@ defmodule BezgelorWorld.Spell.Caster do
           emm: emm,
           root_spell4_id: root_spell4_id(cast, spell4),
           cast_root: Map.get(cast, :activate_root) || cast_id,
+          attack: attack(cast, cast_id, unit, now),
           periodic_origin: Map.get(cast, :periodic_origin, false),
           lethal_crit_group: Map.get(cast, :lethal_crit_group),
           announce_cast_id: if(Map.get(cast, :kind, :single) == :single, do: cast_id),
@@ -2289,7 +2292,8 @@ defmodule BezgelorWorld.Spell.Caster do
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
                 root_spell4_id: root_spell4_id(cast, spell4),
-                activate_root: params.cast_root
+                activate_root: params.cast_root,
+                attack: params.attack
               })
               # A point cast by a helper unit (`proxy_helpers`) is not this cast's child: the helper's
               # cast never reports back to this caster.
@@ -2406,6 +2410,16 @@ defmodule BezgelorWorld.Spell.Caster do
            completed_action(last?, unit, spell4, hit) ++
            teleports ++ proxy_actions ++ shield_heals ++ next}
     end
+  end
+
+  # The attack an execution is part of, for the deflects that are counted by attack
+  # (`ForcedAction.spend_deflect/3`): a cast with its phases, its damage rows and the casts it
+  # proxies are one, each pulse of a channel or a held cast is one of its own (as for the attack
+  # from stealth, `opener`). Designed (docs/design/designed-values.md, Sentinel).
+  defp attack(cast, cast_id, unit, now) do
+    if cast.kind == :channel or repeats?(cast),
+      do: {unit.guid, cast_id, now},
+      else: Map.get(cast, :attack) || {unit.guid, cast_id}
   end
 
   # Items are used up at execution, not at cast start. A one-step item whose
@@ -4029,6 +4043,8 @@ defmodule BezgelorWorld.Spell.Caster do
       activate_unit: Map.get(request, :activate_unit),
       # The cast that started the chain of casts this one proxies from (one credit per unit per chain).
       activate_root: Map.get(request, :activate_root),
+      # The attack this cast is part of, when another cast proxied it (`attack/4`).
+      attack: Map.get(request, :attack),
       # An item use (BezgelorWorld.ItemUse): the item is used up when the cast executes.
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
@@ -5546,6 +5562,7 @@ defmodule BezgelorWorld.Spell.Caster do
       [
         root_spell4_id: Map.get(params, :root_spell4_id, 0),
         cast_root: Map.get(params, :cast_root),
+        attack: Map.get(params, :attack),
         periodic_origin: Map.get(params, :periodic_origin, false),
         lethal_stealth_crit: lethal_stealth_crit?(params, spell4),
         opener: Map.get(params, :opener)
@@ -7270,20 +7287,26 @@ defmodule BezgelorWorld.Spell.Caster do
     opts = if opts[:defer_hit], do: Keyword.put(opts, :defer_shield, true), else: opts
     opts = if killing_row?(victim, caster_unit, spell4), do: Keyword.put(opts, :no_deflect, true), else: opts
 
-    case DamageCalculator.calculate(attacker(caster_unit), victim, effect, opts) do
-      :deflect ->
-        log =
-          encode(%ServerCombatLog{
-            entry:
-              {:deflect,
-               %{
-                 multi_hit: false,
-                 cast_data: damage_cast_data(caster_unit, victim, spell4, @combat_result_avoid)
-               }}
-          })
+    result = DamageCalculator.calculate(attacker(caster_unit), victim, effect, opts)
 
+    # A certain deflect (Sentinel's Guard) takes the hit the usual roll let through. A deferred hit is
+    # still on its way: whether one is left for it is known when it arrives (`resolve_hit/3`).
+    forced? =
+      result != :deflect and not Keyword.get(opts, :defer_hit, false) and
+        not Keyword.get(opts, :periodic, false) and not Keyword.get(opts, :no_deflect, false) and
+        ForcedAction.deflects_attack?(victim, opts[:attack])
+
+    case if(forced?, do: :forced_deflect, else: result) do
+      :deflect ->
         {Map.merge(info, %{dropped: true, deflected: true}),
-         [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid, source}]}
+         deflect_actions(victim, caster_unit, spell4, source)}
+
+      :forced_deflect ->
+        {Map.merge(info, %{dropped: true, deflected: true}),
+         [
+           {:spend_deflect, victim.guid, opts[:attack]}
+           | deflect_actions(victim, caster_unit, spell4, source)
+         ]}
 
       {:hit, d} ->
         if opts[:defer_hit] do
@@ -7297,6 +7320,7 @@ defmodule BezgelorWorld.Spell.Caster do
             effect: effect,
             spell4: spell4,
             source: source,
+            attack: opts[:attack],
             announce_cast_id: if(announce_damage_effect?(effect), do: opts[:announce_cast_id])
           }
 
@@ -7311,6 +7335,21 @@ defmodule BezgelorWorld.Spell.Caster do
           {Map.put(info, :damage, damage), actions}
         end
     end
+  end
+
+  # A deflected attack: its combat log, and the procs and the fight it starts (`Zone.Instance`).
+  defp deflect_actions(victim, caster_unit, spell4, source) do
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:deflect,
+           %{
+             multi_hit: false,
+             cast_data: damage_cast_data(caster_unit, victim, spell4, @combat_result_avoid)
+           }}
+      })
+
+    [{:to_all, :server_combat_log, log}, {:avoided, victim.guid, caster_unit.guid, source}]
   end
 
   @property_threat_multiplier 132
@@ -7361,6 +7400,17 @@ defmodule BezgelorWorld.Spell.Caster do
 
   @doc false
   def resolve_hit(victim, hit, opts \\ []) do
+    attack = Map.get(hit, :attack) || make_ref()
+
+    if ForcedAction.deflects_attack?(victim, attack),
+      do: [
+        {:spend_deflect, victim.guid, attack}
+        | deflect_actions(victim, hit.caster, hit.spell4, hit.source)
+      ],
+      else: land_hit(victim, hit, opts)
+  end
+
+  defp land_hit(victim, hit, opts) do
     %{roll: d, caster: caster, effect: effect, spell4: spell4, source: source} = hit
 
     # Keep the roll and caster's PvP Offense from launch. Read the target's

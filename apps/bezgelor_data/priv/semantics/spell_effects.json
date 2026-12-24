@@ -6054,7 +6054,7 @@
     },
     "24": {
       "name": "ForcedAction",
-      "meaning": "A temporary forced combat outcome. The verified Lethal stance row gives its direct attack from stealth a critical hit.",
+      "meaning": "A temporary forced combat outcome. The verified Lethal stance row gives its direct attack from stealth a critical hit. Sentinel's Guard rows (dataBits02 1, dataBits03 1.0) make their holder deflect the next dataBits01 attacks.",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -6078,6 +6078,11 @@
           "kind": "client-table",
           "source": "Build 16042 Spell4Effects rows 147119 and 146910 and en-US tooltips 436111 / 562203",
           "note": "Lethal's enter-stealth proc applies row 146910 for direct attacks in group 333. The aura requires the Lethal passive and stealth. Armed default attack 55198 preserves stealth on its launcher; the selected attack proxy breaks stealth by its own Spell4Aura rule."
+        },
+        {
+          "kind": "client-table",
+          "source": "Build 16042 Spell4Effects rows 205420-205424 and en-US tooltips 518317 / 518328",
+          "note": "Sentinel's Guard: \"Your party member will automatically Deflect the next incoming attack\"; the ninth rank's row has 2 in dataBits01, which its tooltip prints as the amount of attacks Deflected."
         }
       ],
       "consumers": [
@@ -6087,6 +6092,8 @@
       "tests": [
         "apps/bezgelor_world/test/spell/crit_procs_test.exs",
         "apps/bezgelor_world/test/spell/preparation_buffs_test.exs",
+        "apps/bezgelor_world/test/spell/forced_action_test.exs",
+        "apps/bezgelor_world/test/combat/sentinel_deflect_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
@@ -6105,7 +6112,7 @@
           "reason": "Build 16042 tooltips 463323 and 514962-514976 describe these rows: an additional critical hit (dataBits00 1, dataBits02 0) or deflect (0, 1) opportunity with a chance of dataBits03. Rows with a limited number of hits (dataBits01) need the rule for when one is spent."
         }
       ],
-      "next_experiment": "Resolve when Sentinel spends a deflect across travel, multieffect attacks and ordinary deflection. Identify Rive's trigger 6 event before enabling its follow-up.",
+      "next_experiment": "Confirm from a recording when Sentinel spends a deflect across travel, multieffect attacks and ordinary deflection (our choices are in docs/design/designed-values.md). Identify Rive's trigger 6 event before enabling its follow-up.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
