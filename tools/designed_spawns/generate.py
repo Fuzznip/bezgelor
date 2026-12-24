@@ -818,10 +818,8 @@ FACTION_GATES = (18, 19)
 # Settler hub missions whose depot this tool places (PathMission ids). The other hubs without one (Bloodstone Canyon 1166
 # and Megatech Station 1185 on Crimson Isle, the worlds the server has no units for) are left as they are.
 SETTLER_DEPOT_MISSIONS = (1155,)  # Savage Coast, Crimson Isle
-# Units on a marker of their own that face as its WorldLocation2 row does. The Transimulator Interfaces of Sim Core L-86
-# ("Sim Core: Bay of Betrayal", 9956) stand in four alcoves round a hall; the four rows face the hall. Of the captured
-# objects that stand on a WorldLocation2 row (within 0.15 m), 405 of 563 face exactly as the row does.
-FACE_AS_MARKER = (70221,)
+# How near a WorldLocation2 row a unit stands on it (`face_as_markers`); the tool puts a unit exactly there.
+ON_MARKER = 0.15
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
 POINT_MARKER_RADIUS = 5.0        # a marker no wider than this marks one unit's place (`named_markers`)
@@ -1084,6 +1082,31 @@ def load(name):
     d = json.load(open(extracted if os.path.exists(extracted) else DATA + name))
     ks = [k for k in d if k != '_comment']
     return d[ks[0]] if len(ks) == 1 else d
+
+
+def face_as_markers(out, wl, creatures):
+    """A unit that stands on a WorldLocation2 row faces as the row does, unless the tool gave it a facing of its own
+    (`faced`, taken off here). Of the captured units that stand on a row with a facing (within 5 mm; visible ones that
+    are turned at all), 600 of 635 face exactly as it does: 103 of 108 NPCs, 337 of 354 objects, 160 of 173 other
+    creatures. A row that faces 0 says nothing (177 of 459), and nor does one for a datacube, which spins (6 of 54). Of
+    several rows in one place the nearest counts."""
+    rows = collections.defaultdict(list)
+    for w in wl.values():
+        rows[w['worldId'], round(w['position0']), round(w['position2'])].append(w)
+    for e in out:
+        x, y, z = e['position']
+        if e.pop('faced', False) or 'datacube' in (creatures[e['creature_id']].get('description') or '').lower():
+            continue
+        near = [(math.dist((w['position0'], w['position1'], w['position2']), (x, y, z)), w['ID'], w)
+                for dx in (-1, 0, 1) for dz in (-1, 0, 1)
+                for w in rows[e['world_id'], round(x) + dx, round(z) + dz]]
+        near = [n for n in near if n[0] <= ON_MARKER]
+        if near:
+            w = min(near)[2]
+            yaw = 2 * math.atan2(w['facing1'], w['facing3'])
+            yaw = math.atan2(math.sin(yaw), math.cos(yaw))
+            if abs(yaw) > 0.02:
+                e['rotation'] = [round(yaw, 6), 0.0, 0.0]
 
 
 def main():
@@ -2920,7 +2943,7 @@ def main():
                                         "on the map's own prop there" if prop else "the height is the client's floor"),
                          MISSION_UNIT_RESPAWN_MS, repeat=True, provenance='reference'):
                 sys.exit('path mission %d: the unit %d at %s stands on another one' % (mid, cid, pos))
-            out[-1]['rotation'] = [yaw, 0.0, 0.0]
+            out[-1].update(rotation=[yaw, 0.0, 0.0], faced=True)
             if prop:
                 out[-1]['active_prop_id'] = prop
 
@@ -2951,7 +2974,7 @@ def main():
                              "path mission %s: the other faction's beacon, on the spot of beacon %d (each is shown to "
                              'its own faction only)' % (mid, there[0]), 0, twin=True):
                     sys.exit('path mission %s: no place for the beacon %d at %s' % (mid, missing, pos))
-                out[-1]['rotation'] = [round(v, 6) for v in rotation]
+                out[-1].update(rotation=[round(v, 6) for v in rotation], faced=True)
 
     place_faction_twins()
 
@@ -2974,7 +2997,7 @@ def main():
                      % (mid, loc_id), 0)
             for e in out[before:]:
                 yaw = 2 * math.atan2(w['facing1'], w['facing3']) + math.pi
-                e['rotation'] = [round(math.atan2(math.sin(yaw), math.cos(yaw)), 6), 0.0, 0.0]
+                e.update(rotation=[round(math.atan2(math.sin(yaw), math.cos(yaw)), 6), 0.0, 0.0], faced=True)
 
     # Activation objectives need `count` distinct units (a unit counts once until it
     # respawns). The capture and the rules above may leave fewer live units than count;
@@ -3308,7 +3331,7 @@ def main():
                      'by where the console of the room it leads to (Creature2 %d) sets a player down (WorldLocation2 %d), as '
                      'the captured one stands by where a player arrives (%d); %s' % (far, here['ID'], there['ID'], why), 0):
                 was = seen[0]['rotation']
-                out[-1]['rotation'] = [round(was[0] + turn, 6), round(was[1], 6), round(was[2], 6)]
+                out[-1].update(rotation=[round(was[0] + turn, 6), round(was[1], 6), round(was[2], 6)], faced=True)
                 out[-1]['keep_height'] = True
 
     place_teleport_consoles()
@@ -3329,7 +3352,7 @@ def main():
                 if not place(world, cid, pos, zone, 0, 'activate', 'path mission %d: %s' % (mid, why), 0, repeat=True,
                              provenance=provenance):
                     sys.exit('MISSION_UNITS: creature %d of mission %d has no room at its place' % (cid, mid))
-                out[-1]['rotation'] = [yaw, 0.0, 0.0]
+                out[-1].update(rotation=[yaw, 0.0, 0.0], faced=True)
                 out[-1]['keep_height'] = True
                 if index is not None:
                     out[-1]['quest_checklist_idx'] = index
@@ -3455,7 +3478,7 @@ def main():
                 if area:
                     e['area_id'] = area
                 if rotation:
-                    e['rotation'] = [round(v, 6) for v in rotation]
+                    e.update(rotation=[round(v, 6) for v in rotation], faced=True)
                 if (world, cid, qid) in ACTIVE_PROPS:
                     e['active_prop_id'] = ACTIVE_PROPS[world, cid, qid]
                 if (world, cid, qid) in KEEP_HEIGHT or (world, cid, qid) in ACTIVE_PROPS:
@@ -3572,7 +3595,7 @@ def main():
                     on_checklist_units.append({
                         'world_id': world, 'creature_id': cid, 'entity_type': entity_type(c),
                         'quest_checklist_idx': idx, 'position': [round(v, 3) for v in pos],
-                        'rotation': [round(v, 7) for v in rot], 'area_id': area, 'display_info': display_info(cid),
+                        'rotation': [round(v, 7) for v in rot], 'faced': True, 'area_id': area, 'display_info': display_info(cid),
                         'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
                         'level': c.get('maxLevel') or c.get('minLevel') or 1, 'respawn_time_ms': RESPAWN_MS,
                         'quest_id': qid, 'role': 'activate',
@@ -3763,12 +3786,7 @@ def main():
     for e in out:
         if e['quest_id'] in SWITCHED_QUESTS:
             e['switch'] = SWITCHED_QUESTS[e['quest_id']]
-    for e in out:
-        if e['creature_id'] in FACE_AS_MARKER:
-            rows = [w for w in wl.values() if w['worldId'] == e['world_id']
-                    and math.dist((w['position0'], w['position1'], w['position2']), e['position']) < 0.1]
-            if rows:
-                e['rotation'] = [round(2 * math.atan2(rows[0]['facing1'], rows[0]['facing3']), 6), 0.0, 0.0]
+    face_as_markers(out, wl, creatures)
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))
     doc = {
