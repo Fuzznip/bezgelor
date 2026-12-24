@@ -52,6 +52,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       ("Prevents damage taken from breaking Stealth") and Clone Stealth 61259 ("damage does not
       break Stealth") have 1; Concealment Seal 31473 has 0, and the one text of a "concealing
       sigil" (221029, matched by name) says "taking damage will remove you from stealth".
+    * RestedXpDecorBonus (109), the buff of a house's decor: kept so the client shows it; the
+      bonus itself is `BezgelorWorld.Zone.HousingBuffs`.
     * RewardPropertyModifier (50), on a player: `reward_bonus` {RewardProperty dataBits00, the
       float dataBits02}; the experience one (1) raises the player's XP gains while it lasts.
     * ReputationModify (37), lasting: `reputation_override` `{faction, amount}` (players:
@@ -135,6 +137,10 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # UnitStateSet (NexusForever 0x0F, no handler there): a lasting state the client shows as the spell's buff (Wrathbone's
   # Shielded, 76815: dataBits00 22). The state itself is not acted on; the buff is.
   @effect_unit_state_set 0x0F
+  # RestedXpDecorBonus (NexusForever 0x6D, no handler there): the buff of a house's decor ("Comfort - Small", 38096). It
+  # is kept on the player so the client shows it, with its own text ("Provides a small decor bonus to your rested XP.",
+  # Spell4.localizedTextIdCasterIconSpellText); the bonus itself is `Zone.HousingBuffs`.
+  @effect_rested_xp_decor_bonus 0x6D
   @effect_scale 0x12
   @effect_item_visual_swap 0x4C
   @effect_proxy 0x1A
@@ -192,6 +198,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_unit_property_modifier,
     @effect_fluff,
     @effect_unit_state_set,
+    @effect_rested_xp_decor_bonus,
     @effect_proc,
     @effect_threat_transfer,
     @effect_delay_death,
@@ -722,7 +729,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   # (These Kicks 72268, a Fluff row alone, brings a bar: `weapon_bar/1`)
   defp run(type, effect, effect_id, t, index, spell4, caster, acc)
-       when type in [@effect_fluff, @effect_unit_state_set, @effect_scale, @effect_item_visual_swap, @effect_facility_modification],
+       when type in [
+              @effect_fluff,
+              @effect_unit_state_set,
+              @effect_rested_xp_decor_bonus,
+              @effect_scale,
+              @effect_item_visual_swap,
+              @effect_facility_modification
+            ],
        do: lasting(effect, effect_id, t, index, spell4, caster, acc, weapon_bar(spell4.id))
 
   # Disguise (31): the holder looks like Creature2 dataBits02 while the row lasts (NexusForever's

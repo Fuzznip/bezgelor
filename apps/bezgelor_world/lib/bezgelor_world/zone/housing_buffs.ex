@@ -52,7 +52,7 @@ defmodule BezgelorWorld.Zone.HousingBuffs do
   @doc "The tick: buffs and rested experience, then the next tick while anyone is here."
   @spec tick(map()) :: map()
   def tick(%{housing: %{residence: r}} = state) do
-    spells = Buffs.interior_spells(r)
+    spells = r |> Buffs.interior_spells() |> Buffs.best()
     bonus = Buffs.rested_bonus(spells)
     seconds = Application.get_env(:bezgelor_world, :housing_rest_seconds_per_tick) || tick_ms() / 1000
 

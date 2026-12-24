@@ -420,6 +420,19 @@ defmodule BezgelorWorld.Housing.PlugsTest do
       assert_in_delta Buffs.rested_bonus([small, large]), Buffs.value(large), 0.0001
       assert_in_delta Buffs.rested_bonus([large, lighting]), Buffs.value(large) + Buffs.value(lighting), 0.0001
       assert Buffs.rested_bonus([]) == 0.0
+
+      assert Buffs.best([small, large, lighting]) == Enum.sort([large, lighting])
+      assert Buffs.best([small]) == [small]
+    end
+
+    test "every decor's bonus is a buff the player keeps" do
+      spells = buff_decor() |> Enum.map(&elem(&1, 1)) |> Enum.uniq()
+      assert length(spells) == 15
+
+      for spell <- spells do
+        assert Buffs.value(spell) > 0
+        assert Enum.all?(BezgelorData.Store.get_spell4_effects(spell), &BezgelorWorld.Spell.AuraEffects.handles?/1), "spell #{spell}"
+      end
     end
   end
 

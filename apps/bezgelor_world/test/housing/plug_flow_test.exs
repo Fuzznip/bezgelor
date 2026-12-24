@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   alias BezgelorWorld.Scripts.Housing.{ContainmentUnit, CorruptedLaboratory, FireworkLauncher, HoboTrain, TikiLounge, TrainingGrounds, WishingWell}
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Test.SpellPacketDecode
   alias BezgelorWorld.Zone.{HousingPlugs, Instance, InstanceSupervisor}
 
   @open 625
@@ -895,42 +896,44 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     old_store = Application.get_env(:bezgelor_world, :quest_store)
     Application.put_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
     on_exit(fn -> Application.put_env(:bezgelor_world, :quest_store, old_store) end)
-    {state, key, _pid} = at_home(state, owner)
+    {state, key, pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id
 
     # A free-place decor with an interior buff, placed.
-    {info, spell} =
-      Enum.find(
-        for(d <- BezgelorData.Housing.decor_list(), d.housingDecorTypeId == 4, s = d.spell4IdInteriorBuff, s > 0 and s < 0xFFFF_FFFF, do: {d.id, s}),
-        fn _ -> true end
-      )
+    [spell, big_spell] = [38_096, 38_098]
+    decor_with = fn s -> Enum.find(BezgelorData.Housing.decor_list(), &(&1.housingDecorTypeId == 4 and &1.spell4IdInteriorBuff == s)).id end
+    [info, big] = Enum.map([spell, big_spell], decor_with)
 
     {_, state} = Commands.run(["decor", "add", "#{info}", "1"], state)
     [%{id: decor_id}] = Db.load(rid).decor
 
-    Housing.zone_request(state.session_data, {
-      :decor_update,
-      1,
-      [
-        %{
-          residence: {1, rid},
-          id: decor_id,
-          decor_type: 4,
-          mannequin: 0,
-          flags: 0,
-          hook_index: 0,
-          plot_index: 0x7FFF_FFFF,
-          scale: 1.0,
-          position: {50.0, -700.0, -100.0},
-          rotation: {0.0, 0.0, 0.0, 1.0},
-          decor_info_id: info,
-          active_prop_unit_id: 0,
-          parent_id: 0,
-          colour_shift: 0,
-          use_service_token: false
-        }
-      ]
-    })
+    update = fn id, info, type ->
+      Housing.zone_request(state.session_data, {
+        :decor_update,
+        1,
+        [
+          %{
+            residence: {1, rid},
+            id: id,
+            decor_type: type,
+            mannequin: 0,
+            flags: 0,
+            hook_index: 0,
+            plot_index: 0x7FFF_FFFF,
+            scale: 1.0,
+            position: {50.0, -700.0, -100.0},
+            rotation: {0.0, 0.0, 0.0, 1.0},
+            decor_info_id: info,
+            active_prop_unit_id: 0,
+            parent_id: 0,
+            colour_shift: 0,
+            use_service_token: false
+          }
+        ]
+      })
+    end
+
+    update.(decor_id, info, 4)
 
     assert {:ok, %{placed: 1}} = summary(key)
 
@@ -952,10 +955,42 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     wait_until(fn -> pool.() > before end, 3_000)
     assert pool.() > before
 
+    # It is a buff on the player, and the client is told, so it shows it.
+    [%{id: effect}] = BezgelorData.Store.get_spell4_effects(spell)
+    buff? = fn -> Enum.any?(Map.values(:sys.get_state(pid).player_info[oguid][:auras] || %{}), &(&1.spell4_id == spell)) end
+    assert buff?.(), "the decor's spell #{spell} is not a buff on the player"
+    assert shown_effect?(oguid, effect), "no ServerSpellGo lists the decor's effect #{effect} on the player"
+
+    # A bigger decor of the same kind takes the small one's place; back in the crate, the small one's buff returns.
+    {_, _state} = Commands.run(["decor", "add", "#{big}", "1"], state)
+    [big_id] = for %{id: id} <- Db.load(rid).decor, id != decor_id, do: id
+    shown = fn spells -> wait_until(fn -> match?({:ok, %{^oguid => %{spells: ^spells}}}, call(key, :interior)) end, 3_000) end
+    update.(big_id, big, 4)
+    shown.([big_spell])
+    refute buff?.()
+    update.(big_id, big, 0)
+    shown.([spell])
+    assert buff?.(), "the small decor's buff did not come back"
+
     # Out again: the buffs come off.
     Instance.update_entity_position(key, oguid, {1573.0, -707.0, 1322.0})
     wait_until(fn -> match?({:ok, buffs} when not is_map_key(buffs, oguid), call(key, :interior)) end, 3_000)
     assert_receive {:event, :housing_interior_buffs, %{residence_id: ^rid, spells: [], entered: false}}
+    refute buff?.()
+  end
+
+  # Was the owner's client (this process) sent a ServerSpellGo with the effect on `guid`?
+  defp shown_effect?(guid, effect) do
+    receive do
+      {:"$gen_cast", {:send_packet, :server_spell_go, data}} ->
+        oracle(:server_spell_go, data)
+
+        Enum.any?(SpellPacketDecode.go(data).targets, fn t ->
+          t.unit_id == guid and Enum.any?(t.effects, &(&1.spell4_effect_id == effect))
+        end) or shown_effect?(guid, effect)
+    after
+      1_000 -> false
+    end
   end
 
   test "usable decor spawns its prop, tells the client, and crating it removes the prop", %{owner: owner, state: state} do

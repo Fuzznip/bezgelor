@@ -15177,12 +15177,14 @@ are not listed.
   **all placed decor counts (the tables don't say which is inside); a player
   inside the house (50 m or more under the plot's ground and above the void: every
   interior is some hundred metres below its house, `Housing.Doors.in_house?/2`) has the
-  distinct spells cast on it as lasting
-  passives; per category the best counts, the categories add up (at most
+  best spell of each category cast on it as a lasting
+  passive, and the categories add up (at most
   3.0); its rested pool grows at the offline rate (5 % of the level's XP span
   per hour) times 1 + bonus, up to 1.5 levels, checked every 30 s and saved with
   the character** (the client sees the pool at its next login: it has no live
-  update). There are no plug buffs: the plug rows' provided and prerequisite
+  update). The spells are kept on the player as buffs, so the client shows them: each
+  has a text of its own for its icon (`localizedTextIdCasterIconSpellText`, "Provides a
+  small decor bonus to your rested XP."). There are no plug buffs: the plug rows' provided and prerequisite
   HousingResource ids are all 0. Where: `Housing.Buffs`, `Zone.HousingBuffs`,
   `BezgelorProtocol.RestedXp.online_gain/3`
   (`config :bezgelor_world, :housing_buff_tick_ms`,
