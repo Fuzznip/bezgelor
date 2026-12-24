@@ -70,6 +70,17 @@ defmodule BezgelorWorld.Zone.DirectReadinessTest do
     refute Enum.any?(pending, &match?({:creatures_in_range, _, _, _}, &1))
   end
 
+  test "a creature spawn waits for readiness before starting its call budget" do
+    {zone, step} = loading_zone()
+    task = Task.async(fn -> Instance.spawn_creature(@zone, 1, {0.0, 0.0, 0.0}) end)
+    pending = requests(zone, [task])
+    send(step, :built)
+
+    assert {:ok, guid} = Task.await(task, 10_000)
+    assert is_integer(guid)
+    assert pending == [:await_loaded]
+  end
+
   test "a failed load releases both entry callers without entering the replacement" do
     {zone, step} = loading_zone()
     player = %Entity{type: :player, guid: 1}
