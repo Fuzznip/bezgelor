@@ -1,7 +1,8 @@
 defmodule BezgelorWorld.Scripts.FightStep do
   @moduledoc """
   The units a quest first has the player check on and then kill (`BezgelorWorld.Quest.ObjectiveRules.fight_steps/0`):
-  Trilius Pates ("Check on Trilius Pates", Light at the End 7674, GitHub #3150), Moris Dustland (its Exile twin 8130).
+  Trilius Pates ("Check on Trilius Pates", Light at the End 7674, GitHub #3150), Moris Dustland (its Exile twin 8130),
+  the corrupted Furlo Gre (Viral Antibodies 9006) and Lucy Lazarin (its Exile twin Contamination 8997).
 
   Such a unit becomes aware of the player: once it fights, whoever is within its reach has done the step. The client
   has the spell for it, "Aware - Grimvault - Tract 1 - Q7674/Q8130" (Spell4 72671, an aura over a circle of 10 m,
@@ -23,9 +24,10 @@ defmodule BezgelorWorld.Scripts.FightStep do
   would act again 5 s after the start. In ruuZRgLYlWQ Trilius goes under at 15:38 and is still there when he dies, at
   15:43.7: he can be hurt meanwhile.
 
-  The lines are the client's (Creature2ActionText 470 of Trilius' row, with a chance of 100 %); Moris has none.
+  The lines are the client's (Creature2ActionText of the creature's row: 470 for Trilius, 978 for Furlo, 977 for Lucy,
+  each with a chance of 100 %), Furlo's and Lucy's over a player they killed too (`FightStep.Victim`); Moris has none.
   """
-  use BezgelorWorld.Script, creature: [39_407, 49_825], range: 10.0
+  use BezgelorWorld.Script, creature: [39_407, 49_825, 54_406, 53_200], range: 10.0
 
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog}
@@ -38,9 +40,11 @@ defmodule BezgelorWorld.Scripts.FightStep do
   # with the cast, and after @under_ms at the latest.
   @divide 57_345
   @under_ms 14_000
-  @reach %{39_407 => 10.0, 49_825 => 10.0}
+  @reach %{39_407 => 10.0, 49_825 => 10.0, 54_406 => 8.0, 53_200 => 8.0}
   @lines %{
-    39_407 => %{fight: 368_838, death: 368_842}
+    39_407 => %{fight: 368_838, death: 368_842},
+    54_406 => %{fight: 582_488, death: 582_487},
+    53_200 => %{fight: 582_479, death: 582_480}
   }
 
   @impl true
@@ -156,4 +160,26 @@ defmodule BezgelorWorld.Scripts.FightStep do
   end
 
   defp line(_owner, _moment), do: []
+end
+
+defmodule BezgelorWorld.Scripts.FightStep.Victim do
+  @moduledoc """
+  What a unit of `BezgelorWorld.Scripts.FightStep` says over a player it killed (Creature2ActionText, `OnKill`; the text of
+  Trilius' row is empty).
+  """
+  use BezgelorWorld.Script, map: 1061
+
+  alias BezgelorWorld.Script.Context
+
+  @lines %{54_406 => 585_141, 53_200 => 585_140}
+
+  @impl true
+  def on_unit_death(%{type: :player}, killer, ctx) when is_integer(killer) do
+    case Context.creature(ctx, killer) do
+      %{creature_id: id} when is_map_key(@lines, id) -> [{:say, killer, {:text_id, @lines[id]}}]
+      _ -> :ok
+    end
+  end
+
+  def on_unit_death(_unit, _killer, _ctx), do: :ok
 end

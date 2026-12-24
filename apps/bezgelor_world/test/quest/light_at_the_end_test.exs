@@ -2,8 +2,8 @@ defmodule BezgelorWorld.Quest.LightAtTheEndTest do
   @moduledoc """
   "Light at the End" (7674, Dominion; 8130, Exile), Southern Grimvault: the hidden alcove (GitHub #2548), and the steps
   "Check on Trilius Pates" and "Destroy Trilius Pates" (#3150), which one fight and one death do
-  (`ObjectiveRules.fight_steps/0`, `BezgelorWorld.Scripts.FightStep`). "Viral Antibodies" (9006) has the same two
-  steps.
+  (`ObjectiveRules.fight_steps/0`, `BezgelorWorld.Scripts.FightStep`). "Viral Antibodies" (9006) and its Exile
+  twin "Contamination" (8997) have the same two steps.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -33,6 +33,23 @@ defmodule BezgelorWorld.Quest.LightAtTheEndTest do
     def on_timer(:cast, _data, _ctx), do: [{:cast, {:spawned, :unit}, 57_345, :self}]
   end
 
+  defmodule Killer do
+    @moduledoc false
+    use BezgelorWorld.Script
+
+    # The unit kills whoever comes into the zone.
+    @impl true
+    def on_load(ctx), do: {[{:spawn, args(ctx), {0.0, 0.0, 0.0}, %{tag: :unit}}], nil}
+
+    @impl true
+    def on_add_to_map(%{type: :player, guid: guid}, _ctx), do: [{:timer, {:kill, guid}, 200}]
+    def on_add_to_map(_entity, _ctx), do: :ok
+
+    @impl true
+    def on_timer({:kill, guid}, _data, ctx),
+      do: [{:hurt, guid, 100_000_000, hd(BezgelorWorld.Script.Context.spawned(ctx, :unit))}]
+  end
+
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules, QuestLog}
   alias BezgelorWorld.Scripts.FightStep
   alias BezgelorWorld.Zone.PlayerQuests
@@ -41,11 +58,13 @@ defmodule BezgelorWorld.Quest.LightAtTheEndTest do
   @trilius 39_407
   @moris 49_825
   @furlo 54_406
+  @lucy 53_200
   @artillery_bot 42_814
   @kills [
     {7674, @trilius, [1, 0, 0]},
     {8130, @moris, [1, 0, 0]},
-    {9006, @furlo, [1, 1, 0, 0]}
+    {9006, @furlo, [1, 1, 0, 0]},
+    {8997, @lucy, [1, 1, 0, 0]}
   ]
 
   # WorldLocation2 44522 and 39780, the caves' mouths 31567 and 39350, and where reports 3581 and 3582 were filed.
@@ -95,7 +114,8 @@ defmodule BezgelorWorld.Quest.LightAtTheEndTest do
       assert ObjectiveRules.fight_steps() == %{
                @trilius => %{quest: 7674, open: 14_423, kill: 14_424},
                @moris => %{quest: 8130, open: 14_748, kill: 14_749},
-               @furlo => %{quest: 9006, open: 16_568, kill: 16_569}
+               @furlo => %{quest: 9006, open: 16_568, kill: 16_569},
+               @lucy => %{quest: 8997, open: 16_403, kill: 16_404}
              }
     end
 
@@ -285,8 +305,36 @@ defmodule BezgelorWorld.Quest.LightAtTheEndTest do
     assert %{under?: false} = script_state(zone, "FightStep")
   end
 
+  test "Furlo and Lucy speak over a player they killed, and nobody else does" do
+    for {unit, line} <- [{@furlo, 585_141}, {@lucy, 585_140}, {@trilius, nil}] do
+      zone =
+        start_zone(scripts: [{:map, :all, Killer, unit}, {:map, :all, FightStep.Victim, nil}])
+
+      guid = unit(zone, unit)
+
+      victim =
+        enter(zone, connection(),
+          position: {5.0, 0.0, 0.0},
+          character: [level: 46, faction_id: 166]
+        )
+
+      assert_action(zone, {:hurt, ^victim, _, ^guid}, 3_000)
+      Process.sleep(300)
+
+      said = for {_, {:say, ^guid, {:text_id, id}}} <- actions(zone), do: id
+      assert said == List.wrap(line), "#{unit}"
+      assert script_errors(zone) == []
+    end
+  end
+
   test "the script is bound to the units of the steps" do
-    for unit <- [@trilius, @moris],
+    assert List.keymember?(
+             BezgelorWorld.Script.Registry.lookup(:map, @grimvault),
+             FightStep.Victim,
+             0
+           )
+
+    for unit <- Map.keys(ObjectiveRules.fight_steps()),
         do:
           assert(
             List.keymember?(BezgelorWorld.Script.Registry.lookup(:creature, unit), FightStep, 0),

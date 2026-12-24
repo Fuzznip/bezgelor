@@ -942,7 +942,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   (Light at the End 7674, 14423 and 14424, GitHub #3150; its Exile twin 8130, 14748 and 14749; "Check on Furlo Gre"
   and "Defeat Corrupted Furlo Gre", Viral Antibodies 9006, 16568 and 16569): an ActivateEntity of count 1 whose
   TargetGroup holds the very unit the next step, a sequential KillCreature of count 1, wants dead, and which offers
-  nothing to use (no activate spell). Three recordings of
+  nothing to use (no activate spell). In the Exile twin of 9006, Contamination (8997, "Check on Lucy Lazarin" and
+  "Defeat Lucy Lazarin", 16403 and 16404), the first step is a KillCreature of the same unit too. Three recordings of
   7674 and 8130 on the retail servers show the first step done within about a second of the fight's start, and one
   death doing the second (`BezgelorWorld.Scripts.FightStep`). Its kill counted for the first step alone, so it had to
   die twice.
@@ -971,15 +972,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     for quest <- quests,
         quest_id = Map.get(quest, :id) || Map.get(quest, :ID),
         {:ok, info} <- [BezgelorWorld.Quest.Info.get(quest_id)],
-        [%{type: @activate_entity, count: 1} = open, %{type: @kill_creature, count: 1, data: unit} = kill] <-
+        [%{count: 1} = open, %{type: @kill_creature, count: 1, data: unit} = kill] <-
           Enum.chunk_every(info.objectives, 2, 1, :discard),
         flag?(kill, 0x02),
-        unit in BezgelorData.Paths.target_group_creatures(open.target_group),
+        checks_on?(open, unit),
         {:ok, creature} <- [Store.get_creature_full(unit)],
         no_activate_spell?(creature),
         into: %{},
         do: {unit, %{quest: quest_id, open: open.id, kill: kill.id}}
   end
+
+  defp checks_on?(%{type: @activate_entity, target_group: group}, unit),
+    do: unit in BezgelorData.Paths.target_group_creatures(group)
+
+  defp checks_on?(%{type: @kill_creature, data: data}, unit), do: data == unit
+  defp checks_on?(_objective, _unit), do: false
 
   # "Activate the Genetic Analysis Probe" (7753 objective 14398, 8075 objective 14588, Wilderrun): CompleteEvent
   # rows whose `data` 419 is the Hycrest Insurrection adventure (world 1149), which no step of these quests
