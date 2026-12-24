@@ -58,7 +58,6 @@ defmodule BezgelorWorld.WorldManager do
   @type zone_key :: {non_neg_integer(), non_neg_integer()}
 
   @type state :: %{
-          entries: %{entry_key() => {pid(), reference(), reference(), zone_key()}},
           sessions: %{non_neg_integer() => session()},
           name_to_account: %{String.t() => non_neg_integer()},
           zone_index: %{{non_neg_integer(), non_neg_integer()} => MapSet.t(non_neg_integer())},
@@ -75,10 +74,17 @@ defmodule BezgelorWorld.WorldManager do
   @guid_index Module.concat(__MODULE__, SessionsByGuid)
   @character_index Module.concat(__MODULE__, SessionsByCharacter)
 
+  # A visit outlives a WorldManager restart along with its zone and connection.
+  # The supervisor owns the table. Only WorldManager writes it.
+  @entries_table Module.concat(__MODULE__, MapEntries)
+
   ## Client API
 
   @doc "Start the WorldManager."
   def start_link(opts \\ []) do
+    if :ets.whereis(@entries_table) == :undefined,
+      do: :ets.new(@entries_table, [:set, :public, :named_table])
+
     GenServer.start_link(__MODULE__, opts, name: __MODULE__)
   end
 
@@ -251,7 +257,6 @@ defmodule BezgelorWorld.WorldManager do
   def init(_opts) do
     Logger.metadata(service: :world_manager)
     state = %{
-      entries: %{},
       sessions: %{},
       name_to_account: %{},
       zone_index: %{},
@@ -265,29 +270,39 @@ defmodule BezgelorWorld.WorldManager do
     :ets.new(@guid_index, [:bag, :protected, :named_table, read_concurrency: true])
     :ets.new(@character_index, [:bag, :protected, :named_table, read_concurrency: true])
 
+    # The old monitors died with the manager. Monitoring an owner that died
+    # during the restart delivers a DOWN just like a later disconnect.
+    for {key, pid, ref, _, zone_key} <- :ets.tab2list(@entries_table) do
+      monitor_entry(key, pid, ref, zone_key)
+    end
+
     Logger.info("WorldManager started")
     {:ok, state}
   end
 
   @impl true
   def handle_call({:track_entry, {kind, account, id} = key, ref, zone_key}, {pid, _}, state) do
+    previous = :ets.lookup(@entries_table, key)
+    if kind == :visit, do: drop_entry({:selection, account, id})
+
+    # Replace the row in one write so a restart cannot lose both visits.
+    demonitor_entry(previous)
+    monitor_entry(key, pid, ref, zone_key)
+
     reply =
-      case state.entries[key] do
-        {old_pid, old_ref, _, old_zone} when kind == :visit and old_zone != zone_key ->
+      case previous do
+        [{_, old_pid, old_ref, _, old_zone}] when kind == :visit and old_zone != zone_key ->
           {:replaced, old_zone, old_pid, old_ref}
 
         _ ->
           :ok
       end
 
-    entries = drop_entry(state.entries, key)
-    entries = if kind == :visit, do: drop_entry(entries, {:selection, account, id}), else: entries
-    monitor = :erlang.monitor(:process, pid, [{:tag, {:entry_down, key}}])
-    {:reply, reply, %{state | entries: Map.put(entries, key, {pid, ref, monitor, zone_key})}}
+    {:reply, reply, state}
   end
 
   def handle_call({:owns_entry, key, ref}, {pid, _}, state) do
-    {:reply, match?({^pid, ^ref, _, _}, state.entries[key]), state}
+    {:reply, owns_entry?(key, pid, ref), state}
   end
 
   @impl true
@@ -410,10 +425,8 @@ defmodule BezgelorWorld.WorldManager do
 
   @impl true
   def handle_cast({:release_entry, key, pid, ref}, state) do
-    case state.entries[key] do
-      {^pid, ^ref, _, _} -> {:noreply, %{state | entries: drop_entry(state.entries, key)}}
-      _ -> {:noreply, state}
-    end
+    if owns_entry?(key, pid, ref), do: drop_entry(key)
+    {:noreply, state}
   end
 
   @impl true
@@ -431,22 +444,23 @@ defmodule BezgelorWorld.WorldManager do
   # A connection may die without logging out. A late DOWN cannot remove its successor.
   @impl true
   def handle_info({{:entry_down, key}, monitor, :process, pid, _reason}, state) do
-    case state.entries[key] do
-      {^pid, _, ^monitor, _} -> {:noreply, %{state | entries: Map.delete(state.entries, key)}}
-      _ -> {:noreply, state}
-    end
+    :ets.match_delete(@entries_table, {key, pid, :_, monitor, :_})
+    {:noreply, state}
   end
 
-  defp drop_entry(entries, key) do
-    case Map.pop(entries, key) do
-      {nil, entries} ->
-        entries
-
-      {{_, _, monitor, _}, entries} ->
-        Process.demonitor(monitor, [:flush])
-        entries
-    end
+  defp owns_entry?(key, pid, ref) do
+    match?([{_, ^pid, ^ref, _, _}], :ets.lookup(@entries_table, key))
   end
+
+  defp monitor_entry(key, pid, ref, zone_key) do
+    monitor = :erlang.monitor(:process, pid, [{:tag, {:entry_down, key}}])
+    :ets.insert(@entries_table, {key, pid, ref, monitor, zone_key})
+  end
+
+  defp drop_entry(key), do: demonitor_entry(:ets.take(@entries_table, key))
+
+  defp demonitor_entry([]), do: :ok
+  defp demonitor_entry([{_, _, _, monitor, _}]), do: Process.demonitor(monitor, [:flush])
 
   # Private
 
