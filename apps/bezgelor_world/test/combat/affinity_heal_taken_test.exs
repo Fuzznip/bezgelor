@@ -220,6 +220,23 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
     assert {stacks(ctx, ctx.slinger), stacks(ctx, second), stacks(ctx, ctx.ally)} == {1, 2, 2}
   end
 
+  test "two Spellslingers linked to one ally spend only their own stacks", ctx do
+    affinity(ctx, @base)
+    move(ctx.zone, ctx.slinger, ahead(@pos, :math.pi() / 2, 20.0))
+    second = fighter(ctx.zone, 8_204, 7, ahead(@pos, :math.pi(), 4.0))
+    affinity(%{ctx | slinger: second}, @base)
+    move(ctx.zone, second, ahead(@pos, :math.pi() / 2, 20.0))
+    move(ctx.zone, ctx.slinger, ahead(@pos, :math.pi(), 4.0))
+
+    logs = heal(ctx, ctx.triage, ctx.slinger)
+
+    assert restored(logs, @base.heal) == [{ctx.slinger, ctx.ally}]
+    assert stacks(ctx, ctx.slinger) == 2
+    assert stacks(ctx, ctx.ally, ctx.slinger) == 2
+    assert stacks(ctx, second) == 3
+    assert stacks(ctx, ctx.ally, second) == 3
+  end
+
   test "the Spellslinger's older link acts once the newer ally's stacks are gone" do
     auras = carrier(79_078, 21, carrier(79_078, 20), 1)
 
@@ -261,7 +278,9 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
     cast(ctx.zone, ctx.slinger, {:spell4, tier.spell}, ctx.ally)
 
     eventually(
-      fn -> stacks(ctx, ctx.slinger) == tier.stacks and stacks(ctx, ctx.ally) == tier.stacks end,
+      fn ->
+        stacks(ctx, ctx.slinger) == tier.stacks and stacks(ctx, ctx.ally, ctx.slinger) == tier.stacks
+      end,
       5_000,
       "Affinity did not land"
     )
@@ -358,9 +377,10 @@ defmodule BezgelorWorld.Combat.AffinityHealTakenTest do
     at_once ++ later
   end
 
-  defp stacks(ctx, guid) do
+  defp stacks(ctx, guid, caster \\ nil) do
     ctx
     |> auras(guid)
+    |> Map.filter(fn {_, aura} -> is_nil(caster) or aura.caster_guid == caster end)
     |> Auras.stack_counts()
     |> Enum.filter(fn {spell, _count} -> @stack_group in Store.get_spell4_groups(spell) end)
     |> Enum.map(&elem(&1, 1))

@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Spell.AllyTrapTest do
   alias BezgelorWorld.Group.Manager, as: Groups
   alias BezgelorWorld.Spell.{AoeTargets, Prerequisite}
   alias BezgelorWorld.Spell.Traps, as: SpellTraps
+  alias BezgelorWorld.Test.SpellPacketDecode
   alias BezgelorWorld.Zone.{Creatures, Instance, Traps}
 
   # Mirage tiers 0, 4 and 8 and the heals of tiers 4 and 8.
@@ -343,6 +344,47 @@ defmodule BezgelorWorld.Spell.AllyTrapTest do
       for guid <- [medic, member] do
         assert announced(during, @closing_heal_row, guid) == 0
         assert announced(after_field, @closing_heal_row, guid) == 1
+      end
+    end
+
+    for {phase, duration} <- [active: 5_000, expired: 0] do
+      @duration duration
+      test "only the second Medic closes a shared heal when its aura is #{phase}",
+           %{zone: {world, instance} = zone} do
+        first = enter(zone, 4401, 4, @owner_at)
+        second = enter(zone, 4402, 4, @beside_trap)
+        member = enter(zone, 4403, 1, @trap_at)
+        party([4401, 4402, 4403])
+        set_player_health(zone, member, 100)
+        flush_sent()
+
+        [_, latest] =
+          for medic <- [first, second] do
+            cast(zone, medic, {:spell4, @field_heal_t8}, member)
+
+            eventually(fn ->
+              auras = Map.get(zone_state(zone).player_info[member], :auras, %{})
+
+              case Enum.filter(Map.values(auras), &(&1.spell4_id == @field_heal_t8)) do
+                [%{caster_guid: ^medic} = aura] -> aura
+                _ -> false
+              end
+            end)
+          end
+
+        # Put the expiry sweep on either side of the two impacts, as in a busy zone.
+        :sys.replace_state(Instance.via_tuple(world, instance), fn state ->
+          expiry = latest.applied_at + @duration
+          put_in(state.player_info[member].auras[latest.effect_unique_id].expires_at, expiry)
+        end)
+
+        closing =
+          for {:server_spell_effect_result_announce, data} <- collect(4_000, 4403),
+              result = SpellPacketDecode.effect_result_announce(data),
+              result.spell4_effect_id == @closing_heal_row and result.target_id == member,
+              do: result.server_unique_id
+
+        assert closing == [latest.cast_id]
       end
     end
 
