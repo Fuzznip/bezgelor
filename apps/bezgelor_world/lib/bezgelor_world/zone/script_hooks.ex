@@ -264,6 +264,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   def signal(state, key, name, data, effect),
     do: fire(state, key, :on_signal, [name, data], effect)
 
+  @doc "Fire `on_signal` on the scripts of creature `guid`."
+  def signal_unit(state, guid, name, data, effect),
+    do: Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &signal(&2, &1, name, data, effect))
+
   @doc """
   A player died: player on_death, map on_unit_death, and the scripts of the zone's running public
   events `on_death(player, killer, ctx)` (a station's shopper drops its load).
@@ -3464,6 +3468,22 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   @doc "Remove a creature another zone system spawned."
   def despawn_unit(state, guid, effect), do: despawn(state, guid, effect)
+
+  @doc """
+  Remove a creature another zone system spawned, with the units its scripts brought (`{:spawn, ...}` with a `tag`)
+  that still stand, and what those brought in their turn: a housing plug that is taken away.
+  """
+  def despawn_brood(state, guid, effect) do
+    brought =
+      for key <- Scripts.creature_keys(scripts(state), guid),
+          %{spawned: spawned} <- [Scripts.get(scripts(state), key)],
+          {_tag, units} <- spawned,
+          unit <- units,
+          uniq: true,
+          do: unit
+
+    Enum.reduce(brought, despawn(state, guid, effect), &despawn_brood(&2, &1, effect))
+  end
 
   # -- cinematics --------------------------------------------------------------------------
 
