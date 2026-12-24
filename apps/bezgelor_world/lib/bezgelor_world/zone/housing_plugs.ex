@@ -574,7 +574,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   @doc """
   The decay timer of a plot fired: if the plug is still the same and has run
   out, its nodes go and the clients are sent the plots (`:decayed`, the caller
-  broadcasts); a timer set for a longer wait re-arms itself. Returns
+  broadcasts), once; a timer set for a longer wait re-arms itself. Returns
   `{:decayed | :waiting | :stale, state}`.
   """
   @spec decay_due(map(), non_neg_integer(), non_neg_integer()) :: {:decayed | :waiting | :stale, map()}
@@ -583,7 +583,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
       %{plug_item_id: ^plug} = plot ->
         if decayed?(plot, DateTime.utc_now()) do
           Logger.info("[Housing] the plug #{plug} on plot #{index} of residence #{r.id} ran out of upkeep", residence_id: r.id)
-          {:decayed, state |> sync() |> arm(index)}
+          # (No timer until it is repaired or replaced: armed again, it would fire at once, over and over.)
+          {:decayed, sync(state)}
         else
           {:waiting, arm(state, index)}
         end
