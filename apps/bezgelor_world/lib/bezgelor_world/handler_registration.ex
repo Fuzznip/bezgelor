@@ -306,6 +306,8 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_loot_vacuum, LootHandler.Vacuum},
     {:client_loot_roll_action, LootHandler.RollAction},
     {:client_loot_assign_master, LootHandler.AssignMaster},
+    # The character screen's Rename Character (NexusForever has the messages only)
+    {:client_character_rename, BezgelorWorld.Handler.CharacterRenameHandler},
     # Account items and dye items (NexusForever has the messages only; BezgelorWorld.Account)
     {:client_account_item_take, AccountHandler.Take},
     {:client_pending_account_item_claim, AccountHandler.Claim},
