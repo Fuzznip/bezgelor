@@ -1585,11 +1585,15 @@ Within each area the most gameplay-relevant entries come first.
   runs out, the summoner leaves the zone, or (put into a creature's fight) that fight ends: the
   summoner evades and resets, dies or is gone. A creature with a **creature script** (an
   encounter) puts none: its script places its adds on its own timings and spots and clears them
-  on a reset, so its SummonCreature rows are left to it. dataBits01 and dataBits06 to dataBits09
-  are not read.
+  on a reset, so its SummonCreature rows are left to it (two that only listen are named in
+  `Zone.Summons`). Where dataBits06 is a TelegraphDamage of the row's own spell (70 rows of 30 spells), the spot is that
+  telegraph's, as the caster faces: Divide and Conquer (57345) brings its Spawnlings out 6 m ahead and 6 m to either
+  side, as a retail recording shows (youtube ruuZRgLYlWQ, 15:38 to 15:40; GitHub #3150). The reading is derived: the ids
+  match, and that one spell is seen. dataBits01, dataBits07 to dataBits09 and dataBits06 in its other 22 rows (15
+  spells) are not read.
   The row's durationTime still holds the cast's ServerSpellFinish (and with it a ground cast's
   field unit). Basis: the 1,951 rows (`spell/summons.ex`). Where: `spell/summons.ex`
-  (`@undated_ms`), `zone/summons.ex`. Status: designed.
+  (`@undated_ms`), `zone/summons.ex`. Status: derived (the telegraphs' spots), designed (the rest).
 - **The Settler's Campfire goes at the placed point** (2026-12-12): SettlerCampfire (0x69, no
   NexusForever handler; only the three tiers of Spell4Base 18975, Spell4 32759, 32771, 32772) puts
   the fire of the row's tier (dataBits00 0, 1, 2: Creature2 28142, 28161, 28162 "Settler's
@@ -4357,6 +4361,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`clusterContributionValueDifficulty`, Challenger 0.8): in "Indigenous Intelligence" (3668, count 5) a Skeech
   Scratcher (Challenger) gave 40% and a Skeech Diviner (Minion) 12% (an older patch: 17% and 5%), 1.0 : 0.3. That
   quest's scale (100% = 2.5) does not fit 0.27 per count. Open. A creature with no XpMultiplier (difficulty 0, critter archetypes) counts as `1/count`, as before.
+  The hidden tally of "Eaten!" (7943) counts every kill the same too ("The one eaten is in the beast that fills the hidden tally").
   Objectives with flag 0x200 are not dynamic and count every kill the same (Crash Site Chaos 4947, count 8: 12.5% a
   kill, observed). Where: `BezgelorWorld.Quest.KillCredit`, `QuestLog.apply_progress/3`. Status: reference (weights and ratio), designed (the scale
   0.27 per count, fitted to one quest, holding for two more; rounding up).
@@ -8372,6 +8377,59 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "Q5323 Holdout Flag Unit" (35363) 15 m from the idol. The units, their number and the ranges are ours (guess).
   Where: `scripts/strange_idol.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/strange_idol_test.exs`. Status: guess, not checked in a client.
+- **Check on him, then kill him: one fight does both steps** (2026-12-23, GitHub #3150). "Check on Trilius Pates" and
+  "Destroy Trilius Pates" (Light at the End 7674, 14423 and 14424), its Exile twin (8130, Moris Dustland) and "Check on
+  Furlo Gre" and "Defeat Corrupted Furlo Gre" (Viral Antibodies 9006): an ActivateEntity of count 1 over the very unit that
+  the next, sequential KillCreature step wants dead, with nothing on it to use. In the Exile twin of the last, Contamination
+  (8997, Lucy Lazarin), the first step is a KillCreature of the same unit too. The first death counted for the first step
+  alone, so he had to die twice. Now the first step is done once the unit fights and the player is within its reach, and the
+  death does the second; a death that finds the first step open does both. Basis: the client's spells "Aware" (72671, a
+  circle of 10 m, for 7674 and 8130) and "Lucy Aware" (69950, 8 m, for 8997 and 9006), whose effect is a signal to the
+  server's script, and three retail recordings (youtube ruuZRgLYlWQ 15:22 to 15:44, JKVI6a_HhBw 5:45 to 6:02, ZzX0FcLbWio
+  36:36 to 37:02): the step is done 0.5 to 1 s after the fight begins. A fourth (xZeLIMBL320, 2:17:18 to 2:17:43) shows
+  Viral Antibodies: the player shoots first, from about 25 m (the far end of Quick Draw's telegraph), the step is done with
+  that hit, and the quest with his one death. So whoever hits the unit has the step at once, from any distance, and who is
+  noticed by it has it within its reach. The **0.6 s** in that range, that a player who comes near later is looked for every
+  0.5 s, that 69950's reach is the corrupted Furlo's too, and that one death does both for a player who never came near are
+  ours. Such a unit can go for a player on its step who comes within **10 m**, whatever their level (72671's reach, taken
+  for all four; 69950 has 8 m), but not for one who is stealthed, behind the loading screen or immune to aggro: in
+  ruuZRgLYlWQ (15:30) Trilius, level 46, attacks a player of level 50 first, whom a creature four levels lower leaves alone
+  otherwise. The client's Creature2 table has no column for an aggro range. Trilius and Moris are held from the start of
+  Divide and Conquer (57345) to its last phase, **13.5 s** (the sum of its SpellPhase delays; the hold is set to **14 s**
+  and ends with the cast); its rows on them (136954, 136955) last 10 s from the end of the 2 s cast bar. In the recording he
+  is still under when he dies 5.7 s after going down. The lines of Trilius, Furlo and Lucy are the client's
+  (Creature2ActionText 470, 978 and 977, 100 %). Where: `ObjectiveRules.fight_steps/0`, `BezgelorWorld.Scripts.FightStep`.
+  Status: reference (the reach for the step of Trilius, Moris and Lucy, the lines), derived (the rule of the step, the 13.5
+  s), designed (the rest, among it the 10 m at which a unit goes for a player).
+- **The hidden alcoves of "Light at the End"** (2026-12-23, GitHub #2548; 17909 and 17910). Their marker is the cave's
+  mouth, the catch-all entry of their QuestDirection; they are done at the direction's first location, on the edge of the
+  alcove, within the usual 15 m. Three recordings have the step done on landing there. They are done as well beside the unit
+  inside (WorldLocation2 31574 and 39783), for a player who is in the alcove already with the step open. Where:
+  `designed_quest_areas.json`. Status: reference (the edge), derived (the second place), designed (the 15 m).
+- **The one eaten is in the beast that fills the hidden tally** (2026-12-23, GitHub #3158). "An Ooze Ate My Brother!"
+  (7964), "An Ooze Ate My Lover!" (8044) and "Eaten!" (3297) have a visible step "Find <somebody>" over the beasts and a
+  hidden tally of the same beasts: 15 oozes, 4 mammodins. The first kill did the visible step; the oozes' tally, which the
+  quest needs, then kept it open with nothing on screen. Now a kill does the tally alone; when it is full, the one eaten
+  stands where the beast fell, for that player only, 1 s later, and the step is done. The beast's body leaves that player's
+  view (from **0.4 s** after its death, for 31 s), as the mammodin of the recording bursts and leaves none; the body would
+  hide the one who stands in its place. The bubble of the mammodin's last line (191573) goes with it, where the retail
+  servers kept it for some 5 s; the line stays in the chat window. Basis: a retail recording of "Eaten!" (youtube
+  -DUw6GjDXHQ, 24:55 to 27:52), where Furlo comes out of the fourth mammodin killed; the client's calls of Farlo and Nooks
+  at 5 and 10 kills (prerequisites 15317, 15318, 15930, 15931); Jabbithole's sightings of all three all over the beasts'
+  ground. (An older recording, gRe74TbG27I, with the interface of the beta, has him in about the sixth.) A kill for the
+  tally of "Eaten!" (7943) is one of four whatever the mammodin's rank, not its weight: by weight one Behemoth or Flattener,
+  or two Tramplers, would fill the tally. Designed: Farlo and Nooks stay **60 s** where they came out, Furlo **10 s** after
+  the hand-in (he still stood there 6 s after it in the recording). The body is hidden **0.4 s** after the death and shown
+  again **31 s** later, when the corpse is gone from the zone. Where: `BezgelorWorld.Scripts.Swallowed`, `Quest.KillCredit`.
+  Status: reference (3297), inferred from it and the client data for 7964 and 8044, of which no recording is known
+  (derived), designed (these times).
+- **Furlo Gre and Vessa move once the one eaten is found** (2026-12-23, GitHub #3158). The two alternate receivers of 7964
+  and 8044 are under prerequisites of the quest's own state (16207 to 16210: achieved or completed, or neither), and
+  Jabbithole's users saw Furlo Gre in both places. Vessa they saw in the later one and where she was captured, 78 m from her
+  first receiver location (32167), so the captured place is her first one. A player of the quest's faction sees the one that
+  holds; the other faction sees both. The units of the later camp come back **60 s** after a death, so that the quest can be
+  handed in. Where: `BezgelorWorld.Scripts.Swallowed`, `RESPAWNING_NPCS` in `tools/designed_spawns/generate.py`. Status:
+  derived, designed (the 60 s).
 - **The listening after Deathbringer Kala's defeat counts with the defeat** (2026-12-14, GitHub #2104). "Enemy at the
   Gates" (6373, Dominion) and its Exile twin (6175), Wilderrun: "Challenge and Defeat Deathbringer Kala" (9774 / 9618)
   is followed by "Listen to Deathbringer Kala at the Everpool Sanctum" (17957 / 17953, ActivateEntity, TargetGroup 8820

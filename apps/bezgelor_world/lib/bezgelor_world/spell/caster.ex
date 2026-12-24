@@ -5645,7 +5645,7 @@ defmodule BezgelorWorld.Spell.Caster do
         plants = for t <- targets, Bitwise.band(t.flags, flags) != 0, do: {:housing_plant, caster_unit.guid, t.unit.guid, Map.get(effect, :dataBits00, 0)}
         {targets, actions ++ plants, proxies}
 
-      # SummonCreature (NexusForever has no handler): creatures put where the row lands, for the
+      # SummonCreature (NexusForever has no handler): creatures put where the row lands or its telegraph lies, for the
       # caster, for the row's duration (Spell.Summons: Fear Fetish Mojo's Moodie Fear Fetish). A row
       # whose caster prerequisite the caster is known not to meet puts nothing: of "Create Portal -
       # Capital City"'s two rows, the Exile one (prerequisite 19) for a Dominion caster (GitHub #2589).
@@ -5653,7 +5653,7 @@ defmodule BezgelorWorld.Spell.Caster do
       type == Summons.type() ->
         if Prerequisite.decide(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) == false,
           do: {targets, actions, proxies},
-          else: {targets, actions ++ Summons.actions(effect, targets, caster_unit, spell4), proxies}
+          else: {targets, actions ++ Summons.actions(effect, targets, caster_unit, spell4, Map.get(params, :target_position)), proxies}
 
       # SettlerCampfire (NexusForever has no handler): the Settler's Campfire puts the fire of
       # its tier at the placed point for the row's duration (Spell.SettlerCampfire).

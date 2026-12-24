@@ -403,6 +403,12 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
       refute MapSet.member?(Instance.hidden_units(zone, guid), pyrius)
       assert Instance.get_creature(zone, pyrius).entity.faction == Foes.turned_faction()
 
+      # One cast, which he may not deflect (33, 101: the 5 % that every creature has).
+      :ok =
+        Instance.update_creature(zone, pyrius, fn c ->
+          %{c | entity: Map.put(c.entity, :properties, %{33 => 0.0, 101 => 0.0})}
+        end)
+
       health = Instance.get_creature(zone, pyrius).entity.health
 
       Instance.cast_spell(zone, guid, %{

@@ -75,6 +75,29 @@ defmodule BezgelorWorld.Why.ObjectiveTest do
     refute counts =~ "I can't tell"
   end
 
+  test "the step of somebody eaten says what to defeat, though its script owns it" do
+    for {quest, step, objectives, beast, which} <- [
+          {7964, 0, [0, 3], 48_126, "fifteenth"},
+          {8044, 0, [0, 3], 48_126, "fifteenth"},
+          {3297, 1, [250, 0], 61_490, "fourth"}
+        ] do
+      log = QuestLog.new([%{id: quest, state: 1, flags: 0, objectives: objectives, reset: nil}])
+      {:ok, result} = Objective.explain(quest, step, snap(%{log: log}))
+      refute inspect(result, printable_limit: :infinity) =~ "I can't tell", "#{quest}"
+      assert first_step(result).counts =~ which, "#{quest}"
+
+      ids = Objective.creature_ids(quest, step)
+      assert beast in ids, "#{quest}"
+      # (the Irontusk 61492 is in the group and stands nowhere)
+      assert ids -- Map.keys(BezgelorWorld.TeleportShortcuts.spawn_worlds(ids)) == [], "#{quest}"
+    end
+
+    # The hidden tally of "Eaten!" counts each mammodin the same.
+    log = QuestLog.new([%{id: 3297, state: 1, flags: 0, objectives: [250, 0], reset: nil}])
+    {:ok, tally} = Objective.explain(3297, 0, snap(%{log: log}))
+    refute inspect(tally, printable_limit: :infinity) =~ "tougher enemies"
+  end
+
   test "the round-up of Rowsdower at Stake counts the wild Rowsdower, not the ones its ability refuses" do
     {:ok, result} = Objective.explain(7000, 0, snap(%{log: in_progress(7000)}))
     assert first_step(result).counts == "It counts when you use: Rowsdower."

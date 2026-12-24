@@ -49129,7 +49129,7 @@
     -552.666
    ],
    "rotation": [
-    0.0,
+    1.145569,
     0.0,
     0.0
    ],
@@ -49138,10 +49138,10 @@
    "faction1": 170,
    "faction2": 170,
    "level": 46,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 7964,
    "role": "receiver",
-   "basis": "quest 7964 alternate receiver location (WorldLocation2 32754): no receiver of the quest within 50 m of it",
+   "basis": "quest 7964 alternate receiver location (WorldLocation2 32754): no receiver of the quest within 50 m of it; corrected by hand: facing as its receiver location (WorldLocation2 32754) does",
    "provenance": "derived"
   },
   {
@@ -49154,7 +49154,7 @@
     -555.253
    ],
    "rotation": [
-    0.0,
+    2.236973,
     0.0,
     0.0
    ],
@@ -49163,10 +49163,10 @@
    "faction1": 170,
    "faction2": 170,
    "level": 46,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 7966,
    "role": "receiver",
-   "basis": "quest 7966 receiver location (WorldLocation2 32749)",
+   "basis": "quest 7966 receiver location (WorldLocation2 32749); corrected by hand: facing as its receiver location (WorldLocation2 32749) does",
    "provenance": "derived"
   },
   {
@@ -49640,37 +49640,12 @@
    "creature_id": 40081,
    "entity_type": 0,
    "position": [
-    1660.714,
-    -981.113,
-    -698.906
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2084,
-   "display_info": 32663,
-   "faction1": 171,
-   "faction2": 171,
-   "level": 46,
-   "respawn_time_ms": 0,
-   "quest_id": 8044,
-   "role": "receiver",
-   "basis": "quest 8044 alternate receiver location (WorldLocation2 32167): no receiver of the quest within 50 m of it",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40081,
-   "entity_type": 0,
-   "position": [
     1959.645,
     -1014.205,
     -556.51
    ],
    "rotation": [
-    0.0,
+    -2.160704,
     0.0,
     0.0
    ],
@@ -49679,10 +49654,10 @@
    "faction1": 171,
    "faction2": 171,
    "level": 46,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 8044,
    "role": "receiver",
-   "basis": "quest 8044 alternate receiver location (WorldLocation2 32755): no receiver of the quest within 50 m of it",
+   "basis": "quest 8044 alternate receiver location (WorldLocation2 32755): no receiver of the quest within 50 m of it; corrected by hand: facing as its receiver location (WorldLocation2 32755) does",
    "provenance": "derived"
   },
   {
@@ -49695,7 +49670,7 @@
     -553.4
    ],
    "rotation": [
-    0.0,
+    -1.944229,
     0.0,
     0.0
    ],
@@ -49704,10 +49679,10 @@
    "faction1": 171,
    "faction2": 171,
    "level": 46,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 8046,
    "role": "receiver",
-   "basis": "quest 8046 receiver location (WorldLocation2 32750)",
+   "basis": "quest 8046 receiver location (WorldLocation2 32750); corrected by hand: facing as its receiver location (WorldLocation2 32750) does",
    "provenance": "derived"
   },
   {

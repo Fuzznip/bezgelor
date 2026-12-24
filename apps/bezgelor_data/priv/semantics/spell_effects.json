@@ -5634,7 +5634,7 @@
     },
     "21": {
       "name": "SummonCreature",
-      "meaning": "Summons Creature2 dataBits00 (1,918 of 1,950 values name one) for durationTime ms. Not implemented.",
+      "meaning": "Summons Creature2 dataBits00 (1,918 of 1,950 values name one) for durationTime ms (`Spell.Summons`, `Zone.Summons`).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -5766,17 +5766,24 @@
         },
         "dataBits06": {
           "name": "dataBits06",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "In 70 of the 92 rows with a value (30 spells) a TelegraphDamage of the row's own spell: the creature comes out of that telegraph. The other 22 rows (15 spells) are not explained.",
+          "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 21",
               "note": "92 of 1951 rows non-zero, 67 distinct values, 0 look like floats; top values: 8663 x13, 8 x5, 9321 x5, 8218 x2, 8343 x2; 74 of the 86 values >= 100 name a Spell4Base row (ids collide across tables: weak alone)"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.json with Spell4Telegraph.json",
+              "note": "70 of the 92 rows name a telegraphDamageId that Spell4Telegraph lists for the same spell4Id, each row of a spell with several a different one; Divide and Conquer's three (57345) are seen in a retail recording (youtube ruuZRgLYlWQ, 15:38 to 15:40)"
             }
           ],
-          "consumers": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Summons"
+          ],
           "tests": [],
           "special_cases": [],
           "next_experiment": ""

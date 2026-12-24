@@ -5576,9 +5576,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, _guid, {:summon_creature, owner, summon}) do
     cond do
-      # (the script that only listens to a quest holdout's attacker places nothing)
-      BezgelorWorld.Zone.Scripts.creature_keys(ScriptHooks.scripts(state), owner) --
-        [{:creature, owner, BezgelorWorld.Scripts.PathHoldout.Attacker}] != [] ->
+      # (the scripts that only listen, to a quest holdout's attacker and to a "Check on" fight, place nothing)
+      Enum.any?(
+        BezgelorWorld.Zone.Scripts.creature_keys(ScriptHooks.scripts(state), owner),
+        fn {:creature, _owner, module} ->
+          module not in [BezgelorWorld.Scripts.PathHoldout.Attacker, BezgelorWorld.Scripts.FightStep]
+        end
+      ) ->
         Logger.debug(
           "[Summons] #{owner} is scripted: creature #{summon.creature_id} is left to its script"
         )
