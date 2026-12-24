@@ -79,9 +79,9 @@ defmodule BezgelorWorld.Scripts.PoisonBarrels do
   @impl true
   def on_timer(:pulse, _data, ctx) do
     entry = Hazard.entry(@hazard)
-    here = MapSet.new(Context.players(ctx), & &1.guid)
-    # (Who left the world while standing here has no `on_exit_range`.)
-    meters = Map.filter(Context.state(ctx), fn {guid, _} -> MapSet.member?(here, guid) end)
+    # Leaving the map clears range membership without on_exit_range. The same player may already
+    # be back elsewhere on the map by the next pulse.
+    meters = Map.filter(Context.state(ctx), fn {guid, _} -> Context.in_range?(ctx, guid) end)
 
     if meters == %{} or entry == nil do
       {[], %{}}
