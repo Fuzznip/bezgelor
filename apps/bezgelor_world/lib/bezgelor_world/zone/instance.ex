@@ -1668,12 +1668,8 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc "Spawn a creature from a CreatureTemplate (test templates, encounter adds)."
   @spec spawn_creature({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) ::
           {:ok, non_neg_integer()} | {:error, term()}
-  def spawn_creature({zone_id, instance_id}, template_id, position) do
-    GenServer.call(
-      via_tuple(zone_id, instance_id),
-      {:spawn_creature, template_id, position},
-      @call_timeout
-    )
+  def spawn_creature({_, _} = zone, template_id, position) do
+    call_when_loaded(zone, {:spawn_creature, template_id, position})
   end
 
   @doc "Creatures within range of a position (`include_dead`: corpses too)."
