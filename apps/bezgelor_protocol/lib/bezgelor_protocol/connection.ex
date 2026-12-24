@@ -1349,14 +1349,7 @@ defmodule BezgelorProtocol.Connection do
 
   @doc "Is this connection still the registered player for the account?"
   @spec owns_world_session?(map()) :: boolean()
-  def owns_world_session?(%{account_id: account, character_id: id, character: %{id: id}} = session) do
-    match?(
-      %{character_id: ^id, connection_pid: pid} when pid == self(),
-      BezgelorWorld.WorldManager.get_session(account)
-    ) and BezgelorWorld.WorldManager.owns_entry?(:visit, session)
-  end
-
-  def owns_world_session?(_session), do: false
+  def owns_world_session?(session), do: BezgelorWorld.WorldManager.owns_entry?(:active, session)
 
   @doc "Reserve a character's build until the connection admits it or the loading timer expires."
   @spec start_ability_entry(map(), non_neg_integer()) ::

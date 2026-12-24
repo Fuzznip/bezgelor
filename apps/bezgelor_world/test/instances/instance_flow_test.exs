@@ -325,6 +325,39 @@ defmodule BezgelorWorld.Instances.FlowTest do
     {:ok, _} = Supervisor.restart_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
   end
 
+  test "the account owner can finish a transfer after WorldManager restarts",
+       %{character: character, state: state} do
+    {_, first} = log_in(state, character)
+    {_, loading} = Commands.run(["enter", "#{@efte}"], first)
+    assert loading.session_data[:pending_teleport]
+    restart_world_manager()
+    assert Connection.owns_world_session?(loading.session_data)
+    inside = enter_world(loading)
+    assert {@efte, _} = inside.session_data.zone_key
+    assert Instance.player_count(inside.session_data.zone_key) == 1
+    Connection.leave_world(inside)
+  end
+
+  test "character select during a WorldManager outage closes the exact visit",
+       %{character: character, state: state} do
+    {_, first} = log_in(state, character)
+    {_, loading} = Commands.run(["enter", "#{@efte}"], first)
+    inside = enter_world(loading)
+    key = inside.session_data.zone_key
+    :ok = Supervisor.terminate_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
+
+    try do
+      Connection.leave_world(inside)
+      assert Instance.player_count(key) == 0
+      assert [%{key: ^key, occupants: remaining}] = Instances.list()
+      assert remaining == %{}
+      refute BezgelorDb.WriteBehind.session?(character.id)
+      assert %{logged_out_at: %DateTime{}} = BezgelorDb.Instances.get_return(character.id)
+    after
+      {:ok, _} = Supervisor.restart_child(BezgelorWorld.Supervisor, BezgelorWorld.WorldManager)
+    end
+  end
+
   test "after WorldManager restarts, character select saves the visit and releases its place",
        %{character: character, state: state} do
     {_, first} = log_in(state, character)
