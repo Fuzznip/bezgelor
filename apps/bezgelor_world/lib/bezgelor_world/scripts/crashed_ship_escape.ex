@@ -10,11 +10,10 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
       the ship blow up from there (`BezgelorWorld.Cinematic.CrashedShipEscape`).
 
   Two recordings of the live game show the step done some 10 m from the pod, before the player touches the console
-  (iut8KFnDgkQ at 12:49, Bfzosh-Ny0w at 11:13). Designed: the reach (`@reach`), and the landing on the client's points
+  (iut8KFnDgkQ at 12:49, Bfzosh-Ny0w at 11:13). Designed: the reach (15 m), and the landing on the client's points
   44886 and 34146 beside the pod's place.
 
-  The scene plays when the player is outside, so that it is the wreck they see and not a black screen. A client that
-  never says it is there gets it after `@grace_ms`.
+  The scene can start once the server has the player in Cryomere, or `@grace_ms` after the pod was used.
   """
   # Its own objectives: by the general rule for a step done by going somewhere (type 22) the marker, which is the
   # ship's entrance, would do it outside.
@@ -29,17 +28,12 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
   # Cryomere, the zone round the wrecks.
   @outside 2751
   @grace_ms 8_000
-  # How near the exit console the escape step is done (m).
-  @reach 15.0
 
   @ships %{
     8099 => %{escape: 14_629, landing: 44_886, scene: Widowmaker},
     7685 => %{escape: 14_346, landing: 34_146, scene: FistOfAzrion}
   }
   @quests Map.keys(@ships)
-
-  @doc "How near the exit console the escape step is done (m)."
-  def reach, do: @reach
 
   @impl true
   def on_signal(:at_exit, {guid, quest}, ctx) when quest in @quests do
@@ -58,6 +52,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
   def on_quest_state_change(%{guid: guid}, quest, @achieved, @accepted, ctx)
       when quest in @quests do
     {[
+       # (Mounted, the player would leave the world for the move, and the scene with them.)
+       {:dismount, guid},
        {:teleport, guid, {:world_location, @ships[quest].landing}},
        {:timer, {:outside, guid}, @grace_ms, guid}
      ], Map.put(leaving(ctx), guid, quest)}
@@ -92,24 +88,20 @@ defmodule BezgelorWorld.Scripts.CrashedShipEscape do
 
   defp leaving(ctx), do: Context.state(ctx) || %{}
 
-  defmodule WidowmakerExit do
-    @moduledoc "A player comes up to the Widowmaker's exit console (Creature2 46792): told to the map script."
-    use BezgelorWorld.Script, creature: 46_792, range: 15.0
+  defmodule ExitConsole do
+    @moduledoc """
+    A player comes up to a ship's exit console (Creature2 46792 the Widowmaker's, 38467 the Fist of Azrion's): told to the
+    map script. How near is designed.
+    """
+    use BezgelorWorld.Script, creature: [46_792, 38_467], range: 15.0
+
+    alias BezgelorWorld.Script.Context
+
+    @quests %{46_792 => 8099, 38_467 => 7685}
 
     @impl true
-    def on_enter_range(%{type: :player, guid: guid}, _ctx),
-      do: [{:signal, :map, :at_exit, {guid, 8099}}]
-
-    def on_enter_range(_entity, _ctx), do: :ok
-  end
-
-  defmodule AzrionExit do
-    @moduledoc "A player comes up to the Fist of Azrion's exit console (Creature2 38467): told to the map script."
-    use BezgelorWorld.Script, creature: 38_467, range: 15.0
-
-    @impl true
-    def on_enter_range(%{type: :player, guid: guid}, _ctx),
-      do: [{:signal, :map, :at_exit, {guid, 7685}}]
+    def on_enter_range(%{type: :player, guid: guid}, ctx),
+      do: [{:signal, :map, :at_exit, {guid, @quests[Context.owner(ctx).creature_id]}}]
 
     def on_enter_range(_entity, _ctx), do: :ok
   end

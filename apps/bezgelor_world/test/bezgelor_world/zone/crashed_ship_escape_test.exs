@@ -28,8 +28,8 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
   # The map script and the two that watch the exit consoles.
   @scripts [
     {:map, 1061, CrashedShipEscape, nil},
-    {:creature, 46_792, CrashedShipEscape.WidowmakerExit, nil},
-    {:creature, 38_467, CrashedShipEscape.AzrionExit, nil}
+    {:creature, 46_792, CrashedShipEscape.ExitConsole, nil},
+    {:creature, 38_467, CrashedShipEscape.ExitConsole, nil}
   ]
 
   setup do
@@ -54,19 +54,19 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
     @entrance outside
     @landing landing
 
-    test "#{quest}: the exit console does the escape step, once the system is set", %{id: id} do
+    test "#{quest}: the exit console does the escape step", %{id: id} do
+      save(id, @quest, [1, 0, 0])
+      {zone, guid} = aboard(id, @faction, @race, @far)
+      Instance.player_moved(zone, guid, @near, nil)
+      assert eventually(fn -> match?([1, 1 | _], quest(id, @quest).objectives) end, 10_000)
+    end
+
+    test "#{quest}: before the system is set the exit console does nothing", %{id: id} do
       save(id, @quest, [0, 0, 0])
       {zone, guid} = aboard(id, @faction, @race, @far)
       Instance.player_moved(zone, guid, @near, nil)
-      Process.sleep(500)
+      Process.sleep(1_500)
       assert [0, 0 | _] = quest(id, @quest).objectives
-
-      Instance.player_moved(zone, guid, @far, nil)
-      # (Ranges are looked at once a tick: the zone has to see the player leave.)
-      Process.sleep(1_000)
-      {:ok, _} = Instance.quest_command(zone, guid, {:step, @quest, 1})
-      Instance.player_moved(zone, guid, @near, nil)
-      assert eventually(fn -> match?([1, 1 | _], quest(id, @quest).objectives) end, 5_000)
     end
 
     test "#{quest}: standing at the entrance outside does not do the escape step", %{id: id} do
@@ -93,6 +93,48 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
       await_packet(:server_cinematic_complete)
 
       # Not a second time.
+      Instance.zone_entered(zone, guid, @cryomere)
+      refute_packet(:server_cinematic_notify, 9_000)
+    end
+
+    test "#{quest}: a rider is off the mount before the pod moves them", %{id: id} do
+      save(id, @quest, [1, 1, 0])
+      {{world, instance} = zone, guid} = aboard(id, @faction, @race, @near)
+      # (Mounted, the move is a full change of world, which would end the scene's wait.)
+      mount = %{guid: 0x4000_0001, owner: guid, creature_id: 5, spell4_id: 0, vehicle_id: 411, item_display_id: 0, display_info: 0,
+        position: @near, rotation: {0.0, 0.0, 0.0}, faction: @faction}
+      :sys.replace_state(Instance.via_tuple(world, instance), &put_in(&1.player_info[guid][:mount], mount))
+
+      {:ok, _} = Instance.quest_command(zone, guid, {:complete, @quest})
+
+      first =
+        receive do
+          {:control_unit, nil} -> :dismounted
+          {:teleport_to, _} -> :moved
+        after
+          5_000 -> :nothing
+        end
+
+      assert first == :dismounted
+      assert_receive {:teleport_to, _}, 5_000
+    end
+
+    test "#{quest}: a move that enters no zone brings the scene all the same", %{id: id} do
+      save(id, @quest, [1, 1, 0])
+      {zone, guid} = aboard(id, @faction, @race, @near)
+      {:ok, _} = Instance.quest_command(zone, guid, {:complete, @quest})
+      assert_receive {:teleport_to, _}, 5_000
+      await_packet(:server_cinematic_notify, 12_000)
+    end
+
+    test "#{quest}: a player who leaves the world at once gets no scene when they are back", %{id: id} do
+      save(id, @quest, [1, 1, 0])
+      {zone, guid} = aboard(id, @faction, @race, @near)
+      {:ok, _} = Instance.quest_command(zone, guid, {:complete, @quest})
+      assert_receive {:teleport_to, _}, 5_000
+      Instance.leave(zone, guid)
+
+      ^guid = enter(zone, connection(), id: id, position: @entrance, character: [level: 48, faction_id: @faction, race: @race])
       Instance.zone_entered(zone, guid, @cryomere)
       refute_packet(:server_cinematic_notify, 9_000)
     end
