@@ -438,6 +438,24 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
 
         assert [probe | _] = creatures_of(zone, 38_582, floor, 3.0)
 
+        # The probe patrols across a steep change in terrain on spline 15520. Keep the kill
+        # over the same square, with and without the floor above it.
+        :ok =
+          Instance.update_creature(zone, probe.entity.guid, fn c ->
+            ai = %{
+              c.ai
+              | state: :idle,
+                patrol_enabled: false,
+                patrol_spline: nil,
+                wander_enabled: false,
+                movement_path: [],
+                movement_start_time: nil
+            }
+
+            %{c | ai: ai, entity: %{c.entity | position: c.spawn_position}}
+            |> Map.delete(:move)
+          end)
+
         guid =
           enter(zone, connection(),
             id: at,
