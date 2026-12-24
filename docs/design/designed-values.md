@@ -3237,6 +3237,18 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Hazards
 
+- **The puddle of a Poison Barrel** (Creature2 21627, `Scripts.PoisonBarrels`): Hazard 50 "Poison". A [recording of
+  the live game](https://www.youtube.com/watch?v=wnkfPYwQB28&t=1185), 2014-10-03, shows its meter at five barrels: from 0,
+  5 % more every half second (rate 1 of 20), the spells of its thresholds at 1 % and 60 % (29021, 29022), all gone as
+  the player walks out. A full meter hurts every half second: spell 29025, "Suffering 425 magic damage every 0.5s", with
+  the regeneration debuff 40375. A [beta recording](https://www.youtube.com/watch?v=GSE2S4qVyqo&t=273) has its lines in the
+  combat log, 322 to 373 magic damage at level 17: 425 after a hit's spread (95-102 %) and the player's magic
+  mitigation, taken from the health and not from the shield. (Those numbers lie further apart, 1.16 times, than our
+  spread allows, 1.07. The beta's spread seems to have been wider: the GOOP Cannon's ticks on one creature,
+  [101 to 121](https://www.youtube.com/watch?v=RmmguYW-61w&t=294) a month earlier, show the same. The usual spread stays, as a
+  retail recording's gathering pulses, 383 to 410, fit it.) The radius is **5 m**: on the recording the player stands with
+  the barrel's key shown and no meter, and has it a step further in. Status: reference (the meter, its spells, the
+  damage), derived (the row's tie to the barrel, the spread), designed (5 m).
 - **Idle hazard units cast while a player is in reach.** Lasers, traps and
   falling rock are at peace with players or drawn as objects, and cactoids are
   hostile but have no attack of their own, so they never enter a fight and never
@@ -4886,6 +4898,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   pressing one unit N times. Where: `quest/quest_log.ex`
   `objective_update_by_unit/4`, `zone/player_quests.ex` `creature_event/3`.
   Status: designed.
+- **The barrel that gives "Little Barrels of Death" counts as the quest is accepted**
+  (`Quest.GiverCounts`). A [recording of the live game](https://www.youtube.com/watch?v=wnkfPYwQB28&t=1192), 2014-10-03,
+  shows the quest (5265) enter the tracker with one barrel done, of the five the step asked for then (20 % each). The
+  client's table asks for four; that the giver counts there too is assumed. The unit is the nearest giver within **8 m**
+  of the player: the accept does not name it, and the client's dialog reaches 6 m. A quest accepted with no barrel that
+  near, or through a share, starts at 0. Not a rule for every object that gives a quest about itself: "Release the
+  Hounds" (4948) starts at 0 % on [its recording](https://www.youtube.com/watch?v=T9pAQAlpZ3Q&t=240). Status: reference
+  (5265 counts, in 2014), designed (the same with a count of four; 8 m; a start at 0 without a barrel or through a
+  share).
 - **A spent unit stays hidden for that player** (bez-g3x, widened): after an
   activation (not a conversation) the unit is destroyed in the player's view
   and the connection keeps it in a hidden set the creature view sync honours,

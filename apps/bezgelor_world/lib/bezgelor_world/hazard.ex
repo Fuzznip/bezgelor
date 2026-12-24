@@ -133,23 +133,33 @@ defmodule BezgelorWorld.Hazard do
   The script actions that show a player's one hazard at `meter` (`:enable`, `:update`) or take it
   away. For `:enable` and `:update` the list goes first: the client's ServerHazardAction handler
   only finds a hazard its ServerHazardList handler has added, and fails the message otherwise.
-  `:clear` is the empty list alone, for a player who is already leaving the zone.
+  `:clear` is the empty list alone, for a player who is already leaving the zone. `tier` is the number
+  of thresholds the meter has reached, for the list's `CurrentThreshold` and that threshold's spell.
   """
-  @spec packets(non_neg_integer(), map(), number(), :enable | :update | :remove | :clear) :: [
-          tuple()
-        ]
-  def packets(guid, _entry, _meter, :clear), do: [{:packet, guid, %ServerHazardList{hazards: []}}]
+  @spec packets(
+          non_neg_integer(),
+          map(),
+          number(),
+          :enable | :update | :remove | :clear,
+          0..3
+        ) :: [tuple()]
+  def packets(guid, entry, meter, action, tier \\ 0)
 
-  def packets(guid, entry, _meter, :remove),
+  def packets(guid, _entry, _meter, :clear, _tier),
+    do: [{:packet, guid, %ServerHazardList{hazards: []}}]
+
+  def packets(guid, entry, _meter, :remove, _tier),
     do: packets(guid, entry, 0, :clear) ++ [action(guid, entry, ServerHazardAction.remove())]
 
-  def packets(guid, entry, meter, action) when action in [:enable, :update] do
+  def packets(guid, entry, meter, action, tier) when action in [:enable, :update] do
     hazard =
       ServerHazardList.hazard(
         hazard_id: entry.id,
         type: entry.hazardTypeEnum,
         meter: max(meter, 0) * 1.0,
-        max: entry.meterMaxValue * 1.0
+        max: entry.meterMaxValue * 1.0,
+        current_threshold: tier,
+        proc_spell4_id: spell(entry, tier) || 0
       )
 
     code =
