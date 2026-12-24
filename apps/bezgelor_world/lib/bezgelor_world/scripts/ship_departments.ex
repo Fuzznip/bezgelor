@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Scripts.ShipDepartments do
   # The field is a wall round the paddock, 41 m from its middle in the client's model: the unit's own place.
   @inside 41.5
   @look_again_ms 3_000
+  # The WorldZones of Department 5150 and Department YYZ.
+  @departments [2310, 2243]
 
   @doc "The quests of the two beasts."
   def quests, do: @quests
@@ -33,11 +35,11 @@ defmodule BezgelorWorld.Scripts.ShipDepartments do
   # Back in the world with the quest still on (a login, a restart): the field is out, without the scene. So it is for a
   # player who comes back inside the paddock, who could not leave it.
   @impl true
-  def on_enter_zone(%{guid: guid}, _zone, ctx) do
+  def on_enter_zone(%{guid: guid}, zone, ctx) do
     Enum.flat_map(@quests, fn quest ->
       cond do
         Context.quest_state(ctx, guid, quest) == @accepted -> [field(quest, :open)]
-        inside?(quest, Context.player(ctx, guid), ctx) -> [field(quest, :open), look_again(quest)]
+        zone in @departments and inside?(Context.player(ctx, guid), paddock(quest, ctx)) -> [field(quest, :open), look_again(quest)]
         true -> []
       end
     end)
@@ -72,19 +74,26 @@ defmodule BezgelorWorld.Scripts.ShipDepartments do
   defp close(quest, leaving, ctx) do
     players = for p <- Context.players(ctx), p.guid != leaving, do: p
 
-    cond do
-      Enum.any?(players, &(Context.quest_state(ctx, &1.guid, quest) == @accepted)) -> []
-      Enum.any?(players, &inside?(quest, &1, ctx)) -> [look_again(quest)]
-      true -> [field(quest, :close)]
+    if Enum.any?(players, &(Context.quest_state(ctx, &1.guid, quest) == @accepted)) do
+      []
+    else
+      # (Read once a look: finding the unit goes over all of the world's.)
+      paddock = paddock(quest, ctx)
+      if Enum.any?(players, &inside?(&1, paddock)), do: [look_again(quest)], else: [field(quest, :close)]
+    end
+  end
+
+  # The middle of the paddock: its field's own place.
+  defp paddock(quest, ctx) do
+    case Context.creatures(ctx, @weapons[quest].field) do
+      [%{position: at} | _] -> at
+      [] -> nil
     end
   end
 
   # (Dead or alive: who is killed as the beast falls has to get out too.)
-  defp inside?(quest, %{position: {x, y, z}}, ctx) do
-    Enum.any?(Context.creatures(ctx, @weapons[quest].field), fn %{position: {fx, fy, fz}} ->
-      abs(y - fy) < 60.0 and :math.sqrt((x - fx) ** 2 + (z - fz) ** 2) <= @inside
-    end)
-  end
+  defp inside?(%{position: {x, y, z}}, {fx, fy, fz}),
+    do: abs(y - fy) < 60.0 and :math.sqrt((x - fx) ** 2 + (z - fz) ** 2) <= @inside
 
-  defp inside?(_quest, _player, _ctx), do: false
+  defp inside?(_player, _paddock), do: false
 end

@@ -335,7 +335,6 @@
   {"creature": 46004, "position": [-533.88, -947.56, -3572.42], "source": "designed_spawns", "verdict": "floating", "world": 990},
   {"creature": 71085, "position": [-761.15, -904.89, -2285.89], "source": "designed_spawns", "verdict": "inside a prop", "world": 990},
   {"creature": 40731, "position": [1906.1, -1530.4, -4187.4], "source": "crashed_ships", "verdict": "inside a prop", "world": 1061},
-  {"creature": 42055, "position": [1524.5, -1530.8, -4273.0], "source": "crashed_ships", "verdict": "sunk", "world": 1061},
   {"creature": 42057, "position": [1530.91, -1528.6, -4277.74], "source": "crashed_ships", "verdict": "floating", "world": 1061},
   {"creature": 50498, "position": [1450.5, -1570.53, -4172.5], "source": "crashed_ships", "verdict": "inside a prop", "world": 1061},
   {"creature": 50498, "position": [1950.5, -1570.53, -4172.5], "source": "crashed_ships", "verdict": "inside a prop", "world": 1061},

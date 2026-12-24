@@ -22492,7 +22492,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     its marker, the entrance outside the ship, would do it. The reach is ours. Status: designed.
   - **The pods at the Dominion's exit.** Captain Sabes's stands on its foot there, as the recording Bfzosh-Ny0w shows (1:10,
     11:13); the model lies, so the unit is tipped by 75 degrees. Nerissa Artan's and Ringo Hax's (42055, 42056) lie beside
-    the way to the door, open, and the client shuts them by itself once the system is set (prerequisite 16509); the two
+    the way to the door, open, and the client shuts them by itself once the escape step is done (prerequisite 16509); the two
     people are out of the player's view from then on. The places are set beside the recording's picture in a client, to
     about 1 m. Status: derived; which pod is whose: guess. The Widowmaker's pod lies, as its recording shows.
   - **The fire** by the exit while the self-destruct runs (42017; 50869 for the Exiles), for that player alone: the Dominion
