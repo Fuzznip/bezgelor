@@ -591,6 +591,44 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert_in_delta character.location_z, wz, 0.01
   end
 
+  # The flight event runs synchronously after the debit and before departure.
+  # Try to take the same lock as a replacement login, from a different process.
+  def probe_purchase(_event, _measurements, %{character_id: id}, {parent, id, account}) do
+    result =
+      Task.async(fn ->
+        :global.trans({{Connection, account}, self()}, fn -> :acquired end, [node()], 0)
+      end)
+      |> Task.await()
+
+    send(parent, {:replacement_during_purchase, result})
+  end
+
+  def probe_purchase(_, _, _, _), do: :ok
+
+  test "an instant fare and its departure cannot be separated by a replacement login", ctx do
+    previous = Application.fetch_env(:bezgelor_world, :taxi_flight)
+    Application.put_env(:bezgelor_world, :taxi_flight, :teleport)
+    handler = make_ref()
+
+    on_exit(fn ->
+      :telemetry.detach(handler)
+
+      case previous do
+        {:ok, mode} -> Application.put_env(:bezgelor_world, :taxi_flight, mode)
+        :error -> Application.delete_env(:bezgelor_world, :taxi_flight)
+      end
+    end)
+
+    state = open_map(ctx.state, ctx.markus)
+    config = {self(), ctx.character.id, state.session_data.account_id}
+    :ok = :telemetry.attach(handler, [:bezgelor, :taxi, :flight], &__MODULE__.probe_purchase/4, config)
+
+    assert {:reply_multi_world_encrypted, _, arrived} = TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
+    assert_received {:replacement_during_purchase, :aborted}
+    assert credits(ctx.character) == @credits - 531
+    assert arrived.session_data.entity.position == @tremor_ridge_wl
+  end
+
   test "with taxi_flight: :teleport the purchase teleports to the destination", ctx do
     Application.put_env(:bezgelor_world, :taxi_flight, :teleport)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :taxi_flight) end)
