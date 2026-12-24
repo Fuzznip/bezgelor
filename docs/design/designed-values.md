@@ -14956,9 +14956,17 @@ are not listed.
   Interior wallpaper ids are HousingWallpaperInfo rows with an interior flag (0x1, 0x4, 0x8, 0x10, 0x20, 0x80:
   the masks `HousingLib.GetRemodelWallpaperInteriorList` lists by slot), so they are priced from that table,
   not from the HousingDecorInfo row that has the same id. Where: `Housing.Rules.remodel/2`, `owned?/3`,
-  `unlock_bits/1`, `Housing.Residence.set_wallpaper/3`, `Zone.HousingHooks`. Status: designed (the per-residence
+  `unlock_bits/1`, `Housing.Residence.set_wallpaper/4`, `Zone.HousingHooks`. Status: designed (the per-residence
   scope); the bits: client function read; tested in the client (sky, music, ground, exterior walls and the interior lists
   at cost 0 once bought, 2026-12-18).
+- **An interior option is one room's, and Crate All leaves it** (floor, ceiling, trim, walls, lighting, music). The
+  client names the room, its WorldZone id, in the entry's flags and shows the option there only. The option is bought
+  once for the residence, so it is free in the other rooms. Crate All and removing a plug leave the options in place,
+  and a reset that keeps the decor drops them: in the crate, their HousingWallpaperInfo ids would be read as
+  HousingDecorInfo ids. An option stored before the room was (zone 0) shows in no room; it is removed by the next
+  change of its slot, in any room, and stays bought. A room that is no WorldZone row is refused with
+  Decor_CouldNotValidate (24). Where: `Housing.Residence.set_wallpaper/4`, `interior_option?/1`,
+  `BezgelorDb.Housing.reset/4`. Status: the room: client; one price for all rooms, Crate All and the reset: designed.
 - **A house plug's HousingResidenceInfo row is the one whose inside/outside
   WorldLocation2 lies in one of the plug's worlds (`worldIdPlug00..03`)**; the
   client tables have no direct link (no table has a residence-info column).

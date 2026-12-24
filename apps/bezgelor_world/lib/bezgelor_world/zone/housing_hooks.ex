@@ -438,7 +438,8 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   end
 
   defp handle(state, r, ctx, {:interior_wallpaper, %{decor: entries}}) do
-    slots = for e <- entries, e.decor_info_id != 0, do: {e.hook_index, e.decor_info_id}
+    # The room (WorldZone id) comes in the entry's flags.
+    slots = for e <- entries, e.decor_info_id != 0, do: {e.flags, e.hook_index, e.decor_info_id}
 
     cond do
       not Rules.may_decorate?(ctx.relation) ->
@@ -610,10 +611,10 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     shown = for %{decor_type: 3, decor_info_id: id} <- Map.values(r.decor), do: id
     owned = Rules.unlock(Rules.unlocked(r, :unlocked_wallpapers), shown)
 
-    Enum.reduce_while(slots, {:ok, r, [], [], [], owned}, fn {hook, id},
+    Enum.reduce_while(slots, {:ok, r, [], [], [], owned}, fn {zone, hook, id},
                                                              {:ok, r, removed, added, prices,
                                                               owned} ->
-      case Residence.set_wallpaper(r, hook, id) do
+      case Residence.set_wallpaper(r, zone, hook, id) do
         {:ok, r, old, new, price} ->
           price = if Rules.owned?(owned, :wallpaper, id), do: nil, else: price
           owned = if new, do: Rules.unlock(owned, [id]), else: owned
@@ -843,7 +844,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   # Crate the placed decor matching `filter` (crate all, a plug removed).
   defp crate(state, r, by, filter, how) do
-    targets = r |> Residence.placed() |> Enum.filter(filter)
+    targets = r |> Residence.placed() |> Enum.reject(&Residence.interior_option?/1) |> Enum.filter(filter)
 
     {r, crated} =
       Enum.reduce(targets, {r, []}, fn d, {r, acc} ->

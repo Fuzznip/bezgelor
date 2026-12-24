@@ -14,9 +14,10 @@ defmodule BezgelorWorld.Housing.Residence do
   import Bitwise, only: [|||: 2]
 
   alias BezgelorData.Housing, as: Data
+  alias BezgelorData.Store
   alias BezgelorWorld.Housing.{Exterior, Mannequins, Rules}
 
-  # The HousingWallpaperInfo flags of interior wallpaper (`set_wallpaper/3`).
+  # The HousingWallpaperInfo flags of interior wallpaper (`set_wallpaper/4`).
   @interior_wallpaper 0x1 ||| 0x4 ||| 0x8 ||| 0x10 ||| 0x20 ||| 0x80
 
   @columns [
@@ -93,6 +94,7 @@ defmodule BezgelorWorld.Housing.Residence do
       decor_type: d.decor_type,
       plot_index: d.plot_index,
       hook_index: d.hook_index || 0,
+      zone_id: d.zone_id || 0,
       scale: d.scale,
       position: {d.x, d.y, d.z},
       rotation: {d.qx, d.qy, d.qz, d.qw},
@@ -112,6 +114,7 @@ defmodule BezgelorWorld.Housing.Residence do
       decor_type: d.decor_type,
       plot_index: d.plot_index,
       hook_index: Map.get(d, :hook_index, 0),
+      zone_id: Map.get(d, :zone_id, 0),
       scale: d.scale / 1,
       x: x / 1,
       y: y / 1,
@@ -134,6 +137,7 @@ defmodule BezgelorWorld.Housing.Residence do
       decor_type: Rules.crate(),
       plot_index: Rules.no_plot(),
       hook_index: 0,
+      zone_id: 0,
       scale: 0.0,
       position: {0.0, 0.0, 0.0},
       rotation: {0.0, 0.0, 0.0, 1.0},
@@ -144,6 +148,13 @@ defmodule BezgelorWorld.Housing.Residence do
   end
 
   # -- queries ------------------------------------------------------------------------
+
+  @doc """
+  Is a decor an interior option (DecorType 3)? Its `decor_info_id` is a HousingWallpaperInfo id, so it never
+  goes to the crate, where the client would show the HousingDecorInfo row of the same id.
+  """
+  @spec interior_option?(map()) :: boolean()
+  def interior_option?(%{decor_type: type}), do: type == 3
 
   @doc "Placed decor."
   def placed(r), do: for({_id, d} <- r.decor, d.decor_type != 0, do: d)
@@ -243,6 +254,8 @@ defmodule BezgelorWorld.Housing.Residence do
       id: d.id,
       decor_type: d.decor_type,
       mannequin: Mannequins.packed(d),
+      # An interior option's room: the client looks one up by its room and slot.
+      flags: Map.get(d, :zone_id, 0),
       hook_index: Map.get(d, :hook_index, 0),
       plot_index: d.plot_index,
       scale: d.scale,
@@ -402,10 +415,13 @@ defmodule BezgelorWorld.Housing.Residence do
       else: {:error, 31}
   end
 
-  @doc "Crate every placed decor (ClientHousingCrateAllDecor): `{r, crated decor}`."
+  @doc "Crate every placed decor but the interior options (ClientHousingCrateAllDecor): `{r, crated decor}`."
   @spec crate_all(t()) :: {t(), [map()]}
   def crate_all(r) do
-    Enum.reduce(placed(r), {r, []}, fn d, {r, acc} ->
+    r
+    |> placed()
+    |> Enum.reject(&interior_option?/1)
+    |> Enum.reduce({r, []}, fn d, {r, acc} ->
       {:ok, r, crated} = crate_decor(r, d.id)
       {r, [crated | acc]}
     end)
@@ -414,25 +430,33 @@ defmodule BezgelorWorld.Housing.Residence do
   @doc """
   An interior wallpaper slot (ClientHousingChangeInteriorWallpaper, the
   client's PurchaseInteriorWallpaper / RemoveInteriorWallpaper): the slot's
-  wallpaper decor (DecorType 3, HookIndex = slot 1..6) is replaced by
+  wallpaper decor in the room the player stands in (DecorType 3, HookIndex = slot
+  1..6, Flags = the room's WorldZone id) is replaced by
   `decor_info_id`, or removed when it is 5 (the client's "none", HousingWallpaperInfo
   "Test Interior Empty"). The id is a HousingWallpaperInfo row with an interior flag
   (0x1, 0x4, 0x8, 0x10, 0x20 or 0x80, the masks the client's
   `HousingLib.GetRemodelWallpaperInteriorList` lists by slot type), priced by its cost. Returns
   `{:ok, r, removed_ids, new_decor | nil, price}` (the new decor has no id yet)
-  or `{:error, result}`.
+  or `{:error, result}`. An option kept without a room (`zone_id` 0, from before
+  rooms were kept) goes with the first change of its slot.
   """
-  @spec set_wallpaper(t(), non_neg_integer(), non_neg_integer()) ::
+  @spec set_wallpaper(t(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {:ok, t(), [integer()], map() | nil, {pos_integer(), pos_integer()} | nil}
           | {:error, non_neg_integer()}
-  def set_wallpaper(r, hook, decor_info_id) do
-    old = for d <- placed(r), d.decor_type == 3, Map.get(d, :hook_index, 0) == hook, do: d.id
+  def set_wallpaper(r, zone_id, hook, decor_info_id) do
+    old =
+      for d <- placed(r),
+          interior_option?(d),
+          Map.get(d, :hook_index, 0) == hook,
+          Map.get(d, :zone_id, 0) in [zone_id, 0],
+          do: d.id
+
     r2 = %{r | decor: Map.drop(r.decor, old)}
 
     info = Data.wallpaper(decor_info_id)
 
     cond do
-      hook not in 1..6 ->
+      hook not in 1..6 or not room?(zone_id) ->
         {:error, 24}
 
       decor_info_id == 5 ->
@@ -443,10 +467,15 @@ defmodule BezgelorWorld.Housing.Residence do
 
       true ->
         # (A HousingWallpaperInfo id, which may be a mannequin's HousingDecorInfo id.)
-        decor = %{new_crated(info.id) | decor_type: 3, hook_index: hook, mannequin: nil}
+        # Plot 0, as the client sends it.
+        decor = %{new_crated(info.id) | decor_type: 3, hook_index: hook, zone_id: zone_id, plot_index: 0, mannequin: nil}
         {:ok, r2, old, decor, Rules.decor_price(info)}
     end
   end
+
+  # 0: the client knows no zone where the player stands.
+  defp room?(0), do: true
+  defp room?(zone_id), do: match?({:ok, _}, Store.get(:zones, zone_id))
 
   # -- residence ----------------------------------------------------------------------
 
