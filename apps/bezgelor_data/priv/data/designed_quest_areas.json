@@ -229,6 +229,26 @@
    "replace": true,
    "provenance": "guess",
    "basis": "Mutually Assured Destruction (5727, level 25; issue 3349, report 3745): 'Get to the top of the Terraformer' (EnterArea, data = TriggerVolume2 4180) has only WorldLocation2 37309, where the fallen soldier with the jetpack lies on the crater's floor, 79 m under the top, so the step was done there. WorldLocation2 27839 and 27840 are the middles of the two platforms at the top, where the Terraformer Consoles (24943) of the next step stand; a platform reaches 7 m from its middle and not 9 m (measured in the client), hence the radius of 8 m. Two recordings of the Dominion quest: the step is done as the player lands on the platform (youtube uueIsInCGe8, 47:33), not in the air 14 m and 6 m from the console. The height of 3 m is our choice; a measurement of the volume would settle it."
+  },
+  {
+   "objective_id": 15120,
+   "quest_id": 8539,
+   "world_locations": [
+    34064
+   ],
+   "replace": true,
+   "provenance": "derived",
+   "basis": "Saving Captain Sabes (Dominion, level 48): 'Use a Beam Tether Anchor to jump to the lower deck aboard the Fist of Azrion' carries the marker of the ship's door outside (32779), where it was done on walking up. WorldLocation2 34064 is on the lower deck where Captain Sabes waits for the next step (Jabbithole's users saw him in the same metre). The Exile twin's step (15841) has its marker there, on the Widowmaker's lower deck."
+  },
+  {
+   "objective_id": 14634,
+   "quest_id": 8102,
+   "world_locations": [
+    38045
+   ],
+   "replace": true,
+   "provenance": "derived",
+   "basis": "Beneath, Between, and Behind (Exile, level 48): 'Find Department 5150' (EnterArea, data TriggerVolume2 4815) has no marker, and its QuestDirection's place is the entry console in the sick bay (WorldLocation2 42002), where the step was done on walking up. A recording of the live game (iut8KFnDgkQ at 0:44 to 0:52) shows it still open for a player on the console's pad. WorldLocation2 38045 is where the console sets the player down, inside the department."
   }
  ]
 }

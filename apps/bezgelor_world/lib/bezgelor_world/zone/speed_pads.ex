@@ -62,8 +62,9 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   of a spout is that of every pad that throws the player (`cooldown/1`, `again_ms/1`).
 
   **Trampolines.** The jump pads of the Explorer vista A View of Thayd (53187, 53189, 53190) and the
-  Airbooms of Explosive Ascent (39097), records of kind "trampoline", launch any player who steps on
-  one with the spell of their own tag. They work whether or not the Maintenance Platform Control
+  Airbooms of Explosive Ascent (39097), and the jump pads aboard the crashed ships of Western Grimvault (38965 and
+  its kin), records of kind "trampoline", launch any player who steps on
+  one with the spell of their record. They work whether or not the Maintenance Platform Control
   (61394) beside the first was used (designed-values.md, "The vista and challenge trampolines").
 
   **Mushrooms.** The Airshrooms of Wilderrun (28047, 28417) and the Jumpshrooms (37703, 37681, 51462, 70184) are one

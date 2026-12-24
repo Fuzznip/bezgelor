@@ -132,6 +132,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
       areas = DesignedAreas.all()
       # (6570, 6571: The Final Showdown's chamber and lair, in place of the quest's marker in the mine.)
       # (16621, 17645, 17874, 17877: the Exanite Resonance Tower of The Game's Afoot and Endgame, #2742.)
+      # (14634, 15120: the crashed ships of Western Grimvault, #3267.)
       # (12591: the Webwood Queen's marker of Better, Faster, Stronger, d87daa83f.)
       # (17909, 17910: the hidden alcoves of Light at the End, #2548.)
       # (16550, 16551, 17643, 17644: the optional steps of Housing of the Future, #3317.)
@@ -147,9 +148,11 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  13_414,
                  13_421,
                  13714,
+                 14634,
                  14979,
                  15016,
                  15096,
+                 15120,
                  16550,
                  16551,
                  16621,

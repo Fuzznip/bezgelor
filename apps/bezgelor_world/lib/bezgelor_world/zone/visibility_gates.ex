@@ -56,6 +56,8 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   index; its gate (24746) is an OR of the two quests' gates: the step active and the unit's bit in it clear. The gate (24464)
   of the Psi-Pository Deployment Target (52686) of "Rocket Surgery" (Dominion 9062, Exile 9121) is alike: each of the sixteen
   shows during the second step until its own bit is set.
+  And what is in the medical refrigerators of the crashed ships (51030, 8025; 51319, 8848): the bit of its refrigerator
+  set in the hidden count of the opened ones and its own in the step clear, so nobody takes it from a closed one.
 
   Left out: the fires of 6673, whose units mostly stand far (16 to 240 m) from the fires the step
   counts; three NPCs of "Unlikely Heroes" (4944) 44 to 80 m from the recruits; gates on an
@@ -482,8 +484,8 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   # factions' quests, a bit that must be set): the zone reads the whole gate per unit, with the unit's
   # index (see the moduledoc). The Timed Explosive Markers and Timed Explosives of "Cutting the Power", the
   # Exile Battle Standards of "Striking Morale", the Flank Point Arrow of "Gates of Fire" and the Psi-Pository Deployment
-  # Target of "Rocket Surgery".
-  @whole_gates [39_841, 39_904, 17_867, 21_790, 21_791, 21_827, 54_696, 52_686]
+  # Target of "Rocket Surgery", and the Ooze Cannisters and Sample Tubes of "Refrigerator Raiders".
+  @whole_gates [39_841, 39_904, 17_867, 21_790, 21_791, 21_827, 54_696, 52_686, 51_030, 51_319]
 
   defp whole_gate(creature_id) when creature_id in @whole_gates do
     case Store.get_creature_full(creature_id) do

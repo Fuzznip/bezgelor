@@ -8659,7 +8659,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited for such a run (5724, 6919, 7068, 7069, 7095, 7372, 7426, 7464, 7670, 7753, 8075, 8095, 8568, 9493,
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
-  Generator Epsilon"). Two of them, 7372 and 8568, are not done by their marker: their step is a quest holdout
+  Generator Epsilon"). Four of them, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a quest holdout
   ("Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
   the 2015-05-05 patch notes call it an open-world holdout of five, then three, waves, and since 2026-12-22 it runs as
   one ("In Too Deep, Dominion" above). Since 2026-12-20 the same holds for an
@@ -9414,7 +9414,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   Farside, Arcterra and Star-Comm Basin units. Known limits (terrain review, `tools/terrain` heights and zones against
   the captures): about 130 entries stand inside interior areas 50 to 4,087 m below the terrain (Integral Functions Lab,
   Bio-Mech Facility Alpha, the Primal chambers, Fist of Azrion, Widowmaker), where the markers put them, with no
-  captured unit near and no teleporter on the server into them yet; a few markers stand well above the terrain with no
+  captured unit near and no teleporter on the server into them yet (the two crashed ships have one since
+  2026-12-24: "Objective teleports: the crashed ships of Western Grimvault, in and out"); a few markers stand well above the terrain with no
   captured floor (Zogg's Slip, 8180 and 8181, 38-148 m; 8168, 54 m; the receiver of 7413 at Scourwind Peak, 273 m, with
   one captured unit at its height); Murkmire has no captured creatures at all, so its quest units stand alone; "Buzzkill"
   (8435), a kill objective with neither marker nor direction, is listed unplaced. Status: designed (the rules), derived
@@ -12471,12 +12472,24 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   62159 ("Teleport FROM Exile War Room", 71918) to 46290, the Pilgrim's Promenade entry of the directions into the
   War Room; and the Dusty Vending Machine of "Painting a Picture" 5373 (22832, "Micro Entrance") into Viscera
   Enclave, 20732, and back by the Enclave Exit 22833 to 7981's marker 16478. Each unit has one spawn, and none is
-  housing content. No quest gate. Not adopted: the Fist of Azrion and Widowmaker entry consoles (38466, 46791) do
-  not pair with the Department YYZ and 5150 exit consoles (38481, 46797): those lead to the departments' entry
-  consoles inside the ships (38482, 46796), and the ships' main decks (WorldZone 2081, 2309) have no captured spawns
-  at all, so an entrance would land players in an empty ship with no way out. Provenance derived (markers, units and
+  housing content. No quest gate. The Fist of Azrion and Widowmaker consoles followed ("the crashed
+  ships of Western Grimvault", below). Provenance derived (markers, units and
   pairings are the client's and the capture's; no table names the trip). Where: `objective_teleports.json`
   (hand-written entries), `ObjectiveTeleports.exit_unit/2`, `Zone.QuestDoorsTest`. Status: designed.
+- **Objective teleports: the crashed ships of Western Grimvault, in and out** (2026-12-24, reports 3045 and 3549, issues
+  2536 and 3267). Eight consoles whose prompts ("Enter the Widowmaker?") are Activate only: into and out of the Fist of
+  Azrion (38466, 38467) and the Widowmaker (46791, 46792), and between each ship's sick bay and the department behind it
+  (YYZ 38482, 38481; 5150 46796, 46797). Here the landing is not the zone's exit marker, which lies on the wall under the
+  exit console, but the client's second point beside each console, which no other table names: 30459 and 32610 on the
+  gangways, 30492, 38045, 30497 and 38044 on the teleporters. Two recordings of the live game show players arrive on
+  30459, 32610 and 38044, facing as those rows do; the other three follow by the same pattern. The ways out of the ships
+  land on the entrance steps' markers 32779 and 38258. No quest gate.
+  The captures lack the four consoles inside the ships. Each stands where Jabbithole's users saw it, on its marker's
+  wall, as high over the marker as its captured twin in the department (1.8 m and 1.6 m); how each is turned round its
+  own axis is that twin's, but for the Widowmaker's exit console, which the recording shows upright. The teleporter
+  before each department console is Creature2 58720 ("Teleporter - Fist of Azrion"), taken for the Widowmaker too; the
+  departments' ends are props of the client's map. Where: `objective_teleports.json` (hand-written entries),
+  `designed_scenery.json`, `Zone.QuestDoorsTest`. Status: derived; the consoles' heights and turns not yet seen in a client.
 - **Objective teleports: the transfer pods of the Abandoned XAS Research Cave** (2026-12-15, player reports 2377 and
   2435). "Reclaiming the Lower Levels" 5349 repairs power controls (Creature2 22858) in the cave's sealed part;
   the two Localized Matter Transfer Pods (22819 outside, 22820 inside, captured 11.6 m apart) cast Spell4 1817, which
@@ -23531,6 +23544,132 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     This fallback is a server decision.
     Status: derived.
   - **Trigger.** 3.1 m, the platform model's half width. Status: derived.
+
+## Aboard the crashed ships
+
+- **What stands aboard the Fist of Azrion and the Widowmaker** (2026-12-24, issues 2536 and 3267). No capture entered the
+  ships. The client's tables name the units; Jabbithole's users saw them in 2014 to 2016, in whole metres and without a
+  height. `crashed_ships.json` holds them.
+  - **One map.** The two ships are the same rooms 500 m apart, so a place seen in one stands for both. The dead crew are
+    Troopers aboard the Widowmaker and Legionnaires aboard the Fist of Azrion, in the same places.
+  - **Height.** The floor of the client's map under the place: derived where there is one. Where several decks lie over
+    each other, the one where most of its kind were seen: guess. Some stand at the nearest free spot beside the place.
+  - **Enemies.** One spawn for all sightings within 25 m, on the spot with the most sightings within 5 m, as for Farside:
+    234 a ship. They respawn after 5 minutes, as the captured ones outside do. Their facing is not known.
+  - **Quest targets.** The map markers of these quests show the ship's door, or a place aboard the other ship, and the
+    general rules stood the units there. They stand aboard their own ship now (`PLACED_ELSEWHERE` of
+    `tools/designed_spawns/generate.py`).
+  - **Units that are props of the map.** The power circuits of "Danger! High Voltage" (8096, 7682) and the pipes between
+    them, the fifteen cryo pods of "Freedom" (8097, 7683), Doctor Rose's pod, the medical refrigerators, the training
+    consoles and Terminal 2112 are bound to the client's own props (`active_prop_id`), as the captured units of the
+    departments behind the same ships are: same place, half a turn on. Status: derived. Which circuit is which follows
+    from the names of the pipes beside it, which Jabbithole's users saw; six are true, five give a shock. The client
+    draws a pipe live by the number of circuits repaired. Three kinds of pipe have no unit for the Exiles' quest in the
+    client's tables and stay plain props there. The repair step's TargetGroup (4685) holds one circuit of the Dominion's;
+    that any of a ship's six counts follows from the groups its reward pane shows (7753, 7461). Status: derived.
+  - **"Come Out and Play" (8095, 7681).** The Luring Flare inside, at the exit, starts a holdout (`QuestHoldouts`): four
+    Starblight Pests (at least four are seen), three Skulkers, a Desolator, as two recordings of the live game show; the clocks are the client's
+    own event's (445, 397). A beaten wave brings the next 7 s later. Status: reference. Each wave comes from one of the
+    client's points round the platform, read from where one recording aboard the Widowmaker shows it coming in (derived);
+    mirrored aboard the Fist of Azrion (guess).
+  - **The pods of "Freedom" (8097, 7683).** 5 s after a pod is used a freed trooper stands beside it, an Exile one with one of
+    the client's lines, or an infested one that attacks: a recording aboard the Widowmaker shows one of each (status:
+    reference). They stand 4.5 m before an upright pod, and 2 m before and 3 m to the right of a lying one, near where
+    Jabbithole's users saw troopers (derived). A used pod stays open, as on the recording. Ours: an enemy comes out of one pod in
+    two, a freed one stays for 10 s, an enemy that nobody fights goes after 60 s, and a pod answers the same player again
+    after its respawn time, 60 s. Status: designed.
+  - **The captains (8823, 8539).** Commander Vaxul cowers on the upper deck, stands up when talked to, runs to the rail along
+    the client's path (Spline2 16024) and, on the lower deck, runs off along 16025: from a recording of the live game
+    (status: reference). Captain Sabes is mirrored with his own rows, paths and lines (guess). Ours: a complaint every 8 s
+    while a player of the quest is within 12 m, a pace of 4.7 m/s, that the copy at the rail goes after 2 minutes, and
+    that the one on the lower deck goes 1 s after the end of his way. The jump to the lower deck (15120, Sabes's) is done
+    at WorldLocation2 34064 there and not at its marker, the ship's door (`designed_quest_areas.json`; derived). The Vaxul
+    at the helm, the same creature, is out of view while he is to be found on the upper deck: designed; whether the live
+    game showed both is not known.
+  - **The refrigerators of "Refrigerator Raiders" (8848, 8025).** A Corrupted Fridgelet (51027) comes out of an opened one and
+    attacks: Jabbithole's users saw most of them just in front of a refrigerator (status: derived); it
+    appears 2 m before it (designed). That an opening brings one, 1 s later, but none for 60 s after it or while one still
+    lives, and that one nobody fights goes after 60 s, is ours: designed. The Filled Sample Tube in each has its
+    refrigerator's QuestChecklistIdx, by which the client shows it once that one is open (derived).
+  Where: `crashed_ships.json`, `Zone.CrashedShipsTest`, `Quest.ComeOutAndPlayTest`, `Scripts.CrashedShipPods`,
+  `Scripts.CrashedShipCaptains`, `Scripts.CrashedShipRefrigerators`.
+
+## The jump pads of the crashed ships
+
+- **The orange jump pads and the beam tethers between the decks of the Fist of Azrion and the Widowmaker** (2026-12-24,
+  issues 2536 and 3267). "The ship's jump pads still work... most of the time", a quest giver says (LocalizedText 389822).
+  No deck is joined to the next on foot. Neither the captures nor Jabbithole's database have a pad: Jabbithole's add-on
+  did not write that kind of unit down.
+  - **What a pad does.** Pad and spell carry the same tag: 38965 with 41115 ("Mid", 90 m), 39048 with 41209 ("Junior",
+    20 m), 39156 with 41143 ("45 Top", 120 m), and the pads of the challenge Might as Well Jump, 40163 with 41861 and
+    53787 with 58694. The heights follow from the rule of the vista trampolines above. 39001 ("Delux") has no spell of
+    its own name and takes 38965's. Trigger: 4.6 m, the model's half width at its scale of 1.5. Status: derived.
+  - **Where they stand.** 21 pads a ship, all 38965, whose spell clears both gaps between the decks (42 and 62 m). Which
+    of the client's pad units each one was is not known: designed. Fifteen places are measured on recordings of the
+    live game: the camera of a frame is solved from the client's own geometry, then the pad's pixel is cast onto the
+    map. Pads seen in several frames agree within 0.5 to 4 m. Pads seen in one frame, or placed by their size in the
+    picture, are guesses. Six come from the coordinates that one recording prints on the screen. The two ships are one
+    map 500 m apart, so a pad seen in one stands in both. Each unit's basis names its recording. Status: derived or
+    guess, as each entry says; to be compared with the recordings in a client.
+  - **The floating platforms.** Four of the pads sit at the far end of a metal pallet that the client's map does not
+    have. It is the Utility Platform (39989), the ship's only unit with that model, 9.6 m by 8.3 m at its scale of 1.5.
+    Three hang by the ledge high on the south wall (y -1396.6), their boards level with it: the camera of two frames of a
+    recording (mwn1_Hef5NY, 0:47.8 and 0:49.0) is solved from the edges of the client's map, and both give the same place
+    across the wall to 0.2 m. Along the wall they lie by the anchor that stands on their near left corner, where
+    Jabbithole's users saw it. Status: derived. The fourth, further east, is level with the floor beside it by the same
+    rule: guess. It is spawned as the
+    Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
+  - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
+    client's floor there; three stand on the platforms. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
+  - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. No way up
+    from the cargo hold under the main deck is known: the wreck at its north end can be climbed half way in a client, and no
+    recording shows anybody leave the hold. `/c stuck` gets a player out.
+  Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
+
+## The end of the crashed ships
+
+- **"Blaze of Glory" (8099 Widowmaker, 7685 Fist of Azrion): the sealed exit, the cryo pod and the ship's end**
+  (2026-12-24, issues 2536 and 3267). Two recordings of the live game show both (iut8KFnDgkQ from 12:49, Bfzosh-Ny0w
+  from 11:13).
+  - **The escape step** (14629, 14346) is done by coming within 15 m of the exit console once the self-destruct system
+    is set: both players have it done before they touch anything. By the general rule for a step done by going somewhere
+    its marker, the entrance outside the ship, would do it. The reach is ours. Status: designed.
+  - **The pods at the Dominion's exit.** Captain Sabes's stands on its foot there, as the recording Bfzosh-Ny0w shows (1:10,
+    11:13); the model lies, so the unit is tipped by 75 degrees. Nerissa Artan's and Ringo Hax's (42055, 42056) lie beside
+    the way to the door, open, and the client shuts them by itself once the escape step is done (prerequisite 16509); the two
+    people are out of the player's view from then on. The places are set beside the recording's picture in a client, to
+    about 1 m. Status: derived; which pod is whose: guess. The Widowmaker's pod lies, as its recording shows.
+  - **The fire** by the exit while the self-destruct runs (42017; 50869 for the Exiles), for that player alone: the Dominion
+    recording shows it at 11:12. Its place is read from that one picture, and mirrored on the Widowmaker: guess.
+  - **The scene.** Getting into the pod (15847, 15027) sets the player down at WorldLocation2 44886 or 34146, beside the
+    wreck, and the scene can be sent once the server has the player outside, or 8 s after the pod was used (designed). Its camera is Spline2 19811 or 12652: the client's map, drawn
+    from the path's end, lies on the recording's picture. The explosions stand on the captured Transport Ship FX Emitters
+    (42090, 42222, 42545), where the flashes of both recordings are, at the Dominion recording's times to 0.25 s. The pod
+    comes down 11.2 s in, and the picture is black after 15 s. Status: derived. Not as in the
+    recordings: the pod lands lying where theirs stands, and the sky is orange for the first 4 s.
+  - **Which effects.** No spell or table names them. Taken by colour and size from the client's own ship explosions:
+    VisualEffect 20245 for the yellow flashes, 20247 and 20248 for the blue ones, 18109 for the small ones, 22713 and
+    20240 for the pod's dust. The landing points beside the pod are ours too. Status: designed, not yet seen in a client.
+    The scene has no sound of its own but that of these effects: none was found.
+  Where: `Cinematic.CrashedShipEscape`, `Scripts.CrashedShipEscape`, `Zone.CrashedShipEscapeTest`.
+
+## The departments behind the crashed ships
+
+- **Department 5150 and Department YYZ: finding the first, and the paddock of "The Weapon"** (2026-12-24, issues 2536 and
+  3267). The chain of either ship ends only after four quests in its department, and these could not be done.
+  - "Find Department 5150" (14634) was done on walking up to the entry console, the place the client's quest arrow leads
+    to. A recording of the live game shows the step still open there; it is done where the console sets the player down
+    (WorldLocation2 38045, `designed_quest_areas.json`). Status: derived.
+  - Terminal 2112 of the Dominion's "Just Between Us" (38368) stood nowhere; it is the console of the client's map at the
+    client's own direction to it, WorldLocation2 30964. Status: derived.
+  - Taking "The Weapon" (8105, 7691) plays a scene and opens the paddock's force field (46982, 42455), as two recordings
+    of the live game show (iut8KFnDgkQ from 9:02, Bfzosh-Ny0w from 9:33). The camera is the client's (Spline2 20029 and
+    20028), the beast the unit made for it (59233, 59232). Status: derived. That the field is open for everyone meanwhile,
+    and closes when no player still has the beast to kill and nobody is inside, 41.5 m round it, looked
+    at every 3 s, is ours: designed. It opens too for a player who comes back into the world inside the paddock.
+  - Not done: the beast's movements in the scene, nothing found names them. The red light of the room until it is
+    dead is the client's own (seen in a client).
+  Where: `Scripts.ShipDepartments`, `Cinematic.DepartmentWeapon`, `Zone.ShipDepartmentsTest`.
 
 ## Waterspout launches
 
