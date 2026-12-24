@@ -10,9 +10,10 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
   import BezgelorWorld.TestHelpers, only: [wait_until: 2]
   import ExUnit.CaptureLog, only: [capture_log: 1]
 
-  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorCore.{Entity, EntityClock, EntityId}
   alias BezgelorDb.Housing, as: Db
-  alias BezgelorProtocol.{CreatureView, PacketReader}
+  alias BezgelorProtocol.{CreatureView, PacketReader, PacketWriter}
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.{CreatureViewers, Housing, Instances, LiveEvents}
   alias BezgelorWorld.Quest.{MemoryStore, ResidenceSteps}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
@@ -222,7 +223,9 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
     assert attached(:late, ctx.rid, id) == resized
 
     try do
+      start = EntityClock.now()
       {packets, view} = CreatureView.enter_world(%{entity_guid: guid, instance_id: instance}, world, at)
+      finish = EntityClock.now()
 
       microphones =
         for unit <- view.visible_creatures,
@@ -236,11 +239,25 @@ defmodule BezgelorWorld.Housing.EventMicrophoneTest do
       creates =
         for {:server_entity_create, <<^resized::little-32, _::bits>> = bytes} <- packets, do: bytes
 
-      assert [{:server_entity_create, expected} | _] = CreatureView.packets_for(creature)
-      assert creates == [expected]
+      assert [bytes] = creates
+      assert_create(bytes, creature, start, finish)
     after
       CreatureView.clear(%{})
     end
+  end
+
+  # A fresh encoding can be a millisecond later. Check the actual movement time against
+  # the entry interval, then use it to compare the entire NonPlayer create, including SetScale.
+  defp assert_create(bytes, creature, start, finish) do
+    packet = ServerEntityCreate.from_creature(creature)
+    # Guid, type, creature id, checklist, flags, stat count. A data stat has one extra word.
+    header = 32 + 6 + 18 + 8 + 8 + 5
+    stats = Enum.sum(for {_, type, _} <- packet.stats, do: if(type == 2, do: 71, else: 39))
+    {:ok, _, reader} = PacketReader.read_bits(PacketReader.new(bytes), header + stats)
+    {:ok, time, _} = PacketReader.read_bits(reader, 32)
+    assert Bitwise.band(time - start, 0xFFFF_FFFF) <= Bitwise.band(finish - start, 0xFFFF_FFFF)
+    {:ok, writer} = ServerEntityCreate.write(%{packet | time: time}, PacketWriter.new())
+    assert bytes == PacketWriter.to_binary(writer)
   end
 
   defp replacement(key, residence, decor, old) do
