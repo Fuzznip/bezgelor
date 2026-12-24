@@ -22388,8 +22388,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - **Trigger.** Thayd's pads: 2.5 m, the pad model's half width (3.08 and 3.16 m at scale 0.8); derived. The Airboom:
     3 m round the barrel's middle, 2.1 m from the spawn point along the unit's own axis, so that its top and its sides count;
     guess.
-  - **Not covered.** The Grimvault vista's platforms (56907, 56909, path mission 3239): one Invisible Jumping Target
-    (49666) stands by for each, and their tagged spell 63395 is a directed jump to a unit (kind 15), another mechanism.
+  - **Star-Comm Basin.** The Angled Trampoline (63400, "Levian Bay" in its internal name; one, in world 2979) takes
+    73051, the spell of its own tag (quest 9394): 30 m up by the same
+    rule. Trigger 3.1 m, its model's half width at scale 1.0. Status: derived, not checked in a client.
 
 ## Airshrooms and Jumpshrooms
 
@@ -22432,6 +22433,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     it (`ObjectiveRules.launch_step?/2`), from any Airshroom, as the step names the spell; a press of the mushroom does not.
     In both recordings the step is done 0.3 s after the launch; in the first, a press while the quest is open only shows the
     quest's line to choose. Status: reference (the recordings), designed (any Airshroom).
+
+## The platforms of the Exanite Resonance Tower
+
+- **The nine jump platforms of the Explorer vista Grim Perspective (path mission 3239) throw a player up the tower**
+  (GitHub #2431, report 3291, 2026-12-24).
+  - **The first platform** (Creature2 56909, "Explorer Trampoline - Flat - Vertical Jump") casts 47694, the "Explorer
+    Trampoline Buff (Flat/Vertical Jump - Apex 30)": straight up. In the client it lifts a player 26 m, 10 m over the next
+    platform, which stands 16 m up and 19 m away. Status: derived (the names).
+  - **The eight others** (56907) cast 63395, the "Directed Trampoline Jump Spell" of the same mission: ForcedMove kind 15,
+    which the client flies to the cast's target. Nine Invisible Jumping Targets (49666) are captured there. Each platform faces
+    one to within 0.02 rad, six exactly 50.0 m away on the ground and two 30.0 m, all 34 to 36 m up, and no two the same one, so
+    the pairs are read from the places (`jumps` in `speed_pads.json`). The ninth target is no platform's. In the client
+    (two of the eight tried) the flight passes under the target, within 1 m of it seen from above and 24 m over the
+    platform; a player who does not steer flies on past the far side.
+    Status: derived.
+  - **Trigger.** 3.1 m, the platform model's half width. Status: derived.
 
 ## Waterspout launches
 

@@ -35,8 +35,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   centre, once per `cooldown/1` per pad (`again_ms/1` for one that throws the player), so a client test can tune a radius
   (or place a miss) from the log.
 
-  The pad's spell is cast by the rider on itself, or at the pad's unit when the
-  record says `targets_unit`: the boost spells target the
+  The pad's spell is cast by the rider on itself, at the pad's unit when the
+  record says `targets_unit`, or at the unit a directed platform throws to (`jumps`): the boost spells target the
   caster (targetFlags 1: 82500, 88618, the holoring tiers) or the caster as
   primary target (targetFlags 2: 85424's MountSpeedMultiplier row), so the
   rider is the caster of the pad's own spell. It goes through the ordinary
@@ -70,6 +70,11 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   mushroom (display 26872): a player who lands on the middle of the cap is thrown up by the spell of the mushroom's own
   tag, one who stands on its rim is not. The step of Gotta Bounce (6385, 8027) names the Airshroom's spell and is
   done by the launch (`Quest.ObjectiveRules.launch_step?/2`), not by a press.
+
+  **Directed platforms.** Eight jump platforms of the Exanite Resonance Tower (Explorer vista 3239, Grim Perspective:
+  56907) throw a player towards a place: their spell (63395) flies its caster to the cast's target (ForcedMove kind
+  15), an Invisible Jumping Target (49666) that hangs over the far side. The record names it (`jump_target_id`,
+  `jumps`: from which platform to which place). The tower's first platform (56909) is a trampoline.
 
   **Leap runes.** The eight Torine Leap Runes of Surf's Way Up (7028; Creature2 34260, kind "leap_rune")
   throw any player who steps on one from island to island. The quest has two leaps of its own
@@ -159,7 +164,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           prerequisite_id: non_neg_integer() | nil,
           center_height: float(),
           activates: boolean(),
-          targets_unit: boolean()
+          targets_unit: boolean(),
+          jump_to: non_neg_integer() | nil
         }
 
   @doc """
@@ -168,7 +174,23 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   """
   @spec index(Creatures.t()) :: [pad()]
   def index(%Creatures{} = creatures) do
-    for creature <- Creatures.list(creatures), pad = pad_of(creature), pad != nil, do: pad
+    units = Creatures.list(creatures)
+    for creature <- units, pad = pad_of(creature), pad != nil, do: aimed(pad, units)
+  end
+
+  # A pad whose record names the places its units throw to (`jumps`) knows the unit that waits there: the spell's
+  # primary target. One with none there keeps nil and casts as any other pad does.
+  defp aimed(%{creature_id: creature_id, position: {x, _, z}} = pad, units) do
+    with %{jump_target_id: target_id, jumps: jumps} <- record(creature_id),
+         %{to: [tx, ty, tz]} <- Enum.find(jumps, &(abs(&1.x - x) <= @same_place and abs(&1.z - z) <= @same_place)),
+         # (The nearest: two of the tower's targets hang 1.1 m apart.)
+         [_ | _] = waiting <- for(%{entity: %{creature_id: ^target_id} = entity} <- units, do: entity),
+         %{guid: guid, position: position} <- Enum.min_by(waiting, &distance(&1.position, {tx, ty, tz})),
+         true <- distance(position, {tx, ty, tz}) <= @same_place do
+      Map.put(pad, :jump_to, guid)
+    else
+      _ -> pad
+    end
   end
 
   @doc """
@@ -543,7 +565,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     state = put_in(state.player_info[guid], remember(info, :speed_pads, fired))
 
     Enum.reduce(fired_pads, state, fn pad, state ->
-      target = if Map.get(pad, :targets_unit, false), do: pad.guid, else: guid
+      target = Map.get(pad, :jump_to) || if(Map.get(pad, :targets_unit, false), do: pad.guid, else: guid)
       state = cast.(state, pad.spell4_id, target)
       state = if Map.get(pad, :despawn, false), do: despawn.(state, pad.guid), else: state
       if Map.get(pad, :activates, false), do: launched.(state, pad), else: state
@@ -637,7 +659,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         prerequisite_id: Map.get(record, :prerequisite_id),
         center_height: height,
         activates: Map.get(record, :activates) == true,
-        targets_unit: Map.get(record, :targets_unit) == true
+        targets_unit: Map.get(record, :targets_unit) == true,
+        jump_to: nil
       }
     else
       _ -> nil
