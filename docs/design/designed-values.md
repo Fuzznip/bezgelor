@@ -3898,6 +3898,17 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
+  the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
+  Buff" (Spell4 70508): Shield Mitigation (property 175) +25% for 6 s, only in combat (Prerequisite 903). Text 491787
+  reads "Engineer - Obstruct Vision - T4" (70543) and row 199194: 1 Interrupt Armor (76767) for 3 s to the Engineer and
+  the 4 closest allies within 10 m (Spell4AoeTargetConstraints 496). Ours: each is cast once when the ability executes,
+  hit or not, from displayed Tier 4 (Spell4 tier index 5) up. 70543 has no telegraph and its target mechanic (7) starts
+  the area at the caster, so its point is where the Engineer stands. Allies are chosen as for any ally area, so a
+  friendly creature or the Engineer's own bot in range can take one of the 4 places. Where: `Spell.DesignedLinks`
+  `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
+  links and their moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.
