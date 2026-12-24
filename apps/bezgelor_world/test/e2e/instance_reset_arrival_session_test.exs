@@ -325,6 +325,93 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
       end
     end
 
+    for failure <- [:expiry, :killed] do
+      test "the expedition remains playable when the final login is queued (#{failure})", ctx do
+        p = ctx.port |> log_in("Playing") |> go_in() |> loaded()
+        old = zone_pid(session(p).zone_key)
+        q = pending_call(ctx.port, p)
+        timer = session(q).ability_entry.timer
+        down = Process.monitor(q.connection)
+        zone = zone_pid(@home)
+        :ok = :sys.suspend(old)
+
+        try do
+          enter_behind_visit(q, old)
+          :ok = :sys.suspend(zone)
+        after
+          :ok = :sys.resume(old)
+        end
+
+        try do
+          final_login_queued(q.connection, zone)
+          interrupt_login(unquote(failure), q.connection, timer)
+        after
+          :ok = :sys.resume(zone)
+        end
+
+        assert_receive {:DOWN, ^down, :process, _, reason}, 5_000
+        assert reason == disconnect_reason(unquote(failure))
+        assert Instance.player_count(zone) == 0
+        assert Instance.player_count(old) == 1
+        assert [%{occupants: occupants}] = Instances.list()
+        assert occupants[p.character.id] == p.connection
+        assert_refused(p)
+      end
+    end
+
+    test "the tracker follows the login when the incumbent dies during quest loading", ctx do
+      p = log_in(ctx.port, "Playing")
+      q = pending_call(ctx.port, p)
+      tracker = BezgelorWorld.Progress.whereis(p.character.id)
+      hold = hold_query(%{connection: zone_pid(@home)}, "quests")
+      client = TestClient.send_packet(q.client, :client_entered_world, <<0::little-16>>)
+
+      try do
+        held(hold)
+        down = Process.monitor(p.connection)
+        Process.exit(p.connection, :kill)
+        assert_receive {:DOWN, ^down, :process, _, :killed}, 5_000
+        wait_until(fn -> incumbent_gone?(tracker, p.connection) end, 5_000)
+      after
+        release(hold)
+      end
+
+      q = entered(%{q | client: client})
+      assert is_pid(BezgelorWorld.Progress.whereis(q.character.id))
+      assert_active(q)
+      move_and_log_out(q)
+    end
+
+    defp incumbent_gone?(tracker, connection) do
+      :sys.get_state(tracker).connection != connection
+    catch
+      :exit, _ -> not Process.alive?(tracker)
+    end
+
+    defp final_login_queued(connection, zone) do
+      wait_until(fn ->
+        {:messages, messages} = Process.info(zone, :messages)
+
+        Enum.any?(messages, fn
+          {:"$gen_call", {^connection, _}, {:enter, _, _, ^connection, _, _, _, _}} -> true
+          _ -> false
+        end)
+      end, 5_000)
+    end
+
+    defp interrupt_login(:expiry, connection, timer) do
+      assert is_integer(Process.cancel_timer(timer))
+      send(connection, {:timeout, timer, :ability_entry})
+    end
+
+    defp interrupt_login(:killed, connection, _) do
+      Process.exit(connection, :kill)
+      wait_until(fn -> not Process.alive?(connection) end)
+    end
+
+    defp disconnect_reason(:expiry), do: :normal
+    defp disconnect_reason(:killed), do: :killed
+
     test "a stalled tracker cannot block the zone or take a late login", ctx do
       p = log_in(ctx.port, "Playing")
       q = pending_call(ctx.port, p)
