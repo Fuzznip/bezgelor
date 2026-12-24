@@ -1227,7 +1227,9 @@
    "tests": []
   },
   "115": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -1248,24 +1250,37 @@
      "kind": "data-correlation",
      "note": "18 conditions; comparisons {3: 6, 4: 7, 5: 2, 6: 3}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "client-table",
+     "note": "named 'Unit Property Compare Prereq test'; it uses 6411 and 6412",
+     "source": "Spell4.tbl 28339"
+    },
+    {
+     "kind": "client-table",
+     "note": "43986 (objectId 36 SupportRating > value 35 AssaultRating, in combat) is the cast prerequisite of 87530, 'Esper - [Generic] Focus Point Add (1) - Caster - Combat Check'; Bolster's tooltip (243895): 'If your Support Power is greater than your Assault Power generate a Psi Point'",
+     "source": "Spell4Casting.tbl 87530, Prerequisite.tbl 43986"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "medium",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 115"
+      "the name of Spell4 28339",
+      "the rating pairs in the data: 35 and 36 in 22156, 22157 and 43986; 29, 34 and 57 in 39839 to 39841; 33 and 58 in 39856 and 39857"
      ],
-     "statement": "The condition tests what the failure text names ('Unit requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "objectId and value are both UnitProperty2 ids, and the unit's two values are compared"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Unit requirement not met'.",
+   "meaning": "The unit's UnitProperty2 `objectId` compared with its UnitProperty2 `value`.",
    "name": "Unit",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Read the inline case in FUN_1404a2100 to confirm that both fields are properties and which value of each (base or modified) it reads.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/bolster_psi_point_test.exs"
+   ]
   },
   "116": {
    "consumers": [
@@ -7931,24 +7946,35 @@
      "statement": "The condition tests what the failure text names ('You are out of bounds'); which field (objectId or value) it compares, and how, is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'You are out of bounds'. The client always fails it: a server-side condition. The server has no trigger volumes; it reads two of them, 8222 and 8457, as the WorldZone the same rows name beside them (2194 and 2554).",
+   "meaning": "Probably what the client's failure text says: 'You are out of bounds'. The client always fails it: a server-side condition. The server has no trigger volumes; it reads four of them as a WorldZone: 8222 and 8457 as the one the same rows name beside them (2194 and 2554), 8011 as 1405, and 5467 as 1242, the Blasted Fields, which is a guess.",
    "name": "InTriggerVolume",
-   "next_experiment": "Extract the trigger volumes from the map files; until then the condition is not evaluated (the client's own manager answers 0 for it, so it only has meaning on a server).",
+   "next_experiment": "Extract the trigger volumes from the map files; until then only the volumes of `@volume_zones` are evaluated (the client's own manager answers 0 for the condition, so it only has meaning on a server).",
    "special_cases": [
     {
      "ids": [
       8222,
-      8457
+      8457,
+      5467
      ],
      "issue": "#322",
      "match": "@volume_zones",
-     "reason": "The boost zones of Snowblower Stoppage's power suits in Illium and Thayd: each of the four rows that name the volume (37925, 37943, 39804, 39805) names a WorldZone beside it with the same comparison, so the volume is read as that zone. The other volumes have no place in our data.",
+     "reason": "The boost zones of Snowblower Stoppage's power suits in Illium and Thayd: each of the four rows that name the volume (37925, 37943, 39804, 39805) names a WorldZone beside it with the same comparison, so the volume is read as that zone. 5467 (rows 18259 and 18260, the thrust of the jetpack of Mutually Assured Destruction, 5707 and 5727, #3349) has no zone beside it in those rows: read as 1242, the Blasted Fields, a guess.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    },
+    {
+     "ids": [
+      8011
+     ],
+     "issue": "#3324",
+     "match": "@volume_zones",
+     "reason": "The bounds of the rowsdower of Crafty Critter (47578, Prerequisite 36553). No row names a zone beside the volume; it is read as 1405, the zone the speed row of the same spell names (Prerequisite 20272).",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],
    "status": "hypothesis",
    "tests": [
-    "apps/bezgelor_world/test/live_events/winterfest_suit_boost_test.exs"
+    "apps/bezgelor_world/test/live_events/winterfest_suit_boost_test.exs",
+    "apps/bezgelor_world/test/quest/crafty_critter_test.exs"
    ]
   },
   "270": {
@@ -9335,6 +9361,15 @@
      "issue": "#963",
      "match": "@checked_is_creature",
      "reason": "Prerequisites 20339 (anyone but the Monolith Mauler 48892), 20340 (the Mauler alone) and 33930 (neither 39644 nor 58620, asked for by both) are checked: they gate the two damage rows of the Flank Tank's Ring of Fire 41118, 0.8 and 0.2 of the target's health, and that of Propane Blast 57794; unchecked, every unit took both of the Ring's, where recordings show one number. No other row names them.",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+    },
+    {
+     "ids": [
+      22151
+     ],
+     "issue": "#2911",
+     "match": "@checked_is_creature",
+     "reason": "Prerequisite 22151 (any unit but 42682, the Repairbot) is checked: it stands on the Defense rows 133445 and 133446 of Tier 8 Shield Boost (55919); unchecked, they landed on no one. Its other rows are the bot's shield rows (35658, 55872, 55873, 55876 to 55881, 77251), which nothing casts yet.",
      "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
     }
    ],

@@ -184,8 +184,9 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
         world
         |> units_near(point, max + @search_margin, fn u ->
-          u.guid != caster.guid and not FieldUnit.field_unit?(u) and
-            within?(point, u, min, max) and in_arc?(point, u, caster, angle)
+          u.guid != caster.guid and u.guid != Map.get(cast, :chained_from) and
+            not FieldUnit.field_unit?(u) and within?(point, u, min, max) and
+            in_arc?(point, u, caster, angle)
         end)
         |> choose(cast, caster, can_hurt, constraints)
 
@@ -380,6 +381,28 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   end
 
   def starts_at_caster?(_spell4), do: false
+
+  @doc """
+  Is the spell one hit of a chain that "bounces between foes"? A Proxy row of its own casts a second spell at a
+  telegraph target, and a Proxy row of that spell casts the first one back at a telegraph target: Chain Lightning
+  (70410 and 80424; the weapon rune's 81816 and 81818) and the healers' Rejuvenating Bonds (81906 and 81909).
+  The unit it hit is its primary target, and the next is another one (`:chained_from` in `select/4`'s cast).
+  """
+  @spec chain?(map()) :: boolean()
+  def chain?(%{id: id}),
+    do: id |> area_proxies() |> Enum.any?(&(&1 != id and id in area_proxies(&1)))
+
+  def chain?(_spell4), do: false
+
+  # The Spell4 ids a spell's Proxy rows aimed at its telegraph targets alone cast.
+  defp area_proxies(spell4_id) do
+    for row <- Store.get_spell4_effects(spell4_id),
+        Map.get(row, :effectType) == @effect_proxy,
+        Map.get(row, :targetFlags) == @target_telegraph,
+        proxied = Map.get(row, :dataBits00) || 0,
+        proxied > 0,
+        do: proxied
+  end
 
   @doc """
   `units` in a `targetSelection`'s order (Spell.CodeEnumAOESelectionType): Closest (1) and

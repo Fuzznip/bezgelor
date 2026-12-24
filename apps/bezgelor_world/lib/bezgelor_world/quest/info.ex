@@ -251,8 +251,15 @@ defmodule BezgelorWorld.Quest.Info do
         |> Map.put(:zones, Map.get(o, :zones, []) ++ area.zones)
 
       # `"replace": true`: the designed places instead of the objective's own markers.
+      # `"height"` and `"radius"`: how far they reach (`ObjectiveRules.at_location?/3`).
       %{replace: true} = area ->
-        Map.put(o, :locations, area.world_locations)
+        reach =
+          for {key, m} <- [area_height: area.height, area_radius: area.radius],
+              m,
+              into: %{},
+              do: {key, m}
+
+        o |> Map.put(:locations, area.world_locations) |> Map.merge(reach)
 
       _ ->
         o

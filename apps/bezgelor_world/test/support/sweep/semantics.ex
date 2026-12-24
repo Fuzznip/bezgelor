@@ -277,6 +277,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
       amps: [],
       health: 5_000,
       max_health: 10_000,
+      properties: %{},
       vitals: %{},
       tradeskills: %{},
       in_combat?: false,

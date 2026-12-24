@@ -61,7 +61,7 @@ defmodule BezgelorWorld.Scripts.FlankTanks do
               %{s | black: MapSet.put(s.black, player)}},
            else: :ok
 
-      # The player got into a tank they had called (`Zone.Instance` `ride_parked/4`).
+      # The player got into a tank they had called (`Zone.Instance` `ride_parked/3`).
       quest = FlankTanks.quest_of(:vehicle, creature) ->
         if in_tank?(ctx, player, quest),
           do: [

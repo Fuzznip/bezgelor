@@ -947,6 +947,16 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
+     "match": "@polymorph_potions",
+     "ids": [
+      50364,
+      50369
+     ],
+     "issue": "#3324",
+     "reason": "Designed: the polymorph potions of Crafty Critter stay usable while the quest has an open step, since a fight ends the polymorph and the client offers each potion while its own step or the next is active (Creature2 prerequisiteIdAnimState 27923 and 27925)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
      "match": "quest_id == 5925",
      "issue": "#1778",
      "reason": "Workaround: the Bonebound Totem stall in A Meeting in Darkness."
@@ -1105,6 +1115,15 @@
      ],
      "issue": "#2734",
      "reason": "The objectives that ask for an adventure: A Thirst for Adventure (10495, 10497) and Going On an Adventure! (9910)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/tag_auras.ex",
+     "match": "@not_handed_over",
+     "ids": [
+      26812
+     ],
+     "issue": "#3349",
+     "reason": "A unit offered only while the player is not under a spell gives that spell when used. Left out: the tag of the Poisoned Farmers of 4745, which nothing here takes off as the farmer arrives, so the next farmer would not be offered while the player has it."
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
@@ -1324,6 +1343,13 @@
      "ids": [29491, 28231],
      "issue": "#3209",
      "reason": "Derived: which vehicle a Projectionbot Supply gives; no client table links the supply, the probe and its bar."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/psi_drones.ex",
+     "match": "@drones",
+     "ids": [9062, 9121],
+     "issue": "#1256",
+     "reason": "Derived: the drone of each side of Rocket Surgery, its controller, its place over the console and the lines of its Freebot; the quest tags name the parts, a recording of the Exiles' quest shows how they go together, no client table does."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/flank_tanks.ex",
