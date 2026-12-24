@@ -22470,11 +22470,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     guess, as each entry says; to be compared with the recordings in a client.
   - **The floating platforms.** Four of the pads sit at the far end of a metal pallet that the client's map does not
     have. It is the Utility Platform (39989), the ship's only unit with that model, 9.6 m by 8.3 m at its scale of 1.5.
-    Its middle is where Jabbithole's users saw the anchor beside it, which agrees with the player's place on the
-    recording's screen. Its height is not known: it lies on the ledge below. Status: guess. It is spawned as the
+    Three hang by the ledge high on the south wall (y -1396.6), their boards level with it: the camera of two frames of a
+    recording (mwn1_Hef5NY, 0:47.8 and 0:49.0) is solved from the edges of the client's map, and both give the same place
+    across the wall to 0.2 m. Along the wall they lie by the anchor that stands on their near left corner, where
+    Jabbithole's users saw it. Status: derived. The fourth, further east, is level with the floor beside it by the same
+    rule: guess. It is spawned as the
     Platform its Creature2 row says it is: as a plain object the client lets the player fall through it.
   - **The anchors.** 27 Beam Tether Anchors (39073) a ship, where Jabbithole's users saw them in either ship, on the
-    client's floor there. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
+    client's floor there; three stand on the platforms. Their spell 41218 halves gravity for 9 s and protects from the fall. Status: derived.
   - Not placed: the arms the pads are mounted on (39037, 39153) and the challenge's blue pads, which move. No way up from the cargo hold under
     the main deck is known.
   Where: `speed_pads.json`, `designed_scenery.json`, `Zone.CrashedShipPadsTest`.
