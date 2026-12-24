@@ -13551,8 +13551,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # one whose own activate spell moves the player (`ObjectiveTeleports.teleport_spell?/1`: the Hull Door
   # of Fortune's Fool, 24438, of 5578; report 2757). Nor are
   # the Explorer Door's levers of First Strike Mine (`Scripts.ExplorerDoor.lever?/1`, 3930): the door shuts
-  # again and they open it. Nor is the Housing Model (`Scripts.HousingModel.unit?/1`), which takes the player home
-  # every time, after the quest step it counts for too.
+  # again and they open it. Nor is the Housing Model (`Scripts.HousingModel.unit?/1`), which offers the player the
+  # trip home, after the quest step it counts for too.
   # Nor is the Sticky Ball that swings the player up to the Queen's Den (`Scripts.EightLeggedHeelTurn.ball?/1`,
   # 9188 and 9191).
   # A unit counted for a public event objective is used as one a quest recorded

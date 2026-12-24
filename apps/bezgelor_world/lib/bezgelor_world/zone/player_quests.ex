@@ -1370,7 +1370,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   is inside are done, and so are EnterZone objectives whose WorldZone
   (`ObjectiveRules.destination_zone/1`) the player is in already (the zone of its
   last ClientZoneChange, or one inside it): a quest taken, or a step reached, in the
-  zone it asks to enter. Cheap when the player has none.
+  zone it asks to enter. An optional step the player skipped is done at its designed place
+  (`ObjectiveRules.skipped_at?/3`). Cheap when the player has none.
   """
   @spec moved(map(), non_neg_integer(), {number(), number(), number()}) :: {map(), outbound()}
   def moved(info, world_id, position), do: moved(info, world_id, position, [], 8)
@@ -1389,8 +1390,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     reached =
       for {quest_id, o} <- watch,
           arrived?(o, zones, world_id, position),
-          into: MapSet.new(),
-          do: {quest_id, o.id}
+          do: {quest_id, o}
+
+    reached = MapSet.new(one_skipped(reached), fn {quest_id, o} -> {quest_id, o.id} end)
 
     if MapSet.size(reached) == 0 do
       {info, out}
@@ -1420,6 +1422,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def energy_delivered(info),
     do: run(info, :location, PrimalLifeEnergy.quest_id(), PrimalLifeEnergy.deliver(log(info)))
 
+  # Of a quest's skipped steps one a round, in their order, as retail announced them: "Speak to a friendly Protostar
+  # Housing Representative (Completed)", then "Take the Protostar Tram (Completed)". (One update goes from the last
+  # step to the first.)
+  defp one_skipped(reached) do
+    {skipped, others} = Enum.split_with(reached, fn {_quest_id, o} -> is_map_key(o, :skipped_at) end)
+    others ++ Enum.uniq_by(skipped, &elem(&1, 0))
+  end
+
+  # A step completed for a player who skipped it: at its designed place, not at its own markers.
+  defp arrived?(%{skipped_at: _} = objective, _zones, world_id, position),
+    do: ObjectiveRules.skipped_at?(objective, world_id, position)
+
   # A marker objective that a designed zone also completes (`Quest.DesignedAreas`, `"also": true`) is
   # done anywhere in that zone, as an EnterZone is: a step reached in the zone it asks for (#1609).
   defp arrived?(objective, zones, world_id, position) do
@@ -1447,7 +1461,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     watch =
       for {quest, info_q} <- accepted_quests(log),
           {o, index} <- Enum.with_index(info_q.objectives),
-          ObjectiveRules.location_objective?(o) or ObjectiveRules.destination_zone(o) != nil,
+          is_map_key(o, :skipped_at) or ObjectiveRules.location_objective?(o) or
+            ObjectiveRules.destination_zone(o) != nil,
           Enum.at(quest.objectives, index, 0) < Info.max_progress(o),
           do: {quest.id, o}
 

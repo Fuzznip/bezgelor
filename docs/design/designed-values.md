@@ -4550,6 +4550,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Objectives with flag 0x200 are not dynamic and count every kill the same (Crash Site Chaos 4947, count 8: 12.5% a
   kill, observed). Where: `BezgelorWorld.Quest.KillCredit`, `QuestLog.apply_progress/3`. Status: reference (weights and ratio), designed (the scale
   0.27 per count, fitted to one quest, holding for two more; rounding up).
+- **Objects that show a text** (2026-12-24, GitHub #3317, report 3713). The client has 2,413 story panels ready made
+  (StoryPanel: the text, the window, how long it stays, its style), and no table says which object opens which. A
+  recording of "Housing of the Future" in Thayd (9160; Wintherman, 2016-10-18, https://www.youtube.com/watch?v=73ba5XMFOCg)
+  and one in Illium (9159; FearedAngel, 2016-06-29, https://www.youtube.com/watch?v=VZJO0GrTV50&t=791) show the four signs
+  of each exhibit open rows 2291 to 2294 as the Reading Sign cast ends, each for 10 s or until the next.
+  These objects can now open their row for the player who uses them, or talks to them, with the row's own values: the
+  signs of both exhibits (54400, 54401, 54403, 54404; 65296 to 65299), Toric's seven books and his schedule in
+  "Vigilance" (6604), the three Radiant soldiers of quest 6649, the Dominion Medical Kit and the Stolen ICI Speeder of
+  quest 6045, the eight statues of Illium's Luminous Gardens and the seven exhibits of the Explorers Union in Sylvan
+  Glade. Where: `designed_object_panels.json` (one record per object with its basis), `BezgelorWorld.ObjectPanels`,
+  `Scripts.ObjectPanels`. Status: reference (the signs of both exhibits), derived (the others: the text names the
+  object).
+  The panel before it is closed first (ServerStoryPanelHide): the client's StoryPanel add-on keeps the timer of a panel
+  that is replaced, which then closes the new one early (in our client a panel opened 5 s after another was gone after
+  5 s; in the recordings each text stays for its 10 s or until the next).
+  Left out, because the text does not settle the object or the moment: the Fallen Surveyors (26656 to 26658, quest
+  5970: three units, three rows 1784 to 1786), the Low-Powered Datachrons (39422 to 39425 and 43113 to 43116: "The
+  datachron's battery dies...", 2038, follows a message no table ties to them), the Torine Pumera Relic (29736, row
+  1827, "You feel a shift in the cavern's atmosphere": one relic or all of them), the holoplayers of quest 2599 (row 424
+  speaks of a datachron), the world boss Information Terminals (72080 and 72082, two rows each), the Ship Log of
+  Farside (28790, two entries), Redmoon Propaganda (67658, five rows, no spawn), the terminals of rows 1945 to 1950 (no
+  unit found) and the things of Lightreach Mission a Scientist scans (rows 1853 to 1858: no activate spell).
 - **Exile Status Report in Greyshore** (2026-12-11). Creature2 51022 says "Read" and its activate spell is gated
   on completing "Girrok Ate My Status Report" (8964, Prerequisite 20950). The cast now shows the authored Greyshore
   report (LocalizedText 464282) to the reader only. A default story panel tagged Paper for 10 seconds is our choice, based
@@ -5302,6 +5324,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   being at the marker, as every EnterArea is. Making it a ride had left it to the ride alone, and a player who walked
   there got nothing. It is the only EnterArea among the ride objectives; the other nine stay ride only. Where:
   `Quest.ObjectiveRules.location_objective?/1`. Status: derived (the type's own rule), no switch.
+- **Walking into the Housing of the Future completes the optional steps on the way to it** (2026-12-24, quests 9160 and
+  9159, GitHub #3317). In a recording of Thayd's quest, 9160 (https://www.youtube.com/watch?v=73ba5XMFOCg, 0:14 to 0:21) the
+  player takes it from the Housing Specialist at the exhibit's door and walks in: "Speak to a friendly Protostar Housing
+  Representative" and "Take the Protostar Tram" leave the tracker together, and are announced as completed in that
+  order. The place is the marker of the next step, the displays: WorldLocation2 45178 (radius 60) in Thayd and 45177
+  (69) in Illium, whose edges lie 11 and 12 m inside from the Specialist, where the recording's player then was. Only
+  these four steps (16550, 17643; 16551, 17644) have such a place. Where: `designed_quest_areas.json`
+  (`"skipped": true`), `ObjectiveRules.skipped_at?/3`. Status: derived (that it happens: seen; the place: read from the
+  marker; Illium: from Thayd).
 - **The Protostar Trams of "Housing of the Future" carry their rider** (2026-12-15, quests 9159 and 9160, GitHub
   #1061, report that the tram went from view when used and gave no ride). The four trams of Thayd (54143, 54179,
   54192, 54193) and the three of Illium (54251, 54252, 54254) are units with an activate spell (Spell4 60912) and
@@ -15767,11 +15798,16 @@ are not listed.
   exhibits of Illium and Thayd (captured units). Basis: the client's texts, "Use the Housing Model hologram to visit your
   Sky Plot" (552554, 552563), "Interact with the handy Housing Model to teleport to your new plot of land!" (232428, 268800)
   and the last step of "Housing of the Future" (QuestObjective 18081 and 18082); its activate spell (Spell4 116) has
-  only an Activate effect. The trip is Recall - House's, without its 10 s cast or its cooldown, and the exit pad leads
-  back to the hologram. A player without a residence stays and gets the chat line of Recall - House; one in combat stays
-  and gets the exit pad's (text 61374). It stays in view after the quest step it counts for. Where:
-  `Scripts.HousingModel`, the script action `:go_home`. Status: reference (what the use does); designed (the arrival
-  point is Recall - House's, the refusals and their texts).
+  only an Activate effect. Recordings of the live quest in both cities (https://www.youtube.com/watch?v=VZJO0GrTV50&t=836,
+  https://www.youtube.com/watch?v=73ba5XMFOCg&t=55) show the rest: as the cast ends the hologram says 248878 ("[NPC Say]
+  Housing Model") and a window asks "Teleport to your home in the sky?" (ClientSideInteraction 469); the quest's step is
+  done before the answer, and a player who says no stays. Spell4 39110
+  ("Teleport to the Skymap - Yes/No - CSI") opens that window, and its HousingTeleport effect is Recall - House's: the
+  trip has no cast or cooldown, and the exit pad leads back to the hologram. A player without a residence who says yes
+  gets the chat line of Recall - House; one in combat is not asked and gets the exit pad's (text 61374). It stays in view
+  after the quest step it counts for. Where: `Scripts.HousingModel`. Status: reference (the line, the window, when the
+  step counts), derived (that spell among the five that open the window: its name), designed (the refusals and their
+  texts).
 - **The pad refuses a player in combat** with text 61374 ("You cannot use this
   teleporter while you are in combat."), the client's own text for teleporters;
   the housing bar's Escape does not check. Status: designed.
