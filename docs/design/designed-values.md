@@ -1688,6 +1688,16 @@ Within each area the most gameplay-relevant entries come first.
 - **Blunder (Dirty Tricks) adds its 15% to the deflect roll of its holder's attacks,** after Strikethrough has reduced
   the victim's own deflect, so Strikethrough does not reduce it. Basis: the tooltip ("Adds 15% chance to be Deflected");
   the order is ours. Where: `spell/forced_action.ex`, `spell/damage_calculator.ex`. Status: designed.
+- **Sentinel's Guard deflects a number of attacks, one deflect for each.** From its fifth rank the Guard carries a
+  ForcedAction row (205420-205424) with a deflect (dataBits02 1) at a chance of 1.0 for dataBits01 attacks: 1, and 2 at
+  the ninth rank. Basis: the tooltips ("automatically Deflect the next incoming attack", text 518317; "the amount of
+  attacks Deflected to `$(eff=205424.data01rawInt)`", 518328). Ours: the usual deflect roll comes first, and one that
+  succeeds spends nothing; a hit still on its way is settled when it lands, so the first to land is the one deflected;
+  a cast with its phases, its damage rows and the casts it proxies is one attack, and each pulse of a channel or a held
+  cast is one of its own; a tick of damage over time is no attack: it lands and spends nothing; of two Guards the one
+  that ends first is spent first. The Guard keeps its armor and its time once its deflects are spent.
+  Not known: how retail counted any of these. Where: `spell/forced_action.ex` `spend_deflect/3`, `spell/caster.ex`
+  `attack/4`, `land_damage/6` and `resolve_hit/3`. Status: derived (the number, the certainty), designed (the rest).
 - **Code Red's siphon and Tactical Retreat's threat drop reach the units round the caster.** Both are spells the
   ability casts on its player (41602 and its tiers, ThreatTransfer; 34298, ThreatModification) whose rows aim at
   telegraph targets, with no telegraph, only AoE target constraints: 15 m and the 2 closest, 10 m and the 10 closest
