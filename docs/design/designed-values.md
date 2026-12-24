@@ -916,8 +916,9 @@ Within each area the most gameplay-relevant entries come first.
   however many units it strikes; a shot that strikes nothing or is deflected gives none. From tier index 9 (Tier 8)
   up, the cast's last phase, at 1000 ms, casts 70264, hit or not; a cast stopped before it gives none. The shots'
   own damage is unchanged. Where: `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `on_finish/1`, `Spell.Caster`
-  `damage_landed?/1`. Status: client (spells, amounts, durations, texts), designed (the link and its moments), not
-  checked in a client.
+  `hit_links/4` and `cast_on_hit/4`. A timed shot waits for its first landed impact. Sentinel can deflect all three
+  shots as one attack (see Sentinel's Guard below). Status: client (spells, amounts, durations, texts), designed
+  (the link and its moments), not checked in a client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
