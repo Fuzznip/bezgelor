@@ -19,10 +19,18 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
   @wait 20_000
 
   # The middle of each ship's hall.
-  @ships [{"the Fist of Azrion", {1406.0, -1488.0, -4140.0}}, {"the Widowmaker", {1906.0, -1488.0, -4140.0}}]
+  @ships [
+    {"the Fist of Azrion", {1406.0, -1488.0, -4140.0}},
+    {"the Widowmaker", {1906.0, -1488.0, -4140.0}}
+  ]
 
   # {pad, the spell of its size, the height of its jump: twice the row's arc, as gravity is halved}
-  @sizes [{38_965, @mid, 90.0}, {39_001, @mid, 90.0}, {39_048, 41_209, 20.0}, {39_156, 41_143, 120.0}]
+  @sizes [
+    {38_965, @mid, 90.0},
+    {39_001, @mid, 90.0},
+    {39_048, 41_209, 20.0},
+    {39_156, 41_143, 120.0}
+  ]
 
   for {pad, spell, height} <- @sizes do
     test "pad #{pad} casts #{spell}, a jump of #{height} m, on any player" do
@@ -53,7 +61,9 @@ defmodule BezgelorWorld.Zone.CrashedShipPadsTest do
       pads = places(zone, @pad, at)
 
       for {x, _, z} <- platforms do
-        assert Enum.any?(pads, fn {px, _, pz} -> abs(:math.sqrt((px - x) ** 2 + (pz - z) ** 2) - 5.3) < 0.1 end)
+        assert Enum.any?(pads, fn {px, _, pz} ->
+                 abs(:math.sqrt((px - x) ** 2 + (pz - z) ** 2) - 5.3) < 0.1
+               end)
       end
     end
   end

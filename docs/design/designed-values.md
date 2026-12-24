@@ -22414,8 +22414,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     234 a ship. They respawn after 5 minutes, as the captured ones outside do. Their facing is not known.
   - **Quest targets.** The map markers of these quests show the ship's door, or a place aboard the other ship, and the
     general rules stood the units there. They stand aboard their own ship now (`PLACED_ELSEWHERE` of
-    `tools/designed_spawns/generate.py`). Of the 17 cryo pods (7683, 8097) the eight on the hall's rim are the upright
-    ones, the rest lie: a guess.
+    `tools/designed_spawns/generate.py`).
+  - **Units that are props of the map.** The power circuits of "Danger! High Voltage" (8096, 7682) and the pipes between
+    them, the fifteen cryo pods of "Freedom" (8097, 7683), Doctor Rose's pod, the medical refrigerators, the training
+    consoles and Terminal 2112 are bound to the client's own props (`active_prop_id`), as the captured units of the
+    departments behind the same ships are: same place, half a turn on. Status: derived. Which circuit is which follows
+    from the names of the pipes beside it, which Jabbithole's users saw; six are true, five give a shock. The client
+    draws a pipe live by the number of circuits repaired. Three kinds of pipe have no unit for the Exiles' quest in the
+    client's tables and stay plain props there.
   Where: `crashed_ships.json`, `Zone.CrashedShipsTest`.
 
 ## The jump pads of the crashed ships
@@ -22467,10 +22473,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 
 - **Department 5150 and Department YYZ: finding the first, and the paddock of "The Weapon"** (2026-12-24, issues 2536 and
   3267). The chain of either ship ends only after four quests in its department, and these could not be done.
-  - "Find Department 5150" (14634) is a step done by going somewhere, without a map marker. Arriving in the department's
-    zone (WorldZone 2310) does it (`designed_quest_areas.json`). Status: derived.
-  - Terminal 2112 of the Dominion's "Just Between Us" (38368) stood nowhere; it stands at the client's own direction to
-    it, WorldLocation2 30964. Status: derived.
+  - "Find Department 5150" (14634) was done on walking up to the entry console, the place the client's quest arrow leads
+    to. A recording of the live game shows the step still open there; it is done where the console sets the player down
+    (WorldLocation2 38045, `designed_quest_areas.json`). Status: derived.
+  - Terminal 2112 of the Dominion's "Just Between Us" (38368) stood nowhere; it is the console of the client's map at the
+    client's own direction to it, WorldLocation2 30964. Status: derived.
   - Taking "The Weapon" (8105, 7691) plays a scene and opens the paddock's force field (46982, 42455), as two recordings
     of the live game show (iut8KFnDgkQ from 9:02, Bfzosh-Ny0w from 9:33). The camera is the client's (Spline2 20029 and
     20028), the beast the unit made for it (59233, 59232). Status: derived. That the field is open for everyone meanwhile,

@@ -9213,31 +9213,6 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 38368,
-   "entity_type": 10,
-   "position": [
-    1525.9,
-    -1426.9,
-    -4176.3
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 28014,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7687,
-   "role": "activate",
-   "basis": "Terminal 2112 of 'Just Between Us' (7687, step 13953), never captured: at WorldLocation2 30964, the client's direction to it aboard the Fist of Azrion (QuestDirectionEntry 686); Jabbithole's users saw it at 1526, -4176, and the Exile twin (40394) stands at the same place of the Widowmaker. The step's own marker is the ship's entrance.",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
    "creature_id": 39989,
    "entity_type": 10,
    "position": [

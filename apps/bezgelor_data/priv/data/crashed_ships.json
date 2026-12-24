@@ -3,11 +3,3006 @@
  "spawns": [
   {
    "world_id": 1061,
+   "creature_id": 50601,
+   "entity_type": 10,
+   "position": [
+    2002.279,
+    -1536.015,
+    -4067.848
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50341314075106,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50341314075106), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50603,
+   "entity_type": 10,
+   "position": [
+    1995.887,
+    -1487.82,
+    -4052.379
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50139450612194,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50139450612194), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50604,
+   "entity_type": 10,
+   "position": [
+    1977.837,
+    -1488.061,
+    -4033.442
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50066436168162,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50066436168162), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50605,
+   "entity_type": 10,
+   "position": [
+    1984.506,
+    -1488.276,
+    -4023.51
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 49950472051170,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49950472051170), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50606,
+   "entity_type": 10,
+   "position": [
+    1994.22,
+    -1488.507,
+    -4019.131
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 49967651920354,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49967651920354), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50607,
+   "entity_type": 10,
+   "position": [
+    1951.006,
+    -1488.276,
+    -4023.573
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50079321070050,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50079321070050), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 5
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50608,
+   "entity_type": 10,
+   "position": [
+    1988.334,
+    -1487.896,
+    -4037.817
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50109385841122,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50109385841122), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50695,
+   "entity_type": 10,
+   "position": [
+    1959.529,
+    -1487.834,
+    -4052.443
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50427213421026,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50427213421026), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50610,
+   "entity_type": 10,
+   "position": [
+    1971.266,
+    -1488.276,
+    -4023.51
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 49954767018466,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49954767018466), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50609,
+   "entity_type": 10,
+   "position": [
+    1965.661,
+    -1488.615,
+    -4023.899
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50440098322914,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50440098322914), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50697,
+   "entity_type": 10,
+   "position": [
+    1964.699,
+    -1488.215,
+    -4032.813
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8096,
+   "role": "activate",
+   "active_prop_id": 50238234860002,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50238234860002), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50612,
+   "entity_type": 20,
+   "position": [
+    2002.204,
+    -1536.293,
+    -4068.512
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50332724140514,
+   "keep_height": true,
+   "basis": "Pipe Pre-A: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50332724140514), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50616,
+   "entity_type": 20,
+   "position": [
+    2002.226,
+    -1536.293,
+    -4053.177
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50337019107810,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50337019107810), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50616,
+   "entity_type": 20,
+   "position": [
+    2002.032,
+    -1525.167,
+    -4054.257
+   ],
+   "rotation": [
+    1.57082,
+    1e-05,
+    -1.57078
+   ],
+   "area_id": 2309,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50324134205922,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50324134205922), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50616,
+   "entity_type": 20,
+   "position": [
+    1999.058,
+    -1508.54,
+    -4056.051
+   ],
+   "rotation": [
+    1.5708,
+    0.0,
+    -1.57079
+   ],
+   "area_id": 2309,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50285479500258,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50285479500258), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50616,
+   "entity_type": 20,
+   "position": [
+    1999.058,
+    -1494.565,
+    -4056.051
+   ],
+   "rotation": [
+    1.5708,
+    -0.0,
+    -1.57079
+   ],
+   "area_id": 2309,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50251119761890,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50251119761890), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50619,
+   "entity_type": 20,
+   "position": [
+    1999.066,
+    -1487.684,
+    -4055.907
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50130860677602,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe A: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50130860677602), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50626,
+   "entity_type": 20,
+   "position": [
+    1977.708,
+    -1487.669,
+    -4051.581
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50100795906530,
+   "keep_height": true,
+   "basis": "Junc 1 - Pipe B: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50100795906530), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50626,
+   "entity_type": 20,
+   "position": [
+    1978.68,
+    -1487.669,
+    -4037.9
+   ],
+   "rotation": [
+    -1.55409,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50075026102754,
+   "keep_height": true,
+   "basis": "Junc 1 - Pipe B: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50075026102754), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50699,
+   "entity_type": 11,
+   "position": [
+    1977.721,
+    -1487.673,
+    -4045.708
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50087911004642,
+   "keep_height": true,
+   "basis": "Short - Pipe B: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50087911004642), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50699,
+   "entity_type": 11,
+   "position": [
+    1984.528,
+    -1487.673,
+    -4037.92
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50169515383266,
+   "keep_height": true,
+   "basis": "Short - Pipe B: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50169515383266), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50627,
+   "entity_type": 20,
+   "position": [
+    1977.829,
+    -1488.176,
+    -4030.472
+   ],
+   "rotation": [
+    3.14139,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49980536822242,
+   "keep_height": true,
+   "basis": "Short - Pipe C: bound to its prop of the client's map (prp_floor_circuit_tjunction_000.m3, 49980536822242), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50628,
+   "entity_type": 20,
+   "position": [
+    1977.829,
+    -1488.176,
+    -4024.094
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49933292181986,
+   "keep_height": true,
+   "basis": "Junc - Pipe C: bound to its prop of the client's map (prp_floor_circuit_tjunction_000.m3, 49933292181986), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50631,
+   "entity_type": 20,
+   "position": [
+    1983.415,
+    -1488.372,
+    -4023.797
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49946177083874,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe D: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 49946177083874), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50631,
+   "entity_type": 20,
+   "position": [
+    1989.45,
+    -1488.372,
+    -4023.8
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49937587149282,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe D: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49937587149282), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50642,
+   "entity_type": 20,
+   "position": [
+    1994.251,
+    -1488.372,
+    -4013.139
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49924702247394,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 49924702247394), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50642,
+   "entity_type": 20,
+   "position": [
+    1994.226,
+    -1489.417,
+    -4006.739
+   ],
+   "rotation": [
+    1.57079,
+    -0.0,
+    -1.5708
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49911817345506,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 49911817345506), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50642,
+   "entity_type": 20,
+   "position": [
+    1965.193,
+    -1488.261,
+    -4006.739
+   ],
+   "rotation": [
+    1.57079,
+    -0.0,
+    -1.5708
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49920407280098,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 49920407280098), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50642,
+   "entity_type": 20,
+   "position": [
+    1965.12,
+    -1488.128,
+    -4029.864
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50221054990818,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50221054990818), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50642,
+   "entity_type": 20,
+   "position": [
+    1956.53,
+    -1488.055,
+    -4023.856
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50044961331682,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50044961331682), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50643,
+   "entity_type": 20,
+   "position": [
+    1964.105,
+    -1488.167,
+    -4023.943
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50019191527906,
+   "keep_height": true,
+   "basis": "Junc - Pipe E: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50019191527906), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50641,
+   "entity_type": 20,
+   "position": [
+    1994.233,
+    -1478.966,
+    -4006.731
+   ],
+   "rotation": [
+    -1.57197,
+    0.00088,
+    1.56963
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49907522378210,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49907522378210), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50641,
+   "entity_type": 20,
+   "position": [
+    1970.002,
+    -1474.179,
+    -4006.731
+   ],
+   "rotation": [
+    -3.14156,
+    1.57075,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 49916112312802,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe E: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49916112312802), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50652,
+   "entity_type": 20,
+   "position": [
+    1947.316,
+    -1487.717,
+    -4020.545
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50113680808418,
+   "keep_height": true,
+   "basis": "Turn - Pipe F: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50113680808418), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50651,
+   "entity_type": 20,
+   "position": [
+    1947.324,
+    -1487.716,
+    -4013.859
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 8096,
+   "role": "pipe",
+   "active_prop_id": 50117975775714,
+   "keep_height": true,
+   "basis": "Short - Pipe F: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50117975775714), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37853,
+   "entity_type": 10,
+   "position": [
+    1502.308,
+    -1536.015,
+    -4067.723
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50341313992329,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50341313992329), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39974,
+   "entity_type": 10,
+   "position": [
+    1495.916,
+    -1487.82,
+    -4052.254
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50139450529417,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50139450529417), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39975,
+   "entity_type": 10,
+   "position": [
+    1477.866,
+    -1488.061,
+    -4033.317
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50066436085385,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50066436085385), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39976,
+   "entity_type": 10,
+   "position": [
+    1484.536,
+    -1488.276,
+    -4023.385
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 49950471968393,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49950471968393), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39977,
+   "entity_type": 10,
+   "position": [
+    1494.249,
+    -1488.507,
+    -4019.006
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 49967651837577,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49967651837577), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39978,
+   "entity_type": 10,
+   "position": [
+    1451.036,
+    -1488.276,
+    -4023.448
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50079320987273,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50079320987273), as the captured units of the ship's department are. Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 5
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39985,
+   "entity_type": 10,
+   "position": [
+    1488.363,
+    -1487.896,
+    -4037.692
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50109385758345,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50109385758345), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39985,
+   "entity_type": 10,
+   "position": [
+    1459.559,
+    -1487.834,
+    -4052.318
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50427213338249,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50427213338249), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39996,
+   "entity_type": 10,
+   "position": [
+    1471.296,
+    -1488.276,
+    -4023.385
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 49954766935689,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 49954766935689), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39993,
+   "entity_type": 10,
+   "position": [
+    1465.691,
+    -1488.615,
+    -4023.774
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50440098240137,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50440098240137), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39993,
+   "entity_type": 10,
+   "position": [
+    1464.729,
+    -1488.215,
+    -4032.688
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24574,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7682,
+   "role": "activate",
+   "active_prop_id": 50238234777225,
+   "keep_height": true,
+   "basis": "Power Circuit: bound to its prop of the client's map (prp_floor_circuit_cap_001.m3, 50238234777225), as the captured units of the ship's department are. A false circuit: Which circuit it is follows from the pipes beside it, whose names (Junc 1 - Pipe B, Short - Pipe C, Turn 1 - Pipe D, Junc - Pipe E, Turn - Pipe F) Jabbithole's users saw where they lie",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39969,
+   "entity_type": 11,
+   "position": [
+    1502.234,
+    -1536.293,
+    -4068.387
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50332724057737,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe Pre-A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50332724057737), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39915,
+   "entity_type": 11,
+   "position": [
+    1502.256,
+    -1536.293,
+    -4053.052
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50337019025033,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50337019025033), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39915,
+   "entity_type": 11,
+   "position": [
+    1502.062,
+    -1525.167,
+    -4054.132
+   ],
+   "rotation": [
+    1.57082,
+    1e-05,
+    -1.57078
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50324134123145,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50324134123145), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39915,
+   "entity_type": 11,
+   "position": [
+    1499.088,
+    -1508.54,
+    -4055.926
+   ],
+   "rotation": [
+    1.5708,
+    0.0,
+    -1.57079
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50285479417481,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50285479417481), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39915,
+   "entity_type": 11,
+   "position": [
+    1499.088,
+    -1494.565,
+    -4055.926
+   ],
+   "rotation": [
+    1.5708,
+    -0.0,
+    -1.57079
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50251119679113,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50251119679113), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39914,
+   "entity_type": 11,
+   "position": [
+    1499.095,
+    -1487.684,
+    -4055.782
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50130860594825,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe A - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50130860594825), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39919,
+   "entity_type": 11,
+   "position": [
+    1489.046,
+    -1487.674,
+    -4052.363
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50135155562121,
+   "keep_height": true,
+   "basis": "Long - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50135155562121), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39919,
+   "entity_type": 11,
+   "position": [
+    1466.999,
+    -1487.674,
+    -4052.363
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50152335431305,
+   "keep_height": true,
+   "basis": "Long - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50152335431305), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39917,
+   "entity_type": 11,
+   "position": [
+    1477.738,
+    -1487.669,
+    -4051.456
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50100795823753,
+   "keep_height": true,
+   "basis": "Junc 1 - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50100795823753), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 41815,
+   "entity_type": 11,
+   "position": [
+    1478.71,
+    -1487.669,
+    -4037.775
+   ],
+   "rotation": [
+    -1.55409,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50075026019977,
+   "keep_height": true,
+   "basis": "Junc 2 - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50075026019977), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39921,
+   "entity_type": 11,
+   "position": [
+    1477.751,
+    -1487.673,
+    -4045.583
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50087910921865,
+   "keep_height": true,
+   "basis": "Short - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50087910921865), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39921,
+   "entity_type": 11,
+   "position": [
+    1484.558,
+    -1487.673,
+    -4037.795
+   ],
+   "rotation": [
+    -3.14159,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50169515300489,
+   "keep_height": true,
+   "basis": "Short - Pipe B - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50169515300489), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39924,
+   "entity_type": 11,
+   "position": [
+    1477.859,
+    -1488.176,
+    -4030.347
+   ],
+   "rotation": [
+    3.14139,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49980536739465,
+   "keep_height": true,
+   "basis": "Short - Pipe C - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_tjunction_000.m3, 49980536739465), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39923,
+   "entity_type": 11,
+   "position": [
+    1477.859,
+    -1488.176,
+    -4023.969
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49933292099209,
+   "keep_height": true,
+   "basis": "Junc - Pipe C - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_tjunction_000.m3, 49933292099209), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39925,
+   "entity_type": 11,
+   "position": [
+    1483.445,
+    -1488.372,
+    -4023.672
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49946177001097,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe D - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 49946177001097), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 41817,
+   "entity_type": 11,
+   "position": [
+    1489.479,
+    -1488.372,
+    -4023.675
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49937587066505,
+   "keep_height": true,
+   "basis": "Turn 2 - Pipe D - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49937587066505), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39934,
+   "entity_type": 11,
+   "position": [
+    1494.281,
+    -1488.372,
+    -4013.014
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49924702164617,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 49924702164617), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39932,
+   "entity_type": 11,
+   "position": [
+    1494.256,
+    -1489.417,
+    -4006.614
+   ],
+   "rotation": [
+    1.57079,
+    -0.0,
+    -1.5708
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49911817262729,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 49911817262729), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39932,
+   "entity_type": 11,
+   "position": [
+    1465.223,
+    -1488.261,
+    -4006.614
+   ],
+   "rotation": [
+    1.57079,
+    -0.0,
+    -1.5708
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49920407197321,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 49920407197321), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39934,
+   "entity_type": 11,
+   "position": [
+    1465.15,
+    -1488.128,
+    -4029.739
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50221054908041,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50221054908041), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39934,
+   "entity_type": 11,
+   "position": [
+    1456.56,
+    -1488.055,
+    -4023.731
+   ],
+   "rotation": [
+    -1e-05,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50044961248905,
+   "keep_height": true,
+   "basis": "Short 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_001.m3, 50044961248905), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39936,
+   "entity_type": 11,
+   "position": [
+    1464.134,
+    -1488.167,
+    -4023.818
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24579,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50019191445129,
+   "keep_height": true,
+   "basis": "Junc - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_tjunction_001.m3, 50019191445129), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39931,
+   "entity_type": 11,
+   "position": [
+    1494.262,
+    -1478.966,
+    -4006.606
+   ],
+   "rotation": [
+    -1.57197,
+    0.00088,
+    1.56963
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49907522295433,
+   "keep_height": true,
+   "basis": "Turn 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49907522295433), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 41818,
+   "entity_type": 11,
+   "position": [
+    1470.032,
+    -1474.179,
+    -4006.606
+   ],
+   "rotation": [
+    -3.14156,
+    1.57075,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49916112230025,
+   "keep_height": true,
+   "basis": "Turn 2 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 49916112230025), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39932,
+   "entity_type": 11,
+   "position": [
+    1480.26,
+    -1474.181,
+    -4006.619
+   ],
+   "rotation": [
+    -3.14159,
+    1.57079,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 49903227328137,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 49903227328137), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39932,
+   "entity_type": 11,
+   "position": [
+    1465.181,
+    -1488.175,
+    -4008.794
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24575,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50023486412425,
+   "keep_height": true,
+   "basis": "Long 1 - Pipe E - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50023486412425), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39938,
+   "entity_type": 11,
+   "position": [
+    1447.346,
+    -1487.717,
+    -4020.42
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24576,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50113680725641,
+   "keep_height": true,
+   "basis": "Turn - Pipe F - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_corner_000.m3, 50113680725641), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39937,
+   "entity_type": 11,
+   "position": [
+    1447.354,
+    -1487.716,
+    -4013.734
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 24577,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 7682,
+   "role": "pipe",
+   "active_prop_id": 50117975692937,
+   "keep_height": true,
+   "basis": "Short - Pipe F - Grimvault T1E3 - MLB: bound to its prop of the client's map (prp_floor_circuit_longwalkway_000.m3, 50117975692937), as the captured units of the ship's department are. The client draws it live once as many circuits are repaired as its own condition says",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1892.815,
+    -1535.26,
+    -4068.971
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 29231549815266,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 29231549815266), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1919.526,
+    -1535.26,
+    -4068.971
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 29235844782562,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 29235844782562), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1894.015,
+    -1535.26,
+    -4081.951
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31207234771426,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31207234771426), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1936.857,
+    -1530.078,
+    -4081.951
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31211529738722,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31211529738722), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1933.41,
+    -1529.755,
+    -4038.318
+   ],
+   "rotation": [
+    0.81849,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31220119673314,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31220119673314), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1874.792,
+    -1530.078,
+    -4081.951
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31224414640610,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31224414640610), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 5
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1918.139,
+    -1535.26,
+    -4081.951
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31228709607906,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31228709607906), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 6
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1927.681,
+    -1530.492,
+    -4109.921
+   ],
+   "rotation": [
+    2.33839,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31233004575202,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31233004575202), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 7
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58526,
+   "entity_type": 10,
+   "position": [
+    1884.13,
+    -1530.492,
+    -4109.552
+   ],
+   "rotation": [
+    -2.32489,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31237299542498,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31237299542498), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 8
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1917.851,
+    -1535.26,
+    -4049.077
+   ],
+   "rotation": [
+    0.21079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 22548580702690,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22548580702690), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 9
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1893.861,
+    -1535.26,
+    -4049.599
+   ],
+   "rotation": [
+    -1.01089,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 22561465604578,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22561465604578), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 10
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1877.007,
+    -1530.492,
+    -4043.003
+   ],
+   "rotation": [
+    -0.28639,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 22570055539170,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22570055539170), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 11
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1937.589,
+    -1529.556,
+    -4094.402
+   ],
+   "rotation": [
+    2.94119,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 22625890114018,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22625890114018), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 12
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1900.015,
+    -1535.26,
+    -4046.271
+   ],
+   "rotation": [
+    -0.35989,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31215824706018,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 31215824706018), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 13
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40491,
+   "entity_type": 10,
+   "position": [
+    1884.721,
+    -1530.492,
+    -4037.152
+   ],
+   "rotation": [
+    0.44029,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8097,
+   "role": "activate",
+   "active_prop_id": 31267364313570,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 31267364313570), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 14
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1392.844,
+    -1535.26,
+    -4068.846
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 29231549732489,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 29231549732489), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 0
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1419.556,
+    -1535.26,
+    -4068.846
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 29235844699785,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 29235844699785), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 1
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1394.044,
+    -1535.26,
+    -4081.826
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31207234688649,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31207234688649), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 2
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1436.887,
+    -1530.078,
+    -4081.826
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31211529655945,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31211529655945), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 3
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1433.44,
+    -1529.755,
+    -4038.193
+   ],
+   "rotation": [
+    0.81849,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31220119590537,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31220119590537), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 4
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1374.821,
+    -1530.078,
+    -4081.826
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31224414557833,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31224414557833), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 5
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1418.169,
+    -1535.26,
+    -4081.826
+   ],
+   "rotation": [
+    1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31228709525129,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31228709525129), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 6
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1427.71,
+    -1530.492,
+    -4109.796
+   ],
+   "rotation": [
+    2.33839,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31233004492425,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31233004492425), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 7
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50579,
+   "entity_type": 10,
+   "position": [
+    1384.16,
+    -1530.492,
+    -4109.427
+   ],
+   "rotation": [
+    -2.32489,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31237299459721,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31237299459721), as the captured units of the ship's department are. One of the nine upright pods of the cryo hall; with the six that lie they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 8
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1417.88,
+    -1535.26,
+    -4048.952
+   ],
+   "rotation": [
+    0.21079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 22548580619913,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22548580619913), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 9
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1393.891,
+    -1535.26,
+    -4049.474
+   ],
+   "rotation": [
+    -1.01089,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 22561465521801,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22561465521801), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 10
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1377.037,
+    -1530.492,
+    -4042.878
+   ],
+   "rotation": [
+    -0.28639,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 22570055456393,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22570055456393), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 11
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1437.619,
+    -1529.556,
+    -4094.277
+   ],
+   "rotation": [
+    2.94119,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 22625890031241,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 22625890031241), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 12
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1400.045,
+    -1535.26,
+    -4046.146
+   ],
+   "rotation": [
+    -0.35989,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31215824623241,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 31215824623241), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 13
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 37856,
+   "entity_type": 10,
+   "position": [
+    1384.75,
+    -1530.492,
+    -4037.027
+   ],
+   "rotation": [
+    0.44029,
+    0.0,
+    0.0
+   ],
+   "area_id": 2081,
+   "display_info": 27243,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7683,
+   "role": "activate",
+   "active_prop_id": 31267364230793,
+   "keep_height": true,
+   "basis": "Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_003.m3, 31267364230793), as the captured units of the ship's department are. One of the six lying pods of the cryo hall; with the nine upright ones they are the step's fifteen",
+   "provenance": "derived",
+   "quest_checklist_idx": 14
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 47678,
+   "entity_type": 10,
+   "position": [
+    1695.739,
+    -1425.54,
+    -4461.184
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2513,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8831,
+   "role": "activate",
+   "active_prop_id": 31194349869538,
+   "keep_height": true,
+   "basis": "Doctor Rose's Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31194349869538), as the captured units of the ship's department are. The one pod of the sick bay's room where Jabbithole's users saw it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 39218,
+   "entity_type": 10,
+   "position": [
+    1195.768,
+    -1425.54,
+    -4461.059
+   ],
+   "rotation": [
+    -1.57079,
+    0.0,
+    0.0
+   ],
+   "area_id": 2329,
+   "display_info": 26729,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7693,
+   "role": "activate",
+   "active_prop_id": 31194349786761,
+   "keep_height": true,
+   "basis": "Doctor Rose's Cryo Pod: bound to its prop of the client's map (prp_arkship_cryopod_000.m3, 31194349786761), as the captured units of the ship's department are. The one pod of the sick bay's room where Jabbithole's users saw it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53552,
+   "entity_type": 10,
+   "position": [
+    2035.501,
+    -1484.92,
+    -4044.628
+   ],
+   "rotation": [
+    1.58545,
+    0.45297,
+    -0.0
+   ],
+   "area_id": 2309,
+   "display_info": 28014,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "challenge",
+   "active_prop_id": 31503587514850,
+   "keep_height": true,
+   "basis": "Training Console: bound to its prop of the client's map (prp_controlpanel_shiphand_keyboardstraight_000.m3, 31503587514850), as the captured units of the ship's department are. Jabbithole's users saw it there",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40250,
+   "entity_type": 10,
+   "position": [
+    1535.53,
+    -1484.92,
+    -4044.503
+   ],
+   "rotation": [
+    1.58545,
+    0.45297,
+    -0.0
+   ],
+   "area_id": 2081,
+   "display_info": 28014,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 0,
+   "role": "challenge",
+   "active_prop_id": 31503587432073,
+   "keep_height": true,
+   "basis": "Training Console: bound to its prop of the client's map (prp_controlpanel_shiphand_keyboardstraight_000.m3, 31503587432073), as the captured units of the ship's department are. Jabbithole's users saw it there",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38368,
+   "entity_type": 10,
+   "position": [
+    1526.344,
+    -1424.24,
+    -4176.657
+   ],
+   "rotation": [
+    2.37775,
+    0.45296,
+    -0.0
+   ],
+   "area_id": 2081,
+   "display_info": 28014,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 7687,
+   "role": "activate",
+   "active_prop_id": 31443457889929,
+   "keep_height": true,
+   "basis": "Terminal 2112: bound to its prop of the client's map (prp_controlpanel_shiphand_keyboardstraight_000.m3, 31443457889929), as the captured units of the ship's department are. WorldLocation2 30964 and Jabbithole's sighting are there",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 46859,
    "entity_type": 10,
    "position": [
-    2009.5,
-    -1535.83,
+    2008.5,
+    -1535.72,
     -4076.5
    ],
    "rotation": [
@@ -23,7 +3018,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8096,
    "role": "activate",
-   "basis": "Auxiliary Power Generator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Auxiliary Power Generator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. It stands on the end cap of the circuit there",
    "provenance": "derived"
   },
   {
@@ -31,8 +3026,8 @@
    "creature_id": 38149,
    "entity_type": 10,
    "position": [
-    1509.5,
-    -1535.83,
+    1508.5,
+    -1535.72,
     -4076.5
    ],
    "rotation": [
@@ -48,7 +3043,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7682,
    "role": "activate",
-   "basis": "Auxiliary Power Generator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Auxiliary Power Generator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. It stands on the end cap of the circuit there",
    "provenance": "derived"
   },
   {
@@ -56,9 +3051,9 @@
    "creature_id": 40392,
    "entity_type": 10,
    "position": [
-    1952.5,
-    -1488.06,
-    -4007.5
+    1947.5,
+    -1487.23,
+    -4006.5
    ],
    "rotation": [
     0.0,
@@ -73,7 +3068,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8096,
    "role": "activate",
-   "basis": "Master Circuit Breaker: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Master Circuit Breaker: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. It stands on the end cap of the circuit there",
    "provenance": "derived"
   },
   {
@@ -82,7 +3077,7 @@
    "entity_type": 10,
    "position": [
     1447.5,
-    -1488.08,
+    -1487.23,
     -4006.5
    ],
    "rotation": [
@@ -98,7 +3093,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7682,
    "role": "activate",
-   "basis": "Master Circuit Breaker: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Master Circuit Breaker: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. It stands on the end cap of the circuit there",
    "provenance": "derived"
   },
   {
@@ -205,1001 +3200,15 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1874.5,
-    -1537.09,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 0
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1374.5,
-    -1537.09,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 0
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1877.5,
-    -1535.83,
-    -4043.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 1
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1377.5,
-    -1535.83,
-    -4043.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 1
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1884.5,
-    -1535.83,
-    -4109.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 2
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1384.5,
-    -1535.83,
-    -4109.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 2
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1884.5,
-    -1535.83,
-    -4037.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 3
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1384.5,
-    -1535.83,
-    -4037.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 3
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1891.5,
-    -1535.26,
-    -4052.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 4
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1391.5,
-    -1535.26,
-    -4052.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 4
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1892.5,
-    -1535.26,
-    -4068.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 5
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1392.5,
-    -1535.26,
-    -4068.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 5
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1893.5,
-    -1535.26,
-    -4049.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 6
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1393.5,
-    -1535.26,
-    -4049.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 6
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1894.5,
-    -1535.26,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 7
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1394.5,
-    -1535.26,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 7
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1899.5,
-    -1535.26,
-    -4047.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 8
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1399.5,
-    -1535.26,
-    -4047.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 8
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1917.5,
-    -1535.26,
-    -4049.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 9
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1417.5,
-    -1535.26,
-    -4049.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 9
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1917.5,
-    -1535.26,
-    -4046.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 10
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1417.5,
-    -1535.26,
-    -4046.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 10
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1918.5,
-    -1535.26,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 11
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1418.5,
-    -1535.26,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 11
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 40491,
-   "entity_type": 10,
-   "position": [
-    1919.5,
-    -1535.26,
-    -4068.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 12
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 37856,
-   "entity_type": 10,
-   "position": [
-    1419.5,
-    -1535.26,
-    -4068.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 27243,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 12
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1927.5,
-    -1535.83,
-    -4109.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 13
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1427.5,
-    -1535.83,
-    -4109.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 13
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1933.5,
-    -1535.83,
-    -4038.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 14
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1433.5,
-    -1535.83,
-    -4038.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 14
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1936.5,
-    -1530.49,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 15
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1436.5,
-    -1530.49,
-    -4081.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 15
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 58526,
-   "entity_type": 10,
-   "position": [
-    1937.5,
-    -1535.83,
-    -4094.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2309,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8097,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 16
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50579,
-   "entity_type": 10,
-   "position": [
-    1437.5,
-    -1535.83,
-    -4094.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2081,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7683,
-   "role": "activate",
-   "basis": "Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Which pods lie and which are mounted upright is a guess: the ones on the hall's rim upright",
-   "provenance": "derived",
-   "quest_checklist_idx": 16
-  },
-  {
-   "world_id": 1061,
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1691.5,
-    -1425.77,
-    -4345.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 23437,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8848,
-   "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
-   "provenance": "derived",
-   "quest_checklist_idx": 0
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 50989,
-   "entity_type": 10,
-   "position": [
-    1191.5,
-    -1425.77,
-    -4345.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 21386,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8025,
-   "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
-   "provenance": "derived",
-   "quest_checklist_idx": 0
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 51319,
-   "entity_type": 8,
-   "position": [
-    1691.5,
-    -1425.77,
-    -4345.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 29009,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8848,
-   "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 51030,
-   "entity_type": 8,
-   "position": [
-    1191.5,
-    -1425.77,
-    -4345.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 29009,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8025,
-   "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 51176,
-   "entity_type": 10,
-   "position": [
-    1700.5,
+    1691.65,
     -1426.14,
-    -4428.5
+    -4345.15
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -1211,21 +3220,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644312), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 1
+   "quest_checklist_idx": 0,
+   "active_prop_id": 3644312,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1200.5,
+    1191.66,
     -1426.14,
-    -4428.5
+    -4345.15
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -1237,21 +3248,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644293), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 1
+   "quest_checklist_idx": 0,
+   "active_prop_id": 3644293,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1700.5,
+    1691.65,
     -1426.14,
-    -4428.5
+    -4345.15
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -1263,7 +3276,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1271,12 +3284,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1200.5,
+    1191.66,
     -1426.14,
-    -4428.5
+    -4345.15
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -1288,7 +3301,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1296,12 +3309,12 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1708.5,
+    1700.87,
     -1426.26,
-    -4508.5
+    -4427.88
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1313,21 +3326,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644315), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 2
+   "quest_checklist_idx": 1,
+   "active_prop_id": 3644315,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1208.5,
+    1201.29,
     -1426.26,
-    -4508.5
+    -4428.7
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1339,21 +3354,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644262), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 2
+   "quest_checklist_idx": 1,
+   "active_prop_id": 3644262,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1708.5,
+    1700.87,
     -1426.26,
-    -4508.5
+    -4427.88
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1365,7 +3382,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1373,12 +3390,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1208.5,
+    1201.29,
     -1426.26,
-    -4508.5
+    -4428.7
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1390,7 +3407,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1398,9 +3415,115 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1724.5,
-    -1425.65,
-    -4369.5
+    1708.83,
+    -1426.26,
+    -4507.5
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 2329,
+   "display_info": 23437,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8848,
+   "role": "activate",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644313), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
+   "provenance": "derived",
+   "quest_checklist_idx": 2,
+   "active_prop_id": 3644313,
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50989,
+   "entity_type": 10,
+   "position": [
+    1208.41,
+    -1426.26,
+    -4508.79
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 2329,
+   "display_info": 21386,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8025,
+   "role": "activate",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644256), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
+   "provenance": "derived",
+   "quest_checklist_idx": 2,
+   "active_prop_id": 3644256,
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51319,
+   "entity_type": 8,
+   "position": [
+    1708.83,
+    -1426.26,
+    -4507.5
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 2329,
+   "display_info": 29009,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8848,
+   "role": "collect",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51030,
+   "entity_type": 8,
+   "position": [
+    1208.41,
+    -1426.26,
+    -4508.79
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 2329,
+   "display_info": 29009,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8025,
+   "role": "collect",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51176,
+   "entity_type": 10,
+   "position": [
+    1724.29,
+    -1426.02,
+    -4369.91
    ],
    "rotation": [
     0.0,
@@ -1415,18 +3538,20 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644314), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 3
+   "quest_checklist_idx": 3,
+   "active_prop_id": 3644314,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1224.5,
-    -1425.65,
-    -4369.5
+    1223.2,
+    -1426.02,
+    -4369.34
    ],
    "rotation": [
     0.0,
@@ -1441,18 +3566,20 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644289), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 3
+   "quest_checklist_idx": 3,
+   "active_prop_id": 3644289,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1724.5,
-    -1425.65,
-    -4369.5
+    1724.29,
+    -1426.02,
+    -4369.91
    ],
    "rotation": [
     0.0,
@@ -1467,7 +3594,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1475,9 +3602,9 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1224.5,
-    -1425.65,
-    -4369.5
+    1223.2,
+    -1426.02,
+    -4369.34
    ],
    "rotation": [
     0.0,
@@ -1492,7 +3619,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1500,12 +3627,12 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1727.5,
-    -1425.85,
-    -4389.5
+    1727.89,
+    -1426.22,
+    -4389.19
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1517,21 +3644,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644310), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 4
+   "quest_checklist_idx": 4,
+   "active_prop_id": 3644310,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1227.5,
-    -1425.85,
-    -4389.5
+    1227.9,
+    -1426.14,
+    -4389.19
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1543,21 +3672,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644271), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 4
+   "quest_checklist_idx": 4,
+   "active_prop_id": 3644271,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1727.5,
-    -1425.85,
-    -4389.5
+    1727.89,
+    -1426.22,
+    -4389.19
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1569,7 +3700,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1577,12 +3708,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1227.5,
-    -1425.85,
-    -4389.5
+    1227.9,
+    -1426.14,
+    -4389.19
    ],
    "rotation": [
-    0.0,
+    3.141593,
     0.0,
     0.0
    ],
@@ -1594,7 +3725,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1602,12 +3733,12 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1770.5,
-    -1425.78,
-    -4531.5
+    1770.64,
+    -1426.14,
+    -4531.53
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1619,21 +3750,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644317), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 5
+   "quest_checklist_idx": 5,
+   "active_prop_id": 3644317,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1270.5,
-    -1425.78,
-    -4531.5
+    1270.64,
+    -1426.14,
+    -4531.29
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1645,21 +3778,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644248), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 5
+   "quest_checklist_idx": 5,
+   "active_prop_id": 3644248,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1770.5,
-    -1425.78,
-    -4531.5
+    1770.64,
+    -1426.14,
+    -4531.53
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1671,7 +3806,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1679,12 +3814,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1270.5,
-    -1425.78,
-    -4531.5
+    1270.64,
+    -1426.14,
+    -4531.29
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1696,7 +3831,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1704,12 +3839,12 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1770.5,
-    -1425.64,
-    -4470.5
+    1770.47,
+    -1426.0,
+    -4469.73
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1721,21 +3856,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644311), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 6
+   "quest_checklist_idx": 6,
+   "active_prop_id": 3644311,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1270.5,
-    -1425.64,
-    -4470.5
+    1270.47,
+    -1426.0,
+    -4472.12
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1747,21 +3884,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644253), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 6
+   "quest_checklist_idx": 6,
+   "active_prop_id": 3644253,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1770.5,
-    -1425.64,
-    -4470.5
+    1770.47,
+    -1426.0,
+    -4469.73
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1773,7 +3912,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1781,12 +3920,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1270.5,
-    -1425.64,
-    -4470.5
+    1270.47,
+    -1426.0,
+    -4472.12
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1798,7 +3937,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1806,12 +3945,12 @@
    "creature_id": 51176,
    "entity_type": 10,
    "position": [
-    1770.5,
-    -1425.77,
-    -4396.5
+    1770.46,
+    -1426.14,
+    -4396.45
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1823,21 +3962,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644316), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 7
+   "quest_checklist_idx": 7,
+   "active_prop_id": 3644316,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 50989,
    "entity_type": 10,
    "position": [
-    1270.5,
-    -1425.77,
-    -4396.5
+    1270.47,
+    -1426.14,
+    -4396.45
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1849,21 +3990,23 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "activate",
-   "basis": "Medical Refrigerator: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Medical Refrigerator: one of the eight medical stations of the client's map in this ship's sick bay (prop 3644274), beside each of which Jabbithole's users saw a refrigerator; the unit is bound to that prop",
    "provenance": "derived",
-   "quest_checklist_idx": 7
+   "quest_checklist_idx": 7,
+   "active_prop_id": 3644274,
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 51319,
    "entity_type": 8,
    "position": [
-    1770.5,
-    -1425.77,
-    -4396.5
+    1770.46,
+    -1426.14,
+    -4396.45
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1875,7 +4018,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8848,
    "role": "collect",
-   "basis": "Filled Sample Tube: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 22090)",
+   "basis": "Filled Sample Tube: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -1883,12 +4026,12 @@
    "creature_id": 51030,
    "entity_type": 8,
    "position": [
-    1270.5,
-    -1425.77,
-    -4396.5
+    1270.47,
+    -1426.14,
+    -4396.45
    ],
    "rotation": [
-    0.0,
+    -1.570796,
     0.0,
     0.0
    ],
@@ -1900,57 +4043,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8025,
    "role": "collect",
-   "basis": "Ooze Cannister: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. It is in the refrigerator, and the client shows it once that is open (prerequisite 20957)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 47678,
-   "entity_type": 10,
-   "position": [
-    1695.5,
-    -1425.54,
-    -4461.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8831,
-   "role": "activate",
-   "basis": "Doctor Rose's Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 39218,
-   "entity_type": 10,
-   "position": [
-    1195.5,
-    -1425.54,
-    -4461.5
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2329,
-   "display_info": 26729,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 7693,
-   "role": "activate",
-   "basis": "Doctor Rose's Cryo Pod: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "Ooze Cannister: in the refrigerator, on the prop of the client's map; the client shows it once the refrigerator is open (its visibility prerequisite)",
    "provenance": "derived"
   },
   {
@@ -2858,9 +4951,9 @@
    "creature_id": 46762,
    "entity_type": 8,
    "position": [
-    1870.5,
-    -1555.05,
-    -4339.5
+    1869.0,
+    -1556.07,
+    -4341.5
    ],
    "rotation": [
     0.0,
@@ -2875,7 +4968,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -2883,9 +4976,9 @@
    "creature_id": 40029,
    "entity_type": 8,
    "position": [
-    1370.5,
-    -1555.05,
-    -4339.5
+    1369.0,
+    -1556.07,
+    -4341.5
    ],
    "rotation": [
     0.0,
@@ -2900,7 +4993,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -2958,8 +5051,8 @@
    "creature_id": 46762,
    "entity_type": 8,
    "position": [
-    1887.5,
-    -1572.24,
+    1888.0,
+    -1571.82,
     -4264.5
    ],
    "rotation": [
@@ -2975,7 +5068,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -2983,8 +5076,8 @@
    "creature_id": 40029,
    "entity_type": 8,
    "position": [
-    1387.5,
-    -1572.24,
+    1388.0,
+    -1571.82,
     -4264.5
    ],
    "rotation": [
@@ -3000,7 +5093,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -3058,9 +5151,9 @@
    "creature_id": 46762,
    "entity_type": 8,
    "position": [
-    1971.5,
-    -1571.91,
-    -4250.5
+    1972.0,
+    -1571.17,
+    -4250.0
    ],
    "rotation": [
     0.0,
@@ -3075,7 +5168,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "XAS Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -3083,9 +5176,9 @@
    "creature_id": 40029,
    "entity_type": 8,
    "position": [
-    1471.5,
-    -1571.91,
-    -4250.5
+    1472.0,
+    -1571.17,
+    -4250.0
    ],
    "rotation": [
     0.0,
@@ -3100,7 +5193,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "challenge",
-   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both",
+   "basis": "DRED Crate: where Jabbithole's users saw it (whole metres), on the floor of the client's map there. The two ships are one map 500 m apart, so a place seen in one stands for both. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -3235,7 +5328,7 @@
    "position": [
     1878.5,
     -1535.83,
-    -4058.5
+    -4057.0
    ],
    "rotation": [
     -2.979,
@@ -3250,7 +5343,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Warrior: Jabbithole's users saw it here (10 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Warrior: Jabbithole's users saw it here (10 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -3260,7 +5353,7 @@
    "position": [
     1378.5,
     -1535.83,
-    -4058.5
+    -4057.0
    ],
    "rotation": [
     -2.979,
@@ -3275,7 +5368,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Warrior: Jabbithole's users saw it here (10 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Warrior: Jabbithole's users saw it here (10 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -4384,7 +6477,7 @@
    "entity_type": 0,
    "position": [
     1922.5,
-    -1532.28,
+    -1531.34,
     -4180.5
    ],
    "rotation": [
@@ -4400,7 +6493,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Warrior: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Warrior: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -4409,7 +6502,7 @@
    "entity_type": 0,
    "position": [
     1422.5,
-    -1532.28,
+    -1531.34,
     -4180.5
    ],
    "rotation": [
@@ -4425,7 +6518,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Warrior: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Warrior: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -5434,7 +7527,7 @@
    "entity_type": 0,
    "position": [
     1972.5,
-    -1487.92,
+    -1487.42,
     -4052.5
    ],
    "rotation": [
@@ -5450,7 +7543,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Medic: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Medic: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -5459,7 +7552,7 @@
    "entity_type": 0,
    "position": [
     1472.5,
-    -1487.92,
+    -1487.42,
     -4052.5
    ],
    "rotation": [
@@ -5475,7 +7568,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Medic: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Medic: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -6084,7 +8177,7 @@
    "entity_type": 0,
    "position": [
     1818.5,
-    -1537.28,
+    -1535.83,
     -4200.5
    ],
    "rotation": [
@@ -6100,7 +8193,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Medic: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Medic: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -6109,7 +8202,7 @@
    "entity_type": 0,
    "position": [
     1318.5,
-    -1537.28,
+    -1535.83,
     -4200.5
    ],
    "rotation": [
@@ -6125,7 +8218,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Medic: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Medic: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -7583,9 +9676,9 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1931.5,
+    1932.5,
     -1535.83,
-    -4100.5
+    -4101.5
    ],
    "rotation": [
     -1.0,
@@ -7600,7 +9693,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -7608,9 +9701,9 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1431.5,
+    1432.5,
     -1535.83,
-    -4100.5
+    -4101.5
    ],
    "rotation": [
     -1.0,
@@ -7625,7 +9718,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (7 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -7683,7 +9776,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1865.5,
+    1866.5,
     -1535.83,
     -4043.5
    ],
@@ -7700,7 +9793,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (6 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (6 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -7708,7 +9801,7 @@
    "creature_id": 50496,
    "entity_type": 0,
    "position": [
-    1365.5,
+    1366.5,
     -1535.83,
     -4043.5
    ],
@@ -7725,7 +9818,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Crewman: Jabbithole's users saw it here (6 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Writhing Crewman: Jabbithole's users saw it here (6 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -9883,9 +11976,9 @@
    "creature_id": 62237,
    "entity_type": 0,
    "position": [
-    1866.5,
-    -1571.88,
-    -4270.5
+    1866.0,
+    -1571.06,
+    -4271.0
    ],
    "rotation": [
     2.014,
@@ -9900,7 +11993,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Champion: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Champion: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -9908,9 +12001,9 @@
    "creature_id": 62237,
    "entity_type": 0,
    "position": [
-    1366.5,
-    -1571.88,
-    -4270.5
+    1366.0,
+    -1571.06,
+    -4271.0
    ],
    "rotation": [
     2.014,
@@ -9925,7 +12018,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Writhing Champion: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Writhing Champion: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10483,8 +12576,8 @@
    "creature_id": 46467,
    "entity_type": 0,
    "position": [
-    1876.5,
-    -1536.26,
+    1877.0,
+    -1535.68,
     -4075.5
    ],
    "rotation": [
@@ -10500,7 +12593,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Trooper: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Mutated Trooper: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10508,8 +12601,8 @@
    "creature_id": 46468,
    "entity_type": 0,
    "position": [
-    1376.5,
-    -1536.26,
+    1377.0,
+    -1535.68,
     -4075.5
    ],
    "rotation": [
@@ -10525,7 +12618,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Legionnaire: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Mutated Legionnaire: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10833,9 +12926,9 @@
    "creature_id": 46463,
    "entity_type": 0,
    "position": [
-    1890.5,
-    -1532.08,
-    -4104.5
+    1891.5,
+    -1531.94,
+    -4104.0
    ],
    "rotation": [
     -0.491,
@@ -10850,7 +12943,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Trooper: Jabbithole's users saw it here (12 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Infested Trooper: Jabbithole's users saw it here (12 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10858,9 +12951,9 @@
    "creature_id": 46465,
    "entity_type": 0,
    "position": [
-    1390.5,
-    -1532.08,
-    -4104.5
+    1391.5,
+    -1531.94,
+    -4104.0
    ],
    "rotation": [
     -0.491,
@@ -10875,7 +12968,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Legionnaire: Jabbithole's users saw it here (12 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Infested Legionnaire: Jabbithole's users saw it here (12 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10934,7 +13027,7 @@
    "entity_type": 0,
    "position": [
     1861.5,
-    -1535.83,
+    -1535.46,
     -4080.5
    ],
    "rotation": [
@@ -10950,7 +13043,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Trooper: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Infested Trooper: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -10959,7 +13052,7 @@
    "entity_type": 0,
    "position": [
     1361.5,
-    -1535.83,
+    -1535.46,
     -4080.5
    ],
    "rotation": [
@@ -10975,7 +13068,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Legionnaire: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Infested Legionnaire: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -11033,9 +13126,9 @@
    "creature_id": 46444,
    "entity_type": 0,
    "position": [
-    2007.5,
-    -1529.1,
-    -4158.5
+    2007.0,
+    -1528.99,
+    -4159.0
    ],
    "rotation": [
     0.343,
@@ -11050,7 +13143,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Starblight Corruptor: Jabbithole's users saw it here (34 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Starblight Corruptor: Jabbithole's users saw it here (34 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -11058,9 +13151,9 @@
    "creature_id": 46444,
    "entity_type": 0,
    "position": [
-    1507.5,
-    -1529.1,
-    -4158.5
+    1507.0,
+    -1528.99,
+    -4159.0
    ],
    "rotation": [
     0.343,
@@ -11075,7 +13168,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Starblight Corruptor: Jabbithole's users saw it here (34 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Starblight Corruptor: Jabbithole's users saw it here (34 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -11533,9 +13626,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1824.5,
-    -1535.83,
-    -4130.5
+    1825.0,
+    -1534.97,
+    -4130.0
    ],
    "rotation": [
     1.076,
@@ -11550,7 +13643,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (5 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (5 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -11558,9 +13651,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1324.5,
-    -1535.83,
-    -4130.5
+    1325.0,
+    -1534.97,
+    -4130.0
    ],
    "rotation": [
     1.076,
@@ -11575,7 +13668,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (5 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (5 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -11584,7 +13677,7 @@
    "entity_type": 0,
    "position": [
     1996.5,
-    -1535.83,
+    -1535.09,
     -4190.5
    ],
    "rotation": [
@@ -11600,7 +13693,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -11609,7 +13702,7 @@
    "entity_type": 0,
    "position": [
     1496.5,
-    -1535.83,
+    -1535.09,
     -4190.5
    ],
    "rotation": [
@@ -11625,7 +13718,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -12083,9 +14176,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1938.5,
-    -1573.08,
-    -4202.5
+    1937.5,
+    -1569.39,
+    -4203.5
    ],
    "rotation": [
     0.683,
@@ -12100,7 +14193,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -12108,9 +14201,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1438.5,
-    -1573.08,
-    -4202.5
+    1437.5,
+    -1569.39,
+    -4203.5
    ],
    "rotation": [
     0.683,
@@ -12125,7 +14218,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -12233,9 +14326,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1831.5,
+    1831.0,
     -1536.94,
-    -4188.5
+    -4188.0
    ],
    "rotation": [
     -3.047,
@@ -12250,7 +14343,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -12258,9 +14351,9 @@
    "creature_id": 50498,
    "entity_type": 0,
    "position": [
-    1331.5,
+    1331.0,
     -1536.94,
-    -4188.5
+    -4188.0
    ],
    "rotation": [
     -3.047,
@@ -12275,7 +14368,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (main) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -12384,8 +14477,8 @@
    "entity_type": 0,
    "position": [
     1762.5,
-    -1577.48,
-    -4151.5
+    -1576.57,
+    -4151.0
    ],
    "rotation": [
     -1.257,
@@ -12400,7 +14493,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (cargo) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (cargo) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -12409,8 +14502,8 @@
    "entity_type": 0,
    "position": [
     1262.5,
-    -1577.48,
-    -4151.5
+    -1576.57,
+    -4151.0
    ],
    "rotation": [
     -1.257,
@@ -12425,7 +14518,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (cargo) where most of its kind were seen. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (cargo) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -12584,8 +14677,8 @@
    "entity_type": 0,
    "position": [
     1950.5,
-    -1534.92,
-    -4081.5
+    -1534.58,
+    -4082.0
    ],
    "rotation": [
     2.127,
@@ -12600,7 +14693,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -12609,8 +14702,8 @@
    "entity_type": 0,
    "position": [
     1450.5,
-    -1534.92,
-    -4081.5
+    -1534.58,
+    -4082.0
    ],
    "rotation": [
     2.127,
@@ -12625,7 +14718,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -12784,8 +14877,8 @@
    "entity_type": 0,
    "position": [
     1898.5,
-    -1572.45,
-    -4262.5
+    -1569.53,
+    -4262.0
    ],
    "rotation": [
     -2.69,
@@ -12800,7 +14893,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -12809,8 +14902,8 @@
    "entity_type": 0,
    "position": [
     1398.5,
-    -1572.45,
-    -4262.5
+    -1569.53,
+    -4262.0
    ],
    "rotation": [
     -2.69,
@@ -12825,7 +14918,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Giant Cryoglider: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -13283,9 +15376,9 @@
    "creature_id": 50667,
    "entity_type": 0,
    "position": [
-    1911.5,
+    1911.0,
     -1573.08,
-    -4255.5
+    -4253.5
    ],
    "rotation": [
     1.669,
@@ -13300,7 +15393,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -13308,9 +15401,9 @@
    "creature_id": 50667,
    "entity_type": 0,
    "position": [
-    1411.5,
+    1411.0,
     -1573.08,
-    -4255.5
+    -4253.5
    ],
    "rotation": [
     1.669,
@@ -13325,7 +15418,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -13384,8 +15477,8 @@
    "entity_type": 0,
    "position": [
     1861.5,
-    -1573.08,
-    -4303.5
+    -1572.44,
+    -4304.0
    ],
    "rotation": [
     -3.111,
@@ -13400,7 +15493,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -13409,8 +15502,8 @@
    "entity_type": 0,
    "position": [
     1361.5,
-    -1573.08,
-    -4303.5
+    -1572.44,
+    -4304.0
    ],
    "rotation": [
     -3.111,
@@ -13425,7 +15518,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Corrupted Ship Waste: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -14284,7 +16377,7 @@
    "entity_type": 0,
    "position": [
     1737.5,
-    -1426.14,
+    -1425.65,
     -4323.5
    ],
    "rotation": [
@@ -14300,7 +16393,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Cryomite: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known",
+   "basis": "Mutated Cryomite: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -14309,7 +16402,7 @@
    "entity_type": 0,
    "position": [
     1237.5,
-    -1426.14,
+    -1425.65,
     -4323.5
    ],
    "rotation": [
@@ -14325,7 +16418,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Cryomite: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known",
+   "basis": "Mutated Cryomite: Jabbithole's users saw it here (2 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -14434,7 +16527,7 @@
    "entity_type": 0,
    "position": [
     1725.5,
-    -1426.02,
+    -1425.34,
     -4354.5
    ],
    "rotation": [
@@ -14450,7 +16543,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Cryomite: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Mutated Cryomite: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -14459,7 +16552,7 @@
    "entity_type": 0,
    "position": [
     1225.5,
-    -1426.02,
+    -1425.34,
     -4354.5
    ],
    "rotation": [
@@ -14475,7 +16568,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Mutated Cryomite: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known",
+   "basis": "Mutated Cryomite: Jabbithole's users saw it here (1 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; the floor is the only one of the client's map there. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "derived"
   },
   {
@@ -14633,9 +16726,9 @@
    "creature_id": 46508,
    "entity_type": 0,
    "position": [
-    1739.5,
-    -1426.14,
-    -4306.5
+    1739.0,
+    -1425.6,
+    -4307.0
    ],
    "rotation": [
     -0.192,
@@ -14650,7 +16743,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Cryomite: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known",
+   "basis": "Infested Cryomite: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {
@@ -14658,9 +16751,9 @@
    "creature_id": 46508,
    "entity_type": 0,
    "position": [
-    1239.5,
-    -1426.14,
-    -4306.5
+    1239.0,
+    -1425.6,
+    -4307.0
    ],
    "rotation": [
     -0.192,
@@ -14675,7 +16768,7 @@
    "respawn_time_ms": 300000,
    "quest_id": 0,
    "role": "enemy",
-   "basis": "Infested Cryomite: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known",
+   "basis": "Infested Cryomite: Jabbithole's users saw it here (3 sightings within 5 m, both ships laid over each other), one spawn for all within 25 m; of several decks there, the one (sick) where most of its kind were seen. Its facing is not known. Moved to the nearest free spot of the floor",
    "provenance": "guess"
   },
   {

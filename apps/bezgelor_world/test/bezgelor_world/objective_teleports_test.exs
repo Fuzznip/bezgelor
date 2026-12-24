@@ -260,7 +260,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # Plus Mount Tempest's two Secret Doors
     # (20386 down, 20385 up; report 3379).
     # Plus the teleport pad of the Strange Glade (40754, The Gatekeeper; issue 3149).
-    assert length(entries) == 112
+    # Plus the eight consoles of the crashed ships of Western Grimvault: into and out of each ship and each department
+    # behind the sick bays (issues 2536 and 3267).
+    assert length(entries) == 120
     assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))

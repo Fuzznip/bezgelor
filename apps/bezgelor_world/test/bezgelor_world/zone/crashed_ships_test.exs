@@ -18,7 +18,10 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     {7681, [38_200], 1, :azrion},
     {7682, [38_149], 1, :azrion},
     {7682, [38_120], 1, :azrion},
+    {7682, [37_853, 39_974, 39_975, 39_976, 39_977, 39_978], 6, :azrion},
+    {7682, [39_985, 39_993, 39_996], 5, :azrion},
     {7683, [37_856, 50_579], 15, :azrion},
+    {7687, [38_368], 1, :azrion},
     {7684, [46_450], 1, :azrion},
     {7685, [42_057], 1, :azrion},
     {7693, [39_218], 1, :azrion},
@@ -29,6 +32,8 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     {8095, [40_389], 1, :widowmaker},
     {8096, [46_859], 1, :widowmaker},
     {8096, [40_392], 1, :widowmaker},
+    {8096, [50_601, 50_603, 50_604, 50_605, 50_606, 50_607], 6, :widowmaker},
+    {8096, [50_608, 50_609, 50_610, 50_695, 50_697], 5, :widowmaker},
     {8097, [40_491, 58_526], 15, :widowmaker},
     {8098, [46_817], 1, :widowmaker},
     {8099, [46_952], 1, :widowmaker},
@@ -52,9 +57,11 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     twin = %{46_468 => 46_467, 46_465 => 46_463}
 
     places = fn ship, dx ->
-      for s <- aboard_units(), aboard(s) == ship, s.quest_id == 0 do
+      for s <- enemies(), aboard(s) == ship, s.quest_id == 0 do
         [x, y, z] = s.position
-        {Map.get(twin, s.creature_id, s.creature_id), round((x + dx) * 10), round(y * 10), round(z * 10)}
+
+        {Map.get(twin, s.creature_id, s.creature_id), round((x + dx) * 10), round(y * 10),
+         round(z * 10)}
       end
       |> Enum.sort()
     end
@@ -64,9 +71,13 @@ defmodule BezgelorWorld.Zone.CrashedShipsTest do
     assert azrion == places.(:widowmaker, 0.0)
   end
 
-  defp aboard_units, do: Enum.filter(DesignedSpawns.for_world(@world), &(&1.label =~ "Jabbithole" and aboard(&1) != nil))
+  # The Strain, every enemy aboard.
+  @strain 978
+  defp enemies,
+    do: Enum.filter(DesignedSpawns.for_world(@world), &(aboard(&1) != nil and &1.faction1 == @strain))
 
-  defp spawns(creatures), do: Enum.filter(DesignedSpawns.for_world(@world), &(&1.creature_id in creatures))
+  defp spawns(creatures),
+    do: Enum.filter(DesignedSpawns.for_world(@world), &(&1.creature_id in creatures))
 
   defp aboard(%{position: [x, y, _]}) do
     cond do

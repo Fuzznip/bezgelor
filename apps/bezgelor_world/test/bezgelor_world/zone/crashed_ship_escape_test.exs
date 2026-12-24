@@ -25,6 +25,13 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
      {691.1, -1009.3, -4120.0}, {587.0, -1037.1, -3993.6}}
   ]
 
+  # The map script and the two that watch the exit consoles.
+  @scripts [
+    {:map, 1061, CrashedShipEscape, nil},
+    {:creature, 46_792, CrashedShipEscape.WidowmakerExit, nil},
+    {:creature, 38_467, CrashedShipEscape.AzrionExit, nil}
+  ]
+
   setup do
     id = 74_900 + System.unique_integer([:positive])
     MemoryStore.reset(id)
@@ -55,7 +62,9 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
       assert [0, 0 | _] = quest(id, @quest).objectives
 
       Instance.player_moved(zone, guid, @far, nil)
-      {:ok, _} = Instance.quest_command(zone, guid, {:step, @quest, 0})
+      # (Ranges are looked at once a tick: the zone has to see the player leave.)
+      Process.sleep(1_000)
+      {:ok, _} = Instance.quest_command(zone, guid, {:step, @quest, 1})
       Instance.player_moved(zone, guid, @near, nil)
       assert eventually(fn -> match?([1, 1 | _], quest(id, @quest).objectives) end, 5_000)
     end
@@ -71,7 +80,7 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
     test "#{quest}: the pod sets the player down outside, and the scene plays there", %{id: id} do
       save(id, @quest, [1, 1, 0])
       {zone, guid} = aboard(id, @faction, @race, @near)
-      {:ok, _} = Instance.quest_command(zone, guid, {:step, @quest, 2})
+      {:ok, _} = Instance.quest_command(zone, guid, {:complete, @quest})
 
       assert_receive {:teleport_to, location}, 5_000
       assert location.world_id == 1061
@@ -90,6 +99,7 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
 
     test "#{quest}: the scene's camera path is the client's, and its actors exist" do
       packets = Cinematic.packets(@scene.build(@viewer), @viewer)
+
       assert [%World.ServerCinematicCameraSpline{spline_id: spline, speed: 1.0}] =
                for(%World.ServerCinematicCameraSpline{} = c <- packets, do: c)
 
@@ -120,7 +130,7 @@ defmodule BezgelorWorld.Zone.CrashedShipEscapeTest do
 
   defp aboard(id, faction, race, at) do
     zone =
-      start_zone(world_id: 1061, instance_id: 865_000 + System.unique_integer([:positive]))
+      start_zone(world_id: 1061, instance_id: 865_000 + System.unique_integer([:positive]), scripts: @scripts)
 
     guid =
       enter(zone, connection(),

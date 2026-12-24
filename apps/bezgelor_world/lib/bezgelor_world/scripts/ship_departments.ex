@@ -26,8 +26,8 @@ defmodule BezgelorWorld.Scripts.ShipDepartments do
   @doc "The quests of the two beasts."
   def quests, do: @quests
 
-  @impl true
   # Back in the world with the quest still on (a login, a restart): the field is out, without the scene.
+  @impl true
   def on_enter_zone(%{guid: guid}, _zone, ctx) do
     for quest <- @quests,
         Context.quest_state(ctx, guid, quest) == @accepted,

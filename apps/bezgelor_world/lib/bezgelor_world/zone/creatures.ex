@@ -433,7 +433,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # BezgelorWorld.Scripts.ExplorerSurfaceDoors), the Eldan Door of Blighthaven's Nursery Tower (54035, "Scorched
   # Wings" 9229), opened by its own activation (BezgelorWorld.Scripts.NurseryTowerDoor), and eight kinds of doors a
   # panel or switch beside them opens (16927, 28556, 30039, 31244, 31746, 36981, 39765, 65769,
-  # BezgelorWorld.Scripts.PanelDoors).
+  # BezgelorWorld.Scripts.PanelDoors), and the paddocks' force fields of the departments behind the crashed ships of
+  # Western Grimvault (42455, 46982, BezgelorWorld.Scripts.ShipDepartments).
   @scripted_doors [
     10_772,
     11_276,
@@ -456,6 +457,8 @@ defmodule BezgelorWorld.Zone.Creatures do
     36_236,
     36_981,
     39_765,
+    42_455,
+    46_982,
     48_216,
     54_035,
     59_086,

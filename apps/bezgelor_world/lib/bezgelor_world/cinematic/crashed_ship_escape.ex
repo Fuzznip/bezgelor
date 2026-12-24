@@ -78,7 +78,8 @@ defmodule BezgelorWorld.Cinematic.CrashedShipEscape do
       |> start_transition(transition(0, 0x1, 2, 0, 750, 500))
       |> end_transition(transition(@fades, 0x0, 0, 1000, 0, 1000))
 
-    scene = Enum.reduce(Enum.sort(emitters), scene, fn {_n, emitter}, c -> add_actor(c, emitter) end)
+    scene =
+      Enum.reduce(Enum.sort(emitters), scene, fn {_n, emitter}, c -> add_actor(c, emitter) end)
 
     scene
     |> add_actor(pod)
