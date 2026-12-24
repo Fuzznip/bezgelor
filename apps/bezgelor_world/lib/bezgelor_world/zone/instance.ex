@@ -229,8 +229,6 @@ defmodule BezgelorWorld.Zone.Instance do
   # (CastResult CasterMovement: what a player the server is flying is told for a cast)
   @cast_result_in_flight 0x22
 
-  @migisis_stinkbomb 30_832
-
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
           connection: pid(),
@@ -7016,6 +7014,10 @@ defmodule BezgelorWorld.Zone.Instance do
       {:despawn_field_unit, unit_id}, state ->
         despawn_field_unit(state, unit_id)
 
+      {:despawn_field_unit, unit_id, delay_ms}, state ->
+        Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
+        state
+
       # A cast finished: a facing held for it goes shortly after (CreatureCombat.cast_finished/2).
       {:to_all, :server_spell_finish, data}, state ->
         send_near_creature(state, guid, :server_spell_finish, data)
@@ -10559,6 +10561,10 @@ defmodule BezgelorWorld.Zone.Instance do
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
 
+  # A field unit whose cast is over, with a circle still drawn at it (`Caster.field_circle_ms/2`).
+  defp perform_spell_action(_state, _guid, _info, {:despawn_field_unit, unit_id, delay_ms}),
+    do: Process.send_after(self(), {:despawn_field_unit, unit_id}, delay_ms)
+
   # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
   defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
     do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
@@ -12310,8 +12316,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # can be taken out of their view when it has nothing left for them, as a used unit is
   # (`hide_spent_unit/3`): the Suspicious Bush the Decloaking Grenade searched ("Flush the
   # Ambush" 6625; Spell4 34684's Damage is 200% of the target's maximum health, so in
-  # retail the bush is gone).
-  @bloodbane_toxoid 34_435
+  # retail the bush is gone). A unit the player can fight is not (`foe?/4`).
   defp credit_spell_success(state, guid, spell4_id, hit) do
     units =
       for target <- hit,
@@ -12338,17 +12343,56 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state = flush_hidden(state, guid, info, spell4_id, hidden)
 
-    # Redmoon's Reekage leaves the Marauders alive for the stinkbomb impact and
-    # its follow-up Stinked Marauder cast (38442). Their quest credit still counts once per unit.
-    # Bloodbane Toxoid (quest 6624) applies a four-second Damage aura (Spell4Effects 68061).
-    # Credit the injection now, but leave the Draken visible for the poison and its normal death.
     # (Only a quest spell can have spent a unit: an ordinary ability hit hides nothing.)
-    if(quest_spell? and spell4_id not in [@migisis_stinkbomb, @bloodbane_toxoid],
-      do: units,
-      else: []
-    )
+    if(quest_spell?, do: units, else: [])
+    |> Enum.reject(fn {target, _id} -> foe?(state, guid, target, spell4_id) end)
     |> Enum.reduce(state, fn {target, _id}, state -> hide_spent_unit(state, guid, target) end)
   end
+
+  # Can the player fight the unit? The hit of a quest spell does not spend such a unit: the spell's effects and the
+  # fight decide what becomes of it. The GOOP Cannon ("GOOPed!" 6975, Spell4 69964) puts a Moment of Opportunity
+  # (CCState 9) on an N22 construct for 3 s and takes 5% of its maximum health a second for 8 s, Migisi's Stinkbomb
+  # (5576) has a second cast to come (38442), and Bloodbane Toxoid (6624) takes 18% of the target's maximum health
+  # every 0.5 s for 4 s.
+  # No foe: a hazard (`Hazards.hazard?/1`: the Strain Mine 39679 of "Minefields and Mischief", 8939 and 8940); a unit
+  # that is dead at the hit when neither the spell nor the ability that casts it does damage (the Augmented a sample is
+  # taken from, 7090 and 7091, Spell4 38090); and one the spell turns to another faction for good (the Defiled
+  # Protector of 8604, Spell4 43164): the zone sets the faction of players only, so it would fight on.
+  defp foe?(state, guid, unit_id, spell4_id) do
+    with %Entity{} = player <- state.entities[guid],
+         %{} = info <- state.player_info[guid],
+         %{} = creature <- Creatures.get(state.zone_creatures, unit_id, now()) do
+      unit = Unit.from_creature(creature)
+
+      Unit.attackable?(unit) and not BezgelorWorld.Zone.Hazards.hazard?(creature) and
+        not turns_for_good?(spell4_id) and
+        (get_in(creature, [:ai, Access.key(:state)]) != :dead or hurts?(spell4_id)) and
+        BezgelorWorld.Faction.units_hostile?(spell_unit(state, player, info), unit)
+    else
+      _ -> false
+    end
+  end
+
+  # Does the quest's spell do damage (Spell4Effects effectType 8), or the ability the player casts for it? Tinder
+  # (6904) names 39992, which 39991 casts with every pulse of its damage.
+  @damage_effect 0x08
+  defp hurts?(spell4_id) do
+    [spell4_id, BezgelorWorld.Quest.Abilities.tracked_spell(spell4_id)]
+    |> Enum.uniq()
+    |> Enum.any?(&spell_row?(&1, fn row -> Map.get(row, :effectType) == @damage_effect end))
+  end
+
+  # A FactionSet row (effectType 9) with no duration.
+  @faction_set_effect 0x09
+  defp turns_for_good?(spell4_id) do
+    spell_row?(
+      spell4_id,
+      &(Map.get(&1, :effectType) == @faction_set_effect and (Map.get(&1, :durationTime) || 0) == 0)
+    )
+  end
+
+  defp spell_row?(spell4_id, fun),
+    do: Enum.any?(BezgelorData.Store.get_spell4_effects(spell4_id), fun)
 
   # A kill target hiding in a unit the player's quest spell searched comes out of that unit, once
   # per unit (the search counted it for the first time: it is recorded in the quest now and was
