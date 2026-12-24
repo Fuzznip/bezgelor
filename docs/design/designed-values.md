@@ -693,6 +693,16 @@ Within each area the most gameplay-relevant entries come first.
   Other kind 3 pulls still move nothing. See `Spell.DesignedLinks.on_cast/1`, `Spell.AuraEffects.cc_move/6` and
   `Spell.SupportEffects.pull/3`. The spells, amounts, count and distance come from the client. The link, timing,
   direction and stop are designed and have not been checked in a client.
+- **Tier 8 Blade Dance deals one more tick when its channel has run in full** (2026-12-24, issue 2911). Text 507899:
+  "On channel end, deal an additional tick of damage". Spell4 54385 ("Esper - Blade Dance - T8 Damage") has the
+  damage rows of the Tier 8 channel (54369), one per Psi Point spent, the same AoE constraints (321: the 5 nearest
+  foes within 10 m) and the same 25% armor pierce. No client row casts it. Ours: the channel casts it with its last
+  pulse. Its cast time is 500 ms, the channel's pulse time, so it hits one pulse later. A channel cut short, by the
+  player, another ability, crowd control or death, gives no extra tick. Preparation's buff differs: it also comes when the
+  player ends the channel early. Crowd control or death in the 500 ms after the last pulse stops the tick, as it stops any
+  cast; another ability does not. Where: `Spell.DesignedLinks` `@channel_end_ticks`, `Spell.DamageCalculator`
+  `@armor_pierce_bases`. Status: client (the spell, amounts, area, pierce and cast time), designed (the link, its moment
+  and what a cut channel gives), not checked in a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that

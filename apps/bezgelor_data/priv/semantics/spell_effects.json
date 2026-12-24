@@ -2999,7 +2999,7 @@
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/damage_calculator.ex",
           "match": "@armor_pierce_bases",
-          "ids": [20727, 20728, 20729, 21650, 21651, 21652, 21653, 21677, 21681, 20744, 47155, 26562, 19038, 19041, 19042, 19043, 19044, 19166, 23150, 23759, 36861, 47512, 34512],
+          "ids": [20727, 20728, 20729, 21650, 21651, 21652, 21653, 21677, 21681, 20744, 47155, 26562, 19038, 19041, 19042, 19043, 19044, 19166, 35491, 23150, 23759, 36861, 47512, 34512],
           "issue": "#237",
           "reason": "These class Damage owners have fractional armor pierce from their Build 16042 tooltip and row evidence, including the Warrior gadget Bellow (tooltip 473258). Other nonzero rows, including unverified Mind Burst data, are not classified as pierce."
         },
@@ -6468,6 +6468,16 @@
           ],
           "issue": "#2911",
           "reason": "Tier 8 Whirlwind (48302) casts its opening hit and pull (53597) with its first pulse; only its tooltip (516891) names the spell, no client row casts it"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@channel_end_ticks",
+          "ids": [
+            54369,
+            54385
+          ],
+          "issue": "#2911",
+          "reason": "Tier 8 Blade Dance's channel (54369) casts \"Blade Dance - T8 Damage\" (54385) when it has run in full, the additional tick of its tooltip (507899); no client row casts it"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

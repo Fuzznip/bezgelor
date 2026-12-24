@@ -90,6 +90,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Tier 8 Blade Dance (Spell4 54369, Esper, issue 2911): text 507899 says "On channel end, deal
+      an additional tick of damage". "Esper - Blade Dance - T8 Damage" (54385) has the channel's five
+      damage rows, its AoE constraints and a cast time of one pulse (500 ms), and no row casts it.
+      Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
+      channel that is cut short casts nothing (designed).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -113,6 +119,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
   @cast_links %{48_302 => [53_597]}
+
+  # Tier 8 Blade Dance's channel => its tick on channel end, by Spell4.
+  @channel_end_ticks %{54_369 => [54_385]}
 
   @assassinate_tier_8 49_058
   @assassinate_refill 54_652
@@ -169,6 +178,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     base = Map.get(spell4, :base_spell_id)
 
     Map.get(@links, base, []) ++
+      Map.get(@channel_end_ticks, Map.get(spell4, :id), []) ++
       volatility(base) ++
       food(spell4) ++
       same_tier(@bot_commands, spell4) ++ same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)

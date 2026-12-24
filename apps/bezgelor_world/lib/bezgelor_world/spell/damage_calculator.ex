@@ -184,8 +184,9 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     19_042,
     19_043,
     19_044,
-    # Blade Dance
+    # Blade Dance, and its Tier 8 tick on channel end
     19_166,
+    35_491,
     # Shred, Impale
     23_150,
     23_759,
