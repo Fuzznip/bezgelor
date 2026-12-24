@@ -6968,6 +6968,10 @@ defmodule BezgelorWorld.Zone.Instance do
       {:heal, _target, _amount} = action, state ->
         apply_state_action(state, Pets.owner(state, guid) || guid, action)
 
+      # That heal's procs, as a tick of its heal over time sets them off (run_periodic_auras/2).
+      {:dealt_heal, _healer, _target, _source} = action, state ->
+        apply_state_action(state, guid, action)
+
       _other, state ->
         state
     end)

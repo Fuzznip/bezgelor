@@ -79,7 +79,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 130 / 131 | the holder's absorb took a hit and held / was destroyed (`Zone.Instance`, a player's absorb pool; the source is the hit's spell, the other unit the attacker) | the AMPs' tooltips on 131: "When your absorb is destroyed, gain a Defense for 8s" (Defense Protocol), "... gain a Beacon for 8s" (Helpin' Hand); the bosses' absorbs: Hut-Hut's "Absorb Shield" stuns its holder on 131 ("Going All The Way"), Morthun's Shieldbreaker Burst its "Stunned Visual", the miniboss Canimid's Terra Form throws Stone Shrapnel at the attacker on 130 and is removed on 131. Flame Armor's and Frost Armor's proc auras (78867, 79151) carry both, each naming group 333 (direct hits) and casting at the attacker (target 12). Only these four listen (`@absorb_amps`); creatures' absorbs, the rune sets and specials stay off |
   | 229 / 230 / 231 | the holder's direct hit dealt physical / technology / magic damage (`Zone.Instance`; the hit's damage type, `Spell.Caster` puts it on the source; ticks of damage over time do not count) | the internal names: "Deadly Chain - Phys Proc" on 229, "Deadly Chain - Magic Proc" on 231, Amorphous Barrier's buffs below; the AMPs' tooltips: "Landing a Hit with a physical attack grants an Empower" (Keep up the Pace, 229 only), "Dealing direct physical or technology damage grants an Empower based on damage type" (Exploit Weakness, 229 and 230), "Landing a physical or magical attack grants 1 stack of Empower based on damage type" (Deadly Chain, 229 and 231). Each row names group 333 (direct hits). Only these three AMPs listen (`@damage_type_amps`); Shock Pulse's tier 5 rows (69487, its own groups 491/492) and a deprecated Spellslinger row stay off |
   | 232 / 233 / 234 | the holder took physical / technology / magic damage (`Zone.Instance`, as above; ticks count) | Amorphous Barrier's three rows cast "Phys Buff" (60726) on 232, "Tech Buff" (60882) on 233, "Magic Buff" (60881) on 234; its tooltip: "Taking damage grants a Defense against that damage type for 5s"; Anti-Magic Armor (234 only, group 333, target 12: the attacker): "Taking magic damage grants a 30% chance to apply Snare to your attacker". They are the only rows on these triggers |
-  | 21 | the holder took a heal (a heal or a tick of one landed on it, `Zone.Instance`; the other unit is the healer) | the internal names: "OnHeal Proc" (critter 73106), "Received Healing Check" (Combat Training 80494); the AMP's tooltip: "On Taking a Heal grants a Defense for 5s" (Boosted Armor, its row names heals, group 248). Only it listens (`@took_heal_amps`); Affinity's and Field Probes' tier rows, Ripsaw's Wound and the adventure and creature rows stay off |
+  | 21 | the holder took a heal (a heal or a tick of one landed on it, `Zone.Instance`; the other unit is the healer) | the internal names: "OnHeal Proc" (critter 73106), "Received Healing Check" (Combat Training 80494); the AMP's tooltip: "On Taking a Heal grants a Defense for 5s" (Boosted Armor, its row names heals, group 248). Ripsaw's Tier 8 Wound (80247, row 212306) strikes the healer once per Wounded foe every 3 s |
   | 50 | the holder took a critical direct hit (fired with 146, `Zone.Instance`) | "Taking critical damage restores ? Dash Token" (Reflexive Actions, direct hits: group 333). Only it listens (`@took_critical_damage_amps`); a deprecated Spellslinger row and a Stalker milestone stay off |
   | 115 | a hit took the holder's last shield (`Zone.Instance`, a player's shield going from above 0 to 0; the other unit is the attacker) | the internal names: "Stalker - Explosive Shields - Milestone", the item specials "Resurgence" and "Counterlash"; the AMP's tooltip: "When your shields become depleted, you apply a ... Snare to ? foes within ?m" (Feedback). Only it listens (`@shield_depleted_amps`) |
   | 103 | the holder spent its class resource (fired for a paid Actuator cost, `Zone.Instance`; the source is the spell that paid) | the internal names: Esper "Concentration", Spellslinger "Surge Engine", Engineer "Primal Conduit" and "Disequilibrium" milestones (all deprecated or old); the AMP's tooltip: "Consuming an Actuator grants an Empower" (Core Damage). Only it listens (`@actuators_consumed_amps`). Running on Empty's row stays off: its effect is ModifySpell rows the server does not run yet |
@@ -523,6 +523,7 @@ defmodule BezgelorWorld.Spell.Procs do
   # Trigger 21 (the holder took a heal: a heal or a tick of one landed on it, `Zone.Instance`).
   # Engineer, Boosted Armor: "On Taking a Heal grants a Defense for 5s" (row 136804, heals: group 248)
   @took_heal_amps [57_332]
+  @took_heal_rows [212_306]
   # Trigger 50 (the holder took a critical direct hit, fired with 146).
   # Engineer, Reflexive Actions: "Taking critical damage restores ? Dash Token" (row 98740, direct hits:
   # group 333)
@@ -961,6 +962,10 @@ defmodule BezgelorWorld.Spell.Procs do
     do:
       event_allowed?(:crit_landed, @crit_landed, aura) and
         Map.get(aura, :spell4_id) not in @crit_landed_amps
+
+  # Only the Tier 8 Wound's retaliation listens alongside the heal-taking AMPs.
+  defp event_allowed?(:took_heal, @took_heal, %{spell4_id: 80_247} = aura),
+    do: Map.get(aura, :effect_id) in @took_heal_rows
 
   defp event_allowed?(_event, trigger, aura) do
     enabled?(aura, trigger) and
