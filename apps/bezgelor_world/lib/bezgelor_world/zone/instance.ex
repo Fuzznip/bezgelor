@@ -3416,6 +3416,10 @@ defmodule BezgelorWorld.Zone.Instance do
           PacketWriter.to_binary(writer)
         )
       end
+
+      for {_guid, %{mount: %{} = mount} = other} <- others do
+        introduce_vehicle_holds(connection, mount, other)
+      end
     end
 
     send_player_stats(entity, character, properties, connection, true)
@@ -4956,9 +4960,27 @@ defmodule BezgelorWorld.Zone.Instance do
           PacketWriter.to_binary(writer)
         )
       end
+
+      if info[:mount], do: introduce_vehicle_holds(connection, info.mount, info)
     end
 
     :ok
+  end
+
+  # A player who first sees a vehicle during a hold missed the original Set.
+  # Send the same active effects after its create, to this connection alone.
+  defp introduce_vehicle_holds(connection, mount, info) do
+    at = now()
+
+    holds =
+      for {_id, %{cc_state: cc} = aura} <- (info[:auras] || %{}),
+          is_integer(cc),
+          not Auras.expired?(aura, at),
+          do: {:added, aura}
+
+    for {:to_all, opcode, data} <- vehicle_hold(mount, holds) do
+      Connection.send_packet(connection, opcode, data)
+    end
   end
 
   # The level a scaled or boosted player plays at (Stat 11): its create packet doesn't carry it.
