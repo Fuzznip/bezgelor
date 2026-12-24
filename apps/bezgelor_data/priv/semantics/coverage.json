@@ -6484,9 +6484,9 @@
       "handled": 16903,
       "routes": {
         "action": 1466,
-        "gated": 2022,
+        "gated": 2008,
         "listed": 312,
-        "proxy": 13103
+        "proxy": 13117
       },
       "rows": 16929,
       "static_handled": 16929,

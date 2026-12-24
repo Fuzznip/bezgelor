@@ -4785,6 +4785,12 @@ defmodule BezgelorWorld.Spell.Caster do
     # target constraints round the point (Spell.AoeTargets).
     # Not when the primary target was out of reach (`missed`): the foes round it are not hit either.
     circle = if telegraphs == [] and missed == nil, do: circle_at_proxy_target(cast, unit, world)
+
+    # A chain (Chain Lightning) goes on from the unit it hit to another one: that unit is not one of those its
+    # circle chooses from, nor a telegraph target (`AoeTargets.chain?/1`).
+    chain? = circle != nil and AoeTargets.chain?(cast.spell4)
+    circle = if chain?, do: Map.put(circle, :chained_from, cast.target_id), else: circle
+
     # A script's cast with `around: radius` and no telegraph (Wrathbone's Ground and Pound, whose rows hurt
     # "telegraph" targets with no shape and no AoE constraints) takes every foe within that radius of the caster.
     telegraphed =
@@ -4845,7 +4851,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     # The unit that circle is round is inside it: it is hit by the rows aimed at the telegraph too.
     primary =
-      if circle != nil,
+      if circle != nil and not chain?,
         do: Enum.map(primary, &%{&1 | flags: Bitwise.bor(&1.flags, @target_telegraph)}),
         else: primary
 
@@ -5845,8 +5851,7 @@ defmodule BezgelorWorld.Spell.Caster do
         @effect_proxy_linear_ae,
         @effect_transference,
         @effect_distributed_damage
-      ] and
-          Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
+      ] and caster_apply?(effect, caster_unit) ->
         effect_id = next_effect_id(world)
         timing = go_timing(HitTiming.timing(effect, spell4, caster_unit), effect, params)
 
@@ -6245,6 +6250,18 @@ defmodule BezgelorWorld.Spell.Caster do
     else
       acc
     end
+  end
+
+  # A damage, vital, transference or proxy row's prerequisite on its caster (prerequisiteIdCasterApply).
+  # A condition on another unit (type 60, the stacks that unit put on the caster) reads the caster itself, as
+  # an aura's caster persistence does (`AuraEffects`): Chain Lightning (70410, 80424) bounces while the
+  # Engineer has fewer than 5 stacks of 80425 (Prerequisite 37947), which those spells put on their own
+  # caster. With no other unit the condition never held, so it never bounced (GitHub #2911).
+  defp caster_apply?(effect, caster_unit) do
+    Prerequisite.met?(
+      Map.get(effect, :prerequisiteIdCasterApply, 0),
+      Map.put_new(caster_unit, :prerequisite_other, Map.get(caster_unit, :guid))
+    )
   end
 
   # A damage, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
