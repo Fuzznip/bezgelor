@@ -5423,6 +5423,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:thrown, _, _, _}), do: true
   defp state_action?({:carry_unit, _, _, _}), do: true
   defp state_action?({:teleport_unit, _, _}), do: true
+  defp state_action?({:swap_positions, _, _}), do: true
   defp state_action?({:unit_activated, _, _}), do: true
   defp state_action?({:fuel_tank_blast, _}), do: true
 
@@ -6085,6 +6086,20 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp apply_state_action(state, guid, {:on_hit, cast_id, damage}),
     do: apply_creature_damage(state, guid, damage, cast_id)
+
+  # A PositionSwitch (Spatial Shift): the caster and its target change places, from where both stand
+  # now. Both or neither: a target that died, left or cannot be moved (aboard a platform, stood in
+  # place by its script) keeps the caster where it is.
+  defp apply_state_action(state, _guid, {:swap_positions, caster, target}) do
+    with true <- impact_target?(state, caster) and impact_target?(state, target),
+         {_, _, _} = from <- unit_position(state, caster),
+         {_, _, _} = to <- unit_position(state, target),
+         {:ok, state} <- put_in_place(state, target, from) do
+      carry(state, caster, to, [])
+    else
+      _ -> state
+    end
+  end
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
        when is_map_key(state.player_info, target_guid) do
@@ -8764,7 +8779,8 @@ defmodule BezgelorWorld.Zone.Instance do
       }
   end
 
-  # An interrupting CC met interrupt armor: its points go (as many as are left), the CC is blocked.
+  # An interrupting CC met interrupt armor: its points go (as many as are left; none for a row that
+  # takes none, `InterruptArmor.points/1`), the CC is blocked.
   defp aura_action(state, _guid, {:interrupt_armor_hit, target, caster, spell4_id, cc, points}) do
     Logger.debug(
       "[InterruptArmor] #{target}: CC #{cc} from #{caster} (spell #{spell4_id}) blocked"
@@ -8773,9 +8789,9 @@ defmodule BezgelorWorld.Zone.Instance do
     :telemetry.execute([:bezgelor, :spell, :interrupt_armor], %{count: 1}, %{cc: cc})
 
     # The combat log: blocked by infinite armor (Target_InfiniteInterruptArmor, no point taken),
-    # or by armor that took points (Target_InterruptArmorReduced, the points taken: the row's,
-    # at most what was left). Sent where the unit's CC packets go: a player's to all, a
-    # creature's to its viewers.
+    # by armor that lost nothing (Target_InterruptArmorBlocked) or by armor that took points
+    # (Target_InterruptArmorReduced, the points taken: the row's, at most what was left). Sent
+    # where the unit's CC packets go: a player's to all, a creature's to its viewers.
     player? = Map.has_key?(state.player_info, target)
 
     armor =
@@ -8789,10 +8805,11 @@ defmodule BezgelorWorld.Zone.Instance do
       AuraPackets.cc_log(target, caster, spell4_id, cc,
         result:
           AuraPackets.cc_result(
-            if(infinite?,
-              do: :target_infinite_interrupt_armor,
-              else: :target_interrupt_armor_reduced
-            )
+            cond do
+              infinite? -> :target_infinite_interrupt_armor
+              points == 0 -> :target_interrupt_armor_blocked
+              true -> :target_interrupt_armor_reduced
+            end
           ),
         interrupt_armor: if(infinite?, do: 0, else: min(points, max(armor, 1)))
       )
@@ -8805,18 +8822,24 @@ defmodule BezgelorWorld.Zone.Instance do
           do: Connection.send_packet(c, opcode, data)
         )
 
-    if Map.has_key?(state.player_info, target) do
-      case PlayerAuras.interrupt_armor_hit(state.player_info[target], target, points) do
-        {_result, info, outbound} ->
-          state = put_in(state.player_info[target], info)
-          deliver(state, target, outbound)
-          state
-      end
-    else
-      {_result, zone_creatures} =
-        Creatures.interrupt_armor_hit(state.zone_creatures, target, points)
+    cond do
+      # (nothing taken: the recharge timer does not start either)
+      points == 0 ->
+        state
 
-      %{state | zone_creatures: zone_creatures}
+      player? ->
+        {_result, info, outbound} =
+          PlayerAuras.interrupt_armor_hit(state.player_info[target], target, points)
+
+        state = put_in(state.player_info[target], info)
+        deliver(state, target, outbound)
+        state
+
+      true ->
+        {_result, zone_creatures} =
+          Creatures.interrupt_armor_hit(state.zone_creatures, target, points)
+
+        %{state | zone_creatures: zone_creatures}
     end
   end
 
@@ -10921,6 +10944,20 @@ defmodule BezgelorWorld.Zone.Instance do
 
       _ ->
         state
+    end
+  end
+
+  # The target of a position swap put at `position` at once: `{:ok, state}`, or `:stays` for a
+  # creature that is not moved. A player is carried: nothing is known to make its own client follow.
+  defp put_in_place(state, guid, position) when is_map_key(state.player_info, guid),
+    do: {:ok, carry(state, guid, position, [])}
+
+  defp put_in_place(state, guid, position) do
+    moved = Creatures.forced_move(state.zone_creatures, guid, position, now(), blend: false)
+
+    case Map.get(moved.creatures, guid) do
+      %{entity: %{position: ^position}} -> {:ok, %{state | zone_creatures: moved}}
+      _ -> :stays
     end
   end
 

@@ -85,6 +85,7 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:carry_unit, guid, launch, flight}` - fly a held player along `launch` (`Spell.LaunchLanding`) (the XAS cannon's launch,
       inside the `{:impact, ...}` of its ForcedMove row, so at the row's delayTime)
     * `{:teleport_unit, guid, position}` - a Teleport moves a creature within its zone
+    * `{:swap_positions, caster_guid, target_guid}` - the two units change places (Spatial Shift)
     * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
       the jump), for players and for creatures that opt in (`delay_proxies`);
@@ -500,6 +501,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:thrown, non_neg_integer(), non_neg_integer(), non_neg_integer()}
           | {:carry_unit, non_neg_integer(), map(), map()}
           | {:teleport_unit, non_neg_integer(), tuple()}
+          | {:swap_positions, non_neg_integer(), non_neg_integer()}
           | {:delayed_cast, non_neg_integer(), map()}
           | {:impact, non_neg_integer(), non_neg_integer(), [tuple()], [tuple()] | nil}
           | {:spawn_field_unit, FieldUnit.t()}
@@ -6095,6 +6097,7 @@ defmodule BezgelorWorld.Spell.Caster do
                 caster_unit,
                 acc
               )
+              |> swap_at_delay(Map.get(params, :go_shift, 0))
 
             if root_ms,
               do: land_later(acc, applied, index, root_ms + Map.get(params, :go_shift, 0)),
@@ -6558,6 +6561,20 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp late_look(acc, _before, _effect, _t, _spell4), do: acc
+
+  # A player's ServerSpellGo goes out ahead of the spell's delay (`go_shift`): a position swap waits
+  # the shift out, so it comes at its row's delayTime (Spatial Shift: 300 ms) with the Disorient.
+  defp swap_at_delay({targets, actions, proxies}, shift) when shift > 0 do
+    actions =
+      Enum.map(actions, fn
+        {:swap_positions, _caster, target} = swap -> {:impact, shift, target, [swap], nil}
+        action -> action
+      end)
+
+    {targets, actions, proxies}
+  end
+
+  defp swap_at_delay(acc, _shift), do: acc
 
   # A hit the client times by the spell's missile or the caster's animation (Spell.HitTiming)
   # lands when the missile arrives or the swing connects: what the row did to the unit (the health

@@ -804,6 +804,16 @@ Within each area the most gameplay-relevant entries come first.
   ability speaks of surviving a fatal hit. Where: `Spell.DesignedLinks.on_expire/1`, `Zone.Instance` `expiry_casts/3`.
   Status: client (spells, amounts, durations, "on expiration"), designed (the link, and which ends count), not checked in
   a client.
+- **Spatial Shift: the caster and the foe change places** (2026-12-24, issue 2911). Its PositionSwitch row (77340 of
+  Spell4 30006, state 19) names no place and no spell; the tooltip (text 196088) says "Position Swap a foe". Ours: a
+  player's PositionSwitch on its primary target (targetFlags 2) puts each where the other stands when the row's 300 ms
+  are over, at once and without a flight. Both move or neither does: a foe that has died, stands aboard a platform or is
+  held in place by its script keeps the caster in place too, and blocked crowd control moves nobody. A player who is
+  moved is carried as by a teleport within the zone. Creatures' PositionSwitch rows still move nobody: some take every
+  unit of a telegraph (Face in the Crowd 44447), and which one changes places is not in the data. Basis: the row and the
+  tooltip (that they swap, and when). Where: `Spell.AuraEffects` `position_switch/5`, `Spell.Caster` `swap_at_delay/2`,
+  `Zone.Instance` `{:swap_positions, ...}`. Status: derived (the swap and its time), designed (the instant move, both or
+  neither, the live places), not checked in a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
@@ -1580,9 +1590,13 @@ Within each area the most gameplay-relevant entries come first.
   $(eff=N.data03rawInt) Interrupt Armor" (Paralytic Surge: 1 to tier 4, 2
   from tier 5, "Now destroys 2 Interrupt Armor"). 0 (199 Stun rows) and -1
   (57 rows) are not established and take 1, as every CC did before; a CC
-  that destroys more than is left still being blocked is our choice. Where:
-  `spell/interrupt_armor.ex` `points/1`, `hit/3`. Status: derived (the
-  count), designed (0, -1 and the overflow).
+  that destroys more than is left still being blocked is our choice. A
+  PositionSwitch or Interrupt row with 0 is blocked and takes none: Spatial
+  Shift is a PositionSwitch (77340) and an Interrupt (216100) with 0 and a
+  Disorient (53673) with 1, and its tooltip prints the Disorient's 1 alone.
+  Where: `spell/interrupt_armor.ex` `points/1`, `hit/3`. Status: derived (the
+  count, and 0 for those two states), designed (0 for the others, -1 and the
+  overflow).
 - **Interrupt armor recharges a point every InterruptArmor_RechargeTime
   (property 45) after the last point was taken, RechargeCount (46) points
   at a time; 5000 ms when the creature has no value** (CreatureLevel leaves
