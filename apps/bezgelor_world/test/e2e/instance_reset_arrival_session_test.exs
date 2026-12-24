@@ -177,6 +177,27 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
     refute asked_by?(replacement, p.connection)
   end
 
+  test "a selection cannot expire in the ready zone's mailbox and still enter", ctx do
+    p = select_character(ctx.port, "Queued")
+    {:ok, zone} = InstanceSupervisor.get_or_start_instance(@open, 1)
+    timer = session(p).ability_entry.timer
+    down = Process.monitor(p.connection)
+    p = asks_to_enter(p, zone)
+
+    try do
+      assert is_integer(Process.cancel_timer(timer))
+      send(p.connection, {:timeout, timer, :ability_entry})
+    after
+      :ok = :sys.resume(zone)
+    end
+
+    assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
+    assert Instance.player_count(@home) == 0
+    wait_until(fn -> WorldManager.get_session(p.character.account_id) == nil end)
+    refute BezgelorDb.WriteBehind.session?(p.character.id)
+    assert Registry.lookup(BezgelorProtocol.AbilityEntryGuard, p.character.id) == []
+  end
+
   test "the zone stops while it takes the player in: still connected, and sent back", ctx do
     p = ctx.port |> log_in("Arriver") |> go_in()
     key = loading_key()
