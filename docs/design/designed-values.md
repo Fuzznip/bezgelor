@@ -14536,6 +14536,17 @@ environment in `config/runtime.exs`.
   signs its own browser in again. Where: `BezgelorPortal.SessionEnd`,
   `BezgelorPortalWeb.Plugs.FetchCurrentAccount`, `BezgelorPortalWeb.Live.Hooks`,
   `BezgelorPortal.Auth.end_refused_session/2`. Status: designed.
+- **An account that loses permissions has its open website pages disconnected.** A role taken
+  from the account or deleted (`[:bezgelor, :account, :role_removed]`), or a role it holds losing
+  a permission (`[:bezgelor, :account, :permissions_removed]`: a rule narrowed on the role's
+  page, or by the sync at start), broadcasts the same `"disconnect"`. The session still works, so
+  the pages come straight back, through the mount check, which reads the roles again; a page the
+  account may no longer open goes to `/admin` or the dashboard with the reason. Why: most admin
+  pages check an action against the permissions they read when they opened, so a page left open
+  kept a role's powers until it was reloaded. An account that edits a role it holds is
+  disconnected too and loses the "updated" notice. Gaining a permission disconnects nothing.
+  Where: `BezgelorPortal.SessionEnd`, `BezgelorDb.Authorization` (`remove_role/2`,
+  `delete_role/1`, `permissions_removed/1`), `Authorization.Sync.apply_rules/1`. Status: designed.
 - **An unknown email gets a made-up salt and B at LoginStart and the 3002 refusal at KeyData.**
   The salt (16 bytes, as an account's) and a verifier for a password nobody has are HMACs of the
   email under a server secret, so the salt is the same at every try, as an account's is; B is new
