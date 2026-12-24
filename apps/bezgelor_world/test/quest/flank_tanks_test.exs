@@ -697,6 +697,47 @@ defmodule BezgelorWorld.Quest.FlankTanksTest do
     assert said() == FlankTanks.tank(@exile).taken_out
   end
 
+  for view <- [:zone, :range] do
+    test "a late observer sees the same Tank Root and its removal (#{view})" do
+      previous = Application.fetch_env(:bezgelor_world, :player_view)
+
+      on_exit(fn ->
+        case previous do
+          {:ok, value} -> Application.put_env(:bezgelor_world, :player_view, value)
+          :error -> Application.delete_env(:bezgelor_world, :player_view)
+        end
+      end)
+
+      settings = if unquote(view == :range), do: [range: 150.0], else: []
+      Application.put_env(:bezgelor_world, :player_view, settings)
+      zone = zone()
+      at = FlankTanks.tank(@exile).arrival
+      {_id, guid} = player(zone, @exile, [1, 0, 0], at)
+      seat(zone, guid, @exile)
+      vehicle = riding(zone, guid).guid
+      act(zone, [{:player_cast, guid, @root, guid}])
+
+      assert_receive {:sent, :server_entity_cc_state_set, <<^vehicle::little-32, _::binary>> = set,
+                      :ok},
+                     3_000
+
+      # The observer has its own mailbox. No packet to the pilot can satisfy these checks.
+      observer =
+        Task.async(fn ->
+          enter(zone, connection(), id: 91_000 + System.unique_integer([:positive]), position: beside(at, 5.0))
+          assert <<^vehicle::little-32, _::binary>> = await_packet(:server_unit_in_use)
+          assert await_packet(:server_entity_cc_state_set) == set
+          await_packet(:server_entity_cc_state_remove, 17_000)
+        end)
+
+      assert_receive {:sent, :server_entity_cc_state_remove,
+                      <<^vehicle::little-32, _::binary>> = removal, :ok},
+                     17_000
+
+      assert Task.await(observer, 5_000) == removal
+    end
+  end
+
   test "a tank that roots hold outside the Highlands is not lost before they let go" do
     zone = zone()
     {_id, guid} = player(zone, @exile, [1, 0, 0], FlankTanks.tank(@exile).arrival)
