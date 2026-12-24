@@ -456,7 +456,7 @@ defmodule BezgelorWorld.Housing.Residence do
     info = Data.wallpaper(decor_info_id)
 
     cond do
-      hook not in 1..6 or not room?(zone_id) ->
+      hook not in 1..6 or not room?(zone_id, decor_info_id) ->
         {:error, 24}
 
       decor_info_id == 5 ->
@@ -473,9 +473,9 @@ defmodule BezgelorWorld.Housing.Residence do
     end
   end
 
-  # 0: the client knows no zone where the player stands.
-  defp room?(0), do: true
-  defp room?(zone_id), do: match?({:ok, _}, Store.get(:zones, zone_id))
+  # The client cannot display a purchase in room zero. It can still clear a legacy slot.
+  defp room?(0, option), do: option == 5
+  defp room?(zone_id, _option), do: match?({:ok, _}, Store.get(:zones, zone_id))
 
   # -- residence ----------------------------------------------------------------------
 

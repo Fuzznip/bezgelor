@@ -153,6 +153,22 @@ defmodule BezgelorWorld.Housing.InteriorOptionsTest do
     assert shown() == left
   end
 
+  test "an option with no room spends nothing and leaves the whole request unapplied", ctx do
+    before = Inventory.get_currency(ctx.owner.id, :gold)
+    home = Db.load(ctx.rid)
+
+    entries = [
+      %{flags: @hall, hook_index: 2, decor_info_id: @wood},
+      %{flags: 0, hook_index: 2, decor_info_id: @metal}
+    ]
+
+    ask(ctx, {:interior_wallpaper, %{decor: entries}})
+    assert Inventory.get_currency(ctx.owner.id, :gold) == before
+    assert Db.get(ctx.rid).unlocked_wallpapers == home.unlocked_wallpapers
+    assert stored(ctx.rid) == %{}
+    assert shown() == %{}
+  end
+
   test "only the last choice per room and slot is stored, unlocked and charged", ctx do
     before = Inventory.get_currency(ctx.owner.id, :gold)
 
