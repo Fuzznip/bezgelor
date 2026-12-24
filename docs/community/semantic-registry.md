@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 19 | 10 | 3 | 8043 of 10031 (80%) | 52 |
+| Quest objective types | 40 | 8 | 19 | 10 | 3 | 8043 of 10031 (80%) | 53 |
 | Prerequisites | 273 | 64 | 28 | 141 | 40 | 43098 of 49184 (88%) | 4 |
 | Spell effects | 151 | 16 | 46 | 16 | 73 | 128203 of 131010 (98%) | 120 |
 | Public event objectives | 33 | 11 | 17 | 5 | 0 | 1314 of 3703 (35%) | 247 |
@@ -31,7 +31,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **8043 of 10031** (80%);
 * rows of established or probable values: **7979 of 9908** (81%);
-* special cases: **53** registered; the lint finds 52 per-id code paths in the implementation (0 unlisted).
+* special cases: **54** registered; the lint finds 53 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -115,6 +115,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:103` | id list attribute `@designed_casts` | 10_594, 34_887, 10_595, 35_581, 10_596, 35_582, 10_597, 35_627 ... | #1725 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:123` | id list attribute `@costume_lines` | 10_587, 21_481, 21_445, 10_592, 21_482, 21_464 | #2962 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:408` | function head with a literal id `defp objective_spell(%{id: 8388})` | 8388 | #1779 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/checklist_index.ex:313` | function head with a literal id `defp scan_group(709, creature)` | 709 | #3309 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:42` | id list attribute `@holiday_expeditions` | 597, 679 | #2734 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:44` | id list attribute `@first_halves` | 213 | #2734 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:47` | id list attribute `@expeditions` | 21_216, 21_368, 21_521, 21_522 | #2734 |

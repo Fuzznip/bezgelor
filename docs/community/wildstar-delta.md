@@ -13,7 +13,7 @@ Of the **30,030** pieces of generated data on this page, **5,640** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,340 | 47.8% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 10,050 | 33.5% |
 
-Besides the data, 3,142 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 793 of them are guesses or still to be tuned.
+Besides the data, 3,145 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 793 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -124,10 +124,10 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 37 | 1.6% | 60 / 411 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 307 | 384 | 302 | 30.4% | 69 / 396 |
+| [Combat and classes](#combat-and-classes) | 2,299 | 4 | 37 | 1.6% | 60 / 412 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 307 | 384 | 302 | 30.4% | 69 / 397 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 622 | 2,856 | 1,045 | 23.1% | 62 / 327 |
+| [Open world and spawns](#open-world-and-spawns) | 622 | 2,856 | 1,045 | 23.1% | 62 / 328 |
 | [Instances and bosses](#instances-and-bosses) | 1,898 | 10,506 | 6,948 | 35.9% | 53 / 277 |
 | [PvP](#pvp) | 4 | 23 | 31 | 53.4% | 24 / 64 |
 | [Economy and items](#economy-and-items) | 504 | 56 | 1,573 | 73.7% | 30 / 221 |
@@ -135,7 +135,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 6 | 447 | 6 | 1.3% | 41 / 90 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 110 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 415 / 1,110 |
-| **All** | 5,640 | 14,340 | 10,050 | 33.5% | 793 / 3,142 |
+| **All** | 5,640 | 14,340 | 10,050 | 33.5% | 793 / 3,145 |
 
 ## Combat and classes
 
@@ -178,7 +178,7 @@ The guesses, from `creature_pre_fight_look.json`:
 
 ### Combat and classes: chosen in code
 
-411 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 246 designed with a stated basis, 17 deviations from NexusForever, 88 taken from the client.
+412 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 247 designed with a stated basis, 17 deviations from NexusForever, 88 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -186,7 +186,7 @@ The guesses, from `creature_pre_fight_look.json`:
 | Classes and resources | 23 | 4 | 17 | 0 | 2 |
 | Combat: creatures | 61 | 8 | 44 | 0 | 9 |
 | Combat: player | 61 | 2 | 36 | 8 | 15 |
-| Death, corpses, respawn | 27 | 5 | 13 | 3 | 6 |
+| Death, corpses, respawn | 28 | 5 | 14 | 3 | 6 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 17 | 8 | 5 | 2 | 2 |
 | Movement: position save | 6 | 4 | 2 | 0 | 0 |
 | Movement: search squares | 4 | 1 | 3 | 0 | 0 |
@@ -591,7 +591,7 @@ The creature that drops the item which starts a quest with no giver. 87 records 
 
 ### Quests, paths and progression: chosen in code
 
-396 entries in the [designed-values register](../design/designed-values.md): 69 guess or to tune, 240 designed with a stated basis, 12 deviations from NexusForever, 75 taken from the client.
+397 entries in the [designed-values register](../design/designed-values.md): 69 guess or to tune, 241 designed with a stated basis, 12 deviations from NexusForever, 75 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -599,7 +599,7 @@ The creature that drops the item which starts a quest with no giver. 87 records 
 | Challenges | 34 | 2 | 21 | 0 | 11 |
 | Experience and progression | 8 | 0 | 3 | 3 | 2 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
-| Paths | 45 | 12 | 25 | 0 | 8 |
+| Paths | 46 | 12 | 26 | 0 | 8 |
 | Quests | 268 | 50 | 165 | 4 | 49 |
 
 The guesses and the values still to tune:
@@ -1405,13 +1405,13 @@ The guesses, from `wurm_tunnels.json`:
 
 ### Open world and spawns: chosen in code
 
-327 entries in the [designed-values register](../design/designed-values.md): 62 guess or to tune, 178 designed with a stated basis, 8 deviations from NexusForever, 79 taken from the client.
+328 entries in the [designed-values register](../design/designed-values.md): 62 guess or to tune, 179 designed with a stated basis, 8 deviations from NexusForever, 79 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Designed spawns (#102) | 104 | 17 | 58 | 0 | 29 |
 | Mounts | 20 | 2 | 10 | 3 | 5 |
-| Public events | 102 | 24 | 54 | 4 | 20 |
+| Public events | 103 | 24 | 55 | 4 | 20 |
 | Travel and taxis | 21 | 3 | 14 | 1 | 3 |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 80 | 16 | 42 | 0 | 22 |
 
