@@ -4,7 +4,8 @@ defmodule BezgelorWorld.Scripts.CrashedShipRefrigerators do
   "Q8025") comes out of a Medical Refrigerator that is opened, and attacks.
 
   No recording shows it. Jabbithole's users saw most Fridgelets just in front of one of the ships' refrigerators, and no
-  other step or place has a use for them: derived. That each opening brings one, and how soon, is designed
+  other step or place has a use for them: derived. That an opening brings one, how soon, and that one nobody fights goes
+  after a minute, is designed
   (docs/design/designed-values.md, "Aboard the crashed ships"). One at a time for a refrigerator.
   """
   use BezgelorWorld.Script, map: 1061
@@ -16,6 +17,7 @@ defmodule BezgelorWorld.Scripts.CrashedShipRefrigerators do
   @refrigerators %{51_176 => 8848, 50_989 => 8025}
   @out_ms 1_000
   @again_ms 60_000
+  @stays_ms 60_000
   @ahead 2.0
 
   @doc "The Fridgelet's Creature2 id."
@@ -27,7 +29,7 @@ defmodule BezgelorWorld.Scripts.CrashedShipRefrigerators do
     opened = opened(ctx)
 
     if Context.quest_state(ctx, guid, @refrigerators[id]) == @accepted and
-         not MapSet.member?(opened, unit.guid) do
+         not MapSet.member?(opened, unit.guid) and not one_out?(ctx, unit.guid) do
       {[
          {:timer, {:out, unit.guid}, @out_ms, {guid, ahead(unit), yaw(unit)}},
          {:timer, {:again, unit.guid}, @again_ms, nil}
@@ -45,12 +47,28 @@ defmodule BezgelorWorld.Scripts.CrashedShipRefrigerators do
 
     [
       {:spawn, @fridgelet, at, %{tag: tag, yaw: yaw}},
-      {:engage, {:spawned, tag}, player}
+      {:engage, {:spawned, tag}, player},
+      {:timer, {:idle, unit}, @stays_ms, tag}
     ]
+  end
+
+  # (Left standing it would keep the refrigerator shut for everybody.)
+  def on_timer({:idle, _unit} = name, tag, ctx) do
+    living = for guid <- Context.spawned(ctx, tag), %{alive?: true} = one <- [Context.creature(ctx, guid)], do: one
+
+    cond do
+      living == [] -> :ok
+      Enum.any?(living, & &1.in_combat?) -> [{:timer, name, @stays_ms, tag}]
+      true -> for one <- living, do: {:despawn, one.guid}
+    end
   end
 
   def on_timer({:again, unit}, _data, ctx), do: {[], MapSet.delete(opened(ctx), unit)}
   def on_timer(_name, _data, _ctx), do: :ok
+
+  defp one_out?(ctx, refrigerator) do
+    Enum.any?(Context.spawned(ctx, {:fridgelet, refrigerator}), &match?(%{alive?: true}, Context.creature(ctx, &1)))
+  end
 
   defp opened(ctx), do: Context.state(ctx) || MapSet.new()
 

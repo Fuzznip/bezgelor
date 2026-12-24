@@ -49,6 +49,23 @@ defmodule BezgelorWorld.Zone.CrashedShipRefrigeratorsTest do
           do: Instance.client_side_interaction(zone, guid, cast_id, ClientSideInteractions.code(answer))
 
       assert eventually(fn -> length(out.()) == 1 end, 10_000)
+      [fridgelet] = out.()
+      assert_in_delta BezgelorWorld.Script.Context.distance(fridgelet.spawn_position, refrigerator.entity.position), 2.0, 1.0
+
+      # Opened again at once, and again when its minute is over and the Fridgelet still lives: no second one.
+      Instance.activate_unit(zone, guid, refrigerator.entity.guid, :plain)
+      Process.sleep(1_500)
+      trigger(zone, "CrashedShipRefrigerators", :on_timer, [{:again, refrigerator.entity.guid}, nil])
+      Instance.activate_unit(zone, guid, refrigerator.entity.guid, :plain)
+      Process.sleep(1_500)
+      assert length(out.()) == 1
+
+      # Beaten, the next opening brings the next one.
+      Instance.damage_creature(zone, fridgelet.entity.guid, guid, 1_000_000_000)
+      living = fn -> for u <- out.(), u.ai.state != :dead, do: u.entity.guid end
+      assert eventually(fn -> living.() == [] end, 5_000)
+      Instance.activate_unit(zone, guid, refrigerator.entity.guid, :plain)
+      assert eventually(fn -> living.() != [] end, 5_000)
     end
   end
 end
