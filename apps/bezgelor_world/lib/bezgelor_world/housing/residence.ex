@@ -78,6 +78,8 @@ defmodule BezgelorWorld.Housing.Residence do
       decor: Map.new(loaded(row.decor), &{&1.id, decor_from_db(&1)}),
       neighbours: neighbours
     })
+    |> unlink_orphans()
+    |> elem(0)
   end
 
   defp loaded(%Ecto.Association.NotLoaded{}), do: []
@@ -390,6 +392,23 @@ defmodule BezgelorWorld.Housing.Residence do
       {:ok, r, crated} = crate_decor(r, d.id)
       {r, [crated | acc]}
     end)
+  end
+
+  @doc """
+  Free the decor linked to one that is no longer placed: `{r, the freed decor}`. The client does this itself for a
+  decor its player crates or destroys, not for one the server takes away (with a plug, by an admin), and it goes on
+  naming a parent that is gone, which `Rules.validate_placement/3` refuses. A linked decor's position is the
+  residence's as any other's (the client sends the same one when it links and unlinks), so it stays where it is.
+  """
+  @spec unlink_orphans(t()) :: {t(), [map()]}
+  def unlink_orphans(r) do
+    freed =
+      for {_id, %{parent_id: parent} = d} <- r.decor,
+          parent != 0,
+          not match?(%{^parent => %{decor_type: type}} when type != 0, r.decor),
+          do: %{d | parent_id: 0}
+
+    {Enum.reduce(freed, r, &put_decor(&2, &1)), freed}
   end
 
   @doc """

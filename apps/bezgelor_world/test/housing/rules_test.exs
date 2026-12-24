@@ -403,6 +403,22 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert refused == [], "#{length(refused)} of #{length(sold)} rows the vendor lists are refused"
     end
 
+    test "decor linked to one that is gone is on its own, where it was, and can be moved" do
+      place = %{decor_type: 4, scale: 1.0, position: {10.0, -700.0, 20.0}, rotation: {0.0, 0.0, 0.0, 1.0}}
+      linked = crated(2) |> Map.merge(place) |> Map.put(:parent_id, 1)
+      r = residence(decor: %{1 => Map.merge(crated(1), place), 2 => linked})
+      assert {^r, []} = Residence.unlink_orphans(r)
+
+      {:ok, destroyed} = Residence.delete_decor(r, 1)
+      {:ok, crated, _} = Residence.crate_decor(r, 1)
+
+      for gone <- [destroyed, crated] do
+        assert {freed, [%{id: 2, parent_id: 0}]} = Residence.unlink_orphans(gone)
+        assert freed.decor[2] == %{linked | parent_id: 0}
+        assert {:ok, _, _} = Residence.change_decor(freed, update(id: 2, position: {11.0, -700.0, 20.0}))
+      end
+    end
+
     test "change: crate to world, move, back to the crate; unknown decor refused" do
       r = residence(decor: %{7 => crated(7)})
 

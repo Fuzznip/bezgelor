@@ -799,6 +799,48 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert kinds(key) == %{garden: 6}
   end
 
+  test "a decor linked to one an admin takes away is stored and sent on its own", %{owner: owner, visitor: visitor, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    {_, _state} = Commands.run(["decor", "add", "4", "2"], state)
+    [parent, child] = Db.load(rid).decor |> Enum.map(& &1.id) |> Enum.sort()
+
+    for {id, link} <- [{parent, 0}, {child, parent}] do
+      Housing.zone_request(state.session_data, {:decor_update, 1, [decor_change(rid, id, 4, link)]})
+    end
+
+    _ = summary(key)
+    assert %{decor_parent_id: ^parent} = Enum.find(Db.load(rid).decor, &(&1.id == child))
+    join(key, visitor, forwarder(:visitor), {1573.0, -707.0, 1322.0})
+    _ = summary(key)
+
+    assert :ok = call(key, {:remove_decor, parent})
+    assert [%{id: ^child, decor_parent_id: 0}] = Db.load(rid).decor
+    Housing.zone_request(state.session_data, {:decor_update, 1, [%{decor_change(rid, child, 4, 0) | position: {51.0, -700.0, -100.0}}]})
+    _ = summary(key)
+    assert [%{id: ^child, x: 51.0}] = Db.load(rid).decor
+  end
+
+  defp decor_change(rid, id, info, parent) do
+    %{
+      residence: {1, rid},
+      id: id,
+      decor_type: 4,
+      mannequin: 0,
+      flags: 0,
+      hook_index: 0,
+      plot_index: 0x7FFF_FFFF,
+      scale: 1.0,
+      position: {50.0, -700.0, -100.0},
+      rotation: {0.0, 0.0, 0.0, 1.0},
+      decor_info_id: info,
+      active_prop_unit_id: 0,
+      parent_id: parent,
+      colour_shift: 0,
+      use_service_token: false
+    }
+  end
+
   test "a garden set to owner only shuts neighbours out", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:harvest_refused])
     {state, key, pid} = at_home(state, owner)
