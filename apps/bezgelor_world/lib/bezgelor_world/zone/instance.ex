@@ -109,6 +109,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.TradeHooks
   alias BezgelorWorld.Zone.PvpHooks
+  alias BezgelorWorld.Zone.ReturningPlayer
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ActivityHooks
   alias BezgelorWorld.Zone.CommandHooks
@@ -3187,6 +3188,16 @@ defmodule BezgelorWorld.Zone.Instance do
         _from,
         state
       ) do
+    # The character's unit on another connection (one that is lost and not timed out yet, or a second client)
+    # goes, for the other players too: a character has one unit in a zone.
+    state =
+      case ReturningPlayer.still_here(state, entity.guid) do
+        nil -> state
+        other -> drop_player(state, other, :disconnect, :reload)
+      end
+
+    # What the zone kept for the player under the unit id they left with.
+    state = ReturningPlayer.returned(state, entity.guid)
     # Re-entering (e.g. back to character select and in again on the same
     # connection) replaces the previous registration.
     state = drop_player(state, entity.guid, :reenter, :reload)
@@ -4574,6 +4585,7 @@ defmodule BezgelorWorld.Zone.Instance do
         state
 
       {info, player_info} ->
+        state = ReturningPlayer.left(state, guid)
         Process.demonitor(info.monitor, [:flush])
         BezgelorDb.WornCache.invalidate(Map.get(info.character, :id))
 
@@ -13083,8 +13095,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # Fragment Zero! is one of the ten of "Collect Cargo Crates" (4431), not ten. The zone keeps
   # `{what, key, expires_at}` (`what`: an objective id or `{:challenge, id}`, as
   # `ActivityHooks.crediting/4` gives them) per player guid in `state.event_units` until the unit's
-  # next life (`unit_key/3`: its respawn period after the use, or a new incarnation); a guid
-  # is the character's, so leaving and coming back keeps them. Such a unit is then spent for
+  # next life (`unit_key/3`: its respawn period after the use, or a new incarnation); a player who
+  # comes back under their other guid finds them renamed (`Zone.ReturningPlayer`), so leaving and
+  # coming back keeps them. Such a unit is then spent for
   # the player (`unit_done?/4`) and an activation takes it out of their view.
   defp activity_used(state, guid, kind, unit_id) do
     with %{} = creature <- Creatures.get(state.zone_creatures, unit_id, now()),

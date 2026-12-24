@@ -154,7 +154,6 @@ defmodule BezgelorWorld.E2E.UltimateProtogamesSessionTest do
     on_exit(fn -> Application.delete_env(:bezgelor_world, :protogames_event_rooms) end)
 
     p = player()
-    guid = EntityId.player(p.character.id)
     test = self()
     handler = "e2e-up-#{System.unique_integer([:positive])}"
 
@@ -175,6 +174,7 @@ defmodule BezgelorWorld.E2E.UltimateProtogamesSessionTest do
     {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
     assert Bitwise.band(low + high * 256, 0x7FFF) == @world
     client = loaded(client)
+    guid = EntityId.player(p.character.id)
     assert_receive {:event, :instance_entered, %{world_id: @world}}, 5_000
 
     [instance] = Enum.filter(Instances.list(), &(&1.world_id == @world))
