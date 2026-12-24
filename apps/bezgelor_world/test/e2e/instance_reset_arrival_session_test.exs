@@ -316,9 +316,7 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
           :ok = :sys.resume(old)
         end
 
-        if failure == :destination_stopped do
-          assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
-        end
+        after_retirement(failure, down)
 
         assert Instance.player_count(old) == 1
         assert [%{occupants: occupants}] = Instances.list()
@@ -358,6 +356,13 @@ defmodule BezgelorWorld.E2E.InstanceResetArrivalSessionTest do
 
     defp interrupt_retirement(:destination_stopped, _) do
       :ok = DynamicSupervisor.terminate_child(WorldSupervisor.whereis(@open), zone_pid(@home))
+    end
+
+    # The timeout case already observed the disconnect while the old zone was held.
+    defp after_retirement(:timeout, _), do: :ok
+
+    defp after_retirement(:destination_stopped, down) do
+      assert_receive {:DOWN, ^down, :process, _, :normal}, 5_000
     end
 
     defp pending_call(port, p) do

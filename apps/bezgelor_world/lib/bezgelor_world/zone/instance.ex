@@ -84,6 +84,7 @@ defmodule BezgelorWorld.Zone.Instance do
     VehicleSeats
   }
 
+  alias BezgelorWorld.Zone.Admission
   alias BezgelorWorld.Zone.EmptyZone
   alias BezgelorWorld.Zone.SlowMessages
   alias BezgelorWorld.Zone.TickPhases
@@ -368,8 +369,7 @@ defmodule BezgelorWorld.Zone.Instance do
   remaining_ms}`) from the instance the player left (`transfer_out/4`).
   Transfers can also carry shared cooldowns and spent charge pools.
   The map entry reference scopes ability inventory changes to this visit.
-  For a login with `:login_calls`, return `{:ok, quest_count, quest_packets}`
-  from the log the zone accepted, or an error if the selection expired.
+  Initial entry goes through `login/6` instead.
   """
   def enter(
         zone,
@@ -450,12 +450,9 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.call(via_tuple(zone_id, instance_id), {:leave_status, guid, connection}, @call_timeout)
   end
 
-  @doc "Retire only the visit displaced by a login in a different zone."
-  @spec leave_visit({non_neg_integer(), instance_id()}, non_neg_integer(), pid(), reference()) :: :ok
-  def leave_visit({zone_id, instance_id}, guid, connection, ref) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:leave_visit, guid, connection, ref}, @call_timeout)
-  catch
-    :exit, {reason, _call} when reason in [:noproc, :normal, :shutdown] -> :ok
+  @doc "Admit a login on the exact ready PID, sharing the call budget across both zones."
+  def login(zone, key, entity, character, session, spells) do
+    Admission.enter(zone, key, entity, character, session, spells, @call_timeout)
   end
 
   @doc """
@@ -3271,18 +3268,22 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A selection can expire while the call waits behind other work. Reject
-  # it before replacing any unit, and never store the timer in player_info.
+  # Answer the login on this PID without displacing its current player.
+  def handle_call({:enter, _, %{prepare_login: timer}, _, _, _, _}, _from, state) do
+    reply = if Admission.current?(timer), do: :ready, else: {:error, :ability_entry_expired}
+    {:reply, reply, state}
+  end
+
   def handle_call(
-        {:enter, entity, %{ability_entry_timer: timer} = character, connection, cooldowns, ref, spells},
-        from,
+        {:enter, entity, character, connection, cooldowns, ref, spells, guard},
+        {connection, _} = from,
         state
       ) do
-    if Process.read_timer(timer) in [false, 0] do
-      {:reply, {:error, :ability_entry_expired}, state}
-    else
-      character = Map.delete(character, :ability_entry_timer)
+    if Admission.take?(guard, connection, character.id) do
+      character = Map.put(character, :login_tracker, guard.tracker)
       handle_call({:enter, entity, character, connection, cooldowns, ref, spells}, from, state)
+    else
+      {:reply, {:error, :login_cancelled}, state}
     end
   end
 
@@ -3292,6 +3293,7 @@ defmodule BezgelorWorld.Zone.Instance do
         state
       ) do
     {login_calls, character} = Map.pop(character, :login_calls)
+    {tracker, character} = Map.pop(character, :login_tracker)
 
     # The character's unit on another connection (one that is lost and not timed out yet, or a second client)
     # goes, for the other players too: a character has one unit in a zone.
@@ -3414,7 +3416,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # Transfers already have a tracker and direct zone calls have none.
     reply =
       if login_calls do
-        Progress.start_tracker(connection, character)
+        Progress.follow_login(tracker, connection)
         Progress.send_initial(character.id)
         Progress.attach_zone(character.id, {state.zone_id, state.instance_id}, entity.guid)
         {:ok, map_size(quests.quests), changes ++ BezgelorWorld.Quest.Abilities.entry_packets(quests)}
@@ -3561,14 +3563,18 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_call({:leave_visit, guid, connection, ref}, _from, state) do
+  def handle_call({:leave_visit, guid, connection, ref, guard}, {caller, _}, state) do
     case state.player_info[guid] do
-      %{connection: ^connection, map_entry_ref: ^ref} ->
-        {:reply, _, state} = leave_player(state, guid, :replaced)
-        {:reply, :ok, state}
+      %{connection: ^connection, map_entry_ref: ^ref, character: character} ->
+        if Admission.take?(guard, caller, character.id) do
+          {:reply, _, state} = leave_player(state, guid, :replaced)
+          {:reply, :retired, state}
+        else
+          {:reply, {:error, :login_cancelled}, state}
+        end
 
       _ ->
-        {:reply, :ok, state}
+        {:reply, :absent, state}
     end
   end
 
@@ -4697,7 +4703,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case Map.get(state.entities, guid) do
       %Entity{type: :player} = entity ->
         place = BezgelorWorld.Zone.FallDamage.place(state, guid)
-        # A replacement has already announced the new visit to the group.
+        # A replacement stays online across the handover.
         unless reason == :replaced, do: GroupHooks.left(get_in(state.player_info, [guid, :character]))
         state = ScriptHooks.player_logout(state, guid, &script_effect/2)
         state = drop_player(state, guid, :disconnect, :logout)

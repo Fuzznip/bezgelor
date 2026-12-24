@@ -10,9 +10,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   ignored:
 
   1. Check the selection or transfer and the identity of the ready zone.
-  2. For a login the zone checks the selection deadline before taking the
-     unit, applying early communicator actions and starting progression for
-     its entry hooks. Only a successful entry replaces the previous visit.
+  2. For a login the connection checks the ready zone and tracker, then
+     retires any visit in another zone before loading quests. The zone takes
+     the unit and redirects progression before its entry hooks.
   3. Register the session and send the inbox and login notices. A transfer
      already owns the visit and updates its session before joining the zone.
   4. Tell `BezgelorWorld.Instances` the player is inside (occupancy, unload).
@@ -240,15 +240,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       # takes the login. A refusal leaves only a selection to clean up.
       character = Map.put(character, :login_calls, pending)
 
-      character =
-        case session[:ability_entry] do
-          %{timer: timer} -> Map.put(character, :ability_entry_timer, timer)
-          nil -> character
-        end
-
-      case enter_zone(zone, zone_key, entity, character, spell_state, ref) do
+      case ZoneInstance.login(zone, zone_key, entity, character, session, spell_state) do
         {:ok, quest_count, packets} ->
-          replace_visit(session, guid)
+          replace_visit(session)
           if session[:deferred_inventory], do: BezgelorDb.Inventory.seed_session(character.id)
           BezgelorWorld.Instances.login_admitted(session)
           state = publish_entry(state, zone_key, entity, zone_id, quest_count, true)
@@ -448,14 +442,11 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   # A fresh connection has no previous zone of its own. The same character
   # can still be in an instance when its login selects the open-world return.
-  defp replace_visit(session, guid) do
+  defp replace_visit(session) do
     case WorldManager.track_entry(:visit, session) do
-      {:replaced, key, pid, ref} ->
-        try do
-          ZoneInstance.leave_visit(key, guid, pid, ref)
-        after
-          BezgelorWorld.Instances.replaced(key, session.character_id, pid)
-        end
+      {:replaced, key, pid, _ref} ->
+        # The old zone acknowledged retirement or stopped before admission.
+        BezgelorWorld.Instances.replaced(key, session.character_id, pid)
 
       :ok ->
         :ok

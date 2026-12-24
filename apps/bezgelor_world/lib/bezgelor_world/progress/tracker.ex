@@ -160,6 +160,18 @@ defmodule BezgelorWorld.Progress.Tracker do
   def handle_cast({:attach_zone, zone, guid}, state), do: {:noreply, %{state | zone: zone, guid: guid}}
   def handle_cast(:detach_zone, state), do: {:noreply, %{state | zone: nil, guid: nil}}
 
+  # The player entered the world on `connection` (BezgelorWorld.Progress.start_tracker/2): a
+  # new client while the old connection is still open follows it from here on.
+  def handle_cast({:connection, connection}, %{connection: connection} = state),
+    do: {:noreply, state}
+
+  def handle_cast({:connection, connection}, state) do
+    if state.monitor, do: Process.demonitor(state.monitor, [:flush])
+    monitor = if is_pid(connection), do: Process.monitor(connection)
+    Logger.info("[Progress] Tracker follows a new connection")
+    {:noreply, %{state | connection: connection, monitor: monitor}}
+  end
+
   # Every world entry asks for this; the achievement list goes out on the first one only.
   def handle_cast(:send_initial, state) do
     state = list_once(state)
@@ -179,17 +191,8 @@ defmodule BezgelorWorld.Progress.Tracker do
 
   def handle_call(:state, _from, state), do: {:reply, state.engine, state}
 
-  # The player entered the world on `connection` (BezgelorWorld.Progress.start_tracker/2): a
-  # new client while the old connection is still open follows it from here on.
-  def handle_call({:connection, connection}, _from, %{connection: connection} = state),
-    do: {:reply, :ok, state}
-
-  def handle_call({:connection, connection}, _from, state) do
-    if state.monitor, do: Process.demonitor(state.monitor, [:flush])
-    monitor = if is_pid(connection), do: Process.monitor(connection)
-    Logger.info("[Progress] Tracker follows a new connection")
-    {:reply, :ok, %{state | connection: connection, monitor: monitor}}
-  end
+  # A queued readiness check can outlive the login. It never changes the monitor.
+  def handle_call(:ready, _from, state), do: {:reply, :ok, state}
 
   # `connection` left the world: stop, unless a newer connection has taken over.
   def handle_call({:stop_for, connection}, _from, %{connection: connection} = state),
