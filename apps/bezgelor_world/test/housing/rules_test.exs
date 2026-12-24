@@ -333,6 +333,13 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert Rules.vendor_plug?(cozy)
     end
 
+    test "the plug that stands on a plot is not sold for it again" do
+      plug = Data.plug(25)
+      assert {:error, 33} = Rules.new_plug?(%{plug_item_id: 25}, plug)
+      assert :ok = Rules.new_plug?(%{plug_item_id: 0}, plug)
+      assert :ok = Rules.new_plug?(%{plug_item_id: 8}, plug)
+    end
+
     test "the house plot's own type is no house: the Granok House (125) isn't sold or placed (#2568)" do
       plots = Map.new(Rules.default_plots(35), &{&1.index, &1})
       granok = Data.plug(125)

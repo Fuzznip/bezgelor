@@ -854,6 +854,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   defp plug_request(state, r, ctx, plot, %{operation: @plug_place} = request) do
     with %{} = plug <- Data.plug(request.plug_item_id) || {:error, 33},
          :ok <- Rules.plug_fits?(plot, plug),
+         :ok <- if(request[:free], do: :ok, else: Rules.new_plug?(plot, plug)),
          {:ok, charges} <- plug_charges(request, Plugs.cost(plug)) do
       build_ms = Rules.build_ms(plug)
       build_state = if build_ms > 0, do: Rules.build_starting(), else: Rules.build_complete()

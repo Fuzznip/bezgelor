@@ -771,6 +771,20 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert kinds(key) == %{garden: 6}
   end
 
+  test "the plug that stands on the plot is not charged again", %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner, 30_000)
+    rid = Housing.residence_of(owner.id).id
+    plug_request(state, rid, @mining_plug, 1)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    assert credits(owner) == 20_000
+    guids = key |> nodes() |> Enum.map(& &1.guid) |> Enum.sort()
+
+    plug_request(state, rid, @mining_plug, 1)
+    _ = summary(key)
+    assert credits(owner) == 20_000
+    assert key |> nodes() |> Enum.map(& &1.guid) |> Enum.sort() == guids, "the plug was built again"
+  end
+
   test "a reset takes the old plugs' units and what was sown", %{owner: owner, state: state} do
     {state, key, pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id

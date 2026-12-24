@@ -674,6 +674,15 @@ defmodule BezgelorWorld.Housing.Rules do
   end
 
   @doc """
+  May `plug` be bought for `plot`, which holds `plot.plug_item_id` now? Not the plug that already stands there: the
+  client asks for that one only to turn it, and only when its HousingPlugItem row has flag 0x10 (its
+  `CanBeRotated`), which none of the 514 rows has. `:ok` or `{:error, result}` (Plug_InvalidPlug 33).
+  """
+  @spec new_plug?(map(), map()) :: :ok | {:error, non_neg_integer()}
+  def new_plug?(%{plug_item_id: id}, %{id: id}), do: {:error, 33}
+  def new_plug?(_plot, _plug), do: :ok
+
+  @doc """
   How long a plug takes to build (HousingBuild.buildPreDelayTimeMS + the
   build times), in ms; 0 for a plug without a build.
   """
