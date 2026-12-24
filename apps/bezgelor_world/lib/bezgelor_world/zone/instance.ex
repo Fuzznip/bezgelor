@@ -4813,6 +4813,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Remove a player and tell the remaining players it's gone.
   defp drop_player(state, guid, reason, transition \\ :leave) do
+    # First, so that no bar taken off on the way out brings the house's back.
+    state = update_player_info(state, guid, &BezgelorWorld.Zone.HouseBar.left/1)
     state = PvpHooks.left(state, guid)
 
     state =
