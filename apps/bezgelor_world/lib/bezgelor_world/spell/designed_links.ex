@@ -90,6 +90,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Regenerative Pulse (Spell4Base 23959, surged 31034, Spellslinger, issue 2911) from Tier 4 and
+      at Tier 8. Text 506197: "Cooldown is only triggered if `$(spell=39646)` is cast a second time
+      within `$(eff=204584.durationMS)`s"; 204584 is the 5 s Fluff row of "CD Debuff" (78082), whose
+      other row sets shared cooldown 217, the ability's, to 0. 83946 proxies 78082 while the caster
+      is not under 204584 (Prerequisite 36533) and 78083, which removes 78082, while it is (36534).
+      Text 506198: "Restore `$(eff=205154.data01rawInt)` Spell Power to yourself", the row of 78232.
+      No row casts 83946 or 78232. Cast on the caster when the ability executes, after its cooldown
+      has started (`@tier_links`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -109,6 +118,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @volatility_links %{
     25626 => [35741],
     25538 => [35967]
+  }
+
+  # Regenerative Pulse, normal and surged (moduledoc): `{tier index, spell}`, cast from that tier
+  # index up (5 is the displayed Tier 4, 9 is Tier 8).
+  @tier_links %{
+    23_959 => [{5, 83_946}, {9, 78_232}],
+    31_034 => [{5, 83_946}, {9, 78_232}]
   }
 
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
@@ -170,8 +186,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
     Map.get(@links, base, []) ++
       volatility(base) ++
+      from_tier(@tier_links, base, Map.get(spell4, :tier_index) || 1) ++
       food(spell4) ++
-      same_tier(@bot_commands, spell4) ++ same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
+      same_tier(@bot_commands, spell4) ++
+      same_tier(@blitz_leap, spell4) ++ channel_end_buff(spell4)
   end
 
   def on_finish(_spell4), do: []
@@ -248,8 +266,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   ones the new loadout does not give (`BezgelorWorld.Zone.SpecHooks`).
   """
   @spec tier_passives(non_neg_integer() | nil, pos_integer()) :: [non_neg_integer()]
-  def tier_passives(base, tier),
-    do: for({from, holder} <- Map.get(@tier_passives, base, []), tier >= from, do: holder)
+  def tier_passives(base, tier), do: from_tier(@tier_passives, base, tier)
+
+  defp from_tier(links, base, tier),
+    do: for({from, spell4_id} <- Map.get(links, base, []), tier >= from, do: spell4_id)
 
   # -- False Retreat's marker ---------------------------------------------------------------
 

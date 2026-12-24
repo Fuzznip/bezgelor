@@ -692,6 +692,15 @@ Within each area the most gameplay-relevant entries come first.
   caster. Basis: the tables (the named spells'
   names and rows) and the client function above; who casts the move in retail is not in the data. Where:
   `Spell.AuraEffects` `cc_move/6`. Status: designed, not checked in a client.
+- **Regenerative Pulse casts its cooldown window from Tier 4 and its Spell Power at Tier 8** (2026-12-23, issue 2911).
+  Text 506197 says the cooldown is only triggered by a second cast within the duration of row 204584, 5 s. That row
+  belongs to Spell4 78082, which also sets shared cooldown 217 to 0. Spell4 83946 casts 78082 while the caster is not
+  under it (Prerequisite 36533), or 78083, which removes it, while the caster is (36534). Text 506198 restores the 6
+  Spell Power of row 205154 (Spell4 78232). No client row casts 83946 or 78232. The server casts them on the caster
+  each time the ability executes, normal or surged, after its cooldown has started: 83946 from tier index 5 (Tier 4) and
+  78232 from tier index 9 (Tier 8). So the first cast's cooldown starts and is set to 0 at once, and a second cast
+  within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
+  from the client. The link and its moment are designed and have not been checked in a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
