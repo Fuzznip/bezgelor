@@ -44,6 +44,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       unit's spells. A rider also has the spell that summoned its ride (`:ride_summon`): group 638
       holds the hoverboards' summon spells. NexusForever names the type but has no check. Sprint's
       speed modifiers depend on it (group 539, the Sprinter item special).
+    * 93 (NexusForever "SpellCondition93", "Spell conditions not met") - the unit has an active
+      spell whose Spell4Base.spellClass is `objectId` (Equal) or none (NotEqual). Read from the
+      client's tables, not from its function: the five rows hold 36 (BuffDispellable) or 38
+      (DebuffDispellable), `value` 0, and sit beside dispels of that same class. They say whether
+      the dispel has something to take: Antidote's Focus refund (23731, "Dispelling a debuff"),
+      Expulsion's two extra hits (23731 on the Warrior, "cleanse a debuff"; 23732 on the foe,
+      "purge a buff"), Dematerialize's 24119, and the allies Antidote, Catharsis and Purify take
+      first (43043, 43044). The gates run before the dispel, so they see what is about to go.
     * 130 (NexusForever "Spell130") - the unit has an active spell of Spell4Group `objectId`
       cast by the other unit of the check (Equal) or none (NotEqual). The client (case 130 of
       the switch, 0x1404a2bd8) passes the other unit's id to 0x140469a70, which walks the unit's
@@ -307,6 +315,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_base_faction 250
   @type_purchased_title 288
   @type_under_spell 15
+  @type_under_spell_class 93
   @type_spell_obj 129
   @type_spell_obj_by_other 130
   @type_in_target_group 44
@@ -488,6 +497,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_achievement_state,
                    @type_other_prerequisite,
                    @type_under_spell,
+                   @type_under_spell_class,
                    @type_spell_obj,
                    @type_spell_obj_by_other,
                    @type_tradeskill_profession,
@@ -983,6 +993,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       compare_membership(comparison, spell4_id, [
         Map.get(unit, :ride_summon) | Map.get(unit, :auras, [])
       ])
+
+  # SpellCondition93: the unit is under a spell of Spell4Base.spellClass `objectId` (the moduledoc).
+  defp condition_met?({@type_under_spell_class, comparison, class, _value}, unit),
+    do:
+      compare_membership(
+        comparison,
+        class,
+        Enum.map(Map.get(unit, :auras, []), &Auras.spell_class/1)
+      )
 
   # SpellObj (129): the unit has an active spell in Spell4Group `objectId`.
   # The client (WildStar64.exe 0x1404a2b5a, case 129 of the switch at

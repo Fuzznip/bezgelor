@@ -3621,17 +3621,13 @@
     },
     "93": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 5,
+      "routes": {
+        "evaluated": 5
+      },
       "rows": 5,
-      "unhandled_count": 5,
-      "unhandled_sample": [
-        23731,
-        23732,
-        24119,
-        43043,
-        43044
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "94": {
       "errors": [],
@@ -6485,8 +6481,8 @@
       "routes": {
         "action": 1466,
         "gated": 2022,
-        "listed": 312,
-        "proxy": 13103
+        "listed": 322,
+        "proxy": 13093
       },
       "rows": 16929,
       "static_handled": 16929,
