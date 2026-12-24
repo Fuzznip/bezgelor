@@ -487,6 +487,7 @@ defmodule BezgelorWorld.Instances do
       {{:error, :not_in_instance}, [], state}
     else
       location = exit_location(session) |> Map.take([:world_id, :zone_id, :position, :rotation]) |> Map.put(:source, :instance)
+      location = if reason == :entry_failed, do: Map.put(location, :failed_entry, session.map_entry_ref), else: location
       Logger.info("[Instance] #{session[:character_name]} leaves #{inspect(session[:zone_key])} (#{reason})")
 
       case BezgelorProtocol.Teleport.teleport_to(state, location) do

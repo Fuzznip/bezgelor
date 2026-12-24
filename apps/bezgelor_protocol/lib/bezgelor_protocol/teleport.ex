@@ -74,6 +74,7 @@ defmodule BezgelorProtocol.Teleport do
   alias BezgelorDb.Characters
 
   alias BezgelorProtocol.{
+    Connection,
     CreatureMovement,
     CreatureView,
     HeldCalls,
@@ -116,6 +117,10 @@ defmodule BezgelorProtocol.Teleport do
   @spec teleport_to(map(), location()) ::
           {:ok, packets(), map()} | {:error, atom(), packets(), map()}
   def teleport_to(state, location) do
+    Connection.with_world_lock(state.session_data, fn -> start_teleport(state, location) end)
+  end
+
+  defp start_teleport(state, location) do
     session = state.session_data
 
     cond do
@@ -129,8 +134,14 @@ defmodule BezgelorProtocol.Teleport do
       session[:control_guid] != nil and session[:control_guid] != session[:mount_guid] ->
         {:error, :dead, [], state}
 
-      session[:pending_teleport] ->
+      session[:pending_teleport] && not failed_return?(session, location) ->
         {:error, :pending, [generic_error(ServerGenericError.instance_transfer_pending())], state}
+
+      # Check before reserving an instance. A move in place has no departure
+      # check, and a zone with no unit cannot tell a relog from a lost zone.
+      not Connection.owns_world_session?(session) or
+          session[:entity_guid] != BezgelorCore.EntityId.player(session.character.id) ->
+        {:error, :not_in_world, [], state}
 
       # On a taxi (BezgelorProtocol.TaxiFlight): the flight owns the player's movement.
       Map.has_key?(session, :taxi_flight) ->
@@ -166,6 +177,15 @@ defmodule BezgelorProtocol.Teleport do
         end
     end
   end
+
+  defp failed_return?(
+         %{character_id: id, map_entry_ref: ref, entered_map_entry_ref: ref, pending_teleport: %{owner: {id, ref}}},
+         %{source: :instance, failed_entry: ref}
+       )
+       when is_reference(ref),
+       do: true
+
+  defp failed_return?(_session, _location), do: false
 
   defp invalid_destination(state) do
     session = state.session_data
@@ -784,6 +804,21 @@ defmodule BezgelorProtocol.Teleport do
       do: Bezgelor.Events.emit(:session_zone_changed, attrs)
   end
 
+  @doc "The spell deadlines awaiting admission to the destination or a forced return."
+  @spec carried_spell_state(map()) :: map()
+  def carried_spell_state(session) do
+    pending = session[:pending_teleport] || %{}
+
+    %{
+      cooldowns: session[:carried_cooldowns] || %{},
+      shared_cooldowns: Map.get(pending, :shared_cooldowns, %{}),
+      shared_cooldown_resets: Map.get(pending, :shared_cooldown_resets, %{}),
+      cooldown_auras: Map.get(pending, :cooldown_auras, %{}),
+      carried_buffs: Map.get(pending, :carried_buffs, []),
+      charges: Map.get(pending, :charges, %{})
+    }
+  end
+
   # The player leaves its zone instance (the other players are told it's gone)
   # and stops viewing creatures. The world keys are dropped so movement and
   # casts sent while the client loads go nowhere (NexusForever: no control).
@@ -805,15 +840,10 @@ defmodule BezgelorProtocol.Teleport do
         left_map(state, same_instance?, entity, spell_state, active_spec)
 
       _ ->
-        empty = %{
-          cooldowns: %{},
-          shared_cooldowns: %{},
-          shared_cooldown_resets: %{},
-          cooldown_auras: %{},
-          charges: %{}
-        }
-
-        left_map(state, same_instance?, session[:entity], empty, nil)
+        # Only the forced return from a failed entry can leave with a
+        # transfer still pending. A vanished source otherwise has no spells.
+        previous_spec = get_in(session, [:pending_teleport, :previous_spec])
+        left_map(state, same_instance?, session[:entity], carried_spell_state(session), previous_spec)
     end
   end
 

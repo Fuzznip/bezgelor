@@ -235,6 +235,24 @@ defmodule BezgelorWorld.Spell.CarriedBuffsTest do
     assert {_, [_]} = BezgelorWorld.Spell.Auras.advance_ticks(second, 10_000)
   end
 
+  test "the cast restoring a periodic row passes its next tick to the aura", %{id: id} do
+    # Mending Probes' periodic heal (Spell.AuraEffectsTest), as a carried row.
+    unit = caster_unit(id)
+    spell = 41_334
+    row = Enum.find(Store.get_spell4_effects(spell), &(&1[:effectType] == 0x0A))
+    buff = %{spell4_id: spell, stacks: 1, rows: %{row.id => 12_000}, ticks: %{row.id => 2_000}}
+    request = CarriedBuffs.request(buff, unit.guid, 1_100)
+    {caster, actions} = Caster.cast(Caster.new(), request, unit, 1_100)
+    assert {:schedule, 0, cast_id} = List.keyfind(actions, :schedule, 0)
+    {_, actions} = Caster.execute(caster, cast_id, unit, 1_100)
+
+    assert [%{periodic: %{kind: :heal, tick_ms: 2_000}, carried_tick: 2_000} = aura] =
+             for({:apply_aura, _, aura} <- actions, do: aura)
+
+    {auras, _} = BezgelorWorld.Spell.Auras.add(%{}, aura, 1_100, aura.carried)
+    assert [%{next_tick_at: 2_000, expires_at: 12_000}] = Map.values(auras)
+  end
+
   test "a queued restoration belongs only to the visit that requested it", %{id: id} do
     zone = start_zone([])
     guid = arrive(zone, id)

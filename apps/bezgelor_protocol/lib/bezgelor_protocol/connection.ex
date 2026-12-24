@@ -554,6 +554,25 @@ defmodule BezgelorProtocol.Connection do
 
   def handle_info({:teleport_to, location}, state), do: teleport(location, state)
 
+  # Finish sending the failed arrival's packets before sending the return.
+  # A logout or another map entry invalidates the queued request.
+  def handle_info(
+        {:failed_instance_entry, id, ref},
+        %{session_data: %{character_id: id, map_entry_ref: ref, entered_map_entry_ref: ref}} = state
+      )
+      when is_reference(ref) do
+    {_result, packets, state} = BezgelorWorld.Instances.exit_instance(state, :entry_failed)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
+  def handle_info({:failed_instance_entry, _, _}, state), do: {:noreply, state}
+
   # The player stepped into an instance portal the client offers no click for
   # (BezgelorWorld.Zone.PortalPads): used as a ClientEntityInteract on it would be.
   def handle_info({:use_portal, unit_id}, state) do
@@ -1301,6 +1320,26 @@ defmodule BezgelorProtocol.Connection do
     :ok
   end
 
+  @doc """
+  Serialize map selection, entry and travel for one account on this world server.
+  A relog cannot replace the session between an ownership check and the position
+  write, unit id change or zone admission. Never hold this across client loading.
+  """
+  @spec with_world_lock(map(), (-> result)) :: result when result: var
+  def with_world_lock(session, fun),
+    do: :global.trans({{__MODULE__, session[:account_id]}, self()}, fun, [node()])
+
+  @doc "Is this connection still the registered player for the account?"
+  @spec owns_world_session?(map()) :: boolean()
+  def owns_world_session?(%{account_id: account, character_id: id, character: %{id: id}}) do
+    match?(
+      %{character_id: ^id, connection_pid: pid} when pid == self(),
+      BezgelorWorld.WorldManager.get_session(account)
+    )
+  end
+
+  def owns_world_session?(_session), do: false
+
   @doc "Reserve a character's build until the connection admits it or the loading timer expires."
   @spec start_ability_entry(map(), non_neg_integer()) ::
           {:ok, map()} | {:error, :busy | :ability_entry_expired}
@@ -1376,14 +1415,17 @@ defmodule BezgelorProtocol.Connection do
       if character && character.id, do: BezgelorWorld.Progress.stop(character.id, self())
 
       if character && character.id do
-        # What the zone queued for the character (loot, experience, quest
-        # progress, BezgelorDb.WriteBehind) is written before it is released.
-        BezgelorDb.WriteBehind.flush(character.id)
-        # The character's session cache goes with the session (BezgelorDb.WriteBehind).
-        BezgelorDb.WriteBehind.close_session(character.id)
-        persist_position_on_logout(character, state.session_data)
-        # Inside an instance: its place is kept for a relog (BezgelorWorld.Instances).
-        BezgelorWorld.Instances.logged_out(state.session_data)
+        # When a relog has already left this zone too, leave_zone/1 has only
+        # the old connection's copy. Keep the new session's cache and position.
+        with_world_lock(state.session_data, fn ->
+          if owns_world_session?(state.session_data) do
+            BezgelorDb.WriteBehind.flush(character.id)
+            BezgelorDb.WriteBehind.close_session(character.id)
+            persist_position_on_logout(character, state.session_data)
+            BezgelorWorld.Instances.logged_out(state.session_data)
+          end
+        end)
+
         # Friends are told, channels forgotten (BezgelorWorld.Social.Presence).
         BezgelorWorld.Social.Presence.offline(character.id, self())
         BezgelorWorld.Guild.Manager.logout(character.id, self())
