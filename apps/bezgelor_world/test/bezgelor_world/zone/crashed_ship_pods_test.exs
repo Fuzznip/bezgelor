@@ -34,10 +34,12 @@ defmodule BezgelorWorld.Zone.CrashedShipPodsTest do
         enter(zone, connection(),
           id: id,
           position: at,
-          character: [level: 48, faction_id: unquote(faction), race: 1],
-          health: 5_000_000
+          character: [level: 48, faction_id: unquote(faction), race: 1]
         )
 
+      # Entry recalculates health from the level. Keep the opener alive through
+      # nearby attacks while all fifteen pods open and their occupants engage.
+      :ok = Instance.update_entity(zone, guid, &%{&1 | health: 5_000_000, max_health: 5_000_000})
       assert {:ok, %{max_health: 5_000_000}} = Instance.get_entity(zone, guid)
 
       freed = Enum.map(ship.freed, &elem(&1, 0))
