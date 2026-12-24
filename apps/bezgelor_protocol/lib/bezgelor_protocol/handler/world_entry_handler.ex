@@ -314,6 +314,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
       shared_cooldowns: Map.get(pending, :shared_cooldowns, %{}),
       shared_cooldown_resets: Map.get(pending, :shared_cooldown_resets, %{}),
       cooldown_auras: Map.get(pending, :cooldown_auras, %{}),
+      carried_buffs: Map.get(pending, :carried_buffs, []),
       charges: Map.get(pending, :charges, %{})
     }
   end

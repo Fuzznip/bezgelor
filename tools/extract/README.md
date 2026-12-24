@@ -133,6 +133,15 @@ python3 -I tools/tbl_extractor/extract_game_data.py --only PositionalRequirement
 A server reads it at its next start; copy it to a server's data directory as in
 [docs/deploy/README.md](../../docs/deploy/README.md#game-data).
 
+`Spell4Casting.json` of an extraction made before 2026-12-24 lacks 297 spells whose only mark is that their buff goes
+with the player through a change of world. Without them such a buff ends at every change of world, and the server logs
+a warning at start (`[CarriedBuffs]`). Write that one table again:
+
+```bash
+python3 -I tools/tbl_extractor/extract_game_data.py --only Spell4Casting \
+    --texts <data>/texts.json <unpacked>/DB <data>
+```
+
 `ModelEvents.json` is read from the client's models, so `--only` does not write it. Without its `itemweapons` table
 creatures fight as if they held nothing, and the server logs an error at start: run
 `extract_all.py --client-dir <install>/Patch --out <data>` again, which writes the other tables too.

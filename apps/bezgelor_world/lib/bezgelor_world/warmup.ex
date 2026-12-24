@@ -46,7 +46,8 @@ defmodule BezgelorWorld.Warmup do
     {:settler_structures, &BezgelorWorld.Path.SettlerStructures.warm/0},
     {:loot, &BezgelorData.Loot.families/0},
     {:creature_abilities, &BezgelorData.CreatureAbilities.index/0},
-    {:creature_data, &__MODULE__.creature_data/0}
+    {:creature_data, &__MODULE__.creature_data/0},
+    {:persistent_buffs, &BezgelorWorld.Spell.CarriedBuffs.check_data/0}
   ]
 
   @doc false

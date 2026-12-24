@@ -306,7 +306,9 @@ defmodule BezgelorProtocol.Teleport do
       charges: spell_state.charges,
       shared_cooldowns: spell_state.shared_cooldowns,
       shared_cooldown_resets: spell_state.shared_cooldown_resets,
-      cooldown_auras: spell_state.cooldown_auras
+      cooldown_auras: spell_state.cooldown_auras,
+      # The persistent buffs (`BezgelorWorld.Spell.CarriedBuffs`): their time runs on too.
+      carried_buffs: Map.get(spell_state, :carried_buffs, [])
     }
 
     state = put_in(state.session_data[:pending_teleport], pending)

@@ -717,6 +717,48 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     assert {:ok, 0xB6, _reader} = PacketReader.read_bits(reader, 9)
   end
 
+  test "a persistent buff goes to the next world with the time it has left", %{character: character, state: state} do
+    # The Flask of Experience (4 h), with its persistent bit (Spell.CarriedBuffs).
+    flask = 52_848
+    table = :bezgelor_data_spell4_casting
+    before = :ets.lookup(table, flask)
+    :ets.insert(table, {flask, %{ID: flask, propertyFlags: 0x0800_0000}})
+
+    on_exit(fn ->
+      :ets.delete(table, flask)
+      :ets.insert(table, before)
+    end)
+
+    state = log_in(state, character)
+    guid = EntityId.player(character.id)
+    Instance.cast_spell({@world_a, 1}, guid, %{spell4_id: flask, target_id: guid, user_initiated: false})
+    TestHelpers.wait_until(fn -> has_aura?({@world_a, 1}, guid, flask) end)
+    ends = fn zone, guid -> for({_, %{spell4_id: ^flask} = aura} <- live_info(zone, guid).auras, do: aura.expires_at) end
+    [first] = ends.({@world_a, 1}, guid)
+
+    target = %{world_id: @world_b, position: {1.0, 2.0, 3.0}, rotation: {0.0, 0.0, 0.0}, source: :ship}
+    assert {:ok, _, state} = Teleport.teleport_to(state, target)
+    enter_world(state)
+    new = EntityId.player(character.id)
+    refute new == guid
+    TestHelpers.wait_until(fn -> has_aura?({@world_b, 1}, new, flask) end)
+    assert [second] = ends.({@world_b, 1}, new)
+    assert_in_delta second, first, 1_500
+  end
+
+  test "a logout during a world change leaves nothing of it for the next character",
+       %{character: character, state: state} do
+    state = log_in(state, character)
+    target = %{world_id: @world_b, position: {1.0, 2.0, 3.0}, rotation: {0.0, 0.0, 0.0}, source: :ship}
+    assert {:ok, _, state} = Teleport.teleport_to(state, target)
+    assert Map.has_key?(state.session_data, :pending_teleport)
+    # (it has the key when a spell of its own is on cooldown)
+    state = put_in(state.session_data[:carried_cooldowns], %{1 => 1})
+
+    state = Connection.leave_world(state, :logout)
+    for key <- [:pending_teleport, :carried_cooldowns, :in_world], do: refute(Map.has_key?(state.session_data, key))
+  end
+
   @tag class: 7
   test "active shared cooldown resets keep their original deadlines across a world transfer",
        %{character: character, state: state} do
