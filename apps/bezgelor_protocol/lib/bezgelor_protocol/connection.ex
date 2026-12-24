@@ -554,6 +554,25 @@ defmodule BezgelorProtocol.Connection do
 
   def handle_info({:teleport_to, location}, state), do: teleport(location, state)
 
+  # Finish sending the failed arrival's packets before sending the return.
+  # A logout or another map entry invalidates the queued request.
+  def handle_info(
+        {:failed_instance_entry, id, ref},
+        %{session_data: %{character_id: id, map_entry_ref: ref, entered_map_entry_ref: ref}} = state
+      )
+      when is_reference(ref) do
+    {_result, packets, state} = BezgelorWorld.Instances.exit_instance(state, :entry_failed)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
+  def handle_info({:failed_instance_entry, _, _}, state), do: {:noreply, state}
+
   # The player stepped into an instance portal the client offers no click for
   # (BezgelorWorld.Zone.PortalPads): used as a ClientEntityInteract on it would be.
   def handle_info({:use_portal, unit_id}, state) do
