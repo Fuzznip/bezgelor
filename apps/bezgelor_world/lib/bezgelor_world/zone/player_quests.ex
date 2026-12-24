@@ -1001,8 +1001,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     result = QuestLog.objective_update_unless_used(log(info), match?, {:kill, creature_id}, unit_key)
     {info, out} = run(info, :kill, creature_id, result)
 
-    # A step the defeat itself opened and that the same kill does too ("Listen to Deathbringer Kala" after
-    # defeating her, `ObjectiveRules.follow_on_kill?/1`): offered the kill once more.
+    # A step the kill itself opened and that the same kill does too ("Listen to Deathbringer Kala" after
+    # defeating her; "Destroy Trilius Pates" after a "Check on" he did not live to give,
+    # `ObjectiveRules.follow_on_kill?/1`): offered the kill once more.
     if ObjectiveRules.follow_on_unit?(creature_id) do
       follow_on? = fn quest_id, o -> ObjectiveRules.follow_on_kill?(o.id) and match?.(quest_id, o) end
       {info, more} = run(info, :kill, creature_id, QuestLog.objective_update_matching(log(info), follow_on?, {:kill, creature_id}))

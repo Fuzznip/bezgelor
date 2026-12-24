@@ -1585,7 +1585,7 @@ Within each area the most gameplay-relevant entries come first.
   runs out, the summoner leaves the zone, or (put into a creature's fight) that fight ends: the
   summoner evades and resets, dies or is gone. A creature with a **creature script** (an
   encounter) puts none: its script places its adds on its own timings and spots and clears them
-  on a reset, so its SummonCreature rows are left to it (one that only listens is named in
+  on a reset, so its SummonCreature rows are left to it (two that only listen are named in
   `Zone.Summons`). Where dataBits06 is a TelegraphDamage of the row's own spell (70 rows of 30 spells), the spot is that
   telegraph's, as the caster faces: Divide and Conquer (57345) brings its Spawnlings out 6 m ahead and 6 m to either
   side, as a retail recording shows (youtube ruuZRgLYlWQ, 15:38 to 15:40; GitHub #3150). The reading is derived: the ids
@@ -8324,6 +8324,35 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "Q5323 Holdout Flag Unit" (35363) 15 m from the idol. The units, their number and the ranges are ours (guess).
   Where: `scripts/strange_idol.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/strange_idol_test.exs`. Status: guess, not checked in a client.
+- **Check on him, then kill him: one fight does both steps** (2026-12-23, GitHub #3150). "Check on Trilius Pates" and
+  "Destroy Trilius Pates" (Light at the End 7674, 14423 and 14424), its Exile twin (8130, Moris Dustland) and "Check on
+  Furlo Gre" and "Defeat Corrupted Furlo Gre" (Viral Antibodies 9006): an ActivateEntity of count 1 over the very unit that
+  the next, sequential KillCreature step wants dead, with nothing on it to use. In the Exile twin of the last, Contamination
+  (8997, Lucy Lazarin), the first step is a KillCreature of the same unit too. The first death counted for the first step
+  alone, so he had to die twice. Now the first step is done once the unit fights and the player is within its reach, and the
+  death does the second; a death that finds the first step open does both. Basis: the client's spells "Aware" (72671, a
+  circle of 10 m, for 7674 and 8130) and "Lucy Aware" (69950, 8 m, for 8997 and 9006), whose effect is a signal to the
+  server's script, and three retail recordings (youtube ruuZRgLYlWQ 15:22 to 15:44, JKVI6a_HhBw 5:45 to 6:02, ZzX0FcLbWio
+  36:36 to 37:02): the step is done 0.5 to 1 s after the fight begins. A fourth (xZeLIMBL320, 2:17:18 to 2:17:43) shows
+  Viral Antibodies: the player shoots first, from about 25 m (the far end of Quick Draw's telegraph), the step is done with
+  that hit, and the quest with his one death. So whoever hits the unit has the step at once, from any distance, and who is
+  noticed by it has it within its reach. The **0.6 s** in that range, that a player who comes near later is looked for every
+  0.5 s, that 69950's reach is the corrupted Furlo's too, and that one death does both for a player who never came near are
+  ours. Such a unit can go for a player on its step who comes within **10 m**, whatever their level (72671's reach, taken
+  for all four; 69950 has 8 m), but not for one who is stealthed, behind the loading screen or immune to aggro: in
+  ruuZRgLYlWQ (15:30) Trilius, level 46, attacks a player of level 50 first, whom a creature four levels lower leaves alone
+  otherwise. The client's Creature2 table has no column for an aggro range. Trilius and Moris are held from the start of
+  Divide and Conquer (57345) to its last phase, **13.5 s** (the sum of its SpellPhase delays; the hold is set to **14 s**
+  and ends with the cast); its rows on them (136954, 136955) last 10 s from the end of the 2 s cast bar. In the recording he
+  is still under when he dies 5.7 s after going down. The lines of Trilius, Furlo and Lucy are the client's
+  (Creature2ActionText 470, 978 and 977, 100 %). Where: `ObjectiveRules.fight_steps/0`, `BezgelorWorld.Scripts.FightStep`.
+  Status: reference (the reach for the step of Trilius, Moris and Lucy, the lines), derived (the rule of the step, the 13.5
+  s), designed (the rest, among it the 10 m at which a unit goes for a player).
+- **The hidden alcoves of "Light at the End"** (2026-12-23, GitHub #2548; 17909 and 17910). Their marker is the cave's
+  mouth, the catch-all entry of their QuestDirection; they are done at the direction's first location, on the edge of the
+  alcove, within the usual 15 m. Three recordings have the step done on landing there. They are done as well beside the unit
+  inside (WorldLocation2 31574 and 39783), for a player who is in the alcove already with the step open. Where:
+  `designed_quest_areas.json`. Status: reference (the edge), derived (the second place), designed (the 15 m).
 - **The listening after Deathbringer Kala's defeat counts with the defeat** (2026-12-14, GitHub #2104). "Enemy at the
   Gates" (6373, Dominion) and its Exile twin (6175), Wilderrun: "Challenge and Defeat Deathbringer Kala" (9774 / 9618)
   is followed by "Listen to Deathbringer Kala at the Everpool Sanctum" (17957 / 17953, ActivateEntity, TargetGroup 8820

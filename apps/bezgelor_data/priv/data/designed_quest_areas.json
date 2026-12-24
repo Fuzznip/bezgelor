@@ -153,6 +153,22 @@
    "also": true,
    "provenance": "derived",
    "basis": "Fade from Black (level 11; issue 2746, report 3299): 'Find the Augmentation wing of the Recombination Complex' (EnterArea) has no marker, only QuestDirection 110, whose first two entries lie on the same floor (WorldZone 406): WorldLocation2 25459 (radius 25), the west wing, which the server takes as the place, and 25993 (radius 30), the east wing. Each wing holds four Holding Cell Monitors (32827) and one of each of the four Augmented creatures (32981 to 32984), the units of the quest's other steps. A player who entered the east wing found the same room and the step did not count until they crossed to the west one."
+  },
+  {
+   "objective_id": 17909,
+   "quest_id": 7674,
+   "world_locations": [44522, 31574],
+   "replace": true,
+   "provenance": "reference",
+   "basis": "Light at the End (Dominion, level 46; issue 2548, reports 3067, 3227, 3581, 3582): 'Enter the hidden alcove in the Ethereal Cavity' (EnterArea, data = TriggerVolume2 7183) has the marker 31567, the cave's mouth, 390 m from the alcove, where the step was done on the way out and never in the alcove. The marker is the last entry of its QuestDirection 2039 (any zone: the way in); the first, WorldLocation2 44522, is in the cave's own zone on the edge of the alcove, at the end of the climb. A recording of the quest on the retail servers (youtube ruuZRgLYlWQ, 15:22) has the step done on landing there. Derived: the second location, 31574, the first entry of the QuestDirection of the next two steps (751), 1.2 m from Trilius Pates inside the alcove, for a player who is in it already with the step open (report 3227, 21.6 m from the edge)."
+  },
+  {
+   "objective_id": 17910,
+   "quest_id": 8130,
+   "world_locations": [39780, 39783],
+   "replace": true,
+   "provenance": "reference",
+   "basis": "Light at the End (Exile), the twin of 17909: 'Enter the alcoves in the Ethereal Hollow' (EnterArea, data = TriggerVolume2 6004; issue 2548, report 3519) has the marker 39350, the cave's mouth, the last entry of its QuestDirection 2114, whose first is WorldLocation2 39780 on the edge of the alcove. Two recordings on the retail servers (youtube JKVI6a_HhBw, 5:45, and ZzX0FcLbWio, 36:36) have the step done on landing there. Derived: the second location, 39783, the first entry of the QuestDirection of the next two steps (670), 2 m from Moris Dustland inside the alcove, for a player who is in it already with the step open. Of the client's EnterArea objectives only these two have a marker that is their direction's catch-all entry and a flagged direction (questDirectionFlags 1)."
   }
  ]
 }

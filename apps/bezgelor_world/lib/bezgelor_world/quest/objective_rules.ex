@@ -592,7 +592,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @doc """
   Build the lookup tables below now (each reads a client table whole), not in the zone that first
   needs them: the touch collectables, the animation stand-ins, the inert steps, the expedition
-  success objectives and the emote commands.
+  success objectives, the emote commands and the steps a fight does (`fight_steps/0`).
   """
   @spec warm() :: :ok
   def warm do
@@ -604,6 +604,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     prime_event_success_objectives()
     BezgelorWorld.Quest.ContentSteps.veteran_adventure_steps()
     emote_ids(%{id: 0})
+    fight_steps()
     :ok
   end
 
@@ -924,15 +925,61 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
                          )
 
   @doc """
-  Is QuestObjective `objective_id` a step after a defeat that the defeating kill counts as well, once the
-  defeat has opened it (Enemy at the Gates' "Listen to Deathbringer Kala")?
+  Is QuestObjective `objective_id` a step that the kill which opened it does as well: one after a defeat (Enemy at the
+  Gates' "Listen to Deathbringer Kala"), or the kill after a "Check on" step (`fight_steps/0`)?
   """
   @spec follow_on_kill?(non_neg_integer()) :: boolean()
-  def follow_on_kill?(objective_id), do: objective_id in @follow_on_kills
+  def follow_on_kill?(objective_id),
+    do: objective_id in @follow_on_kills or Enum.any?(fight_steps(), fn {_unit, step} -> step.kill == objective_id end)
 
   @doc "Does a kill of `creature_id` count for a follow-on step (`follow_on_kill?/1`)?"
   @spec follow_on_unit?(non_neg_integer()) :: boolean()
-  def follow_on_unit?(creature_id), do: creature_id in @follow_on_units
+  def follow_on_unit?(creature_id), do: creature_id in @follow_on_units or is_map_key(fight_steps(), creature_id)
+
+  @doc """
+  Steps done by the start of a fight, by the creature fought: `%{creature id => %{quest:, open:, kill:}}`, with the
+  QuestObjective ids of the step and of the kill right after it. "Check on Trilius Pates" and "Destroy Trilius Pates"
+  (Light at the End 7674, 14423 and 14424, GitHub #3150; its Exile twin 8130, 14748 and 14749; "Check on Furlo Gre"
+  and "Defeat Corrupted Furlo Gre", Viral Antibodies 9006, 16568 and 16569): an ActivateEntity of count 1 whose
+  TargetGroup holds the very unit the next step, a sequential KillCreature of count 1, wants dead, and which offers
+  nothing to use (no activate spell). Three recordings of
+  7674 and 8130 on the retail servers show the first step done within about a second of the fight's start, and one
+  death doing the second (`BezgelorWorld.Scripts.FightStep`). Its kill counted for the first step alone, so it had to
+  die twice.
+
+  A unit killed before that credit comes (one blow), or by a group whose member never fought it, does both steps:
+  the kill still counts for the first (`matches?/3`) and is then offered to the second (`follow_on_kill?/1`).
+  """
+  @spec fight_steps() :: %{
+          non_neg_integer() => %{quest: non_neg_integer(), open: non_neg_integer(), kill: non_neg_integer()}
+        }
+  def fight_steps do
+    case :persistent_term.get({__MODULE__, :fight_steps}, nil) do
+      nil ->
+        quests = Store.list(:quests)
+        steps = build_fight_steps(quests)
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if quests != [], do: :persistent_term.put({__MODULE__, :fight_steps}, steps)
+        steps
+
+      steps ->
+        steps
+    end
+  end
+
+  defp build_fight_steps(quests) do
+    for quest <- quests,
+        quest_id = Map.get(quest, :id) || Map.get(quest, :ID),
+        {:ok, info} <- [BezgelorWorld.Quest.Info.get(quest_id)],
+        [%{type: @activate_entity, count: 1} = open, %{type: @kill_creature, count: 1, data: unit} = kill] <-
+          Enum.chunk_every(info.objectives, 2, 1, :discard),
+        flag?(kill, 0x02),
+        unit in BezgelorData.Paths.target_group_creatures(open.target_group),
+        {:ok, creature} <- [Store.get_creature_full(unit)],
+        no_activate_spell?(creature),
+        into: %{},
+        do: {unit, %{quest: quest_id, open: open.id, kill: kill.id}}
+  end
 
   # "Activate the Genetic Analysis Probe" (7753 objective 14398, 8075 objective 14588, Wilderrun): CompleteEvent
   # rows whose `data` 419 is the Hycrest Insurrection adventure (world 1149), which no step of these quests

@@ -6564,6 +6564,31 @@
    "role": "activate",
    "basis": "Ish'amel's Leaky Blimp, the Taxi of 10587's optional ride (step 21481, LocalizedText 763005), never captured, at the step's marker WorldLocation2 53134, 1.1 m from the first node of Spline2 22897, its route (vehicle_routes.json); facing along it.",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53701,
+   "entity_type": 10,
+   "position": [
+    1885.5,
+    -878.38,
+    381.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2082,
+   "display_info": 26829,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7674,
+   "role": "scenery",
+   "basis": "Trilius Pates's Journal, in the alcove of \"Light at the End\" (7674) beside Trilius (39407): Jabbithole's users saw it at (1885, 381), whole metres (Datacube creatures/10290 and 27351), and a recording on the retail servers has it there (youtube ruuZRgLYlWQ, 15:30 and 15:47). The capture has its Exile twin, Moris Dustland's Journal 53687, beside Moris, and not this one. Height: Trilius's, 10 m away; display: the twin's.",
+   "provenance": "reference"
   }
  ]
 }

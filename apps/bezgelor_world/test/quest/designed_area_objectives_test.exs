@@ -76,6 +76,7 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
       # (6570, 6571: The Final Showdown's chamber and lair, in place of the quest's marker in the mine.)
       # (16621, 17645, 17874, 17877: the Exanite Resonance Tower of The Game's Afoot and Endgame, #2742.)
       # (12591: the Webwood Queen's marker of Better, Faster, Stronger, d87daa83f.)
+      # (17909, 17910: the hidden alcoves of Light at the End, #2548.)
       assert Enum.sort(Map.keys(areas)) ==
                [
                  6570,
@@ -93,13 +94,15 @@ defmodule BezgelorWorld.Quest.DesignedAreaObjectivesTest do
                  17645,
                  17874,
                  17877,
+                 17909,
+                 17910,
                  18773,
                  18799,
                  18801
                ]
 
       for {id, a} <- areas do
-        assert a.provenance in ["derived", "guess"], "objective #{id}"
+        assert a.provenance in ["reference", "derived", "guess"], "objective #{id}"
         assert String.length(a.basis) > 80, "objective #{id}"
         assert a.world_locations != [] or a.zones != [], "objective #{id}"
         for l <- a.world_locations, do: assert({:ok, _} = Store.get_world_location(l))
