@@ -667,19 +667,18 @@ defmodule BezgelorWorld.Challenge do
   groups), so they get their own reverse index. A unit that a reward pane does not name
   can be in its group too (`own_objects/1`).
   """
-  def creature_groups(creature_id) do
-    index =
-      case :persistent_term.get({__MODULE__, :groups}, nil) do
-        nil ->
-          index = build_groups()
-          if map_size(index) > 0, do: :persistent_term.put({__MODULE__, :groups}, index)
-          index
+  def creature_groups(creature_id), do: Map.get(group_index().groups, creature_id, [])
 
-        index ->
-          index
-      end
+  defp group_index do
+    case :persistent_term.get({__MODULE__, :group_index}, nil) do
+      nil ->
+        index = build_groups()
+        if map_size(index.groups) > 0, do: :persistent_term.put({__MODULE__, :group_index}, index)
+        index
 
-    Map.get(index, creature_id, [])
+      index ->
+        index
+    end
   end
 
   defp build_groups do
@@ -712,15 +711,23 @@ defmodule BezgelorWorld.Challenge do
 
     members = for tg <- wanted, cid <- group_members(tg, groups, MapSet.new()), do: {cid, tg}
 
-    (members ++ own_objects(members))
-    |> Enum.reduce(%{}, fn {cid, tg}, acc -> Map.update(acc, cid, [tg], &[tg | &1]) end)
+    owners = own_objects(members)
+    added = Map.keys(owners) -- members
+
+    index =
+      Enum.reduce(members ++ added, %{}, fn {cid, tg}, acc ->
+        Map.update(acc, cid, [tg], &[tg | &1])
+      end)
+
+    %{groups: index, owners: owners}
   end
 
-  # The objects of an Item or Collect challenge that its reward pane leaves out: a unit with the activate spells of one
-  # of the pane's units, whose own `prerequisiteIdAnimState` reads that a challenge of the pane is active. On the
-  # client's tables these are two, and both are the second challenge's of a pane two challenges share: the Elemental
+  # A unit belongs to an Item or Collect challenge when it has the activate spells of a pane member and its
+  # `prerequisiteIdAnimState` reads that the challenge is active. Two such units are missing from their panes,
+  # both for the second challenge of a pane two challenges share: the Elemental
   # Heart 39656 of 661 (pane 5013 names 659's, 39638) and the Razorbeak Feathers 57150 of "Feather in Your Cap" (1084;
-  # pane 8712 names the camera 57145 of 1083). Only one Collect challenge runs at a time, so neither counts twice.
+  # pane 8712 names the camera 57145 of 1083). Keep the challenge ids for the listed objects too: a successful
+  # activation of the camera says nothing about whether it was offered for the running challenge.
   defp own_objects(members) do
     challenges =
       for c <- Store.list(:challenges),
@@ -740,14 +747,12 @@ defmodule BezgelorWorld.Challenge do
         acc -> Map.update(acc, spells, [tg], &Enum.uniq([tg | &1]))
       end
 
-    listed = MapSet.new(members)
-
     for c <- Store.list(:creatures_full),
         offered_when(c) > 0,
         tg <- Map.get(uses, activate_spells(c), []),
-        not MapSet.member?(listed, {row_id(c), tg}),
-        Enum.any?(challenges[tg], &offered_for?(offered_when(c), &1)),
-        do: {row_id(c), tg}
+        [_ | _] = ids <- [Enum.filter(challenges[tg], &offered_for?(offered_when(c), &1))],
+        into: %{},
+        do: {{row_id(c), tg}, ids}
   end
 
   defp offered_when(c), do: Map.get(c, :prerequisiteIdAnimState) || 0
@@ -1233,7 +1238,7 @@ defmodule BezgelorWorld.Challenge do
           not Map.has_key?(s.active, id),
           info = info(id),
           info != nil,
-          takes_use?(info, groups) or cid in info.labelled,
+          takes_use?(info, cid, groups) or cid in info.labelled,
           do: id
 
     cond do
@@ -1253,13 +1258,14 @@ defmodule BezgelorWorld.Challenge do
 
   defp use_log(_s, _what, _counted), do: []
 
-  defp takes_use?(%{type: t, reward_pane: tg}, groups)
+  # Without a challenge-specific prerequisite, membership in the pane suffices.
+  defp takes_use?(%{id: id, type: t, reward_pane: tg}, cid, groups)
        when t in [@type_item, @type_collect] and tg > 0,
-       do: tg in groups
+       do: tg in groups and id in Map.get(group_index().owners, {cid, tg}, [id])
 
-  defp takes_use?(%{type: @type_checklist, target: tg}, groups), do: tg in groups
-  defp takes_use?(%{type: @type_general} = info, groups), do: general_use?(info, groups)
-  defp takes_use?(_info, _groups), do: false
+  defp takes_use?(%{type: @type_checklist, target: tg}, _cid, groups), do: tg in groups
+  defp takes_use?(%{type: @type_general} = info, _cid, groups), do: general_use?(info, groups)
+  defp takes_use?(_info, _cid, _groups), do: false
 
   # Trench Battlefield: an invader counts whoever kills it, a turret too, which the plug's script counts
   # (Scripts.Housing.TrenchBattlefield).
@@ -1285,8 +1291,8 @@ defmodule BezgelorWorld.Challenge do
        when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
 
   # A challenge object is used, not killed (Pilfering Pearls: the Seaspine Mollusk, bez-8brj).
-  defp counts?(%{type: t, reward_pane: tg}, {:activate, _cid, groups})
-       when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
+  defp counts?(%{type: t, reward_pane: tg} = info, {:activate, cid, groups})
+       when t in [@type_item, @type_collect] and tg > 0, do: takes_use?(info, cid, groups)
 
   # A pane-less Collect challenge: the use of its collectable (`collect_creatures/1`).
   defp counts?(%{type: @type_collect, collect: [_ | _] = creatures}, {:activate, cid, _groups}),
