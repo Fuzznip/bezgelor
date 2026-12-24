@@ -397,7 +397,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     state =
       Enum.reduce(removed, state, fn index, st ->
         {_key, guids} = Map.fetch!(have, index)
-        Enum.reduce(guids, st, &ScriptHooks.despawn_unit(&2, &1, effect))
+        Enum.reduce(guids, st, &ScriptHooks.despawn_brood(&2, &1, effect))
       end)
 
     kept = Map.drop(have, removed)
@@ -435,6 +435,31 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   end
 
   def sync_challenge_units(state, _effect), do: state
+
+  @doc """
+  Player `guid` began plug challenge `id` without the unit whose use starts it: with the client's Start or Retry
+  button, or by a group member's share. The units of the plot the player stands on, one of each kind, are signalled
+  `:challenge_started` (`%{player: guid, challenge: id}`), and that unit's script brings the minigame as its use would.
+  """
+  @spec challenge_started(map(), non_neg_integer(), pos_integer(), function()) :: map()
+  def challenge_started(state, guid, id, effect) do
+    with %{position: {_, _, _} = at} <- state.entities[guid],
+         {index, _plot} <-
+           Enum.find(challenge_plots(state), fn {_index, %{area: area, challenges: ids}} ->
+             id in ids and PlugChallenges.inside?(area, at)
+           end),
+         {_key, guids} <- get_in(state, [:housing, :challenge_units, index]) do
+      units = for unit <- guids, %{entity: %{creature_id: kind}} <- [state.zone_creatures.creatures[unit]], do: {kind, unit}
+
+      units
+      |> Enum.uniq_by(&elem(&1, 0))
+      |> Enum.reduce(state, fn {_kind, unit}, st ->
+        ScriptHooks.signal_unit(st, unit, :challenge_started, %{player: guid, challenge: id}, effect)
+      end)
+    else
+      _ -> state
+    end
+  end
 
   # -- who may harvest, and the split ---------------------------------------------------
 

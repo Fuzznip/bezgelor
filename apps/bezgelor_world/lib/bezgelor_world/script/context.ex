@@ -201,6 +201,10 @@ unit the player already used (a taken flag) checks this before acting on the pla
   def challenge(%__MODULE__{z: z}, guid, challenge_id),
     do: BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id)
 
+  @doc "The challenges of the housing plugs `position` is on (`BezgelorWorld.Zone.HousingPlugs.challenges_at/2`)."
+  def plug_challenges(%__MODULE__{z: z}, position),
+    do: BezgelorWorld.Zone.HousingPlugs.challenges_at(z, position)
+
   @doc "The `script_data` the owner creature was spawned with (`{:spawn, ...}`'s option), or nil."
   def spawn_data(%__MODULE__{owner: guid, z: z}) when is_integer(guid) do
     case get_in(z, [Access.key(:zone_creatures), Access.key(:creatures), guid]) do

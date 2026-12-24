@@ -162,8 +162,20 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
 
   # -- client -----------------------------------------------------------------------------------
 
-  @doc "ClientChallengeChoice."
-  def choice(state, guid, %{challenge_id: id, choice: choice}, effect) do
+  @doc """
+  ClientChallengeChoice. A housing plug's challenge that begins this way has its plot's units told
+  (`HousingPlugs.challenge_started/4`): their scripts bring its minigame.
+  """
+  def choice(state, guid, %{challenge_id: id} = msg, effect) do
+    ran? = running(state, guid, id) != nil
+    state = chosen(state, guid, msg, effect)
+
+    if not ran? and running(state, guid, id) != nil,
+      do: HousingPlugs.challenge_started(state, guid, id, effect),
+      else: state
+  end
+
+  defp chosen(state, guid, %{challenge_id: id, choice: choice}, effect) do
     update(state, guid, effect, fn p, now ->
       ctx = ctx(state, guid, p)
 
