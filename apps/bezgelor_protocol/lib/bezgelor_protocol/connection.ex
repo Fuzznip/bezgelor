@@ -588,13 +588,21 @@ defmodule BezgelorProtocol.Connection do
 
   # The player boarded a quest vehicle with a route (BezgelorWorld.VehicleRoutes): the zone
   # asks for its flight, flown as a taxi's (BezgelorProtocol.TaxiFlight). Already flying: nothing.
-  def handle_info({:vehicle_route, flight}, state) do
+  # Only the map that offered the seat can start the ride. A loading player
+  # has no unit to board, and the next map can already have a different unit.
+  def handle_info(
+        {:vehicle_route, %{map_entry_ref: ref} = flight},
+        %{session_data: %{map_entry_ref: ref, entered_map_entry_ref: ref, entity_guid: guid} = session} = state
+      )
+      when is_reference(ref) and is_integer(guid) and not is_map_key(session, :pending_teleport) do
     run_flight(state, fn ->
       if BezgelorProtocol.TaxiFlight.flying?(state.session_data),
         do: {[], state},
         else: BezgelorProtocol.TaxiFlight.start(state, flight)
     end)
   end
+
+  def handle_info({:vehicle_route, _flight}, state), do: {:noreply, state}
 
   # A taxi flight's timers (hop end, position tick): see BezgelorProtocol.TaxiFlight.
   def handle_info({:taxi_flight, _ref, _event} = msg, state) do
