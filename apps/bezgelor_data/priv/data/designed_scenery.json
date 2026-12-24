@@ -6564,6 +6564,156 @@
    "role": "activate",
    "basis": "Ish'amel's Leaky Blimp, the Taxi of 10587's optional ride (step 21481, LocalizedText 763005), never captured, at the step's marker WorldLocation2 53134, 1.1 m from the first node of Spline2 22897, its route (vehicle_routes.json); facing along it.",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38467,
+   "entity_type": 10,
+   "position": [
+    1536.6,
+    -1528.75,
+    -4266.84
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    -1.570796
+   ],
+   "area_id": 2081,
+   "display_info": 27415,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "Fist of Azrion Exit Console, never captured: Jabbithole's users saw it in this square metre; on the zone's exit marker WorldLocation2 31082, on the wall of the client's map there and turned to face away from it; its height over the marker is that of its captured twin in the department (38481, 1.8 m)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 46792,
+   "entity_type": 10,
+   "position": [
+    2036.57,
+    -1528.5,
+    -4266.77
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    -1.570796
+   ],
+   "area_id": 2309,
+   "display_info": 27725,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "Widowmaker Exit Console, never captured: Jabbithole's users saw it in this square metre; on the zone's exit marker WorldLocation2 32448, on the wall of the client's map there and turned to face away from it; its height over the marker is that of its captured twin in the department (46797, 1.6 m); upright, as recording iut8KFnDgkQ (2015) shows it at 12:50",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38482,
+   "entity_type": 10,
+   "position": [
+    1255.0,
+    -1424.1,
+    -4133.65
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -1.570796
+   ],
+   "area_id": 2448,
+   "display_info": 27415,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "Department YYZ Entry Console, never captured: Jabbithole's users saw it in this square metre; at WorldLocation2 32789, on the wall of the client's map there and turned to face away from it; its height over the marker is that of its captured twin in the department (38481, 1.8 m)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 46796,
+   "entity_type": 10,
+   "position": [
+    1754.32,
+    -1423.2,
+    -4133.77
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -3.141593
+   ],
+   "area_id": 2513,
+   "display_info": 27725,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "Department 5150 Entry Console, never captured: Jabbithole's users saw it in this square metre; at WorldLocation2 42002, on the wall of the client's map there and turned to face away from it; its height over the marker is that of its captured twin in the department (46797, 1.6 m); lying, as recording iut8KFnDgkQ (2015) shows it at 0:46",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58720,
+   "entity_type": 10,
+   "position": [
+    1255.02,
+    -1426.261,
+    -4136.613
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2448,
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "'Teleporter - Fist of Azrion', the pad before the Department YYZ console, on WorldLocation2 30497. The department's own end is a prop of the client's map (prp_quest_teleporter_000); this end has none.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 58720,
+   "entity_type": 10,
+   "position": [
+    1754.558,
+    -1426.261,
+    -4137.417
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2513,
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 0,
+   "role": "door",
+   "basis": "The pad before the Department 5150 console, on WorldLocation2 38044: recording iut8KFnDgkQ (2015) shows it at 0:46 and at 10:59. The client names its unit for the Fist of Azrion only; the same unit is taken for the twin ship.",
+   "provenance": "derived"
   }
  ]
 }

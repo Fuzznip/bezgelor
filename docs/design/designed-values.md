@@ -11482,12 +11482,24 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   62159 ("Teleport FROM Exile War Room", 71918) to 46290, the Pilgrim's Promenade entry of the directions into the
   War Room; and the Dusty Vending Machine of "Painting a Picture" 5373 (22832, "Micro Entrance") into Viscera
   Enclave, 20732, and back by the Enclave Exit 22833 to 7981's marker 16478. Each unit has one spawn, and none is
-  housing content. No quest gate. Not adopted: the Fist of Azrion and Widowmaker entry consoles (38466, 46791) do
-  not pair with the Department YYZ and 5150 exit consoles (38481, 46797): those lead to the departments' entry
-  consoles inside the ships (38482, 46796), and the ships' main decks (WorldZone 2081, 2309) have no captured spawns
-  at all, so an entrance would land players in an empty ship with no way out. Provenance derived (markers, units and
+  housing content. No quest gate. The Fist of Azrion and Widowmaker consoles followed ("the crashed
+  ships of Western Grimvault", below). Provenance derived (markers, units and
   pairings are the client's and the capture's; no table names the trip). Where: `objective_teleports.json`
   (hand-written entries), `ObjectiveTeleports.exit_unit/2`, `Zone.QuestDoorsTest`. Status: designed.
+- **Objective teleports: the crashed ships of Western Grimvault, in and out** (2026-12-24, reports 3045 and 3549, issues
+  2536 and 3267). Eight consoles whose prompts ("Enter the Widowmaker?") are Activate only: into and out of the Fist of
+  Azrion (38466, 38467) and the Widowmaker (46791, 46792), and between each ship's sick bay and the department behind it
+  (YYZ 38482, 38481; 5150 46796, 46797). Here the landing is not the zone's exit marker, which lies on the wall under the
+  exit console, but the client's second point beside each console, which no other table names: 30459 and 32610 on the
+  gangways, 30492, 38045, 30497 and 38044 on the teleporters. Two recordings of the live game show players arrive on
+  30459, 32610 and 38044, facing as those rows do; the other three follow by the same pattern. The ways out of the ships
+  land on the entrance steps' markers 32779 and 38258. No quest gate.
+  The captures lack the four consoles inside the ships. Each stands where Jabbithole's users saw it, on its marker's
+  wall, as high over the marker as its captured twin in the department (1.8 m and 1.6 m); how each is turned round its
+  own axis is that twin's, but for the Widowmaker's exit console, which the recording shows upright. The teleporter
+  before each department console is Creature2 58720 ("Teleporter - Fist of Azrion"), taken for the Widowmaker too; the
+  departments' ends are props of the client's map. Where: `objective_teleports.json` (hand-written entries),
+  `designed_scenery.json`, `Zone.QuestDoorsTest`. Status: derived; the consoles' heights and turns not yet seen in a client.
 - **Objective teleports: the transfer pods of the Abandoned XAS Research Cave** (2026-12-15, player reports 2377 and
   2435). "Reclaiming the Lower Levels" 5349 repairs power controls (Creature2 22858) in the cave's sealed part;
   the two Localized Matter Transfer Pods (22819 outside, 22820 inside, captured 11.6 m apart) cast Spell4 1817, which
