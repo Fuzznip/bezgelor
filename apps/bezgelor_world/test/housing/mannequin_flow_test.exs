@@ -455,6 +455,25 @@ defmodule BezgelorWorld.Housing.MannequinFlowTest do
     assert Inventory.get_currency(ctx.owner.id, :gold) == 10
   end
 
+  test "a stale mannequin save cannot spend or announce credits", ctx do
+    unlock(ctx.account.id, ctx.owner, [@chest], [1])
+    %{state: state, key: key, rid: rid, id: id} = with_mannequin(ctx)
+    price = CostumeRules.channel_cost(14, 1, 0, 0.35)
+    assert price > 0
+    {:ok, _} = Inventory.modify_currency(ctx.owner.id, :gold, price + 10)
+    before = Inventory.get_currency(ctx.owner.id, :gold)
+    :ok = Db.update_decor(rid, [{id, %{decor_type: 0}}])
+    crated = stored(rid, id)
+    flush(key)
+
+    save(state, id, 0, %{0 => {@chest, [@ramp_a, 0, 0]}})
+    assert save_result(owner_gets(:server_costume_save_result)) == 12
+    assert Inventory.get_currency(ctx.owner.id, :gold) == before
+    assert stored(rid, id) == crated
+    refute_received {:"$gen_cast", {:send_packet, :server_combat_reward, _}}
+    refute_received {:"$gen_cast", {:send_packet, :server_costume, _}}
+  end
+
   describe "service tokens for mannequin dyes" do
     setup ctx do
       previous = Application.fetch_env(:bezgelor_world, :storefront_mode)
