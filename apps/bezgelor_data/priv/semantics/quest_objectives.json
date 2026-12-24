@@ -1409,7 +1409,17 @@
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs"
    ],
-   "special_cases": [],
+   "special_cases": [
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/giver_counts.ex",
+     "match": "@quests",
+     "ids": [
+      5265
+     ],
+     "issue": "#3318",
+     "reason": "The Poison Barrel that gives Little Barrels of Death (5265) counts for its step as the quest is accepted, as a recording of the live game shows (2014-10-03). The cage that gives Release the Hounds (4948, type 12) does not count on its recording. No rule that tells such quests apart is known."
+    }
+   ],
    "next_experiment": "Client test: watch the tracker of 'Burn Skeech' while activating (count or checklist?).",
    "coverage": "an :activate of a member of TargetGroup `data` matches"
   },

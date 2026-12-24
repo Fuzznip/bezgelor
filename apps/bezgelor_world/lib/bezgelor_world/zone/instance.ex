@@ -2565,10 +2565,14 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:quest_accept, guid, quest_id, location, bag_index}, state) do
-    {:noreply,
-     update_quests(state, guid, fn info, entity ->
-       PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info), bag_index)
-     end)}
+    before = quest_state_of(state, guid, quest_id)
+
+    state =
+      update_quests(state, guid, fn info, entity ->
+        PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info), bag_index)
+      end)
+
+    {:noreply, count_giver(state, guid, quest_id, before)}
   end
 
   def handle_cast({:quest_share, guid, quest_id}, state) do
@@ -11274,6 +11278,34 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
     else
       _ -> state
+    end
+  end
+
+  # The unit that gave the player the quest just now counts for its step (`Quest.GiverCounts`). The accept does not name
+  # the unit: it is the nearest giver of the quest in the reach of the client's dialog (6 m, `Quest.ClientActivation`,
+  # and 2 m for a player who moved on since).
+  @giver_reach 8.0
+  defp count_giver(state, guid, quest_id, before) do
+    accepted = QuestLog.state(:accepted)
+
+    with true <- BezgelorWorld.Quest.GiverCounts.counts?(quest_id),
+         true <- before != accepted and quest_state_of(state, guid, quest_id) == accepted,
+         %Entity{position: position} <- state.entities[guid],
+         [_ | _] = givers <-
+           state.zone_creatures
+           |> Creatures.in_range(position, @giver_reach, false, now())
+           |> Enum.filter(&(quest_id in Relations.given_by(creature_id_of(&1) || 0))) do
+      nearest = Enum.min_by(givers, &distance(&1.entity.position, position))
+      use_unit(state, guid, nearest.entity.guid)
+    else
+      _ -> state
+    end
+  end
+
+  defp quest_state_of(state, guid, quest_id) do
+    case state.player_info[guid] do
+      %{quests: %QuestLog{} = log} -> QuestLog.quest_state(log, quest_id)
+      _ -> nil
     end
   end
 
