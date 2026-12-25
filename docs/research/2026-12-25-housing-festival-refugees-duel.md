@@ -10,7 +10,7 @@ picture was taken. A place read that way is good to a metre or two.
 
 ## Arborian Festival (HousingPlugItem 549, world 3442)
 
-"Celebrate like the Aurin of lost Arboria. Provides food and a place to dance or decorate!"
+The plug's tooltip (text 741335) promises a festival of the Aurin with food and a place to dance.
 
 | Unit (Creature2) | What the client says | Where, from the plot's centre |
 |---|---|---|
@@ -19,11 +19,11 @@ picture was taken. A place read that way is good to a metre or two.
 | Arborian Portal Visual (72947) | A disc of green light 10 m across | In that frame, which the cell leaves empty |
 | Arborian Vittles Cart (72946) | "Collect", 2 s, "Collecting", within 5 m | The food cart, (-10.5, 4.2), which the cell draws |
 | Arborian Revelers (72948, 72949) | Lines on the party | On and about the round floor before the stage: a picture shows some seven Aurin there |
-| Drunk ones (72959, 72960) | "Let me shleep" | Our choice: by the pillows behind the floor |
+| Drunk ones (72959, 72960) | Text 741565: they want to sleep | Our choice: by the pillows behind the floor |
 | Matria Sagebloom (72950) | No lines | Our choice: dancing among the others |
 | Veggie sprouts (72954 to 72956) | "Dance!", "Jump!" | Our choice: about the floor |
-| Evacuation Notice (72952) | "Evacuate the Aurin from your plot?", yes or no | Our choice: the empty shelf of the platform by the way in |
-| Assembly Notice (72953) | "Assemble some Aurin for a festival?", yes or no | The same shelf |
+| Evacuation Notice (72952) | Whether to send the Aurin away (text 741401), yes or no | Our choice: the empty shelf of the platform by the way in |
+| Assembly Notice (72953) | Whether to call them for one (text 741403), yes or no | The same shelf |
 
 **The notices are no quest.** Only the residence's owner is shown them, and each asks one question: they send the Aurin away, so
 that the plot can be decorated, and call them back. The Pumera Matriarch Den's ward and lure do the same, and the festival
@@ -32,15 +32,15 @@ works as they do: one notice at a time, and the residence keeps the answer.
 **The gate and the portal** are a room under the plot, as the Protostar Mini-House and two others have one
 (`Zone.HousingRooms`).
 
-**The food.** The client names no item. Our choice is one Aurin Sweetbread ("A loaf of sweetbread made from organic
-produce.") a minute for each player: the client has two foods with the Aurin's name, both called so, and this is the one
+**The food.** The client names no item. Our choice is one Aurin Sweetbread (its tooltip is text
+218134) a minute for each player: the client has two foods with the Aurin's name, both called so, and this is the one
 for every level (Item2 14621; 29553 is a crafted meal of level 50).
 
 **Left out.** The sprouts have no dance of their own in their models, so they stand.
 
 ## Arcterra Refugee Camp (HousingPlugItem 552, world 3447)
 
-"Help out some crash survivors at a frozen refugee camp."
+The plug's tooltip (text 742220) speaks of crash survivors in a frozen camp.
 
 The camp's units belong to a quest, "Snowbound Survivors" (Quest2 10484): level 14, for both factions, once a day, in the
 housing zone. The client's tables hold all of it:
@@ -70,7 +70,7 @@ The notices of the Arborian Festival belong to no quest.
 
 ## Dueling Arena (HousingPlugItem 356, world 1985)
 
-"Challenge a friend to a duel in your very own duel pit!"
+The plug's tooltip (text 407137) speaks of a pit of one's own to duel a friend in.
 
 Three recordings of 2014 show it in use: [a walk through the arena](https://www.youtube.com/watch?v=31kQwZHcysA),
 [players in the pit](https://www.youtube.com/watch?v=O96UIFvcPFw) and
@@ -80,12 +80,12 @@ Three recordings of 2014 show it in use: [a walk through the arena](https://www.
 |---|---|
 | Both gates stand open while nobody fights, are shut in the duel and open again at its end | Dueling Arena Gate (Creature2 42282, 42359); a condition of theirs reads whether the player is in a duel |
 | At a gate the client offers something to press | Spell4 1545, "Entering the Ring", within 5 m |
-| In the pit the tracker says "Dueling Pit: Enter the Dueling Pit", waiting for one more. Outside it says nothing | PublicEvent 379, objective 1456, a count of 2 |
-| With two in the pit: "Start dueling!", from 1:00 | Objective 1464, 60 s |
+| In the pit the tracker says "Dueling Pit" and to enter it (text 389121), waiting for one more. Outside it says nothing | PublicEvent 379, objective 1456, a count of 2 |
+| With two in the pit: to start (text 391627), from 1:00 | Objective 1464, 60 s |
 | The challenge is the ordinary duel's, with its question and its five seconds | |
-| In the duel: "Duel your opponent", from 5:00 | Objective 1460, 300 s |
-| After it: "Get ready for the next duel", from 1:00 | PublicEvent 375, objective 1459, 60 s |
-| At the end of the duel: the achievement "Pit Fighter" and its title | Achievement 4993, "You fought a duel in housing Duel Pit" |
+| In the duel: to fight (text 389321), from 5:00 | Objective 1460, 300 s |
+| After it: to get ready for another (text 389319), from 1:00 | PublicEvent 375, objective 1459, 60 s |
+| At the end of the duel: the achievement "Pit Fighter" and its title | Achievement 4993, text 544037 |
 
 All of this works the same way now. The duel itself is the server's ordinary duel.
 
@@ -99,5 +99,5 @@ gate is A is our choice too.
 **No challenge.** The plug has the plug type of those with a challenge, but none of the housing challenges names it. Two of
 them (741 and 744) have no text at all and name nothing of the arena.
 
-**Left out.** The effect "PvP - Dueling Tracker" (Spell4 45948, "You are dueling.") has no counterpart in the recordings and is
+**Left out.** The effect "PvP - Dueling Tracker" (Spell4 45948, text 433871) has no counterpart in the recordings and is
 not cast. What the original did when one of the times ran out is not known: here the time starts again and nothing ends.

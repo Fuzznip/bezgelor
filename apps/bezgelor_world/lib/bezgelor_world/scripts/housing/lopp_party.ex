@@ -16,8 +16,7 @@ defmodule BezgelorWorld.Scripts.Housing.LoppParty do
   alias BezgelorWorld.Script.Context
 
   @chief 42_373
-  # "Welcome to Glitterseek shine festival, Lopp and big friends!", "Today, Lopp celebrate many shinies found by
-  # Glitterseek treasure hunters and far traders!", "Eat, dance, and play traditional shiny vind chase!"
+  # Text ids: he greets Lopps and big friends, says what is celebrated, and bids them eat, dance and chase the vinds.
   @speech [389_602, 389_603, 389_611]
   @line_ms 8_000
   @pause_ms 60_000
