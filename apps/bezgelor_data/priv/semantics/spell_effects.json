@@ -6666,6 +6666,31 @@
           "reason": "Preparation's channel casts its Proxy Buff of the same tier when it has run in full or the player ends it early, which only its tooltips say (463323, 514962-514976); no row casts it"
         },
         {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@hit_links",
+          "ids": [
+            27668,
+            27669,
+            52216,
+            52217,
+            38940,
+            23700,
+            42872
+          ],
+          "issue": "#2911",
+          "reason": "A landed hit of Quick Draw's damage spells (27668, 27669, 52216, 52217) casts its Swiftness (38940) from Tier 4, and one of Frenzy's (23700) its Defense (42872) at Tier 8 (text 514857). Only their tooltips say so and no reachable client row casts either, so a rule would need the client's link from an ability's tier to its buff"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@hit_channel_buffs",
+          "ids": [
+            59832,
+            42872
+          ],
+          "issue": "#2911",
+          "reason": "Tier 8 Frenzy's Defense (42872) has no duration of its own and its tooltip (514857) gives it \"while channeling\", so it is taken off when the channel (59832) ends; no client row links the two"
+        },
+        {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
           "match": "@tiered_stealth_bases",
           "ids": [

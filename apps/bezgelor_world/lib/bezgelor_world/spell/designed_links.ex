@@ -163,6 +163,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Tier 8 Frenzy (Spell4 59832, Stalker, issue 2911): text 514857 says "Landing a hit on a foe
+      grants a Defense: Increases Deflect Chance by `$(eff=97831.data03pct)` while channeling", the
+      one row of "Stalker - Frenzy - Deflect Buff" (42872), on its caster and until removed. The one
+      row that casts it is that of "Frenzy - Deflect Buff Proxy" (39657), which no row casts. Cast on
+      the caster when a pulse's damage spell (59840) lands on a foe (`on_hit/1`), and taken off when
+      the channel ends, however it ends (`hit_channel_buff/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -282,8 +289,22 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def on_cast(spell4), do: Map.get(@cast_links, Map.get(spell4, :id), [])
 
   # Spell4Base => `{tier index, spell}`, from that tier index up (5 is the displayed Tier 4, 9 is
-  # Tier 8). Quick Draw's damage spells (Impact Right and Left, normal and surged) => its Swiftness.
-  @hit_links Map.new([27_668, 27_669, 52_216, 52_217], &{&1, [{5, 38_940}]})
+  # Tier 8). Quick Draw's damage spells (Impact Right and Left, normal and surged) => its Swiftness;
+  # Frenzy's => its Defense.
+  @hit_links [27_668, 27_669, 52_216, 52_217]
+             |> Map.new(&{&1, [{5, 38_940}]})
+             |> Map.put(23_700, [{9, 42_872}])
+
+  # A channel (Spell4) => the buff its hits give for as long as it runs (Tier 8 Frenzy's Defense).
+  @hit_channel_buffs %{59_832 => 42_872}
+
+  @doc "The Spell4 the hits of this channel give, which goes when the channel ends, or nil."
+  @spec hit_channel_buff(map()) :: non_neg_integer() | nil
+  def hit_channel_buff(spell4), do: Map.get(@hit_channel_buffs, Map.get(spell4, :id))
+
+  @doc "Is `spell4_id` a buff given only while the channel that casts it runs (`hit_channel_buff/1`)?"
+  @spec hit_channel_buff?(non_neg_integer()) :: boolean()
+  def hit_channel_buff?(spell4_id), do: spell4_id in Map.values(@hit_channel_buffs)
 
   @doc """
   Spell4 ids to cast on the caster when an execution of a Spell4 has landed damage on a unit: once,
