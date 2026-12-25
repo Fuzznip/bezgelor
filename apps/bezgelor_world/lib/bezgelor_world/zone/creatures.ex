@@ -1924,7 +1924,8 @@ defmodule BezgelorWorld.Zone.Creatures do
         do: CreatureCombat.held(c, now),
         else: c
 
-    c = Enum.reduce(events, c, &match_threat(&1, &2, now, eligible_threat?))
+    listed? = &(eligible_threat?.(&1) or living_pet?(cs, &1))
+    c = Enum.reduce(events, c, &match_threat(&1, &2, now, eligible_threat?, listed?))
     c = Enum.reduce(events, c, &taunt_aggro(&1, &2, now, eligible_threat?))
     %{put(cs, c) | aura_holders: MapSet.put(cs.aura_holders, guid)}
   end
@@ -1938,12 +1939,17 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   defp walks_on?(_c, _events), do: false
 
-  defp match_threat({:added, %{threat_match: true, caster_guid: caster}}, c, now, eligible_threat?) do
+  # A pet on a creature's list: the Geist that took its owner's threat (`take_threat/5`).
+  defp living_pet?(cs, guid),
+    do: match?(%{spawn_def: %{pet: _}, ai: %{state: state}} when state != :dead, cs.creatures[guid])
+
+  # `caster` gets the highest threat of those on the list that `listed?` lets count.
+  defp match_threat({:added, %{threat_match: true, caster_guid: caster}}, c, now, eligible_threat?, listed?) do
     # Dead or departed players may still be listed until the next creature tick.
     if caster != c.entity.guid and eligible_threat?.(caster) do
       highest =
         Enum.reduce(c.ai.threat_table, 0, fn {guid, threat}, highest ->
-          if threat > highest and eligible_threat?.(guid), do: threat, else: highest
+          if threat > highest and listed?.(guid), do: threat, else: highest
         end)
 
       if highest > 0 do
@@ -1958,7 +1964,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  defp match_threat(_event, c, _now, _eligible_threat?), do: c
+  defp match_threat(_event, c, _now, _eligible_threat?, _listed?), do: c
 
   # A Taunt puts its caster on the threat list: Code Red deals no damage, so the Engineer was not on it, an idle
   # creature ignored the Taunt, and a fighting one forgot them as it ended. In a fight the caster joins at the

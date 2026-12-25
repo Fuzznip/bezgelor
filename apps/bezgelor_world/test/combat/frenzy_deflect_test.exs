@@ -114,6 +114,15 @@ defmodule BezgelorWorld.Combat.FrenzyDeflectTest do
     refute defense?(ctx)
   end
 
+  test "the Stalker's death in the channel ends the Defense", ctx do
+    start(ctx, @tier8)
+    eventually(fn -> defense?(ctx) end, 1_500, "a landed hit gave no Defense")
+    assert {:ok, :killed} = Instance.death_admin(ctx.zone, ctx.player, :kill)
+    eventually(fn -> not defense?(ctx) end, 1_000, "the Defense outlived the Stalker")
+    Process.sleep(600)
+    refute defense?(ctx)
+  end
+
   # The other ends of a cast, on the caster alone: each takes the Defense off.
   describe "a channel that ends early takes the Defense off:" do
     for {name, result} <- [{"crowd control", 0x101}, {"death", 0x39}, {"a change of world", 0x22}] do

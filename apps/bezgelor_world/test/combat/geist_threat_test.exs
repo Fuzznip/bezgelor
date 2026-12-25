@@ -104,6 +104,39 @@ defmodule BezgelorWorld.Combat.GeistThreatTest do
     refute Map.has_key?(threat(zone, npc), geist)
   end
 
+  test "a taunt that matches the highest threat matches the Geist's", ctx do
+    %{zone: zone, esper: esper, npc: npc} = ctx
+
+    warrior =
+      enter_player(zone, 2,
+        class: @warrior,
+        position: ahead(@pos, 0.0, 10.0),
+        yaw: :math.pi(),
+        level: 50,
+        health: 100_000_000,
+        report: false
+      )
+
+    # (far more than Atomic Surge does itself)
+    {:ok, :damaged, _} = Instance.damage_creature(zone, npc, esper, 40_000_000)
+    geist = summon(zone, esper, @geist_t8)
+
+    eventually(
+      fn -> target(zone, npc) == geist end,
+      3_000,
+      "the creature does not turn to the Geist"
+    )
+
+    # Atomic Surge
+    cast(zone, warrior, 18_578, npc)
+
+    eventually(
+      fn -> (threat(zone, npc)[warrior] || 0) >= 30_000_000 end,
+      3_000,
+      "the Warrior has #{threat(zone, npc)[warrior]}, the Geist #{threat(zone, npc)[geist]}"
+    )
+  end
+
   test "Tier 7 takes no threat", ctx do
     %{zone: zone, esper: esper, npc: npc} = ctx
     geist = summon(zone, esper, @geist_t7)
