@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Zone.EmissaryLairTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules, QuestLog}
+  alias BezgelorWorld.Stuck.{Chat, Cooldowns}
   alias BezgelorWorld.Zone.Instance
 
   @quest 5263
@@ -182,5 +183,40 @@ defmodule BezgelorWorld.Zone.EmissaryLairTest do
     say_yes(id, @boyd_inside)
     assert_moved_to(15_882)
     assert eventually(fn -> state(id) == 2 end, 4_000), inspect(objectives(id))
+  end
+
+  test "/c stuck inside the lair takes the player to a Holo-Crypt above ground", %{id: id} do
+    previous = Application.get_env(:bezgelor_world, :stuck)
+    Application.put_env(:bezgelor_world, :stuck, wait_ms: 1_000)
+
+    on_exit(fn ->
+      if previous,
+        do: Application.put_env(:bezgelor_world, :stuck, previous),
+        else: Application.delete_env(:bezgelor_world, :stuck)
+
+      Cooldowns.clear(id)
+    end)
+
+    Cooldowns.clear(id)
+    save(id, [1, 0, 0, 0, 0, 0])
+    {x, y, z} = @avra
+    {{world_id, instance_id}, guid} = arrive(id, {x - 18.0, y + 6.0, z})
+
+    session = %{
+      in_world: true,
+      entity_guid: guid,
+      world_id: world_id,
+      instance_id: instance_id,
+      character_id: id
+    }
+
+    assert ["Hold still for 1 seconds" <> _, _] = Chat.run("", session, bind: nil)
+    assert_receive {:teleport_to, %{world_id: 51, position: {to_x, to_y, to_z}} = to}, 6_000
+
+    # The lair lies more than 100 units under Whitevale's ground (Thermock Hold: -917).
+    assert to_y > y + 50.0, inspect(to)
+    refute BezgelorData.ZoneMap.zone_at(51, {to_x, to_y, to_z}) == {:ok, 1117}, inspect(to)
+    assert Enum.drop(objectives(id), 3) == [0, 0, 0]
+    assert state(id) == 1
   end
 end
