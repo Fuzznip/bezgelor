@@ -10845,6 +10845,343 @@
    "basis": "Utility Platform of the Fist of Azrion, never captured: recording 4Oz5NwRejsw (2014) shows the fourth of the metal pallets the player runs along, which the client's map does not have; 39989 is the ship's only unit with that model. Its middle is where Jabbithole's users saw the Beam Tether Anchor beside it. The height, on the ledge below, is a guess.",
    "provenance": "guess",
    "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59068,
+   "entity_type": 0,
+   "position": [
+    2607.71,
+    -776.08,
+    -4284.32
+   ],
+   "rotation": [
+    1.505,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 32693,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 39,
+   "respawn_time_ms": 60000,
+   "quest_id": 7754,
+   "role": "scenery",
+   "basis": "\"Symptoms May Include\" (7754): Researcher Anton in the forcefield, never captured. At the marker of 'Observe the Test' (WorldLocation2 45035), where Jabbithole's users saw him (2607, -4284). Facing the Molecular Reconstructor, as in the recording: FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 38:35 to 39:04. Who sees him is the client's (Prerequisite 28927). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59079,
+   "entity_type": 0,
+   "position": [
+    2606.45,
+    -776.08,
+    -4284.93
+   ],
+   "rotation": [
+    -2.025,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 7754,
+   "role": "scenery",
+   "basis": "\"Symptoms May Include\" (7754): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 39:05 to 39:40) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28936). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59079,
+   "entity_type": 0,
+   "position": [
+    2608.32,
+    -775.18,
+    -4285.58
+   ],
+   "rotation": [
+    2.688,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 7754,
+   "role": "scenery",
+   "basis": "\"Symptoms May Include\" (7754): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 39:05 to 39:40) against the test client's view; facing the middle is a guess. This one hangs in the air, 0.9 m above the other three, in every view of the recording. Who sees it is the client's (Prerequisite 28936). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59079,
+   "entity_type": 0,
+   "position": [
+    2608.97,
+    -776.08,
+    -4283.71
+   ],
+   "rotation": [
+    1.117,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 7754,
+   "role": "scenery",
+   "basis": "\"Symptoms May Include\" (7754): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 39:05 to 39:40) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28936). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59079,
+   "entity_type": 0,
+   "position": [
+    2607.1,
+    -776.08,
+    -4283.06
+   ],
+   "rotation": [
+    -0.454,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 7754,
+   "role": "scenery",
+   "basis": "\"Symptoms May Include\" (7754): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 39:05 to 39:40) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28936). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58789,
+   "entity_type": 0,
+   "position": [
+    2385.42,
+    -788.95,
+    -3994.86
+   ],
+   "rotation": [
+    1.376,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 32693,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): Researcher Anton in the forcefield, never captured. At the marker of 'Observe the Test' (WorldLocation2 44888), where Jabbithole's users saw him (2385, -3994). Facing as in the recording: Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 15:42 to 16:36. Who sees him is the client's (Prerequisite 28629). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58810,
+   "entity_type": 0,
+   "position": [
+    2386.37,
+    -788.95,
+    -3995.19
+   ],
+   "rotation": [
+    1.905,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:37 to 17:35) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28636). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58810,
+   "entity_type": 0,
+   "position": [
+    2385.04,
+    -788.95,
+    -3995.66
+   ],
+   "rotation": [
+    -2.698,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:37 to 17:35) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28636). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58810,
+   "entity_type": 0,
+   "position": [
+    2385.73,
+    -788.95,
+    -3993.93
+   ],
+   "rotation": [
+    0.322,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:37 to 17:35) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28636). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58810,
+   "entity_type": 0,
+   "position": [
+    2384.54,
+    -788.95,
+    -3994.67
+   ],
+   "rotation": [
+    -1.358,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 28908,
+   "faction1": 978,
+   "faction2": 978,
+   "level": 38,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): one of the four Strain Spawns that take Researcher Anton's place in the forcefield, never captured. Place read from the recording (Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:37 to 17:35) against the test client's view; facing the middle is a guess. Who sees it is the client's (Prerequisite 28636). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 58943,
+   "entity_type": 0,
+   "position": [
+    2379.5,
+    -790.13,
+    -3993.5
+   ],
+   "rotation": [
+    1.4,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 21502,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8077,
+   "role": "scenery",
+   "basis": "\"Reckless Research\" (8077): Lucy's Jabbit beside Lucy Lazarin, never captured. Where Jabbithole's users saw it (2379, -3993; creature 13141 on https://datacube.nexus), as in the recording: Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 15:42 to 17:35. Who sees it is the client's (Prerequisite 28630). docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59148,
+   "entity_type": 10,
+   "position": [
+    2604.4,
+    -775.39,
+    -4286.4
+   ],
+   "rotation": [
+    1.5,
+    0.0,
+    0.0
+   ],
+   "area_id": 2068,
+   "display_info": 21364,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Researcher Anton's Field Journal (Creature2 59148, datacube volume 307), never captured. Where Jabbithole's users saw it (2604, -4286; creature 10145 on https://datacube.nexus), on the furniture where the recording shows it: FlamingGnats, 'Playthrough 38' (2018, https://www.youtube.com/watch?v=MjqQkQkxHg0), 38:52; height and facing fitted to the recording in the client. docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
+  },
+  {
+   "world_id": 22,
+   "creature_id": 59148,
+   "entity_type": 10,
+   "position": [
+    2383.5,
+    -788.3,
+    -3995.85
+   ],
+   "rotation": [
+    -0.65,
+    0.0,
+    0.0
+   ],
+   "area_id": 2069,
+   "display_info": 21364,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Researcher Anton's Field Journal (Creature2 59148, datacube volume 307), never captured. Where Jabbithole's users saw it (2383, -3996; creature 10145 on https://datacube.nexus), on the furniture where the recording shows it: Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:22; height and facing fitted to the recording in the client. docs/design/designed-values.md, 'Observe the Test'.",
+   "provenance": "derived",
+   "keep_height": true
   }
  ]
 }
