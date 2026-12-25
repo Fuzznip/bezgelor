@@ -14617,10 +14617,13 @@ cluster for Bezgelor and Arboria. Measured 2026-12-10 on the unchanged defaults:
   change, and the five attempts span about 3 s (200 + 400 + 800 + 1600 ms),
   less than a restart of PostgreSQL takes. A query that runs past its timeout
   is not such a failure (PostgreSQL answers `query_canceled`) and keeps the 5
-  attempts. The queue is in memory: a stop or a crash of the game server
-  during the outage still loses it (a clean stop tries for 30 s). Where:
-  `BezgelorDb.WriteBehind.Writer` (`reason_of/1`, `failed/4`). Status:
-  designed.
+  attempts, and so does a write that goes on after a transaction of its own
+  was rolled back (a `ConnectionError` too, "transaction rolling back"). The
+  queue is in memory: a stop or a crash of the game server during the outage
+  still loses it. A clean stop tries for 25 s (`stop_ms`, inside the 30 s the
+  writer is given), then logs how many writes are left. Where:
+  `BezgelorDb.WriteBehind.Writer` (`reason_of/1`, `failed/4`, `run_all/2`).
+  Status: designed.
 - **An idle writer stops after 30 s; a flush waits at most 15 s** (then logs
   and goes on). Where: `config :bezgelor_db, :write_behind` (`idle_ms`,
   `flush_timeout`). Status: designed.

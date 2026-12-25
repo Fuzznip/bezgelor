@@ -22,6 +22,8 @@ defmodule BezgelorDb.WriteBehind.Writer do
   is not at fault: it is not counted towards `max_attempts` and is never
   dropped for it. It waits, with the same backoff up to `max_backoff_ms`, and
   runs again for as long as it takes; the jobs behind it wait with it, in order.
+  A writer told to stop meanwhile goes on for `stop_ms`, then logs how many
+  writes are left.
 
   The jobs are in `BezgelorDb.WriteBehind.Tables`, not in this process, so
   nothing is lost when a writer stops or crashes. A writer with nothing to do
@@ -115,8 +117,9 @@ defmodule BezgelorDb.WriteBehind.Writer do
 
   @impl true
   def terminate(_reason, state) do
-    # Shutdown: write what is queued before the Repo goes (bounded by the child's shutdown).
-    if state.blocked == nil, do: run_all(state)
+    # Shutdown: write what is queued before the Repo goes. With the database out of reach that ends
+    # at `stop_ms`, ahead of the child's shutdown, which would kill the writer without a word.
+    if state.blocked == nil, do: run_all(state, now() + state.settings[:stop_ms])
     :ok
   end
 
@@ -351,7 +354,12 @@ defmodule BezgelorDb.WriteBehind.Writer do
   # What a raised error becomes as a failure's reason: `{:database_unreachable, message}` when it says the
   # database could not be reached, its message otherwise. No connection free in the pool and a lost
   # connection are DBConnection.ConnectionError; PostgreSQL going down or coming up answers with the codes below.
+  # A query a job makes after a transaction of its own rolled back is a ConnectionError too, but the job's own
+  # failure: it would come back at every try, so it is one of the job's attempts.
   @going_or_coming [:admin_shutdown, :crash_shutdown, :cannot_connect_now]
+  @rolled_back "transaction rolling back"
+
+  defp reason_of(%DBConnection.ConnectionError{message: @rolled_back}), do: @rolled_back
 
   defp reason_of(%DBConnection.ConnectionError{} = error),
     do: {:database_unreachable, Exception.message(error)}
@@ -429,8 +437,9 @@ defmodule BezgelorDb.WriteBehind.Writer do
     %{state | waiters: waiting}
   end
 
-  # Every queued job now, without backoff (shutdown, the last run before an idle stop).
-  defp run_all(state) do
+  # Every queued job now, without backoff (shutdown, the last run before an idle stop). While the
+  # database cannot be reached it goes on until `deadline`, if there is one.
+  defp run_all(state, deadline \\ nil) do
     case Tables.first_job(state.character_id) do
       nil ->
         reply_waiters(state)
@@ -438,12 +447,22 @@ defmodule BezgelorDb.WriteBehind.Writer do
       {seq, job} ->
         state = next(state, seq, job)
 
-        if state.backoff do
-          tries = max(state.attempts, state.outage)
-          Process.sleep(min(state.settings[:base_backoff_ms] * tries, 1_000))
-          run_all(%{state | backoff: false})
-        else
-          run_all(state)
+        cond do
+          not state.backoff ->
+            run_all(state, deadline)
+
+          state.outage > 0 and deadline != nil and now() >= deadline ->
+            Logger.error(
+              "[WriteBehind] #{Tables.count(state.character_id)} writes for character " <>
+                "#{state.character_id} are not written: the writer stops while the database cannot be reached"
+            )
+
+            state
+
+          true ->
+            tries = max(state.attempts, state.outage)
+            Process.sleep(min(state.settings[:base_backoff_ms] * tries, 1_000))
+            run_all(%{state | backoff: false}, deadline)
         end
     end
   end

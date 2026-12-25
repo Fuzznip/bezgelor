@@ -295,6 +295,59 @@ defmodule BezgelorDb.WriteBehindTest do
       assert WriteBehind.pending(cid) == 0
     end
 
+    test "a writer told to stop gives up in time and logs how many writes are left", %{cid: cid} do
+      Application.put_env(:bezgelor_db, :write_behind,
+        base_backoff_ms: 10,
+        max_backoff_ms: 20,
+        stop_ms: 100
+      )
+
+      test = self()
+      back = :atomics.new(1, [])
+
+      job = fn ->
+        if :atomics.get(back, 1) == 0, do: raise(no_connection()), else: send(test, {:done, :late})
+      end
+
+      log =
+        capture_log(fn ->
+          :ok = WriteBehind.enqueue(cid, :currency, job, what: "credits")
+          :ok = WriteBehind.enqueue(cid, :currency, record(test, :next))
+          :ok = GenServer.stop(writer(cid), :shutdown, 5_000)
+        end)
+
+      assert log =~ "2 writes for character #{cid} are not written"
+      refute_received {:done, _}
+
+      # They are still in the queue, for the next writer.
+      :atomics.put(back, 1, 1)
+      capture_log(fn -> :ok = WriteBehind.flush(cid) end)
+      assert_received {:done, :late}
+      assert_received {:done, :next}
+    end
+
+    test "a write that goes on after its own rollback is at fault: it is dropped, the next one runs",
+         %{cid: cid} do
+      test = self()
+      rolled_back = %DBConnection.ConnectionError{message: "transaction rolling back"}
+
+      log =
+        capture_log(fn ->
+          :ok =
+            WriteBehind.enqueue(cid, :currency, fn -> raise rolled_back end,
+              what: "faulty write",
+              after: fn result -> send(test, {:after, result}) end
+            )
+
+          :ok = WriteBehind.enqueue(cid, :currency, record(test, :next))
+          :ok = WriteBehind.flush(cid, :all, 5_000)
+        end)
+
+      assert_received {:after, {:error, "transaction rolling back"}}
+      assert_received {:done, :next}
+      assert log =~ "faulty write for character #{cid} dropped after 5 attempts"
+    end
+
     test "with write-behind off the caller's callback gets the error's message, as before", %{
       cid: cid
     } do
