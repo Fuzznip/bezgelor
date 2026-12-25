@@ -10,7 +10,8 @@ defmodule BezgelorWorld.Scripts.Housing.RetrisTower do
 
   **Designed** (docs/design/designed-values.md, "Retris Tower"): it comes with the first step on the plot, as the tower has
   nothing to use, and is kept as the Low-Grav Pad's is (`BezgelorWorld.Scripts.Housing.LowGravPad.keeps?/2`): over the
-  plot at any height, and until the player is down again if they leave it in the air. Logs `[Script] RetrisTower`.
+  plot at any height, and until the player is down again if they leave it in the air. In a room more than 25 m under the
+  plot there is none. Logs `[Script] RetrisTower`.
   """
   use BezgelorWorld.Script, map: 1229
 
@@ -24,6 +25,8 @@ defmodule BezgelorWorld.Scripts.Housing.RetrisTower do
   @idle_ms 5_000
   # Half a 1x1 plot (m).
   @half_plot 16.0
+  # How far under the tower's ground a player still is on its plot (m): not in a room below it.
+  @below 25.0
 
   @doc "The Creature2 id of the unit in the tower's middle."
   def tower, do: @tower
@@ -33,8 +36,12 @@ defmodule BezgelorWorld.Scripts.Housing.RetrisTower do
 
   @doc "Is a player at `position` on the plot of the tower whose middle is at `middle`?"
   @spec on_plot?(tuple(), tuple()) :: boolean()
-  def on_plot?({x, _, z}, {mx, _, mz}),
-    do: abs(x - mx) <= @half_plot and abs(z - mz) <= @half_plot
+  def on_plot?({x, y, z}, {mx, my, mz}),
+    do: abs(x - mx) <= @half_plot and abs(z - mz) <= @half_plot and y - my >= -@below
+
+  # As with the Low-Grav Pad, but for who is far below the tower's ground.
+  defp keeps?({_, y, _} = at, {_, my, _} = middle),
+    do: y - my >= -@below and LowGravPad.keeps?(at, middle)
 
   # `light`: player => their tower.
   @impl true
@@ -60,7 +67,7 @@ defmodule BezgelorWorld.Scripts.Housing.RetrisTower do
       {stay, gone} =
         Map.split_with(light, fn {player, tower} ->
           is_map_key(players, player) and is_map_key(towers, tower) and
-            LowGravPad.keeps?(players[player], towers[tower])
+            keeps?(players[player], towers[tower])
         end)
 
       come =

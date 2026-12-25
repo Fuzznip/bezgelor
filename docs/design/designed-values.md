@@ -17380,7 +17380,7 @@ are not listed.
 - **Hedge Maze (plug 98)** (#1020): Gnawing Jabbits (Creature2 37058) go about it, and each that is killed counts for
   "Hedge Defender" (2424). **Chosen:** **three**, one for each part of the maze that they were recorded in; their stops,
   by the recorded places; **2.5 m/s** with rests of **3 to 8 s**; they never fight back; another comes **60 s** after one
-  is killed. The Large Hedge Maze (99) has none. Where: `Scripts.Housing.PlugCritters`. Status: reference (the unit, its
+  is killed; a kill gives no loot and no experience, like the other units of a plot. The Large Hedge Maze (99) has none. Where: `Scripts.Housing.PlugCritters`. Status: reference (the unit, its
   plug, the recorded places, the achievement); guess (the rest). Tried in a client, 2026-12-25.
 - **Zen Pond (plug 290)** (#1020): fish (Creature2 40249) swim in it. **Chosen:** **four**; from any of the nine recorded
   places to any other, at **0.8 m/s** with rests of **1 to 5 s**, **1 m** under the plot's ground (the water is at about
@@ -17389,7 +17389,8 @@ are not listed.
   guess (the rest). Seen in a client, 2026-12-25.
 - **Retris Tower (plug 562)** (#1020): Spell4 87455 gives its players 4 times the jump and a quarter of gravity, and
   takes the damage of a fall away. **Chosen:** it comes with the first step on the plot (16 m to each side of its
-  middle, at any height) and goes as the Low-Grav Pad's does; the script looks every **250 ms**, and every **5 s** for a
+  middle, at any height over it and down to **25 m** under its ground, so not in a room below) and goes as the Low-Grav
+  Pad's does; the script looks every **250 ms**, and every **5 s** for a
   new tower. Where: `Scripts.Housing.RetrisTower`. Status: reference (the spell, named after the plug); guess (where and
   for how long). Tried in a client, 2026-12-25.
 - **Seats of plugs** (#1020): the Tiki Hangout (575), the Tournament Ground (570) and the Underground Casino (561) have a

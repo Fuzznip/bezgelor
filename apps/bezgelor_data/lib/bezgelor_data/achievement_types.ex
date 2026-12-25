@@ -126,7 +126,8 @@ defmodule BezgelorData.AchievementTypes do
     # source.
     9 => %{kind: :item_acquired, style: :checklist, zero: :skip, alt: :equal},
     # A spell cast N times: objectId = Spell4 id. All five rows of the type name a spell: "Water Dancer" (6214) the
-    # Geyser Gully's leap 82015, and 5294 to 5297 a meal, 36024 (texts 632713 to 632716).
+    # Geyser Gully's leap 82015, and 5294 to 5297 "[SK] e321 Tugga Eat Meat", 36024: Tugga's Flesh of the Fallen in
+    # Skullcano (texts 565152 to 565218), not an ordinary meal.
     26 => %{kind: :spell_cast, style: :count, zero: :skip, alt: :equal}
   }
 

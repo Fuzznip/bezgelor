@@ -13,7 +13,8 @@ defmodule BezgelorWorld.Scripts.Housing.PlugCritters do
 
   **Designed** (docs/design/designed-values.md, "Hedge Maze" and "Zen Pond"): how many there are, their stops (the
   jabbits' by the recorded places and on ways clear of the hedges, the fish's the recorded places), their pace and their
-  rests, that they never fight back, and that another jabbit comes a minute after one is killed. Logs
+  rests, that they never fight back, that another jabbit comes a minute after one is killed, and that a jabbit gives no
+  loot and no experience, like the other units of a plot (its spawn says so, `BezgelorWorld.Housing.Plugs`). Logs
   `[Script] PlugCritters`.
   """
   use BezgelorWorld.Script, map: 1229

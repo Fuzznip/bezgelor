@@ -136,6 +136,10 @@ defmodule BezgelorWorld.Housing.SmallPlugsTest do
     assert RetrisTower.on_plot?({100.0, 185.0, 100.0}, middle)
     refute RetrisTower.on_plot?({117.0, -5.0, 100.0}, middle)
     refute RetrisTower.on_plot?({100.0, -5.0, 83.0}, middle)
+
+    # Down in a hollow of the plot, but not in a room far below it.
+    assert RetrisTower.on_plot?({100.0, -29.0, 100.0}, middle)
+    refute RetrisTower.on_plot?({100.0, -31.0, 100.0}, middle)
   end
 
   test "every seat of a plug is a chair the client lets a player sit on, one for each chair drawn" do

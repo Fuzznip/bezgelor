@@ -1409,7 +1409,13 @@ defmodule BezgelorWorld.Housing.Plugs do
         places: [{{-9.8, 0.0, -8.2}, 2.6}, {{6.4, 0.0, 0.0}, -1.2}, {{-2.4, 0.0, 9.0}, 0.4}],
         entity_type: 0,
         display_info: 0,
-        spawn: %{keep_height: true, plain: false, respawn_time_ms: 60_000}
+        spawn: %{
+          keep_height: true,
+          plain: false,
+          respawn_time_ms: 60_000,
+          no_loot: true,
+          no_experience: true
+        }
       }
     ],
     # Zen Pond: four fish at places they were recorded at, a hand under the water (the lily pads lie at -0.6; the pond is

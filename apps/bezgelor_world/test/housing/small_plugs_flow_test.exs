@@ -147,6 +147,15 @@ defmodule BezgelorWorld.Housing.SmallPlugsFlowTest do
       Process.sleep(1_000)
       refute has?(home, light)
 
+      # In a room far below the plot: nothing either, and who is moved there loses it.
+      go(home, {x, y - 100.0, z})
+      Process.sleep(1_000)
+      refute has?(home, light)
+      go(home, {x, y, z})
+      wait_until(fn -> has?(home, light) end, 4_000)
+      go(home, {x, y - 100.0, z})
+      wait_until(fn -> not has?(home, light) end, 4_000)
+
       # Light again, and the plug goes.
       go(home, {x, y, z})
       wait_until(fn -> has?(home, light) end, 4_000)
@@ -241,6 +250,41 @@ defmodule BezgelorWorld.Housing.SmallPlugsFlowTest do
         end,
         20_000
       )
+    end
+
+    test "a killed one drops nothing, also before the script has seen it", %{
+      owner: owner,
+      state: state
+    } do
+      previous = Application.get_env(:bezgelor_world, :loot)
+      tier = %{junk: 1.0, junk_max: 1, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
+      Application.put_env(:bezgelor_world, :loot, %{tiers: %{minor: tier, standard: tier}})
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:bezgelor_world, :loot, previous),
+          else: Application.delete_env(:bezgelor_world, :loot)
+      end)
+
+      home = state |> at_home(owner) |> build(98, 3, @plot)
+      [%{entity: jabbit}, %{entity: other} | _] = units(home, PlugCritters.jabbit())
+      {x, y, z} = jabbit.position
+      go(home, {x, y, z + 1.0})
+      dropped = fn guid -> Enum.any?(Instance.loot_list(home.pid).drops, &(&1.owner == guid)) end
+
+      {:ok, :killed, _} = Instance.damage_creature(home.key, jabbit.guid, home.player, 1_000_000)
+      refute dropped.(jabbit.guid)
+
+      # The same unit without the two words in its spawn drops something: the loot here is sure.
+      :ok =
+        Instance.update_creature(
+          home.key,
+          other.guid,
+          &%{&1 | spawn_def: Map.drop(&1.spawn_def, [:no_loot, :no_experience])}
+        )
+
+      {:ok, :killed, _} = Instance.damage_creature(home.key, other.guid, home.player, 1_000_000)
+      assert dropped.(other.guid)
     end
 
     test "one that is hit does not fight back; killed, it counts for Hedge Defender and another comes",
