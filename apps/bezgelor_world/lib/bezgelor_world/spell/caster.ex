@@ -830,12 +830,34 @@ defmodule BezgelorWorld.Spell.Caster do
         charge_tick(caster, open, unit, now)
 
       %{expires_at: expires_at} = open when expires_at <= now ->
-        close_threshold(caster, open, now, unit)
+        {caster, closed} = close_threshold(caster, open, now, unit)
+        {caster, linked} = unused_tap(caster, open, unit, now)
+        {caster, closed ++ linked}
 
       _ ->
         {caster, []}
     end
   end
+
+  # A tap window that ran out with no second press (`DesignedLinks.on_unused_tap/1`: False Retreat's
+  # shorter cooldown). After the window closed, for the cooldown it changes starts there.
+  defp unused_tap(caster, %{index: 0, spell4: spell4}, %{guid: guid} = unit, now) do
+    for id <- DesignedLinks.on_unused_tap(spell4), reduce: {caster, []} do
+      {caster, actions} ->
+        request = %{
+          spell4_id: id,
+          target_id: guid,
+          user_initiated: false,
+          parent_spell4_id: spell4.id,
+          root_spell4_id: spell4.id
+        }
+
+        {caster, more} = cast(caster, request, unit, now)
+        {caster, actions ++ more}
+    end
+  end
+
+  defp unused_tap(caster, _open, _unit, _now), do: {caster, []}
 
   @doc """
   The player let go of an ability's key (a cast packet with ButtonPressed
