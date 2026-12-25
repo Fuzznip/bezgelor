@@ -75,8 +75,8 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     refute open?(door(zone, 1_070_904)), "the Medical Bay's door waits for its panel"
   end
 
-  # Report 3124 stood at the shut airlock, 72 m past the start, on a run that never saw a vent: "Proceed onto the cargo
-  # ship" (1005) counted only inside a circle of 5 m round (0.03, 26.0), looked at once a second.
+  # Report 3124 stood at the shut airlock, 86 m past the start. "Proceed onto the cargo ship" (1005), which brings the
+  # vents, counted only inside a circle of 5 m round (0.03, 26.0), looked at once a second.
   test "issue 2581: a player who is already at the airlock has boarded: the vents come and closing them opens it" do
     zone = zone()
     player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_714)
@@ -101,6 +101,8 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     _behind = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_716)
     flush()
     assert eventually(fn -> match?(%{members: 2}, event(zone, @event)) end, 3_000)
+    # (longer than one look: the place where a run starts is not aboard)
+    Process.sleep(1_200)
     assert %{status: :active} = objective(zone, @event, 1005)
 
     move(zone, first, {-1.3, -497.8, 97.6})
