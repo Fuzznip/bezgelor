@@ -8,7 +8,8 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
 
   What it does, in the order of a match:
 
-    * **load**: the two PvP forcefield doors (Creature2 35295 and 35296) stand
+    * **load**: the two PvP forcefield doors (Creature2 35296, which stands in for
+      the capture's 35295 as well: the client would keep that one drawn shut) stand
       closed in front of the team starts, each bound to the forcefield prop of the
       client's map it stands on (`active_prop_id`), which the client keeps shut until
       the unit says open;

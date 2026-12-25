@@ -99,7 +99,7 @@
       "active_prop_id": 2848153
     },
     {
-      "creature_id": 35295,
+      "creature_id": 35296,
       "name": "PvP Forcefield Door (team 1 side)",
       "team": 1,
       "position": [
@@ -109,8 +109,8 @@
       ],
       "yaw": 180.0,
       "opens_on": "in_progress",
-      "provenance": "reference",
-      "basis": "Creature2 35295 'PvP Forcefield Door', entity 4 (door) at this place in the same capture, event 205 phase 0. That it is team 1's and that it opens when the preparation ends are guesses. Bound by ActivePropId to the map prop 2848156, PRP_Door_Generic_Forcefield_000, which it stands on (within 1 mm: derived; the capture binds it to the same prop): the client keeps that prop shut until the unit says open.",
+      "provenance": "derived",
+      "basis": "The same capture has Creature2 35295 'PvP Forcefield Door', entity 4 (door), at this place, event 205 phase 0. 35296 stands in for it (our choice): 35295 has the animation prerequisite 4106 (level below 1, never true), and the client keeps such a door drawn shut whatever the server sends (seen with Outpost M-13's 23591, #965); 35296 has the same model and faction and no prerequisite. That it is team 1's and that it opens when the preparation ends are guesses. Bound by ActivePropId to the map prop 2848156, PRP_Door_Generic_Forcefield_000, which it stands on (within 1 mm: derived; the capture binds it to the same prop): the client keeps that prop shut until the unit says open.",
       "active_prop_id": 2848156
     }
   ],
@@ -263,11 +263,10 @@
     },
     "doors": {
       "creatures": [
-        35295,
         35296
       ],
       "provenance": "derived",
-      "basis": "Creature2 35295 and 35296 'PvP Forcefield Door'; NexusForever's script collects them and opens them when the public event enters its Fight phase (PublicEventPhase.Fight, set when the match is in progress)"
+      "basis": "Creature2 35295 and 35296 'PvP Forcefield Door' (35296 stands in for both here, see `doors`); NexusForever's script collects them and opens them when the public event enters its Fight phase (PublicEventPhase.Fight, set when the match is in progress)"
     }
   },
   "notes": "The Slaughterdome is world 1535 (asset Map/PvPArena), the first of the client's two arenas (the Cryo-Plex is world 3022, Map/PvPArena2). It is not a PvE event: the client's tables, Lua and NexusForever's script all describe a team deathmatch. Mechanics: BezgelorWorld.Scripts.TheSlaughterdome (doors, public events) and BezgelorWorld.Pvp.Deathmatch (the respawn pool); the values chosen are in docs/design/designed-values.md under Arenas.",

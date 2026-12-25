@@ -89,7 +89,7 @@ not exist for it.
   match (`completed`). At the time limit the team with more respawns plus living
   players wins, a draw if level. A dead member who logs out and in is alive again.
 * **The map script** (`Scripts.TheSlaughterdome`, `map: 1535`): the two forcefield
-  doors (35295, 35296) at the retail places stand closed and open when the fight
+  doors (both 35296; the capture's 35295 would stay drawn shut) at the retail places stand closed and open when the fight
   begins; public event 205 ("Arena") and the sub event of the game size start with the
   match; "Prepare for Battle" is active during the preparation and done when the fight
   begins, "Participate in the Arena" is active in the fight; at the end the winner's

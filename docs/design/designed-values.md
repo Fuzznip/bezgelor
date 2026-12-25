@@ -24359,8 +24359,11 @@ the battleground machinery above. Sources are labelled **derived**,
   Basis: guess; MatchingRandomReward has all-zero rows for the arena match types.
   Where: `Pvp.Rules.arena_rewards/1`. Status: to tune.
 - **The forcefield doors close in front of the team starts and open when the fight
-  begins; door 35296 is team 0's and 35295 team 1's.** Basis: the doors and their
-  places are reference (NF's retail capture); which belongs to which team and
+  begins; both are Creature2 35296.** Basis: the doors' places are reference (NF's
+  retail capture, which has 35296 at team 0's and 35295 at team 1's). 35295 has an
+  animation prerequisite that never holds (4106, level below 1), and the client
+  keeps such a door drawn shut whatever the server sends (#965), so 35296, with the
+  same model and none, stands in for it: our choice. Which belongs to which team and
   that they open with the fight are guesses (NF's script opens them in its Fight
   phase). Each is bound to the forcefield prop of the client's map it stands on
   (`active_prop_id` 2848153 and 2848156, as in the capture): the client keeps that

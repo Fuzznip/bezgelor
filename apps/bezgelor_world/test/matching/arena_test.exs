@@ -78,7 +78,7 @@ defmodule BezgelorWorld.Matching.ArenaTest do
       assert BezgelorData.Instances.validate(doc) == []
       assert BezgelorData.Instances.kind(doc) == :pvp
       assert BezgelorData.Instances.team_start(doc, 0).position != BezgelorData.Instances.team_start(doc, 1).position
-      assert Enum.sort(for d <- doc["doors"], do: d["creature_id"]) == [35_295, 35_296]
+      assert Enum.sort(for d <- doc["doors"], do: d["creature_id"]) == [35_296, 35_296]
     end
   end
 

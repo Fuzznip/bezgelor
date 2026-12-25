@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
   @red_cid 1
   @blue_cid 2
   @door_red 35_296
-  @door_blue 35_295
+  @door_blue 35_296
   @red_door {-1.0238295, -903.2668, -49.4867}
   @blue_door {-1.2555943, -903.2668, 47.603226}
   @middle {0.0, -914.0, 0.0}
@@ -128,7 +128,7 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
     # The client keeps its map's two forcefield props shut until a door unit bound to each says open.
     @fields [
       {35_296, 2_848_153, {-1.0238295, -903.2668, -49.4867}},
-      {35_295, 2_848_156, {-1.2555943, -903.2668, 47.603226}}
+      {35_296, 2_848_156, {-1.2555943, -903.2668, 47.603226}}
     ]
 
     defp fields(zone),

@@ -8,8 +8,8 @@ defmodule BezgelorWorld.DoorWire do
   The fake connection of `BezgelorWorld.ScriptCase` does neither, so `await_shown/6` does it for one, with the same code.
 
   A door unit's creation names the map prop it stands for (WorldPlacement type 1, the ActivePropId) and carries its
-  StandState; its later StandState says the same of the change. These are the bindings and packets the Walatiki tests
-  exercise: a door is read as `:open` or `:shut` by its creation's StandState, bound to the prop the map's data names. What
+  StandState; its later StandState says the same of the change. These are the bindings and packets the tests of the
+  arena and of the battleground gates exercise: a door is read as `:open` or `:shut` by its creation's StandState, bound to the prop the map's data names. What
   a client draws with them, on this map or any other, is not read here.
   """
   import ExUnit.Assertions
