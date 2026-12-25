@@ -8253,14 +8253,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Malverine), and the spots where the constructs were seen (88 of the Facility Protector, 16 of the Custodian).
   - Our choice (guess): three Pumera, two Ravenok and a Malverine in the four waves, after that ratio, and their order
     (a Pumera; a Pumera and a Ravenok, twice; a Malverine) and that they start again until the time is up; that each
-    attacker comes from any of seven WorldLocation2 rows round the pod; a construct every 10 s from 5 s after the
+    attacker comes from any of seven WorldLocation2 rows round the pod; a construct every 10 s from 7 s after the
     start, five Protectors and then a Custodian, the four ways in turn, at walking speed (3 m/s). The pause of 9 s
     after a beaten wave is the one recorded for "We Built This Sentry", the holdout next door. That the constructs
     fight nobody is a guess too: their faction (219) has no enemy in Faction2Relationship, but the archived page of
     the Facility Protector lists three spells that do damage, and a fifth of the spots where it was seen lie more than
     8 m from the ways.
-  The pod stands on the platform all the time, as captured, though the quest's text (396643, 476795) says that the
-  spawner arrives after the panel is used. A recording of the quest would settle these. Where:
+  - The Spawner Pod comes in as the holdout starts and leaves as it ends: the panel's activation is named "Teleporting
+    Spawner Pod", and the pod's model has animations for it. The captured pods (43013, 51907) are not visible, since
+    their rows hold them in the animation State_Dead; Creature2 29952, with the same model, stands in for them
+    (guess), with the VisualEffects of another holdout's Construct Spawner (16504, 16507). It opens 3.4 s after it
+    comes, and the first construct comes out at 7 s (guess).
+  Attackers alive at the end of a holdout end their casts before they go: the client keeps the visual of a channel
+  whose end it is not told (Optical Blaster, 47853). A recording of the quest would settle these. Where:
   `designed_quest_holdouts.json` (`deliveries`), `creature_abilities.json`, `Scripts.QuestHoldouts`,
   `Quest.WelcomingCommitteeTest`. Status: guess (the choices above), the rest from the client's tables and the
   archive.

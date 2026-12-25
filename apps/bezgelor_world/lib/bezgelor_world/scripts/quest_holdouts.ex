@@ -84,6 +84,10 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   @follower_speed 9.0
   # (one left farther behind, by a teleport or a mount, is put 3 m from there at the next look)
   @follow_far_m 40.0
+  # The machine of `deliveries`: an entity of type Simple, as the captured pod is; its StandStates State0 and State1.
+  @simple 10
+  @closed 3
+  @open 4
 
   def return_range, do: @return_range
   def retry_ms, do: @retry_ms
@@ -399,6 +403,12 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
   def on_timer({:delivery, _objective_id, _number} = tag, :there, _ctx), do: [{:despawn, {:spawned, tag}}]
 
+  def on_timer({:machine, _objective_id} = tag, {:come, machine}, _ctx),
+    do: [{:visual_effect, {:spawned, tag}, machine.comes}, {:timer, tag, Holdout.scale(machine.opens_ms), :open}]
+
+  def on_timer({:machine, _objective_id} = tag, :open, _ctx), do: [{:keep_stand_state, {:spawned, tag}, @open}]
+  def on_timer({:machine, _objective_id} = tag, :gone, _ctx), do: [{:despawn, {:spawned, tag}}]
+
   # (at the end of a walk)
   def on_timer({:gait_over, {:leaver, _objective_id, _creature_id, player}}, handles, _ctx),
     do: [{:packet, player, %ServerSpellVisualEffectRemoveList{effect_ids: handles}}]
@@ -444,7 +454,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
     # (who followed a player who came in later)
     gone = if result == :success, do: Enum.flat_map(players, &dismiss(ctx, h, &1)), else: []
 
-    {leave ++ off ++ gone ++ lines ++ rise ++ back,
+    {machine_leaves(h) ++ leave ++ off ++ gone ++ lines ++ rise ++ back,
      %{state | ended: Map.put(state.ended, objective_id, now(ctx))}}
   end
 
@@ -597,8 +607,38 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
   defp deliver(%{deliveries: nil}), do: []
 
-  defp deliver(%{deliveries: d, objective_id: objective_id}),
-    do: [{:timer, {:deliver, objective_id}, max(Holdout.scale(d.first_ms), 1), 0}]
+  defp deliver(%{deliveries: d, objective_id: objective_id} = h),
+    do: [{:timer, {:deliver, objective_id}, max(Holdout.scale(d.first_ms), 1), 0} | machine_comes(h, d.machine)]
+
+  # The machine they come out of (one still leaving after the last run goes first).
+  defp machine_comes(_h, nil), do: []
+
+  defp machine_comes(%{objective_id: objective_id, position: place}, machine) do
+    tag = {:machine, objective_id}
+
+    [
+      {:cancel_timer, tag},
+      {:despawn, {:spawned, tag}},
+      {:spawn, machine.creature_id, place,
+       %{tag: tag, entity_type: @simple, display_info: machine.display_info, keep_height: true}},
+      {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true}},
+      # (once its viewers have it)
+      {:timer, tag, 1, {:come, machine}}
+    ]
+  end
+
+  # (its closing animation is part of the one it leaves with)
+  defp machine_leaves(%{objective_id: objective_id, deliveries: %{machine: %{} = machine}}) do
+    tag = {:machine, objective_id}
+
+    [
+      {:keep_stand_state, {:spawned, tag}, @closed},
+      {:visual_effect, {:spawned, tag}, machine.leaves},
+      {:timer, tag, Holdout.scale(machine.gone_ms), :gone}
+    ]
+  end
+
+  defp machine_leaves(_h), do: []
 
   # How long a way takes at a speed, in ms.
   defp way_ms(points, speed) do

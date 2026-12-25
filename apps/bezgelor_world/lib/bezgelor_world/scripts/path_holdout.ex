@@ -1619,15 +1619,22 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
   defp reward(s, player), do: {:path_mission, player, s.mission, :complete}
 
   # A quest's attackers lie where they fell (the recording shows the last wave's bodies after the victory); those it
-  # defended go with the run (designed).
+  # defended go with the run (designed). Who is alive ends its casts before it goes: the client keeps the visual of a
+  # channel whose end it is not told (the Optical Blaster of the Wired Malverine, "Welcoming Committee").
   defp clean_up(%{plan: %{objective_id: objective}} = s, reason),
     do: [
+      {:stop_casting, {:alive, {:spawned, :wave}}},
       {:despawn, {:alive, {:spawned, :wave}}},
       {:despawn, {:spawned, :ring}},
       {:signal, :map, {:quest_holdout_ended, objective}, {reason, MapSet.to_list(s.participants)}}
     ]
 
-  defp clean_up(_s, _reason), do: [{:despawn, {:spawned, :wave}}, {:despawn, {:spawned, :defend}}]
+  defp clean_up(_s, _reason),
+    do: [
+      {:stop_casting, {:alive, {:spawned, :wave}}},
+      {:despawn, {:spawned, :wave}},
+      {:despawn, {:spawned, :defend}}
+    ]
 
   defp label(%{plan: %{objective_id: objective, quest_id: quest}}), do: "Quest #{quest} (objective #{objective})"
   defp label(s), do: "Mission #{s.mission}"

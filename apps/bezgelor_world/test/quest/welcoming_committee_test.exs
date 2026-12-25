@@ -20,6 +20,8 @@ defmodule BezgelorWorld.Quest.WelcomingCommitteeTest do
   @attackers [@pumera, @ravenok, @malverine]
   @protector 43_530
   @custodian 43_043
+  # The unit that stands in for the pod while the holdout runs.
+  @machine 29_952
   # {quest, step, panel, event, pod, splines, the attackers' WorldLocation2 rows, a faction of the quest}
   @sides [
     {8584, 15_320, 43_565, 490, 43_013, [12_988, 16_444, 16_445, 16_446],
@@ -203,6 +205,46 @@ defmodule BezgelorWorld.Quest.WelcomingCommitteeTest do
       end
     end
 
+    test "the pod comes in with the run, opens, and leaves with it", %{id: id, zone: zone} do
+      side = hd(@sides)
+      step = elem(side, 1)
+      pod = QuestHoldouts.get(step).position
+      machine = fn -> creatures_of(zone, @machine, pod, 5.0) end
+      guid = at_panel(zone, id, side)
+      assert machine.() == []
+      hold_timers(zone, script(zone, "QuestHoldouts").id, 0)
+      use_panel(zone, guid, side)
+      assert eventually(fn -> match?([_], machine.()) end, @patience)
+      hold_timers(zone, script(zone, "PathHoldout").id, 0)
+      assert [%{script_flags: %{passive: true, invulnerable: true}}] = machine.()
+      tag = {:machine, step}
+
+      # (the VisualEffects of the pod's model: its arrival and its leaving)
+      {1, come} = timer(zone, tag)
+      trigger(zone, "QuestHoldouts", :on_timer, [tag, come])
+      assert_action(zone, {:visual_effect, {:spawned, ^tag}, 16_504})
+      assert timer(zone, tag) == {3_400, :open}
+      trigger(zone, "QuestHoldouts", :on_timer, [tag, :open])
+      assert_action(zone, {:keep_stand_state, {:spawned, ^tag}, 4})
+
+      # (who is alive at the end stops casting before it goes)
+      trigger(zone, "PathHoldout", :on_timer, [:wave, nil])
+      living(zone, side, %{@pumera => 1})
+      trigger(zone, "PathHoldout", :on_timer, [:time_up, nil])
+      assert ending() == {490, @success}
+      wave = {:alive, {:spawned, :wave}}
+      assert_action(zone, {:stop_casting, ^wave})
+      ends = for {_, {what, ^wave}} <- actions(zone), do: what
+      assert ends == [:stop_casting, :despawn]
+
+      assert_action(zone, {:visual_effect, {:spawned, ^tag}, 16_507})
+      assert eventually(fn -> timer(zone, tag) == {3_300, :gone} end, @patience)
+      assert [_] = machine.()
+      trigger(zone, "QuestHoldouts", :on_timer, [tag, :gone])
+      assert eventually(fn -> machine.() == [] end, @patience)
+      assert script_errors(zone) == []
+    end
+
     test "constructs come out of the pod one by one and walk off along their ways, also after the end",
          %{
            id: id,
@@ -218,7 +260,7 @@ defmodule BezgelorWorld.Quest.WelcomingCommitteeTest do
       hold_timers(zone, script(zone, "PathHoldout").id, 0)
 
       # (the timers are held: each is read from the zone's log, and brought by the test with the data it has there)
-      assert timer(zone, {:deliver, step}) == {5_000, 0}
+      assert timer(zone, {:deliver, step}) == {7_000, 0}
 
       walks =
         for n <- 0..5 do

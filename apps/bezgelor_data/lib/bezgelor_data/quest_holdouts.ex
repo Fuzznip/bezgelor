@@ -126,7 +126,10 @@ defmodule BezgelorData.QuestHoldouts do
       Committee"): from `first_ms` after the start, one every `every_ms`, the next of `creatures` along the next of
       `splines` (Spline2 rows of the client, each list from its start again), at `speed` (m/s) from the row's first
       node, after that node's delay, to the one with event 100, where it is gone. They fight nobody and nobody can hurt
-      them; when the holdout ends no more come out, and those on their way go to the end of it;
+      them; when the holdout ends no more come out, and those on their way go to the end of it. `machine` is the
+      machine itself, where it is only there while the holdout runs: the unit `creature_id`, shown as `display_info`,
+      comes in at the holdout's place as it starts, with the VisualEffect `comes`, opens (StandState State1)
+      `opens_ms` later, and at the end plays the VisualEffect `leaves` and is gone `gone_ms` after it;
     * `yields` lists the attackers who give up instead of dying, `{"creature_id", "below_pct", "lines"}`: at the hit that
       leaves one below that share of its health it kneels and says one of the lines (the first to give up after a wave has
       come the first of them, the others any other), then it turns to the record's
@@ -293,7 +296,17 @@ defmodule BezgelorData.QuestHoldouts do
               lanes: [%{points: [{float(), float(), float()}], wait_ms: non_neg_integer()}],
               first_ms: non_neg_integer(),
               every_ms: pos_integer(),
-              speed: float()
+              speed: float(),
+              machine:
+                %{
+                  creature_id: pos_integer(),
+                  display_info: pos_integer(),
+                  comes: pos_integer(),
+                  opens_ms: pos_integer(),
+                  leaves: pos_integer(),
+                  gone_ms: pos_integer()
+                }
+                | nil
             }
             | nil,
           look:
@@ -556,7 +569,21 @@ defmodule BezgelorData.QuestHoldouts do
       lanes: Enum.map(d["splines"], &lane/1),
       first_ms: d["first_ms"] || 0,
       every_ms: every,
-      speed: speed / 1
+      speed: speed / 1,
+      machine: machine(d["machine"])
+    }
+  end
+
+  defp machine(nil), do: nil
+
+  defp machine(%{} = m) do
+    %{
+      creature_id: Map.fetch!(m, "creature_id"),
+      display_info: Map.fetch!(m, "display_info"),
+      comes: Map.fetch!(m, "comes"),
+      opens_ms: Map.fetch!(m, "opens_ms"),
+      leaves: Map.fetch!(m, "leaves"),
+      gone_ms: Map.fetch!(m, "gone_ms")
     }
   end
 
