@@ -3865,8 +3865,11 @@ defmodule BezgelorWorld.Spell.Caster do
   defp apply_barrier_bonus(spell4, _request, _unit), do: spell4
 
   # The caster's ModifySpell auras (Spell.SpellModification): the cast time and cooldown of the
-  # spells they select. Their costs follow in Spell.Vital.costs/2.
-  defp apply_spell_mods(%{barrier_bonus: true} = spell4, _request, _unit), do: spell4
+  # spells they select. Their costs follow in Spell.Vital.costs/2. Barrier's instant Crisis Wave stays
+  # instant and takes the cooldown (Running on Empty's): the client folds every row into the spell.
+  defp apply_spell_mods(%{barrier_bonus: true} = spell4, _request, unit),
+    do: %{SpellModification.apply(spell4, unit) | cast_time: 0}
+
   defp apply_spell_mods(spell4, _request, unit), do: SpellModification.apply(spell4, unit)
 
   defp cast_costs(%{barrier_bonus: true} = spell4, unit),
