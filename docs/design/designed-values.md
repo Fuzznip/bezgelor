@@ -8831,8 +8831,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     cast object is answered with ServerSpellConfirmCast, which starts it), and the step counts at the cast's
     success; nothing in the client tables says what the spell's PlayVisual row (Spell4Effects 83519, effectType
     4, `spellId` 38676) looks like to the client, so it is not sent separately.
-    Nobody has yet seen a client offer the key at the event's own microphone: one an owner placed is tied to its decor by a packet
-    (ServerHousingAttachUnitToDecorItem), and this one has no decor and gets none.
+    The event's landing-pad microphone worked in a client. A placed microphone also has a decor
+    attachment (ServerHousingAttachUnitToDecorItem). Its new display still needs a client check.
 
 - **VirtualCollect steps that name no unit count the units Jabbithole recorded for their quest**
   (2026-12-07). A VirtualCollect objective with no TargetGroup and no creature in its text gives no
@@ -16334,8 +16334,18 @@ are not listed.
   attack: those are training dummies (Combat: creatures, "A training dummy").
   The client draws both the decor and its unit, so one of the two is sent unseen
   (`Housing.Props.drawn_by/1`): the unit, as the invisible man (21780), unless the
-  decor's own model is the invisible box; for the Holo-Targets the decor, at 0.01
-  of its size (designed), the owner's size being kept.
+  decor's own model is the invisible box. For Holo-Targets and the caroling
+  microphone the decor is sent at scale 0.01 (designed). The server keeps the
+  owner's scale. A parent of linked decor keeps its scale on the client too,
+  since the client uses it to place the children.
+  A placed microphone (decor 2464, creature 72513) uses the landing-pad
+  display 27637 at 0.333 times the saved decor scale, including after a move
+  or resize. This preserves the size of existing decorations. HookAsset 590
+  draws the same model at 0.333 and the unit display at 1 (derived).
+  The event microphone on the landing pad keeps its original size.
+  With an invisible unit the microphone appeared small, its ribbons floated
+  above it and a visitor could not activate it. Whether drawing the unit
+  restores selection and activation still needs a client check.
   ServerHousingAttachUnitToDecorItem (unit id 32 bits: the client reads 32,
   NF writes 64) tells the client. Display infos are the first display-group
   entry (`tools/housing/generate_props.py`). Where:
@@ -22520,6 +22530,22 @@ how the steps are ordered where the tables do not say, every wave size and caden
 - **The Gauntlet opens with talking to Pilot Taboro (objective 1821), then everyone into the shuttle's airlock (1818, WorldLocation2 38909); the airlock's success takes the group to the Proving
   Ground.** Basis: derived (1821 carries the client's start flag, PublicEventObjective flags 0x1, and 1818 does not), guess (that the airlock follows the talk; the order was the other way round before).
   Lead from michaeln23's contributed instance scripts, checked against our tables. Where: `tools/research/shiphand_gauntlet.py` `SEQ`, `PHASE_ON`. Status: guess.
+- **The Gauntlet's doors stand open from the start, each a door unit bound to its prop by ActivePropId: the pair between the Suspicious Shuttle's room and its airlock (props 433 and 489 of the
+  shuttle's layout, placed as 3020032) and the arena ship's nineteen gates (PRP_Fence_ProtostarSpaceGeneric_011 of the layout placed as 3020035), five of them shut across the way from arena to arena.**
+  Issue 2720: report 3266 stood in the shuttle's room, 9 m from the shut airlock where objective 1818 gathers the group. Basis: derived (the props of Map/ShiphandGauntlet's layout files; the gates'
+  unit, Creature2 48512 "Fence Gate - W2183", has the prop's model), guess (the airlock's unit: the mission's own 48585 carries the animation prerequisite 4106 that the client draws shut for every
+  player, so Infestation's 22494, the same display 24764, stands in), designed (open from the start: which step opened which gate is not in the data, and the steps still count one after the other).
+  The airlock's outer door and the arena ship's seven other doors stay shut. Where: `the-gauntlet.json` (`active_prop_id`, `open`), `tools/research/expedition_door_props.py`, `shiphand_gauntlet.py`.
+  Status: designed, not yet seen in the client. The gates' unit has an activate spell (1817, 2 s, 5 m) and a text, so the client may offer a press on an open gate.
+- **A player left behind by an expedition's teleport is taken to the group's last place.** It applies to the three missions with such moves: The Gauntlet (the flight to the Proving Ground), Rage Logic (from
+  the Positron to the asteroid, and on to Axiom's room) and Deep Space Exploration. Each move happens once, and none of the three places a Holo-Crypt, so a player who died woke at the start with no way on, and the next step
+  that gathers the group waited for them; a late join and `/c stuck` ended the same way. Two rules: a player who was with the group for fewer moves than there have been (offline or dead when it moved; a dead player is not
+  teleported) is always taken, unless within 25 m of the last place; any other when they stand more than 300 m from it and nearer to the start or to an earlier place. The first rule is for Axiom's room: the teleporter that
+  leads there (WorldLocation2 24994) is only 188 m from it (49650), with no way on foot. Deep Space Exploration's last move leads back to 85 m from the start, so a late join there walks. It is looked at 2 s after a player
+  enters the map or dies, and every 2 s while they are dead. While anyone in the instance is in combat the player waits (the flight's arrival, 38910, is 10 to 14 m from The Gauntlet's first bosses), at most 5 minutes, so a
+  combat that never clears strands nobody. In these missions, once the group has moved on, `/c stuck` leads to the start and from there to the group; `/c leave` leads out. Basis: the Protogames Academy's rule for late
+  arrivals (its 300 m and 2 s), our choice (the 25 m, the 5 minutes); where retail woke the dead is not known. Where: `Scripts.Shiphand` `behind/4`, `test/shiphand/left_behind_test.exs`.
+  Status: designed.
 - **Bosses and trash use the ability lists of their archived Jabbithole pages; the casts are ours: in the order the page lists them, the first at 5 s and the next 4.5 s later (trash: 3 s and 3.5 s), each
   repeating every max(cooldown, 4.5 s x count + 6 s) (trash: 3.5 s x count + 4 s), at most 40 s; auto-attacks and proxies are not rotation spells; a ground-targeted spell ("GTAE", a positional AoE) is cast by an
   invisible unit placed on a random player, a circle on the caster ("PBAE") on the boss, the rest at its target.** Basis: reference (the lists), derived (the spells), guess (the cadence). Where:
@@ -22535,6 +22561,10 @@ how the steps are ordered where the tables do not say, every wave size and caden
   until the hordes objective (4416) is done; Captain Hugo runs from the Creche's door over the surface to the ship at 7 m/s, waits when no player is within 45 m, and Escape Skeech meet him at the
   four anchors on the way.** Basis: derived (the spells, their tooltips, the creature rows and descriptions), guess (the numbers and the path). Where: `fragment-zero.json` `shiphand`. Status: guess.
 - **Captain Hugo waits at an anchor where a wave spawned until every creature of that wave is dead, then walks on; at most 90 s after he arrives, he walks on even if the wave lives.** Basis: designed (the wait is our choice; the retail escort is not recorded, and the group had no way to hold him before). The wave is tracked by the creatures the script spawned for it, not by position. Where: `shiphand.ex` `escort_walk/8` and `wave_holds?/3` (the block's `wait_for_waves`, `wave_wait_max_ms`, in `fragment-zero.json` `shiphand.escort`; the generator `tools/research/shiphand_fragment_zero.py` carries the same keys). Status: designed; the 90 s is a guess to tune in play.
+- **One person, one place: a spawn of an instance document may name the creature it `replaces`, which leaves as the spawn's phase begins.** The Captain Hugo who is talked to at the Creche's door (68886) goes when he sets
+  off for the ship (68860) and stands at the ship (68854); the hostages of the Crimelords of Whitevale held captive (38621, 38619, 38618) go when they are freed (42897, 42896, 42895). Basis: derived (the client has a
+  Creature2 row for each part of one person, named for it: "aura hugo", "runner hugo", "event end hugo", "(Freed)"; it hides the first Hugo, 67961, itself once he is found, visibility prerequisite 36463), designed (the
+  moment: the phase that brings the next one). Where: `Scripts.Expedition.phase_actions/3`, `replaces` in `fragment-zero.json` and `crimelords-of-whitevale.json`. Status: derived.
 - **Fragment Zero: after the ambush the Life-Overseer's projections show the way, not the friendly Skeech (reports 1017, 1249). Each projection stands on the anchor of the step that asks the group
   to go there while the client would show it: 69061 at the ambush from the ambush until the Incubation airlock is reached (4426), 69058 at 4426's anchor 48711 from the ambush's end until then,
   69059 at 4429's anchor 48712 from leaving the Incubation Complex (4427) until Project "Matron" falls (4417), 69060 at 4430's anchor 48713 from then until the Life-Overseer falls (4444).**
@@ -25294,10 +25324,18 @@ the 679 entry of `public_event_definitions.json`, and the engine's public-event 
   ending within 2 m of the terrain. Its height is measured from the start of the first 10 m/s step to the last
   position, so it reads a few metres less than the drop (a free fall from rest takes about 5 m to reach 10 m/s at
   9.8 m/s², and the landing may be counted up to 2 m above the ground). Exempt, with 5 s of grace: taxi, vehicle,
-  platform, ghost, any aura on JumpHeight, GravityMultiplier or SlowFallMultiplier, an aura on
+  platform, ghost, any aura on JumpHeight or SlowFallMultiplier, a gravity below normal (all GravityMultiplier auras
+  together; since 2026-12-22, before that any aura on it, below), an aura on
   FallingDamageMultiplier with no value (an immunity), a cast of the player's own, a move by the server. Landings off
   the terrain (floors, bridges, water) cost nothing. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`.
   Status: designed (detection), from positions because the client sends no fall.
+- **Fall damage: gravity** (2026-12-22). An aura on GravityMultiplier exempts only while the player's gravity is below
+  normal, all such auras multiplied: the Halon Ring's low gravity (x0.25) with the control room's override (x4) is
+  normal gravity, and a pull to the ground (62631, x3) is more than normal. **Client data**: of the spells that raise
+  gravity some carry an immunity of their own (FallingDamageMultiplier with no value: 62709, 69904, 71091; 71223 has a
+  flat -1.0 there), which a raised gravity would not need if it exempted. An aura that holds an amount or nothing in place of a multiplier (the
+  anti-gravity stimpacks 32032 and 32033, the slow fall of 46150) exempts as before: how the client counts the amount is
+  not settled. Status: derived.
 - **Fall damage: mounts** (2026-12-13). A mounted player takes falls like one on foot; the earlier mount exemption had
   no evidence. **Client data**: riders have immunities of their own, which an exempt rider would not need. The
   hoverboard zTrack's launches (Spell4 82933 and 82934, "Mount Spell Mega Jump", the quest's "orange jumps") and
@@ -25831,7 +25869,7 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
 |---|---|---|---|
 | Where and when a sky may be | in the city's zone or a zone inside it, while live event 14 is on | `reference` | Spell4Effects 221288 and 221289 are each spell's one row: Fluff, no duration, gated on applying and on persisting by Prerequisite 40058 (LiveEvent167 = 14, InSubZone = 122 Thayd) and 40059 (14, 2191 Illium) |
 | Who puts it on | the server, on every player who meets the row and has not got the aura | `guess` | Our choice: the client does not say who casts it (below) |
-| When it is put on | when the player joins the map (login, relog, world change), when the client reports another zone, and when a live event starts | `guess` | Our choice: the moments the row's answer can change. Nothing runs on a tick for it |
+| When it is put on | when the player joins the map (login, relog, world change), when the client reports another zone, when a live event starts, and on waking from death | `guess` | Our choice: the moments the row's answer can change. Nothing runs on a tick for it |
 | When it goes | within 250 ms of leaving the zone or of the event's end | `derived` | The row's persistence prerequisite, on the zone's existing aura check |
 | Which spells | every spell whose effect rows are all gated, on applying and on persisting, by one prerequisite that asks for one of our live events and a zone and nothing else | `derived` | In the client's rows that is these two, and Shade's Eve's skies 75744 and 75799 (live event 8, Prerequisites 34134 and 34166), which come while that event is on |
 
@@ -25843,8 +25881,7 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   a recording.
 - **The SuperMall.** `supermall` carries the same live event 14, so the skies also show while only the SuperMall is on;
   that is by decision (2026-12-22).
-- **Known limit.** A player who is dead when the event starts and wakes in place sees the sky at the next zone change
-  or login.
+- **A dead player** casts nothing, so the skies are asked for again when a player wakes (2026-12-22).
 - Code: `BezgelorWorld.Zone.LiveEventAuras`. Tests: `test/live_events/winterfest_skies_test.exs`.
 
 ## The player's unit id changes with the world (2026-12-23)
@@ -25863,3 +25900,26 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   units that are the player's alone, uncovered discoveries, used event units, scripts, public events) once, at the
   entry.** Why: the zone's records are keyed by unit id. Where:
   `BezgelorWorld.Zone.ReturningPlayer`. Status: designed.
+
+## Zone auras: the low gravity and helmets of Farside, the Halon Ring and Palaver Point (2026-12-22)
+
+| Spell4 | Where it holds | Provenance | Basis |
+|---|---|---|---|
+| 34329 EVA XR-51 (helmet) | Farside Surface 1412, Walker's Landing 2086, Virtue's Landing 2087, not in the Dustrunner's hold 3016 | `reference` | Its own cast and persistence row, Prerequisite 29365 with 30088 |
+| 32477 Farside Low Gravity (GravityMultiplier x0.25) | the same places | `guess` for leaving out the Bio-Domes; `reference` for the hold | Its own row (29369) says only "not in 3016" (it still holds the Bio-Domes' 1413 as a second value, but with no condition type, so the client does not read it: a "not in the Bio-Domes" that was taken out or never finished, and it would have taken in the two landings as well), which would give the closed Bio-Domes low gravity too. The zones are those the helmet's row names as airless. The row 9915 of the Halon Ring's override, which leaves out the Bio-Domes 1413 and the Derelict Silo E23 1430, points the same way; the silo keeps both auras, as neither spell's own row leaves it out |
+| 72576 EVA XR-51 (helmet) | Halon Ring 866, not in The Avenger 2113, the Augmentation Control Room 68 2061 or Moragg's Vault 2095 | `reference` for the three exceptions, `derived` for the zone | Prerequisite 30984 with 30986; the zone is in the spell's description |
+| 51514 Halon Ring Low Gravity (x0.25) | Halon Ring 866 | `derived` that it is low; `guess` for the spell and the extent | Quests 6250 (Graylight) and 7808 and 7809 (Apex-9) speak of the low gravity there. 51514 is the housing plot's spell, the only one with the Halon Ring's name; it has no zone row. Every place of the zone has it, indoors too, but for the next line |
+| 45404 Halon Ring Gravity (x4) | Augmentation Control Room 68 2061 | `reference` | Spell4Base 29446 worldZoneIdZoneRequired 2061, "Low Gravity Override": a quarter times four is normal gravity |
+| 87500 Palaver Point Low Gravity (x0.25, no falling damage) | Palaver Point 6016 | `derived` | The spell's name and tooltip; its own row is 29369 |
+
+- **Who puts them on** is our choice (`guess`): no client table names a caster, and no world or zone row has a gravity.
+  The server does it when a player joins the map, when the client reports another WorldZone and when a player wakes
+  from death (a dead player casts nothing). An aura goes within
+  250 ms of the player leaving its places. Only on the worlds themselves (1421, 1068, 3519), not on missions and
+  adventures that use the same zones.
+- **Falls.** A gravity below normal exempts from falling damage by our rule (`Zone.FallDamage`, "Fall damage: gravity"),
+  so falls cost nothing while the low gravity is on, and what they cost anywhere in the Augmentation Control Room 68. Of the three only Palaver Point's spell says so itself (a
+  FallingDamageMultiplier with no value, added with the 2016-09-14 patch: "now protects against falling damage"),
+  which suggests that Farside and the Halon Ring did not protect at first. Open.
+- **Not used:** 33664 Farside Low Gravity Immunity. Nothing in the client says who had it.
+- Code: `BezgelorWorld.Zone.ZoneAuras`. Tests: `test/bezgelor_world/zone/zone_auras_test.exs`.

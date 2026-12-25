@@ -210,6 +210,8 @@ defmodule BezgelorData.Instances do
         # (drawn larger or smaller: ServerEntityCreate's SetScale on top of the Creature2 modelScale; a unit set in a map
         # prop drawn at a scale of its own, Kel Voreth's forges in their frames)
         scale: s["scale"],
+        # (the creature this one stands in for, at the same difficulty: it leaves when this spawn's phase brings this one in)
+        replaces: creature(s["replaces"], difficulty),
         # (a staged fight the instance places: such spawns square off and trade blows while idle,
         # `Zone.Sparring`, whatever their factions)
         spar: s["spar"] == true,
