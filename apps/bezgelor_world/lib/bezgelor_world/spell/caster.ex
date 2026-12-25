@@ -2387,7 +2387,7 @@ defmodule BezgelorWorld.Spell.Caster do
               {:apply_aura, target,
                aura
                |> of_cast(cast, cast_id)
-               |> with_closing_heal(target, effect_actions)
+               |> with_closing_row(target, effect_actions)
                |> Tether.anchored(Map.get(cast, :origin_unit))
                # An unscripted creature's ability: the anchor unit its Tether names is placed (Zone.TetherAnchors).
                |> Tether.to_place(Map.get(cast, :place_tether_anchor, false))
@@ -6387,7 +6387,8 @@ defmodule BezgelorWorld.Spell.Caster do
       ] and caster_apply?(effect, caster_unit) ->
         effect_id = next_effect_id(world)
         timing = HitTiming.timing(effect, spell4, caster_unit) || transference_delay(effect, spell4, caster_unit)
-        timing = go_timing(timing, effect, params)
+        closing_ms = closing_row_delay(effect, spell4)
+        timing = timing |> closing_row_timing(closing_ms) |> go_timing(effect, params)
 
         # DistributedDamage (Warrior Rive, Stalker Maelstrom; no handler before, so they did no
         # damage): the units the row hits share its damage evenly. Designed split.
@@ -6414,10 +6415,13 @@ defmodule BezgelorWorld.Spell.Caster do
                 acc,
                 params[:announce_cast_id]
               )
+              |> defer_closing_hit(closing_ms, params[:announce_cast_id])
 
             on_impact(
               acc,
-              apply_effect(type, effect, effect_id, t, index, spell4, caster_unit, opts, acc),
+              type
+              |> apply_effect(effect, effect_id, t, index, spell4, caster_unit, opts, acc)
+              |> closing_row(closing_ms, t, caster_unit, spell4, params[:cast_id]),
               timing,
               t,
               caster_unit,
@@ -6433,8 +6437,8 @@ defmodule BezgelorWorld.Spell.Caster do
         effect_id = next_effect_id(world)
         timing = HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4)
         {timing, calc_opts} = shield_heal_timing(timing, effect, spell4, calc_opts)
-        closing_ms = closing_heal_delay(effect, spell4)
-        timing = timing |> closing_heal_timing(closing_ms) |> go_timing(effect, params)
+        closing_ms = closing_row_delay(effect, spell4)
+        timing = timing |> closing_row_timing(closing_ms) |> go_timing(effect, params)
 
         targets
         |> Enum.with_index()
@@ -6469,7 +6473,7 @@ defmodule BezgelorWorld.Spell.Caster do
                   opts,
                   acc
                 )
-                |> closing_heal(closing_ms, t, caster_unit, spell4, params[:cast_id]),
+                |> closing_row(closing_ms, t, caster_unit, spell4, params[:cast_id]),
                 timing,
                 t,
                 caster_unit,
@@ -6645,53 +6649,67 @@ defmodule BezgelorWorld.Spell.Caster do
   # An instant Heal row that comes due as the spell's own heal over time runs out (Rejuvenator tier 8's
   # 77067: a 3000 ms Heal over time and a Heal at 3000 ms, "when Rejuvenator expires") closes it. It
   # lands at its own delay, and only if no later cast has renewed that heal over time by then
-  # (`{:closing_heal, slot, application}` in the impact, which the zone checks): the
+  # (`{:closing_row, slot, application}` in the impact, which the zone checks): the
   # field casts the spell again every 500 ms, and landed with each cast the row healed at every pulse.
-  defp closing_heal_delay(%{effectType: @effect_heal} = effect, spell4) do
+  # An instant Damage row beside the spell's own damage over time is the same: Nullifier's Affliction
+  # from tier 4 (77103 to 77107: 2000 ms of damage and a Damage row at 2000 ms, "when Nullifier
+  # expires"), which its field applies again every second. A row that flies with the spell's missile
+  # (flags 0x1: the quest weapon 41664) keeps the missile's time.
+  @row_flag_missile 0x1
+
+  defp closing_row_delay(%{effectType: type} = effect, spell4)
+       when type in [@effect_heal, @effect_damage] do
     late = (Map.get(effect, :delayTime) || 0) - effect_delay(spell4)
 
     closes? =
       late > 0 and (Map.get(effect, :durationTime) || 0) == 0 and
+        Bitwise.band(Map.get(effect, :flags) || 0, @row_flag_missile) == 0 and
         Enum.any?(Store.get_spell4_effects(spell4.id), fn row ->
-          Map.get(row, :effectType) == @effect_heal and (Map.get(row, :tickTime) || 0) > 0 and
+          Map.get(row, :effectType) == type and (Map.get(row, :tickTime) || 0) > 0 and
             Map.get(row, :durationTime) == late
         end)
 
     if closes?, do: late, else: 0
   end
 
-  defp closing_heal_delay(_effect, _spell4), do: 0
+  defp closing_row_delay(_effect, _spell4), do: 0
 
-  defp closing_heal_timing(timing, 0), do: timing
-  defp closing_heal_timing(nil, ms), do: %{missile: nil, animation_ms: ms}
-  defp closing_heal_timing(timing, ms), do: %{timing | animation_ms: timing.animation_ms + ms}
+  defp closing_row_timing(timing, 0), do: timing
+  defp closing_row_timing(nil, ms), do: %{missile: nil, animation_ms: ms}
+  defp closing_row_timing(timing, ms), do: %{timing | animation_ms: timing.animation_ms + ms}
 
-  defp closing_heal(result, 0, _t, _caster_unit, _spell4, _cast_id), do: result
+  defp closing_row(result, 0, _t, _caster_unit, _spell4, _cast_id), do: result
 
-  defp closing_heal({targets, actions, proxies}, _ms, t, caster_unit, spell4, cast_id) do
+  defp closing_row({targets, actions, proxies}, _ms, t, caster_unit, spell4, cast_id) do
     slot =
       case BezgelorWorld.Spell.Auras.rule(spell4.id) do
         %{grouped: true, shared: true, cap: 1, group: group} -> {t.unit.guid, group}
         _ -> {t.unit.guid, caster_unit.guid, spell4.id}
       end
 
-    closing = {:closing_heal, slot, {caster_unit.guid, spell4.id, cast_id}}
+    closing = {:closing_row, slot, {caster_unit.guid, spell4.id, cast_id}}
     {targets, actions ++ [closing], proxies}
   end
 
   # Give the periodic row the same marker as its scheduled impact. Only the zone knows whether
   # the aura wins its slot, and the aura may already have expired when the impact is processed.
-  defp with_closing_heal(%{periodic: %{kind: :heal}} = aura, target, actions) do
+  defp with_closing_row(%{periodic: %{kind: :heal}} = aura, target, actions),
+    do: mark_closing(aura, target, actions)
+
+  defp with_closing_row(%{periodic: %{}, type: @effect_damage} = aura, target, actions),
+    do: mark_closing(aura, target, actions)
+
+  defp with_closing_row(aura, _target, _actions), do: aura
+
+  defp mark_closing(aura, target, actions) do
     closing =
       Enum.find_value(actions, fn
-        {:impact, _, ^target, landed, _} -> List.keyfind(landed, :closing_heal, 0)
+        {:impact, _, ^target, landed, _} -> List.keyfind(landed, :closing_row, 0)
         _ -> nil
       end)
 
-    if closing, do: Map.put(aura, :closing_heal, closing), else: aura
+    if closing, do: Map.put(aura, :closing_row, closing), else: aura
   end
-
-  defp with_closing_heal(aura, _target, _actions), do: aura
 
   defp shield_heal_impact?({:impact, _, _, [{:resolve_shield_heal, _, _}], _}), do: true
   defp shield_heal_impact?(_action), do: false
@@ -6740,6 +6758,13 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp defer_hit_at_impact(opts, _timing, _t, _caster, _spell4_id, _acc, _cast_id), do: opts
 
+  # The client does not know that a closing hit waits (`closing_row_delay/2`): with its damage in the
+  # ServerSpellGo it would show the number at once, and one for every renewal. It is announced as it lands.
+  defp defer_closing_hit(opts, 0, _cast_id), do: opts
+
+  defp defer_closing_hit(opts, _ms, cast_id),
+    do: Keyword.merge(opts, defer_hit: true, announce_cast_id: cast_id)
+
   defp live_hit_state?(%{type: :player, absorb_pools: _}, _caster, _spells), do: true
 
   # Harvest nodes use an exact health pulse. Preserve the existing path for
@@ -6768,8 +6793,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
     ms = impact_delay(timing, t, caster_unit, targets)
 
+    # A closing row (`closing_row_delay/2`) belongs to an aura already on the target: like the aura's
+    # ticks, it needs no line when it lands. The cast itself was checked by `primary_reach/4`.
     blocked =
-      if targeted_hit?(t, caster_unit),
+      if targeted_hit?(t, caster_unit) and not List.keymember?(landed, :closing_row, 0),
         do: line_of_sight_result(caster_unit, Map.get(params, :root_spell4_id, 0))
 
     if landed == [] or ms == 0,
