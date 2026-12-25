@@ -3,7 +3,7 @@ defmodule BezgelorWorld.Scripts.AllBrokeUp do
   "All Broke Up" (Quest2 9958, The Defile, Tainted Gardens; GitHub #3491), both factions. After a recording of the live game
   (_4jrOVcqjXU, 0:14 to 3:17).
 
-  "Use the Grapply Hook to collect Gizmo's Parts" (QuestObjective 19003): the five parts lie on the rocks, out of reach. The hook
+  The step with the Grapply Hook (QuestObjective 19003, text 678981): the five parts lie on the rocks, out of reach. The hook
   (Spell4 79640, the step's quest ability in `BezgelorWorld.Quest.Abilities`) has a ForcedMove that brings its target to the
   caster (266 ms after the cast, 500 ms long) and a RavelSignal for retail's script. In the recording the step counts as the part
   lands at the player's feet, and the part goes from their view. Here the part is used for the player at that moment
@@ -60,7 +60,7 @@ defmodule BezgelorWorld.Scripts.AllBrokeUp.Kaffee do
 
   @quest 9958
   @accepted 1
-  # All of "Use the Grapply Hook to collect Gizmo's Parts", the third step, and none of the fourth.
+  # All of the third step, the parts, and none of the fourth.
   @part_count 5
   @over_here 679_314
   # (the client does not play the gesture of such a line by itself)
@@ -81,7 +81,7 @@ end
 
 defmodule BezgelorWorld.Scripts.AllBrokeUp.Reassembled do
   @moduledoc """
-  "Bring Gizmo's parts to Kaffee" (QuestObjective 19002) of "All Broke Up" (9958) is done: Kaffee says so. Gizmo (70252) appears
+  The step at Kaffee (QuestObjective 19002, text 678983) of "All Broke Up" (9958) is done: Kaffee says so. Gizmo (70252) appears
   beside at that moment by his own visibility prerequisite (`BezgelorWorld.Zone.VisibilityGates`).
   """
   use BezgelorWorld.Script, quest: 9958

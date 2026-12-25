@@ -101,7 +101,7 @@ defmodule BezgelorWorld.Quest.Abilities do
   # T2E1.1 - Q6431" (a Fluff and a RavelSignal to retail's script), granted by no table. It is the step's
   # quest ability, and its cast at the landing site does the step (`BezgelorWorld.Scripts.OvernightDelivery`).
   #
-  # All Broke Up (9958, The Defile; GitHub #3491): "Use the Grapply Hook to collect Gizmo's Parts" (QuestObjective 19003:
+  # All Broke Up (9958, The Defile; GitHub #3491): the step with the Grapply Hook (QuestObjective 19003, text 678981:
   # ActivateTargetGroupChecklist). A recording (_4jrOVcqjXU 1:36 to 2:38) has the hook on this step, with the T key: Spell4 79640
   # "ARA - Q9958 - Grapply Hook - T-Spell", 80 m, 5 s cooldown, granted by no table. `BezgelorWorld.Scripts.AllBrokeUp` does the step.
   @designed_casts %{19_003 => 79_640, 10_594 => 34_887, 10_595 => 35_581, 10_596 => 35_582, 10_597 => 35_627, 9_882 => 33_669}

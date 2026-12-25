@@ -7255,7 +7255,7 @@
             {
               "kind": "client-table",
               "source": "en-US ability tooltips (texts.json)",
-              "note": "The nine rows with 3 are Steadfast's, one a tier, and cast Evasion (87860, stack cap 14): \"Grants $(spell=48117.lasdata01) stacks of $(spell=87860)\" (text 451998). Its second row, with 1, asks for the Furor rune set, which \"builds an additional $(spell=82535.lasdata09) stack\" (text 708866)"
+              "note": "The nine rows with 3 are Steadfast's, one a tier, and cast Evasion (87860, stack cap 14): text 451998 grants as many stacks of 87860. Its second row, with 1, asks for the Furor rune set, which \"builds an additional $(spell=82535.lasdata09) stack\" (text 708866)"
             },
             {
               "kind": "data-correlation",

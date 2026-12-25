@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Spell.ProxyStackCountTest do
   @moduledoc """
   A Proxy row's dataBits09 is the number of stacks its spell lands with (GitHub #2911).
 
-  Steadfast (Stalker, Spell4Base 31976) "Grants $(spell=48117.lasdata01) stacks of $(spell=87860)" (text 451998). At
+  Steadfast (Stalker, Spell4Base 31976) grants stacks of Evasion, and its tooltip has their number (text 451998). At
   every tier one Proxy row casts Evasion (87860, stack group 2444, cap 14) with dataBits09 3; a second, with 1, does so
   under the Furor rune set, which "builds an additional ... stack" (text 708866).
   """
@@ -97,7 +97,7 @@ defmodule BezgelorWorld.Spell.ProxyStackCountTest do
       assert stacks(ctx, tier4, @t4_defense) == 1
     end
 
-    # Text 766313: "$(spell=87860) is removed on a successful Deflect". Evasion's proc casts 87861, whose
+    # A Deflect that succeeds takes Evasion away (text 766313). Evasion's proc casts 87861, whose
     # SpellForceRemove row (229931) names Evasion with 12 in dataBits03 and dataBits04, more than Steadfast grants.
     test "one deflected attack takes all of its stacks", ctx do
       stalker = stalker(ctx, 1)

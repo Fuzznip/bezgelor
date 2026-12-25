@@ -2461,6 +2461,26 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert units_of(key, 39_043, {x, y, z}, 60.0) == []
   end
 
+  # (a reload that never ends, a lost connection: nothing says that its owner is gone)
+  @tag :wishing_well
+  test "the Skug waits a minute for an owner who does not come out of the door, and goes", %{owner: owner, state: state} do
+    {state, key, pid, guid, well} = at_the_well(state, owner)
+    {x, y, z} = at = :sys.get_state(pid).entities[guid].position
+    wish(key, guid, :love, 0.1, well)
+    assert [_] = units_of(key, 39_043, at)
+
+    to = %{world_id: elem(key, 0), position: {x + 30.0, y - 300.0, z}, rotation: {0.0, 0.0, 0.0}, zone_id: nil}
+    {:ok, _packets, _state} = BezgelorProtocol.Teleport.teleport_to(state, to)
+    wait_until(fn -> :sys.get_state(pid).entities[guid] == nil end, 3_000)
+
+    %{id: id} = Enum.find(Instance.scripts(key, :list), &(&1.name == "WishingWell"))
+    look = fn waited -> Instance.scripts(key, {:trigger, id, :on_timer, [{:follow, guid}, waited]}) end
+    look.(59_000)
+    assert [_] = units_of(key, 39_043, at, 60.0)
+    look.(60_000)
+    wait_until(fn -> units_of(key, 39_043, at, 60.0) == [] end, 3_000)
+  end
+
   @tag :wishing_well
   test "Riches: the Credit Bureau's letter brings 75 copper, a gold pile or the chest pays at once",
        %{owner: owner, state: state} do

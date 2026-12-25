@@ -1956,14 +1956,13 @@ Within each area the most gameplay-relevant entries come first.
   retail did with the column. Where: `spell/caster.ex` `proxy_limit/1`; tests
   `test/spell/whiplash_targets_test.exs`. Status: derived (tooltips), the caster-only split
   designed.
-- **A Proxy row's `dataBits09` is the number of stacks its spell lands with** (2026-12-25, GitHub #2911). Steadfast
-  "Grants $(spell=48117.lasdata01) stacks of $(spell=87860)" (text 451998): at each tier one row casts Evasion 87860
+- **A Proxy row's `dataBits09` is the number of stacks its spell lands with** (2026-12-25, GitHub #2911). Steadfast's
+  tooltip (text 451998) gives its stacks of Evasion as a number of its own: at each tier one row casts Evasion 87860
   with 3 (229951 to 229959), and the Furor rune set's row with 1 (its text 708866: "an additional ... stack"). The
   spell is cast once and its auras take the count, added to the stacks already there and kept to the stack group's
   cap (2444: 14); a spell that does not stack has one. 0 and 1 are one stack. Of the 15 rows above 1, two more spells
   put on a stacking aura, within their caps: the Shredder's stacking debuff 84321 (5 of 20) and Supernova's Astral
-  Shield counter 85643 (25 of 30, two rows). One deflect still takes all of Evasion ("is removed on a successful
-  Deflect", text 766313; row 229931 of 87861 has 12 in dataBits03 and dataBits04). A periodic Proxy's ticks do not
+  Shield counter 85643 (25 of 30, two rows). One deflect still takes all of Evasion (text 766313; row 229931 of 87861 has 12 in dataBits03 and dataBits04). A periodic Proxy's ticks do not
   read the column: the one such row (52893) has 1. Basis: the tooltip and the rows; the client does not show what
   retail did with the column. Where: `spell/caster.ex` `proxied_spell/1` and `of_cast/3`, `spell/auras.ex`
   `add_application/5`; tests `test/spell/proxy_stack_count_test.exs`. Status: derived.
@@ -9192,7 +9191,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and the unit's description (derived). It is shown to everyone, not only to players on the quest as its description says,
   and a cast still needs no target. Status: designed.
 - **The Grapply Hook of All Broke Up** (9958; 2026-12-25, GitHub #3491). Spell4 79640 "ARA - Q9958 - Grapply Hook - T-Spell" is the
-  quest ability of "Use the Grapply Hook to collect Gizmo's Parts" (QuestObjective 19003). Its ForcedMove brings the part, which
+  quest ability of the third step (QuestObjective 19003, text 678981). Its ForcedMove brings the part, which
   is no foe, to the caster (`Spell.SupportEffects`, `fetched?/3`). The step counts the part 866 ms after the cast: the row's
   266 ms and 500 ms, and the tenth of a second a recording has between the landing and the step (_4jrOVcqjXU, 2:12.9 and 2:13.0).
   The part then leaves the player's view and is back on its rock for everybody else (designed: the recording does not show

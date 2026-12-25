@@ -41,8 +41,10 @@ defmodule BezgelorWorld.Scripts.Housing.RefugeeCamp do
   @impl true
   def on_activate(%{guid: player, position: at}, %{creature_id: @buried} = hand, kind, ctx)
       when kind in [:activate, :plain] do
-    if Context.quest_state(ctx, player, @quest) in @on_quest do
-      use = {player, hand.guid, Context.now(ctx)}
+    # (one at a time out of a hand for a player: a use the quest does not count leaves the hand there)
+    use = {player, hand.guid}
+
+    if Context.quest_state(ctx, player, @quest) in @on_quest and Context.spawned(ctx, use) == [] do
       freed = {:spawned, use}
 
       [

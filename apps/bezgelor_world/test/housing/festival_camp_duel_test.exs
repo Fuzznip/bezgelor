@@ -326,7 +326,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
 
       # What somebody freed says: twelve lines, none of them their name.
       lines = Enum.map(RefugeeCamp.lines(), &Names.text/1)
-      assert length(lines) == 12 and "Thanks for the assist!" in lines
+      assert length(lines) == 12 and Names.text(742_465) in lines
       assert Enum.all?(lines, &(is_binary(&1) and &1 != "Refugee"))
     end
 
@@ -361,6 +361,11 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       assert at == hand.position
       assert [line] = for({:say, {:spawned, _}, {:text_id, line}} <- log(home), do: line)
       assert line in RefugeeCamp.lines()
+
+      # (another use of that hand while they stand there brings nobody more)
+      again = [%{guid: home.player, position: hand.position}, %{hand | creature_id: @survivor}]
+      for kind <- [:plain, :activate], do: trigger(home, "RefugeeCamp", :on_activate, again ++ [kind])
+      assert [%{entity: %{guid: ^guid}}] = people.()
 
       [use] = for {:timer, {:gone, use}, _} <- log(home), do: use
       trigger(home, "RefugeeCamp", :on_timer, [{:gone, use}, nil])

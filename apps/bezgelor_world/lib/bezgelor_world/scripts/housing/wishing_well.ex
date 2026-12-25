@@ -93,6 +93,9 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
 
   # Designed: as the Raving Ravenok's trail (`BezgelorWorld.Scripts.RavingRavenok`).
   @follow_ms 500
+  # How long followers wait for a player who is away (the house's door reloads the residence; one whose reload never ends
+  # does not come back): designed.
+  @away_ms 60_000
   @follow_slack 2.0
   @follow_speed 9.0
   @follow_keep [skug: 2.5, groupie: 4.0]
@@ -264,19 +267,24 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
 
   # -- timers ---------------------------------------------------------------------------------------------
 
-  # (The house's door reloads the residence: the player is away for a moment, and their followers wait.)
+  # (The house's door reloads the residence: the player is away for a moment, and their followers wait. The timer's data is how
+  # long they have waited.)
   @impl true
-  def on_timer({:follow, player}, _data, ctx) do
-    case followers(ctx, player) do
-      [] ->
+  def on_timer({:follow, player}, waited, ctx) do
+    waited = if is_integer(waited), do: waited, else: 0
+
+    case {followers(ctx, player), Context.player(ctx, player)} do
+      {[], _} ->
         :ok
 
-      followers ->
-        moves =
-          with %{position: at} <- Context.player(ctx, player),
-               do: follow(ctx, player, at, followers)
+      {followers, %{position: at}} ->
+        List.wrap(follow(ctx, player, at, followers)) ++ [{:timer, {:follow, player}, @follow_ms}]
 
-        List.wrap(moves) ++ [{:timer, {:follow, player}, @follow_ms}]
+      {_, _} when waited >= @away_ms ->
+        Enum.flat_map(Keyword.keys(@follow_keep), &despawn(ctx, {&1, player})) ++ [{:cancel_timer, {:chatter, player}}]
+
+      _ ->
+        [{:timer, {:follow, player}, @follow_ms, waited + @follow_ms}]
     end
   end
 
