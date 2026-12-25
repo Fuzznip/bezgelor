@@ -427,7 +427,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     state =
       Enum.reduce(removed, state, fn index, st ->
         {_key, guids} = Map.fetch!(have, index)
-        Enum.reduce(guids, st, &ScriptHooks.despawn_unit(&2, &1, effect))
+        Enum.reduce(guids, st, &ScriptHooks.despawn_brood(&2, &1, effect))
       end)
 
     kept = Map.drop(have, removed)
@@ -466,6 +466,31 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   def sync_challenge_units(state, _effect), do: state
 
+  @doc """
+  Player `guid` began plug challenge `id` without the unit whose use starts it: with the client's Start or Retry
+  button, or by a group member's share. The units of the plot the player stands on, one of each kind, are signalled
+  `:challenge_started` (`%{player: guid, challenge: id}`), and that unit's script brings the minigame as its use would.
+  """
+  @spec challenge_started(map(), non_neg_integer(), pos_integer(), function()) :: map()
+  def challenge_started(state, guid, id, effect) do
+    with %{position: {_, _, _} = at} <- state.entities[guid],
+         {index, _plot} <-
+           Enum.find(challenge_plots(state), fn {_index, %{area: area, challenges: ids}} ->
+             id in ids and PlugChallenges.inside?(area, at)
+           end),
+         {_key, guids} <- get_in(state, [:housing, :challenge_units, index]) do
+      units = for unit <- guids, %{entity: %{creature_id: kind}} <- [state.zone_creatures.creatures[unit]], do: {kind, unit}
+
+      units
+      |> Enum.uniq_by(&elem(&1, 0))
+      |> Enum.reduce(state, fn {_kind, unit}, st ->
+        ScriptHooks.signal_unit(st, unit, :challenge_started, %{player: guid, challenge: id}, effect)
+      end)
+    else
+      _ -> state
+    end
+  end
+
   # -- who may harvest, and the split ---------------------------------------------------
 
   @doc """
@@ -476,8 +501,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   @spec permit(map(), non_neg_integer(), map()) :: :ok | {:error, atom()}
   def permit(%{housing: %{residence: r}} = state, guid, %{housing: %{kind: kind}}) do
     case state.player_info[guid] do
-      %{character: %{id: cid}} ->
-        case Residence.relation(r, cid) do
+      %{character: character} ->
+        case Residence.relation(r, character) do
           :owner ->
             :ok
 
@@ -604,7 +629,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   @doc """
   The decay timer of a plot fired: if the plug is still the same and has run
   out, its nodes go and the clients are sent the plots (`:decayed`, the caller
-  broadcasts); a timer set for a longer wait re-arms itself. Returns
+  broadcasts), once; a timer set for a longer wait re-arms itself. Returns
   `{:decayed | :waiting | :stale, state}`.
   """
   @spec decay_due(map(), non_neg_integer(), non_neg_integer()) :: {:decayed | :waiting | :stale, map()}
@@ -613,7 +638,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
       %{plug_item_id: ^plug} = plot ->
         if decayed?(plot, DateTime.utc_now()) do
           Logger.info("[Housing] the plug #{plug} on plot #{index} of residence #{r.id} ran out of upkeep", residence_id: r.id)
-          {:decayed, state |> sync() |> arm(index)}
+          # (No timer until it is repaired or replaced: armed again, it would fire at once, over and over.)
+          {:decayed, sync(state)}
         else
           {:waiting, arm(state, index)}
         end

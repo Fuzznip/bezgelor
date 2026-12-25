@@ -243,7 +243,7 @@ defmodule BezgelorWorld.Housing do
            true <- w == spawn.world_id,
            %{owner: {:residence, rid}} <- instance_at({w, id}),
            %{} = r <- safe(fn -> Db.get(rid) end),
-           true <- may_visit?(r, character.id) do
+           true <- may_visit?(r, character) do
         r
       else
         _ -> nil
@@ -309,20 +309,26 @@ defmodule BezgelorWorld.Housing do
 
   # -- privacy ------------------------------------------------------------------------
 
-  @doc "May `character_id` enter residence `r` (a row or a loaded residence)?"
-  @spec may_visit?(map(), integer()) :: boolean()
-  def may_visit?(r, character_id) do
-    relation =
-      cond do
-        r.owner_id == character_id ->
-          :owner
+  @doc "May `character` enter residence `r` (a row or a loaded residence)?"
+  @spec may_visit?(map(), map()) :: boolean()
+  def may_visit?(r, %{id: character_id} = character) do
+    owner = safe(fn -> BezgelorDb.Characters.get_character(r.owner_id) end)
 
-        true ->
-          case safe(fn -> Db.neighbour(r.id, character_id) end) do
-            %{permission: p} -> if p == Rules.roommate(), do: :roommate, else: :neighbour
-            _ -> :visitor
-          end
+    neighbours =
+      case safe(fn -> Db.neighbour(r.id, character_id) end) do
+        %{permission: _} = row -> %{character_id => row}
+        _ -> %{}
       end
+
+    relation =
+      Rules.relation(
+        %{
+          owner_id: r.owner_id,
+          owner_account_id: owner && owner.account_id,
+          neighbours: neighbours
+        },
+        character
+      )
 
     Rules.may_visit?(r.privacy_level, relation)
   end
@@ -386,7 +392,7 @@ defmodule BezgelorWorld.Housing do
         # Neighbour_PlayerNotAHomeowner (5): the client's "doesn't own a residence".
         {[result_packet(0, request_name(request), 5)], state}
 
-      not may_visit?(target, character.id) and not gm?(character.id) ->
+      not may_visit?(target, character) and not gm?(character.id) ->
         Logger.warning(
           "[Housing] #{character.name} may not visit residence #{target.id} (privacy #{target.privacy_level})"
         )

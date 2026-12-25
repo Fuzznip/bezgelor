@@ -15954,11 +15954,22 @@ are not listed.
 - **When the privacy tightens or a neighbour is evicted, visitors who may no
   longer stay are sent back where they came from (with Visit_Private).** NF
   leaves them. Where: `Zone.HousingHooks.remove_unwelcome/2`. Status: designed.
-- **Roommates may place, move, crate, buy and destroy decor and change the
-  interior wallpaper; remodel, rename, privacy, flags and plugs are the
-  owner's.** Basis: the Lua housing datachron ("Roommates can only modify
-  interior & exterior decor"); NF: owner only (roommate TODO). Where:
-  `Housing.Rules.may_decorate?/1`, `may_manage?/1`. Status: designed.
+- **Roommates may place, move, crate and buy decor and change the interior
+  wallpaper; destroying decor, remodel, rename, privacy, flags and plugs are
+  the owner's.** Basis: the Lua housing datachron ("Roommates can only modify
+  interior & exterior decor"); the Strain patch notes ("Roommates can no longer
+  delete decor.",
+  https://www.tentonhammer.com/news/wildstar-strain-update-released); NF: owner
+  only (roommate TODO). Where: `Housing.Rules.may_decorate?/1`,
+  `may_destroy?/1`, `may_manage?/1`. Status: reference (destroying), designed.
+- **The owner's other characters are roommates of the residence, without an
+  invite** (one account has one character online, so they could not answer
+  one). Basis: the same patch notes ("Characters on the same account can now
+  properly edit the houses of their alt characters.") and the client's "This
+  neighbor is a roommate on your account" (text 635258). They are not added to
+  the neighbour list, and a private residence stays the owner's alone: ours.
+  Where: `Housing.Rules.relation/2`. Status: reference (that they may edit),
+  designed.
 - **Decor positions are checked against a box of ±1024 horizontally and
   -4096..4096 vertically around the property origin** (the client sends
   property-relative positions, NF's commented `IsValidPlotForPosition`);
@@ -16093,7 +16104,9 @@ are not listed.
   `Zone.HousingDoors.moved/3`. Status: designed (#1828).
 - **Neighbours are mutual**: an accepted invite links both residences, an
   eviction unlinks both. Both players must own a residence and be of the same
-  faction; 50 neighbours at most; an invite waits 60 s (Neighbour_RequestTimedOut
+  faction; 50 neighbours at most in either list, looked at when the invite is
+  sent and again when it is accepted (the client has a line for each list being
+  full, texts 458022 and 458033); an invite waits 60 s (Neighbour_RequestTimedOut
   to the inviter after). Permission 2 (Account) only for the owner's own
   characters. NF has no neighbour storage or logic. Where:
   `Housing.Neighbours` (`limit/0`, `invite_timeout_ms/0`), `Housing.Invites`.
@@ -16573,9 +16586,20 @@ are not listed.
   3) draw world 1700, whose cell holds only an under-construction sign, so its units stand at facing 2 only. Where:
   `Housing.PlugChallenges.layout/1`, `Zone.HousingPlugs.sync_challenge_units/2`. Status: derived (the cell, the
   ground), guess (the offsets); checked in the client (2026-12-19): both challenges complete.
+- **A plug's challenge brings its minigame however it was started, keeps it for a runner who steps off the plot, and
+  takes it along when the plug goes.** The client's challenge log has a Start and a Retry button for an unlocked
+  challenge, and a group member's challenge can be joined: started so, the plot's units are told
+  (`on_signal(:challenge_started, ...)`, one unit of each kind) and the one whose use starts the challenge does what
+  its use does. Evasive Maneuvers begins with its countdown, so its clock starts again as the sequence does; a
+  sequence that others are in takes nobody else, and the challenge of a player who starts it then ends. A runner off
+  the plot for the client's usual 10 s of warning finds the Bigpig, the storm and the Gold Grab charges as they were.
+  A plug taken away takes what its units brought, and the auras they gave. On two plots with the same plug an aura of
+  the plot (the Weather Control Station's jump boost, Shardspire Canyon's gravity) stays on a player who goes from one
+  to the other. Where: `Zone.HousingPlugs.challenge_started/4`, `sync_challenge_units/2`,
+  `Zone.ScriptHooks.despawn_brood/3`, `Scripts.Housing.Plot`. Status: designed.
 - **Gold Grab (963, Prospector Plot).** The Detonator's use starts the challenge for its user and wakes the plot's
   Mine Spots. Each casts Spell4 44600 (the client's 10 s channel of explosions), and casts it again **every
-  10.5 s** while a living player on the plot runs the challenge. An explosion leaves a Gold Nugget (45591) where
+  10.5 s** while a player of the plot runs the challenge. An explosion leaves a Gold Nugget (45591) where
   it went off with **chance 0.1**; a nugget lies **15 s** and counts one for the first player running the
   challenge to come within **2.5 m**. Basis: the retail recording (circles over the whole plot, about one
   explosion a second, a nugget where one went off, picked up by walking over it, 25 in 2:15 with 0:33 left).
@@ -16666,7 +16690,7 @@ are not listed.
   ClientSideInteraction 806: six presses) and starts the challenge when the client reports success. The Bigpig
   Spawnpoint (47863, invisible) stands **7 m west** of the feeder, at (-6.0, 0, 0), clear of the feeder's 5.4 m wide
   model. The Bigpig (45439, a Cubig drawn at modelScale 2.0: 4.4 m wide and 8.3 m long by its model's header bounds)
-  is spawned there when a player starts the challenge, and goes when no living player on the plot runs it, looked at
+  is spawned there when a player starts the challenge, and goes when no player of the plot runs it, looked at
   **every second**. A living player who touches its body, a sphere of **4 m** about the point **2.2 m** above its
   unit (a Cubig's body is drawn 1.1 m above its origin), also between two position updates, is cast Cubig Bounce
   (44465), running the challenge or not: a kind 11 ForcedMove of a 33 m arc, which the player's own client makes,

@@ -40,7 +40,10 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
       List.first(Realms.list_realms()) ||
         elem(Realms.create_realm(%{name: "PlugRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
 
-    make = fn prefix ->
+    # (a visitor of another account: the owner's other characters are roommates)
+    {:ok, other} = Accounts.create_account("plugv#{System.unique_integer([:positive])}@test.com", "password123")
+
+    make = fn prefix, account ->
       {:ok, c} =
         Characters.create_character(account.id, %{
           realm_id: realm.id,
@@ -60,8 +63,8 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
       c
     end
 
-    owner = make.("Owner")
-    visitor = make.("Visitor")
+    owner = make.("Owner", account)
+    visitor = make.("Visitor", other)
 
     # Fast builds and a short upkeep for the test, a quick interior tick, a rest tick worth an hour.
     env = [housing_build_ms: 40, housing_buff_tick_ms: 40, housing_rest_seconds_per_tick: 3600]
@@ -767,6 +770,40 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
 
     {packets, _state} = Commands.run(["here"], state)
     assert length(packets) == 1 + 7
+  end
+
+  test "a plug out of upkeep says so once: as it runs out, and in a residence that loads with it", %{owner: owner, visitor: visitor, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_plug_decayed])
+    {:ok, %{id: rid}} = Housing.ensure_residence(owner)
+    yesterday = DateTime.utc_now() |> DateTime.add(-1, :day) |> DateTime.truncate(:second)
+    # Plot 3's ran out while nobody was at home; plot 2's runs out with a visitor there.
+    :ok = Db.put_plot(rid, 3, %{plug_item_id: @mining_plug, build_state: 4, upkeep_expires_at: yesterday})
+    {state, key, _pid} = at_home(state, owner)
+    assert_receive {:event, :housing_plug_decayed, %{residence_id: ^rid, plot: 3}}, 3_000
+    refute_receive {:event, :housing_plug_decayed, _}, 300
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "#{@mining_plug}"], state)
+    wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+    _ = join(key, visitor, forwarder(:visitor), {1500.0, -711.0, 1400.0})
+    _ = summary(key)
+    _ = plots_sent(300)
+
+    {_, _state} = Commands.run(["decay", "#{@mining_plot}", "0"], state)
+    assert_receive {:event, :housing_plug_decayed, %{residence_id: ^rid, plot: @mining_plot}}, 3_000
+    refute_receive {:event, :housing_plug_decayed, _}, 300
+    # (The command's own change of the plot, and the plug running out.)
+    assert plots_sent(300) == 2
+    assert nodes(key) == []
+  end
+
+  # How many ServerHousingPlots `forwarder(:visitor)` passed on, until `quiet` ms go by without a packet.
+  defp plots_sent(quiet, n \\ 0) do
+    receive do
+      {:visitor, :server_housing_plots, _} -> plots_sent(quiet, n + 1)
+      {:visitor, _, _} -> plots_sent(quiet, n)
+    after
+      quiet -> n
+    end
   end
 
   test "a respawn timer of a removed plug does not add a node to its replacement", %{owner: owner, state: state} do
