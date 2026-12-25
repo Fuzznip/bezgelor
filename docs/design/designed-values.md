@@ -4242,7 +4242,12 @@ table or NF data has drop rates) and **to tune**.
   0 so the corpse throws them at its death animation's loot event. Lifetime
   180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
   `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
-  (lifetime and scatter; the pinata model and flow are the client's).
+  (lifetime and scatter; the pinata model and flow are the client's). Each unit
+  faces its own way, drawn at random: the client throws a pinata several metres
+  the way its unit faces, and with one facing for all they landed in one heap to
+  the north (seen in the client, 2026-12-25). In a recording fragments fly to
+  both sides (https://www.youtube.com/watch?v=4euUaA8luac&t=1867). Status of
+  the facing: derived.
 - **A pinata is in view like a creature:** sent to a party member within 200
   units of it, destroyed for that member beyond 220 and sent again (with its
   ServerLootNotify) on coming back; the drop itself stays until taken or

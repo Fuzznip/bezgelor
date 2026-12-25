@@ -588,6 +588,8 @@ defmodule BezgelorWorld.Zone.Loot do
             members: party.members,
             group_id: party.group_id,
             pinata_creature: pinata_creature(drop),
+            # The client throws a pinata the way its unit faces: each its own way, or all land in one heap.
+            pinata_yaw: (:rand.uniform() - 0.5) * 2 * :math.pi(),
             pinata_faction: Map.get(config, :gm_faction, 0),
             # Every unit the client is sent carries its model; a pinata sent with
             # DisplayInfo 0 is the leading suspect for the 2026-10-12 crash.
@@ -767,7 +769,9 @@ defmodule BezgelorWorld.Zone.Loot do
     end
   end
 
-  defp pinata_create(entry) do
+  @doc "The unit a drop is shown as (`ServerEntityCreate`)."
+  @spec pinata_create(map()) :: ServerEntityCreate.t()
+  def pinata_create(entry) do
     {item_id, count, type} =
       case entry.drop do
         %{kind: :cash, count: amount} -> {@currency_credits, amount, LootItem.type_id(:cash)}
@@ -781,7 +785,8 @@ defmodule BezgelorWorld.Zone.Loot do
       item_id: item_id,
       item_count: count,
       loot_type: type,
-      position: entry.position
+      position: entry.position,
+      rotation: {Map.get(entry, :pinata_yaw, 0.0), 0.0, 0.0}
     })
   end
 

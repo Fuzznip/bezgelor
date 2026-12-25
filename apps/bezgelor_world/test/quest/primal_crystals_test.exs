@@ -12,6 +12,7 @@ defmodule BezgelorWorld.Quest.PrimalCrystalsTest do
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Scripts.PrimalCrystals
+  alias BezgelorWorld.Zone.Loot
 
   # {step, the unit that breaks, the crystal seen, its places, its buff}
   @crystals [
@@ -139,6 +140,13 @@ defmodule BezgelorWorld.Quest.PrimalCrystalsTest do
 
       assert Enum.count(fragments(c), &(&1 == {guid, item, 1})) == 3
       assert objectives(c, quest, n) == [0, 0, 0]
+
+      # (each thrown its own way: the client goes by the unit's facing)
+      yaws =
+        for {_, %{members: [^guid]} = d} <- zone_state(c.zone).loot.drops,
+            do: elem(Loot.pinata_create(d).rotation, 0)
+
+      assert length(Enum.uniq(yaws)) == 3
 
       Instance.loot(c.zone, guid, :vacuum)
       assert eventually(fn -> {guid, item, 1} not in fragments(c) end, 5_000)
