@@ -697,6 +697,17 @@ Within each area the most gameplay-relevant entries come first.
   counts the stack this execution adds, up to the stack cap (`Spell.Caster`, `with_own_stack/4`). Basis: the
   tooltips' "after landing a hit with all ticks"; in which order retail resolved the two rows is not in the data.
   Status: designed, not checked in a client.
+- **Each tick of Tier 8 Fissure adds a stack, though the ticks are one cast** (2026-12-24, GitHub #2588: no extra hit).
+  Its proxy (60111) runs three phases 250 ms apart. Each puts a 500 ms Fluff on the foe (row 148311, stack group 1363,
+  cap 3), and the third deals the extra hit (row 145014) to a foe with at least 2 stacks of 60111 from the Medic
+  (Prerequisite 24181, type 60). A cast's later phases otherwise add no stack, so the count stayed 1. Ours: when a row
+  of the spell asks its target for the spell's own stacks from its caster, a phase that applies a row again while the
+  earlier phase's copy lasts carries one stack more, up to the cap, for the later copy's time; 60111 is the only such
+  spell with several executions in the client's tables. The third phase reads the count before its own stack, so all
+  three ticks must land. Group 1363 (60111 alone, type 1) is kept per caster, as Bolster's is, because the condition
+  counts one caster's stacks. Where: `spell/auras.ex` `execution_stacks/2`, `counts_own_stacks?/1`,
+  `@per_caster_groups`. Basis: the rows above and the tooltip (text 514918, "after landing a hit with all ticks").
+  Status: client (rows, times, condition), derived (the stacking rule), not checked in a client.
 - **A push or pull never moves a gathering node** (2026-12-19, issue 2577: Grapple pulled a Whimlarch Tree to the
   Warrior). A HarvestUnit (entity type 5: trees, ore and relic nodes, plants) is still hit, rooted and broken by
   abilities (`Zone.Harvest`: hitting a node gathers it), but `Spell.SupportEffects` moves no such unit. Basis: a
