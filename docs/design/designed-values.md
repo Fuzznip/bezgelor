@@ -880,8 +880,8 @@ Within each area the most gameplay-relevant entries come first.
   executes, whether it hits or not, from tier index 5 (Tier 4) up. So the first Thresher costs 50 and gives the buff, and
   each one within 5 s of the last costs 25 and renews it; its stack group (1513) holds one. Where:
   `Spell.DesignedLinks.on_finish/1`, `Spell.SpellModification`. Status: client (the spell, amount, group, duration and
-  text), designed (the link, its moment and that a miss counts; the tier is the one the spell's name gives), not checked
-  in a client.
+  text; Spell4's `localizedTextIdLASTier` of rank 54861, tier index 5, is 491714, so the tier is the client's too),
+  designed (the link, its moment and that a miss counts), not checked in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
