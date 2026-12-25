@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{Info, KillDrops, MemoryStore, QuestLog}
   alias BezgelorWorld.Zone.{Instance, PlayerQuests}
 
@@ -207,6 +208,19 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
           reset: nil
         })
 
+    # The ServerQuestObjectiveUpdate packets sent in the next moment: {quest, index, progress}.
+    defp objective_updates(acc \\ []) do
+      receive do
+        {:sent, :server_quest_objective_update, data, _} ->
+          {:ok, quest, r} = PacketReader.read_bits(PacketReader.new(data), 15)
+          {:ok, index, r} = PacketReader.read_uint32(r)
+          {:ok, progress, _} = PacketReader.read_uint32(r)
+          objective_updates([{quest, index, progress} | acc])
+      after
+        1_500 -> Enum.reverse(acc)
+      end
+    end
+
     test "two spiders leave a bag each; the step stands still until they are taken", %{
       id: id,
       zone: zone
@@ -248,6 +262,30 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
 
       assert eventually(fn -> hd(quest(id).objectives) == bag.drop.count end, 3_000),
              "the bag of #{bag.drop.count} gave #{inspect(quest(id))}"
+    end
+
+    test "a vacuum takes both bags as one step forward: one update to the client, with all the legs", %{
+      id: id,
+      zone: zone
+    } do
+      accept(id)
+
+      {at, near} =
+        zone
+        |> creatures_of(@crawler, {0.0, 0.0, 0.0}, 100_000.0)
+        |> Enum.map(&{&1.entity.position, creatures_of(zone, @crawler, &1.entity.position, 15.0)})
+        |> Enum.find(fn {_, near} -> length(near) >= 2 end)
+
+      guid = enter(zone, connection(), id: id, position: at, character: [level: 44], health: 1_000_000)
+      for spider <- Enum.take(near, 2), do: damage(zone, spider.entity.guid, guid, 10_000_000)
+      assert eventually(fn -> length(bags(zone)) == 2 end, 3_000)
+      legs = zone |> bags() |> Enum.map(& &1.drop.count) |> Enum.sum()
+      collect_packets(200)
+
+      Instance.loot(zone, guid, :vacuum)
+      assert objective_updates() == [{@deep_fry, 0, legs}]
+      assert bags(zone) == []
+      assert quest(id).objectives == [legs, 0]
     end
 
     test "a pickup followed immediately by leaving the zone saves the pieces", %{id: id, zone: zone} do

@@ -9422,6 +9422,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     their recordings, 13744, 14171, 14277 and 16322 after the other faction's step on the same units. "Xenophobia" (14538,
     one a kill) was read after the fit and is not among its twenty steps. The `basis` of a row gives the
     readings, or names the step it copies.
+  - *One vacuum, one step forward* (2026-12-25, GitHub #3493): the pieces of an item from all the bags taken at once are
+    counted together, so the client gets one progress update. It shows a line for each update, three seconds each: three
+    samples of "Xenophobia" (8040) came as "(10%)", "(20%)", "(30%)" one after another, where the recording shows "(30%)"
+    at once (https://www.youtube.com/watch?v=1GdPqRszfOE&t=932). Where: `Zone.Loot` (`vacuumed_progress/2`). Status:
+    reference.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would
     lie (an instance credits its whole party), or more than the pickup range (30 m) above or below it. Recordings show
     solo play only.
