@@ -316,12 +316,12 @@ CORRECTED_PLACES = {
     # "Pell Interrogation" (5500; GitHub #3443): its giver is the lit cage at the XAS Forward Camp, and Armin's later copy
     # takes it in. Each stands where the capture has the earlier copy, which it replaces (`Zone.VisibilityGates`).
     (51, 16838, 5500): ((5623.734, -1013.283, -2456.895),
-                        "stands on the captured empty cage (16853) and turned as it is, the one place where Jabbithole's "
-                        "users saw the Captive Pell (https://datacube.nexus/#/creatures/3026) and where a recording of the "
-                        "quest has it (#3443)", -2.070518, 'reference', {'type': PLATFORM}),
+                        "where Jabbithole's users saw the Captive Pell, and nowhere else "
+                        "(https://datacube.nexus/#/creatures/3026): on the captured empty cage (16853) and turned as it is, "
+                        "as a recording of the quest has it (#3443)", -2.070518, 'reference', {'type': PLATFORM}),
     (51, 16814, 4509): ((5612.047, -1012.37, -2435.099),
                         "stands on the captured earlier copy (16594) and turned as it is: a recording has one Armin, on one "
-                        "spot before and after 'Taken Away' (#3443)", -2.679376, 'reference'),
+                        "spot before and after 'Taken Away' (#3443)", -2.679376),
     # "Fallen Stars" (Exile 9621, Dominion 9618; GitHub #3061): the last step's target group holds the leads of both factions,
     # so the first of the two quests, 9618, places all six, on one ring round its camp's marker. Jabbithole's users saw each of them in the
     # camp of their own faction; the height is the floor's in the client's collision mesh. Each looks to the camp's stage
