@@ -1019,6 +1019,13 @@ Within each area the most gameplay-relevant entries come first.
   shots as one attack (see Sentinel's Guard below). Status: client (spells, amounts, durations, texts), designed
   (the link and its moments), not checked in a client.
 
+- **Gate's Tier 4 Swiftness** (2026-12-24, issue 2911). Text 506206: "In addition, grants a Swiftness for
+  $(eff=210600.durationMS)s", the one row of "Spellslinger - Gate - Swiftness" (Spell4 79822: 30% movement speed for
+  2 s). No client row casts it. Ours: from tier index 5 (Tier 4) up, the Spellslinger casts it on themselves as Gate
+  executes, once a cast, whether or not Gate strikes a foe. It is apart from the AMP Speed of the Void, whose own
+  Swiftness (70838) the same press sets off. Where: `BezgelorWorld.Spell.DesignedLinks` `on_finish/1`.
+  Status: client (spell, amount, duration, text), designed (the link and its moment), not checked in a client.
+
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
   tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its

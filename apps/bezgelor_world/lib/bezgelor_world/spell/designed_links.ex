@@ -150,6 +150,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       (34606), next to a damage row of its own. The Swiftness is cast on the caster when a shot's
       damage spell lands on a foe (`on_hit/1`), the Empower when the cast ends (`on_finish/1`).
 
+    * Gate (Spell4Base 20325, Spellslinger, issue 2911) from displayed Tier 4 up: text 506206,
+      "In addition, grants a Swiftness for `$(eff=210600.durationMS)`s", the one row of
+      "Spellslinger - Gate - Swiftness" (Spell4 79822), which no row casts. Cast on the caster when
+      Gate executes, whatever it strikes.
+
     * Bolster (Spell4Base 19031, Esper, every tier; issue 2911): its tooltip (243895 and one per
       tier) says "If your Support Power is greater than your Assault Power generate a Psi Point".
       Spell4 87530, "Focus Point Add (1) - Caster - Combat Check", gives one Psi Point and asks for
@@ -189,9 +194,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
-  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Gate, Regenerative Pulse, Quick Draw (these two normal and surged) and Disruptive Module:
+  # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
+    20_325 => [{5, 79_822}],
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
     27_638 => [{9, 70_264}],
@@ -318,7 +324,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   """
   @spec on_finish_around(map()) :: [non_neg_integer()]
   def on_finish_around(spell4),
-    do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
+    do:
+      from_tier(
+        @tier_around_links,
+        Map.get(spell4, :base_spell_id),
+        Map.get(spell4, :tier_index) || 1
+      )
 
   @doc """
   Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing, those whose own
@@ -548,7 +559,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
