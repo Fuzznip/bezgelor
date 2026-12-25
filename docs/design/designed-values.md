@@ -18694,6 +18694,9 @@ Nexus Survival Kit, had been salvaged into materials).
     of 200 login days fits: 300 Elder Gems, with 19 vouchers in that time
     ([Reddit](https://www.reddit.com/r/WildStar/comments/453aro/_/czv1bj5/), 10
     February 2016).
+  - Crafting Vouchers (84945): 200 Crafting Vouchers
+    ([wiki](https://wildstar.fandom.com/wiki/Crafting_Vouchers)). The same
+    player's sum is near it: 5,000 in 200 days, about 250 a bag.
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,

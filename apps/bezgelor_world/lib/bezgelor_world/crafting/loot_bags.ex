@@ -86,7 +86,9 @@ defmodule BezgelorWorld.Crafting.LootBags do
   # The pages name one amount and no level; that it is the same for everyone is our reading.
   @currency_bags %{
     # Elder Gem Voucher; a player's sum of 200 login days (Reddit, 10 February 2016) fits: 300 Elder Gems
-    83_618 => {3, 15}
+    83_618 => {3, 15},
+    # Crafting Vouchers; the same player's sum is near it: 5000 in 200 days, about 250 a bag
+    84_945 => {4, 200}
   }
 
   # The Daily Rewards bags whose contents follow the opener's level.

@@ -764,7 +764,9 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
     # pages of 4 November 2017 (docs/design/designed-values.md, "Loot bags"). They were refused before (report 3964).
     @login_vouchers [
       # Elder Gem Voucher
-      {83_618, 3, :elder_gems, 15}
+      {83_618, 3, :elder_gems, 15},
+      # Crafting Vouchers
+      {84_945, 4, :crafting_vouchers, 200}
     ]
 
     test "a login voucher pays the amount known from the live game and is used up", %{c: c, cid: cid} do
@@ -790,7 +792,7 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
     # (83632, the Common Dye Bag, opens now: it is a dye box; 83616, the Housing Decor Bag, opens now: it is a decor
     # chest, test/housing/decor_chests_test.exs; 83615 Nexus Survival Kit, 84942 Plump Purse and 83667 Assorted
     # Runecrafting Bag open now too, into contents by the opener's level)
-    @daily_bags [83_634, 84_945, 84_943, 84_944, 75_012]
+    @daily_bags [83_634, 84_943, 84_944, 75_012]
 
     test "a loot bag with no designed contents is refused and kept, never salvaged into materials", %{c: c, cid: cid} do
       for bag <- @daily_bags do
