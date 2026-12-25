@@ -378,14 +378,21 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     end)
   end
 
+  @doc "End closed holidays' runs while their creatures can still hear the reset."
+  def live_events_changed(state, active, effect) do
+    Enum.reduce(Map.keys(get(state).events), state, fn id, state ->
+      end_with_live_event(state, id, effect, &(&1 in active))
+    end)
+  end
+
   # A running event ends with the live event it names (a holiday switched off, or its last day over): quietly, with
   # no result and no pay, as `stop/4`'s `:reset`; its members' buttons go, and its scripts hear the end. An event of a
   # whole instance (`scope: :instance`, the SuperMall) is left alone: a mall that shuts sends its players home itself.
-  defp end_with_live_event(state, id, effect) do
+  defp end_with_live_event(state, id, effect, on? \\ &BezgelorWorld.LiveEvents.active?/1) do
     case get(state).events[id] do
       %PublicEvent{status: :active, definition: %{live_event: live_event} = d}
       when is_binary(live_event) ->
-        if Map.get(d, :scope) == :instance or live_event_on?(d) do
+        if Map.get(d, :scope) == :instance or on?.(live_event) do
           state
         else
           Logger.info("[PublicEvent] #{name(id)} (#{id}) reset: #{live_event} is over",
@@ -1176,7 +1183,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
   defp pay_reward(state, id, guid, character_id, tier, contribution, ts, effect) do
     level = (state.entities[guid] && state.entities[guid].level) || 1
-    class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
+    character = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{})
+    class = Map.get(character, :class)
 
     # (the process's own generator, unless a test build has fixed the loot seed: BezgelorWorld.Loot.Seed)
     gear =
@@ -1184,7 +1192,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         :event,
         tier,
         level,
-        class,
+        BezgelorWorld.Loot.Roller.looter(character),
         BezgelorWorld.Loot.Seed.rand({:event_reward, id, class})
       )
 
