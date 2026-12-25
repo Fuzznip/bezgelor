@@ -16755,19 +16755,28 @@
           "next_experiment": ""
         },
         "dataBits04": {
-          "name": "dataBits04",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "reboot",
+          "meaning": "1: the shield reboots, whatever the row restores: its recharge starts without waiting for ShieldRebootTime.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 118",
               "note": "21 of 262 rows non-zero, 1 distinct values, 0 look like floats; top values: 1 x21"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US ability tooltips (texts.json) of the spells of rows 231544 and 124320",
+              "note": "Row 231544 (Analyze Weakness Tier 4) has no other data: \"Killing a marked target heals you ... and reboots your shield.\" Text 472929 (effect 124320): \"Restore $(eff=124320.input0) shield every $(eff=124320.ticktimeMS)s for $(eff=124320.durationMS)s and reboot your Shield.\" The texts found for some of the 19 other rows with the flag do not mention a reboot. That a reboot ends the wait and restores nothing by itself is our reading."
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.SupportEffects.shield_heal_actions/5"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/combat/shield_reboot_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
