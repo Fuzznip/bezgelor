@@ -6390,11 +6390,11 @@ defmodule BezgelorWorld.Spell.Caster do
         timing = go_timing(timing, effect, params)
 
         # DistributedDamage (Warrior Rive, Stalker Maelstrom; no handler before, so they did no
-        # damage): the units the row hits share its damage evenly. Designed split.
+        # damage): the units the row hits share its damage evenly (designed split), each up to the row's cap.
         calc_opts =
           if type == @effect_distributed_damage do
             hit = Enum.count(targets, &(Bitwise.band(&1.flags, flags) != 0))
-            Keyword.put(calc_opts, :share, 1 / max(hit, 1))
+            Keyword.put(calc_opts, :share, distributed_share(effect, hit))
           else
             calc_opts
           end
@@ -6624,6 +6624,15 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp transference_delay(_effect, _spell4, _caster), do: nil
+
+  # The share of a DistributedDamage row's damage each of the `hit` units takes: an even one, but no more than
+  # dataBits03 (a float; Tier 8 Rive's 0.7: "each target will take no more than 70% of the total damage"). What
+  # the cap leaves over is dealt to nobody. 1.0 and more caps nothing, nor does a row without one.
+  defp distributed_share(effect, hit) do
+    even = 1 / max(hit, 1)
+    cap = SupportEffects.bits_to_float(Map.get(effect, :dataBits03))
+    if cap > 0, do: min(even, cap), else: even
+  end
 
   # Shield Surge gives the capacity proxy an earlier row delay. Resolve the heal
   # at its own delay, with the target's shield state at impact rather than at Go.

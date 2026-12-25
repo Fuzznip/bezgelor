@@ -7886,7 +7886,7 @@
     },
     "33": {
       "name": "DistributedDamage",
-      "meaning": "Damage shared among the targets hit (by name); its value uses the client's formula with dataBits00/01. Our caster deals it as a Damage split evenly between the units the row hits (designed split).",
+      "meaning": "Damage shared among the targets hit (by name); its value uses the client's formula with dataBits00/01. Our caster deals it as a Damage split evenly between the units the row hits (designed split), each up to the share in dataBits03.",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -8003,9 +8003,9 @@
           "next_experiment": ""
         },
         "dataBits03": {
-          "name": "dataBits03",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "target_cap",
+          "meaning": "The most of the row's total damage one target takes, a float share (0.7 = 70%). Our caster deals each unit the smaller of an even share and this; 1.0 and more caps nothing. Whether the values of 25.0 to 100.0 are percentages is not established.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -8017,10 +8017,19 @@
               "kind": "client-table",
               "source": "en-US ability tooltips (texts.json) referencing this column with $(eff=N.dataNN<suffix>), evaluated by the client's token evaluator FUN_1404de8d0",
               "note": "4 tooltip references (pct 4). pct = a float printed x100 as a percentage. text 569619 (effect 221158): \"When you attack, you have a $(eff=177297.data02pct) chance to deal an additional $(eff=221158.input0pct) physical damage distributed to $(spell=83670.\""
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US ability tooltips (texts.json)",
+              "note": "All 4 references print it as the cap: \"each target will take no more than $(eff=230673.data03pct) of the total damage\" (Tier 8 Rive, 0.7) and, three times, \"Each foe can only take up to $(eff=221158.data03pct) of the total damage\" (0.2)"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Caster.dispatch_effect/6"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/distributed_damage_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
