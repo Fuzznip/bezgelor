@@ -12572,6 +12572,25 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `eldan_teleporters.json` (rule designed, kept by `tools/teleporters/generate.py`), `zone/creatures.ex`,
   `test/bezgelor_world/zone/sunken_temple_test.exs`. Status: derived (both ends) / designed (the open door) / guess
   (the triggers' positions and sizes).
+- **The Water Temple's terminal takes the player to the circuits and back** (2026-12-22, GitHub #2697 and #2699, "The
+  Sunken Temple" 6794). The Circuit Controllers (31416, 31558) of "Route the circuitry to power the Generator" (11491)
+  stand in a room of their own (WorldZone 2562, WorldLocation2 26770) shut off from the main room, and the texts say
+  so (285048 "they are quarantined", 302328 "control a maintenance probe from this console ... to power a generator in
+  the other room"). The client ties the trip together with a Probe Generator (47824) in that room, WorldLocation2 24289
+  on it, Spell4 35271 "Maintenance Bot" and its button 38190 "Destroy the probe and return to the console". Using the
+  Eldan Terminal (31372) while 11491 is the open step moves the player to 24289; the generator powered, they are back at
+  the console (24391) 2 s later; after 120 s (11491's own maxTimeAllowedMS) they are back there without it, and the
+  terminal, never hidden as a used unit, takes them again. The circuit room has no way out, so whoever enters a
+  zone in it (a login there) without 11491 as the open step, the quest abandoned included, is back at the console 2 s
+  later too, and one with the step open gets the 120 s again. The way back is tried again every 5 s until the player is
+  out (a dead player is not moved). The player's position tells the room, not their zone, which the server learns from
+  the client's report: four boxes that hold all of the room's floor in the client's collision mesh and none of the main
+  room's or the hall's behind the second door. Temple Consolation Prize (challenge 532) has its consoles in the same
+  room and starts by itself on the way in: a player who has debugged one stays until it ends (5 minutes at most), and
+  the terminal takes a player whose challenge runs there without the quest. The player goes as themselves: 35271 lasts
+  while its caster is neither in a vehicle nor mounted (Prerequisite 15591, types 83 and 84, which the server does not
+  read), so it would end at once. Where: `scripts/sunken_temple.ex`, `test/bezgelor_world/zone/sunken_temple_test.exs`. Status: derived (the
+  two places, the limit) / designed (moving the player themselves, the 2 s, the way back when the time is up).
 - **The Elder Vault's hub pad leads up to Star-Comm Station; the Surfskitter Cave door only leads in**
   (2026-12-05, player reports 403, 984, 1158, 1196, 1211 on Levian Bay; the pairing is pull request 432 by
   quanticascience, from retail packet captures). The quest directions pair the hub pad (WorldLocation2 20473) with
