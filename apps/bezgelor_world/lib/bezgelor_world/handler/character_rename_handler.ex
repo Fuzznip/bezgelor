@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandler do
   | Refused when | Result |
   |---|---|
   | the character is not the account's, or is deleted | RenameFailed |
-  | the character is in the world (another session of the account) | RenameFailed_CharacterOnline |
+  | the character is loading or in the world | RenameFailed_CharacterOnline |
   | the name is not one character creation accepts | RenameFailed_InvalidName |
   | another character has the name, or it is the name the character has | RenameFailed_UniqueName |
   | the account has no token | RenameFailed_NoCurrency |
@@ -35,9 +35,9 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandler do
     ServerCharacterRenameResult
   }
 
-  alias BezgelorProtocol.{PacketReader, PacketWriter}
+  alias BezgelorProtocol.{Connection, PacketReader, PacketWriter}
   alias BezgelorWorld.Account.Currencies
-  alias BezgelorWorld.Services
+  alias BezgelorWorld.WorldManager
 
   require Logger
 
@@ -76,7 +76,10 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandler do
         {:ok, state}
 
       true ->
-        answer(rename(account_id, packet), account_id, packet, state)
+        # Selection sends the name before the zone registers the chat session.
+        # Keep selection from reading the old name between the check and debit.
+        result = Connection.with_world_lock(session, fn -> rename(account_id, packet) end)
+        answer(result, account_id, packet, state)
     end
   end
 
@@ -87,7 +90,11 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandler do
   defp rename(account_id, %ClientCharacterRename{character_id: character_id, name: name}) do
     with %{} = character <-
            Characters.get_character(account_id, character_id) || {:error, :not_found},
-         :ok <- if(Services.online?(character_id), do: {:error, :character_online}, else: :ok),
+         :ok <-
+           if(WorldManager.character_in_use?(account_id, character_id),
+             do: {:error, :character_online},
+             else: :ok
+           ),
          :ok <-
            if(CharacterCreateHandler.valid_name?(name), do: :ok, else: {:error, :invalid_name}),
          # Before anything is taken, so that the refusal says why.
