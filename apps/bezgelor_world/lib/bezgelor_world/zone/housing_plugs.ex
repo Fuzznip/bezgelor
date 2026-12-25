@@ -477,6 +477,19 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   def challenges_at(_state, _position), do: MapSet.new()
 
+  @doc "The plots `position` stands on whose plug has challenge `id` (two plugs of one kind have the same)."
+  @spec plots_at(map(), {number(), number(), number()} | nil, pos_integer()) :: [
+          non_neg_integer()
+        ]
+  def plots_at(state, {_, _, _} = position, id) do
+    for {index, %{area: area, challenges: ids}} <- challenge_plots(state),
+        id in ids,
+        PlugChallenges.inside?(area, position),
+        do: index
+  end
+
+  def plots_at(_state, _position, _id), do: []
+
   # plot index => {plug, world} of the plots whose challenge units should stand.
   defp wanted_units(state) do
     for {index, %{plug: plug, world: world, area: area}} <- challenge_plots(state),

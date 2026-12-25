@@ -733,6 +733,22 @@ defmodule BezgelorWorld.Housing.Rules do
   defp computed_build_ms(_), do: 0
 
   @doc """
+  May a player with `facts` (`Spell.Unit.player_facts/1`) place `plug`? What its row asks for:
+  `prerequisiteId00` to `02`, whose tooltips are "Level 50+", "Exile Only" or an achievement, and
+  `prerequisiteIdUnlock`, the achievement of the plug's unlock item or its FABkit in the bags.
+  `:ok` or `{:error, 32}` (Plug_PrereqNotMet). A condition the server cannot decide does not refuse:
+  the client has judged it before it asked.
+  """
+  @spec plug_allowed?(map(), map()) :: :ok | {:error, non_neg_integer()}
+  def plug_allowed?(plug, facts) do
+    asked =
+      for key <- [:prerequisiteId00, :prerequisiteId01, :prerequisiteId02, :prerequisiteIdUnlock],
+          do: Map.get(plug, key) || 0
+
+    if Enum.any?(asked, &(Prerequisite.decide(&1, facts) == false)), do: {:error, 32}, else: :ok
+  end
+
+  @doc """
   Is the plug offered on the plug vendor? Not a plug flagged internal
   (HousingPlugItem flag 0x2), and not a plug of the house plot's own type (42),
   which no plot takes (see `plug_fits?/2`).
