@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Scripts.Housing.MarauderCove do
   @moduledoc """
-  The Marauder Cove (HousingPlugItem 536, a 1x2 plot plug; GitHub #1020): "It be th'perfect place fer a parrrty." A
+  The Marauder Cove (HousingPlugItem 536, a 1x2 plot plug; GitHub #1020), a pirates' camp (text 691377). A
   finished plug stands the journal "Fringebooter Freelancing" (Creature2 71624), the drinks and the three turrets on the
   cell's table, counter and guns (`BezgelorWorld.Housing.Plugs.prop_units/2`); this script brings the crew, the
   Fringebooters, and the notice that sends them away or calls them back.

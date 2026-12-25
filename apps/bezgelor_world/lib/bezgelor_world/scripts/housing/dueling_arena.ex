@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
   @moduledoc """
-  The Dueling Arena (HousingPlugItem 356, a 1x2 plot plug; GitHub #1020): "Challenge a friend to a duel in your very own
-  duel pit!". A finished plug stands the arena's two gates (Creature2 42282 and 42359), bound to the gates its cell draws,
+  The Dueling Arena (HousingPlugItem 356, a 1x2 plot plug; GitHub #1020), a duel pit at home (text
+  407137). A finished plug stands the arena's two gates (Creature2 42282 and 42359), bound to the gates its cell draws,
   and the four unseen units before and behind them (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research:
   `docs/research/2026-12-25-housing-festival-refugees-duel.md`.
 
@@ -9,11 +9,12 @@ defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
 
     * The duel is the ordinary one (`BezgelorWorld.Zone.Duels`).
     * The gates stand open, are shut while the two in the pit fight and are open again when the duel is over. A use of a
-      gate is called "Entering the Ring"; the client offers it to a player who is in no duel (Prerequisite 16610).
-    * Whoever is in the pit has the "Dueling Pit" on the tracker, PublicEvent 379: "Enter the Dueling Pit", waiting for
-      one more, "Start dueling!" (60 s) with the second, "Duel your opponent" (300 s) with the duel; and after the duel
-      PublicEvent 375, "Get ready for the next duel" (60 s). Outside the pit the tracker has nothing of it.
-    * The end of a duel gives Achievement 4993 "Pit Fighter" ("You fought a duel in housing Duel Pit") with its title.
+      gate has a name of its own (texts 389083 and 389377); the client offers it to a player who is in no duel
+      (Prerequisite 16610).
+    * Whoever is in the pit has the "Dueling Pit" on the tracker, PublicEvent 379: objective 1456, waiting for one more,
+      1464 (60 s) with the second, 1460 (300 s) with the duel; and after the duel PublicEvent 375, objective 1459 (60 s).
+      Outside the pit the tracker has nothing of it.
+    * The end of a duel gives Achievement 4993 "Pit Fighter" (text 544037) with its title.
     * Players walk in and out through the open gates; a shut one is solid.
     * The unseen units are named "Duel Pit - A - Inner" and "- Outside", and the same for B.
 
@@ -223,8 +224,8 @@ defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
     {before ++ scene(state.scene, scene) ++ [members], %{state | scene: scene}}
   end
 
-  # From one scene to the next. (The second player in the pit takes the event itself from "Enter the Dueling Pit" to
-  # "Start dueling!": it counts its members.)
+  # From one scene to the next. (The second player in the pit takes the event itself from objective 1456 to 1464:
+  # it counts its members.)
   defp scene(same, same), do: []
   defp scene(_from, nil), do: stop()
   defp scene(:enter, :start), do: []

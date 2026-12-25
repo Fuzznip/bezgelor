@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.ArborianFestival do
   @moduledoc """
-  The Arborian Festival (HousingPlugItem 549, a 1x2 plot plug; GitHub #1020): "Celebrate like the Aurin of lost Arboria.
-  Provides food and a place to dance or decorate!" A finished plug stands the Arborian Vittles Cart and the two sides of the
+  The Arborian Festival (HousingPlugItem 549, a 1x2 plot plug; GitHub #1020), a feast of the Aurin with food and
+  a dance floor (text 741335). A finished plug stands the Arborian Vittles Cart and the two sides of the
   Arborian Gate (`BezgelorWorld.Housing.Plugs.prop_units/2`, `BezgelorWorld.Zone.HousingRooms`); this script brings the
   festival's Aurin and gives the food. Research: `docs/research/2026-12-25-housing-festival-refugees-duel.md`.
 
@@ -9,8 +9,9 @@ defmodule BezgelorWorld.Scripts.Housing.ArborianFestival do
 
     * The units: Matria Sagebloom (Creature2 72950), Arborian Revelers (72948, 72949), drunk ones (72959, 72960) and three
       veggie sprouts (72954 to 72956). Their lines are gossip sets, which the client shows by itself.
-    * The Evacuation Notice (72952) asks "Evacuate the Aurin from your plot?" (Spell4 83851) and the Assembly Notice (72953)
-      "Assemble some Aurin for a festival?" (83852), yes or no. The client shows both to the residence's owner alone.
+    * The Evacuation Notice (72952) asks whether the Aurin shall leave the plot (Spell4 83851, text 741401) and the Assembly
+      Notice (72953) whether they shall come (83852, text 741403), yes or no. The client shows both to the residence's owner
+      alone.
     * The cart is used in 2 s, "Collecting".
 
   **From the client's own pictures of the plug** (reference, to a metre or two): that Aurin dance on the round floor before
@@ -35,7 +36,7 @@ defmodule BezgelorWorld.Scripts.Housing.ArborianFestival do
   @evacuate 83_851
   @assemble 83_852
 
-  # Aurin Sweetbread, "A loaf of sweetbread made from organic produce."
+  # Aurin Sweetbread (text 218134).
   @sweetbread 14_621
   @loaf_ms 60_000
 

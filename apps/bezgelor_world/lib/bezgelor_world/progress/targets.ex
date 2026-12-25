@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Progress.Targets do
   @moduledoc """
   Which TargetGroups a creature belongs to, for the kill achievements of type 2
   ("You killed 100 Pell", "You killed an air-dropped creature") and those of type 68, which count
-  its use ("How many Jabbits and Rowsdowers have exploded by your hands?").
+  its use (the Autumn Park's animals burst, text 764631).
 
   TargetGroup.tbl rows have a `type` and up to seven ids in `data0`-`data6`.
   The types achievements use (names after NexusForever's `TargetGroupType`,

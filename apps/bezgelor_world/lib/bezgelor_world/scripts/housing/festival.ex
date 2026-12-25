@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.Festival do
   @moduledoc """
-  Festival Tier 1 (HousingPlugItem 152, a 1x1 plot plug; GitHub #1020): "Partake in food and drink at your very own
-  festival!" A finished plug has a Food Table (Creature2 39909, "Festival Active Prop") over the picnic table its cell
+  Festival Tier 1 (HousingPlugItem 152, a 1x1 plot plug; GitHub #1020), food and drink at home (text 379983).
+  A finished plug has a Food Table (Creature2 39909, "Festival Active Prop") over the picnic table its cell
   lays (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-25-housing-party-plugs.md`.
 
   **From the client tables** (reference): the table's use, "Activating", 2 s, which gives nothing by itself; and "Eat"

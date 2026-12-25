@@ -395,7 +395,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
     @arena 356
     @gate_a 42_282
     @gate_b 42_359
-    # "Enter the Dueling Pit", "Start dueling!", "Duel your opponent" and "Get ready for the next duel".
+    # The pit's PublicEventObjectives: wait for one more, begin, fight; and the pause after it.
     @enter 1456
     @start 1464
     @duel 1460
@@ -416,7 +416,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
         assert %{entity_type: 4, door_open: true, active_prop_id: prop} = unit
         assert prop in [2_542_552, 2_542_553]
         assert creature(gate).spell4IdActivate00 == 1545
-        assert Names.text(creature(gate).localizedTextIdActivateSpellText) == "Entering the Ring"
+        assert creature(gate).localizedTextIdActivateSpellText in [389_083, 389_377]
 
         assert Names.name(:creature, inner) =~ ~r/Duel Pit - . - Inner/
         assert Names.name(:creature, outside) =~ ~r/Duel Pit - . - Outside/
@@ -436,16 +436,16 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       # The client's texts and numbers of the pit's event.
       {pit, next} = DuelingArena.events()
 
-      for {id, event, text, ms} <- [
-            {@enter, pit, "Enter the Dueling Pit", 0},
-            {@start, pit, "Start dueling!", 60_000},
-            {@duel, pit, "Duel your opponent", 300_000},
-            {@next, next, "Get ready for the next duel", 60_000}
+      for {id, event, text_id, ms} <- [
+            {@enter, pit, 389_121, 0},
+            {@start, pit, 391_627, 60_000},
+            {@duel, pit, 389_321, 300_000},
+            {@next, next, 389_319, 60_000}
           ] do
         template = BezgelorData.PublicEvents.template(event)
         assert template.world_id == 1229
         objective = Enum.find(template.objectives, &(&1.id == id))
-        assert Names.text(objective.text_id) == text and objective.failure_ms == ms
+        assert objective.text_id == text_id and objective.failure_ms == ms
       end
 
       assert {:ok, %{achievementTypeId: 12, characterTitleId: 282}} =
@@ -625,7 +625,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
     do:
       PublicEvents.unit_view(:sys.get_state(home.pid), guid || home.player).public_event_objectives
 
-  # How many "Enter the Dueling Pit" has, and wants.
+  # How many objective 1456 has, and wants.
   defp waiting(home) do
     count = fn ->
       home.pid
