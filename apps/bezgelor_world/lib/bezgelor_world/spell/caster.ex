@@ -2934,7 +2934,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # The cast an aura belongs to, and whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
   defp of_cast(aura, cast, cast_id) do
     aura
-    |> Map.merge(%{cast_id: cast_id, single_cast: Map.get(cast, :kind, :single) == :single})
+    |> Map.merge(%{
+      cast_id: cast_id,
+      single_cast: Map.get(cast, :kind, :single) == :single,
+      stacks: Map.get(cast, :aura_stacks, 1)
+    })
     |> CarriedBuffs.mark(cast)
   end
 
@@ -4518,6 +4522,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
+      # The stacks its lasting effects land with, when the Proxy row that cast it says (`proxied_spell/1`).
+      aura_stacks: Map.get(request, :aura_stacks, 1),
       # A buff that came with the player through a change of world: the rows it has left (`Spell.CarriedBuffs`).
       carried_rows: Map.get(request, :carried_rows),
       carried_stacks: Map.get(request, :carried_stacks, 1),
@@ -7833,9 +7839,17 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp proxied_spell(effect) do
-    case Map.get(effect, :dataBits08, 0) do
-      1 -> %{spell4_base_id: Map.get(effect, :dataBits00, 0), tier: 1}
-      _ -> %{spell4_id: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00, 0)}
+    spell =
+      case Map.get(effect, :dataBits08, 0) do
+        1 -> %{spell4_base_id: Map.get(effect, :dataBits00, 0), tier: 1}
+        _ -> %{spell4_id: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00, 0)}
+      end
+
+    # dataBits09: the stacks the spell lands with (`of_cast/3`). Steadfast's row 229951 casts Evasion 87860 with 3, as
+    # its tooltip says ("Grants ... stacks", text 451998). Derived (docs/design/designed-values.md).
+    case Map.get(effect, :dataBits09, 0) do
+      n when is_integer(n) and n > 1 -> Map.put(spell, :aura_stacks, n)
+      _ -> spell
     end
   end
 

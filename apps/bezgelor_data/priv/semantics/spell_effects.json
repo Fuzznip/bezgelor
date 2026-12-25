@@ -7081,19 +7081,33 @@
           "next_experiment": ""
         },
         "dataBits09": {
-          "name": "dataBits09",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "stacks",
+          "meaning": "The stacks the proxied spell's lasting effects land with, up to its stack group's cap; 0 and 1 are one.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 26",
               "note": "59 of 16929 rows non-zero, 6 distinct values, 0 look like floats; top values: 1 x44, 3 x9, 5 x2, 25 x2, 2 x1"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US ability tooltips (texts.json)",
+              "note": "The nine rows with 3 are Steadfast's, one a tier, and cast Evasion (87860, stack cap 14): \"Grants $(spell=48117.lasdata01) stacks of $(spell=87860)\" (text 451998). Its second row, with 1, asks for the Furor rune set, which \"builds an additional $(spell=82535.lasdata09) stack\" (text 708866)"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl, Spell4.tbl, Spell4StackGroup.tbl",
+              "note": "Rows above 1 whose spell puts on a stacking aura stay within its cap: 84321 \"Stacking Debuff\" 5 of 20, 85643 \"Astral Shield - Stacking Buff\" 25 of 30. The other three (70704, 87714, 87779) cast spells without one"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Caster (proxied_spell)"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/proxy_stack_count_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         }
