@@ -154,6 +154,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       x 0.5 on spell groups 559 and 560, on its caster), which no row casts. Cast on the caster
       when the ability executes. Void Pact is in neither group, so its own cooldown stays whole.
 
+    * Thresher (Spell4Base 34347, Engineer, issues 990 and 2911) from displayed Tier 4 up: text
+      491714, "Applies a buff that decreases $(spell=52133)'s Volatility cost by
+      `$(spell=70549.lasData00pct)` for `$(eff=179296.durationMS)`s", the one row of "Engineer -
+      Thresher - T4 Cost Mod" (Spell4 70549: ModifySpell on spell group 495, on its caster;
+      `Spell.SpellModification`), which no row casts. Cast on the caster when the ability executes,
+      after its own cost is paid.
+
     * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
       491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
       `$(spell=70543.aoeMax)`m": "Obstruct Vision - T4" (Spell4 70543), which no row casts. Cast by
@@ -258,7 +265,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   }
 
   # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike,
-  # Void Pact, Relentless Strikes and the Diminisherbot's Strobe:
+  # Void Pact, Thresher, Relentless Strikes and the Diminisherbot's Strobe:
   # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     20_325 => [{5, 79_822}],
@@ -269,6 +276,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     26_010 => [{5, 70_508}],
     25_739 => [{5, 77_128}],
     34_372 => [{5, 70_075}],
+    34_347 => [{5, 70_549}],
     # Relentless Strikes' four hits (moduledoc): the counter of its uses.
     18_309 => [{9, 77_319}],
     18_310 => [{9, 77_319}],

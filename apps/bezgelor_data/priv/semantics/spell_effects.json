@@ -6690,6 +6690,8 @@
             77128,
             34372,
             70075,
+            34347,
+            70549,
             18309,
             18310,
             18311,
@@ -6699,7 +6701,7 @@
             56076
           ],
           "issue": "#2911",
-          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. The four hits of Relentless Strikes (18309, 18310, 18311, 55309) cast the counter (77319) of its Tier 8 Kinetic Boost. The Diminisherbot's Strobe - Base (27143) casts its pull (56076) at Tier 8. Only tier texts 506206, 491672, 506197, 506198, 491707, 508353, 509188 and 491783 link the abilities to these spells."
+          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. Thresher (34347) halves its own next Volatility costs (70549) from Tier 4. The four hits of Relentless Strikes (18309, 18310, 18311, 55309) cast the counter (77319) of its Tier 8 Kinetic Boost. The Diminisherbot's Strobe - Base (27143) casts its pull (56076) at Tier 8. Only tier texts 506206, 491672, 506197, 506198, 491707, 508353, 491714, 509188 and 491783 link the abilities to these spells."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
