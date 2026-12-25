@@ -116,6 +116,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Meditate (Spell4Base 19028, Esper, issues 1122 and 2911): from Tier 4 its tooltips say "Damage taken
+      while channeling reduced by `$(eff=131893.data02pctSub)`", a row of "Esper - Meditate - T4 Damage
+      Reduction" (Spell4 55281: properties 159-161 times 0.5, 5 s), which no row casts. Cast on the caster
+      with its press (`on_start/1`) and taken off when the channel ends, however it ends
+      (`while_channeling/1`): the row's 5 s outlast the 2 s channel of Tier 8 and any interrupted one.
+      Its own caster persistence is not asked (`while_channeling?/1`).
+
     * Regenerative Pulse (Spell4Base 23959, surged 31034, Spellslinger, issue 2911) from Tier 4 and
       at Tier 8. Text 506197: "Cooldown is only triggered if `$(spell=39646)` is cast a second time
       within `$(eff=204584.durationMS)`s"; 204584 is the 5 s Fluff row of "CD Debuff" (78082), whose
@@ -384,7 +391,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def on_expire(_aura), do: []
 
-  # -- the Spellslinger's tier passives ------------------------------------------------------
+  # -- the tier passives of a press ----------------------------------------------------------
 
   # Spell4Base of an ability's first press (normal and surged) => `{tier index, holder}`: the
   # holder spell goes on with a cast of that tier index or a higher one (5 is the displayed
@@ -398,18 +405,39 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     53_001 => [{5, 77_240}],
     # True Shot: 77226 (a hit casts 77172: True Power 77171, then 77173, +15 Spell Power).
     21_650 => [{5, 77_226}],
-    21_677 => [{5, 77_226}]
+    21_677 => [{5, 77_226}],
+    # Meditate: 55281 (damage taken halved while it channels, `while_channeling/1`).
+    19_028 => [{5, 55_281}]
   }
+
+  # Those that last only while the ability channels (their tooltips say "while channeling").
+  @while_channeling [55_281]
+
+  @doc """
+  The passives of `on_start/1` that end with the ability's channel, whether it runs to its last
+  pulse or is stopped or interrupted before (`Spell.Caster`).
+  """
+  @spec while_channeling(map()) :: [non_neg_integer()]
+  def while_channeling(spell4), do: Enum.filter(on_start(spell4), &while_channeling?/1)
+
+  @doc """
+  Is Spell4 `id` a passive that lasts while its ability channels (`while_channeling/1`)? The channel
+  holds it, not the caster persistence of its own Spell4 row: 55281's (prerequisite 43670, type 191
+  equal to 0) asks for a caster that casts nothing, which fails for the whole channel.
+  """
+  @spec while_channeling?(non_neg_integer()) :: boolean()
+  def while_channeling?(id), do: id in @while_channeling
 
   @doc """
   Spell4 ids to cast on the caster with its own press of an ability, as the cast starts (a
   Multiphase ability, Arcane Missiles: as its first phase runs): the passives of the
-  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8. Each is a spell
-  with a Proc row for the ability's own damage, and no client row casts it. `root` is the spell of
+  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8, each a spell
+  with a Proc row for the ability's own damage, and the damage reduction of the Esper's Meditate at
+  Tier 4. No client row casts them. `root` is the spell of
   the ability's first press, which carries the tier: a later tap (Rapid Fire, True Shot) is a
   spell of its own whose tier index is not the ability's.
 
-  The holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
+  The Spellslinger's holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
   2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
   action set. Designed (docs/design/designed-values.md).
   """
