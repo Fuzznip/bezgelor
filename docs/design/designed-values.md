@@ -13654,7 +13654,8 @@ stated.
 - **Reputation vendors keep the goods they have; the recorded lists stay in the file for later.** Jabbithole's database
   recorded the lists of 38 vendors that have no archived page (type `reputation`, and Mika 10004). They keep the list
   of their type, with a few goods of the recorded list added. The recorded list stays whole in the record under
-  `recorded`, which nothing serves. Where: `tools/vendor_inventory_generator.py` `REPUTATION_TYPES`, `ADDED_GOODS`,
+  `recorded`, which nothing serves but the decor no other source gives ("Housing decor sources"). Where:
+  `tools/vendor_inventory_generator.py` `REPUTATION_TYPES`, `ADDED_GOODS`,
   `keep_recorded_list`; `vendor_stock.json`. Status: designed (the added goods), reference (the recorded lists).
 - **A creature whose affiliation the client marks as a reputation vendor is a
   vendor**, filed as `reputation` when the affiliation map in
@@ -17358,6 +17359,70 @@ are not listed.
   the forks' places); guess (the other places, how many wasteoids and how soon they return, the Intake's reach, the
   suit's edge, the clock).
 
+## Housing decor sources (2026-12-25)
+
+How each of the 3,248 HousingDecorInfo rows can be had. `tools/housing/decor_sources.py` counts them: 2,952 have a
+source that works, 24 wait for a housing expedition that hands out its reward bag, and 272 are withheld with a reason.
+Two data files, written by `tools/housing/decor_plan.py`, give the 1,116 rows that had neither: `decor_finds.json`
+(what the world gives) and `decor_vendors.json` (what vendors sell), read by `BezgelorData.DecorSources`. The recorded
+loot is that of Jabbithole's contributors, whose database Datacube publishes (https://datacube.nexus), with thanks to
+both; the files hold ids and counts only.
+
+- **What fell from creatures falls from them again, in its recorded proportion to gear.** 318 decor were recorded from
+  ten or more creatures and make one list for the whole open world: 0.0781 decor for each piece of gear. 24 bosses
+  have a list of their own, each with its own proportion; with fewer than 20 recorded pieces of gear it is the median
+  of the others (0.1504). The chance of a kill is the proportion times the gear that a kill of that loot tier gives on
+  average here, so the realm's gear multiplier moves both, and `decor` in `Loot.Config` scales it alone (1.0).
+  Where: `Loot.DecorFinds.kill/4`. Status: items and proportions reference; that a proportion to gear carries over to
+  our gear rates, the threshold of ten creatures and the median are designed.
+- **The end of an adventure, a dungeon or a raid gives what its end chest held** (nine public events), with the chest's
+  proportion as the chance. Here the reward goes to the bags, as the content's gear does; there is no chest unit.
+  Riot in the Void (event 179) has a recorded list and is not played here. Status: reference (items, proportions),
+  designed (to the bags).
+- **A finished challenge of a housing plug gives one of the items recorded for it, each as likely** (20 challenges, from
+  their first tier). A plug's challenge without a record gives one of the four items (49623-49626) recorded for the
+  chest of a home plot, which names no plug. Status: reference (the 20 lists), derived (the four items for the
+  others), designed (always one, all as likely). Challenges outside a home are not covered.
+- **A battleground or arena match gives one decor of the PvP reward bags with a chance of 0.25.** The items and weights
+  are the bags' recorded decor; their other contents are not given. Status: derived (the items), guess (the chance,
+  and that it comes with the match's reward).
+- **An expedition of the group finder gives the Expedition Supplies of its medal**: Basic (55396) for none and bronze,
+  Improved (55397) for silver, Premier (55398) for gold. No source ties a bag to a medal; the names suggest it.
+  Status: guess.
+- **Seven reward bags of the housing expeditions and the Techno-Phage Cache (74238) hold one item of their recorded
+  list for each opening**, weighted by its count; an item recorded fewer than ten times is left out as noise.
+  Status: reference (items, weights), designed (one item, the noise rule).
+- **Two bosses drop the trophy named after them** (item 84950 Mordechai Redmoon at Redmoon Terror, 85098 the Prime
+  Evolutionary Operant), and two more have one beside a recorded trophy, as often as that one (85099 Avatus, 85100
+  Dreadphage Ohmna). Status: derived.
+- **Reputation vendors sell the recorded decor that nothing else gives** (42 items at 21 vendors), each for the client's
+  price and the standing it was recorded with, which the client shows and the server checks (`Vendor.stock/1`,
+  `prerequisite_id`). This is an exception to "Reputation vendors keep the goods they have": the rest of the recorded
+  lists stays unserved. Status: reference.
+- **One general rule for the decor no source tells of: sold for renown, by quality.** 1,000 for an average one (white),
+  1,250 for a good one (green), 5,000 for an excellent one (blue) and 25,000 above: the median of what the client's own
+  decor list asks in renown for that quality. Six goods keep the price the client gives them. The rule covers ordinary
+  decor, the Redmoon and Arcterra sets, and the decor that retail sold only in paid packs or gave in promotions (about
+  400): nothing here is sold for money, and these would otherwise have no way in. Status: guess (that they are sold for
+  renown, and the prices).
+  - **Vendor Deckard (26949) sells 704 of them on the arrival platform of every home**, at [1578.3, -707.93, 1322.4], 3.7 m
+    beside the renown vendor, to both factions. The client describes him as a vendor of housing decorations and
+    his greeting offers something for the house (text 234303); no source places him. His goods stand under the client's own decor
+    categories. Where: `Housing.DecorVendor`, `Zone.HousingVendor`.
+  - **Far-Trader Nanami (72975) sells the 106 Arcterra ones** at her stall, a home plug.
+- **A holiday's decor is sold by the holiday's own vendor while it is on**: eleven Shade's Eve items at Peddler Cal and
+  Trader Lucina (seven for our 10 Shade Silver, the others for the client's price) and ten Winterfest items at the
+  Holiday Merchandise Salesbot 72585 (our 10 ColdCash). The prices are the client's median for that quality in that
+  money. Status: guess.
+- **Withheld, with the reason**: 159 rows hidden from the house's list that never were an item, 45 placeholders and test
+  rows, 30 of parties and holidays the server does not hold (Starfall, the anniversaries, other holidays), 29 whose
+  only item is retired (Item2 flag 0x4000) and 9 without a name.
+- **A price row of the client that names a currency and asks for nothing** (such as the Grimgourd 83698) no
+  longer makes a good free where we have a price of our own. Where: `Vendor.buy_price/1`. Status: designed.
+
+Tests: `apps/bezgelor_data/test/decor_sources_test.exs`, `apps/bezgelor_world/test/loot/decor_finds_test.exs`,
+`apps/bezgelor_world/test/housing/decor_vendor_test.exs`, `tools/housing/test_decor_sources.py`.
+
 ## Tradeskills, gathering and crafting
 
 Research: `docs/research/2026-10-11-crafting.md`. Values the client gives
@@ -17995,8 +18060,8 @@ Nexus Survival Kit, had been salvaged into materials).
   the noise rule designed; to the bags after the client's crate flow.
 - **The Expedition Supplies give one decor or dye item per open, weighted as
   their archived pages recorded.** Basic, Improved and Premier Expedition
-  Supplies (55396-55398, Item2Type 449, empty tooltips) were refused; no reward
-  hands them out today. Jabbithole saw them as Shiphand Supplies, and their
+  Supplies (55396-55398, Item2Type 449, empty tooltips) were refused; an
+  expedition's end hands them out ("Housing decor sources"). Jabbithole saw them as Shiphand Supplies, and their
   archived pages' "Contains" lists record decor, dyes, and runes and AMPs of
   the systems before the client's (retired, flag 0x4000). They open as grab
   bags in `decor_chests.json` (`tools/housing/decor_chests.py`): one item per
