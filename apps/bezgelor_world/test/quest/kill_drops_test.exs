@@ -8,7 +8,7 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
 
   alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{Info, KillDrops, MemoryStore, QuestLog}
-  alias BezgelorWorld.Zone.{Instance, PlayerQuests}
+  alias BezgelorWorld.Zone.{Instance, Loot, PlayerQuests}
 
   @malgrave 1061
   @deep_fry 7205
@@ -264,28 +264,42 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
              "the bag of #{bag.drop.count} gave #{inspect(quest(id))}"
     end
 
+    # The player beside a spider, and the bags kills would have left there: no kill, so no other loot, which needs the
+    # database, lies among them.
+    defp beside_bags(id, zone, kills) do
+      [spider | _] = creatures_of(zone, @crawler, {0.0, 0.0, 0.0}, 100_000.0)
+      guid = enter(zone, connection(), id: id, position: spider.entity.position, health: 1_000_000)
+      pid = GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1)))
+      place = fn bags, state -> Loot.virtual_killed(state, guid, spider.entity, bags) end
+      :sys.replace_state(pid, fn state -> Enum.reduce(kills, state, place) end)
+      assert length(bags(zone)) == length(List.flatten(kills))
+      collect_packets(200)
+      {guid, pid}
+    end
+
     test "a vacuum takes both bags as one step forward: one update to the client, with all the legs", %{
       id: id,
       zone: zone
     } do
       accept(id)
-
-      {at, near} =
-        zone
-        |> creatures_of(@crawler, {0.0, 0.0, 0.0}, 100_000.0)
-        |> Enum.map(&{&1.entity.position, creatures_of(zone, @crawler, &1.entity.position, 15.0)})
-        |> Enum.find(fn {_, near} -> length(near) >= 2 end)
-
-      guid = enter(zone, connection(), id: id, position: at, character: [level: 44], health: 1_000_000)
-      for spider <- Enum.take(near, 2), do: damage(zone, spider.entity.guid, guid, 10_000_000)
-      assert eventually(fn -> length(bags(zone)) == 2 end, 3_000)
-      legs = zone |> bags() |> Enum.map(& &1.drop.count) |> Enum.sum()
-      collect_packets(200)
+      {guid, pid} = beside_bags(id, zone, [[{@legs, 5}], [{@legs, 6}]])
 
       Instance.loot(zone, guid, :vacuum)
-      assert objective_updates() == [{@deep_fry, 0, legs}]
+      assert objective_updates() == [{@deep_fry, 0, 11}]
       assert bags(zone) == []
-      assert quest(id).objectives == [legs, 0]
+      assert quest(id).objectives == [11, 0]
+      assert GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))) == pid
+    end
+
+    test "a vacuum that takes bags of several items moves the step of each", %{id: id, zone: zone} do
+      # Quest 7888: five steps of one piece, each of an item of its own (450 to 454).
+      MemoryStore.save_quest(id, %{id: 7888, state: 1, flags: 0, objectives: [0, 0, 0, 0, 0], reset: nil})
+      {guid, pid} = beside_bags(id, zone, [for(item <- 450..454, do: {item, 1})])
+
+      Instance.loot(zone, guid, :vacuum)
+      assert Enum.sort(objective_updates()) == for(index <- 0..4, do: {7888, index, 1})
+      assert bags(zone) == []
+      assert GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))) == pid
     end
 
     test "a pickup followed immediately by leaving the zone saves the pieces", %{id: id, zone: zone} do
