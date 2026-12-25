@@ -314,6 +314,9 @@ unit the player already used (a taken flag) checks this before acting on the pla
         do: guid
   end
 
+  @doc "The unit a player has selected, as their client last said (`Zone.Instance.set_target/3`), or nil."
+  def target(%__MODULE__{z: z}, guid), do: get_in(z.player_info, [guid, :target])
+
   @doc "The WorldZone a player's client last reported (the character's before the first report), or nil."
   def world_zone(%__MODULE__{z: z}, guid) do
     info = z.player_info[guid] || %{}
