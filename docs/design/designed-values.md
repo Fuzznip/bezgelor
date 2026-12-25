@@ -1790,6 +1790,20 @@ Within each area the most gameplay-relevant entries come first.
   Status: derived (duration, tick, area, Snare and target limit from the client's
   tables, "Blink backward and leave behind a field" from its text); designed
   (the first tick at once, what ends it, and the quiet ticks).
+- **Field Probes' field for allies (Spell4Base 25601, every tier) takes who
+  stands in it at each tick** (2026-12-25, GitHub #2911): its Proxy row casts
+  Beacon (4 s) every 0.5 s for the field's 10 s. The ticks were put on the allies
+  in it at the cast, so one who walked in later got no Beacon and one who left
+  was given it to the field's end. Now an ally who walks in gets it at the next
+  tick, and one who walks out keeps the last one for the rest of its 4 s. The
+  field stays where it was cast. As with Restrictor's, crowd control on the Medic
+  leaves it standing, and death or leaving the zone ends it. The ability's field
+  for foes (35779) still ticks on the foes it took at the cast. Where:
+  `spell/caster.ex` `@ally_fields`, `field_step/2`. Status: derived (the Aura cast
+  method, positional unit, duration, tick and area, the same as Restrictor's
+  field, and the tooltip, "Create a field, lasting for 10s"); designed (the first
+  tick at once, that Beacon runs out rather than goes at once on leaving, and
+  what ends the field).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
   Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
   PositionSwitch, Interrupt, Subdue) uses interrupt armor and is blocked while
