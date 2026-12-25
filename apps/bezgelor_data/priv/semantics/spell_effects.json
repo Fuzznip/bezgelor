@@ -6584,6 +6584,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@held_channel_buffs",
+          "ids": [
+            19778,
+            79695
+          ],
+          "issue": "#2911",
+          "reason": "Whirlwind (Spell4Base 19778) holds its Swiftness (79695) on its caster while it channels, which only its tooltips say (251682, 452850-452860); no client row casts it, so a rule would need the client's link from a channel to its buff"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@tier_links",
           "ids": [
             23959,

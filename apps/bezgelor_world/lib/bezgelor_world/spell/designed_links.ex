@@ -116,6 +116,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
 
+    * Whirlwind's Swiftness (Spell4Base 19778, Warrior, every tier; issue 2911): its tooltips
+      (251682, 452850 to 452860) say "While channeling, gain `$(spell=79695.cTooltip)`". 79695,
+      "Warrior - Whirlwind - Swiftness", has one row, 25% movement speed for 3 s, and no row casts
+      it. Nor does one cast "Remove Swiftness" (79696), which force-removes it. Cast on the caster
+      with the channel's first pulse and taken off when the channel ends, however it ends
+      (`channel_buffs/1`).
+
     * Regenerative Pulse (Spell4Base 23959, surged 31034, Spellslinger, issue 2911) from Tier 4 and
       at Tier 8. Text 506197: "Cooldown is only triggered if `$(spell=39646)` is cast a second time
       within `$(eff=204584.durationMS)`s"; 204584 is the 5 s Fluff row of "CD Debuff" (78082), whose
@@ -280,6 +287,16 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @doc "Spell4 ids to cast on the caster when a Spell4 first executes (a channel: with its first pulse)."
   @spec on_cast(map()) :: [non_neg_integer()]
   def on_cast(spell4), do: Map.get(@cast_links, Map.get(spell4, :id), [])
+
+  # Spell4Base of a channel => the buffs its caster has while it runs: Whirlwind's Swiftness.
+  @held_channel_buffs %{19_778 => [79_695]}
+
+  @doc """
+  Spell4 ids to cast on a player with the first pulse of their channel, and to take off when the
+  channel ends, whether it has run in full or is stopped, interrupted or dropped (`Spell.Caster`).
+  """
+  @spec channel_buffs(map()) :: [non_neg_integer()]
+  def channel_buffs(spell4), do: Map.get(@held_channel_buffs, Map.get(spell4, :base_spell_id), [])
 
   # Spell4Base => `{tier index, spell}`, from that tier index up (5 is the displayed Tier 4, 9 is
   # Tier 8). Quick Draw's damage spells (Impact Right and Left, normal and surged) => its Swiftness.
@@ -543,6 +560,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       List.wrap(bot_buff_of(spell4)) ++
         List.wrap(Map.get(@interrupt_links, Map.get(spell4, :id))) ++
         on_cast(spell4) ++
+        channel_buffs(spell4) ++
         on_hit(spell4) ++
         on_finish(spell4) ++
         on_finish_around(spell4) ++

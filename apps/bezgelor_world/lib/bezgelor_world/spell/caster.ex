@@ -1740,8 +1740,28 @@ defmodule BezgelorWorld.Spell.Caster do
         Map.get(cast, :parent_cast_id)
       )
 
-    {caster, actions ++ release ++ field_unit_gone(cast)}
+    {caster, actions ++ release ++ field_unit_gone(cast) ++ channel_buffs_off(cast)}
   end
+
+  # The buffs a player's channel holds on them while it runs (`DesignedLinks.channel_buffs/1`),
+  # which its first pulse casts: that pulse keeps them with the cast, for its end to take off.
+  defp channel_buffs(%{went: true}, _spell4, _unit), do: []
+  defp channel_buffs(_cast, spell4, %{type: :player}), do: DesignedLinks.channel_buffs(spell4)
+  defp channel_buffs(_cast, _spell4, _unit), do: []
+
+  defp hold_channel_buffs(cast, [], _unit), do: cast
+  defp hold_channel_buffs(cast, ids, unit), do: Map.put(cast, :channel_buffs, {unit.guid, ids})
+
+  defp channel_buffs_off(%{channel_buffs: {guid, ids}}),
+    do: for(id <- ids, do: {:remove_auras, guid, {:spell4, id}, :removed, []})
+
+  defp channel_buffs_off(_cast), do: []
+
+  # Such a buff still waits for its own execution when its channel has ended: it must not land.
+  defp channel_over?(caster, %{while_channel: id}) when is_integer(id),
+    do: not is_map_key(caster.pending, id)
+
+  defp channel_over?(_caster, _cast), do: false
 
   # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
   # ServerSpellFinish, or when it ends without running to its end. (`entry` is a cast or its
@@ -1975,6 +1995,14 @@ defmodule BezgelorWorld.Spell.Caster do
     last? = index >= length(steps) - 1 and not repeats?(cast)
 
     cond do
+      channel_over?(caster, cast) ->
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(cast_id, @cast_result_spell_cancelled, Map.get(unit, :guid))
+        )
+
       index == 0 and target_gone?(cast, unit, world) ->
         log_ended(unit, cast_id, cast, "its target #{cast.target_id} is gone")
 
@@ -2204,6 +2232,8 @@ defmodule BezgelorWorld.Spell.Caster do
         )
 
       {:ok, cost_actions, emm} ->
+        channel_buffs = channel_buffs(cast, spell4, unit)
+
         pending =
           if last?,
             do: Map.delete(caster.pending, cast_id),
@@ -2211,7 +2241,9 @@ defmodule BezgelorWorld.Spell.Caster do
               Map.put(
                 caster.pending,
                 cast_id,
-                %{cast | step: min(index + 1, length(steps) - 1)} |> Map.put(:went, true)
+                %{cast | step: min(index + 1, length(steps) - 1)}
+                |> Map.put(:went, true)
+                |> hold_channel_buffs(channel_buffs, unit)
               )
 
         caster = %{caster | pending: pending}
@@ -2475,6 +2507,11 @@ defmodule BezgelorWorld.Spell.Caster do
             do: Enum.map(DesignedLinks.on_cast(spell4), &%{spell4_id: &1}) ++ designed,
             else: designed
 
+        # ... and, for as long as the channel runs, Whirlwind's Swiftness.
+        designed =
+          Enum.map(channel_buffs, &%{spell4_id: &1, target_id: unit.guid, while_channel: cast_id}) ++
+            designed
+
         # ... and on the first landed damage of this shot (Quick Draw's Tier 4 Swiftness).
         {designed, effect_actions} =
           hit_links(DesignedLinks.on_hit(spell4), designed, effect_actions, cast_id)
@@ -2654,6 +2691,7 @@ defmodule BezgelorWorld.Spell.Caster do
            modify_actions ++
            effect_actions ++
            for(id <- next_crits, do: {:remove_auras, unit.guid, {:spell4, id}, :consumed, []}) ++
+           if(last?, do: channel_buffs_off(cast), else: []) ++
            before_restore ++
            go_actions ++
            SupportEffects.thrown(targets, unit) ++
@@ -3591,7 +3629,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp release_parents(caster, casts, actions) do
     Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
       {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-      {caster, acc ++ release ++ field_unit_gone(cast)}
+      {caster, acc ++ release ++ field_unit_gone(cast) ++ channel_buffs_off(cast)}
     end)
   end
 
@@ -4450,6 +4488,8 @@ defmodule BezgelorWorld.Spell.Caster do
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
       parent_cast_id: Map.get(request, :parent_cast_id),
+      # The channel this cast's buff is held for (`channel_over?/2`), or nil.
+      while_channel: Map.get(request, :while_channel),
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
       origin_unit: Map.get(request, :origin_unit),
