@@ -8854,6 +8854,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   - *Call and buff* (Spell4 45028 to 45030, "Focus/Power/Life Aligned") at 25 m from the crystal, the buff off again
     beyond it. Status: derived: at the Power Crystal the call comes, the player runs on for 1.5 to 2 s and stands 13.2 m
     from it, by the tracker's distances to the markers of two steps (93 m and 224 m).
+  - *The Dominion quest* has no recording. It plays the same, with the client's three calls for the Dominion
+    (LocalizedText 407897 to 407899) from its giver (37898). Status: guess.
 - **VirtualCollect steps that name no unit count the units Jabbithole recorded for their quest**
   (2026-12-07). A VirtualCollect objective with no TargetGroup and no creature in its text gives no
   way to earn its virtual item. For 18 of them (13 quests: Lucido's Last Nap, Refrigerator Raiders,

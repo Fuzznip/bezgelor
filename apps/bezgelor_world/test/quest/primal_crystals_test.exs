@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Quest.PrimalCrystalsTest do
   @moduledoc """
   The primal crystals of Tanglevine Village (Farside), "Power Denied" (7728; GitHub #3470, report 3847: the crystals
-  could not be harvested), as a recording of the retail quest shows them
+  could not be harvested) and its Dominion twin "Cut Off the Source" (7729), as a recording of the retail quest shows them
   (https://www.youtube.com/watch?v=4euUaA8luac&t=1689). `BezgelorWorld.Scripts.PrimalCrystals`,
   `BezgelorWorld.Zone.QuestCrystals`.
   """
@@ -22,7 +22,8 @@ defmodule BezgelorWorld.Quest.PrimalCrystalsTest do
 
   # {quest, who calls, the calls of the three steps}
   @quests [
-    {7728, 37_897, {407_138, 407_156, 407_155}}
+    {7728, 37_897, {407_138, 407_156, 407_155}},
+    {7729, 37_898, {407_899, 407_897, 407_898}}
   ]
 
   setup do

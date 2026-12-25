@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.PrimalCrystals do
   @moduledoc """
-  The primal crystals of Tanglevine Village (Farside, world 1421), for "Power Denied" (Quest2 7728, Exile): two
-  Focus, two Power and two Life Crystals.
+  The primal crystals of Tanglevine Village (Farside, world 1421), for "Power Denied" (Quest2 7728, Exile) and
+  "Cut Off the Source" (7729, Dominion): two Focus, two Power and two Life Crystals.
 
   The crystal a player sees is a prop of the client's map with two units: the harvest unit that is broken (38425, 38445,
   38446), which has no model of its own, and the prop's (38448, 38449, 38450; `designed_scenery.json`), by which the
@@ -10,7 +10,8 @@ defmodule BezgelorWorld.Scripts.PrimalCrystals do
   A player with the step still to do who comes near gets Researcher Shanov's call and the crystal's "Aligned" buff, a
   column of light in its colour, and loses the buff on the way out ([Kirsti, Let's Play WildStar Part
   76](https://www.youtube.com/watch?v=4euUaA8luac&t=1689)). The texts are no CommunicatorMessages rows. The range is
-  derived from the recording (docs/design/designed-values.md, Quests).
+  derived from the recording (docs/design/designed-values.md, Quests). No recording shows the Dominion quest: it is
+  taken to play the same, with the three calls the client has for its own giver, Biologist Dekari (a guess).
   """
   use BezgelorWorld.Script, creature: [38_448, 38_449, 38_450], range: 25.0
 
@@ -21,13 +22,13 @@ defmodule BezgelorWorld.Scripts.PrimalCrystals do
   @fragments 10
 
   # The quests that break them, and who calls.
-  @quests [{7728, 37_897}]
+  @quests [{7728, 37_897}, {7729, 37_898}]
 
   # By the crystal seen: the index of its step, its buff and the call for each quest.
   @crystals %{
-    38_448 => %{step: 0, buff: 45_028, calls: %{7728 => 407_138}},
-    38_449 => %{step: 1, buff: 45_029, calls: %{7728 => 407_156}},
-    38_450 => %{step: 2, buff: 45_030, calls: %{7728 => 407_155}}
+    38_448 => %{step: 0, buff: 45_028, calls: %{7728 => 407_138, 7729 => 407_899}},
+    38_449 => %{step: 1, buff: 45_029, calls: %{7728 => 407_156, 7729 => 407_897}},
+    38_450 => %{step: 2, buff: 45_030, calls: %{7728 => 407_155, 7729 => 407_898}}
   }
 
   @impl true
