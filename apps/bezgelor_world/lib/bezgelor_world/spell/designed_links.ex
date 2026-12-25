@@ -409,7 +409,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     # Meditate: 55281 (damage taken halved while it channels, `while_channeling/1`).
     19_028 => [{5, 55_281}],
     # The Medic's Crisis Wave (GitHub #2588): 41385 (a Multi-Heal of the wave casts 83461, +1 Actuator).
-    25_579 => [{5, 41_385}]
+    25_579 => [{5, 41_385}],
+    # The Medic's Collider: 79737 (a hit casts 79729, a stack of Residual Energy; two build an Actuator).
+    47_793 => [{5, 79_737}]
   }
 
   # Those that last only while the ability channels (their tooltips say "while channeling").
@@ -434,14 +436,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   Spell4 ids to cast on the caster with its own press of an ability, as the cast starts (a
   Multiphase ability, Arcane Missiles: as its first phase runs): the passives of the
   Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8, each a spell
-  with a Proc row for the ability's own damage, and the damage reduction of the Esper's Meditate at
-  Tier 4. No client row casts them. `root` is the spell of
+  with a Proc row for the ability's own damage, that of the Medic's Collider at Tier 4 (79737,
+  "Medic - Collider - T4 - Residual Energy"; tooltip text 575288), and the damage reduction of the
+  Esper's Meditate at Tier 4. No client row casts them. `root` is the spell of
   the ability's first press, which carries the tier: a later tap (Rapid Fire, True Shot) is a
   spell of its own whose tier index is not the ability's.
 
-  The Spellslinger's holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
-  2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
-  action set. Designed (docs/design/designed-values.md).
+  The Spellslinger's and Collider's holders last 1 to 8 s, as long as the ability's cast and tap window (True
+  Shot: 8000 ms, its 2000 ms cast and the 6000 ms window of Tier 8; Collider: 1000 ms, its hits at 200 and
+  533 ms), so they go on with each press and not once with the action set. Designed (docs/design/designed-values.md).
 
   The Medic's Crisis Wave from Tier 4 up too: "Landing a Multi-Hit restores 1 Actuator" (text 515302)
   prints row 220599 of 83461, which "Crisis Wave - T4" (41385) casts on a Multi-Heal of group 497, the
