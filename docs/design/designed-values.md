@@ -985,6 +985,17 @@ Within each area the most gameplay-relevant entries come first.
   heal, is not run. Where: `BezgelorWorld.Spell.DesignedLinks.on_absorb_end/1`, `Zone.Instance` `absorbs_ended/3`.
   Status: client (spells, amount, duration, condition), designed (which endings count), not checked in a client.
 
+- **Flash Freeze's Tier 8 Snare follows its Root** (2026-12-24, issue 2911). Text 506217: "When the Root ends foes are
+  Snared by $(cc=141304.dataFloat00pct) for $(eff=141304.durationMS)s", the one row of "Spellslinger - Flash Freeze -
+  Snare" (Spell4 58814: state 21, 3 s). No client row casts 58814, and the Tier 8 Root (49493, 4.8 s) has one row, the
+  Root itself. Ours: the Spellslinger casts 58814 at the foe when that Root ends, in either way: its time runs out
+  (within the zone's 250 ms aura sweep), or it is taken off early (a crowd control break, a dispel). Basis for the early
+  end: the text says "ends", where Personal Defense Unit's says "on expiration" and gives nothing early. A Root the same
+  Spellslinger renews has not ended. A foe that is dead or returning to its place gets no Snare, and a Spellslinger who
+  is dead or has left casts none. The Roots of lower tiers give none. Where: `BezgelorWorld.Spell.DesignedLinks.on_end/1`,
+  `Zone.Instance` `end_casts/3` and `creature_auras_ended/1`. Status: client (spells, durations, "when the Root ends"),
+  designed (the link, and which ends count), not checked in a client.
+
 - **Arcane Missiles, Rapid Fire and True Shot put their Tier 4 and Tier 8 passives on with each press** (2026-12-21).
   The client has a spell for each passive, with a Proc row for the ability's own damage, and no Spell4Effects row
   casts them: Arcane Missiles 77184 (Tier 4: a hit casts 77180, 5 Spell Power) and 77186 (Tier 8: a hit casts 77181,
