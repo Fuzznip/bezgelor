@@ -672,6 +672,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   end
   def met?(id, unit, _other), do: met?(id, unit)
 
+  @doc "Is `unit` in WorldZone `zone_id` or in a zone inside it, as InSubZone (26) asks?"
+  @spec in_zone?(pos_integer(), map()) :: boolean()
+  def in_zone?(zone_id, unit),
+    do: condition_met?({@type_in_sub_zone, @equal, 0, zone_id}, unit) == true
+
   @doc """
   Does every condition of prerequisite `id` have a rule here, through the entries an
   OtherPrerequisite (11) condition names? False for an unknown id. A damage or proxy row's

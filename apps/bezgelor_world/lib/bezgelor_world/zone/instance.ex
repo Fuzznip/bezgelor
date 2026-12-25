@@ -130,6 +130,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.TetherAnchors
   alias BezgelorWorld.Zone.Lifts
   alias BezgelorWorld.Zone.ClientSideInteractions
+  alias BezgelorWorld.Zone.ZoneAuras
 
   alias BezgelorWorld.Spell.{
     AuraPackets,
@@ -3564,7 +3565,8 @@ defmodule BezgelorWorld.Zone.Instance do
     state = BezgelorWorld.Zone.EntitlementHooks.entered(state, entity.guid)
     # A Provisionary mount licence's buff with time left goes back on (Zone.RentalMountHooks).
     state = BezgelorWorld.Zone.RentalMountHooks.entered(state, entity.guid)
-    # The world auras of a live event (Zone.LiveEventAuras), after the entry as the buffs above.
+    # The world auras of a live event and of the zone (Zone.LiveEventAuras, Zone.ZoneAuras), after the
+    # entry as the buffs above.
     send(self(), {:live_event_auras, entity.guid})
 
     # The path episodes of the player's zone (the map entry's ServerChangeWorld
@@ -4497,7 +4499,8 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_info({:live_event_auras, guid}, state), do: {:noreply, live_event_auras(state, guid)}
+  def handle_info({:live_event_auras, guid}, state),
+    do: {:noreply, state |> live_event_auras(guid) |> zone_auras(guid)}
 
   # The persistent buffs a player came with through a change of world, for the time each has left.
   def handle_info({:carried_buffs, guid, visit, carried}, state) do
@@ -7694,6 +7697,13 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.reduce(state, &cast_for(&2, guid, %{spell4_id: &1, target_id: guid}, now()))
   end
 
+  # Put on the auras of the place the player is in (low gravity, the space helmet: Zone.ZoneAuras).
+  defp zone_auras(state, guid) do
+    state.player_info[guid]
+    |> ZoneAuras.missing(state.zone_id)
+    |> Enum.reduce(state, &cast_for(&2, guid, %{spell4_id: &1, target_id: guid}, now()))
+  end
+
   # A pulse's tick (`Caster.periodic_tick/3`, Danger Zone): its spell is cast at each unit round the
   # caster that the pulse takes now (`Caster.pulse_targets/4`), and the spells its tooltip says
   # come with it on the caster (`Spell.DesignedLinks.pulse_links/1`: the Empower).
@@ -7752,7 +7762,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp check_player_aura_persistence(state, guid, now) do
     case {state.player_info[guid], state.entities[guid]} do
       {%{auras: auras} = info, %Entity{} = entity} when map_size(auras) > 0 ->
-        if Enum.any?(Map.values(auras), &(Map.get(&1, :persistence, []) != [])) do
+        if Enum.any?(Map.values(auras), &PlayerAuras.conditional?/1) do
           # (a buff that lasts while its holder's own health or shield is high is judged on those, in a tank too)
           own =
             if Mounts.fights?(info[:mount]),
@@ -10103,6 +10113,9 @@ defmodule BezgelorWorld.Zone.Instance do
       # What the worn items give and a change while dead did not (an imbuement finished by the party's kill).
       state = BezgelorWorld.EquipmentRefresh.sync_set_spells(put_in(state.player_info[guid].ghost, nil), guid)
 
+      # The auras of the event and of the place: a dead player who changed zone could cast none.
+      send(self(), {:live_event_auras, guid})
+
       # Out of combat, the movement mode's sprint comes back (Zone.Mobility): a player who died in a fight lost it when
       # the fight began, and the fight's end, while dead, gave none (GitHub #2169).
       if MapSet.member?(state.players_in_combat, guid),
@@ -11739,6 +11752,7 @@ defmodule BezgelorWorld.Zone.Instance do
       })
     end)
     |> live_event_auras(guid)
+    |> zone_auras(guid)
   end
 
   defp quest_event(state, guid, {:communicator, quest_id, engaged}),

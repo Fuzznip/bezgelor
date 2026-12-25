@@ -25201,10 +25201,18 @@ the 679 entry of `public_event_definitions.json`, and the engine's public-event 
   ending within 2 m of the terrain. Its height is measured from the start of the first 10 m/s step to the last
   position, so it reads a few metres less than the drop (a free fall from rest takes about 5 m to reach 10 m/s at
   9.8 m/s², and the landing may be counted up to 2 m above the ground). Exempt, with 5 s of grace: taxi, vehicle,
-  platform, ghost, any aura on JumpHeight, GravityMultiplier or SlowFallMultiplier, an aura on
+  platform, ghost, any aura on JumpHeight or SlowFallMultiplier, a gravity below normal (all GravityMultiplier auras
+  together; since 2026-12-22, before that any aura on it, below), an aura on
   FallingDamageMultiplier with no value (an immunity), a cast of the player's own, a move by the server. Landings off
   the terrain (floors, bridges, water) cost nothing. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`.
   Status: designed (detection), from positions because the client sends no fall.
+- **Fall damage: gravity** (2026-12-22). An aura on GravityMultiplier exempts only while the player's gravity is below
+  normal, all such auras multiplied: the Halon Ring's low gravity (x0.25) with the control room's override (x4) is
+  normal gravity, and a pull to the ground (62631, x3) is more than normal. **Client data**: of the spells that raise
+  gravity some carry an immunity of their own (FallingDamageMultiplier with no value: 62709, 69904, 71091; 71223 has a
+  flat -1.0 there), which a raised gravity would not need if it exempted. An aura that holds an amount or nothing in place of a multiplier (the
+  anti-gravity stimpacks 32032 and 32033, the slow fall of 46150) exempts as before: how the client counts the amount is
+  not settled. Status: derived.
 - **Fall damage: mounts** (2026-12-13). A mounted player takes falls like one on foot; the earlier mount exemption had
   no evidence. **Client data**: riders have immunities of their own, which an exempt rider would not need. The
   hoverboard zTrack's launches (Spell4 82933 and 82934, "Mount Spell Mega Jump", the quest's "orange jumps") and
@@ -25738,7 +25746,7 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
 |---|---|---|---|
 | Where and when a sky may be | in the city's zone or a zone inside it, while live event 14 is on | `reference` | Spell4Effects 221288 and 221289 are each spell's one row: Fluff, no duration, gated on applying and on persisting by Prerequisite 40058 (LiveEvent167 = 14, InSubZone = 122 Thayd) and 40059 (14, 2191 Illium) |
 | Who puts it on | the server, on every player who meets the row and has not got the aura | `guess` | Our choice: the client does not say who casts it (below) |
-| When it is put on | when the player joins the map (login, relog, world change), when the client reports another zone, and when a live event starts | `guess` | Our choice: the moments the row's answer can change. Nothing runs on a tick for it |
+| When it is put on | when the player joins the map (login, relog, world change), when the client reports another zone, when a live event starts, and on waking from death | `guess` | Our choice: the moments the row's answer can change. Nothing runs on a tick for it |
 | When it goes | within 250 ms of leaving the zone or of the event's end | `derived` | The row's persistence prerequisite, on the zone's existing aura check |
 | Which spells | every spell whose effect rows are all gated, on applying and on persisting, by one prerequisite that asks for one of our live events and a zone and nothing else | `derived` | In the client's rows that is these two, and Shade's Eve's skies 75744 and 75799 (live event 8, Prerequisites 34134 and 34166), which come while that event is on |
 
@@ -25750,8 +25758,7 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   a recording.
 - **The SuperMall.** `supermall` carries the same live event 14, so the skies also show while only the SuperMall is on;
   that is by decision (2026-12-22).
-- **Known limit.** A player who is dead when the event starts and wakes in place sees the sky at the next zone change
-  or login.
+- **A dead player** casts nothing, so the skies are asked for again when a player wakes (2026-12-22).
 - Code: `BezgelorWorld.Zone.LiveEventAuras`. Tests: `test/live_events/winterfest_skies_test.exs`.
 
 ## The player's unit id changes with the world (2026-12-23)
@@ -25770,3 +25777,26 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   units that are the player's alone, uncovered discoveries, used event units, scripts, public events) once, at the
   entry.** Why: the zone's records are keyed by unit id. Where:
   `BezgelorWorld.Zone.ReturningPlayer`. Status: designed.
+
+## Zone auras: the low gravity and helmets of Farside, the Halon Ring and Palaver Point (2026-12-22)
+
+| Spell4 | Where it holds | Provenance | Basis |
+|---|---|---|---|
+| 34329 EVA XR-51 (helmet) | Farside Surface 1412, Walker's Landing 2086, Virtue's Landing 2087, not in the Dustrunner's hold 3016 | `reference` | Its own cast and persistence row, Prerequisite 29365 with 30088 |
+| 32477 Farside Low Gravity (GravityMultiplier x0.25) | the same places | `guess` for leaving out the Bio-Domes; `reference` for the hold | Its own row (29369) says only "not in 3016" (it still holds the Bio-Domes' 1413 as a second value, but with no condition type, so the client does not read it: a "not in the Bio-Domes" that was taken out or never finished, and it would have taken in the two landings as well), which would give the closed Bio-Domes low gravity too. The zones are those the helmet's row names as airless. The row 9915 of the Halon Ring's override, which leaves out the Bio-Domes 1413 and the Derelict Silo E23 1430, points the same way; the silo keeps both auras, as neither spell's own row leaves it out |
+| 72576 EVA XR-51 (helmet) | Halon Ring 866, not in The Avenger 2113, the Augmentation Control Room 68 2061 or Moragg's Vault 2095 | `reference` for the three exceptions, `derived` for the zone | Prerequisite 30984 with 30986; the zone is in the spell's description |
+| 51514 Halon Ring Low Gravity (x0.25) | Halon Ring 866 | `derived` that it is low; `guess` for the spell and the extent | Quests 6250 (Graylight) and 7808 and 7809 (Apex-9) speak of the low gravity there. 51514 is the housing plot's spell, the only one with the Halon Ring's name; it has no zone row. Every place of the zone has it, indoors too, but for the next line |
+| 45404 Halon Ring Gravity (x4) | Augmentation Control Room 68 2061 | `reference` | Spell4Base 29446 worldZoneIdZoneRequired 2061, "Low Gravity Override": a quarter times four is normal gravity |
+| 87500 Palaver Point Low Gravity (x0.25, no falling damage) | Palaver Point 6016 | `derived` | The spell's name and tooltip; its own row is 29369 |
+
+- **Who puts them on** is our choice (`guess`): no client table names a caster, and no world or zone row has a gravity.
+  The server does it when a player joins the map, when the client reports another WorldZone and when a player wakes
+  from death (a dead player casts nothing). An aura goes within
+  250 ms of the player leaving its places. Only on the worlds themselves (1421, 1068, 3519), not on missions and
+  adventures that use the same zones.
+- **Falls.** A gravity below normal exempts from falling damage by our rule (`Zone.FallDamage`, "Fall damage: gravity"),
+  so falls cost nothing while the low gravity is on, and what they cost anywhere in the Augmentation Control Room 68. Of the three only Palaver Point's spell says so itself (a
+  FallingDamageMultiplier with no value, added with the 2016-09-14 patch: "now protects against falling damage"),
+  which suggests that Farside and the Halon Ring did not protect at first. Open.
+- **Not used:** 33664 Farside Low Gravity Immunity. Nothing in the client says who had it.
+- Code: `BezgelorWorld.Zone.ZoneAuras`. Tests: `test/bezgelor_world/zone/zone_auras_test.exs`.
