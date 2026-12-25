@@ -1260,6 +1260,13 @@ Within each area the most gameplay-relevant entries come first.
   applies only to new applications and does not remove stacks already earned.
   Effects behind missing sources or dependent on a separate property consumer
   are not generalized here.
+- **Invigorate's tick gives its Suit Power for each stack** (2026-12-25, GitHub #2911). Tier 8 Whiplash
+  (59941) casts 70831 on its Stalker, whose periodic VitalModifier row 181092 gives 1 Suit Power every
+  second for 5 s. Text 574709 says "per stack" and stack group 1537 has a cap of 2, so a tick gives 1 with
+  one stack and 2 with two. Only this row is scaled: a stack cap alone does not say that a tick grows, and
+  the other periodic VitalModifier rows keep the amount of one application. One of them, 217328 (82564, Focus
+  for each active probe), has a "per stack" text too (711624); it is left out until its stacks are shown to
+  follow the probes. Where: `spell/caster.ex` `@verified_stack_vital_ticks`. Status: client (row, text, cap).
 - **Whirlwind builds Empower on landed hits and does not consume it.** Tooltip
   516890 grants Empower for each hit. The Tier 4–8 damage proxy awards it only
   when its damage row lands on that target. Deflections and immunities do not
