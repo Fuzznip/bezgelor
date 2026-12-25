@@ -32,6 +32,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   @mining_plot_info 167
   @mining_plot 2
   @mining_plug 25
+  @datascape 1333
 
   setup do
     {:ok, account} = Accounts.create_account("plug#{System.unique_integer([:positive])}@test.com", "password123")
@@ -550,6 +551,73 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
 
     {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
     wait_until(fn -> nodes(key) == [] end, 3_000)
+  end
+
+  test "the Arcterra Far-Trader sells from her counter, with her Kurg by the cave; unplugging removes both",
+       %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "550"], state)
+    wait_until(fn -> length(nodes(key)) == 2 end, 3_000)
+
+    assert [%{creature_id: 72_976, kind: :far_trader_kurg} = kurg, %{creature_id: 72_975, kind: :vendor} = nanami] =
+             Enum.sort_by(nodes(key), & &1.kind)
+
+    assert BezgelorWorld.Handler.NpcHandler.vendor_unit(nanami.guid, key) != nil
+    assert {:ok, %{items: [_ | _]}} = BezgelorWorld.Vendor.open(72_975, nanami.guid)
+
+    # She stands on the counter, over the snow the Kurg is on, and is sent at that height.
+    assert_in_delta elem(nanami.position, 1) - elem(kurg.position, 1), 1.39, 0.01
+    assert Instance.get_creature(key, nanami.guid).spawn_def.keep_height
+
+    {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+  end
+
+  defp datascape_portal(state, key) do
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "118"], state)
+    wait_until(fn -> length(nodes(key)) == 1 end, 3_000)
+    [%{creature_id: 51_185, kind: :portal, guid: portal, position: position}] = nodes(key)
+    assert %{entity_type: 14, display_info: 24_312} = Instance.get_creature(key, portal).spawn_def
+    {state, portal, position}
+  end
+
+  test "the Datascape Raid Portal takes who steps onto its disc, and goes with its plug", %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    {state, portal, {x, y, z}} = datascape_portal(state, key)
+    walk = fn at -> Instance.player_moved(key, state.session_data.entity_guid, at, nil) end
+
+    # Past the platform on the ground, and on its rim: nothing. On the disc in its middle: through.
+    walk.({x + 14.0, y - 4.1, z})
+    walk.({x + 8.0, y - 1.1, z})
+    refute_receive {:use_portal, _}, 300
+    walk.({x + 2.0, y, z})
+    assert_receive {:use_portal, ^portal}, 2_000
+
+    {_, _state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    walk.({x + 14.0, y - 4.1, z})
+    walk.({x, y, z})
+    refute_receive {:use_portal, _}, 300
+  end
+
+  test "the Datascape Raid Portal leads into the raid from level 50, and the raid back to the open world", %{owner: owner, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    {state, portal, at} = datascape_portal(state, key)
+    raids = fn -> for %{key: {@datascape, _} = raid} <- Instances.list(), do: raid end
+
+    # The owner is level 14, the portal's row (InstancePortal 83) asks for 50.
+    state = put_in(state.session_data.entity.position, at)
+    {[{:server_generic_error, _}], state} = Instances.portal_interact(state, portal)
+    assert raids.() == []
+
+    # Straight in, as from Western Grimvault: no game mode dialog.
+    {packets, inside} = Instances.portal_interact(put_in(state.session_data.character.level, 50), portal)
+    assert <<@datascape::little-16, _::binary>> = packets[:server_world_enter]
+    refute Keyword.has_key?(packets, :server_show_instance_game_mode_dialog)
+    assert [_] = raids.()
+
+    # The way out is the place in the open world the owner went home from.
+    assert %{world_id: @open} = Instances.exit_location(inside.session_data)
   end
 
   # The Training Grounds (#1020): the dummy takes hits, holds its attacker in combat until ten seconds pass without

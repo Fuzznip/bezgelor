@@ -21,8 +21,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
   A walk-in portal (`walk_in?/1`) is an InstancePortal object (Creature2 CreationTypeEnum 14)
   with no activate spell and no clickable portal row, whose destination the server knows
   (`Instances.portal/1`), or any other object with no activate spell that the instance data lists
-  as an entrance or exit (`open_world_portal`, `exit_portal`): a teleporter pad of a quest map such
-  as the "Q6734 Outside Teleporter" (59571, a Simple object) into the tower of Research Station
+  as an entrance or exit (`open_world_portal`, `housing_portal`, `exit_portal`): a teleporter pad
+  of a quest map such as the "Q6734 Outside Teleporter" (59571, a Simple object) into the tower of Research Station
   Tideborn (world 2161, #996). An exit is a pad only inside an instanced map (`index/1`): one
   captured in the open world leads nowhere from there. It fires when the player steps within
   `radius_of/1` of it (half its unit's hit radius, the centre of the pad), or into one of its
