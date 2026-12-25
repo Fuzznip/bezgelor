@@ -18113,8 +18113,9 @@ both; the files hold ids and counts only.
   1,250 for a good one (green), 5,000 for an excellent one (blue) and 25,000 above: the median of what the client's own
   decor list asks in renown for that quality. Six goods keep the price the client gives them. The rule covers ordinary
   decor, the Redmoon and Arcterra sets, and the decor that retail sold only in paid packs or gave in promotions (about
-  400): nothing here is sold for money, and these would otherwise have no way in. Status: guess (that they are sold for
-  renown, and the prices).
+  400): nothing here is sold for money, and these would otherwise have no way in. The client's tables show it of 54 of the
+  renown goods only, by an AccountItem of the same item; those carry its id (`account_item` in `decor_vendors.json`, also on
+  the holidays' goods), so they can be found as a group. Status: guess (that they are sold for renown, and the prices).
   - **Vendor Deckard (26949) sells 704 of them on the arrival platform of every home**, at [1578.3, -707.93, 1322.4], 3.7 m
     beside the renown vendor, to both factions. The client describes him as a vendor of housing decorations and
     his greeting offers something for the house (text 234303); no source places him. His goods stand under the client's own decor

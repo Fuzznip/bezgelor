@@ -13,7 +13,8 @@
   * `decor_vendors.json`: what vendors sell:
       - `reference`: the decor on the recorded lists of the reputation vendors that nothing else gives, with the
                      reputation each asks for. The rest of those lists stays in vendor_stock.json, unserved, as it was;
-      - `guess`:     our general rule for the decor no source tells of: Vendor Deckard on every home's arrival platform
+      - `guess`:     (a good with `account_item`: the client has it as that account item too, the sign of the store or a
+                     promotion) our general rule for the decor no source tells of: Vendor Deckard on every home's arrival platform
                      and, for the Arcterra decor, Far-Trader Nanami, for renown by quality; the holidays' decor at
                      their own vendors while the holiday is on.
 
@@ -401,6 +402,20 @@ def our_vendors(data, left):
     return out
 
 
+def marked(data, vendors):
+    """`account_item` on a good whose item the client also has as an account item (AccountItem): the one sign in its
+    tables that the store or a promotion gave it. What else retail gave that way, they do not tell."""
+    accounts = {}
+    for row in data.account.values():
+        if row['item2Id']:
+            accounts[row['item2Id']] = min(row['ID'], accounts.get(row['item2Id'], row['ID']))
+    for vendor in vendors:
+        for good in vendor['goods']:
+            if good['item_id'] in accounts:
+                good['account_item'] = accounts[good['item_id']]
+    return vendors
+
+
 def prices(data, vendors):
     """Our price of each good of our own vendors that the client gives none."""
     currency = {None: RENOWN, 'shades_eve': SHADE_SILVER, 'winterfest': COLD_CASH}
@@ -438,7 +453,7 @@ def build():
     data.decor_vendors = {'vendors': recorded, 'prices': []}
     # What nothing gives after all that is left to our rule.
     left = without_source()
-    ours = our_vendors(data, left)
+    ours = marked(data, our_vendors(data, left))
     vendors = {'vendors': ours + recorded, 'prices': prices(data, ours)}
     return finds, vendors, absent
 

@@ -117,8 +117,9 @@ defmodule BezgelorData.DecorSources do
   defp goods(vendor) do
     extra = if vendor[:event], do: %{event: vendor.event}, else: %{}
 
+    # (`account_item` marks a good for whoever reads the file; the stock does not need it)
     for good <- vendor.goods,
-        do: good |> Map.merge(extra) |> Map.merge(%{quantity: -1, price_multiplier: 1.0})
+        do: good |> Map.delete(:account_item) |> Map.merge(extra) |> Map.merge(%{quantity: -1, price_multiplier: 1.0})
   end
 
   # -- reading ------------------------------------------------------------------------
