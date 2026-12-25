@@ -590,6 +590,25 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     end
   end
 
+  # Spell4Base of a tap ability => `{tier index, spell}`, from that tier index up (5 is the
+  # displayed Tier 4): "False Retreat - T4 Cooldown".
+  @unused_tap_links %{23_587 => [{5, 70_718}]}
+
+  @doc """
+  Spell4 ids to cast on the caster when the tap window `spell4` opened ran out with no further
+  press, once its cooldown has started. False Retreat from displayed Tier 4 up (text 515284, issue
+  2911): "if the 2nd press is not used the cooldown is reduced to $(spell=39246.lasdata04ms)s". The
+  one row of 70718 (180024, ModifySpellCooldown) sets the cooldown of spell group 507, which only
+  False Retreat's ranks are in, to 10000 ms while the caster is not under a spell of group 508
+  (Prerequisite 29926), which only the second press's Damage Proxy is in. No row casts 70718.
+  Designed (docs/design/designed-values.md): the link and its moment.
+  """
+  @spec on_unused_tap(map()) :: [non_neg_integer()]
+  def on_unused_tap(spell4) do
+    tier = Map.get(spell4, :tier_index) || 1
+    from_tier(@unused_tap_links, Map.get(spell4, :base_spell_id), tier)
+  end
+
   # Spell4Base whose cast, when it fired none of its proxies, casts this Spell4Base's spell of
   # the same tier on the caster: Pounce -> Pounce - Blink no Target.
   @unaimed %{26_865 => 26_867}
@@ -637,6 +656,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
+        on_unused_tap(spell4) ++
         on_start(spell4) ++
         same_tier(@expiry_links, spell4) ++
         Map.get(@end_links, Map.get(spell4, :id), []) ++ on_absorb_end([Map.get(spell4, :id)])

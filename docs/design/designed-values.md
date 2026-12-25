@@ -4682,6 +4682,14 @@ table or NF data has drop rates) and **to tune**.
   interrupted. "Interrupted" is read as in the entry above. Basis: the tooltip, and texts 40280 and 51072, where the same
   words mean the ability's own interrupt; no recording was found. Where: `spell/designed_links.ex` `on_interrupt/2`,
   `zone/instance.ex` `interrupt_links/3`. Status: client (chance, amount), designed (link, which interrupts count, rolls).
+- **False Retreat's cooldown is cut to 10 s when its marker runs out unused, from Tier 4 up** (2026-12-25, #2911).
+  Text 515284: "if the 2nd press is not used the cooldown is reduced to $(spell=39246.lasdata04ms)s". That token's
+  column is not extracted; the 10 s is the client's row 180024 of "Stalker - False Retreat - CDR" (70718, named "False
+  Retreat - T4 Cooldown"), which sets the cooldown of spell group 507 (only False Retreat's ranks) to 10000 ms while
+  the caster is not under a spell of group 508 (only the second press's Damage Proxy). No row casts 70718. Ours: the
+  link, and that it is cast as the 5 s window closes, when the cooldown starts, so the 10 s count from there (15 s from
+  the first press). Basis: the tooltip and the row; no recording was found. Where: `spell/designed_links.ex`
+  `on_unused_tap/1`, `spell/caster.ex` `unused_tap/4`. Status: client (amount, condition), designed (link, moment).
 - **The class AMPs on using an ability act once a cast** (2026-12-22, #2874). Their procs name trigger 10 too, and
   it is fired for them once for each Spell4 the holder casts, not with each of its phases or pulses: one Runic
   Healing (four phases, 500 ms apart) gives Holy Roller one stack and rolls Clarity's 10% once. Mental Overflow and
