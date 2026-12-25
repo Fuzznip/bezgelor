@@ -273,21 +273,20 @@ POINTS_OF_DIRECTION = {
 # users saw the units on the direction's places (https://datacube.nexus, whole metres), so the places are a retail
 # sighting: objective -> (quest, the unit of each entry of the QuestDirection in turn, why).
 # "All Broke Up" (9958; #3491): Gizmo's parts lie on the rocks, 17 to 35 m over the ground, for the Grapply Hook; the
-# sightings also say which part is where. The five Soul Sprouts (5118) have one name in the archive, so which of them stands
-# where is their order (a guess that changes nothing a player sees). Not here: the Defiled Consoles (42552) of "Breaching the Core"
-# (8356, objective 15195). Their six places are in the Techno-Core (world 1982), which the server does not have, so they
+# sightings also say which part is where. The five Soul Sprouts (5118) have one name in the archive; each stands at the
+# marker of the ward step its activation prerequisite names (17564 to 17568). Not here: the Defiled Consoles (42552) of
+# "Breaching the Core" (8356, objective 15195). Their six places are in the Techno-Core (world 1982), which the server does not have, so they
 # stay at its door, where the quest can be done.
 SEEN = "where Jabbithole's users saw %s"
 UNITS_OF_DIRECTION = {
-    19003: (9958, (70248, 70248, 70249, 70249, 70247), SEEN % "Gizmo's parts (#3491)"),
-    7341: (5118, (20201, 20203, 20204, 20205, 20206), SEEN % 'the Soul Sprouts'),
-    17863: (9368, (57065,) * 8, SEEN % 'the Illium Tour Holoprojectors'),
-    14025: (7663, (38196,) * 5, SEEN % 'the Drop Spots'),
-    14570: (8053, (40231,) * 5, SEEN % 'the Drop Spots'),
+    19003: (9958, (70248, 70248, 70249, 70249, 70247), SEEN % "Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)"),
+    7341: (5118, (20201, 20203, 20204, 20205, 20206), SEEN % 'the Soul Sprouts (https://datacube.nexus, creature 158)'),
+    17863: (9368, (57065,) * 8, SEEN % 'the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)'),
+    14025: (7663, (38196,) * 5, SEEN % 'the Drop Spots (https://datacube.nexus, creature 12725)'),
+    14570: (8053, (40231,) * 5, SEEN % 'the Drop Spots (https://datacube.nexus, creature 12725)'),
 }
-# Of those, the units that hang above the ground, sent at their own height (`keep_height`): the client lowers any other unit
-# onto what is under it, and Gizmo's parts would lie at the foot of their rocks.
-HUNG_UNITS = {70247, 70248, 70249}
+# How long the use of a unit holds, for a unit that never dies: a part taken once stays taken while the step lasts (designed).
+DIRECTION_RESPAWN_MS = {70247: 1_800_000, 70248: 1_800_000, 70249: 1_800_000}
 # The arrow is the client's path indicator (display group 26758, "Path Indicator - Malgrave Adventure"), whose model points
 # level. In a recording of 7664 (nKEc9a2ni2E, 14:44 to 14:47) it points down at the point from the air, a chevron some
 # three times its own width above it: pitched down and 15 m over the point it looks the same (measured in the client).
@@ -669,8 +668,9 @@ PATROLS = {
 }
 # Units sent at the height they were given (`keep_height`): created with the client's default movement state, the
 # client lowers a unit onto what is under it. Exo-Lab 14's Cage Panels hang on a pillar: a client test saw one of a
-# pair drop to the floor while the other stayed at its height.
-KEEP_HEIGHT = {(51, 35249, 5261)}
+# pair drop to the floor while the other stayed at its height. Gizmo's parts (`UNITS_OF_DIRECTION`) would lie at the foot
+# of their rocks.
+KEEP_HEIGHT = {(51, 35249, 5261), (1061, 70247, 9958), (1061, 70248, 9958), (1061, 70249, 9958)}
 # Units of CORRECTED_PLACES bound to a prop of the client's map (`active_prop_id`, the prop's id): the client draws the
 # unit in place of that prop (BezgelorWorld.PropBindings). The correction gives the prop's own place and turn, so the unit
 # is sent at its height too (`keep_height`: a tilted unit is lowered and set upright without it).
@@ -3683,13 +3683,14 @@ def main():
                     'rotation': [0.0, round(-math.pi / 2, 6) if cid in POINTED_DOWN else 0.0, 0.0],
                     'area_id': w.get('worldZoneId', 0), 'display_info': display_info(cid),
                     'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
-                    'level': c.get('maxLevel') or c.get('minLevel') or 1, 'respawn_time_ms': RESPAWN_MS,
+                    'level': c.get('maxLevel') or c.get('minLevel') or 1,
+                    'respawn_time_ms': DIRECTION_RESPAWN_MS.get(cid, RESPAWN_MS),
                     'quest_id': qid, 'role': 'activate',
                     'basis': 'objective %d QuestDirection %d entry %d of %d (WorldLocation2 %d): %s'
                              % (oid, d['ID'], idx + 1, len(locs), w['ID'], why),
                     'provenance': provenance,
                 })
-                if cid in HUNG_UNITS:
+                if (w['worldId'], cid, qid) in KEEP_HEIGHT:
                     on_checklist_units[-1]['keep_height'] = True
     replaced = {(e['world_id'], e['creature_id']) for e in on_checklist_units}
     out = [e for e in out if (e['world_id'], e['creature_id']) not in replaced] + on_checklist_units

@@ -1985,6 +1985,26 @@
           ],
           "issue": "#2911",
           "reason": "Tier 8 Whirlwind's pull (53596) and Collapse's (72356) are kind 3 rows on their target. Texts 516891 and 320951 give the direction toward the caster. The other kind 3 pulls (the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@fetching_spells",
+          "ids": [
+            79640
+          ],
+          "issue": "#3491",
+          "reason": "The Grapply Hook of All Broke Up (9958) pulls a unit that is no foe of the caster (a recording shows it); no column read so far tells such a pull from one that moves foes only"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@fetched",
+          "ids": [
+            70247,
+            70248,
+            70249
+          ],
+          "issue": "#3491",
+          "reason": "Gizmo's Torso, Leg and Arm, the units the Grapply Hook brings; its cast group names none, and nothing else it is cast at may move"
         }
       ],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",

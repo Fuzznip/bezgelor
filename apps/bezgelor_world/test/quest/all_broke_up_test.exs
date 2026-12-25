@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Quest.AllBrokeUpTest do
   alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Quest.{Abilities, MemoryStore, QuestLog}
   alias BezgelorWorld.Script.Registry
+  alias BezgelorWorld.Test.SpellPacketDecode
   alias BezgelorWorld.Zone.VisibilityGates
 
   @moduletag timeout: 300_000
@@ -79,6 +80,22 @@ defmodule BezgelorWorld.Quest.AllBrokeUpTest do
         target_id: target,
         client_cast_id: cast_id
       })
+
+  # The player's records of used units, as if made `ms` earlier.
+  defp age_uses({world, instance}, guid, ms) do
+    :sys.replace_state(GenServer.whereis(Instance.via_tuple(world, instance)), fn state ->
+      update_in(state.player_info[guid].quests.quests[@quest].used_units, fn uses ->
+        for {objective, key, at} <- uses, do: {objective, key, at - ms}
+      end)
+    end)
+  end
+
+  # The create flags of Gizmo in the ServerEntityCreates of the next `ms`.
+  defp gizmo_flags(ms) do
+    for {:server_entity_create, data} <- collect_packets(ms),
+        %{creature_id: @gizmo, create_flags: flags} <- [SpellPacketDecode.entity_create(data)],
+        do: flags
+  end
 
   defp first_leg(zone) do
     [%{entity: %{guid: leg}}] = creatures_of(zone, @leg, @first_leg, 2.0)
@@ -152,7 +169,8 @@ defmodule BezgelorWorld.Quest.AllBrokeUpTest do
                1_000
              )
 
-      # A part they have is not taken twice.
+      # A part they have is not taken twice, ten minutes later neither.
+      age_uses(zone, guid, 600_000)
       Process.sleep(5_200)
       hook(zone, guid, leg, 2)
       Process.sleep(1_500)
@@ -188,8 +206,19 @@ defmodule BezgelorWorld.Quest.AllBrokeUpTest do
 
       [%{entity: %{guid: kaffee}}] = creatures_of(zone, @kaffee, @at_kaffee, 15.0)
       Instance.entity_interact(zone, guid, kaffee)
+      # (the birth sequence, 0x01: he appears with his effect)
+      assert gizmo_flags(1_500) == [0x01]
       assert eventually(fn -> said?(zone, 679_005) end, 3_000)
       assert eventually(fn -> quest(id).state == QuestLog.state(:achieved) end, 3_000)
+
+      # Who comes to him later finds him standing there.
+      [gizmo] = creatures_of(zone, @gizmo, @at_kaffee, 15.0)
+
+      assert for(
+               {:server_entity_create, data} <- BezgelorProtocol.CreatureView.packets_for(gizmo),
+               do: SpellPacketDecode.entity_create(data).create_flags
+             ) == [0x00]
+
       assert script_errors(zone) == []
     end
   end

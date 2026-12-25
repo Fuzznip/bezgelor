@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Scripts.AllBrokeUp do
   (Spell4 79640, the step's quest ability in `BezgelorWorld.Quest.Abilities`) has a ForcedMove that brings its target to the
   caster (266 ms after the cast, 500 ms long) and a RavelSignal for retail's script. In the recording the step counts as the part
   lands at the player's feet, and the part goes from their view. Here the part is used for the player at that moment
-  (`{:use_unit, ...}`: once per part, by its checklist bit) and goes back to its rock for everybody else.
+  (`{:use_unit, ...}`: once per part while the use is recorded) and goes back to its rock for everybody else.
 
   Kaffee (`BezgelorWorld.Scripts.AllBrokeUp.Kaffee`) calls the player over and puts Gizmo together.
   """
@@ -68,7 +68,9 @@ defmodule BezgelorWorld.Scripts.AllBrokeUp.Kaffee do
 
   @impl true
   def on_enter_range(%{guid: player}, ctx) do
-    if bringing?(ctx, player), do: [{:say, :self, {:line, @over_here}}, {:visual_effect, :self, @waves, 155.0}], else: :ok
+    if bringing?(ctx, player),
+      do: [{:say, :self, {:line, @over_here}}, {:visual_effect, :self, @waves, 155.0}],
+      else: :ok
   end
 
   defp bringing?(ctx, player) do

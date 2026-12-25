@@ -6066,17 +6066,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `quest/flank_tanks.ex`, `scripts/flank_tanks.ex`, `zone/mounts.ex` (`@fighting_vehicles`),
   `zone/instance.ex` (`damage_vehicle/4`, `vehicle_hold/2`), `spell/prerequisite.ex` (`@checked_is_creature`),
   `tools/designed_spawns/generate.py` (`POINTS_OF_DIRECTION`, `POINTED_DOWN`).
+  Status: designed where marked ours; checked in the client on 2026-12-24, both sides.
 - **Units on the places of their step's QuestDirection** (2026-12-25, GitHub #3491, report 3874). Five activation steps
   had all their units on one ring, round the step's wide marker or the direction's first place, while the QuestDirection lists a
   place for each: Gizmo's parts (All Broke Up 9958, objective 19003), the Soul Sprouts (5118, 7341), the Illium Tour
-  Holoprojectors (9368, 17863) and the Drop Spots (7663 and 8053, 14025 and 14570; five places for three flares). Each unit now stands on its own place. Basis:
-  reference: Jabbithole's users saw these units on those places (https://datacube.nexus, creatures 31178, 31183, 31189, 158,
-  2817, 12725), and only there but for two sightings a few metres off. Which of the five Soul Sprouts stands where is a guess:
-  they share one name. The Defiled Consoles (8356, 15195) were seen on their direction's places too, but in the Techno-Core
-  (world 1982), which the server does not have: they stay at its door. The heights are the client's: Gizmo's parts keep theirs above the ground (`HUNG_UNITS`, `keep_height`), and the
-  Holoprojector of WorldLocation2 44243, 1.4 m over the floor, is lowered onto it by the client itself. Those three are in the
-  baseline of `tools/placement_check`. Where: `tools/designed_spawns/generate.py` (`UNITS_OF_DIRECTION`). Status: reference.
-  Status: designed where marked ours; checked in the client on 2026-12-24, both sides.
+  Holoprojectors (9368, 17863) and the Drop Spots (7663 and 8053, 14025 and 14570; five places for three flares). Each unit now
+  stands on its own place. Basis: reference: Jabbithole's users saw these units on those places (https://datacube.nexus, its
+  creature ids 31178, 31183, 31189, 158, 2817, 12725), and only there but for two sightings a few metres off. The archive has one
+  name for the five Soul Sprouts; each stands at the marker of the ward step its activation prerequisite names (derived:
+  `docs/design/quest-5118-flora-ward.md`). The Defiled Consoles (8356, 15195) were seen on their direction's places too, but in
+  the Techno-Core (world 1982), which the server does not have: they stay at its door. The heights are the client's: Gizmo's
+  parts keep theirs above the ground (`KEEP_HEIGHT`), and the Holoprojector of WorldLocation2 44243, 1.4 m over the floor, is
+  lowered onto it by the client itself. The baseline of `tools/placement_check` has that Holoprojector and two of the parts as
+  floating. Where: `tools/designed_spawns/generate.py` (`UNITS_OF_DIRECTION`). Status: reference.
 - **Psi-pository drones (9062, 9121).** "Rocket Surgery" (Dominion 9062, Exile 9121; Blighthaven, GitHub #1256). Evidence: the
   client's rows tagged Q9062 and Q9121, and one recording of the whole Exile quest
   (https://www.youtube.com/watch?v=QpPGjBrFrPQ&t=254, August 2015). No recording of the Dominion's quest is known: its side has the same
@@ -8725,10 +8727,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   is no foe, to the caster (`Spell.SupportEffects`, `fetched?/3`). The step counts the part 866 ms after the cast: the row's
   266 ms and 500 ms, and the tenth of a second a recording has between the landing and the step (_4jrOVcqjXU, 2:12.9 and 2:13.0).
   The part then leaves the player's view and is back on its rock for everybody else (designed: the recording does not show
-  another player's view). Kaffee calls the player from 15 m (the recording: between 18 m and about 12 m), and Gizmo appears with
+  another player's view). A part stays out of their view, and counts no more, for its respawn time, 30 minutes, well over the
+  time the step takes (designed; the recording has a minute from the first part to the fifth). Kaffee calls the player from 15 m (the recording: between 18 m and about 12 m), and Gizmo appears with
   the effect of his Creature2ActionSet 1641 as the gate opens (`VisibilityGates.appearing/1`). Where:
   `BezgelorWorld.Scripts.AllBrokeUp`. Basis: reference (the recording, the client's tables). Status: reference, but for
-  the part's way back.
+  the part's way back, Kaffee's 15 m and the parts' respawn time (designed).
 - **Overnight Delivery's signal flare** (2026-12-19, GitHub #923, report 2805). "Set off a signal flare to guide
   Captain Deena's client at the landing site" (Quest2 6431, QuestObjective 9882: type 11, no `data`, no TargetGroup) names
   a flare no table grants: Spell4 33669 "Signal Flare - Farside - T2E1.1 - Q6431" (a Fluff and a RavelSignal for
