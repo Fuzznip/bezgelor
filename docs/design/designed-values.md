@@ -27010,3 +27010,25 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   which suggests that Farside and the Halon Ring did not protect at first. Open.
 - **Not used:** 33664 Farside Low Gravity Immunity. Nothing in the client says who had it.
 - Code: `BezgelorWorld.Zone.ZoneAuras`. Tests: `test/bezgelor_world/zone/zone_auras_test.exs`.
+
+## Attacks with a damage row for one kind of creature (2026-12-25)
+
+- **Five creatures' attacks no longer land on players with the damage row meant for certain creatures** (#2595). A damage
+  row can name the creatures it is for, by IsCreature (type 38) in its `prerequisiteIdTargetApply`. The server checks
+  that condition only for the prerequisites it lists, and six more are listed now:
+
+| Prerequisite | Holds for | Attack and row |
+|---|---|---|
+| 23680 | 53457 | Gorge 57676 (138596), the Strain Maulers in Grimvault |
+| 7233 | 21642, 22062 | Battering Ram Bomb 29248 (50976) and Time Bomb 29218 (50922), Siege of Tempest Refuge |
+| 18225 | any unit but 21642 | Time Bomb 29218 (50921) |
+| 28033 | 21633, 30746 | Time Bomb 29218 (163630), which takes nothing from anyone |
+| 38311 | 71213, 68101 | Kinetic Lance 82212 (216258), Super-Invulnotron in veteran Protogames Academy |
+| 14046 | 23176, 34264, 34312 | Agitated Fungal Poison 45194 (104979), Everstar Grove |
+
+  Basis: the conditions and rows of the client tables. The rows for players are unchanged. A player's pet no longer takes
+  the other rows either. The creatures named are friends of who casts the attack in the world, so they take none of it,
+  as before; whether they should is open. Two more rows name these conditions: 216259 (a signal of the Kinetic Lance no
+  script listens for) and 87505 (38371, which nothing casts).
+  Where: `Spell.Prerequisite:@checked_is_creature`. Test: `test/spell/creature_only_rows_test.exs`. Status: derived (the
+  conditions), designed (which prerequisites are checked).
