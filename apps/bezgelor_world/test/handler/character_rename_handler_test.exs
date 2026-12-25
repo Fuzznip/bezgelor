@@ -213,4 +213,35 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandlerTest do
     assert handler
     assert {:error, _} = handler.handle(<<1, 2, 3>>, ctx.state)
   end
+
+  for kind <- [:selection, :visit] do
+    test "a #{kind} without a chat session keeps the name until released", ctx do
+      tokens(ctx.account, 1)
+
+      entry = %{
+        account_id: ctx.account.id,
+        character_id: ctx.character.id,
+        character: ctx.character,
+        map_entry_ref: make_ref(),
+        spawn_location: %{world_id: 1},
+        instance_id: 1
+      }
+
+      :ok = WorldManager.track_entry(unquote(kind), entry)
+      refute WorldManager.get_session_by_character(ctx.character.id)
+      name = fresh_name()
+
+      try do
+        assert %{code: @character_online} = refused(ctx.state, ctx.character.id, name)
+        assert name_of(ctx.character) == ctx.character.name
+        assert tokens_left(ctx.account) == 1
+      after
+        WorldManager.release_entry(unquote(kind), entry)
+      end
+
+      assert {:reply_multi_world_encrypted, packets, _} = rename(ctx.state, ctx.character.id, name)
+      assert %{code: @ok, name: ^name} = result(packets)
+      assert tokens_left(ctx.account) == 0
+    end
+  end
 end

@@ -109,4 +109,20 @@ defmodule BezgelorWorld.E2E.CharacterRenameSessionTest do
     {client, _list} = TestClient.expect(client, :server_character_list)
     TestClient.close(client)
   end
+
+  test "a character already selected for entry keeps its name and token while loading", ctx do
+    {:ok, 1} = AccountCurrencies.add(ctx.account.id, @rename_token, 1, "test")
+    client = log_in(ctx)
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(ctx.character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create)
+    assert [{_, _}] = Registry.lookup(BezgelorProtocol.AbilityEntryGuard, ctx.character.id)
+    refute BezgelorWorld.Services.online?(ctx.character.id)
+    {client, result} = rename(client, ctx.character.id, name("Loading"))
+    TestClient.close(client)
+    assert result.code == 0x2B
+    assert Characters.get_character(ctx.character.id).name == ctx.character.name
+    assert AccountCurrencies.balance(ctx.account.id, @rename_token) == 1
+  end
 end
