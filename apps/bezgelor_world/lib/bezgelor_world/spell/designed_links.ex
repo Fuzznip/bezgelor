@@ -183,6 +183,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       both only while the caster is under Overcharge (Prerequisite 35923), and no row casts 77128.
       Cast on the caster when the ability executes, after its cooldown has started.
 
+    * Tier 8 Flash Freeze (Spell4 48899, Spellslinger, issue 2911): text 506217 says "When the Root
+      ends foes are Snared by `$(cc=141304.dataFloat00pct)` for `$(eff=141304.durationMS)`s", the one
+      row of "Spellslinger - Flash Freeze - Snare" (58814), which no row casts. Cast by the
+      Spellslinger at the foe when that tier's Root (49493) ends, by its time or early (`on_end/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -407,6 +412,17 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def on_expire(_aura), do: []
 
+  # An aura (Spell4) => what its end casts at the unit that held it: the Root of Tier 8 Flash Freeze
+  # => its Snare (see the moduledoc).
+  @end_links %{49_493 => [58_814]}
+
+  @doc """
+  Spell4 ids the caster of `aura` casts at the unit that held it when it ends, by its time or early.
+  Which endings count is designed (docs/design/designed-values.md, `Zone.Instance`).
+  """
+  @spec on_end(map()) :: [non_neg_integer()]
+  def on_end(%{spell4_id: id}), do: Map.get(@end_links, id, [])
+
   # -- the tier passives of a press ----------------------------------------------------------
 
   # Spell4Base of an ability's first press (normal and surged) => `{tier index, holder}`: the
@@ -602,7 +618,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++
+        Map.get(@end_links, Map.get(spell4, :id), []) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
