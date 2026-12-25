@@ -19905,6 +19905,17 @@ as choices; only what we picked is here.
   they are open to every player when `gm_commands_for_all` is on. Status: user
   decision (master plan decision 3) for the currency.
 
+## Madame Fay's Fortunes: opened and closed, not played (#2870)
+
+- **The scene opens empty.** Provenance `reference`. The client asks with ClientFortuneNotifyGame and waits 10 s for
+  ServerFortuneCards; without it, it ends the scene on a path that leaves the mouse and Escape switched off
+  (`BezgelorWorld.Handler.FortuneHandler` names the functions). NexusForever's note on `ServerFortuneCards` says it is
+  generally all zeroes at this point. Status: reference.
+- **A coin laid on the table starts no game and is not taken.** ServerFortuneReset sends the client back to the open
+  table; a line in chat says why. Its value is 3: a client that waits for its game acts on no other
+  (`WildStar64.exe` 0x72920D). The prizes and their odds are not in the client's data, and no ServerFortuneRewards is
+  sent, so the list of prizes is empty. Status: guess (our choice until the game is built).
+
 ## Storefront, reward tracks and daily login
 
 Research: `docs/research/2026-10-12-storefront.md` (each item there is labelled
