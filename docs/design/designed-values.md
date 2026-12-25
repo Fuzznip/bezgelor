@@ -1626,13 +1626,28 @@ Within each area the most gameplay-relevant entries come first.
   trigger-10 switch and does not repeat when the row's one-second window
   elapses. Where: `spell/caster.ex`, `zone/instance.ex` and `spell/procs.ex`.
   Status: designed (the debit event interprets client spell and tooltip data).
-- **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
-  away (the caster backwards, others away from the caster); 9, 10 to the
-  primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
-  6, 7, 11, 14, 15 are left to a player's own client (Trampolines lift any
-  player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
+- **ForcedMove kinds (dataBits00):** 0, 3 along the caster's facing; 1 the
+  caster backwards; 4, 12 away (the caster backwards, others away from the
+  caster); 9, 10 to the primary target (the caster) or pulled to the caster
+  (others); 8, 13 pulled; 6, 7, 11, 14, 15 are left to a player's own client
+  (Trampolines lift any player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
-  designed (from how the tables use the kinds).
+  designed (from how the tables use the kinds); kind 1 derived: the client's
+  test spells 1120 (kind 0) and 1121 (kind 1) are named "Self Blink Forwards"
+  and "Self Blink Backwards", and the Medic's Restrictor (kind 1, 12 m) reads
+  "Blink backward" (GitHub #2911).
+- **The field Restrictor leaves behind (Spell4Base 22866):** it is laid where
+  the Medic stood and faced before the blink and stays there for the spell's
+  duration (4 s, 5.75 s and 6 s at the higher ranks), with its positional unit
+  16623. At each tick (every 0.5 s, the first at once, none at the end) its
+  Proxy row casts the Snare (2 s) at up to ten foes then in the field, so a foe
+  that walks in is snared and one that walks out is no longer refreshed.
+  Crowd control on the Medic leaves the field standing; death or leaving the
+  zone ends it. The later ticks send no ServerSpellGo for the field itself.
+  Where: `spell/caster.ex` `@laid_fields`, `field_step/2`, `interrupt_controlled/4`.
+  Status: derived (duration, tick, area, Snare and target limit from the client's
+  tables, "Blink backward and leave behind a field" from its text); designed
+  (the first tick at once, what ends it, and the quiet ticks).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
   Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
   PositionSwitch, Interrupt, Subdue) uses interrupt armor and is blocked while
@@ -23903,7 +23918,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (`own_root?/4`). Status: established (the row and the tooltip), designed (that resilience does not shorten it); that
   the client holds the Medic in place is not checked in a client.
 - **The zone flies a player its own spell holds when a launch row falls due, along the launcher's facing, to
-  the ground.** A ForcedMove row of a player's activate spell (kind 0, 1 or 3, at least 5 m, `delayTime` above 0)
+  the ground.** A ForcedMove row of a player's activate spell (kind 0 or 3, at least 5 m, `delayTime` above 0)
   that falls due inside a timed CCState row aimed at the caster alone (`delayTime` to `delayTime` + `durationTime`) is
   not left to the client: the XAS Retrofitted Cannon's launch (Spell4Effects 108600: Disable 90878 from 100 to 7600 ms,
   launch at 7000 ms, `dataBits01` 200, `dataBits02` 250, 4000 ms, a 70 m arc) never moved the player in the client
