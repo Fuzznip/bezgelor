@@ -1850,6 +1850,25 @@ Within each area the most gameplay-relevant entries come first.
   known, and the client's drawing of the leash to it is untested. Where: `zone/tether_anchors.ex`,
   `spell/tether.ex` `anchor_creature/1` and `to_place/2`, `zone/creature_ability_rotation.ex`.
   Status: designed.
+- **A player's Tether places its anchor too, and only the caster's foes can break it** (the Warrior's
+  Tether Bolt, Spell4Base 32720). Reference: tiers 5 to 9 (49787 to 49791) name row 127, Creature2 50698
+  "Warrior - Tether Anchor - Tier 4", 5 m; text 235170, "The enemy is leashed to the anchor ... until it
+  is destroyed". Derived: tiers 1 to 4 (49557, 49784 to 49786) name row 79, which has no unit, so theirs
+  is GameFormula 646's Creature2 33916 "Tether Anchor" (Invulnotron's Tether names row 79 too); the
+  health is each unit's own, difficulty 5 against 3, 1.485 times as much at Tier 4 (text 518465, "Tether
+  health increased"; the number that text shows was not read). Ours, all guesses: the anchor stands **where
+  the target is when the Tether lands**, at **the caster's level**, one per held unit (Tier 8 has two; a
+  later Tether on the same unit, whoever's, takes the earlier one's place); **between players it counts as
+  its caster's**, as a pet does, so the caster and players at peace with them can't hurt it, a duel or
+  match opponent and hostile creatures can, a match's PvP ratings scale a hit on it (a missile's too), and
+  a truce or the end of a duel stops one on its way; **destroying it credits nobody**, as with a class
+  pet (no experience, loot, loot tag, quest, challenge or achievement credit, and no `combat.kill` event), so a
+  duel can't be used to earn them; it lasts as long as the Tether even when its caster dies or
+  stops fighting, and goes when the caster leaves the zone or the held unit dies. A held creature does not
+  turn on the anchor, and no line is drawn to it. A creature's Tether that names no unit, and Tether
+  Mine's, stay as they were. Where: `zone/tether_anchors.ex`, `spell/tether.ex` `to_place/2` and
+  `default_anchor_creature/0`, `spell/unit.ex` `owner_guid/1`, `zone/instance.ex` `place_tether_anchor/4`.
+  Status: designed.
 - **A tether's anchor casts the line at the player it holds** (Tether line): with the player held to
   a spawned anchor (a creature's placed anchor, Invulnotron's Tether Anchor; not a trap), the anchor
   casts Spell4 47447 "CC - Tether - Beam - Default Tether CC Visual" at the player, and its aura goes

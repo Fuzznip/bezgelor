@@ -2389,8 +2389,8 @@ defmodule BezgelorWorld.Spell.Caster do
                |> of_cast(cast, cast_id)
                |> with_closing_heal(target, effect_actions)
                |> Tether.anchored(Map.get(cast, :origin_unit))
-               # An unscripted creature's ability: the anchor unit its Tether names is placed (Zone.TetherAnchors).
-               |> Tether.to_place(Map.get(cast, :place_tether_anchor, false))
+               # An unscripted creature's ability, or a player's: the Tether's anchor unit is placed (Zone.TetherAnchors).
+               |> Tether.to_place(place_tether_anchor(cast, unit, target))
                |> with_subdue_at(Map.get(cast, :subdue_at))}
 
             # A look that lands late (`late_look/5`) is this cast's aura all the same.
@@ -7831,6 +7831,13 @@ defmodule BezgelorWorld.Spell.Caster do
         &(Bitwise.band(Map.get(&1, :targetFlags, 0) || 0, @target_primary) != 0)
       )
   end
+
+  # Whose anchor a Tether of this cast places (`Tether.to_place/2`): a player's on another unit always
+  # does, a creature's when its request says so.
+  defp place_tether_anchor(_cast, %{type: :player, guid: guid}, target) when guid != target,
+    do: :player
+
+  defp place_tether_anchor(cast, _unit, _target), do: Map.get(cast, :place_tether_anchor, false)
 
   defp proxied_spell(effect) do
     case Map.get(effect, :dataBits08, 0) do
