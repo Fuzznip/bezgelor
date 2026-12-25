@@ -32,7 +32,9 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
     # A group boss drops one blue for sure; group trash drops nothing (so any item is boss loot).
     nothing = %{junk: 0.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
 
+    # (and no housing decor, which a boss has besides: `loot/decor_finds_test.exs`)
     Application.put_env(:bezgelor_world, :loot, %{
+      decor: 0.0,
       tiers: %{
         group_boss: Map.merge(nothing, %{gear_guaranteed: 1, gear_weights: [{4, 1}]}),
         group_elite: nothing,
@@ -128,7 +130,7 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
   test "a summoned add drops nothing, not even trash loot; a summoned boss still drops", ctx do
     trash = %{junk: 1.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
     boss_tier = Map.merge(trash, %{junk: 0.0, gear_guaranteed: 1, gear_weights: [{4, 1}]})
-    Application.put_env(:bezgelor_world, :loot, %{tiers: %{group_boss: boss_tier, group_trash: trash}})
+    Application.put_env(:bezgelor_world, :loot, %{decor: 0.0, tiers: %{group_boss: boss_tier, group_trash: trash}})
 
     me = join(ctx.zone, player("Summoned", level: 10))
 
