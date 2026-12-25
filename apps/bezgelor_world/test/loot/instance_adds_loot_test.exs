@@ -128,9 +128,11 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
   # An add (a creature another unit summoned or a creature script spawned: its spawn def's `summon` or `add_of`) goes
   # with its summoner and drops nothing at all; a boss the instance names drops even when a script brought it out.
   test "a summoned add drops nothing, not even trash loot; a summoned boss still drops", ctx do
-    trash = %{junk: 1.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0}
-    boss_tier = Map.merge(trash, %{junk: 0.0, gear_guaranteed: 1, gear_weights: [{4, 1}]})
-    Application.put_env(:bezgelor_world, :loot, %{decor: 0.0, tiers: %{group_boss: boss_tier, group_trash: trash}})
+    # (housing decor as often as it can be: every kill that gives loot has some)
+    trash = %{junk: 1.0, material: 0.0, sign: 0.0, gear: [], gear_rolls: 0, gear_guaranteed: 1, gear_weights: [{2, 1}]}
+    boss_tier = Map.merge(trash, %{junk: 0.0, gear_weights: [{4, 1}]})
+    Application.put_env(:bezgelor_world, :loot, %{decor: 1.0e4, tiers: %{group_boss: boss_tier, group_trash: trash}})
+    decor = fn guid -> Enum.filter(items(ctx.pid, guid), &(&1.drop.source == :decor)) end
 
     me = join(ctx.zone, player("Summoned", level: 10))
 
@@ -138,6 +140,7 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
     loose = spawn_creature(ctx.zone, @fire_totem)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, loose, me, 100)
     assert drops(ctx.pid, loose) != [], "a Fire Totem with no summoner drops as trash"
+    assert decor.(loose) != [], "a Fire Totem with no summoner gives decor"
 
     summoner = spawn_creature(ctx.zone, @wrathbone)
     add = spawn_creature(ctx.zone, @flameling, summon: summoner)
@@ -150,6 +153,7 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
 
     boss = spawn_creature(ctx.zone, @wrathbone, summon: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, boss, me, 100)
-    assert [%{drop: %{quality: 4}}] = items(ctx.pid, boss)
+    assert [%{drop: %{quality: 4}}] = items(ctx.pid, boss) -- decor.(boss)
+    assert decor.(boss) != []
   end
 end

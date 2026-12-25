@@ -7,6 +7,10 @@ defmodule BezgelorWorld.Loot.DecorFinds do
   chance is that ratio times the gear a kill of the creature's loot tier gives on average here, so the realm's gear
   multiplier moves both. Every creature has the open world's list; a boss has its own besides.
 
+  `decor` in `Loot.Config` (`scale/0`) scales the chance of all of them; at 0 none gives decor. Content, challenges and
+  matches do not follow the gear multiplier, as the gear that content pays does not. An expedition's supplies are its
+  bag, not loose decor, and follow neither.
+
   **The end of content** gives one with the end chest's ratio as its chance: the chest held one piece of gear for
   each of the ratio's.
 
@@ -23,15 +27,26 @@ defmodule BezgelorWorld.Loot.DecorFinds do
 
   alias BezgelorData.{DecorSources, Store}
   alias BezgelorWorld.Challenge
-  alias BezgelorWorld.Loot.Profile
+  alias BezgelorWorld.Loot.{Config, Profile}
   alias BezgelorWorld.Matching.Data, as: Finder
 
   @supplies %{0 => 55_396, 1 => 55_396, 2 => 55_397, 3 => 55_398}
 
-  @doc "The decor of a kill, as the roller's drops: `tier` is the loot tier's rates, `multiplier` the realm's for gear."
-  @spec kill(Profile.t(), map(), number(), (-> float())) :: [map()]
-  def kill(%Profile{} = profile, tier, multiplier, rand) do
-    gear = expected_gear(tier, multiplier)
+  @doc "How much decor there is, times the recorded rates (`decor` in `Loot.Config`; 0: none)."
+  @spec scale() :: number()
+  def scale, do: scale(Config.get())
+
+  @doc "The same of settings already read."
+  @spec scale(map()) :: number()
+  def scale(config), do: Map.get(config, :decor, 1.0)
+
+  @doc """
+  The decor of a kill, as the roller's drops: `tier` is the loot tier's rates, `multiplier` the realm's for gear and
+  `scale` that of decor alone.
+  """
+  @spec kill(Profile.t(), map(), number(), number(), (-> float())) :: [map()]
+  def kill(%Profile{} = profile, tier, multiplier, scale, rand) do
+    gear = scale * expected_gear(tier, multiplier)
 
     for %{ratio: ratio, items: items} <- [
           DecorSources.world(),
@@ -54,11 +69,11 @@ defmodule BezgelorWorld.Loot.DecorFinds do
   end
 
   @doc "The reward actions of the end chest of the content public event `event_id` ends."
-  @spec event(non_neg_integer(), (-> float())) :: [tuple()]
-  def event(event_id, rand) do
+  @spec event(non_neg_integer(), (-> float()), number()) :: [tuple()]
+  def event(event_id, rand, scale \\ scale()) do
     case DecorSources.event(event_id) do
       nil -> []
-      %{ratio: ratio, items: items} -> items |> one(ratio, rand) |> action()
+      %{ratio: ratio, items: items} -> items |> one(ratio * scale, rand) |> action()
     end
   end
 
@@ -73,14 +88,14 @@ defmodule BezgelorWorld.Loot.DecorFinds do
   def expedition(_kind, _world_id, _medal), do: []
 
   @doc "The reward actions of challenge `id` completed with `tiers` tiers."
-  @spec challenge(non_neg_integer(), non_neg_integer(), (-> float())) :: [tuple()]
-  def challenge(id, tiers, rand) do
+  @spec challenge(non_neg_integer(), non_neg_integer(), (-> float()), number()) :: [tuple()]
+  def challenge(id, tiers, rand, scale \\ scale()) do
     case DecorSources.challenge(id) do
       %{tier: tier, items: items} when tiers >= tier ->
-        any(items, rand)
+        any(items, scale, rand)
 
       nil when tiers > 0 ->
-        if plug?(id), do: any(DecorSources.home_challenge_items(), rand), else: []
+        if plug?(id), do: any(DecorSources.home_challenge_items(), scale, rand), else: []
 
       _ ->
         []
@@ -88,18 +103,24 @@ defmodule BezgelorWorld.Loot.DecorFinds do
   end
 
   @doc "The reward actions of a finished battleground or arena match."
-  @spec match((-> float())) :: [tuple()]
-  def match(rand \\ &:rand.uniform/0) do
+  @spec match((-> float()), number()) :: [tuple()]
+  def match(rand \\ &:rand.uniform/0, scale \\ scale()) do
     case DecorSources.matches() do
       nil -> []
-      %{chance: chance, items: items} -> items |> one(chance, rand) |> action()
+      %{chance: chance, items: items} -> items |> one(chance * scale, rand) |> action()
     end
   end
 
   defp plug?(id), do: match?(%{plug: plug} when is_integer(plug), Challenge.info(id))
 
-  defp any([], _rand), do: []
-  defp any(items, rand), do: items |> Enum.map(&{&1, 1}) |> weighted(rand) |> action()
+  # One item, each as likely: always at the recorded rate (no draw for it), less often below it.
+  defp any([], _scale, _rand), do: []
+
+  defp any(items, scale, rand) do
+    if scale >= 1 or (scale > 0 and rand.() < scale),
+      do: items |> Enum.map(&{&1, 1}) |> weighted(rand) |> action(),
+      else: []
+  end
 
   defp action(nil), do: []
   defp action(item_id), do: [{:item, item_id, 1}]

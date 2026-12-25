@@ -22,7 +22,7 @@
 
 It reads the client tables (BEZGELOR_DATA_DIR) and the database dumps `items` and `creatures` and `challenges`
 (`https://api.datacube.nexus/v1/dump`, gzip JSON) in DATACUBE_DIR (default: <data>/re/ground-truth-cache/datacube).
-Neither is part of the repository; the two files hold ids, counts and our own numbers only.
+Neither is part of the repository; the two files hold ids, counts, names and our own numbers only.
 """
 import argparse
 import collections
@@ -283,7 +283,7 @@ def match_rewards(record):
             for bag in row.get('containedIn') or []:
                 if record.data.items.get(bag['id'], {}).get('type_id') == PVP_BAG:
                     counter[item] += bag['c']
-    return {'chance': 0.25, 'provenance': 'derived', 'items': weighted(counter),
+    return {'chance': 0.25, 'provenance': 'guess', 'items': weighted(counter),
             'basis': '%s: the decor of the PvP reward bags, whose tooltip says they are PvP rewards; the bags\' other '
                      'contents are left out, and the chance for a finished match is a guess' % SOURCE}
 
@@ -445,7 +445,7 @@ def build():
 
 def render(what, document):
     head = {'_comment': '%s Written by tools/housing/decor_plan.py; docs/design/designed-values.md, "Housing decor '
-                        'sources". Ids, recorded counts and our own numbers only.' % what}
+                        'sources". Ids, recorded counts, names and our own numbers only.' % what}
     lines = ['{', ' %s,' % json.dumps(head)[1:-1]]
     parts = []
     for key, value in document.items():

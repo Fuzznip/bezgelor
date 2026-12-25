@@ -18079,9 +18079,12 @@ both; the files hold ids and counts only.
   ten or more creatures and make one list for the whole open world: 0.0781 decor for each piece of gear. 24 bosses
   have a list of their own, each with its own proportion; with fewer than 20 recorded pieces of gear it is the median
   of the others (0.1504). The chance of a kill is the proportion times the gear that a kill of that loot tier gives on
-  average here, so the realm's gear multiplier moves both, and `decor` in `Loot.Config` scales it alone (1.0).
-  Where: `Loot.DecorFinds.kill/4`. Status: items and proportions reference; that a proportion to gear carries over to
+  average here, so the realm's gear multiplier moves both. A discovery stash uses the same roll, so it gives decor as
+  an ordinary kill does. Where: `Loot.DecorFinds.kill/5`. Status: items and proportions reference; that a proportion to gear carries over to
   our gear rates, the threshold of ten creatures and the median are designed.
+- **`decor` in `Loot.Config` (1.0) scales the decor of kills, content, challenges and matches**, and nothing else; at 0
+  none of them gives any. The realm's gear multiplier moves kills only, as the gear that content pays does not follow
+  it either. An expedition's supplies follow neither. Where: `Loot.DecorFinds.scale/0`. Status: designed.
 - **The end of an adventure, a dungeon or a raid gives what its end chest held** (nine public events), with the chest's
   proportion as the chance. Here the reward goes to the bags, as the content's gear does; there is no chest unit.
   Riot in the Void (event 179) has a recorded list and is not played here. Status: reference (items, proportions),

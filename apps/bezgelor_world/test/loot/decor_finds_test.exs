@@ -36,12 +36,12 @@ defmodule BezgelorWorld.Loot.DecorFindsTest do
     assert_in_delta gear, 0.0465, 0.0001
 
     assert [%{source: :decor, kind: :item, count: 1, item_id: id}] =
-             DecorFinds.kill(profile, tier(:standard), 1.0, draws([ratio * gear - 0.00001, 0.0]))
+             DecorFinds.kill(profile, tier(:standard), 1.0, 1.0, draws([ratio * gear - 0.00001, 0.0]))
 
     assert id == DecorSources.world().items |> hd() |> elem(0)
 
     assert [] =
-             DecorFinds.kill(profile, tier(:standard), 1.0, draws([ratio * gear + 0.00001, 0.0]))
+             DecorFinds.kill(profile, tier(:standard), 1.0, 1.0, draws([ratio * gear + 0.00001, 0.0]))
   end
 
   test "the realm's gear multiplier moves the chance" do
@@ -49,13 +49,37 @@ defmodule BezgelorWorld.Loot.DecorFindsTest do
     gear = DecorFinds.expected_gear(tier(:standard), 1.0)
     profile = %Profile{creature_id: @boar, level: 20}
 
-    assert [_] = DecorFinds.kill(profile, tier(:standard), 2.0, draws([ratio * gear * 1.9, 0.0]))
-    assert [] = DecorFinds.kill(profile, tier(:standard), 0.0, draws([0.0, 0.0]))
+    assert [_] = DecorFinds.kill(profile, tier(:standard), 2.0, 1.0, draws([ratio * gear * 1.9, 0.0]))
+    assert [] = DecorFinds.kill(profile, tier(:standard), 0.0, 1.0, draws([0.0, 0.0]))
 
     # At 0 nothing falls, not even from a boss, whose tier has pieces of gear for sure.
     boss = %Profile{creature_id: @octog, level: 50}
-    assert [_, _] = DecorFinds.kill(boss, tier(:group_boss), 1.0, fn -> 0.0 end)
-    assert [] = DecorFinds.kill(boss, tier(:group_boss), 0.0, fn -> 0.0 end)
+    assert [_, _] = DecorFinds.kill(boss, tier(:group_boss), 1.0, 1.0, fn -> 0.0 end)
+    assert [] = DecorFinds.kill(boss, tier(:group_boss), 0.0, 1.0, fn -> 0.0 end)
+  end
+
+  test "the setting for decor alone moves a boss's chance too, and at 0 nothing gives decor" do
+    boss = %Profile{creature_id: @octog, level: 50}
+    chance = DecorSources.boss(@octog).ratio * DecorFinds.expected_gear(tier(:raid_boss), 1.0)
+    # (no world decor; then the boss's chance and the pick)
+    roll = &DecorFinds.kill(boss, tier(:raid_boss), 1.0, &1, draws([0.999, &2, 0.0]))
+
+    assert [_] = roll.(1.0, chance * 0.9)
+    assert [] = roll.(0.5, chance * 0.9)
+    assert [_] = roll.(0.5, chance * 0.4)
+
+    none = fn -> 0.0 end
+    assert [] = DecorFinds.kill(boss, tier(:raid_boss), 1.0, 0, none)
+    assert [_] = DecorFinds.event(146, none, 1.0)
+    assert [] = DecorFinds.event(146, none, 0)
+    assert [_] = DecorFinds.match(none, 1.0)
+    assert [] = DecorFinds.match(none, 0)
+
+    %{tier: tier} = DecorSources.challenge(631)
+    assert [_] = DecorFinds.challenge(631, tier, none, 1.0)
+    assert [] = DecorFinds.challenge(631, tier, none, 0)
+    assert [_] = DecorFinds.challenge(631, tier, draws([0.4, 0.0]), 0.5)
+    assert [] = DecorFinds.challenge(631, tier, draws([0.6, 0.0]), 0.5)
   end
 
   test "a boss gives of its own list besides, by the recorded weights" do
@@ -63,7 +87,7 @@ defmodule BezgelorWorld.Loot.DecorFindsTest do
     profile = %Profile{creature_id: @octog, level: 50}
     # (no world decor; then the boss's chance and the pick)
     pick = fn point ->
-      DecorFinds.kill(profile, tier(:group_boss), 1.0, draws([0.999, 0.0, point]))
+      DecorFinds.kill(profile, tier(:group_boss), 1.0, 1.0, draws([0.999, 0.0, point]))
     end
 
     assert [%{item_id: first}] = pick.(0.0)

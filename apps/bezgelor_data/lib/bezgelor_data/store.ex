@@ -4127,7 +4127,7 @@ defmodule BezgelorData.Store do
   @doc """
   Our own buy price of a good the client gives no price (`designed_vendor_stock.json`, "prices"):
   `{:ok, {currency_type_id, amount}}`, or `:error` when the file names none. The client's own price
-  (Item2VendorPrice) always wins; this is read only where the client's row names no currency.
+  (Item2VendorPrice) always wins; this is read only where the client's row names no currency or asks 0 of it.
   """
   @spec designed_vendor_price(non_neg_integer()) :: {:ok, {non_neg_integer(), pos_integer()}} | :error
   def designed_vendor_price(item_id) do

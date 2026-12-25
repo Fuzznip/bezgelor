@@ -70,7 +70,7 @@ defmodule BezgelorWorld.Loot.Roller do
         sign(profile, tier, m, rand),
         gear(profile, config, tier, m, classes, rand),
         path_resource_drops(profile, rand),
-        DecorFinds.kill(profile, tier, Map.get(m, :gear, 1.0) * Map.get(config, :decor, 1.0), rand)
+        DecorFinds.kill(profile, tier, Map.get(m, :gear, 1.0), DecorFinds.scale(config), rand)
       ])
     else
       []
