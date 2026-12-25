@@ -18697,6 +18697,9 @@ Nexus Survival Kit, had been salvaged into materials).
   - Crafting Vouchers (84945): 200 Crafting Vouchers
     ([wiki](https://wildstar.fandom.com/wiki/Crafting_Vouchers)). The same
     player's sum is near it: 5,000 in 200 days, about 250 a bag.
+  - Renown Certificate (84943): 2,100 Renown
+    ([wiki](https://wildstar.fandom.com/wiki/Renown_Certificate)). No second
+    source names an amount.
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,

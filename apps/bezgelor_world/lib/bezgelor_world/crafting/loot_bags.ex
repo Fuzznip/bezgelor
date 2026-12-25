@@ -88,7 +88,9 @@ defmodule BezgelorWorld.Crafting.LootBags do
     # Elder Gem Voucher; a player's sum of 200 login days (Reddit, 10 February 2016) fits: 300 Elder Gems
     83_618 => {3, 15},
     # Crafting Vouchers; the same player's sum is near it: 5000 in 200 days, about 250 a bag
-    84_945 => {4, 200}
+    84_945 => {4, 200},
+    # Renown Certificate; no second source
+    84_943 => {2, 2100}
   }
 
   # The Daily Rewards bags whose contents follow the opener's level.
