@@ -2633,10 +2633,14 @@ Within each area the most gameplay-relevant entries come first.
   161 times 0.83 for 4 s, on up to 5 allies within 10 m of its caster (constraints 266, TelegraphDamage 5923), the bot
   itself left out (prerequisite 22151, now checked: `Spell.Prerequisite:@checked_is_creature`). No row casts 55919.
   Ours: the bot casts it once, when the Tier 8 move (70651) is done, and those in the circle then have it for its 4 s.
-  With more than 5 allies there the client's selection is random, so the Engineer may be left out. The shield it
-  restores to allies (35658 and its tiers) is not linked yet. Where: `spell/designed_links.ex` (`@owner_commands`,
-  `@after_move`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`). Status: client (the numbers, the recipients),
-  derived (whom the bot returns to), designed (the link, and when it is cast).
+  With more than 5 allies there the client's selection is random, so the Engineer may be left out.
+  The same tooltips have it "restore ... shield to" 5 "allies within" 10 "m every" 1 "s for" 4 "s": the channel 35658
+  and its tiers (Spell4Base 21308), which no row casts. Ours: the bot casts it in the tier of its move (47609), when the
+  move is done. It pulses 5 times (0 to 4 s, the client's pulse count), on allies chosen by the same rule as the Defense's.
+  The circle lies where the bot stood when the channel began and does not go with it: who runs out of it gets the pulses
+  up to then. The shield of the bot's own swings (70622) goes on beside it, to the Engineer alone. Where: `spell/designed_links.ex`
+  (`@owner_commands`, `@after_move`, `@after_move_channel`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`).
+  Status: client (the numbers, the recipients), derived (whom the bot returns to), designed (the link, and when it is cast).
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's
@@ -12752,10 +12756,14 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
-- **Objective teleports: the Air Vent of the Cassian wreck** (2026-12-20, player report 3344): the exit of the
-  Explorer door at the Ancient Crash Site, Wilderrun (Creature2 49609, yes/no spell 52020 "leave wreckage", Activate
-  only), puts anyone at WorldLocation2 22612, the surface marker the client's PathExplorerDoorEntrance 69 names for that
-  door, by the Door Cutter Controls outside. Hand-written, because the row names no inside unit. Status: derived,
+- **Objective teleports: the Air Vent of the Cassian wreck** (2026-12-20, player report 3344; corrected 2026-12-25, reports
+  3720 and 3932): the exit of the Explorer door at the Ancient Crash Site, Wilderrun (Creature2 49609, yes/no spell 52020
+  "leave wreckage", Activate only), puts anyone at WorldLocation2 22616, on the ground outside, about 25 m lower than the
+  vent room. No row names the way out. 22616 is the last of five markers with neighbouring ids for that door (22611 the
+  crash site as an area, 22612 the entrance, 22614 and 22615 in the inner zone 2702), and no table refers to it; that it is
+  the vent's exit is our reading. Until 2026-12-25 it was 22612, the marker PathExplorerDoorEntrance 69 names: that is the
+  ledge of the Door Cutter Controls inside the hull, and players stayed shut in. Measured against the client's own floors
+  and walls, a player walks from 22616 out into the crash site. Status: guess (the marker), derived (that it lies outside),
   client check pending.
 - **Objective teleports: the move waits for the client** (2026-12-03, retest r11 F9 and the test server's log): a
   teleport that lands inside a walk-in step's area completes the step on arrival; the step's move followed 30 ms
@@ -14251,7 +14259,8 @@ stated.
 - **Reputation vendors keep the goods they have; the recorded lists stay in the file for later.** Jabbithole's database
   recorded the lists of 38 vendors that have no archived page (type `reputation`, and Mika 10004). They keep the list
   of their type, with a few goods of the recorded list added. The recorded list stays whole in the record under
-  `recorded`, which nothing serves. Where: `tools/vendor_inventory_generator.py` `REPUTATION_TYPES`, `ADDED_GOODS`,
+  `recorded`, which nothing serves but the decor no other source gives ("Housing decor sources"). Where:
+  `tools/vendor_inventory_generator.py` `REPUTATION_TYPES`, `ADDED_GOODS`,
   `keep_recorded_list`; `vendor_stock.json`. Status: designed (the added goods), reference (the recorded lists).
 - **A creature whose affiliation the client marks as a reputation vendor is a
   vendor**, filed as `reputation` when the affiliation map in
@@ -18081,6 +18090,75 @@ are not listed.
   the forks' places); guess (the other places, how many wasteoids and how soon they return, the Intake's reach, the
   suit's edge, the clock).
 
+## Housing decor sources (2026-12-25)
+
+How each of the 3,248 HousingDecorInfo rows can be had. `tools/housing/decor_sources.py` counts them: 2,952 have a
+source that works, 24 wait for a housing expedition that hands out its reward bag, and 272 are withheld with a reason.
+Two data files, written by `tools/housing/decor_plan.py`, give the 1,116 rows that had neither: `decor_finds.json`
+(what the world gives) and `decor_vendors.json` (what vendors sell), read by `BezgelorData.DecorSources`. The recorded
+loot is that of Jabbithole's contributors, whose database Datacube publishes (https://datacube.nexus), with thanks to
+both; the files hold ids, counts, names and our own numbers.
+
+- **What fell from creatures falls from them again, in its recorded proportion to gear.** 318 decor were recorded from
+  ten or more creatures and make one list for the whole open world: 0.0781 decor for each piece of gear. 24 bosses
+  have a list of their own, each with its own proportion; with fewer than 20 recorded pieces of gear it is the median
+  of the others (0.1504). The chance of a kill is the proportion times the gear that a kill of that loot tier gives on
+  average here, so the realm's gear multiplier moves both. A discovery stash uses the same roll, so it gives decor as
+  an ordinary kill does. Where: `Loot.DecorFinds.kill/5`. Status: items and proportions reference; that a proportion to gear carries over to
+  our gear rates, the threshold of ten creatures and the median are designed.
+- **`decor` in `Loot.Config` (1.0) scales the decor of kills, content, challenges and matches**; at 0 none of them gives
+  any, and a challenge no dye collection either, which 20 of the recorded lists hold. Above 1.0 a challenge gives no
+  more than its one item. The realm's gear multiplier moves kills only, as the gear that content pays does not follow
+  it either. An expedition's supplies follow neither. Where: `Loot.DecorFinds.scale/0`. Status: designed.
+- **The end of an adventure, a dungeon or a raid gives what its end chest held** (nine public events), with the chest's
+  proportion as the chance. Here the reward goes to the bags, as the content's gear does; there is no chest unit.
+  Riot in the Void (event 179) has a recorded list and is not played here. Status: reference (items, proportions),
+  designed (to the bags).
+- **A finished challenge of a housing plug gives one of the items recorded for it, each as likely** (20 challenges, from
+  their first tier). A plug's challenge without a record gives one of the four items (49623-49626) recorded for the
+  chest of a home plot, which names no plug. Status: reference (the 20 lists), derived (the four items for the
+  others), designed (always one, all as likely). Challenges outside a home are not covered.
+- **A battleground or arena match gives one decor of the PvP reward bags with a chance of 0.25.** The items and weights
+  are the bags' recorded decor; their other contents are not given. Status: derived (the items), guess (the chance,
+  and that it comes with the match's reward).
+- **An expedition of the group finder gives the Expedition Supplies of its medal**: Basic (55396) for none and bronze,
+  Improved (55397) for silver, Premier (55398) for gold. No source ties a bag to a medal; the names suggest it.
+  Status: guess.
+- **Seven reward bags of the housing expeditions and the Techno-Phage Cache (74238) hold one item of their recorded
+  list for each opening**, weighted by its count; an item recorded fewer than ten times is left out as noise.
+  Status: reference (items, weights), designed (one item, the noise rule).
+- **Two bosses drop the trophy named after them** (item 84950 Mordechai Redmoon at Redmoon Terror, 85098 the Prime
+  Evolutionary Operant), and two more have one beside a recorded trophy, as often as that one (85099 Avatus, 85100
+  Dreadphage Ohmna). Status: derived.
+- **Reputation vendors sell the recorded decor that nothing else gives** (42 items at 21 vendors), each for the client's
+  price and the standing it was recorded with, which the client shows and the server checks (`Vendor.stock/1`,
+  `prerequisite_id`). This is an exception to "Reputation vendors keep the goods they have": the rest of the recorded
+  lists stays unserved. Status: reference.
+- **One general rule for the decor no source tells of: sold for renown, by quality.** 1,000 for an average one (white),
+  1,250 for a good one (green), 5,000 for an excellent one (blue) and 25,000 above: the median of what the client's own
+  decor list asks in renown for that quality. Six goods keep the price the client gives them. The rule covers ordinary
+  decor, the Redmoon and Arcterra sets, and the decor that retail sold only in paid packs or gave in promotions (about
+  400): nothing here is sold for money, and these would otherwise have no way in. The client's tables show it of 54 of the
+  renown goods only, by an AccountItem of the same item; those carry its id (`account_item` in `decor_vendors.json`, also on
+  the holidays' goods), so they can be found as a group. Status: guess (that they are sold for renown, and the prices).
+  - **Vendor Deckard (26949) sells 704 of them on the arrival platform of every home**, at [1578.3, -707.93, 1322.4], 3.7 m
+    beside the renown vendor, to both factions. The client describes him as a vendor of housing decorations and
+    his greeting offers something for the house (text 234303); no source places him. His goods stand under the client's own decor
+    categories. Where: `Housing.DecorVendor`, `Zone.HousingVendor`.
+  - **Far-Trader Nanami (72975) sells the 106 Arcterra ones** at her stall, a home plug.
+- **A holiday's decor is sold by the holiday's own vendor while it is on**: eleven Shade's Eve items at Peddler Cal and
+  Trader Lucina (seven for our 10 Shade Silver, the others for the client's price) and ten Winterfest items at the
+  Holiday Merchandise Salesbot 72585 (our 10 ColdCash). The prices are the client's median for that quality in that
+  money. Status: guess.
+- **Withheld, with the reason**: 159 rows hidden from the house's list that never were an item, 45 placeholders and test
+  rows, 30 of parties and holidays the server does not hold (Starfall, the anniversaries, other holidays), 29 whose
+  only item is retired (Item2 flag 0x4000) and 9 without a name.
+- **A price row of the client that names a currency and asks for nothing** (such as the Grimgourd 83698) no
+  longer makes a good free where we have a price of our own. Where: `Vendor.buy_price/1`. Status: designed.
+
+Tests: `apps/bezgelor_data/test/decor_sources_test.exs`, `apps/bezgelor_world/test/loot/decor_finds_test.exs`,
+`apps/bezgelor_world/test/housing/decor_vendor_test.exs`, `tools/housing/test_decor_sources.py`.
+
 ## Tradeskills, gathering and crafting
 
 Research: `docs/research/2026-10-11-crafting.md`. Values the client gives
@@ -18721,8 +18799,8 @@ Nexus Survival Kit, had been salvaged into materials).
   the noise rule designed; to the bags after the client's crate flow.
 - **The Expedition Supplies give one decor or dye item per open, weighted as
   their archived pages recorded.** Basic, Improved and Premier Expedition
-  Supplies (55396-55398, Item2Type 449, empty tooltips) were refused; no reward
-  hands them out today. Jabbithole saw them as Shiphand Supplies, and their
+  Supplies (55396-55398, Item2Type 449, empty tooltips) were refused; an
+  expedition's end hands them out ("Housing decor sources"). Jabbithole saw them as Shiphand Supplies, and their
   archived pages' "Contains" lists record decor, dyes, and runes and AMPs of
   the systems before the client's (retired, flag 0x4000). They open as grab
   bags in `decor_chests.json` (`tools/housing/decor_chests.py`): one item per

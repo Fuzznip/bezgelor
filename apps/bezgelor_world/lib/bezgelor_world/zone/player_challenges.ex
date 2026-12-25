@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
   alias BezgelorWorld.{Challenge, CreatureProperties}
   alias BezgelorWorld.Challenge.QuestCredit
   alias BezgelorWorld.Group.Manager, as: Groups
+  alias BezgelorWorld.Loot.DecorFinds
   alias BezgelorWorld.PublicEvent.Rewards
   alias BezgelorWorld.Quest.Relations
   alias BezgelorWorld.Zone.HousingPlugs
@@ -574,7 +575,11 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
         BezgelorWorld.Loot.Seed.rand({:challenge_reward, id, class})
       )
 
-    actions = Rewards.for_challenge(tiers, level) ++ gear
+    # What the challenge gave in retail: housing decor or a dye collection (Loot.DecorFinds).
+    decor =
+      DecorFinds.challenge(id, tiers, BezgelorWorld.Loot.Seed.rand({:challenge_decor, id, class}))
+
+    actions = Rewards.for_challenge(tiers, level) ++ gear ++ decor
 
     if p,
       do:
