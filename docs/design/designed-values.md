@@ -6355,11 +6355,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   10). Her activation prompt text 185728 is a blank string; `prompt?/1` still counts it as a prompt, so the unit is not
   an `inert_step?/1` by that rule, and she is listed the same way as the three above. It is the fourth entry of the
   list. Coming up to her (the approach reach,
-  4 m past her hit radius) does the step. Not settled: how a player reaches her. Her marker (WorldLocation2 15949) is in
-  WorldZone 1117 (Avra's Lair, `zones.json`, parent 138) about 265 m below the ground at (4401, -1067, -1184), and no
-  objective, teleporter or designed spawn in the data takes a player into that zone; the nearest surface WorldLocation2
-  rows (15669 and 44920, 30 m, at (4371, -802, -1156)) are used by no objective. Status: designed, not checked in a
-  client, and not a walkable route as far as the data shows.
+  4 m past her hit radius) does the step. Her marker (WorldLocation2 15949) is in WorldZone 1117 (Avra's Lair,
+  `zones.json`, parent 138), about 265 m below the ground; the special agents take the player there (next entry).
+  Status: designed, not checked in a client.
+- **The Emissary: one of the three special agents, and the way out of Avra's Lair** (2026-12-22, GitHub #2880, reports
+  3378, 3396, 3433, 3456): "Speak with the Black Hoods Secret Agent" stands three times in 5263, near the Chronicle House
+  (7652), Locus Dawn (7653) and Snowfade Grounds (7654). Speaking with one does the other two
+  (`ObjectiveRules.alternatives/1`), and a quest saved with one of them done goes on to Avra. Basis: the quest opens after
+  any one of three quests (Quest2 `preq_flags` 1: 5260, 5162, 5054), one for each place; its text (185280) speaks of one
+  agent who "asked you to meet him", and sends the player to "the designated location", and the giver says "Meet me
+  there" (191964); an agent's only use is "Go to Avra's Lair?" (Spell4 40565), so the first one already takes the player
+  to Avra. No recording or table states the rule itself.
+  The player arrives at WorldLocation2 15903, not on the exit marker (15954, the same spot as 20731): 15903 faces into
+  the lair, 15954 is 7.8 m in front of it and faces it. Special Agent Boyd "Inside Avra's Lair" (21971), whom no capture has,
+  stands on 15954, the first marker of "Leave Black Hoods Secret Hideout" (15610), and his "Leave Avra's Lair?" (Spell4
+  32349, a client Yes/No with no teleport) takes anyone to Thermock Hold (WorldLocation2 15882, a guess: his text says
+  only "Returning to Whitevale", and 15882 is where pad 44594 leads, the one pad that asks for Avra's step alone,
+  Prerequisite 17823; the two others ask for the state of 5054 or 5162 as well). Leaving with him after the
+  debriefing does 15610, as the pads' spells do. The Boyd of Escape from Junction Snowshadow (5112, unit 21969) has the
+  same prompt, and takes a player on that quest to the same arrival: it is handed in to Avra in the lair. Where:
+  `Quest.ObjectiveRules`, `Quest.QuestLog`, `objective_teleports.json`, `designed_scenery.json`. Status: derived (that one
+  agent is enough, the arrival, where Boyd stands), guess (where he takes the player), designed (that leaving with him
+  counts); not checked in a client.
 - **Agent Lazilo and the priests of the Litany of Korol listed** (2026-12-22, GitHub #2466): "Meet Agent Lazilo by the
   docks" (The Black Hoods 5070, level 23, QuestObjective 7460: Agent Lazilo 19924, faction 171) and "Listen to the
   priests recite the Litany of Korol" (Trial of Devotion 6342, level 35, 15974: the Vigilant Priests 49414 and 49415,

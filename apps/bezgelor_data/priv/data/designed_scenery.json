@@ -3452,6 +3452,31 @@
    "provenance": "guess"
   },
   {
+   "world_id": 51,
+   "creature_id": 21971,
+   "entity_type": 0,
+   "position": [
+    4559.043,
+    -1069.054,
+    -1186.351
+   ],
+   "rotation": [
+    -1.872345,
+    0.0,
+    0.0
+   ],
+   "area_id": 1117,
+   "display_info": 25750,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 24,
+   "respawn_time_ms": 60000,
+   "quest_id": 5263,
+   "role": "exit",
+   "basis": "The Emissary (5263; GitHub #2880): Special Agent Boyd 'Inside Avra's Lair' (Creature2 21971, 'Leave Avra's Lair? - Yes/No' Spell4 32349), on the first marker of 'Leave Black Hoods Secret Hideout' (15610, WorldLocation2 15954, the lair's exit marker 20731), facing as the marker does, towards the arrival (WorldLocation2 15903). In no capture; that he stood on this marker is our reading",
+   "provenance": "derived"
+  },
+  {
    "world_id": 22,
    "creature_id": 59253,
    "entity_type": 0,
