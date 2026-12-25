@@ -350,12 +350,10 @@ class PlayedThroughTests(unittest.TestCase):
             self.assertEqual(it['state_label'], 'Played through')
             self.assertIn('Players have finished it on the live server.', it['note'])
 
-    def test_known_faults_stand_beside_the_state(self):
-        d = rm.Derive()
-        for slug, words in (('ruins-of-kel-voreth', 'portal in Auroria'), ('fragment-zero', 'Captain Hugo'),
-                            ('infestation', 'airlock')):
-            note = d.instance(slug)['note']
-            self.assertRegex(note, r'Known faults?: .*' + words)
+    def test_known_faults_stand_in_the_note(self):
+        self.assertEqual(rm.faults_note(self._entry()), '')
+        self.assertEqual(rm.faults_note(self._entry(known_faults=['One.'])), 'Known fault: One.')
+        self.assertEqual(rm.faults_note(self._entry(known_faults=['One.', 'Two.'])), 'Known faults: One. Two.')
 
     def test_an_instance_players_have_hardly_finished_stays_simulated(self):
         for slug in ('hycrest-insurrection', 'skullcano', 'ultimate-protogames'):

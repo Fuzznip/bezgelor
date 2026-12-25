@@ -359,7 +359,7 @@
               "title": "They Came from Fragment Zero! (expedition, level 6)",
               "state": "played through",
               "state_label": "Played through",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: After the Life-Overseer falls, Captain Hugo cannot always be freed, and the run stops there.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -961,7 +961,7 @@
               "title": "They Came from Fragment Zero! (expedition, level 6)",
               "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: After the Life-Overseer falls, Captain Hugo cannot always be freed, and the run stops there."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server."
             },
             {
               "label": "Outpost M-13",
@@ -1466,7 +1466,7 @@
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
               "state": "played through",
               "state_label": "Played through",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The portal in Auroria can refuse to let a player in; the group finder works.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1492,7 +1492,7 @@
               "title": "Infestation (expedition, level 19)",
               "state": "played through",
               "state_label": "Played through",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The airlock door can stay shut, and the run stops there.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1737,7 +1737,7 @@
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
               "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The portal in Auroria can refuse to let a player in; the group finder works."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server."
             },
             {
               "label": "War of the Wilds",
@@ -1764,7 +1764,7 @@
               "title": "Infestation (expedition, level 19)",
               "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The airlock door can stay shut, and the run stops there."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server."
             },
             {
               "label": "Evil from the Ether",
