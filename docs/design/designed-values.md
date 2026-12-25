@@ -4488,6 +4488,14 @@ table or NF data has drop rates) and **to tune**.
   `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
   links and their moment), not checked in a client.
 
+- **Triage builds its Actuator when it executes** (2026-12-24, GitHub #1054). The tooltips of all nine ranks (texts
+  195454, 514687-514694) end "and build $(eff=96818.data01rawint) Actuator". Row 96818 is the one effect of "Medic - Add 1
+  Power Core" (Spell4 42568: +1 to Resource1 on its caster), which no row of Triage casts. Ours: the Medic casts 42568 on
+  themselves when Triage finishes executing, whoever it heals and even when nobody was hurt; a refused press gives
+  nothing. It is not limited to combat: row 96818 has no combat prerequisite, unlike the Engineer's hidden Volatility
+  rows (903), and the tooltip names none. Where: `Spell.DesignedLinks`, `@links`. Status: client (the spell and the
+  amount), designed (the link and its moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.
