@@ -127,7 +127,7 @@ defmodule BezgelorData.QuestHoldouts do
       `splines` (Spline2 rows of the client, each list from its start again), at `speed` (m/s) from the row's first
       node, after that node's delay, to the one with event 100, where it is gone. They fight nobody and nobody can hurt
       them; when the holdout ends no more come out, and those on their way go to the end of it. `machine` is the
-      machine itself, where it is only there while the holdout runs: the unit `creature_id`, shown as `display_info`,
+      machine itself, where it is only there while the holdout runs: the unit `creature_id`, shown as `display_info` and turned by `yaw` (radians, 0 without it),
       comes in at the holdout's place as it starts, with the VisualEffect `comes`, opens (StandState State1)
       `opens_ms` later, and at the end plays the VisualEffect `leaves` and is gone `gone_ms` after it;
     * `yields` lists the attackers who give up instead of dying, `{"creature_id", "below_pct", "lines"}`: at the hit that
@@ -301,6 +301,7 @@ defmodule BezgelorData.QuestHoldouts do
                 %{
                   creature_id: pos_integer(),
                   display_info: pos_integer(),
+                  yaw: float(),
                   comes: pos_integer(),
                   opens_ms: pos_integer(),
                   leaves: pos_integer(),
@@ -580,6 +581,7 @@ defmodule BezgelorData.QuestHoldouts do
     %{
       creature_id: Map.fetch!(m, "creature_id"),
       display_info: Map.fetch!(m, "display_info"),
+      yaw: (m["yaw"] || 0) / 1,
       comes: Map.fetch!(m, "comes"),
       opens_ms: Map.fetch!(m, "opens_ms"),
       leaves: Map.fetch!(m, "leaves"),

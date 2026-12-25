@@ -8263,7 +8263,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Spawner Pod", and the pod's model has animations for it. The captured pods (43013, 51907) are not visible, since
     their rows hold them in the animation State_Dead; Creature2 29952, with the same model, stands in for them
     (guess), with the VisualEffects of another holdout's Construct Spawner (16504, 16507). It opens 3.4 s after it
-    comes, and the first construct comes out at 7 s (guess).
+    comes, the first construct comes out at 7 s (guess), and it is taken away 3.3 s after the end, when its leaving
+    animation is over.
   Attackers alive at the end of a holdout end their casts before they go: the client keeps the visual of a channel
   whose end it is not told (Optical Blaster, 47853). A recording of the quest would settle these. Where:
   `designed_quest_holdouts.json` (`deliveries`), `creature_abilities.json`, `Scripts.QuestHoldouts`,

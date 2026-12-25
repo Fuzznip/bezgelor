@@ -620,7 +620,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
       {:cancel_timer, tag},
       {:despawn, {:spawned, tag}},
       {:spawn, machine.creature_id, place,
-       %{tag: tag, entity_type: @simple, display_info: machine.display_info, keep_height: true}},
+       %{tag: tag, entity_type: @simple, display_info: machine.display_info, yaw: machine.yaw, keep_height: true}},
       {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true}},
       # (once its viewers have it)
       {:timer, tag, 1, {:come, machine}}
