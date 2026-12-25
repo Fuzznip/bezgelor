@@ -269,14 +269,18 @@ defmodule BezgelorWorld.LiveEvents.ColdCashVendorTest do
         character: character,
         guid: guid,
         vendor_unit: vendor_unit,
-        state: %{
-          session_data: %{
-            character_id: character.id,
-            world_id: world,
-            instance_id: 1,
-            entity_guid: guid
-          }
-        },
+        state:
+          BezgelorWorld.VendorStand.beside(
+            %{
+              session_data: %{
+                character_id: character.id,
+                world_id: world,
+                instance_id: 1,
+                entity_guid: guid
+              }
+            },
+            vendor_unit
+          ),
         items: items
       }
     end

@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Housing.HouseFloorTest do
   alias BezgelorWorld.{Housing, Instances}
   alias BezgelorWorld.Handler.HousingHandler
   alias BezgelorWorld.Housing.{Commands, Doors, Exterior, Plugs, Rules}
-  alias BezgelorWorld.Zone.{HousingHooks, Instance, InstanceSupervisor}
+  alias BezgelorWorld.Zone.{HousingDoors, HousingHooks, Instance, InstanceSupervisor}
 
   @open 625
   @house 1229
@@ -75,6 +75,16 @@ defmodule BezgelorWorld.Housing.HouseFloorTest do
     {557, 3509, {1481.6, -903.6, 1439.7}, {1493.5, -714.6, 1439.4},
      {{1458.8, -903.5, 1427.1}, {1495.8, -889.8, 1452.6}}}
   ]
+
+  test "every house's place inside is in the house, its place outside and a fall below it are not" do
+    r = %{property_info_id: 35, plots: %{}}
+
+    for {plug, _, inside, {x, _, z} = outside, _} <- @houses do
+      assert HousingDoors.in_house?(r, inside), "plug #{plug}: the place inside"
+      refute HousingDoors.in_house?(r, outside), "plug #{plug}: the place outside"
+      refute HousingDoors.in_house?(r, {x, -1150.0, z}), "plug #{plug}: below the house"
+    end
+  end
 
   setup do
     {account, character} =

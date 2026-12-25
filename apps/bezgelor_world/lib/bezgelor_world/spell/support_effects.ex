@@ -81,6 +81,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   @effect_forced_move 0x03
   @snow_blast 83_902
+  @land_mine 39_279
   # A ForcedMove shorter than this is a hop the client makes itself (`forced_move_action/8`).
   @hop 5.0
   # The damage types of Spell.Caster (@damage_types, @effect_transference, @effect_distributed_damage):
@@ -97,6 +98,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @every_cooldown -1
   @effect_proxy_random_exclusive 0x60
   @effect_heal_shields 0x76
+  # HealShields dataBits04: the shield reboots, whatever the row restores (Analyze Weakness Tier 4's row 231544
+  # restores nothing; "reboots your shield"). The shield's recharge starts at once (`PlayerResources.reboot_shield/1`).
+  @reboots_shield 1
   @effect_modify_ability_charges 0x5A
   @effect_ravel_signal 0x51
   @effect_change_display_name 0x52
@@ -305,6 +309,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
     [{:to_all, :server_combat_log, log}] ++
       if(restored > 0, do: [{:heal_shield, target.guid, restored}], else: []) ++
+      if(Map.get(effect, :dataBits04) == @reboots_shield,
+        do: [{:reboot_shield, target.guid}],
+        else: []
+      ) ++
       HealThreat.action(caster_unit, target, effect, restored, :heal) ++
       shield_heal_landed(caster_unit, target, spell4, opts)
   end
@@ -404,7 +412,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   # HealShields (118): the target's shield goes up by NexusForever's heal
   # formula (no crit), to its maximum (`Zone.PlayerResources.heal_shield/3`).
-  # Emergency Reserves, Energize. Periodic rows are Spell.AuraEffects'.
+  # Emergency Reserves, Energize. dataBits04 = 1 also reboots it (`@reboots_shield`).
+  # Periodic rows are Spell.AuraEffects'.
   def apply(@effect_heal_shields, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
     {targets, actions, proxies} = acc
 
@@ -557,6 +566,18 @@ defmodule BezgelorWorld.Spell.SupportEffects do
        ),
        do: world_caster?(caster_unit, unit, @snow_blast)
 
+  # The kind 4 row of Land Mine Proximity (the mines of the Volatile Field, `Zone.Hazards`): away from the mine, up an
+  # arc of 18 m over 2.25 s. A retail recording shows the player thrown up by it, foe of the mine or not
+  # (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1196); the client flies it. Any other kind 4 row is moved as before.
+  defp lifts_player?(
+         %{dataBits00: 4},
+         %{unit: %{type: :player}},
+         %{id: @land_mine},
+         %{type: caster},
+         _targets
+       ),
+       do: caster != :player
+
   defp lifts_player?(_effect, _t, _spell4, _caster_unit, _targets), do: false
 
   # The unit a kind 15 row goes to. Not the unit it moves: the client divides by the distance between the two.
@@ -580,14 +601,15 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   The players a cast throws, from the rows listed for its targets: `{:thrown, guid, delay_ms, ms}`, the row's delay
   before the arc begins (`delayTime`) and the arc's time (`flight_ms/1`). The first landing after such a throw costs no health
   (`BezgelorWorld.Zone.FallDamage.thrown/5`). A foe's throw is not among them, that of a unit which is neutral in the
-  player's view and hates players included: whoever it throws lands as after any fall, unless the spell itself protects.
+  player's view and hates players included: whoever it throws lands as after any fall, unless the spell itself protects. The
+  Land Mine's is among them: in the recording of its throws no landing costs any health.
   """
   @spec thrown([map()], map()) ::
           [{:thrown, non_neg_integer(), non_neg_integer(), non_neg_integer()}]
   def thrown(targets, caster_unit) do
     for %{unit: %{type: :player} = unit, effects: effects} <- targets,
         %{entry: row} <- [Enum.find(effects, &client_flown?/1)],
-        unit.guid == caster_unit.guid or not foe?(unit, caster_unit),
+        unit.guid == caster_unit.guid or Map.get(row, :spellId) == @land_mine or not foe?(unit, caster_unit),
         do: {:thrown, unit.guid, Map.get(row, :delayTime) || 0, flight_ms(row)}
   end
 
@@ -645,6 +667,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       not Faction.friendly_to_all_faction?(Map.get(unit, :faction))
   end
 
+  defp client_flown?(%{entry: %{effectType: @effect_forced_move, spellId: @land_mine}}), do: true
+
   defp client_flown?(%{entry: %{effectType: @effect_forced_move, dataBits00: kind}}),
     do: kind in @client_flown
 
@@ -696,7 +720,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     distance = bits_to_float(Map.get(effect, :dataBits01, 0))
 
     # (the kinds of `@move_forward`, defined further down)
-    if delay > 0 and mode in [0, 1, 3] and distance >= @hop and t.unit.guid == caster_unit.guid and
+    if delay > 0 and mode in [0, 3] and distance >= @hop and t.unit.guid == caster_unit.guid and
          Map.get(caster_unit, :type) == :player and
          BezgelorWorld.Spell.AuraEffects.holds_caster_at?(Map.get(spell4, :id), delay) do
       {targets, actions, proxies} = acc
@@ -879,8 +903,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   # ForcedMove dataBits00 is the kind of move (designed reading of how the
   # tables use it; dataBits01/02 the distance, 03 the time, 06 the arc height):
-  #   0, 1, 3 - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
-  #             Projected Spirit 3 jump, Restrictor 1)
+  #   0, 3    - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
+  #             Projected Spirit 3 jump)
+  #   1       - the caster backwards: the client's test spells 1120 and 1121 are
+  #             "Self Blink Forwards" (kind 0) and "Self Blink Backwards" (kind 1), and
+  #             the Medic's Restrictor (1) says "Blink backward" (GitHub #2911)
   #   4, 12   - away: the caster backwards (Tactical Retreat, Fade Out, Urgent
   #             Withdrawal), any other target away from the caster (the 1,767
   #             "damage and knockback" rows)
@@ -890,24 +917,25 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   #             target (8 on the caster: Rip Blink to Target, Shadow Step,
   #             Burrowed Ambush, the creatures' lunging Bite and Strike)
   # Kinds 6, 7, 11, 14 and 15 on a player are its own client's to fly (`lifts_player?/5`). The rest (2 warp,
-  # 5 knock-up, and those five on another unit) move nothing here.
-  @move_forward [0, 1, 3]
+  # 5 knock-up, and those five and 0, 1 and, but for `@ahead_pulls`, 3 on another unit) move nothing here.
+  @move_forward [0, 3]
   @move_away [4, 12]
+  @self_back [1 | @move_away]
   @move_to [9, 10]
   @move_pull [8, 13]
   @stop_short 1.5
   @no_move 0.01
 
-  # A move forward of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
+  # A blink or jump of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
   # Fire Totems' Spin Left / Spin Right, 76211 / 76212, 0.000001 m; the housing Proto Hazards'
   # 0.001 m), and a move to where it stands would cut the turn short.
-  defp self_move(mode, _caster, distance, _target) when mode in @move_forward and abs(distance) < @no_move,
+  defp self_move(mode, _caster, distance, _target) when mode in [1 | @move_forward] and abs(distance) < @no_move,
     do: nil
 
   defp self_move(mode, caster, distance, _target) when mode in @move_forward,
     do: forward(caster.position, yaw(caster), distance)
 
-  defp self_move(mode, caster, distance, _target) when mode in @move_away,
+  defp self_move(mode, caster, distance, _target) when mode in @self_back,
     do: forward(caster.position, yaw(caster), -distance)
 
   # (onto a unit a script made untargetable, not short of it: a place to land with no body to stop at, Wrathbone's
