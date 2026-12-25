@@ -150,11 +150,11 @@ defmodule BezgelorData.CreatureAbilities do
   end
 
   defp abilities(creatures) do
-      for {id, %{"abilities" => abilities} = rec} when is_list(abilities) <- creatures,
-          creature_id = to_id(id),
-          creature_id != nil,
-          into: %{},
-          do: {creature_id, {Map.get(@sources, rec["source"], :designed), spell4_ids(abilities)}}
+    for {id, %{"abilities" => abilities} = rec} when is_list(abilities) <- creatures,
+        creature_id = to_id(id),
+        creature_id != nil,
+        into: %{},
+        do: {creature_id, {Map.get(@sources, rec["source"], :designed), spell4_ids(abilities)}}
   end
 
   defp read_json(path) do
