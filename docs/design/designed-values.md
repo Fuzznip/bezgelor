@@ -25379,6 +25379,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   10 minutes (`open_ms/0`), renewed by every use, then shuts, and opens again the same way. Status: designed; that the
   door's own activation opens it is read from its Creature2 row, and that State1 lets the client through is derived
   from NexusForever's door entity, not tried in a client.
+- **Garden Gate** (2026-12-25, player report 3967: it should let players through). The gate of Thayd's Arborian Gardens
+  (Creature2 47494, CreationTypeEnum 4 Door, activate spell 4534 "Generic Spell - Opening Door - Activate", a 2 s cast
+  within 10 m with one Activate effect) is in the captured data as a door on the map prop 2966615, and the zone left it
+  unspawned, so the client kept the shut prop. `Zone.Creatures` now spawns it shut (`@scripted_doors`) and
+  `Scripts.GardenGate` opens it when its own activation succeeds (StandState State1). Our choice: it stays open
+  10 minutes (`open_ms/0`), renewed by every use, then shuts, as the Grimveil cage doors. The report asks that it opens
+  for whoever comes near; the gate's own spell says that a player uses it. Status: designed; that its activation opens
+  it is read from its Creature2 row, and that State1 lets a player through is not tried in a client.
 - **Kel Ulgar Osun Door** (2026-12-13, player report: the door does not open). Creature2 59905 "Raid Key - Osun
   Door - MBC" in Wilderrun's Kel Ulgar, on the way to Guardian Pyralos (raid attunement quest 9478), is a Simple unit
   (entity type 10) on map prop 5668806 with the generic Activate spell 1817 ("Unlocking", 1 s, 1 m) and nothing else:

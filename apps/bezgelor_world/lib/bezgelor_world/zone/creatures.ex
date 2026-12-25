@@ -443,7 +443,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # BezgelorWorld.Scripts.UnstableGround), and the cracked floors of Deradune's Lost Caverns (23263, 23715, 23716,
   # 23717: the Explorer door entrances of type 2 that are Door units, opened by an Explorer's use,
   # BezgelorWorld.Scripts.ExplorerSurfaceDoors), the Eldan Door of Blighthaven's Nursery Tower (54035, "Scorched
-  # Wings" 9229), opened by its own activation (BezgelorWorld.Scripts.NurseryTowerDoor), and eight kinds of doors a
+  # Wings" 9229), opened by its own activation (BezgelorWorld.Scripts.NurseryTowerDoor), the Garden Gate of Thayd's
+  # Arborian Gardens (47494), opened the same way (BezgelorWorld.Scripts.GardenGate), and eight kinds of doors a
   # panel or switch beside them opens (16927, 28556, 30039, 31244, 31746, 36981, 39765, 65769,
   # BezgelorWorld.Scripts.PanelDoors), and the force fields of Western Grimvault (51768 and 51770, "Power Corrupts"
   # 8600; 51713 and 51827 to 51829, "Big Game Hunters" 8583), lowered by their switches (BezgelorWorld.Scripts.ContainmentFields).
@@ -472,6 +473,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     39_765,
     42_455,
     46_982,
+    47_494,
     48_216,
     51_713,
     51_768,
