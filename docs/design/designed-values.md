@@ -14587,6 +14587,21 @@ cluster for Bezgelor and Arboria. Measured 2026-12-10 on the unchanged defaults:
   dropped and logged as an error (`[:bezgelor_db, :write_behind, :dropped]`).
   Where: `config :bezgelor_db, :write_behind` (`max_attempts`,
   `base_backoff_ms`, `max_backoff_ms`). Status: designed, to tune.
+- **A write that cannot reach the database is never dropped for it.** A
+  failure that says the database could not be reached
+  (`DBConnection.ConnectionError`: no connection free in the pool, the
+  connection lost; PostgreSQL's `admin_shutdown`, `crash_shutdown` and
+  `cannot_connect_now`) is not counted towards the 5 attempts. The write and
+  the writes behind it wait, in order, and are tried again with the same
+  backoff (at most every 5 s) until the database answers. Basis: such a
+  failure says nothing about the write, the client was already told of the
+  change, and the five attempts span about 3 s (200 + 400 + 800 + 1600 ms),
+  less than a restart of PostgreSQL takes. A query that runs past its timeout
+  is not such a failure (PostgreSQL answers `query_canceled`) and keeps the 5
+  attempts. The queue is in memory: a stop or a crash of the game server
+  during the outage still loses it (a clean stop tries for 30 s). Where:
+  `BezgelorDb.WriteBehind.Writer` (`reason_of/1`, `failed/4`). Status:
+  designed.
 - **An idle writer stops after 30 s; a flush waits at most 15 s** (then logs
   and goes on). Where: `config :bezgelor_db, :write_behind` (`idle_ms`,
   `flush_timeout`). Status: designed.

@@ -97,6 +97,12 @@ defmodule BezgelorDb.WriteBehind do
       error (`[:bezgelor_db, :write_behind, :dropped]`, shown on the admin
       metrics page and in the health check): the client was told of a change
       the database never got. Nothing is lost silently.
+    * A failure that says the database could not be reached (no connection
+      free in the pool, the connection lost, PostgreSQL shutting down or
+      starting) is not counted as an attempt and never drops the job: the job
+      and the jobs behind it wait, tried again with the same backoff, until
+      the database answers. A `flush/3` meanwhile times out (`{:error,
+      :timeout}`) and the lag alert reports the wait.
     * Queued jobs live in an ETS table owned by `BezgelorDb.WriteBehind.Tables`,
       not in the writer, so a writer that crashes is restarted and carries on.
     * A clean stop (`systemctl stop`, the release's `stop`) writes everything
