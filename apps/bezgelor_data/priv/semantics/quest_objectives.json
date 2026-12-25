@@ -2181,6 +2181,17 @@
      ],
      "issue": "#3470",
      "reason": "The primal crystals of Power Denied (7728) and Cut Off the Source (7729): a recording of the retail quest (https://www.youtube.com/watch?v=4euUaA8luac&t=1864) shows one broken crystal do the whole step of ten, while the fragments that fall as it is mined count for nothing (reference; docs/design/designed-values.md, \"The primal crystals of Tanglevine Village\")."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@uncovering_units",
+     "ids": [
+      16322,
+      16512,
+      52619
+     ],
+     "issue": "#3428",
+     "reason": "For 16322 (Components for Life 8994) and 16512 (Perfect Blemishes 9002) the use of a hole 52619, a member of the TargetGroup 7981, does not count: the samples of the Grimwort it brings up do. Seen in a retail recording's tracker (docs/design/designed-values.md, Terrain Tremors)."
     }
    ],
    "next_experiment": "",

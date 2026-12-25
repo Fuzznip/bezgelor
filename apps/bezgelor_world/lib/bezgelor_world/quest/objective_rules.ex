@@ -311,7 +311,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # "Buried Shinies! Exploding Mines!" (7149): the Dirt Pile 34794, which hides a treasure to take or a Venomtip Lootback
   # to fight (`BezgelorWorld.Scripts.BuriedShinies`). In a retail recording the tracker stands still through the dig and
   # rises as the treasure is taken (docs/design/designed-values.md, Quests; GitHub #3465).
-  @uncovering_units %{13_216 => 34_794}
+  # Components for Life (8994) and Perfect Blemishes (9002): the hole 52619, used for the step before. The samples come
+  # from the Grimwort and its parasites (`BezgelorWorld.Scripts.TerrainTremors`): in a retail recording the tracker stands
+  # at 0 after two holes (docs/design/designed-values.md, Terrain Tremors; GitHub #3428).
+  @uncovering_units %{13_216 => 34_794, 16_322 => 52_619, 16_512 => 52_619}
 
   defp passed_over?(objective_id, {:kill, creature_id}),
     do: Map.get(@sole_kill_units, objective_id, creature_id) != creature_id

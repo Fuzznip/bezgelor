@@ -390,6 +390,12 @@ defmodule BezgelorWorld.Why.Objective do
     {"It counts when you come up to the Lopp Groomsman on the rock beside the broken caravan.", false}
   end
 
+  # The holes of the Harrowing Heights (`BezgelorWorld.Scripts.TerrainTremors`).
+  defp counts_text(%{id: id}, _ids) when id in [16_322, 16_512] do
+    {"Use a hole near the marks on your map and press the key at both marks of the bar. Defeat the Grimwort that comes up " <>
+       "under you, and its parasites, and take the samples they leave.", false}
+  end
+
   defp counts_text(%{id: 8307}, _ids) do
     {"Talk to all four Lopp Groomsmen. One of them lies under a Sickly Snoglug: " <>
        "inspect the snoglug first. Killing one does not count.", false}

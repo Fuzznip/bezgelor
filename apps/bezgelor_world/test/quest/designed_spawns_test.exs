@@ -755,11 +755,13 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
       assert sighted["provenance"] == "reference"
 
-      # (A unit stood by hand on a sighting, `CORRECTED_PLACES`, is not in that file: redmoon_fuses_test.exs.)
+      # (A unit stood by hand on a sighting, `CORRECTED_PLACES`, is not in that file: redmoon_fuses_test.exs.
+      # Nor are the units that stand at several sightings, `SIGHTED_QUEST_UNITS`: perfect_blemishes_test.exs.)
       for e <- designed_entries(),
           e["provenance"] == "reference",
           e["quest_id"] > 0,
-          not (e["basis"] =~ "corrected by hand") do
+          not (e["basis"] =~ "corrected by hand"),
+          not (e["basis"] =~ "places where its users saw this unit") do
         assert Enum.any?(
                  sighted["positions"],
                  &(&1["creature_id"] == e["creature_id"] and &1["quest_id"] == e["quest_id"] and
