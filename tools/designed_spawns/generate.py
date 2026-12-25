@@ -2274,8 +2274,8 @@ def main():
         world = wl[objectives[oid]['worldLocationsIdIndicator00']]['worldId']
         for i, (pos, yaw, prop) in enumerate(spots):
             if not place(world, cid, pos, area, qid, 'activate',
-                         "objective %d: Jabbithole's database (%s): a place its users saw the unit, %d of %d; on the "
-                         "map's own prop there" % (oid, cited, i + 1, len(spots)),
+                         "Jabbithole's database (%s): a place its users saw this unit objective %d counts, %d of %d; on the "
+                         "map's own prop there" % (cited, oid, i + 1, len(spots)),
                          RESPAWN_MS, repeat=True, provenance='reference'):
                 sys.exit('objective %d: the unit %d at %s stands on another one' % (oid, cid, pos))
             out[-1].update(rotation=[yaw, 0.0, 0.0], faced=True, active_prop_id=prop, keep_height=True)
