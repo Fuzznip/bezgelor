@@ -8831,8 +8831,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     cast object is answered with ServerSpellConfirmCast, which starts it), and the step counts at the cast's
     success; nothing in the client tables says what the spell's PlayVisual row (Spell4Effects 83519, effectType
     4, `spellId` 38676) looks like to the client, so it is not sent separately.
-    Nobody has yet seen a client offer the key at the event's own microphone: one an owner placed is tied to its decor by a packet
-    (ServerHousingAttachUnitToDecorItem), and this one has no decor and gets none.
+    The event's landing-pad microphone worked in a client. A placed microphone also has a decor
+    attachment (ServerHousingAttachUnitToDecorItem). Its new display still needs a client check.
 
 - **VirtualCollect steps that name no unit count the units Jabbithole recorded for their quest**
   (2026-12-07). A VirtualCollect objective with no TargetGroup and no creature in its text gives no
@@ -16239,8 +16239,18 @@ are not listed.
   attack: those are training dummies (Combat: creatures, "A training dummy").
   The client draws both the decor and its unit, so one of the two is sent unseen
   (`Housing.Props.drawn_by/1`): the unit, as the invisible man (21780), unless the
-  decor's own model is the invisible box; for the Holo-Targets the decor, at 0.01
-  of its size (designed), the owner's size being kept.
+  decor's own model is the invisible box. For Holo-Targets and the caroling
+  microphone the decor is sent at scale 0.01 (designed). The server keeps the
+  owner's scale. A parent of linked decor keeps its scale on the client too,
+  since the client uses it to place the children.
+  A placed microphone (decor 2464, creature 72513) uses the landing-pad
+  display 27637 at 0.333 times the saved decor scale, including after a move
+  or resize. This preserves the size of existing decorations. HookAsset 590
+  draws the same model at 0.333 and the unit display at 1 (derived).
+  The event microphone on the landing pad keeps its original size.
+  With an invisible unit the microphone appeared small, its ribbons floated
+  above it and a visitor could not activate it. Whether drawing the unit
+  restores selection and activation still needs a client check.
   ServerHousingAttachUnitToDecorItem (unit id 32 bits: the client reads 32,
   NF writes 64) tells the client. Display infos are the first display-group
   entry (`tools/housing/generate_props.py`). Where:

@@ -892,6 +892,63 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert_receive {:event, :housing_interior_buffs, %{residence_id: ^rid, spells: [], entered: false}}
   end
 
+  test "a stationary owner and visitor see a placed lamp's unit replaced on a move",
+       %{owner: owner, visitor: visitor, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    conn = forwarder(:visitor)
+    join(key, visitor, conn, {1573.0, -707.0, 1322.0})
+    owner_conn = self()
+    on_exit(fn -> Enum.each([owner_conn, conn], &BezgelorWorld.CreatureViewers.remove_all/1) end)
+
+    {_, state} = Commands.run(["decor", "add", "67", "1"], state)
+    [%{id: id}] = Db.load(rid).decor
+
+    entry = %{
+      residence: {1, rid},
+      id: id,
+      decor_type: 4,
+      decor_info_id: 67,
+      hook_index: 0,
+      plot_index: 0x7FFF_FFFF,
+      parent_id: 0,
+      colour_shift: 0,
+      scale: 1.0,
+      position: {110.0, 8.0, 100.0},
+      rotation: {0.0, 0.0, 0.0, 1.0}
+    }
+
+    Housing.zone_request(state.session_data, {:decor_update, 1, [entry]})
+    assert {:ok, %{^id => old}} = call(key, :props)
+    assert Instance.get_creature(key, old).entity.creature_id == 59_493
+    assert_lamp_attachment(rid, id, old)
+
+    # Start the move with both players looking at the original lamp.
+    for pid <- [self(), conn], do: BezgelorWorld.CreatureViewers.add(old, pid)
+    moved = %{entry | position: {112.0, 8.0, 100.0}}
+    Housing.zone_request(state.session_data, {:decor_update, 1, [moved]})
+    assert {:ok, %{^id => new}} = call(key, :props)
+    refute new == old
+    assert_lamp_attachment(rid, id, new)
+    assert_received {:visitor, :server_entity_destroy, <<^old::little-32, _::bits>>}
+    assert_received {:"$gen_cast", {:send_packet, :server_entity_destroy, <<^old::little-32, _::bits>>}}
+
+    # Each connection received its attachment, so the create should already be in its mailbox.
+    assert_received {:visitor, :server_entity_create, <<^new::little-32, _::bits>>}
+    assert_received {:"$gen_cast", {:send_packet, :server_entity_create, <<^new::little-32, _::bits>>}}
+  end
+
+  defp assert_lamp_attachment(residence, decor, unit) do
+    alias BezgelorProtocol.PacketReader
+
+    assert_receive {:visitor, :server_housing_attach_unit_to_decor_item, data}, 2_000
+    assert_received {:"$gen_cast", {:send_packet, :server_housing_attach_unit_to_decor_item, ^data}}
+    {:ok, _realm, reader} = PacketReader.read_bits(PacketReader.new(data), 14)
+    {:ok, ^residence, reader} = PacketReader.read_bits(reader, 64)
+    {:ok, ^decor, reader} = PacketReader.read_bits(reader, 64)
+    assert {:ok, ^unit, _} = PacketReader.read_bits(reader, 32)
+  end
+
   test "usable decor spawns its prop, tells the client, and crating it removes the prop", %{owner: owner, state: state} do
     {state, key, pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id
