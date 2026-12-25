@@ -6828,6 +6828,28 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@casings",
+          "ids": [
+            63078,
+            88041,
+            63193,
+            88308
+          ],
+          "issue": "#2911",
+          "reason": "Magnum (Spell4Base 63078, surged 63193) throws its void casing, Magnum - Recharge (88041, surged 88308), which only its tooltip (767524) says; no client row casts it, so a rule would need the client's link between the two (designed, behind the switch magnum_casing, off by default)"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@casing_bases",
+          "ids": [
+            63079,
+            63194
+          ],
+          "issue": "#2911",
+          "reason": "The Spell4Bases of Magnum's void casing (88041, surged 88308): its cast time is the casing's flight, so it is no cast of the shooter's to interrupt and their own dash does not stop it, and its AoE prerequisite (44293) is read although a player casts it (designed); no column read tells a flight from a cast"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@unaimed",
           "ids": [
             26865,

@@ -916,6 +916,34 @@ Within each area the most gameplay-relevant entries come first.
   cast; another ability does not. Where: `Spell.DesignedLinks` `@channel_end_ticks`, `Spell.DamageCalculator`
   `@armor_pierce_bases`. Status: client (the spell, amounts, area, pierce and cast time), designed (the link, its moment
   and what a cut channel gives), not checked in a client.
+- **Magnum throws a void casing that its shooter can catch, behind a switch that is off by default** (2026-12-24,
+  issue 2911). Switch: `config :bezgelor_world, magnum_casing: true` (or `MAGNUM_CASING=on`). Text 767524: "The discharged
+  void casing can be caught to reduce Magnum's cooldown by 50%", and with Spell Surge catching it "also increases your
+  damage dealt by 20% for 7.5s". From the client: the casing is "Magnum - Recharge" (Spell4 88041, surged 88308), a
+  2 s cast with a client missile (13455, surged 13504) of 5 m/s; its Spell4Base has angles -150 to 150 and a distance
+  of 10; TelegraphDamage 16386 is a 2 m circle on its target; AoE prerequisite 44293 takes only a unit that carries
+  "Magnum - Fluff" (88318, 3 s); its rows halve what is left of cooldown 268, remove 88318 and, surged, cast 88319
+  (three x1.2 rows, 7.5 s). No client row casts 88041, 88308 or 88318. Ours: Magnum (Spell4Base 63078, surged 63193,
+  every tier) puts 88318 on the shooter and casts the casing when its shot goes off, hit or miss; the casing falls 10 m
+  from the shooter at a random whole degree from -150 to 150 of their facing, at the shooter's height; the shooter
+  catches it by standing in the circle when it lands. The shooter's own dash, Sprint and other presses do not stop it;
+  crowd control that interrupts and death do. The casing in the air is not a cast of the shooter's: stopping it counts
+  as no interrupted cast (proc triggers 206 and 236), and prerequisite type 191 does not see it. The AoE prerequisite
+  is read for this player spell only, so that an ally in the circle without the marker gets nothing. It asks for the
+  marker, not for whose shot it was: another Spellslinger who carries a marker of their own can catch this casing,
+  which halves their own cooldown and removes their marker.
+  Why it is off: the server sends the casing as a ServerSpellStart of a 2 s cast by the shooter, and the client refuses
+  a press while its current cast has time left unless a flag exempts it (0x1403afb10, "Another ability ends a running
+  channel"). Whether a cast the server started counts as the current one has not been read; if it does, other
+  abilities are refused for 2 s after each Magnum. For a lockout: a confirmed press and a ServerSpellStart are started
+  by the same function (0x14053dd00), and a Finish clears the current cast "when this was it" (0x1404698a0), with no
+  limit to pressed casts (docs/research/2026-10-14-spell-lifecycle.md); Flak Cannon's channel 41090, which the server
+  starts too, carries the exempting flag 0x40, and 88041 and 88308 carry none. Against it: their castBarType is 0 where
+  Magnum's and 41090's is 1, and other class spells that a client row casts with a cast time share that shape
+  (castBarType 0, no flag: the rune set procs 87355 and 82553, 500 ms). None of this settles it. The check, with the
+  switch on: fire Magnum, then press another ability at once; see that the casing is drawn and that standing where it
+  lands cuts the cooldown. Turn the default on if the ability is cast. See `Spell.DesignedLinks.casing/1`,
+  `Spell.Caster.under_way?/1` and `Spell.AoeTargets`. Status: designed, off, not checked in a client.
 - **A crowd-control row delayed past the spell's earliest row lasts the extra delay longer** (2026-12-13, tester case
   C-GRAPPLE: "pulled and says Rooted but they didn't seem to be"). The cast's execution runs at the spell's earliest
   `delayTime`, and a CCStateSet row with a later delay was put on then for its `durationTime` alone, so it ended that
