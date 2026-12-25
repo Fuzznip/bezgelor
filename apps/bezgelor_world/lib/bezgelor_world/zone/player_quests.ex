@@ -974,7 +974,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # pressing one unit N times). The unit is recorded in the quest
   # (`QuestLog.objective_update_by_unit/4`, `quest.used_units`) and saved with
   # its progress, so it holds across a relog or a zone change for the life of
-  # the quest. Only objectives that moved record the unit, so sequential steps
+  # the quest. An objective records the unit when it moves, or when the use left
+  # its item as loot (`use_dropped/3`), so sequential steps
   # sharing a unit ("Use Prototype Veggie Cannon 2.0 ... 5.0", quest 2716) still
   # chain on the same unit. `unit_key` nil (a caller without a unit, a test)
   # keeps the every-activation-counts behaviour, and so do kills.

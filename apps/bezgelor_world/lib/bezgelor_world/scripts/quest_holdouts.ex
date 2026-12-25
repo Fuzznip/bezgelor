@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   investigated the corpse), and where it starts with a step, that one ("Darkspur Karaoke": sang). No recording shows
   such a start: that is designed, as is the range. Where using the unit does no other step of the quest ("Gallow's
   Departed", "Striking Morale", "Treacherous Territory", "Trial of Strength", "Yatish's Ultimatum", the two datachrons,
-  "Sanctuary Enshrined", "Blademother's Refuge"), using it again starts one.
+  "Sanctuary Enshrined", "Blademother's Refuge", "Frozen Dinners"), using it again starts one.
 
   It is bound to worlds 22, 51, 1061 and 1658; in a world with no record it does nothing.
 

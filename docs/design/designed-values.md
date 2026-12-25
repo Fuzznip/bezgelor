@@ -7456,7 +7456,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     within half a second; three Rime Hide Scroungers (33997) from three sides in each wave; the next wave 5 s after the
     last kill, three times; they go for the crates until a player hurts them, and a hit costs a crate 0.023 of its
     health; the holdout's Vigor: reference.
-  - Designed: the 2 s between two hits on a crate; that each wave has one attacker from each point.
+  - Designed: the 2 s between two hits on a crate; that each wave has one attacker from each point; the 100 ms from the
+    use to the first wave (the recordings: within half a second); that a lost run starts again when the flare is used,
+    not by standing there.
   Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recordings, designed (as listed).
 - **Quest holdout "Heresy Cubed" (2026-12-20, #2049):** "Survive the attacking Probes" of 8568 (Dominion, step 15258) and of
   its Exile twin 7372 (step 13601), both event 366, runs as the quest holdouts above. Standing at the marker did the step
@@ -8877,7 +8879,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Raucous Razortail 9766 (5 of 8 from 5, at 173 s), Seismic Disruption 13725 (2 of 12 from 2,
     https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1444) and Fragments are Better than Nothing 10386 (one at each of 7
     kills, https://www.youtube.com/watch?v=jcd16h1UZfw&t=130 and https://www.youtube.com/watch?v=dLfSKeKixrU&t=81).
-  - *Rows of their own:* seventeen steps have amounts of their own (`designed_virtual_kill_drops.json`): fifteen after
+  - *Rows of their own:* seventeen steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): fifteen after
     their recordings, 13744 and 14277 after the other faction's step on the same units. The `basis` of a row gives the
     readings, or names the step it copies.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would

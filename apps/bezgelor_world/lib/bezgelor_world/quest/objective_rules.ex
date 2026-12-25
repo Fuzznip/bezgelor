@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       Soldiers 12537/21015/21016; 8565, data = 2815 with no targetGroupIdRewardPane).
     * **VirtualCollect (32)**, data a VirtualItem: progresses when the player
       activates a creature of the objective's TargetGroup, or picks up what the kill of one
-      left (`BezgelorWorld.Quest.KillDrops`). Hidden objectives count the kill itself.
+      left, or the use of one that holds the item (`BezgelorWorld.Quest.KillDrops`, `use_leaves?/2`). Hidden objectives count the kill itself.
       Examples include TargetGroup 4372 (crate 12919) and TargetGroup 4985
       (Frostbite and Crystal Guardian). The virtual item itself is only a
       name and an icon (VirtualItem.tbl); nothing is put in the inventory. For the objectives

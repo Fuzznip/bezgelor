@@ -954,7 +954,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end
   end
 
-  @doc "Did `ref` already advance objective `objective_id` of `quest`, not longer ago than its period?"
+  @doc "Is `ref` recorded as used for objective `objective_id` of `quest`, not longer ago than its period?"
   @spec unit_used?(map(), non_neg_integer(), term()) :: boolean()
   def unit_used?(quest, objective_id, ref) do
     key = ref_key(ref)
