@@ -5,7 +5,8 @@ defmodule BezgelorWorld.Scripts.PathHoldout.Attacker do
   which gives the holdout's window to a player who does not have it. A pet's hit is its owner's, as for the kill.
 
   It also casts on itself what the plan says it does as its health falls (`at_health`): `{percent, spell4_id}` each,
-  once, at the first hit that leaves it alive at or below that share.
+  once a fight, at the first hit that leaves it alive at or below that share. One it is casting then goes on
+  (`keep_cast`).
 
   It is loaded beside whatever scripts the creature has of its own. Args: `%{objective_id, position}`, the
   position that of the holdout's place, and where wanted `at_health`. Signal: `:forget`, players who are no longer in the run: their next hit from
@@ -41,12 +42,16 @@ defmodule BezgelorWorld.Scripts.PathHoldout.Attacker do
     case Context.creature(ctx, unit) do
       %{health_pct: pct, alive?: true} ->
         {due, waiting} = Enum.split_with(at_health, fn {below, _spell} -> pct <= below end)
-        {for({_below, spell} <- due, do: {:apply_aura, unit, spell}), waiting}
+        {for({_below, spell} <- due, do: {:apply_aura, unit, spell, unit, keep_cast: true}), waiting}
 
       _ ->
         {[], at_health}
     end
   end
+
+  # It left the fight, and is whole again: what it did as its health fell comes again in the next.
+  @impl true
+  def on_evade(ctx), do: {[], %{state(ctx) | at_health: Map.get(args(ctx), :at_health, [])}}
 
   @impl true
   def on_signal(:forget, players, ctx),

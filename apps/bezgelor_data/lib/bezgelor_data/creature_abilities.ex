@@ -62,9 +62,9 @@ defmodule BezgelorData.CreatureAbilities do
     index =
       case :persistent_term.get(@unwarned_key, nil) do
         nil ->
-          index = build_unwarned(DataDir.resolve(@file_name))
-          :persistent_term.put(@unwarned_key, index)
-          index
+          {_abilities, unwarned} = load()
+          :persistent_term.put(@unwarned_key, unwarned)
+          unwarned
 
         index ->
           index
@@ -95,8 +95,9 @@ defmodule BezgelorData.CreatureAbilities do
   def index do
     case :persistent_term.get(@key, nil) do
       nil ->
-        index = build(DataDir.resolve(@file_name))
+        {index, unwarned} = load()
         :persistent_term.put(@key, index)
+        :persistent_term.put(@unwarned_key, unwarned)
 
         Logger.info(
           "[CreatureAbilities] ability lists for #{map_size(index)} creatures " <>
@@ -129,24 +130,31 @@ defmodule BezgelorData.CreatureAbilities do
   list is kept (it turns abilities off).
   """
   @spec build(String.t()) :: %{non_neg_integer() => {source(), [pos_integer()]}}
-  def build(path) do
-    with {:ok, %{"creatures" => creatures}} when is_map(creatures) <- read_json(path) do
+  def build(path), do: path |> read_creatures() |> abilities()
+
+  # Both indexes, from one read of the file.
+  defp load do
+    creatures = read_creatures(DataDir.resolve(@file_name))
+
+    unwarned =
+      for {id, %{"unwarned" => [_ | _] = spells}} <- creatures, into: %{}, do: {to_id(id), spell4_ids(spells)}
+
+    {abilities(creatures), unwarned}
+  end
+
+  defp read_creatures(path) do
+    case read_json(path) do
+      {:ok, %{"creatures" => creatures}} when is_map(creatures) -> creatures
+      _ -> %{}
+    end
+  end
+
+  defp abilities(creatures) do
       for {id, %{"abilities" => abilities} = rec} when is_list(abilities) <- creatures,
           creature_id = to_id(id),
           creature_id != nil,
           into: %{},
           do: {creature_id, {Map.get(@sources, rec["source"], :designed), spell4_ids(abilities)}}
-    else
-      _ -> %{}
-    end
-  end
-
-  defp build_unwarned(path) do
-    with {:ok, %{"creatures" => creatures}} when is_map(creatures) <- read_json(path) do
-      for {id, %{"unwarned" => [_ | _] = spells}} <- creatures, into: %{}, do: {to_id(id), spell4_ids(spells)}
-    else
-      _ -> %{}
-    end
   end
 
   defp read_json(path) do

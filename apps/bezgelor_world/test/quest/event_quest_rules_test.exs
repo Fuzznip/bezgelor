@@ -110,10 +110,10 @@ defmodule BezgelorWorld.Quest.EventQuestRulesTest do
   end
 
   describe "waits for the run" do
-    # (Experiment Extermination, 8914, event 553, is a quest holdout now)
-    test "an open-world event of the quest's own world, at its level: Strange Idol" do
-      o = event_objective(5323, 139)
-      assert BezgelorWorld.PublicEvent.Definitions.get(139).id == 139
+    # (that step is a quest holdout, `BezgelorData.QuestHoldouts`: the rule is asked about it without its record)
+    test "an open-world event of the quest's own world, at its level: 553 for Experiment Extermination (35)" do
+      o = %{event_objective(8914, 553) | id: 0}
+      assert BezgelorWorld.PublicEvent.Definitions.get(553).id == 553
       refute ObjectiveRules.event_stand_in?(o)
       refute ObjectiveRules.paired_event?(o)
     end

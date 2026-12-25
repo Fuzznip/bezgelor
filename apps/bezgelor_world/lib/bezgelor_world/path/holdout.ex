@@ -261,7 +261,7 @@ defmodule BezgelorWorld.Path.Holdout do
   @doc "Is wave `wave_index` the boss wave?"
   def boss_wave?(plan, wave_index), do: match?(%{boss: true}, Enum.at(plan.waves, wave_index))
 
-  @doc "The creature whose death ends the last wave (a quest's record names it as the wave's `boss`), or nil."
+  @doc "The boss a quest's record names for wave `wave_index`, or nil."
   def boss_creature(plan, wave_index), do: Map.get(Enum.at(plan.waves, wave_index) || %{}, :boss_creature)
 
   @doc "The radius of the ring on which attackers without a point of their own appear (`positions/4`)."

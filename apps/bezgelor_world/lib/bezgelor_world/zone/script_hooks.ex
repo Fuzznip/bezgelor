@@ -3238,6 +3238,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     # (`hold_finish_ms:` its Finish held that long after its last execution, as a cast's)
     skip = if is_integer(opts[:hold_finish_ms]), do: Map.put(skip, :hold_finish_ms, opts[:hold_finish_ms]), else: skip
 
+    # (`keep_cast:` a cast the creature has under way goes on, its facing held)
+    skip = if opts[:keep_cast], do: Map.put(skip, :keep_cast, true), else: skip
+
     parent |> Map.merge(origin) |> Map.merge(at) |> Map.merge(skip)
   end
 
@@ -3285,9 +3288,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         busy = max(busy, stand_ms)
 
         # A proxy of a cast the creature has under way (`parent:`, Wrathbone's Instability on his Flamelings) is part of
-        # that cast: the caster keeps its facing and stays busy as long as the parent does.
+        # that cast: the caster keeps its facing and stays busy as long as the parent does. So does one that is to leave
+        # a cast under way alone (`keep_cast:`, the Failed Experiment growing in its Rumbleclaw).
+        {keep?, extra} = Map.pop(extra, :keep_cast, false)
+        until = Map.get(c, :casting_until)
+
         state =
-          if Map.has_key?(extra, :parent_spell4_id),
+          if Map.has_key?(extra, :parent_spell4_id) or (keep? and is_integer(until) and until > now + busy),
             do: state,
             else:
               update_creatures(state, [guid], fn c ->

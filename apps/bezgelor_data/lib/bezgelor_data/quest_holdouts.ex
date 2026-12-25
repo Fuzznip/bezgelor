@@ -36,9 +36,9 @@ defmodule BezgelorData.QuestHoldouts do
       wave whole from one of ten). A number after the point, `[creature, count, point, ms]`, brings those that long after
       the others of their wave;
     * a wave's `boss` (a Creature2 of its spawns) makes it a boss wave: the window says "BOSS!", and in the last wave the
-      boss's death is the victory, whoever of the others is alive or still to come ("Experiment Extermination", 8914);
-    * `at_health` lists the spells an attacker casts on itself in the fight, `[creature, percent, spell]`: each once, at
-      the first hit that leaves it at or below that share of its health;
+      boss's death is the victory (not in a timed holdout), whoever of the others is alive or still to come ("Experiment Extermination", 8914);
+    * `at_health` lists the spells an attacker casts on itself in the fight, `[creature, percent, spell]`: each once a fight,
+      at the first hit that leaves it alive at or below that share of its health;
     * `first_wave_ms` is how long after the start the first wave comes, in place of the event's own time
       (`initialSpawnTime`): with neither, a holdout waits the 10 s of `BezgelorWorld.Path.Holdout`;
     * `levels` (`[lowest, highest]`) are its attackers' levels where they are not the whole range of their rows;

@@ -9,7 +9,8 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
   alias BezgelorData.{CreatureAbilities, QuestHoldouts, Store}
   alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{Info, MemoryStore, ObjectiveRules}
-  alias BezgelorWorld.Script.Registry
+  alias BezgelorWorld.Script.{Context, Registry}
+  alias BezgelorWorld.Scripts.PathHoldout.Attacker
   alias BezgelorWorld.Zone.CreatureAbilityRotation
 
   @quest 8914
@@ -94,7 +95,7 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
       assert_raise ArgumentError, fn -> QuestHoldouts.from_record(record) end
     end
 
-    test "the Embryo casts what the recording shows, the Experiment its telegraphed ability" do
+    test "the Embryo casts both its abilities, the Experiment Rumbleclaw alone" do
       assert abilities(@embryo) == [53_985, 53_986]
       assert abilities(@experiment) == [45_335]
 
@@ -122,14 +123,12 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
       guid = beside(zone, id)
       [carcass] = creatures_of(zone, @carcass, @beside, 5.0)
       Instance.activate_unit(zone, guid, carcass.entity.guid)
-      run = eventually(fn -> script(zone, "PathHoldout") end, @patience)
+      hold(zone)
 
       for {groups, i} <- Enum.with_index(@waves) do
         # (the first wave comes by itself, 1.5 s later; the others when the test says so)
         if i > 0, do: trigger(zone, "PathHoldout", :on_timer, [:wave, nil])
         assert next_wave() == {@event, i, if(i == 2, do: 1, else: 0)}
-        # (its late groups come when the test says so)
-        hold_timers(zone, run.id, 5_000)
 
         for {ms, who, rows} <- groups do
           if ms > 0, do: late_group(zone, i, ms)
@@ -174,9 +173,8 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
       guid = beside(zone, id)
       [carcass] = creatures_of(zone, @carcass, @beside, 5.0)
       Instance.activate_unit(zone, guid, carcass.entity.guid)
-      run = eventually(fn -> script(zone, "PathHoldout") end, @patience)
+      hold(zone)
       living(zone, @slank, 2)
-      hold_timers(zone, run.id, 5_000)
       for _ <- 1..2, do: trigger(zone, "PathHoldout", :on_timer, [:wave, nil])
       living(zone, @experiment, 1)
       late_group(zone, 2, 12_000)
@@ -186,9 +184,82 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
       assert objectives(id) == [0]
       assert script(zone, "PathHoldout")
     end
+
+    @tag timeout: 240_000
+    test "one hit past both shares grows it twice; its death wins before its Slanks have come", %{
+      id: id,
+      zone: zone
+    } do
+      guid = beside(zone, id)
+      boss = to_the_boss(zone, guid)
+      # (its Rumbleclaw goes on, for as long as it has to)
+      trigger(zone, "Hands", :on_signal, [:do, [{:cast, boss.entity.guid, 45_335, guid}]])
+      busy = fn -> hd(living(zone, @experiment, 1))[:casting_until] end
+      until = eventually(busy, @patience)
+      damage(zone, boss.entity.guid, guid, div(boss.entity.max_health * 70, 100))
+
+      assert eventually(fn -> grown(zone, boss.entity.guid) == @growth end, @patience)
+
+      auras = fn ->
+        for a <- Map.values(hd(living(zone, @experiment, 1)).auras),
+            a.spell4_id in @growth,
+            do: a.spell4_id
+      end
+
+      assert eventually(fn -> auras.() |> Enum.uniq() |> Enum.sort() == @growth end, @patience)
+      assert busy.() == until
+
+      damage(zone, boss.entity.guid, guid, 10_000_000)
+      assert ending() == {@event, @success}
+      assert eventually(fn -> objectives(id) == [1] end, @patience)
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, @patience)
+      assert script_errors(zone) == []
+    end
+  end
+
+  test "an attacker that left the fight whole casts again as its health falls" do
+    at_health = [{70, 47_658}, {33, 47_662}]
+    told = MapSet.new([1])
+    ctx = %Context{args: %{at_health: at_health}, state: %{told: told, at_health: []}}
+    assert Attacker.on_evade(ctx) == {[], %{told: told, at_health: at_health}}
   end
 
   # -- helpers ---------------------------------------------------------------------
+
+  # Does what it is told.
+  defmodule Hands do
+    @moduledoc false
+    use BezgelorWorld.Script, name: "Hands"
+
+    @impl true
+    def on_signal(:do, actions, _ctx), do: actions
+    def on_signal(_name, _data, _ctx), do: :ok
+  end
+
+  # The late groups and the waves come when the test says so (the first wave, 1.5 s after the start, by itself).
+  defp hold(zone) do
+    run = eventually(fn -> script(zone, "PathHoldout") end, @patience)
+    hold_timers(zone, run.id, 5_000)
+  end
+
+  defp to_the_boss(zone, guid) do
+    [carcass] = creatures_of(zone, @carcass, @beside, 5.0)
+    Instance.activate_unit(zone, guid, carcass.entity.guid)
+    hold(zone)
+    living(zone, @slank, 2)
+    for _ <- 1..2, do: trigger(zone, "PathHoldout", :on_timer, [:wave, nil])
+    [boss] = living(zone, @experiment, 1)
+
+    listened = fn ->
+      Enum.any?(
+        script_list(zone),
+        &match?({:creature, unit, Attacker} when unit == boss.entity.guid, &1.key)
+      )
+    end
+
+    assert eventually(listened, @patience)
+    boss
+  end
 
   defp zone(_context) do
     id = 99_000 + 10 * System.unique_integer([:positive])
@@ -200,7 +271,10 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
         world_id: 22,
         instance_id: 888_000 + System.unique_integer([:positive]),
         load_timeout: 240_000,
-        scripts: for({module, args} <- Registry.lookup(:map, 22), do: {:map, :all, module, args})
+        scripts: [
+          {:map, :all, Hands, []}
+          | for({module, args} <- Registry.lookup(:map, 22), do: {:map, :all, module, args})
+        ]
       )
 
     {:ok, id: id, zone: zone}
@@ -257,7 +331,12 @@ defmodule BezgelorWorld.Quest.ExperimentExterminationTest do
   end
 
   defp grown(zone, unit),
-    do: for({_, {:apply_aura, ^unit, spell}} <- actions(zone), spell in @growth, do: spell)
+    do:
+      for(
+        {_, {:apply_aura, ^unit, spell, ^unit, _}} <- actions(zone),
+        spell in @growth,
+        do: spell
+      )
 
   defp objectives(id),
     do: Enum.find_value(MemoryStore.load(id), &(&1.id == @quest && &1.objectives))

@@ -41,7 +41,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
       from its place to the farthest point its attackers come from;
     * its plan can name a spell that an attacker casts on itself as it comes (`arrival`);
     * its plan can name spells an attacker casts on itself as its health falls (`at_health`);
-    * the death of a boss its plan names in the last wave wins it, with other attackers alive or still to come: those
+    * the death of a boss its plan names in the last wave wins it (not a timed one), with other attackers alive or still to come: those
       alive are removed (`won_by_boss?/2`);
     * the status before the first wave names no wave (`wave_index/1`);
     * its attackers can give up instead of dying (`yields` of the plan): one that does kneels, says so, turns friendly
@@ -1522,7 +1522,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
     end
   end
 
-  # Is the boss of the wave that runs dead (each one of them, where it has several)?
+  # Is the boss of the wave that runs dead (each one of them that has come, where it has several)?
   defp won_by_boss?(s, ctx) do
     case Holdout.boss_creature(s.plan, Holdout.row(s.plan, s.wave - 1)) do
       nil ->

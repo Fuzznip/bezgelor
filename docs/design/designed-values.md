@@ -8377,9 +8377,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   - The points are WorldLocation2 39484 to 39486, three unnamed rows round the marker, by the directions the attackers come
     from: derived.
   - The Embryo's and the Failed Experiment's abilities are those of their Jabbithole pages (`creature_abilities.json`):
-    reference. When they cast them is the rule for all creatures (designed), and so is that Ground Pound and Hurl Shard
-    Boulder, which hit as their telegraphs appear, are left out. The Embryo's Ethereal Emission is one of those too, but
-    the recording shows its circle, so its record names it (`unwarned`) and it is cast: reference.
+    reference; that 53986 and 45289 are the casts of the pages' 69768 (Spectral Surge) and 69483 (Hurl Shard Boulder):
+    derived. When they cast them is the rule for all creatures (designed), and so is that two are left out: Ground Pound,
+    whose first hit comes 0.2 s after its telegraph, and Hurl Shard Boulder, which hits 2.1 s after its telegraph, but has
+    a visual effect at the start of its cast that `unwarned?/1` counts as a hit. The Embryo's Ethereal Emission hits
+    0.25 s after its telegraph, but the recording shows its circle, so its record names it (`unwarned`) and it is cast:
+    reference.
+  - Designed: that the Failed Experiment grows again in its next fight when it has left one and is whole again, and that a
+    Rumbleclaw it is casting goes on as it grows.
   - Not known: the event's table has three rows for the last wave as for the others, which fits a third group; it had not
     come 25.4 s after the wave began, when the recording's holdout was won, so there is none here.
   Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.PathHoldout` (`won_by_boss?/2`),
