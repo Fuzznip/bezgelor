@@ -306,14 +306,13 @@ defmodule BezgelorWorld.Housing.HouseFloorTest do
     {_, state} = go_home(ctx.state, ctx.rid, @spacious_chua)
     state = enter_world(state)
     assert door_of(@spacious_chua) == door_of(@cozy_chua)
-    assert [%{guid: g1}, %{guid: g2}] = report(state, ctx.rid, @spacious_chua).housing.doors
+    assert [%{guids: [_, _] = g1}, %{guids: [_, _] = g2}] = report(state, ctx.rid, @spacious_chua).housing.doors
 
     {_, state} = Commands.run(["plug", "0", "#{@cozy_chua}"], state)
     zone = zone_state(state)
     assert zone.housing.residence.plots[0].plug_item_id == @cozy_chua
     assert zone.housing[:doors] in [nil, []]
-    refute Map.has_key?(zone.zone_creatures.creatures, g1)
-    refute Map.has_key?(zone.zone_creatures.creatures, g2)
+    for guid <- g1 ++ g2, do: refute(Map.has_key?(zone.zone_creatures.creatures, guid))
     wait_until(fn -> zone_state(state).housing.residence.plots[0].build_state == 4 end, 3_000)
 
     report(state, ctx.rid, @cozy_chua)
