@@ -66,6 +66,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   }
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Progress.Reputation
   alias BezgelorWorld.Quest.UnservedDailies
   alias BezgelorWorld.Rewards.RotationEssence
   alias BezgelorWorld.Tradeskills.WorkOrders
@@ -1487,7 +1488,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
          :ok <- check_achieved(quest),
          :ok <- check_receiver(info, communicator, ctx),
          :ok <- check_order_items(info, quest, ctx),
-         {:ok, reward_events} <- rewards(info, reward) do
+         {:ok, reward_events} <- rewards(info, reward, ctx) do
       # Pushed items, and the items CollectItem objectives gathered for the
       # receiver (a design: NexusForever doesn't take them; quests ask for them
       # to be brought, and they're quest items).
@@ -1599,7 +1600,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
 
   # Unchosen rewards (Flags 0) always, the chosen one if any, then experience
   # and money (NexusForever RewardQuest).
-  defp rewards(info, reward) do
+  defp rewards(info, reward, ctx) do
     fixed =
       info.rewards
       |> Map.values()
@@ -1617,15 +1618,16 @@ defmodule BezgelorWorld.Quest.QuestLog do
       entries = Enum.flat_map(fixed ++ chosen, &reward_entry(&1, info.id))
       xp = Info.reward_experience(info)
       money = Info.reward_money(info)
+      side = Map.get(ctx, :faction)
+
+      reputations =
+        info |> Info.reward_reputations() |> Reputation.own_side(side) |> Reputation.with_main_share(side)
 
       {:ok,
        entries ++
          if(xp != 0, do: [{:xp, xp, @exp_reason_quest}], else: []) ++
          if(money != 0, do: [{:currency, @currency_credits, money}], else: []) ++
-         for(
-           {faction, amount} <- Info.reward_reputations(info),
-           do: {:reputation, faction, amount}
-         )}
+         for({faction, amount} <- reputations, do: {:reputation, faction, amount})}
     end
   end
 

@@ -12646,13 +12646,170 @@
    "world_id": 22,
    "creature_id": 57065,
    "entity_type": 10,
+   "quest_checklist_idx": 5,
    "position": [
-    -2976.863,
+    -3568.113,
+    -876.684,
+    -578.303
+   ],
+   "rotation": [
+    -0.303249,
+    0.0,
+    0.0
+   ],
+   "area_id": 2193,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 6 of 8 (WorldLocation2 44244): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 7,
+   "position": [
+    -3491.186,
+    -883.536,
+    -1049.916
+   ],
+   "rotation": [
+    -2.565499,
+    0.0,
+    0.0
+   ],
+   "area_id": 2193,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 8 of 8 (WorldLocation2 45895): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    -3420.041,
+    -889.19,
+    -741.834
+   ],
+   "rotation": [
+    1.154282,
+    0.0,
+    0.0
+   ],
+   "area_id": 2193,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 3 of 8 (WorldLocation2 44241): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 1,
+   "position": [
+    -3321.334,
+    -899.086,
+    -1023.376
+   ],
+   "rotation": [
+    -1.129366,
+    0.0,
+    0.0
+   ],
+   "area_id": 2192,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 2 of 8 (WorldLocation2 44240): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 4,
+   "position": [
+    -3261.35,
+    -887.798,
+    -1170.186
+   ],
+   "rotation": [
+    1.861951,
+    0.0,
+    0.0
+   ],
+   "area_id": 2192,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 5 of 8 (WorldLocation2 44243): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 3,
+   "position": [
+    -3195.741,
+    -911.571,
+    -713.841
+   ],
+   "rotation": [
+    -1.576367,
+    0.0,
+    0.0
+   ],
+   "area_id": 2195,
+   "display_info": 27450,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9368,
+   "role": "activate",
+   "basis": "objective 17863 QuestDirection 2019 entry 4 of 8 (WorldLocation2 44242): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 57065,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    -2973.863,
     -894.807,
     -1137.04
    ],
    "rotation": [
-    0.0,
+    2.077469,
     0.0,
     0.0
    ],
@@ -12664,24 +12821,25 @@
    "respawn_time_ms": 60000,
    "quest_id": 9368,
    "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
+   "basis": "objective 17863 QuestDirection 2019 entry 1 of 8 (WorldLocation2 44239): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
    "creature_id": 57065,
    "entity_type": 10,
+   "quest_checklist_idx": 6,
    "position": [
-    -2975.985,
-    -894.807,
-    -1139.161
+    -2892.216,
+    -903.81,
+    -868.587
    ],
    "rotation": [
-    0.0,
+    1.116241,
     0.0,
     0.0
    ],
-   "area_id": 2192,
+   "area_id": 2194,
    "display_info": 27450,
    "faction1": 170,
    "faction2": 170,
@@ -12689,158 +12847,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 9368,
    "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2975.985,
-    -894.807,
-    -1134.918
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2973.863,
-    -894.807,
-    -1140.04
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2973.863,
-    -894.807,
-    -1134.04
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2971.742,
-    -894.807,
-    -1139.161
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2971.742,
-    -894.807,
-    -1134.918
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 57065,
-   "entity_type": 10,
-   "position": [
-    -2970.863,
-    -894.807,
-    -1137.04
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2192,
-   "display_info": 27450,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9368,
-   "role": "activate",
-   "basis": "objective 17863 has no marker: QuestDirection 2019 entry 3146, WorldLocation2 44239 (activate of 8)",
-   "provenance": "derived"
+   "basis": "objective 17863 QuestDirection 2019 entry 7 of 8 (WorldLocation2 44245): where Jabbithole's users saw the Illium Tour Holoprojectors (https://datacube.nexus, creature 2817)",
+   "provenance": "reference"
   },
   {
    "world_id": 22,
@@ -25375,9 +25383,10 @@
    "world_id": 51,
    "creature_id": 20201,
    "entity_type": 10,
+   "quest_checklist_idx": 0,
    "position": [
-    5087.425,
-    -954.259,
+    5084.425,
+    -953.634,
     -67.11
    ],
    "rotation": [
@@ -25393,17 +25402,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 5118,
    "role": "activate",
-   "basis": "objective 7341 has no marker: QuestDirection 507 entry 974, WorldLocation2 14962 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 7341 QuestDirection 507 entry 1 of 5 (WorldLocation2 14962): where Jabbithole's users saw the Soul Sprouts (https://datacube.nexus, creature 158)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 20203,
    "entity_type": 10,
+   "quest_checklist_idx": 1,
    "position": [
-    5085.352,
-    -952.891,
-    -64.257
+    5095.585,
+    -961.8,
+    70.32
    ],
    "rotation": [
     0.0,
@@ -25418,17 +25428,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 5118,
    "role": "activate",
-   "basis": "objective 7341 has no marker: QuestDirection 507 entry 974, WorldLocation2 14962 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 7341 QuestDirection 507 entry 2 of 5 (WorldLocation2 14963): where Jabbithole's users saw the Soul Sprouts (https://datacube.nexus, creature 158)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 20204,
    "entity_type": 10,
+   "quest_checklist_idx": 2,
    "position": [
-    5081.998,
-    -952.63,
-    -65.347
+    5071.971,
+    -940.972,
+    -182.96
    ],
    "rotation": [
     0.0,
@@ -25443,17 +25454,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 5118,
    "role": "activate",
-   "basis": "objective 7341 has no marker: QuestDirection 507 entry 974, WorldLocation2 14962 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 7341 QuestDirection 507 entry 3 of 5 (WorldLocation2 14964): where Jabbithole's users saw the Soul Sprouts (https://datacube.nexus, creature 158)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 20205,
    "entity_type": 10,
+   "quest_checklist_idx": 3,
    "position": [
-    5081.998,
-    -953.609,
-    -68.874
+    4882.716,
+    -938.199,
+    -58.612
    ],
    "rotation": [
     0.0,
@@ -25468,17 +25480,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 5118,
    "role": "activate",
-   "basis": "objective 7341 has no marker: QuestDirection 507 entry 974, WorldLocation2 14962 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 7341 QuestDirection 507 entry 4 of 5 (WorldLocation2 14965): where Jabbithole's users saw the Soul Sprouts (https://datacube.nexus, creature 158)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
    "creature_id": 20206,
    "entity_type": 10,
+   "quest_checklist_idx": 4,
    "position": [
-    5085.352,
-    -954.543,
-    -69.964
+    4926.722,
+    -940.169,
+    -201.46
    ],
    "rotation": [
     0.0,
@@ -25493,8 +25506,8 @@
    "respawn_time_ms": 60000,
    "quest_id": 5118,
    "role": "activate",
-   "basis": "objective 7341 has no marker: QuestDirection 507 entry 974, WorldLocation2 14962 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 7341 QuestDirection 507 entry 5 of 5 (WorldLocation2 14966): where Jabbithole's users saw the Soul Sprouts (https://datacube.nexus, creature 158)",
+   "provenance": "reference"
   },
   {
    "world_id": 51,
@@ -47948,10 +47961,11 @@
    "world_id": 1061,
    "creature_id": 38196,
    "entity_type": 10,
+   "quest_checklist_idx": 4,
    "position": [
-    3211.564,
-    -953.125,
-    429.652
+    3122.814,
+    -953.092,
+    445.496
    ],
    "rotation": [
     0.0,
@@ -47966,17 +47980,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 7663,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 14025 (marker WorldLocation2 32634)",
-   "provenance": "derived"
+   "basis": "objective 14025 QuestDirection 351 entry 5 of 5 (WorldLocation2 30346): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 38196,
    "entity_type": 10,
+   "quest_checklist_idx": 3,
    "position": [
-    3211.564,
-    -952.679,
-    408.867
+    3166.522,
+    -953.058,
+    344.016
    ],
    "rotation": [
     0.0,
@@ -47991,17 +48006,18 @@
    "respawn_time_ms": 60000,
    "quest_id": 7663,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 14025 (marker WorldLocation2 32634)",
-   "provenance": "derived"
+   "basis": "objective 14025 QuestDirection 351 entry 4 of 5 (WorldLocation2 30347): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 38196,
    "entity_type": 10,
+   "quest_checklist_idx": 1,
    "position": [
-    3229.564,
-    -952.973,
-    419.26
+    3200.574,
+    -952.967,
+    402.022
    ],
    "rotation": [
     0.0,
@@ -48016,8 +48032,60 @@
    "respawn_time_ms": 60000,
    "quest_id": 7663,
    "role": "activate",
-   "basis": "objective 14025 marker WorldLocation2 32634 (activate of 3)",
-   "provenance": "derived"
+   "basis": "objective 14025 QuestDirection 351 entry 2 of 5 (WorldLocation2 30350): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38196,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    3220.186,
+    -952.501,
+    354.363
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4223,
+   "display_info": 24366,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7663,
+   "role": "activate",
+   "basis": "objective 14025 QuestDirection 351 entry 3 of 5 (WorldLocation2 30348): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 38196,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    3243.514,
+    -954.273,
+    460.06
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4223,
+   "display_info": 24366,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 7663,
+   "role": "activate",
+   "basis": "objective 14025 QuestDirection 351 entry 1 of 5 (WorldLocation2 30351): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -50067,13 +50135,14 @@
    "world_id": 1061,
    "creature_id": 40231,
    "entity_type": 10,
+   "quest_checklist_idx": 3,
    "position": [
-    734.517,
-    -928.669,
-    154.328
+    654.154,
+    -907.022,
+    200.18
    ],
    "rotation": [
-    0.0,
+    2.577235,
     0.0,
     0.0
    ],
@@ -50085,20 +50154,21 @@
    "respawn_time_ms": 60000,
    "quest_id": 8053,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 14570 (marker WorldLocation2 32627)",
-   "provenance": "derived"
+   "basis": "objective 14570 QuestDirection 405 entry 4 of 5 (WorldLocation2 32324): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 40231,
    "entity_type": 10,
+   "quest_checklist_idx": 4,
    "position": [
-    734.517,
-    -927.713,
-    175.112
+    668.465,
+    -899.278,
+    265.311
    ],
    "rotation": [
-    0.0,
+    2.577235,
     0.0,
     0.0
    ],
@@ -50110,20 +50180,21 @@
    "respawn_time_ms": 60000,
    "quest_id": 8053,
    "role": "activate",
-   "basis": "top-up to count 3 for objective 14570 (marker WorldLocation2 32627)",
-   "provenance": "derived"
+   "basis": "objective 14570 QuestDirection 405 entry 5 of 5 (WorldLocation2 32329): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 40231,
    "entity_type": 10,
+   "quest_checklist_idx": 1,
    "position": [
-    752.517,
-    -929.612,
-    164.72
+    687.089,
+    -926.121,
+    73.585
    ],
    "rotation": [
-    0.0,
+    2.577235,
     0.0,
     0.0
    ],
@@ -50135,8 +50206,60 @@
    "respawn_time_ms": 60000,
    "quest_id": 8053,
    "role": "activate",
-   "basis": "objective 14570 marker WorldLocation2 32627 (activate of 3)",
-   "provenance": "derived"
+   "basis": "objective 14570 QuestDirection 405 entry 2 of 5 (WorldLocation2 32314): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40231,
+   "entity_type": 10,
+   "quest_checklist_idx": 0,
+   "position": [
+    778.702,
+    -929.479,
+    67.785
+   ],
+   "rotation": [
+    2.577235,
+    0.0,
+    0.0
+   ],
+   "area_id": 4224,
+   "display_info": 24366,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8053,
+   "role": "activate",
+   "basis": "objective 14570 QuestDirection 405 entry 1 of 5 (WorldLocation2 32309): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 40231,
+   "entity_type": 10,
+   "quest_checklist_idx": 2,
+   "position": [
+    795.462,
+    -931.628,
+    217.136
+   ],
+   "rotation": [
+    2.577235,
+    0.0,
+    0.0
+   ],
+   "area_id": 4224,
+   "display_info": 24366,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8053,
+   "role": "activate",
+   "basis": "objective 14570 QuestDirection 405 entry 3 of 5 (WorldLocation2 32319): where Jabbithole's users saw the Drop Spots (https://datacube.nexus, creature 12725)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -58589,10 +58712,11 @@
    "world_id": 1061,
    "creature_id": 70247,
    "entity_type": 8,
+   "quest_checklist_idx": 4,
    "position": [
-    4455.012,
-    -985.295,
-    -4038.671
+    4490.171,
+    -954.004,
+    -4019.313
    ],
    "rotation": [
     0.0,
@@ -58604,45 +58728,22 @@
    "faction1": 219,
    "faction2": 219,
    "level": 1,
-   "respawn_time_ms": 60000,
+   "respawn_time_ms": 1800000,
    "quest_id": 9958,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 19003 (marker WorldLocation2 49881)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 70247,
-   "entity_type": 8,
-   "position": [
-    4476.721,
-    -979.815,
-    -4031.617
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 3019,
-   "display_info": 24207,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9958,
-   "role": "activate",
-   "basis": "objective 19003 marker WorldLocation2 49881 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 19003 QuestDirection 2405 entry 5 of 5 (WorldLocation2 49880): where Jabbithole's users saw Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)",
+   "provenance": "reference",
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 70248,
    "entity_type": 8,
+   "quest_checklist_idx": 1,
    "position": [
-    4468.429,
-    -984.68,
-    -4043.03
+    4322.707,
+    -956.896,
+    -4013.478
    ],
    "rotation": [
     0.0,
@@ -58654,20 +58755,22 @@
    "faction1": 219,
    "faction2": 219,
    "level": 1,
-   "respawn_time_ms": 60000,
+   "respawn_time_ms": 1800000,
    "quest_id": 9958,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 19003 (marker WorldLocation2 49881)",
-   "provenance": "derived"
+   "basis": "objective 19003 QuestDirection 2405 entry 2 of 5 (WorldLocation2 49878): where Jabbithole's users saw Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)",
+   "provenance": "reference",
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 70248,
    "entity_type": 8,
+   "quest_checklist_idx": 0,
    "position": [
-    4468.429,
-    -983.491,
-    -4020.205
+    4382.185,
+    -949.58,
+    -3955.186
    ],
    "rotation": [
     0.0,
@@ -58679,20 +58782,22 @@
    "faction1": 219,
    "faction2": 219,
    "level": 1,
-   "respawn_time_ms": 60000,
+   "respawn_time_ms": 1800000,
    "quest_id": 9958,
    "role": "activate",
-   "basis": "objective 19003 marker WorldLocation2 49881 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 19003 QuestDirection 2405 entry 1 of 5 (WorldLocation2 49801): where Jabbithole's users saw Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)",
+   "provenance": "reference",
+   "keep_height": true
   },
   {
    "world_id": 1061,
    "creature_id": 70249,
    "entity_type": 8,
+   "quest_checklist_idx": 2,
    "position": [
-    4455.012,
-    -985.153,
-    -4024.564
+    4554.593,
+    -951.499,
+    -3992.354
    ],
    "rotation": [
     0.0,
@@ -58704,11 +58809,39 @@
    "faction1": 219,
    "faction2": 219,
    "level": 1,
-   "respawn_time_ms": 60000,
+   "respawn_time_ms": 1800000,
    "quest_id": 9958,
    "role": "activate",
-   "basis": "objective 19003 marker WorldLocation2 49881 (activate of 5)",
-   "provenance": "derived"
+   "basis": "objective 19003 QuestDirection 2405 entry 3 of 5 (WorldLocation2 49823): where Jabbithole's users saw Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)",
+   "provenance": "reference",
+   "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 70249,
+   "entity_type": 8,
+   "quest_checklist_idx": 3,
+   "position": [
+    4580.648,
+    -967.965,
+    -4065.719
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3019,
+   "display_info": 24206,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 1800000,
+   "quest_id": 9958,
+   "role": "activate",
+   "basis": "objective 19003 QuestDirection 2405 entry 4 of 5 (WorldLocation2 49879): where Jabbithole's users saw Gizmo's parts (#3491; https://datacube.nexus, creatures 31189, 31178 and 31183)",
+   "provenance": "reference",
+   "keep_height": true
   },
   {
    "world_id": 1061,

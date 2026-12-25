@@ -15,6 +15,7 @@ spell (781). An AMP in the active set has its augment spell on the player as a l
 | UnitPropertyModifier 135 `FocusCostModifier` | 9 (-0.02 per rank) | what spells cost in Focus | **not read** | **applied**: Focus costs times the property |
 | UnitPropertyModifier 162 `HealingMultiplierOutgoing` | 2 (x1.01) | what a Heal restores, by the healer | **not read** | **applied** |
 | UnitPropertyModifier 163 `HealingMultiplierIncoming` | 4 (+0.02, +0.1) | what a Heal restores, to the healed unit | **not read** | **applied** |
+| UnitPropertyModifier 111 `HealToShieldConversion` | 1 (+0.2, Reserve Power) | the share of a Heal its target takes as shield | **not read** | **applied** |
 | UnitPropertyModifier 165 `CCDurationModifier` | 18 (-0.05 per rank) | crowd-control duration | not read | **applied** (1.1.3): the CC the holder suffers, with CC resilience (`Spell.CCResilience`) |
 | UnitPropertyModifier 117 `SpellMechanicEnergyRegenOrDecayMultiplier` | 1 (-0.2) | a class resource's decay | not read | not read (needs a decision) |
 | UnitPropertyModifier 138, 139, 140 `DamageDealtMultiplier` Melee, Ranged, Spell | 3 | damage dealt, by weapon kind | not read (the calculator reads 141 to 143 only) | not read (needs a decision) |
@@ -43,9 +44,13 @@ say what it is. The client shows 135 as a percentage in its Character window (`C
   vitals are not scaled: the property's name says Focus and no table says it reaches the class resources.
 * **Healing (162, 163).** What a Heal effect restores is multiplied by the healer's 162 and the healed unit's 163 after the
   crit. Shield heals (HealShields) and absorbs are left alone.
+* **Heal to shield (111).** Reserve Power (AMP 61, augment 59165, row 141838) gives a Warrior 0.2; the rule is its tooltip's
+  (text 530923). That share of each Heal, of its Multi-Heal and of each tick of a heal over time goes to the player's shield
+  as far as the shield has room, and the rest stays health. Test: `test/combat/heal_to_shield_conversion_test.exs`.
 
-All three are the identity at the 1.0 default, so a character with none of these AMPs casts as before. Where: `Spell.Caster`
-(`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`, `Spell.DamageCalculator.heal/4`. Tests:
+The multipliers change nothing at their default of 1.0, nor does 111 at its default of 0, so a character with none of these
+AMPs casts and is healed as before. Where: `Spell.Caster` (`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`,
+`Spell.DamageCalculator.heal/4`, for 111 `Spell.SupportEffects` (`heal_to_shield/3`). Tests:
 `test/spell/amp_property_effects_test.exs` (the calculation; 7 of its 9 fail without the change, the other two are the
 identity controls) and `test/e2e/amp_spell_modifiers_session_test.exs` (over the wire: a level 15 Warrior with AMPs 95 to 97
 casts Atomic Surge and is told 17000; without them 20000).

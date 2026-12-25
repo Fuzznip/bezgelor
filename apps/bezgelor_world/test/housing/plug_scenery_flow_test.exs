@@ -588,6 +588,26 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     wait_until(fn -> count.(hostile) == 0 end, 6_000)
   end
 
+  test "two Bot Workshops: a player has one construct, for the whole of its time", %{
+    owner: owner,
+    state: state
+  } do
+    home = home_with(state, owner, 266, 2, @large_plot)
+    %{station: station, friendly: friendly} = BotWorkshop.units()
+    {_, _} = Commands.run(["plug", "6", "266", "2"], home.state)
+    other = fn -> Enum.find(nodes(home.key, 6), &(&1.creature_id == station)) end
+    wait_until(fn -> other.() != nil end, 4_000)
+    count = fn -> length(units(home, friendly)) end
+
+    answer(home, node(home, station), 1)
+    wait_until(fn -> count.() == 1 end, 4_000)
+    answer(home, other.(), 1)
+    Process.sleep(300)
+
+    assert count.() == 1,
+           "the second workshop gave another construct, which goes when the first one's time is up"
+  end
+
   test "the Spiderbot Disguise, which shows no buff icon, brings a button that takes it off, and does not last in a fight", %{
     owner: owner,
     state: state

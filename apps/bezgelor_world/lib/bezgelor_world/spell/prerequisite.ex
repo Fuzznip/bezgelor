@@ -232,11 +232,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Other ids stay unhandled. The client's own check fails this type, so the server decides.
 
     * 27 InTriggerVolume ("You are out of bounds") - the player is in the trigger volume `value` (Equal), or
-      is not (NotEqual). The server has no volumes, so it answers for five alone. Four are read as a zone
+      is not (NotEqual). The server has no volumes, so it answers for six alone. Four are read as a zone
       (`@volume_zones`): 8222 and 8457, the boost zones of Snowblower Stoppage in Illium and Thayd, as the zone the
       same rows name beside them, 8011, the bounds of the rowsdower of "Crafty Critter", as Southern Wilderrun,
       and 5467, the jetpack of Mutually Assured Destruction, as the Blasted Fields (a guess).
-      7863, the field of a housing challenge, is read as "in a residence" (`@volume_worlds`).
+      7863, the field of a housing challenge, and 7546, the Corrupted Laboratory's, are read as "in a residence"
+      (`@volume_worlds`).
       Every other volume stays unhandled, and so does the type for `handled?/1`.
 
     * 27's other volumes, 160 Challenge160 and 293 Unknown293 stay unhandled (see the
@@ -330,7 +331,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # housing challenge, which two rows name (35630, 35816), for the Jet Boost of its suit. The residences are one world,
   # and the challenge's script takes the suit off a player who leaves the field
   # (`BezgelorWorld.Scripts.Housing.PriceOfCleanEnergy`).
-  @volume_worlds %{7_863 => 1_229}
+  # 7546 is the Corrupted Laboratory's: one row names it (32920), for its sky to stay (Spell4 73141) beside the step of
+  # its quest, and its script says when the sky comes and goes (`BezgelorWorld.Scripts.Housing.CorruptedLaboratory`).
+  @volume_worlds %{7_863 => 1_229, 7_546 => 1_229}
   @type_random_percent 37
   @type_quest_objective 68
   @type_spell_effect 102

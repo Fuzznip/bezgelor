@@ -5,7 +5,8 @@ defmodule BezgelorWorld.Zone.HousingRooms do
 
   * `used/3`: a player used the unit outside (`:room_door`) or the one in the room (`:room_exit`) and goes to
     the other: the same instance, so the zone tells the player's connection to teleport, as for the house's
-    door (`BezgelorWorld.Zone.HousingDoors`).
+    door (`BezgelorWorld.Zone.HousingDoors`), and into the room's own WorldZone (the casino's, the cellar's), out of it
+    into the plot's.
   * `put_out/4`: the plug of a plot goes (removed, replaced or out of upkeep), and its units with it: the
     players in its room are put at the residence's entrance.
   * `plot_of/2`: the plot whose room a place is in.
@@ -31,8 +32,10 @@ defmodule BezgelorWorld.Zone.HousingRooms do
          true <- Interaction.within_reach?(from, at),
          %{character: character, connection: connection} <- state.player_info[guid],
          %{} = room <- Plugs.room(plug, facing(r, index)) do
-      {action, arrival} =
-        if kind == :room_door, do: {:enter, room.inside}, else: {:leave, room.outside}
+      {action, arrival, zone_id} =
+        if kind == :room_door,
+          do: {:enter, room.inside, Map.get(room, :zone)},
+          else: {:leave, room.outside, BezgelorWorld.Housing.entrance(r).zone_id}
 
       Logger.info(
         "[Housing] #{character.name} uses the door of plug #{plug} on plot #{index} (#{action})",
@@ -44,7 +47,7 @@ defmodule BezgelorWorld.Zone.HousingRooms do
         plug_item_id: plug
       })
 
-      send(connection, {:teleport_to, place(state, r, index, arrival)})
+      send(connection, {:teleport_to, place(state, r, index, arrival, zone_id)})
     end
 
     state
@@ -52,14 +55,14 @@ defmodule BezgelorWorld.Zone.HousingRooms do
 
   def used(state, _guid, _unit_id), do: state
 
-  defp place(state, r, index, {{dx, dy, dz}, yaw}) do
+  defp place(state, r, index, {{dx, dy, dz}, yaw}, zone_id) do
     {ax, ay, az} = Plugs.anchor(r.property_info_id, index)
 
     %{
       world_id: state.zone_id,
       position: {ax + dx, ay + dy, az + dz},
       rotation: {yaw, 0.0, 0.0},
-      zone_id: nil
+      zone_id: zone_id
     }
   end
 

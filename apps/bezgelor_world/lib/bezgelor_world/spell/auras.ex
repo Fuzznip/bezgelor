@@ -25,8 +25,9 @@ defmodule BezgelorWorld.Spell.Auras do
       upgraded Bolster also counts per caster, as its cast gate does, and
       keeps its applications on separate timers. Other spells replace an
       earlier application of the same spell and, with a cap above 1, carry
-      one more stack (up to the cap; the client shows the count,
-      ServerSpellBuffsUpdate). With a cap above 1, a spell that does
+      one more stack, or as many as the new one brings (`:stacks`, a Proxy
+      row's dataBits09), up to the cap; the client shows the count
+      (ServerSpellBuffsUpdate). With a cap above 1, a spell that does
       nothing but change its target's size (Build Snowlopp) keeps an
       application for each cast instead: the client multiplies the unit's
       size when a cast lands (0x1405d8c60) and divides it again when that
@@ -202,14 +203,16 @@ defmodule BezgelorWorld.Spell.Auras do
         do: {[], candidates},
         else: Enum.split_with(candidates, &(&1.spell4_id == aura.spell4_id))
 
-    added = [{:added, aura}] ++ stack_event(aura, stack_count)
+    # The stacks this cast brings: usually one, more when the Proxy row that cast it says so (Steadfast's 3).
+    aura = %{aura | stacks: stack_count || min(aura.stacks, max(rule.cap, 1))}
+    added = [{:added, aura}] ++ stack_event(aura, aura.stacks)
 
     cond do
       same != [] ->
         stacks =
           stack_count ||
             if rule.cap > 1,
-              do: min((same |> Enum.map(& &1.stacks) |> Enum.max()) + 1, rule.cap),
+              do: min((same |> Enum.map(& &1.stacks) |> Enum.max()) + aura.stacks, rule.cap),
               else: 1
 
         {auras, removed} = drop(auras, same, :replaced)
