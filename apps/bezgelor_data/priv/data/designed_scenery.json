@@ -10868,7 +10868,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5500,
    "role": "scenery",
-   "basis": "The captive in the cage of 'Pell Interrogation' (5500, Galeras; GitHub #3443). No capture has it. A recording of the quest (https://www.youtube.com/watch?v=zleXBuwP5eE&t=388, 2014) shows it under the name Thundercall Windrunner, a friend, in the lit cage: Creature2 16600 is the only Thundercall Wind-Runner. It stands in the middle of the captured cage (16853), on the cage's floor.",
+   "basis": "The captive in the cage of 'Pell Interrogation' (5500, Galeras; GitHub #3443). No capture has it. A recording of the quest (https://www.youtube.com/watch?v=zleXBuwP5eE&t=388, 2014) shows it under the name Thundercall Windrunner, a friend, in the lit cage: Creature2 16600 is the only Thundercall Wind-Runner. It stands in the middle of the captured cage (16853), on the cage's floor: 0.65 m above the cage's own height, set by eye.",
    "provenance": "reference",
    "keep_height": true
   }

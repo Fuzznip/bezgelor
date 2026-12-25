@@ -19636,7 +19636,7 @@
    "faction1": 171,
    "faction2": 171,
    "level": 18,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 4509,
    "role": "giver",
    "basis": "quest 4509 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12330), after quest 4510; corrected by hand: stands on the captured earlier copy (16594) and turned as it is: a recording has one Armin, on one spot before and after 'Taken Away' (#3443)",

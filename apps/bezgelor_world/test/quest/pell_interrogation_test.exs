@@ -10,6 +10,7 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
 
   alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Quest.{MemoryStore, QuestLog}
+  alias BezgelorWorld.Script.Registry
   alias BezgelorWorld.Scripts.CaptivePell
 
   @moduletag timeout: 300_000
@@ -24,13 +25,17 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
   @units [@empty_cage, @cage, @captive, @armin, @later_armin]
   # Where the player of report 3812 stood.
   @reporter {5615.9, -1013.0, -2432.0}
+  @at_the_cage {5622.0, -1012.9, -2453.4}
 
   setup_all do
     zone =
       start_zone(
         world_id: 51,
         instance_id: 934_000 + System.unique_integer([:positive]),
-        scripts: [{:creature, @captive, CaptivePell, nil}],
+        scripts: [
+          {:creature, @captive, CaptivePell, nil},
+          {:quest, @quest, CaptivePell.Taken, nil}
+        ],
         load_timeout: 240_000
       )
 
@@ -57,6 +62,8 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
 
     assert later.entity.position == armin.entity.position
     assert later.entity.rotation == armin.entity.rotation
+    # A Dominion player can kill him, and the other copy is hidden from who needs him.
+    assert later.spawn_def.respawn_time_ms > 0
   end
 
   test "the camp changes as Taken Away is achieved, and stays so", %{zone: zone} do
@@ -90,21 +97,41 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
     assert seen(zone, guid) == Enum.sort([@cage, @captive, @later_armin])
   end
 
-  test "the captive rants every 15 s, in a bubble, at those who see it", %{zone: zone} do
+  test "a line every 15 s, in a bubble, for those who see the captive", %{zone: zone} do
+    every = {:timer, :rant, 15_000}
+    assert CaptivePell.on_load(nil) == [every]
+    assert [{:say, :self, {:line, id}}, ^every] = CaptivePell.on_timer(:rant, nil, nil)
+    assert id in CaptivePell.lines()
+
+    captive = quiet(zone)
     player(zone, [{@taken_away, :completed}])
-    [%{entity: %{guid: captive}}] = units(zone, @captive)
-
-    {first, at} = await_line(captive)
-    {second, later} = await_line(captive)
-    assert first in CaptivePell.lines() and second in CaptivePell.lines()
-    assert_in_delta later - at, 15_000, 1_000
-
-    # Another player at the same place, whose cage is still empty, hears nothing.
+    # Another player at the same place, whose cage is still empty.
     test = self()
     other = connection(spawn_link(fn -> relay(test, captive) end))
     enter(zone, other, id: character([]), position: @reporter, character: [level: 19])
-    await_line(captive)
+
+    trigger(zone, "CaptivePell", :on_timer, [:rant, nil])
+    assert await_line(captive) in CaptivePell.lines()
     refute_receive :heard_by_the_other, 1_000
+  end
+
+  test "it answers a player who takes the quest at the cage, and nobody farther off", %{
+    zone: zone
+  } do
+    captive = quiet(zone)
+    id = character([{@taken_away, :completed}])
+    guid = enter(zone, connection(), id: id, position: @at_the_cage, character: [level: 19])
+    Instance.quest_accept(zone, guid, @quest)
+    assert await_line(captive) in CaptivePell.lines()
+
+    # Who comes in with the quest in the log, out of the cage's reach.
+    player(zone, [{@taken_away, :completed}, {@quest, :achieved}])
+    refute_receive {:sent, :server_story_text_unit, _, _}, 1_000
+  end
+
+  test "both scripts are bound" do
+    assert [{CaptivePell, _}] = Registry.lookup(:creature, @captive)
+    assert Enum.any?(Registry.lookup(:quest, @quest), &match?({CaptivePell.Taken, _}, &1))
   end
 
   test "its three lines are the client's" do
@@ -115,6 +142,14 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
              "We've learned the secrets of Veiled Canyon!",
              "Stormtalon will be released!"
            ]
+  end
+
+  # The captive's id, its own timer held: it speaks when the test has it speak.
+  defp quiet(zone) do
+    %{id: script} = script(zone, "CaptivePell")
+    hold_timers(zone, script)
+    [%{entity: %{guid: captive}}] = units(zone, @captive)
+    captive
   end
 
   defp units(zone, creature_id), do: creatures_of(zone, creature_id, @reporter, 60.0)
@@ -160,16 +195,16 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
 
   defp state(id), do: id |> MemoryStore.dump() |> get_in([:quests, @quest, :state])
 
-  # The next bubble of `unit`: its text and when it came.
+  # The next bubble of `unit`: its text.
   defp await_line(unit) do
     receive do
       {:sent, :server_story_text_unit, data, _} ->
         case line(data) do
-          {^unit, text_id} -> {text_id, System.monotonic_time(:millisecond)}
+          {^unit, text_id} -> text_id
           _ -> await_line(unit)
         end
     after
-      20_000 -> flunk("no line within 20 s")
+      5_000 -> flunk("no line within 5 s")
     end
   end
 

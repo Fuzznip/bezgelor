@@ -642,8 +642,9 @@ PLACED_ELSEWHERE |= {(1061, 59879, 8094)}
 PLACED_ELSEWHERE_AT = {(1061, 40081, 8044, (1660.714, -698.906))}
 
 # People to speak with who come back when they are killed (NPCs do not otherwise): the six who may lead the band of "Fallen
-# Stars" (9618, 9621), and the camps of the ooze quests (7964, 8044), where Furlo Gre and Vessa take the quest in. A player of the other faction's quest sees them too, and can kill them.
-RESPAWNING_NPCS = {63620, 64909, 64914, 65070, 65072, 65074, 39135, 39136, 40080, 40081}
+# Stars" (9618, 9621), and the camps of the ooze quests (7964, 8044), where Furlo Gre and Vessa take the quest in,
+# and the later Lead Scientist Armin (16814), whose earlier copy is out of view of those who need him. A player of the other faction's quest sees them too, and can kill them.
+RESPAWNING_NPCS = {63620, 64909, 64914, 65070, 65072, 65074, 39135, 39136, 40080, 40081, 16814}
 
 # Units that walk a spline of the client's (Spline2), as captured spawns do: (world, creature, quest) -> (spline, client
 # spline mode, pace in m/s, why).

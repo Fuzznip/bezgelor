@@ -143,7 +143,8 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   second copy (16814, "Phase 2") instead of the first (16594). None of the five has a gate of its own. In a
   recording of the retail quest (https://www.youtube.com/watch?v=zleXBuwP5eE&t=343) the cage is lit before 4508 is
   handed in, and still after 5500 is. The gate is prerequisite 6956, 4508 achieved or completed; that Armin changes
-  with the cage is our reading: 16814 also takes 4508 in (GitHub #3443).
+  with the cage is our reading: the one who takes 4508 in gives 4510 in the same talk (5:49), as only 16814 does
+  (GitHub #3443).
 
   A copy spawned for one player (`only_for`) is not gated: it is shown to that player whatever its creature's gate.
 
