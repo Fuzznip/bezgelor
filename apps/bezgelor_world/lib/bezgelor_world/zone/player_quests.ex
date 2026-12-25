@@ -981,8 +981,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp creature_event(info, {kind, creature_id} = event, unit_key, checklist_bit) do
     groups = MapSet.new(Relations.target_groups(creature_id))
 
+    # (A step whose item the use leaves as loot moves at the pickup: `use_drops/3`, `virtual_looted/4`.)
     match? = fn quest_id, o ->
-      ObjectiveRules.matches?(o, event, groups) and imbuement_worn?(info, quest_id)
+      ObjectiveRules.matches?(o, event, groups) and imbuement_worn?(info, quest_id) and
+        not (kind == :activate and KillDrops.use_leaves?(o, creature_id))
     end
 
     {info, out} = credit_unit(info, kind, creature_id, match?, unit_key, checklist_bit)
@@ -3017,6 +3019,36 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           do: o
 
     for o <- Enum.uniq_by(wanted, & &1.data), pieces <- KillDrops.bags(o, creature_id), do: {o.data, pieces}
+  end
+
+  @doc """
+  What the use of the unit (`creature_id`, `unit_key`) leaves for the player to pick up, `{virtual item, pieces}` a bag:
+  for each active step of their accepted quests whose item that unit holds (`KillDrops.use_leaves?/2`) and that has not
+  had this unit yet. `use_dropped/3` records the use.
+  """
+  @spec use_drops(map(), non_neg_integer(), term()) :: [{non_neg_integer(), pos_integer()}]
+  def use_drops(info, creature_id, unit_key) do
+    log = log(info)
+
+    wanted =
+      for {quest, info_q} <- accepted_quests(log),
+          {o, index} <- Enum.with_index(info_q.objectives),
+          KillDrops.use_leaves?(o, creature_id),
+          QuestLog.objective_active?(log, quest.id, index),
+          not (unit_key != nil and QuestLog.unit_used?(quest, o.id, unit_key)),
+          do: o
+
+    for o <- Enum.uniq_by(wanted, & &1.data),
+        pieces = KillDrops.use_bag(o, creature_id),
+        pieces > 0,
+        do: {o.data, pieces}
+  end
+
+  @doc "The unit has left its bag (`use_drops/3`): it is used for the steps it did so for, which have not moved yet."
+  @spec use_dropped(map(), non_neg_integer(), term()) :: {map(), outbound()}
+  def use_dropped(info, creature_id, unit_key) do
+    match? = fn _quest_id, o -> KillDrops.use_leaves?(o, creature_id) end
+    run(info, :activate, creature_id, QuestLog.record_use(log(info), match?, unit_key))
   end
 
   @doc """
