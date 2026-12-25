@@ -103,11 +103,18 @@ defmodule BezgelorWorld.Housing.Plugs do
       (`BezgelorWorld.Scripts.Housing.BotWorkshop`).
     * **The Science Lab** (192): two Bubbling Liquids
       (`BezgelorWorld.Scripts.Housing.ScienceLab`).
+    * **The Arborian Festival** (549): the Arborian Vittles Cart and the light in the frame of its portal
+      (`BezgelorWorld.Scripts.Housing.ArborianFestival`, which brings the festival's Aurin).
+    * **The Arcterra Refugee Camp** (552): Survivor Elby 73041, who gives "Snowbound Survivors" (quest 10484), its
+      Buried Survivors and Intact Power Cells, and four refugees by the fire
+      (`BezgelorWorld.Scripts.Housing.RefugeeCamp`).
+    * **The Dueling Arena** (356): its two gates and the unseen units before and behind them
+      (`BezgelorWorld.Scripts.Housing.DuelingArena`).
 
   ## Rooms under a plot
 
-  The Protostar Mini-House (545), the Underground Casino (561) and the Ominous Cellar (564) have a room in
-  their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
+  The Protostar Mini-House (545), the Arborian Festival (549), the Underground Casino (561) and the Ominous
+  Cellar (564) have a room in their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
   in the room. Using one takes the player to the other (`Zone.HousingRooms`). The arrivals are designed: beside
   the unit, looking away from it. When the plug goes, whoever is in the room is put out.
 
@@ -981,6 +988,13 @@ defmodule BezgelorWorld.Housing.Plugs do
       inside: {{-12.0, -336.0, -15.9}, -:math.pi() / 2},
       outside: {{7.4, 0.0, 0.2}, -:math.pi() / 2}
     },
+    # The Arborian Festival: the hatch of leaves in the ground, and the portal in the hollow under it.
+    3442 => %{
+      door: {72_940, {9.2, 0.9, 25.8}, @invisible_display},
+      exit: {72_941, {-4.0, -336.2, 11.9}, @invisible_display},
+      inside: {{-1.3, -337.1, 13.0}, -1.972},
+      outside: {{5.2, 0.0, 24.5}, :math.pi() / 2}
+    },
     # The Ominous Cellar: its hatch, and the head of the cellar's stairs; the player arrives at their foot.
     3512 => %{
       door: {75_513, {-0.3, 1.2, 10.9}, @wide_invisible_display},
@@ -1016,7 +1030,110 @@ defmodule BezgelorWorld.Housing.Plugs do
                  end}
               end)
 
-  @prop_units @prop_units |> Map.merge(@biome_portal_units) |> Map.merge(@room_units)
+  # The Arborian Festival, the Arcterra Refugee Camp and the Dueling Arena
+  # (docs/research/2026-12-25-housing-festival-refugees-duel.md).
+  @festival_units %{
+    # Arborian Festival. The Vittles Cart: a unit before and one behind the cart that the cell draws. The Portal Visual:
+    # the light in the frame of the portal, which the cell leaves empty.
+    3442 => [
+      %{
+        kind: :vittles_cart,
+        creature_id: 72_946,
+        places: [{{-12.5, 1.2, 3.8}, 0.0}, {{-8.6, 1.2, 4.8}, 0.0}],
+        entity_type: 10,
+        display_info: @invisible_display,
+        spawn: %{keep_height: true}
+      },
+      %{
+        kind: :portal_light,
+        creature_id: 72_947,
+        offset: {-5.9, -333.3, 11.1},
+        yaw: -1.972,
+        entity_type: 10,
+        display_info: 0,
+        spawn: %{keep_height: true}
+      }
+    ],
+    # Arcterra Refugee Camp: Survivor Elby and the four in winter clothes about the campfire, the Buried Survivors in
+    # the open snow around the wreck and the Intact Power Cells on the snow nearer to it. All designed.
+    3447 =>
+      for {kind, creature_id, entity_type, places} <- [
+            {:survivor_elby, 73_041, 0, [{{5.2, -0.6, -21.6}, 3.1}]},
+            {:refugee, 73_068, 0, [{{9.7, -0.6, -21.7}, 2.2}, {{1.0, -0.6, -21.2}, -2.5}]},
+            {:refugee, 73_069, 0, [{{5.4, -0.6, -18.9}, -1.0}, {{9.9, -0.6, -18.3}, 0.9}]},
+            {:buried_survivor, 73_042, 0,
+             [
+               {{-12.5, -0.5, -5.0}, 0.4},
+               {{-12.0, -0.6, 3.0}, 2.9},
+               {{-9.0, -0.2, 9.0}, 1.3},
+               {{-11.5, -0.5, 16.0}, -2.0},
+               {{12.0, -0.4, 3.0}, -0.7},
+               {{13.0, 0.3, 9.0}, 2.1},
+               {{13.0, 0.5, 14.0}, -1.5},
+               {{7.0, -0.6, -6.0}, 0.0},
+               {{2.5, -0.6, -11.5}, 1.8},
+               {{-5.5, -0.9, -14.5}, -2.7}
+             ]},
+            {:power_cell, 73_072, 8,
+             [
+               {{6.0, 0.7, 4.0}, 0.5},
+               {{4.0, 0.2, -2.0}, 2.0},
+               {{-9.0, -0.2, 5.0}, -1.1},
+               {{-10.0, 0.4, -3.5}, 2.8},
+               {{-8.5, 0.5, 13.0}, 0.9},
+               {{12.5, 0.1, 6.0}, -2.4},
+               {{-9.0, -0.3, -15.0}, 1.6}
+             ]}
+          ] do
+        %{
+          kind: kind,
+          creature_id: creature_id,
+          places: places,
+          entity_type: entity_type,
+          display_info: 0,
+          spawn: %{keep_height: true}
+        }
+      end,
+    # Dueling Arena. The gates (A on the cell's -z side, B on the other: our choice), Door units bound to the gates that
+    # the cell draws and spawned open; the unseen units, whose places are where a gate takes a player: designed, 4 m from
+    # the gate on either side, clear of the invisible wall in the doorway.
+    1985 =>
+      for {kind, creature_id, offset, yaw, prop} <- [
+            {:pit_gate, 42_282, {0.5, 0.1, -18.4}, :math.pi(), 2_542_553},
+            {:pit_gate, 42_359, {0.8, 0.1, 17.9}, 0.0, 2_542_552}
+          ] do
+        %{
+          kind: kind,
+          creature_id: creature_id,
+          offset: offset,
+          yaw: yaw,
+          entity_type: 4,
+          display_info: 27_700,
+          spawn: %{keep_height: true, active_prop_id: prop, door_open: true}
+        }
+      end ++
+        for {creature_id, z, yaw} <- [
+              {42_313, -14.4, :math.pi()},
+              {42_361, -22.9, 0.0},
+              {42_362, 13.9, 0.0},
+              {42_363, 22.4, :math.pi()}
+            ] do
+          %{
+            kind: :pit_marker,
+            creature_id: creature_id,
+            offset: {0.8, 0.1, z},
+            yaw: yaw,
+            entity_type: 10,
+            display_info: @invisible_display,
+            spawn: %{keep_height: true}
+          }
+        end
+  }
+
+  @prop_units @prop_units
+              |> Map.merge(@biome_portal_units)
+              |> Map.merge(@festival_units)
+              |> Map.merge(@room_units, fn _world, units, room -> room ++ units end)
 
   @ring_radius 6.0
   @node_count 4

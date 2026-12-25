@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Script.Context do
   """
 
   alias BezgelorCore.Entity
-  alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, DuelHooks, Duels}
 
   defstruct [:zone, :world_id, :key, :owner, :state, :args, :now, :z, spawned: %{}]
 
@@ -116,6 +116,13 @@ unit the player already used (a taken flag) checks this before acting on the pla
 
   @doc "Is player `guid` in combat?"
   def in_combat?(%__MODULE__{z: z}, guid), do: MapSet.member?(z.players_in_combat, guid)
+
+  @doc "The duels being fought in the zone (past their countdown): each its id and its two players."
+  @spec duels(t()) :: [%{id: pos_integer(), players: [non_neg_integer()]}]
+  def duels(%__MODULE__{z: z}) do
+    for %{phase: :active} = duel <- Duels.list(DuelHooks.duels(z)),
+        do: %{id: duel.id, players: [duel.challenger, duel.opponent]}
+  end
 
   @doc "Is an aura of Spell4 `spell4_id` on player `guid`?"
   def has_aura?(%__MODULE__{z: z}, guid, spell4_id) do

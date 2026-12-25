@@ -16613,6 +16613,35 @@ are not listed.
   "Lab Accident" transformations (Spell4 62901 to 62903, 5 minutes). **Chosen:** which one is drawn at random; it ends when its
   player leaves the residence. Where: `Scripts.Housing.ScienceLab`. Status: reference (the units, the spells, none to who
   has one or the Bot Workshop's disguise, the places to the metre); guess (the draw).
+- **Arborian Festival (plug 549)** (#1020; this and the next two:
+  `docs/research/2026-12-25-housing-festival-refugees-duel.md`): the festival's Aurin and veggie sprouts (Creature2 72948 to
+  72950, 72954 to 72956, 72959, 72960), the notices that send them away and call them back (72952, 72953), the Arborian
+  Vittles Cart (72946), and the hatch (72940) to the hollow with the Arborian Portal (72941), which leads back. **Chosen:** the
+  cart gives one Aurin Sweetbread (Item2 14621) and the same player another after **60 s**; how many there are of each (three
+  Aurin of each sex, one of every other), who dances (emotes 34 and 297), drinks (5) and sleeps (32); the places of Matria
+  Sagebloom, the drunk ones, the sprouts and the notices (the shelf of the platform by the way in); a festival begins with
+  its Aurin there; the residence keeps the answer for its plot, also while another plug stands there; the arrivals. Where:
+  `Scripts.Housing.ArborianFestival`, `Housing.Plugs` (`@festival_units`, `@rooms`). Status: reference (the units, the
+  questions and that the owner alone sees them, the hatch, the portal and the cart, which the cell draws, the dancers' places
+  to a metre or two); guess (the rest); not yet tried in a client.
+- **Arcterra Refugee Camp (plug 552)** (#1020): Survivor Elby (Creature2 73041) and the units of "Snowbound Survivors" (quest
+  10484, daily): Buried Survivors (73042), Intact Power Cells (73072), four refugees in winter clothes (73068, 73069).
+  **Chosen:** every place (Elby and the four by the campfire, the buried in the open snow about the wreck, the cells nearer
+  to it) and how many there are (**10** buried for the 8 asked for, **7** cells for 5); a freed one (73044 or 73063) comes out
+  of the snow where the hand was, says one of the quest's twelve lines of thanks, drawn at random, and is gone after **10
+  s**. Where: `Scripts.Housing.RefugeeCamp`, `Housing.Plugs` (`@festival_units`). Status: reference (the units, the quest,
+  who sees which unit in which step, the lines, the snow that bursts about the freed); guess (the rest); not yet tried in a
+  client.
+- **Dueling Arena (plug 356)** (#1020): its gates (Creature2 42282, 42359), the unseen units before and behind them (42313,
+  42361 to 42363), the "Dueling Pit" on the tracker (PublicEvents 379 and 375) and the achievement "Pit Fighter" (4993).
+  **Chosen:** a gate's use takes a player to the unseen unit on its other side, 4 m from the gate, and not one who is in a
+  duel; the pit is the ground between the gates up to the palisade, looked at once a **second**; the gates shut for
+  everybody while two in the pit fight, not in their countdown; both have the achievement, however the duel ended; a time on
+  the tracker that runs out starts again, and the duel goes on; the pause after a duel lasts the 60 s of its text; no reward,
+  no scoreboard and nothing in the event history; of two arenas in one residence the one that somebody is in first has the
+  tracker. Where: `Scripts.Housing.DuelingArena`, `Housing.Plugs` (`@festival_units`), `public_event_definitions.json` (375,
+  379; `scope` "script"). Status: reference (the units, the texts and times, their order, the gates open but for a duel, the
+  achievement at a duel's end: recordings of 2014); guess (the rest); not yet tried in a client.
 - **The Wishing Well (plug 213) grants a character one wish a day, and each wish brings one of
   three things** (#1020). The client has the well (Creature2 39042, Activate 116, 10 m), its bar
   (Spell4 41219, an ActionBarSet of ActionBarShortcutSet 369: Wish for Love 41210, Riches 41214
@@ -17921,6 +17950,11 @@ Nexus Survival Kit, had been salvaged into materials).
       tea set, garden flowers and flower pots (86655-86670), the fencing bag the
       flowering vines, arbors and white picket fence (86671-86681), the Spring
       Decor Bag the whole block. Which flora goes in which bag is a guess.
+    - Elby's Decor Bag (85942, the reward of "Snowbound Survivors", quest
+      10484): one of the six decor items the client lists just before it
+      (85935, 85936, 85937, 85939, 85940, 85941), each as likely as the next.
+      Five of the six are models that stand in the Arcterra Refugee Camp,
+      whose quest it is. Derived; the equal weights and the one item are a guess.
   Where: `Crafting.LootBags.decor_chest/1` and `open_chest/2`,
   `Crafting.Salvage`. Status: contents reference, derived or guess as above;
   the noise rule designed; to the bags after the client's crate flow.

@@ -3710,12 +3710,12 @@
       "unhandled": 64
     },
     "no_definition": {
-      "events": 338,
+      "events": 336,
       "handled": 520,
       "no_event": 0,
-      "rows": 1958,
+      "rows": 1954,
       "scripted": 17,
-      "unhandled": 1421
+      "unhandled": 1417
     },
     "no_event_row": {
       "events": 16,
@@ -3726,12 +3726,12 @@
       "unhandled": 0
     },
     "open_world": {
-      "events": 73,
+      "events": 75,
       "handled": 189,
       "no_event": 0,
-      "rows": 258,
+      "rows": 262,
       "scripted": 14,
-      "unhandled": 55
+      "unhandled": 59
     }
   },
   "public_event_objectives": {

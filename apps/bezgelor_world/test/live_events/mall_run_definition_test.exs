@@ -115,8 +115,9 @@ defmodule BezgelorWorld.LiveEvents.MallRunDefinitionTest do
       |> Jason.decode!()
 
     # main's 22, plus the mall's and the Snowtron Smash's two (733 and 776, which another Winterfest
-    # change adds to this file). Anything else in the file is a change to main's own set.
-    added = [@event, 733, 776]
+    # change adds to this file) and the housing's Dueling Pit (379 and 375). Anything else in the file is a change to
+    # main's own set.
+    added = [@event, 733, 776, 379, 375]
     kept = Enum.reject(file["events"], &(&1["id"] in added))
     assert length(kept) == 22
     assert [%{"id" => 154} | _] = file["events"]

@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Housing.PlugRoomsTest do
   @moduledoc """
-  The rooms under the plots of the Protostar Mini-House (545), the Underground Casino (561) and the Ominous
-  Cellar (564): the unit outside takes a player in, the one in the room takes them out, a player in one is
+  The rooms under the plots of the Protostar Mini-House (545), the Arborian Festival (549), the Underground
+  Casino (561) and the Ominous Cellar (564): the unit outside takes a player in, the one in the room takes them out, a player in one is
   neither fallen nor in the house, and whoever is in it is put out when the plug goes. The test process is the
   player's connection.
   """
@@ -22,6 +22,7 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
   # plug => {its unit outside, its unit in the room, a plot of its size}.
   @rooms %{
     545 => {72_032, 72_033, 1},
+    549 => {72_940, 72_941, 1},
     561 => {75_294, 75_295, 3},
     564 => {75_513, 75_514, 3}
   }
@@ -143,9 +144,9 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
       end
     end
 
-    test "each of the three has a door, a way out and a room at every facing; no other plug has a room" do
+    test "each of them has a door, a way out and a room at every facing; no other plug has a room" do
       for {plug, {door, exit, _}} <- @rooms, facing <- 0..3 do
-        assert [%{kind: :room_door, creature_id: ^door}, %{kind: :room_exit, creature_id: ^exit}] =
+        assert [%{kind: :room_door, creature_id: ^door}, %{kind: :room_exit, creature_id: ^exit} | _] =
                  Plugs.prop_units(plug, facing)
 
         assert %{inside: {{_, _, _}, _}, outside: {{_, _, _}, _}} = Plugs.room(plug, facing)
@@ -153,6 +154,7 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
 
       assert for(plug <- Data.plugs(), Plugs.room(plug, 2), do: plug.id) |> Enum.sort() == [
                545,
+               549,
                561,
                564
              ]
@@ -160,7 +162,7 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
 
     test "a player arrives beside the other unit, on the plot, with their back to it" do
       for {plug, {_, _, plot}} <- @rooms do
-        [%{offset: door}, %{offset: exit}] = Plugs.prop_units(plug, 2)
+        [%{offset: door}, %{offset: exit} | _] = Plugs.prop_units(plug, 2)
         room = Plugs.room(plug, 2)
         property = Data.residence_property()
         {ax, ay, az} = Plugs.anchor(property, plot)
