@@ -65,7 +65,7 @@ where the quest says they are, from the client's own tables:
   * a Scientist ScanChecklist mission whose area (a location with a radius) the capture never saw:
     its scan targets topped up on that area to the checklist's count (Eldan Enigma 1365);
   * the units of an objective that are props of the client's map where Jabbithole's users saw them
-    (SIGHTED_QUEST_UNITS: the Primal Storm Emitters of 6576), provenance reference;
+    (SIGHTED_QUEST_PROPS: the Primal Storm Emitters of 6576), provenance reference;
   * a creature none of these places, where Jabbithole's users saw it for that quest
     (jabbithole_positions.json, tools/ground_truth/jabbithole_positions.py), provenance reference;
   * with neither: the quest giver's own spawn (labelled so). Above level 30 an objective
@@ -842,7 +842,7 @@ SIGHTED_MISSION_UNITS = {
 # Quest units the capture has none of, each a prop of the client's map where the Jabbithole archive saw the unit:
 # objective -> (quest, creature, area id, how the archive is cited, places). A place is (the prop's position, facing, prop
 # id (ActivePropId)). The objective's other target creatures get no places of their own.
-SIGHTED_QUEST_UNITS = {
+SIGHTED_QUEST_PROPS = {
     # "The Storm's Power" (6576, Ellevar): "Disable the Primal Storm Emitters", a checklist of 13. The archive saw emitters
     # in twenty places, and the twenty posts prp_pelltech_posttechmedium_aqua_000.m3 of the Stormseeker Commune stand in
     # the same twenty square metres, at the scale of the unit (1.5); the map has no other post of that model there. All are
@@ -2269,8 +2269,8 @@ def main():
                                  repeat='_direction' in mk[0] or o['ID'] in text_named_talk)
         return len(out) - before
 
-    # Before the rules: they place nothing for an objective one of whose creatures stands.
-    for oid, (qid, cid, area, cited, spots) in sorted(SIGHTED_QUEST_UNITS.items()):
+    # Before the rules, so that they find these units standing.
+    for oid, (qid, cid, area, cited, spots) in sorted(SIGHTED_QUEST_PROPS.items()):
         world = wl[objectives[oid]['worldLocationsIdIndicator00']]['worldId']
         for i, (pos, yaw, prop) in enumerate(spots):
             if not place(world, cid, pos, area, qid, 'activate',

@@ -55,7 +55,7 @@ defmodule BezgelorWorld.ChecklistUnitsCountTest do
     assert Enum.sort(places) == Enum.sort(@seen)
   end
 
-  test "each storm emitter stands for its own post of the client's map, at the post's height" do
+  test "each storm emitter has a map prop of its own and keeps its given height" do
     props = for s <- emitters(), do: s.active_prop_id
 
     assert length(Enum.uniq(props)) == 20
