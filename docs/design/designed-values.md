@@ -10439,18 +10439,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   terrain (a building, a bridge, a cave) keeps its ring at its own height.
   Basis: derived (the client's terrain). Status: designed. Guarded by
   `designed_spawns_ground_test.exs`.
-- **Ring units of two markers stand on the terrain whatever the marker's height**
+- **Ring units of some markers stand on the terrain whatever the marker's height**
   (`TERRAIN_MARKERS`, `grounded`; `quest_units_on_ground_test.exs`). `grounded` keeps
   the marker's height when the marker is more than 1 m off the terrain, and for
   these markers that put the units under the ground or in the air, as reported
-  in #960 (The Storm's Power, 6576), #1082 (Burn the Vermin Out, 5360) and #1607
+  in #1082 (Burn the Vermin Out, 5360) and #1607
   (Skywatch Must Hold, 4733):
-  - WorldLocation2 23696 (Ellevar, world 22, objective 10373 of 6576) stands 24 m
-    under the terrain at its centre. The six ring units 30817-30821 stood 8 to 33 m
-    under the ground; the players of reports 1558 and 1619 stood at -756 to -759
-    beside it, the terrain at 1558's spot being -757.3. Basis: derived (the client's
-    terrain at each unit). Status: designed.
-  - WorldLocation2 30951 (Whitevale, world 51, objective 7848 of 5360) was the third: it
+  - WorldLocation2 30951 (Whitevale, world 51, objective 7848 of 5360) was in the list: it
     stands 2.5 m over the terrain at its centre, and the four turrets 22696-22699 stood at
     its height until 1.2.1. They now stand on the markers of the steps they are tied to
     (below), each on the terrain, and no unit stands on 30951.
@@ -10628,13 +10623,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   A checklist objective (QuestObjectiveType 14, ActivateTargetGroupChecklist) with a
   count of at most 32 gets its whole count, and so does a checklist path mission
   (Scientist ScanChecklist 14, Explorer ActivateChecklist 17): each counts one bit per
-  unit, and a respawned unit has the same bit, so the respawn covers nothing. The
-  Storm's Power (6576) needs 13 emitters and had 12; every player on production
-  stopped at 11. Of its emitters, the one the ring stood on the ridge at
-  (-3597.7, -3273.4) was never used by any player since the 1.2.1 release (its
-  checklist bit never set): it stands by hand (`CORRECTED_PLACES`, whose key may
-  name the rule's (x, z) to pick one of several units of a creature) where a
-  reporting player stood beside the ring, on the terrain. Status: designed.
+  unit, and a respawned unit has the same bit, so the respawn covers nothing.
+  Status: designed.
 
   Group members with no spawn yet go first, then members repeat in
   order. A top-up is allowed near a spawn of the same creature (the 1 m check
@@ -10656,6 +10646,18 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   onto 25432's ring and changes no other designed spawn. Where:
   `tools/designed_spawns/generate.py` (`emptiest_first`),
   `test/quest/designed_spawns_test.exs`. Status: designed.
+
+  **The Primal Storm Emitters of The Storm's Power (6576)** need no top-up: objective 10373
+  counts 13 and has 20 units (`SIGHTED_QUEST_PROPS`). The Jabbithole archive saw emitters in 20
+  places of the Stormseeker Commune (Datacube creature 4003), and the 20 posts
+  `prp_pelltech_posttechmedium_aqua_000.m3` of the client's map there stand in the same 20
+  square metres, at the unit's scale (1.5). Each unit has its post's place, facing and id
+  (ActivePropId). Basis: reference (places). Which of the five creatures of TargetGroup 3511 stood on
+  which post is not recorded: all are 30817, the only one with a visibility prerequisite (11521: the
+  quest and the unit's own unset checklist bit), because a recording of the live game
+  (youtube.com/watch?v=dLfSKeKixrU, 2016, 3:15 to 5:45) shows a used emitter, and every one left
+  after the thirteenth, as the plain post. Basis: derived.
+  The respawn of 60 s is the one of every designed unit to use. Status: designed.
 - **A kill objective in an area the capture never saw is topped up to its
   `count` too** (2026-10-21, test report 50): where no captured creature
   (NonPlayer) stands within 40 units of the edge of any of the objective's
