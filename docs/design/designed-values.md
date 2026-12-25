@@ -843,6 +843,14 @@ Within each area the most gameplay-relevant entries come first.
   within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
   from the client. The window keeps its original deadline across a map change, following the same rule as the
   ability cooldown. The transfer rule, link and timing of the link are designed and have not been checked in a client.
+- **Void Pact halves the caster's running Assault and Support cooldowns from Tier 4** (2026-12-24, issues 990 and
+  2911). Text 508353: "Reduce your active Assault and Support ability cooldowns by" the share of row 177231. That row
+  and 211107 are "Void Pact - CDR" (Spell4 70075), which multiplies the running cooldowns of spell groups 559 (Assault)
+  and 560 (Support) by 0.5, on its caster alone. No client row casts 70075. The server casts it on the caster each time
+  Void Pact executes, from tier index 5 (Tier 4) up. Void Pact is in neither group, so its own cooldown stays whole, and
+  cooldowns that start later run in full. Where: `Spell.DesignedLinks.on_finish/1`. Status: client (the spell, amount,
+  groups and text), designed (the link, its tier and its moment; the tier is the one player report 2022 names), not
+  checked in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
@@ -890,6 +898,14 @@ Within each area the most gameplay-relevant entries come first.
   Basis: the Spell4Effects rows and those texts. Where: `Spell.SupportEffects` `@ahead_pulls`, `Spell.Caster`
   `root_after_pull/2` and `land_later/4`. Status: the delays, durations and 10 m are reference; the direction, the stop
   and the limit to a Root after a Pull are designed, not checked in a client.
+- **Tier 8 Impale gives its Suit Power once for a press that kills** (2026-12-25, issue 2911). Text 510648: "Regenerate
+  12 Suit Power if used to kill a foe", the amount of row 142304, the one row of Spell4 59421 ("Stalker - Impale - Tier
+  9"), which no client row casts. Ours: the Stalker casts it on themselves when a hit of the Tier 8 rank (59362, by its
+  damage spells 59371 and 59380) kills a creature or a player. Impale hits two foes, and a press that kills both gives
+  12, not 24: the text makes it a condition on the use, not an amount for each foe. A broken gathering node is no foe,
+  a duel's defeat is no kill, and a Stalker who is dead by then gets nothing. Where: `Spell.DesignedLinks.on_kill/1`,
+  `Zone.Instance` `kill_links/3`. Status: client (the spell, amount, its 100 ms delay and "used to kill a foe"),
+  designed (the link, once a press, what counts as a kill), not checked in a client.
 - **Tier 8 Blade Dance deals one more tick when its channel has run in full** (2026-12-24, issue 2911). Text 507899:
   "On channel end, deal an additional tick of damage". Spell4 54385 ("Esper - Blade Dance - T8 Damage") has the
   damage rows of the Tier 8 channel (54369), one per Psi Point spent, the same AoE constraints (321: the 5 nearest
@@ -1078,6 +1094,17 @@ Within each area the most gameplay-relevant entries come first.
   `Spell.Caster` `tier_passives/5` and `channel_passives_gone/2`, `Spell.AuraEffects` `persistence/2`. Status: client
   (the spell, its amount and duration), designed (the link, its moment, its end with the channel, and the persistence
   row that is not asked), not checked in a client.
+- **Quantum Cascade's Tier 8 Empower lasts as long as the channel** (2026-12-24, issue 2911). Text 514901: "The
+  second tick has no Actuator cost. In addition, grants an Empower while channeling." It names "Medic - Quantum
+  Cascade - T8 Buff" (Spell4 79268): rows 210355 to 210357, 3% more damage dealt, on the caster until removed. No
+  Spell4Effects row casts it. "T8 Removal" (69428, row 208409) force-removes it, and only a deprecated counter (60094)
+  casts that. Ours: a player's own press at tier index 9 puts the buff on with the channel's first phase, which has no
+  tick (the first tick is 500 ms later), and takes it off when the channel ends: after its last tick, or as soon as it
+  is stopped, interrupted or cannot pay a tick. When a late last tick overlaps the next press, the buff stays until
+  both channels have ended. So every tick has it, and so does anything else the Medic casts meanwhile. Where:
+  `BezgelorWorld.Spell.DesignedLinks` `on_start/1` and `while_channeling/1`, `Spell.Caster` `launch_passives/4` and
+  `channel_passives_gone/2`, as for Meditate above. Status: client (spell, amount, "while channeling"), designed (the
+  link, the exact moments), not checked in a client.
 
 - **Quick Draw's Tier 4 Swiftness and Tier 8 Empower** (2026-12-23, issue 2911). Text 506142: "Each hit grants a
   Swiftness for $(eff=84403.durationMS)s", the row of "Quick Draw - Speed Buff" (Spell4 38940: 20% for 1 s). Text
@@ -1100,6 +1127,13 @@ Within each area the most gameplay-relevant entries come first.
   hits land builds one Actuator. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, as for the Spellslinger's
   passives above. Status: client (spells, proc, amounts, durations), designed (the link and its moment), not checked in a
   client.
+
+- **Gate's Tier 4 Swiftness** (2026-12-24, issue 2911). Text 506206: "In addition, grants a Swiftness for
+  $(eff=210600.durationMS)s", the one row of "Spellslinger - Gate - Swiftness" (Spell4 79822: 30% movement speed for
+  2 s). No client row casts it. Ours: from tier index 5 (Tier 4) up, the Spellslinger casts it on themselves as Gate
+  executes, once a cast, whether or not Gate strikes a foe. It is apart from the AMP Speed of the Void, whose own
+  Swiftness (70838) the same press sets off. Where: `BezgelorWorld.Spell.DesignedLinks` `on_finish/1`.
+  Status: client (spell, amount, duration, text), designed (the link and its moment), not checked in a client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
@@ -1344,6 +1378,15 @@ Within each area the most gameplay-relevant entries come first.
   applies only to new applications and does not remove stacks already earned.
   Effects behind missing sources or dependent on a separate property consumer
   are not generalized here.
+- **Invigorate's tick gives its Suit Power for each stack** (2026-12-25, GitHub #2911). Tier 8 Whiplash
+  (59941) casts 70831 on its Stalker, whose periodic VitalModifier row 181092 gives 1 Suit Power every
+  second for 5 s. Text 574709 says "per stack" and stack group 1537 has a cap of 2, so a tick gives 1 with
+  one stack and 2 with two. Only this row is scaled: a stack cap alone does not say that a tick grows, and
+  the other periodic VitalModifier rows keep the amount of one application. Both hits of Tier 8 Shred (59236,
+  59244) cast 70831 on their Stalker too, by rows 181104 and 181105, so Shred builds the same two stacks.
+  One of the others, 217328 (82564, Focus
+  for each active probe), has a "per stack" text too (711624); it is left out until its stacks are shown to
+  follow the probes. Where: `spell/caster.ex` `@verified_stack_vital_ticks`. Status: client (row, text, cap).
 - **Whirlwind builds Empower on landed hits and does not consume it.** Tooltip
   516890 grants Empower for each hit. The Tier 4–8 damage proxy awards it only
   when its damage row lands on that target. Deflections and immunities do not
@@ -1942,8 +1985,20 @@ Within each area the most gameplay-relevant entries come first.
   the closing heal, even when another Medic applied it. The zone keeps that application through
   expiry and consumes it once when the delayed heal arrives. The potion 35001 also has a closing
   heal (row 69958, its "bloom"). Basis: the row's delayTime and the tooltip (515447, "when
-  Rejuvenator expires"). Where: `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex`
-  `track_closing_heal/3` and `take_closing_heal/2`. Status: designed.
+  Rejuvenator expires"). Where: `spell/caster.ex` `closing_row_delay/2`, `zone/instance.ex`
+  `track_closing_row/3` and `take_closing_row/2`. Status: designed.
+- **A Damage row due as its spell's own damage over time ends lands once, at that end**: the
+  Affliction of Nullifier's tiers 4 to 8 (77103 to 77107, rows 200452 and 200469 to 200472: a Damage
+  row at 2000 ms beside 2000 ms of damage over time) is applied again by the field every second. By
+  the rule for heals above, only the last accepted Affliction in the slot the Medics share (stack
+  group 1524) deals the extra hit. It is rolled as the Affliction lands and announced when it is
+  dealt. Line of sight is checked when the Affliction is cast, not again when the extra hit lands (an
+  exception to "Line of sight when a hit lands" below): like the Affliction's ticks, the hit comes
+  from an effect already on the target. An Affliction removed early still deals it at its time, as
+  the closing heal does. A row that flies with its spell's missile (flags 0x1) keeps the missile's
+  time; the one such spell is the quest weapon 41664. Basis: the rows' delayTime and the tooltip (574042, "when
+  Nullifier expires"); that one hit is meant, not one for each Affliction, is our reading of it.
+  Where: as above. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own
@@ -2802,6 +2857,16 @@ Within each area the most gameplay-relevant entries come first.
   while the shield is empty, and any damage that is no hit, a fall for one
   (#2861; the last is our reading). Where: `zone/player_resources.ex`
   `regen_shield/4`, `damaged/2`. Status: designed, to tune.
+- **A shield reboot (HealShields dataBits04 = 1):** ends the wait since the
+  last hit, so the shield recharges from the next tick; it restores nothing by
+  itself, and the next hit starts the wait again. A shield heal over time
+  reboots it at each tick. Basis: row 231544 (Analyze Weakness Tier 4,
+  "reboots your shield") holds nothing else, and 124320 ("Restore ... shield
+  every ... and reboot your Shield") has the same flag. Text 289402 names "a
+  full restore and reboot" as two things. 19 more rows carry the flag and are
+  read the same way; the texts found for some of them name no reboot. Where:
+  `spell/support_effects.ex` `shield_heal_actions/5`, `zone/player_resources.ex`
+  `reboot_shield/1`. Status: designed.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.
@@ -4573,6 +4638,13 @@ table or NF data has drop rates) and **to tune**.
   Barrier's instant wave the animation alone) and ends after it. A loadout change takes it off. Where:
   `Spell.DesignedLinks.on_start/1`, `Spell.Procs` `@multi_heal_rows`. Status: client (spells, proc, amount, duration),
   designed (the link and its moment), not checked in a client.
+- **Jolt casts its Threaten on the Warrior from Tier 4** (2026-12-25, issue 2911). The tier text (516913) is "Grants
+  you a Threaten for 3s", the one row (118354: ThreatMultiplier x1.2, 3 s, aimed at the primary target) of "Warrior -
+  Jolt - Threaten T4" (Spell4 49855). No row of a Jolt casts it; the rows that do belong to the deprecated Cannon Volley
+  (49823-49847) and to a quest's teleport (79761). Ours: from tier index 5 up the Warrior casts 49855 with themselves as
+  its target when Jolt executes, hit or not, as Atomic Surge's own Proxy row casts its Threaten (57616). Jolt's own hit is
+  not raised. Where: `Spell.DesignedLinks` `@self_tier_links`. Status: client (spell, amount, duration), designed (the
+  link and its moment), not checked in a client.
 
 - **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
   the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
@@ -4600,6 +4672,12 @@ table or NF data has drop rates) and **to tune**.
   from Tier 4 (tier index 5) up, after its cooldown has started. So Overcharge serves one Mortar Strike, and without it
   the cast changes nothing. Where: `Spell.DesignedLinks` `on_finish/1`. Status: client (spells, condition, amount),
   designed (the link and its moment), not checked in a client.
+- **Healing Salve Tier 8 adds the caster's Support Power to Maximum Health** (2026-12-24, issue 2911). Text 508690,
+  "Increases Maximum Health by $(eff=129904.input0pct)", prints the row's first parameter: type 13 (Support Power),
+  value 1.0, so 100% of Support Power. The row's multiplier (dataBits02) is 1.0, no change. Row 129905 of the surged
+  cast is the same. Ours: the amount is taken from the caster when the aura lands and stays for its 12 s, and current
+  health is not raised with the maximum. Where: `spell/property_modifiers.ex` `@support_power_rows`. Status: derived
+  (amount), designed (when it is read, current health), not checked in a client.
 
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
@@ -4651,6 +4729,14 @@ table or NF data has drop rates) and **to tune**.
   interrupted. "Interrupted" is read as in the entry above. Basis: the tooltip, and texts 40280 and 51072, where the same
   words mean the ability's own interrupt; no recording was found. Where: `spell/designed_links.ex` `on_interrupt/2`,
   `zone/instance.ex` `interrupt_links/3`. Status: client (chance, amount), designed (link, which interrupts count, rolls).
+- **False Retreat's cooldown is cut to 10 s when its marker runs out unused, from Tier 4 up** (2026-12-25, #2911).
+  Text 515284: "if the 2nd press is not used the cooldown is reduced to $(spell=39246.lasdata04ms)s". That token's
+  column is not extracted; the 10 s is the client's row 180024 of "Stalker - False Retreat - CDR" (70718, named "False
+  Retreat - T4 Cooldown"), which sets the cooldown of spell group 507 (only False Retreat's ranks) to 10000 ms while
+  the caster is not under a spell of group 508 (only the second press's Damage Proxy). No row casts 70718. Ours: the
+  link, and that it is cast as the 5 s window closes, when the cooldown starts, so the 10 s count from there (15 s from
+  the first press). Basis: the tooltip and the row; no recording was found. Where: `spell/designed_links.ex`
+  `on_unused_tap/1`, `spell/caster.ex` `unused_tap/4`. Status: client (amount, condition), designed (link, moment).
 - **The class AMPs on using an ability act once a cast** (2026-12-22, #2874). Their procs name trigger 10 too, and
   it is fired for them once for each Spell4 the holder casts, not with each of its phases or pulses: one Runic
   Healing (four phases, 500 ms apart) gives Holy Roller one stack and rolls Clarity's 10% once. Mental Overflow and
