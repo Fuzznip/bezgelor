@@ -1373,9 +1373,9 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:36` | event objective id in a content script `@start_objective 3250` | 3250 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:545` | event objective id in a content script `extra = if enc == "", do: [{:public_event, :advance, @event, 4669, 1}], else: []` | 4669 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:790` | event objective id in a content script `counted_done and room.kills <= done_kills[""] -> for(m <- cfg[""] \|\| [], m != 4669, do: {:public_event, :advance, @event, m, 1})` | 4669 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:42` | event objective id in a content script `@prepare 1392` | 1392 | #809 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:43` | event objective id in a content script `@fight 1383` | 1383 | #809 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:45` | event objective id in a content script `@objective %{0 => 775, 1 => 776}` | 775, 776 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:48` | event objective id in a content script `@prepare 1392` | 1392 | #809 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:49` | event objective id in a content script `@fight 1383` | 1383 | #809 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/walatiki_temple.ex:51` | event objective id in a content script `@objective %{0 => 775, 1 => 776}` | 775, 776 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/auto_mania.ex:35` | event objective id in a content script `@displays 4568` | 4568 | bez-wnxy |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/bargain_basement.ex:39` | event objective id in a content script `@gather 4609` | 4609 | bez-29nn |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/winterfest/bargain_basement.ex:40` | event objective id in a content script `@plushies 4485` | 4485 | bez-29nn |
