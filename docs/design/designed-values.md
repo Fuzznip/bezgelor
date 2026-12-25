@@ -23258,10 +23258,13 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   or not 7434 is open (https://www.youtube.com/watch?v=EJV3XS8Dx1Y&t=948), and each counts one of the twenty
   (https://www.youtube.com/watch?v=1j4MISrmt3Q&t=713). The record says `activates` and `despawn`; a unit with both is a
   thing to pick up (`SpeedPads.pickup?/1`), so it is no target and is sent at its captured height, as a scene prop is.
-  The trigger is 2 m round the spawn point, that of the Loftite Crystals of Algoroc. A crystal comes back after the
+  The trigger is a sphere of 2.6 m centred 3.4 m above the spawn point: in the client the crystal hangs 2.7 to
+  6.4 m above it, so a player walks under one and takes it with a jump. The client plays the break when the unit dies,
+  not when it is removed, so a taken crystal dies and its remains leave 2 s later (`Zone.Creatures.despawn_unit/2`); the
+  break itself takes about 1.3 s. A crystal comes back after the
   45 to 75 s of any ordinary spawn: in the second recording one taken at 11:54 hangs there again at 13:57. Where:
   `speed_pads.json`, `Zone.SpeedPads`, `Zone.SceneProps.mark/2`. Status: reference (what a touch does), derived (the
-  spell), guess (the radius, the respawn time below the two minutes).
+  spell), guess (the trigger, the respawn time below the two minutes).
 - **A server-started call can wait for a touch** (`call_id` of a `speed_pads.json` record): call 3633, which offers A
   Purer Form, rings when the player touches a Pure Loftite Crystal, and no longer on entering the canyon. Basis: in the
   second recording above it rings 0.2 s after the first touch, 11 minutes into the canyon. The 10 s between two calls

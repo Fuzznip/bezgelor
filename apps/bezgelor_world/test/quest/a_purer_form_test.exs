@@ -10,6 +10,7 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.CreatureViewers
   alias BezgelorWorld.Quest.{Communicator, MemoryStore, QuestLog}
   alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.{Creatures, PlayerQuests, Respawn, SpeedPads}
@@ -87,6 +88,37 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
 
     assert length(boosts(zone, guid)) == 1
     assert zone_pid(zone) == pid
+  end
+
+  test "a crystal breaks: it dies for the client at once and is removed when the break is over", %{id: id, zone: zone} do
+    [pad | _] = pads(zone)
+    conn = connection()
+    guid = enter(zone, conn, id: id, position: beside(pad), character: [level: 44, faction_id: 167])
+    # A client that has the crystal in view.
+    CreatureViewers.add(pad.guid, conn)
+    through(zone, guid, pad)
+
+    died = await_unit(:server_entity_death_state, pad.guid, 10_000)
+    assert is_integer(died), "no death state"
+    removed = await_unit(:server_entity_destroy, pad.guid, 10_000)
+    assert is_integer(removed), "never removed"
+    assert removed - died >= 1_500
+  end
+
+  test "walking under a crystal takes nothing, a plain jump under it does", %{id: id, zone: zone} do
+    save(id, @quest, 1, [0])
+    [pad | _] = pads(zone)
+    {x, y, z} = creature(zone, pad.guid).spawn_position
+    guid = join(zone, id, pad)
+    Instance.player_moved(zone, guid, {x - 6.0, y, z}, nil)
+    Instance.player_moved(zone, guid, {x + 1.0, y, z}, nil)
+    _ = Instance.spell_state(zone, guid)
+    assert progress(id) == 0
+    refute gone?(zone, pad.guid)
+
+    # 2.1 m up, the height of a jump without the boost.
+    Instance.player_moved(zone, guid, {x + 1.0, y + 2.1, z}, nil)
+    assert eventually(fn -> progress(id) == 1 end, 5_000), "not counted: #{progress(id)}"
   end
 
   test "a crystal gives its jump with Upstairs Management open, and counts nothing", %{
@@ -229,7 +261,7 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
   defp creature(zone, guid),
     do: Creatures.get(zone_state(zone).zone_creatures, guid, System.monotonic_time(:millisecond))
 
-  defp gone?(zone, guid), do: match?(%{despawned: true}, creature(zone, guid))
+  defp gone?(zone, guid), do: BezgelorCore.AI.dead?(creature(zone, guid).ai)
 
   defp boosts(zone, guid),
     do: Enum.filter(Instance.spell_state(zone, guid)[:auras] || [], &(&1.spell4_id == @boost and &1.type == @property_modifier))
@@ -250,6 +282,15 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
 
   defp rung(ms),
     do: for({:server_communicator_message, data} <- collect_packets_for(ms), do: call_id(data))
+
+  # When a packet that begins with unit `guid` comes (ms), or false.
+  defp await_unit(opcode, guid, timeout) do
+    receive do
+      {:sent, ^opcode, <<^guid::little-32, _::binary>>, _} -> System.monotonic_time(:millisecond)
+    after
+      timeout -> false
+    end
+  end
 
   # Waits for the call itself, whatever else the zone sends meanwhile.
   defp await_call(id, timeout) do

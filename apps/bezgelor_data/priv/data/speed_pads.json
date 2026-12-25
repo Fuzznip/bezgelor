@@ -282,10 +282,10 @@
       "provenance": "derived",
       "basis": "Creature2 35884 \"Q7434 - Pure Loftite Crystals - Malgrave Tract 2 - DY\" and Spell4 39926 \"Q7434 - Loftite Aura  - Malgrave Tract 2 - Jump and Speed boost - DY\": the same tag in their internal names. The spell's two rows (JumpHeight x8.0 and a visual) last 30 s. Two recordings show it: a player who touches a crystal gets a crystal icon that counts down from 30 s and starts again with the next crystal, the crystal breaks and goes, with A Purer Form (7434) open or not (smiley, 2021-10-02, https://www.youtube.com/watch?v=EJV3XS8Dx1Y&t=948); each counts 5% of the quest, and the first one, before the quest is taken, rings Communicator call 3633, which offers it, within 0.3 s (GuruGaming, 2015, https://www.youtube.com/watch?v=1j4MISrmt3Q&t=695).",
       "trigger": {
-        "radius": 2.0,
-        "center_height": 0.0,
+        "radius": 2.6,
+        "center_height": 3.4,
         "provenance": "guess",
-        "basis": "The radius of the Loftite Crystal 13120, also taken by touch: the player's position is its feet, and 2 m lets a player whose body passes through the crystal set it off."
+        "basis": "Measured in the client: the crystal hangs 2.7 to 6.4 m above its spawn point and is about 2 m wide. The player's position is its feet and the body is 1.9 m tall, so the body meets the crystal with the feet 0.8 to 6.4 m above the spawn point. Who walks under it takes nothing; a plain jump reaches it."
       }
     },
     {
