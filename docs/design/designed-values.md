@@ -4922,8 +4922,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and this rule is ours. Rule now: when a quest's state changes (accept, achieve, complete, abandon, and
   Mentioned or Ignored), the server rings at most one server-started call of the zone the player is in (or
   its parents) that meets its conditions and has not rung this session (`PlayerQuests.quest_changed/3`,
-  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 114
-  server-started rows with a WorldZone (51 zones, 110 quests); the 146 rows without one keep the zone entry of
+  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 113
+  server-started rows with a WorldZone that no touch rings (51 zones, 109 quests); the 146 rows without one keep the zone entry of
   their quest (`Communicator.call_zone/1`). A call held back by the 10 s call gap (`:communicator_call_gap_ms`)
   waits for the next state change or zone entry; there is no timer. Status: guess, to test on vm1 and in a live zone.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
@@ -6523,7 +6523,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handlers. Where: `spell/caster.ex`, `quest/objective_rules.ex`. Status:
   designed.
 - **Communicator:** server-started calls (Flags & 1) are sent only when they
-  deliver a quest, on ClientZoneChange into the row's WorldZone; message-only
+  deliver a quest, on ClientZoneChange into the row's WorldZone (a row a touch
+  rings, `call_id`, only at the touch); message-only
   calls are not sent (they would repeat at every zone entry). Where:
   `quest/communicator.ex`. Status: designed.
 - **Communicator calls with no WorldZone ring in their quest's zone**
@@ -23290,6 +23291,26 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (1265, 1.0), since the player's position is the feet. Not built: the crystal breaking and disappearing, and the
   quest item of 3777 (6998) a crossing should give. Where: `speed_pads.json`, `SpeedPads.moved/5`. Status:
   guess, to check in a client.
+- **The Pure Loftite Crystals of Shardspire Canyon are taken by touch** (A Purer Form 7434, Upstairs Management 7432,
+  Malgrave; #3435, #2947). Creature2 35884 (42 captured spawns) and Spell4 39926 share the tag "Q7434 ... Malgrave
+  Tract 2" in their internal names: JumpHeight x8.0 and a glow, 30 s each in the client's rows. Two recordings show a
+  touch: the icon counts down from 30 s and starts again with the next crystal, the crystal breaks and goes, whether
+  or not 7434 is open (https://www.youtube.com/watch?v=EJV3XS8Dx1Y&t=948), and each counts one of the twenty
+  (https://www.youtube.com/watch?v=1j4MISrmt3Q&t=713). The record says `activates` and `despawn`; a unit with both is a
+  thing to pick up (`SpeedPads.pickup?/1`), so it is no target and is sent at its captured height, as a scene prop is.
+  The trigger is a sphere of 2.6 m centred 3.4 m above the spawn point: in the client the crystal hangs 2.7 to
+  6.4 m above it, so a player walks under one and takes it with a jump. The client plays the break when the unit dies,
+  not when it is removed, so a taken crystal dies and its remains leave 2 s later (`Zone.Creatures.despawn_unit/2`); the
+  break itself takes about 1.3 s. A crystal comes back after the
+  45 to 75 s of any ordinary spawn: in the second recording one taken at 11:54 hangs there again at 13:57. Where:
+  `speed_pads.json`, `Zone.SpeedPads`, `Zone.SceneProps.mark/2`. Status: reference (what a touch does), derived (the
+  spell), guess (the trigger, the respawn time below the two minutes), designed (the 2 s
+  before the remains leave).
+- **A server-started call can wait for a touch** (`call_id` of a `speed_pads.json` record): call 3633, which offers A
+  Purer Form, rings when the player touches a Pure Loftite Crystal, and no longer on entering the canyon. Basis: in the
+  second recording above it rings 0.2 s after the first touch, 11 minutes into the canyon. The 10 s between two calls
+  still holds; a call the client did not answer rings again at a later touch (designed). Where:
+  `Zone.PlayerQuests.touch_call/3`, `Quest.Communicator.touch_call?/2`. Status: reference (the touch), designed (the rest).
 - **The Eldan Power Converters of the Skywind Ruins give a player on foot the jump boost of If It Ain't Broke, Break
   It** (4908, Galeras; 2026-12-14, #1032). The step "Gain a jump boost by moving through an Eldan Power Converter"
   (QuestObjective 7140) names no unit: its `data` 2190 is no creature, and as a TargetGroup it is the Windyburrow
