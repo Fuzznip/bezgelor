@@ -89,7 +89,7 @@ everything except manage roles and the few super-admin switches.
   the entitlement and the tester tools, `Registry.staff_keys/0`) opens the panel itself. The pages check their finer actions (a teleport button,
   `characters.teleport`) against the same keys.
 * **Admin page actions.** `BezgelorPortalWeb.AdminEvents` names the key of every event a listed page handles (the
-  user and character pages, Economy, Duels, Chat), and `:require_admin_page` checks it on the server before the
+  user and character pages, Economy, Duels, Chat, Zone Instances), and `:require_admin_page` checks it on the server before the
   page's handler runs; a hidden button is not the check. View-only events (a tab, a dialog) are `:open`, and an
   event a listed page does not declare is refused. A test keeps each list equal to the events the page handles.
   Events sent to a LiveComponent go to the component, which checks its own key.
