@@ -40,6 +40,9 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
     * its attackers chase up to 80 m from where their fight began, not the default 40 m, and farther by the distance
       from its place to the farthest point its attackers come from;
     * its plan can name a spell that an attacker casts on itself as it comes (`arrival`);
+    * its plan can name spells an attacker casts on itself as its health falls (`at_health`);
+    * the death of a boss its plan names in the last wave wins it (not a timed one), with other attackers alive or still to come: those
+      alive are removed (`won_by_boss?/2`);
     * the status before the first wave names no wave (`wave_index/1`);
     * its attackers can give up instead of dying (`yields` of the plan): one that does kneels, says so, turns friendly
       with its health back, walks off and is gone, and counts as beaten 10 s after it gave up (`@yield_steps`);
@@ -1031,10 +1034,10 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
     args = %{objective_id: s.plan.objective_id, position: s.position}
 
     for guid <- Context.spawned(ctx, :wave),
-        match?(%{alive?: true}, Context.creature(ctx, guid)),
+        %{alive?: true, creature_id: creature} <- [Context.creature(ctx, guid)],
         key = {:creature, guid, Attacker},
         not Context.running?(ctx, key),
-        do: {:start_script, key, Attacker, args}
+        do: {:start_script, key, Attacker, Map.put(args, :at_health, Map.get(s.plan.at_health, creature, []))}
   end
 
   def on_timer(:time_up, _data, ctx) do
@@ -1497,6 +1500,10 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
     last? = s.wave >= Holdout.wave_count(s.plan) and not Holdout.repeats?(s.plan)
 
     cond do
+      last? and not cleared? and not Holdout.timed?(s.plan) and won_by_boss?(s, ctx) ->
+        {ending, s} = finish(s, :success, ctx)
+        {last_words ++ ending, s}
+
       # (a timed holdout is won by its time; a quest's brings its next wave on a clear, `Holdout.repeats?/1`)
       not cleared? or (Holdout.timed?(s.plan) and not Holdout.repeats?(s.plan)) ->
         {last_words, s}
@@ -1512,6 +1519,18 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
         pause = min(Holdout.clear_pause_ms(s.plan), max(s.next_wave_at - now, 0))
         next = mend(s) ++ [{:timer, :wave, pause}]
         {last_words ++ cleared_lines(s, ctx) ++ next, %{s | next_wave_at: now + pause}}
+    end
+  end
+
+  # Is the boss of the wave that runs dead (each one of them that has come, where it has several)?
+  defp won_by_boss?(s, ctx) do
+    case Holdout.boss_creature(s.plan, Holdout.row(s.plan, s.wave - 1)) do
+      nil ->
+        false
+
+      creature ->
+        bosses = for g <- Context.spawned(ctx, :wave), match?(%{creature_id: ^creature}, Context.creature(ctx, g)), do: g
+        bosses != [] and Enum.all?(bosses, &MapSet.member?(s.killed, &1))
     end
   end
 

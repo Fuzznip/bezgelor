@@ -110,8 +110,9 @@ defmodule BezgelorWorld.Quest.EventQuestRulesTest do
   end
 
   describe "waits for the run" do
-    test "an open-world event of the quest's own world, at its level: Experiment Extermination (35)" do
-      o = event_objective(8914, 553)
+    # (that step is a quest holdout, `BezgelorData.QuestHoldouts`: the rule is asked about it without its record)
+    test "an open-world event of the quest's own world, at its level: 553 for Experiment Extermination (35)" do
+      o = %{event_objective(8914, 553) | id: 0}
       assert BezgelorWorld.PublicEvent.Definitions.get(553).id == 553
       refute ObjectiveRules.event_stand_in?(o)
       refute ObjectiveRules.paired_event?(o)
@@ -134,21 +135,21 @@ defmodule BezgelorWorld.Quest.EventQuestRulesTest do
     end
 
     test "waiting_for_event?/2 is true while the CompleteEvent objective is open" do
-      assert QuestLog.waiting_for_event?(log(8914, 553), 553)
-      refute QuestLog.waiting_for_event?(log(8914, 553), 548)
-      refute QuestLog.waiting_for_event?(%QuestLog{}, 553)
-      refute QuestLog.waiting_for_event?(nil, 553)
+      assert QuestLog.waiting_for_event?(log(5323, 139), 139)
+      refute QuestLog.waiting_for_event?(log(5323, 139), 553)
+      refute QuestLog.waiting_for_event?(%QuestLog{}, 139)
+      refute QuestLog.waiting_for_event?(nil, 139)
     end
 
     test "it is false once the objective is complete" do
-      {:ok, info} = Info.get(8914)
+      {:ok, info} = Info.get(5323)
       done = for o <- info.objectives, do: Info.max_progress(o)
 
       full = %QuestLog{
-        quests: %{8914 => %{id: 8914, state: 1, flags: 0, objectives: done, reset: nil}}
+        quests: %{5323 => %{id: 5323, state: 1, flags: 0, objectives: done, reset: nil}}
       }
 
-      refute QuestLog.waiting_for_event?(full, 553)
+      refute QuestLog.waiting_for_event?(full, 139)
     end
   end
 end
