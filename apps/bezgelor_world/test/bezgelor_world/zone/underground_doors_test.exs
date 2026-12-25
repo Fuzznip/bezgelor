@@ -73,16 +73,24 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     })
   end
 
-  # ClientActivateUnitCast; a ClientSideInteraction prompt, if the spell has one, answered yes.
-  defp press(zone, guid, unit) do
+  # ClientActivateUnitCast, and the unit's own cast (creatures near a door cast too); a ClientSideInteraction prompt, if
+  # the spell has one, answered yes.
+  defp press(zone, guid, unit, creature) do
+    {:ok, %{spell4IdActivate00: spell}} = BezgelorData.Store.get_creature_full(creature)
     Instance.activate_unit(zone, guid, unit, :cast, 1)
+    <<cast_id::little-32, _::binary>> = await_spell_start(spell, 5_000)
+    Instance.client_side_interaction(zone, guid, cast_id, 3)
+    Instance.client_side_interaction(zone, guid, cast_id, 1)
+  end
 
+  defp landing(creature) do
     receive do
-      {:sent, :server_spell_start, <<cast_id::little-32, _::binary>>, _} ->
-        Instance.client_side_interaction(zone, guid, cast_id, 3)
-        Instance.client_side_interaction(zone, guid, cast_id, 1)
+      {:teleport_to, location} -> location
     after
-      2_000 -> :instant
+      8_000 ->
+        flunk(
+          "unit #{creature} moved nobody: #{inspect(Enum.frequencies_by(collect_packets_for(100), &elem(&1, 0)))}"
+        )
     end
   end
 
@@ -113,12 +121,11 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
 
         collect_packets(200)
 
-        assert [door | _] = creatures_of(zone, creature, at, 3.0),
-               "no unit #{creature} at #{inspect(at)}"
+        units = creatures_of(zone, creature, at, 3.0)
+        assert units != [], "no unit #{creature} at #{inspect(at)}"
 
-        press(zone, guid, door.entity.guid)
-
-        assert_receive {:teleport_to, location}, 8_000, "unit #{creature} moved nobody"
+        press(zone, guid, hd(units).entity.guid, creature)
+        location = landing(creature)
         assert location.world_id == world
 
         assert distance(location.position, marker(to)) < 0.5,

@@ -12816,7 +12816,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   - *The Dustrunner* (Farside; Element of Surprise 6179, 6471): the Hull Door 29385 leads each faction's quest to its own
     Main Hold (WorldZones 1506 and 1521), 29389 out. A player with neither quest comes to their own faction's hold, where
     a group member with the quest is (`to_faction`; guess).
-  - *Grimbone Tomb* (Algoroc; Corrupted Reconnaissance 7616): the Sinkhole 37377 in, the Climbing Rope 37392 out.
+  - *Grimbone Tomb* (Algoroc; Corrupted Reconnaissance 7616): the Sinkhole 37377 in, the Climbing Rope 37392 out. The Sinkhole
+    is a captured door unit, which the server leaves out unless something uses it (`@scripted_doors`); it stands now.
   - *Lightreach Cellar* (Ellevar): 51438 in, 51442 out; the client offers no press for them, so they are walked into.
 
   A door lands on the marker beside its other end. Provenance derived. The Jabbithole archive keys a unit by its name, so
