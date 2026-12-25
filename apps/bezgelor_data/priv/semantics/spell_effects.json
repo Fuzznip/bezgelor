@@ -6546,10 +6546,12 @@
           "match": "@links",
           "ids": [
             26468,
-            25951
+            25951,
+            16336,
+            42568
           ],
           "issue": "#238",
-          "reason": "Pulse Blast and Volatile Injection cast spells only their tooltips name (42148, 78061); a rule casting a tooltip's unreachable effects would replace the list"
+          "reason": "Pulse Blast, Volatile Injection and Triage cast spells only their tooltips name (42148, 78061, 42568); a rule casting a tooltip's unreachable effects would replace the list"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

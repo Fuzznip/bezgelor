@@ -112,6 +112,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Neutralize casts ("Neutralize - Cost Proxy", 82549, proxies it and nothing casts that). Cast on the
       caster when Neutralize executes; a second cast adds a stack.
 
+    * Triage (Spell4Base 16336, Medic; GitHub #1054): the tooltip of each of its nine ranks (195454,
+      514687-514694) ends "and build `$(eff=96818.data01rawint)` Actuator", the one effect of "Medic -
+      Add 1 Power Core" (Spell4 42568: VitalModifier +1 to Resource1 on its caster), which no row of
+      Triage casts (Atomize, 41496, has a Proxy row for it). Cast on the Medic when Triage executes,
+      whoever it heals. The Engineer's rows above need combat (prerequisite 903); 96818 does not.
+
     * Tier 8 Whirlwind (Spell4 48302, Warrior, issue 2911). Text 516891 links
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
@@ -174,6 +180,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @links %{
     22522 => [42148],
     25951 => [78061],
+    # Triage's Actuator (moduledoc).
+    16336 => [42568],
     # Neutralize's Suit Power cost debuff (moduledoc).
     23218 => [58664]
   }
