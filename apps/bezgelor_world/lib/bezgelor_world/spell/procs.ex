@@ -568,7 +568,8 @@ defmodule BezgelorWorld.Spell.Procs do
   # Medic, the Defense of Invigorating Shields (83298, 4 s, put on by the AMP's own row on trigger 27): "When your
   # Shields are depleted, restore ... health" (text 732584; row 220006 casts 83297 at the holder)
   @shield_depleted_amps [57_191, 82_323, 82_325, 83_298]
-  # Trigger 103 (the holder spent its class resource; fired for a paid Actuator cost, `Zone.Instance`).
+  # Trigger 103 (the holder spent its class resource; fired for a paid Actuator cost and for Recharge's own drain,
+  # `Zone.Instance`).
   @actuators_consumed_amps [
     # Medic, Core Damage: "Consuming an Actuator grants an Empower for 5s ... Stacks ? times" (row 147248)
     58_882,

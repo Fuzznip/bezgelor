@@ -36,6 +36,8 @@ defmodule BezgelorWorld.Spell.Caster do
       proc that asks for it (`Spell.Procs`); `launcher` is the spell that cast it, when that one's
       rows all aim at the caster, else `spell4_id`
     * `{:actuators_spent, spell4_id}` - a player executed a spell that paid an Actuator cost
+    * `{:actuators_consumed, spell4_id}` - a player executed a spell whose own effect took its
+      Actuators (Recharge), not a cost
     * `{:spell_completed, spell4_id, target_guids}` - a creature's cast ran to its end
       (its last execution just ran: a single cast, the last channel pulse, the last
       multiphase phase) and was not interrupted; `target_guids` are the units that last
@@ -486,6 +488,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:cast_executed, non_neg_integer()}
           | {:cast_landed, non_neg_integer(), non_neg_integer()}
           | {:actuators_spent, non_neg_integer()}
+          | {:actuators_consumed, non_neg_integer()}
           | {:spell_completed, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance_step, non_neg_integer(), non_neg_integer(), non_neg_integer(),
              pos_integer()}
@@ -2702,6 +2705,7 @@ defmodule BezgelorWorld.Spell.Caster do
            cooldown_actions ++
            modify_actions ++
            effect_actions ++
+           actuator_drain_action(unit, spell4, effect_actions) ++
            for(id <- next_crits, do: {:remove_auras, unit.guid, {:spell4, id}, :consumed, []}) ++
            before_restore ++
            go_actions ++
@@ -3303,6 +3307,26 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp actuator_spend_action(_unit, _spell4, _costs), do: []
+
+  # Recharge "Consumes up to 4 Actuators" (text 383170) by a VitalModifier row on its caster (228362 and its
+  # tiers' 228397-228404: vital 18, -4), not by a cost: Core Damage's "Consuming an Actuator" is this too. Said
+  # once an execution, as for a cost, and only when there was an Actuator to take.
+  defp actuator_drain_action(%{type: :player, guid: guid} = unit, spell4, effect_actions) do
+    drained? =
+      Enum.any?(effect_actions, fn
+        {:modify_vital, ^guid, @actuator_vital, delta} -> delta < 0
+        _ -> false
+      end)
+
+    with true <- drained?,
+         {current, _max} when current > 0 <- Vital.current_and_max(unit, @actuator_vital) do
+      [{:actuators_consumed, spell4.id}]
+    else
+      _ -> []
+    end
+  end
+
+  defp actuator_drain_action(_unit, _spell4, _effect_actions), do: []
 
   # What an execution costs: a single execution pays the spell's innate costs;
   # each channel pulse pays them again ("per tick", the client's channel cost
