@@ -48,16 +48,17 @@ after the levelling and confirming-run conditions were met and the maintainers s
 No zone is rated Complete yet. Known gaps, from the [roadmap](https://bezgelor.com/community/docs/roadmap) and the
 [fidelity map](docs/community/fidelity-map.md):
 
-* Farside has no spawn data: the client has its 270 quests, but only one world boss is placed. The level 50 zones
-  have no spawn data either.
+* Farside has no recorded creature positions. The project has placed one world boss there and 133 characters, creatures
+  and objects for its quests. The level 50 zones have no spawn data either.
 * Instance boss abilities are tested by simulation only. Boss loot, wipes and deaths are not yet tested over the wire.
 * Many open-world creatures cast abilities in a fight, on timing we chose. Abilities that would hit with no warning
   are not cast yet, and this has not been tested in the game client.
-* Of the 115 open-world public events the client places in the zones of levels 1 to 15, the server runs 18.
+* The server runs 69 of the 115 open-world events the client places in its zones.
 * 18 quests on the level 1 to 15 path have been attempted by test characters and none has completed them (Exile 7,
   Dominion 11). Quest audits for levels 16 to 30 still fail some quests, and no class has head armour at levels 16
   to 22.
-* AMP effects that rewrite other spells' numbers are not applied yet.
+* The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a
+  few AMPs still have no effect.
 
 The live pages are rebuilt from the published test reports:
 [roadmap](https://bezgelor.com/community/docs/roadmap),

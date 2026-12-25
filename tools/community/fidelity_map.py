@@ -138,7 +138,7 @@ ZONES = [
      [178]),
     ('Farside', 'levelling zone', '0',
      "The client has its 270 quests, but no retail record of its creatures' positions survives. The Mechathorn world "
-     'boss and 133 creatures for quests are placed by the project.',
+     'boss and 133 characters, creatures and objects for quests are placed by the project.',
      'Creature positions for the whole zone, derived from the client tables (#309).',
      [309]),
     ('Wilderrun', 'levelling zone', '0+',
