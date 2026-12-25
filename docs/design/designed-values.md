@@ -3124,6 +3124,13 @@ Within each area the most gameplay-relevant entries come first.
   `spell/prerequisite.ex`, `spell/forced_action.ex` `group_crits/2`,
   `spell/caster.ex`, `spell/damage_calculator.ex` `heal/4`. Status: derived,
   designed.
+- **A target of shared damage takes no more than its row's cap** (2026-12-25, issue 2911). The units a DistributedDamage
+  row hits share its damage evenly, each up to dataBits03, a share of the total: Tier 8 Rive (row 230673, 0.7) "each
+  target will take no more than 70% of the total damage", and row 221158 (0.2) "Each foe can only take up to 20% of the
+  total damage". So a lone foe takes 70% of a Tier 8 Rive, and two or more an even share each. Every row of the type is
+  read so. Ours: the even split, what the cap leaves over goes to nobody, and values of 1.0 and more (25.0 to 100.0 on
+  some creature spells) cap nothing. Where: `Spell.Caster` `distributed_share/2`. Status: derived (the cap), designed
+  (the split and the rest), not checked in a client.
 - **Crowd control in the combat log (CombatLogCCState) carries two values of
   ours.** An entry for a state that goes is sent with removed set and
   CCStateApplyRulesResult 10: the client's enum ends at 9
