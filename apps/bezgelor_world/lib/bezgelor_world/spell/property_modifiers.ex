@@ -41,10 +41,13 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   @verified_stack_flats [
     91_462,
     96_025,
+    135_046,
+    135_127,
     138_554,
     138_560,
     138_561,
     145_187,
+    147_246,
     147_730,
     147_783,
     148_125,
