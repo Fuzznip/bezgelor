@@ -62,6 +62,11 @@ defmodule BezgelorWorld.Progress.Reputation do
   @max_amount 42_000.0
   @min_amount -42_000.0
 
+  # The players' base factions and their roots in the reputation window: The Exiles, The Dominion
+  @dominion 166
+  @exile 167
+  @main_factions [903, 914]
+
   # Faction2.flags
   @flag_untracked 1
   @flag_label 2
@@ -240,6 +245,34 @@ defmodule BezgelorWorld.Progress.Reputation do
       _ -> "Faction #{faction_id}"
     end
   end
+
+  @doc """
+  The player's main faction in the reputation window, the root the reputations of its side
+  stand under: The Dominion (914) for a Dominion character (166), The Exiles (903) for an Exile (167).
+  """
+  @spec main_faction(non_neg_integer() | nil) :: non_neg_integer() | nil
+  def main_faction(@dominion), do: 914
+  def main_faction(@exile), do: 903
+  def main_faction(_), do: nil
+
+  @doc """
+  Of a quest's reputations (`Quest.Info.reward_reputations/1`), those a player of `player_faction`
+  gets. A quest for both sides names a local faction of each; the player gets its own side's and the
+  unaligned ones. A quest with none of the player's side gives what it names.
+  """
+  @spec own_side([{non_neg_integer(), number()}], non_neg_integer() | nil) :: [
+          {non_neg_integer(), number()}
+        ]
+  def own_side(rewards, player_faction) do
+    main = main_faction(player_faction)
+
+    if Enum.any?(rewards, fn {faction, _} -> main != nil and root(faction) == main end),
+      do:
+        Enum.reject(rewards, fn {faction, _} -> root(faction) in (@main_factions -- [main]) end),
+      else: rewards
+  end
+
+  defp root(faction_id), do: faction_id |> ancestors_and_self() |> List.last()
 
   @doc """
   The factions that a creature of `creature_faction` is an enemy of and that a

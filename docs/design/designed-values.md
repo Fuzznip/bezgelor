@@ -18842,6 +18842,13 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
   the same faction. NexusForever skips both. Where: `Quest.Info.reward_reputations/1`.
   Status: designed (the default formula is by analogy with XP; the columns
   exist in the table).
+- **A quest gives the reputations of the player's own side** (2026-12-25): 388 quests name a local faction of
+  each side in those columns (5588: The Whitevale Frontier 905 and The Whitevale Offensive 919). The player gets
+  the ones under its own root (The Exiles 903, The Dominion 914) and the unaligned ones; before, it got both
+  sides'. Basis: recorded hand-ins of 5588 by a Dominion player (2016: Lopp and The Whitevale Offensive) and of 7419
+  by an Exile (2015: Protostar and The Malgrave Outriders). Seven quests that both sides may take name the other
+  side's factions alone (1808, 2388, 4004, 4018, 4075, 4548, 8457): they keep what they gave, which is our choice.
+  Where: `Progress.Reputation.own_side/2`, `Quest.QuestLog`. Status: reference for the rule, designed for the seven.
 - **Kill reputation** (2026-12-22, GitHub #2460; owner decision): a kill pays the reputation of the zone
   it happens in and no other. The creature gives `+5` with a window faction F (tracked, not a header, under
   a window tab) when F belongs to the place of the kill, a Faction2Relationship row says the creature's
