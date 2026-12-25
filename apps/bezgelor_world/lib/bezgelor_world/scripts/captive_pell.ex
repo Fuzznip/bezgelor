@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Scripts.CaptivePell do
   use BezgelorWorld.Script, creature: 16_600
 
   @every_ms 15_000
-  # "You cannot stop us!", "We've learned the secrets of Veiled Canyon!", "Stormtalon will be released!"
+  # LocalizedText: a defiance, a boast about Veiled Canyon, a threat with Stormtalon.
   @lines [153_731, 153_732, 153_733]
 
   @doc "The LocalizedText ids of what it says."
