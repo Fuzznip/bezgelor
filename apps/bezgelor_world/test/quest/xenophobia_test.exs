@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Quest.XenophobiaTest do
   """
   use ExUnit.Case, async: true
 
+  alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Quest.{Info, KillDrops, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Zone.PlayerQuests
 
@@ -30,7 +31,6 @@ defmodule BezgelorWorld.Quest.XenophobiaTest do
   ]
   # The members TargetGroup 7090 lists: a Dominion Scientist, a Turbine Engine and the troopers of quest 8945.
   @listed [50_243, 50_302, 50_303, 50_304, 50_305]
-  @troopers [50_303, 50_304, 50_305]
   @grimvault 1061
   @accepted 1
 
@@ -55,7 +55,11 @@ defmodule BezgelorWorld.Quest.XenophobiaTest do
     }
 
     # What the kill leaves for a collecting step is a draw and can be nothing: asked for a fixed number of times.
-    bags = Enum.find_value(1..200, [], fn _ -> with [] <- PlayerQuests.kill_drops(player, creature_id, nil), do: nil end)
+    bags =
+      Enum.find_value(1..200, [], fn _ ->
+        with [] <- PlayerQuests.kill_drops(player, creature_id, nil), do: nil
+      end)
+
     {player, _out} = PlayerQuests.creature_killed(player, creature_id)
 
     player =
@@ -84,18 +88,20 @@ defmodule BezgelorWorld.Quest.XenophobiaTest do
     end
   end
 
-  test "each quest's marked area holds more units than its samples, and no trooper" do
-    {:ok, %{creature_spawns: spawns}} = BezgelorData.Store.get_creature_spawns(@grimvault)
+  test "each quest's marked area holds more units than its samples, and none the group lists" do
+    {:ok, %{creature_spawns: captured}} = BezgelorData.Store.get_creature_spawns(@grimvault)
+    spawns = captured ++ DesignedSpawns.for_world(@grimvault)
 
     for {quest_id, objective_id} <- [{8040, 14_538}, {7896, 14_171}] do
       objective = objective(quest_id, objective_id)
-      {:ok, marker} = BezgelorData.get_world_location(objective.worldLocationsIdIndicator00)
+      {:ok, marker} = BezgelorData.get_world_location(hd(objective.locations))
       assert marker.worldId == @grimvault
 
       inside =
-        for %{creature_id: id, position: {x, _y, z}} <- spawns,
-            id in @marked or id in @troopers,
-            :math.sqrt(:math.pow(x - marker.position0, 2) + :math.pow(z - marker.position2, 2)) <= marker.radius,
+        for %{creature_id: id, position: [x, _y, z]} <- spawns,
+            id in @marked or id in @listed,
+            :math.sqrt(:math.pow(x - marker.position0, 2) + :math.pow(z - marker.position2, 2)) <=
+              marker.radius,
             do: id
 
       assert length(inside) >= objective.count
@@ -107,7 +113,9 @@ defmodule BezgelorWorld.Quest.XenophobiaTest do
     for {quest_id, objective_id} <- [{8040, 14_538}, {7896, 14_171}],
         creature_id <- @marked,
         random <- [0.0, 0.5, 0.99] do
-      assert KillDrops.bags(objective(quest_id, objective_id), creature_id, fn -> random end) == [1]
+      assert KillDrops.bags(objective(quest_id, objective_id), creature_id, fn -> random end) == [
+               1
+             ]
     end
   end
 
