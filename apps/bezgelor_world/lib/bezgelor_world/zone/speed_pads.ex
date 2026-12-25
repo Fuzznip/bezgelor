@@ -589,9 +589,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     Enum.reduce(fired_pads, state, fn pad, state ->
       target = Map.get(pad, :jump_to) || if(Map.get(pad, :targets_unit, false), do: pad.guid, else: guid)
       state = cast.(state, pad.spell4_id, target)
-      # Counted before it goes: a unit that is gone is no longer in the player's view.
-      state = if Map.get(pad, :activates, false), do: launched.(state, pad), else: state
-      if Map.get(pad, :despawn, false), do: despawn.(state, pad.guid), else: state
+      state = if Map.get(pad, :despawn, false), do: despawn.(state, pad.guid), else: state
+      if Map.get(pad, :activates, false), do: launched.(state, pad), else: state
     end)
   end
 
