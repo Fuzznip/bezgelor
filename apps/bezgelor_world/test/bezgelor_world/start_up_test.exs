@@ -137,7 +137,7 @@ defmodule BezgelorWorld.StartUpTest do
   describe "tables/1" do
     test "without the warm-up setting only the tables a zone cannot do without in time" do
       assert Enum.map(StartUp.tables(false), &elem(&1, 0)) ==
-               [:quest_relations, :pass_through_units, :challenge, :step_forms]
+               [:quest_relations, :pass_through_units, :challenge, :step_forms, :tag_auras]
     end
 
     test "with it the objective and faction tables, the live events' quests and the datacubes follow, in that order" do
@@ -147,6 +147,7 @@ defmodule BezgelorWorld.StartUpTest do
                  :pass_through_units,
                  :challenge,
                  :step_forms,
+                 :tag_auras,
                  :objective_rules,
                  :faction,
                  :live_event_quests,

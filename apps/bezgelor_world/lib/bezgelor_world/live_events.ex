@@ -213,9 +213,13 @@ defmodule BezgelorWorld.LiveEvents do
   of a plug stands where the plug's row puts it, or not at all (`Plugs.place/2`).
   """
   @spec spawn_defs(non_neg_integer()) :: [map()]
-  def spawn_defs(world_id) do
-    defs = for id <- active(), def <- get_in(data().spawns, [id, world_id]) || [], do: def
-    Plugs.place(defs, plugs(world_id))
+  def spawn_defs(world_id), do: spawn_defs(world_id, active())
+
+  @doc "Spawn definitions and plug placement for the same selection of live events."
+  @spec spawn_defs(non_neg_integer(), [id()]) :: [map()]
+  def spawn_defs(world_id, ids) do
+    defs = for id <- ids, def <- get_in(data().spawns, [id, world_id]) || [], do: def
+    Plugs.place(defs, plugs(world_id, ids))
   end
 
   @doc """
@@ -235,8 +239,10 @@ defmodule BezgelorWorld.LiveEvents do
   socket: where two events want the same one, the first in definition order has it.
   """
   @spec plugs(non_neg_integer()) :: [Plugs.row()]
-  def plugs(world_id) do
-    rows = for id <- active(), row <- get_in(data().plugs, [id, world_id]) || [], do: row
+  def plugs(world_id), do: plugs(world_id, active())
+
+  defp plugs(world_id, ids) do
+    rows = for id <- ids, row <- get_in(data().plugs, [id, world_id]) || [], do: row
     Enum.uniq_by(rows, & &1.socket_id)
   end
 

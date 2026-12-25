@@ -1930,7 +1930,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # A home's caroling microphone.
     {state, microphone} = HousingMicrophone.sync(state)
     Enum.each(microphone, &introduce_creature(state, &1))
-    {state, added} = LiveEventHooks.sync(state)
+    {state, added} = LiveEventHooks.sync(state, &script_effect/2)
     # The units it leaves for a hand-in go from the view of everyone else, before any is sent.
     state = state.player_info |> Map.keys() |> Enum.reduce(state, &refresh_gates(&2, &1))
     Enum.each(added, &introduce_creature(state, &1))

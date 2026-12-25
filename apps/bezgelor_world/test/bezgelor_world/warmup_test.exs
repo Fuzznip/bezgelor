@@ -137,6 +137,18 @@ defmodule BezgelorWorld.WarmupTest do
     SettlerStructures.units(Paths.row(:improvement_group, 733), 0)
   end
 
+  # The cold controls clear the same keys that the application built before its zones.
+  # Leave the next test module the tables it would have had without this one.
+  setup_all do
+    :ok = BezgelorWorld.StartUp.await_tables(:infinity)
+    saved = for {key, value} <- :persistent_term.get(), owned?(key), do: {key, value}
+
+    on_exit(fn ->
+      reset_tables()
+      for {key, value} <- saved, do: :persistent_term.put(key, value)
+    end)
+  end
+
   setup do
     reset_tables()
     on_exit(&reset_tables/0)
@@ -159,6 +171,20 @@ defmodule BezgelorWorld.WarmupTest do
     refute loaded?(BezgelorWorld.BindPoint)
     Warmup.run()
     assert loaded?(BezgelorWorld.BindPoint)
+  end
+
+  test "before the late warm-up, the first activation already has both quest tag rules" do
+    # A first ride can reach this lookup before the low-priority task, even with no tag quest.
+    refute loaded?(TagAuras)
+    BezgelorWorld.StartUp.run(BezgelorWorld.StartUp.tables(false))
+    assert loaded?(TagAuras), "the first activation would build the giver map in the zone"
+
+    log = QuestLog.new([%{id: 5343, state: 1}, %{id: 5707, state: 1}])
+
+    assert scans(fn ->
+             assert TagAuras.for_activation(34_645, log) == [29_564]
+             assert TagAuras.for_activation(45_445, log) == [44_437]
+           end) == []
   end
 
   # The first use of a quest unit after a start: the zone read the 53,000 creatures whole for each of these, and

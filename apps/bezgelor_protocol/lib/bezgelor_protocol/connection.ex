@@ -799,6 +799,14 @@ defmodule BezgelorProtocol.Connection do
 
   @impl GenServer
   def handle_cast({:send_packet, opcode, payload}, state) do
+    # A residence update (ServerHousingResidences) can move the house's door and its decor: a
+    # decor report after it must reach the handler, not be taken for a repeat of the last one
+    # (BezgelorProtocol.RateLimit).
+    state =
+      if opcode == :server_housing_residences,
+        do: BezgelorProtocol.RateLimit.forget_decor(state),
+        else: state
+
     if stale_creature_command?(opcode, payload, state) or stale_plug?(opcode, payload, state) or
          stale_bar?(opcode, payload, state) do
       {:noreply, state}
@@ -1579,6 +1587,7 @@ defmodule BezgelorProtocol.Connection do
         :visible_creatures,
         :hidden_creatures,
         :last_view_sync,
+        :decor_last,
         :taxi_flight,
         :taxi_vendor,
         :let_off,

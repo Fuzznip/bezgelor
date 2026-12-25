@@ -4,8 +4,8 @@ defmodule BezgelorWorld.StartUp do
 
   The quest giver and target group lookups (`BezgelorWorld.Quest.Relations`, which scan every
   Creature2 row), the pass-through units, the objective and faction tables and the quests of live
-  events are read by every zone as it loads, the challenge tables and the quest step forms as its first
-  player enters. Left to the zones, each builds them for itself, all at the same time, and the peak is
+  events are read by every zone as it loads. The first player needs challenges and step forms on entry
+  and quest tags on the first activation. Left to the zones, each builds them for itself, and the peak is
   several times the memory of building them once. `run/3` builds each of them once, one after the other,
   and then starts the zones.
 
@@ -25,12 +25,14 @@ defmodule BezgelorWorld.StartUp do
   # Built whatever the `:warmup` setting says.
   @always [
     {:quest_relations, &BezgelorWorld.Quest.Relations.warm/0},
-    {:pass_through_units, &BezgelorWorld.Quest.ObjectiveRules.pass_through_units/0},
+    {:pass_through_units, &__MODULE__.warm_pass_through_units/0},
     # The first player's first zone report unlocks that zone's challenges inside the `enter` call, which
     # gives up after 10 s: built there, these tables read every Creature2 row up to four times.
     {:challenge, &BezgelorWorld.Challenge.warm/0},
     # The same call asks for the quest step forms (every Spell4Effect row).
-    {:step_forms, &BezgelorWorld.Quest.StepForms.rules/0}
+    {:step_forms, &BezgelorWorld.Quest.StepForms.rules/0},
+    # Boarding a vehicle also activates a unit. Reading every creature there holds up the ride timer.
+    {:tag_auras, &BezgelorWorld.Quest.TagAuras.givers/0}
   ]
 
   # Built only with `config :bezgelor_world, warmup: true` (they were steps of `BezgelorWorld.Warmup`).
@@ -52,6 +54,24 @@ defmodule BezgelorWorld.StartUp do
   # How long a zone that is started meanwhile waits for them: with its own loading well under the 60 s a player
   # waits on the loading screen (docs/design/designed-values.md, "Instanced maps (F4) and world entry (F7)").
   @zone_wait_ms 25_000
+
+  # Matching the first pass-through objective asks the script registry who owns it.
+  # Under Mix the registry can spend the whole step loading scripts one at a time.
+  # Load them together within the same time limit. A release already has them.
+  @doc false
+  def warm_pass_through_units do
+    scripts =
+      for module <- Application.spec(:bezgelor_world, :modules) || [],
+          String.starts_with?(Atom.to_string(module), "Elixir.BezgelorWorld.Scripts."),
+          do: module
+
+    case Code.ensure_all_loaded(scripts) do
+      :ok -> :ok
+      {:error, errors} -> Logger.warning("[StartUp] scripts not loaded: #{inspect(errors)}")
+    end
+
+    BezgelorWorld.Quest.ObjectiveRules.pass_through_units()
+  end
 
   @doc "The tables to build before the zones, in order: `[{name, fun}]`."
   @spec tables(boolean()) :: [{atom(), (-> term())}]

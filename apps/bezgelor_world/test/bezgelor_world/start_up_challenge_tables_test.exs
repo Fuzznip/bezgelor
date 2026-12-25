@@ -13,6 +13,7 @@ defmodule BezgelorWorld.StartUpChallengeTablesTest do
   alias BezgelorWorld.Quest.StepForms
 
   setup do
+    :ok = StartUp.await_tables(:infinity)
     for {key, _} <- :persistent_term.get(), table_of?(key, [Challenge, StepForms]), do: :persistent_term.erase(key)
 
     on_exit(fn ->
