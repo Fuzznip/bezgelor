@@ -383,6 +383,25 @@
     "https://www.youtube.com/watch?v=6KmzJS9uvn4&t=3670"
    ]
   },
+  "16512": {
+   "quest": 9002,
+   "name": "Perfect Blemishes",
+   "creatures": {
+    "52647": [
+     7,
+     7
+    ],
+    "53452": [
+     0,
+     1
+    ]
+   },
+   "provenance": "guess",
+   "basis": "The first Grimwort alone 7 of 12; of the four Grimwort Parasites after it two left 1 and two nothing; one more parasite nothing, then 3 or more at the last.",
+   "source": [
+    "https://www.youtube.com/watch?v=xZeLIMBL320&t=6805"
+   ]
+  },
   "17750": {
    "quest": 9281,
    "name": "Waste Not, Want Not",

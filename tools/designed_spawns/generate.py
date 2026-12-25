@@ -53,6 +53,8 @@ where the quest says they are, from the client's own tables:
   * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
     ActivateChecklist): the mission's own location rows (PathMission
     worldLocation2Id00-03);
+  * units of a quest where the archive saw them, when no capture has any (SIGHTED_QUEST_UNITS: the holes of Components
+    for Life 8994 and Perfect Blemishes 9002, the wisps of 9009), provenance reference;
   * path mission targets the capture has too few of, where the Jabbithole archive saw the others
     (SIGHTED_MISSION_UNITS: Lopp Burrows of 2303, the album of 1851, data panels of 3162), provenance reference;
   * a Soldier mission's or holdout's second beacon: such a mission of both factions has one beacon for the
@@ -352,6 +354,10 @@ CORRECTED_PLACES = {
     (1061, 52465, 9003, (1595.369, -5296.321)): ((1594.87, -970.35, -5296.32),
                                                  "the ring's unit stood in the air 0.5 m off the edge of the surface at "
                                                  "its height; the placement check's nearest standing spot"),
+    # Backed Into A Corner (8241), objective 15019: a Grimfang Cocoon stood inside a dead branch.
+    (51, 42664, 8241, (723.317, 2554.509)): ((724.82, -957.06, 2555.01),
+                                             "the ring's unit stood inside a dead branch; the placement check's nearest "
+                                             "standing spot"),
     # "Q9014", objective 16300: a Holographic Recording Panel stood inside a control panel and a floor-circuit cap.
     (1061, 52589, 9014, (2525.668, -6843.823)): ((2525.67, -1248.36, -6843.82),
                                                  "the ring's unit stood inside two props; the placement check's "
@@ -614,6 +620,9 @@ SCRIPTED_UNITS = {(51, 21009, 4828), (51, 21571, 4828)}
 # placed for 4828 above); its marker is the lab's door on the surface, 160 m above, where a second Caretaker stood
 # (a client test).
 PLACED_ELSEWHERE = {(51, 18409, 4899)}
+# Perfect Blemishes (9002) and its Exile twin Components for Life (8994): what comes out of a used Terrain Tremor. The
+# "Grimwort - Base" 52631 is an invisible unit, the ground it grows from (BezgelorWorld.Scripts.TerrainTremors).
+SCRIPTED_UNITS |= {(1061, creature, quest) for creature in (52631, 52647, 53452) for quest in (8994, 9002)}
 # The quests aboard the two crashed ships of Western Grimvault (GitHub #3267, #2536) have map markers that show the ship's
 # door (WorldLocation2 32779, 38258), or a place aboard the other faction's ship (the Exiles' 8096 and 8831 are marked in the
 # Fist of Azrion): the rules stood their units in the open or in the wrong ship. They stand aboard, in `crashed_ships.json`.
@@ -847,6 +856,30 @@ SIGHTED_MISSION_UNITS = {
         ((-597.648, -643.388, -3406.065), 0.1739, 23429047874549),
     ]),
 }
+# Units of a quest where the Jabbithole archive's users saw them, when no capture has any: quest -> (creature, role,
+# world, area id, how the archive is cited, places as (x, z) in whole metres, the fraction cut off).
+# Each stands in the middle of its square metre, on the terrain.
+SIGHTED_QUEST_UNITS = {
+    # Components for Life (8994) and Perfect Blemishes (9002): the holes in the Harrowing Heights a Terrain Tremor is
+    # deployed in. One creature serves both factions; 19 of the 53 places lie at the Exiles' markers, 16 at the
+    # Dominion's and the others east of them.
+    8994: (52619, 'activate', 1061, 2869, 'Datacube creatures 20467 and 27305', [
+        (1321, -5133), (1324, -5164), (1330, -5187), (1345, -5138), (1348, -5205), (1353, -5183), (1374, -5169),
+        (1393, -4886), (1400, -4927), (1411, -4865), (1413, -4960), (1425, -4925), (1441, -5270), (1446, -4948),
+        (1458, -5300), (1474, -5287), (1482, -5261), (1490, -5314), (1497, -5287), (1509, -5230), (1515, -5255),
+        (1528, -5329), (1536, -5227), (1543, -5369), (1562, -4937), (1563, -4857), (1570, -5346), (1584, -4864),
+        (1585, -4943), (1586, -4915), (1594, -4889), (1596, -4961), (1615, -4909), (1630, -4878), (1631, -4983),
+        (1633, -4937), (1648, -4907), (1661, -4938), (1667, -4875), (1689, -5014), (1699, -4969), (1703, -5136),
+        (1717, -4851), (1738, -5172), (1741, -5065), (1750, -5027), (1757, -5086), (1761, -4981), (1775, -5184),
+        (1793, -5156), (1809, -5216), (1837, -5202), (1838, -5145),
+    ]),
+    # What's That Blue Thing Doing Here? (9009): the wisps over the Auric Gardens. The archive's sightings there lie on
+    # eight places at least 10 m apart, as many as the quest counts.
+    9009: (54328, 'kill', 1061, 2873, 'Datacube creature 22439', [
+        (1632, -5315), (1672, -5257), (1687, -5374), (1697, -5377), (1707, -5289), (1748, -5424), (1776, -5262),
+        (1801, -5334),
+    ]),
+}
 MISSION_UNIT_RESPAWN_MS = 300_000   # the captured ones' own
 # Prerequisites that ask for the player's faction and nothing else: 18 Dominion (166), 19 Exile (167).
 FACTION_GATES = (18, 19)
@@ -1026,11 +1059,6 @@ NOT_UNIT_DATA = {9811, 14506, 16585, 16586, 16587, 17753, 17874, 18821}
 #  * "Follow the Golden Jabbit" (16257 of Clean Room, 8993; `data` 1, the test unit "Generic Creature") has the jabbit's
 #    group there, which is the `data` of the same step in the Dominion's quest (16514 of Science Without Bounds, 9003).
 PLACEHOLDER_DATA = {12933: None, 7121: None, 7942: 2420, 16257: 8312}
-
-# Activation steps whose units are counted on their own markers, not all over the world: the Exile and the Dominion quest
-# above share one creature, the Golden Jabbit, in the Gilded Fields and the Auric Gardens, 550 m apart. Counted together,
-# the five of one quest left the other with none.
-OWN_AREA_COUNT = {16257, 16514}
 
 
 # Units a step's quest ability is refused on, so no unit is placed for the step on them. Rowsdower at Stake 7000:
@@ -2249,6 +2277,18 @@ def main():
                                  repeat='_direction' in mk[0] or o['ID'] in text_named_talk)
         return len(out) - before
 
+    # First the units whose places the Jabbithole archive has, so that no rule guesses at them.
+    for qid, (cid, role, world, area, cited, spots) in sorted(SIGHTED_QUEST_UNITS.items()):
+        for i, (x, z) in enumerate(spots):
+            x, z = x + math.copysign(0.5, x), z + math.copysign(0.5, z)
+            height = ground_height(world, x, z)
+            if height is None:
+                sys.exit('SIGHTED_QUEST_UNITS: no terrain of world %d for creature %d' % (world, cid))
+            if not place(world, cid, (x, height, z), area, qid, role,
+                         "Jabbithole's database (%s): one of %d places where its users saw this unit; the height is the "
+                         "terrain's" % (cited, len(spots)), RESPAWN_MS, repeat=True, provenance='reference'):
+                sys.exit('SIGHTED_QUEST_UNITS: creature %d at %s stands on another unit' % (cid, (x, z)))
+
     # A placed quest giver offers quests of its own, whose receivers and targets
     # may be missing too: go on until nothing new is placed.
     for _ in range(6):
@@ -3138,6 +3178,16 @@ def main():
     bar_spells = {s['objectId%02d' % i] for s in load('ActionBarShortcutSet.json') for i in range(12)
                   if s['shortcutType%02d' % i] in (6, 7) and s['objectId%02d' % i]}
 
+    def other_quests_units(qid, o, ids, mk):
+        """Do the units of the step all stand at another quest's markers, placed for it? Counted over the world, the units
+        placed for one quest left another one with the same creature none: one Backed Into A Corner (8241) after the
+        other (8240), Science Without Bounds (9003) after Clean Room (8993), 550 m apart. Only for units no
+        capture has: where a capture saw them is where they were."""
+        return (any(live_count(i) for i in ids) and not any(captured_live_count[i] for i in ids)
+                and any('_direction' not in m for m in mk)
+                and not any(e['quest_id'] == qid for e in out if e['creature_id'] in ids)
+                and not any(in_marker_area(p, mk) for i in ids for p in placed[(mk[0]['worldId'], i)]))
+
     def place_top_ups():
         before = len(out)
         for qid in sorted(quests):
@@ -3162,17 +3212,17 @@ def main():
                 if role == 'kill':
                     # A kill objective is topped up only in an area the capture never saw a creature
                     # in (no captured NonPlayer spawn on its markers: elsewhere the capture's density
-                    # is retail's), counting the designed units of its targets there.
+                    # is retail's), or when only another quest has its units (`other_quests_units`), counting the
+                    # designed units of its targets there.
                     if not mk:
                         continue
                     world = mk[0]['worldId']
-                    if any(in_marker_area(p, mk) for p in captured_creatures[world]):
+                    if (any(in_marker_area(p, mk) for p in captured_creatures[world])
+                            and not other_quests_units(qid, o, ids, mk)):
                         continue
                     needed = target - sum(1 for i in ids for p in placed[(world, i)] if in_marker_area(p, mk))
-                elif o['ID'] in OWN_AREA_COUNT:
-                    world = mk[0]['worldId']
-                    needed = target - sum(1 for i in ids for p in live_in_world[world].get(i, []) + placed[(world, i)]
-                                          if in_marker_area(p, mk))
+                elif other_quests_units(qid, o, ids, mk):
+                    needed = target
                 else:
                     needed = target - sum(live_count(i) for i in ids)
                 if needed <= 0:

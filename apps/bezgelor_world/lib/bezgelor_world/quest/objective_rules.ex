@@ -309,6 +309,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp passed_over?(objective_id, {:kill, creature_id}),
     do: Map.get(@sole_kill_units, objective_id, creature_id) != creature_id
 
+  # The samples of Perfect Blemishes (16512, quest 9002) come from the Grimwort
+  # and its parasites. The hole their TargetGroup 7981 also names is used for the step before: on a recording of the
+  # Dominion's quest (youtube.com/watch?v=xZeLIMBL320, 1:53:19) the count stands at 0 after two holes.
+  @tremor_holes %{16_512 => 52_619}
+
+  defp passed_over?(objective_id, {:activate, creature_id}),
+    do: Map.get(@tremor_holes, objective_id) == creature_id
+
   defp passed_over?(_objective_id, _event), do: false
 
   # -- units used in a set order ------------------------------------------------------
