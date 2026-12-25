@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.FloorPiano do
   @moduledoc """
-  The Darkspur Floor Piano (HousingPlugItem 352, a 1x1 plot plug; GitHub #1020): "Make your own music with this Darkspur
-  Piano." A finished plug stands its 13 keys (Creature2 42382), three Octave levers (42378) with an Octave Light (42398)
+  The Darkspur Floor Piano (HousingPlugItem 352, a 1x1 plot plug; GitHub #1020), a piano to walk on
+  (text 407193). A finished plug stands its 13 keys (Creature2 42382), three Octave levers (42378) with an Octave Light (42398)
   each, Clear (42379), Record (42380), Play (42381) and the Speaker (42399)
   (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-24-housing-scenery-plugs.md`.
 

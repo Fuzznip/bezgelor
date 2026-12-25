@@ -1550,7 +1550,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   #
   # The Bot Workshop's Spiderbot Disguise (41433) is one of the spells the client draws no buff icon for (Spell4 uiFlags
   # 0x2), so there is nothing to right-click, and no set of the client holds its own "Housing - Remove Disguise" (77189).
-  # Set 416, one button with a cross ("Remove the Squirg from your head!", 44749), stands in: of the client's buttons that
+  # Set 416, one button with a cross (44749, which takes a Squirg off), stands in: of the client's buttons that
   # take something off, the one that may be pressed under the disguise's Ability Restriction. Designed
   # (docs/design/designed-values.md, "Bot Workshop").
   @weapon_bars %{47_730 => 448, 72_268 => 1532, 41_433 => 416}

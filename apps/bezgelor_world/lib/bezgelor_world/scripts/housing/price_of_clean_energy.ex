@@ -1,22 +1,21 @@
 defmodule BezgelorWorld.Scripts.Housing.PriceOfCleanEnergy do
   @moduledoc """
-  The Price of Clean Energy (challenge 1114), the challenge of the Power Generator (plug 187): "Put on a suit and get the
-  Temporal Wasteoids into the Temporal Waste Disposal Intake!" Its Controls (Creature2 67783) stand on the plot by
+  The Price of Clean Energy (challenge 1114), the challenge of the Power Generator (plug 187): bring temporal waste
+  to an intake, in a suit (text 629818). Its Controls (Creature2 67783) stand on the plot by
   `BezgelorWorld.Housing.PlugChallenges`; this module is their script. Research:
   docs/research/2026-12-24-housing-scenery-plugs.md; no recording of it is known.
 
   What the client tables say:
 
-    * the Controls ask "Flush the CoGS Temporal Waste Disposal?" (76490), and a yes starts it, with the line "FLUSH ERROR.
-      TEMPORAL WASTEOIDS DETECTED. CONTAINMENT FIELD ACTIVATED.";
+    * the Controls ask whether to flush the disposal (76490, text 629950), and a yes starts it, with the line 630074;
     * a Quantum-Custodial Suit (67784) and its Charger (67785) each put the suit on (76478) for a minute: its bar has a Jet
       Boost and a button to take it off;
     * a player in the suit who touches a Chronal Creepoid (67795) takes one stack of Temporal Waste (76570), a Spatial
-      Sleazoid (67794) "up to three", within the 3 m of their circles, and five is the most one can carry; the wasteoid is
+      Sleazoid (67794) one to three, within the 3 m of their circles, and five is the most one can carry; the wasteoid is
       gone. Without a suit the touch takes 66% of the player's health;
     * in the Temporal Waste Intake (67786) the waste is taken off, and each stack counts one; the goals are 30, 40 and 50;
-    * the waste is lost with the suit, and the suit goes with the challenge. It is "fully functional only within the
-      white Containment Field" (68078, 19.7 m about its middle);
+    * the waste is lost with the suit, and the suit goes with the challenge. It works fully only inside the
+      Containment Field (68078, 19.7 m about its middle; text 629900);
     * the four forks and the Big Fork (67788 to 67792) change their look at 30, 35, 40, 45 and 50, which the client does by
       itself. The plug's cell has five props of their model.
 
@@ -53,7 +52,7 @@ defmodule BezgelorWorld.Scripts.Housing.PriceOfCleanEnergy do
   @circles %{@creepoid => 76_571, @sleazoid => 76_980}
 
   @hint 630_074
-  # "TEMPORAL WASTE COLLECTED. SUIT: CLEAN." for one stack, up to "AN IMPROBABLE AMOUNT OF ..." for five.
+  # One line for each number of stacks: 632709 for one, up to 632713 for five.
   @delivered 632_708
 
   @intake_at {0.9, 9.5, -0.4}

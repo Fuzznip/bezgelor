@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.LowGravPad do
   @moduledoc """
-  The Low-Grav Pad (HousingPlugItem 102, a 1x1 plot plug; GitHub #1020): "Simulate low-gravity and blast off into the sky
-  with your own, personal, low-grav pad. Wheeeee!" A finished plug stands its Center Pad (Creature2 41177) and its three
+  The Low-Grav Pad (HousingPlugItem 102, a 1x1 plot plug; GitHub #1020) lets its players jump sky-high (text
+  360655). A finished plug stands its Center Pad (Creature2 41177) and its three
   Edge Pads (41178) on the cell's pads (`BezgelorWorld.Housing.Plugs.prop_units/2`).
   Research: `docs/research/2026-12-24-housing-scenery-plugs.md`.
 

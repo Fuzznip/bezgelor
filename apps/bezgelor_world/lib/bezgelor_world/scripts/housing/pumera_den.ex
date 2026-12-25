@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Scripts.Housing.PumeraDen do
   @moduledoc """
-  The Pumera Matriarch Den (HousingPlugItem 538, a 1x1 plot plug; GitHub #1020): "Train your very own Pumera Matriarch!" A
+  The Pumera Matriarch Den (HousingPlugItem 538, a 1x1 plot plug; GitHub #1020), a pumera to look after. A
   finished plug stands the journal "Observations in Pumera Care" (Creature2 71623,
   `BezgelorWorld.Housing.Plugs.prop_units/2`); this script brings the rest of the den: the matriarch (71372), her cubs
   (71376), Fresh Meat (71377), and a Pumera Ward (71607) or a Pumera Lure (71608).
@@ -11,10 +11,10 @@ defmodule BezgelorWorld.Scripts.Housing.PumeraDen do
     * Fresh Meat is picked up in 2 s (Spell4 81877 "Fresh Pumera Food", which the player then carries), and the matriarch
       is fed with it in 5 s (81893 "Feeding", which takes it off them). The client offers the meat to the residence's owner
       alone, and shows the ward and the lure to nobody else.
-    * Six texts give the matriarch's health and her cubs: "average health", then one, two, three, four and "a full pride of
-      five cubs" (700142 to 700146 and 700415). At the last the owner has cared for her "until it reached maximum health
-      and has a full group of cubs": the achievement Den Mother (6748).
-    * The ward asks "Remove the pumera from your plot?" and the lure brings it back (82269 and 82270, yes or no).
+    * Six texts give the matriarch's health and her cubs, from average health and none to the best and five (700142 to
+      700146 and 700415). The last is what the achievement Den Mother (6748, text 718314) asks for.
+    * The ward asks whether the pumera shall leave the plot (text 700158) and the lure brings it back (82269 and 82270,
+      yes or no).
     * The journal is a datacube the client opens itself.
 
   **Designed** (docs/design/designed-values.md, "Pumera Matriarch Den"): that each meal is worth one cub, that new meat

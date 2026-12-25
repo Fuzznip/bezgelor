@@ -16822,7 +16822,7 @@ are not listed.
   reference (the units, their places); designed (the facing); guess (the stock).
 - **The Datascape Raid Portal (plug 118) leads into the raid**: the portal is Creature2 51185
   ("Housing - Datascape - Entrance"), whose InstancePortal row 83 "Entrance to Datascape" asks for
-  level 50, and the plug's text says it "will teleport you and your buddies directly to Datascape!".
+  level 50, and the plug's text (466775) says that it leads a group straight there.
   The row is of type 0, which the client offers no click for, so it is walked into, as Stormtalon's
   Lair In is. **Chosen:** its place, the middle of the platform the cell draws; the trigger, 3 m
   round it, the raised disc there (a player jumps onto the platform's rim, 2.4 m up, so that nobody
@@ -16955,10 +16955,10 @@ are not listed.
 - **Eldan Statue and Warhorn (plugs 90 and 210)** (#1020; this and the next seven:
   `docs/research/2026-12-24-housing-scenery-plugs.md`): the statue (Creature2 25233) gives one of its four blessings
   (31164, 31239, 31242, 31249) and the horn (56144) one of its six (63540, 63541, 63543 to 63546), an hour each, to
-  whoever uses it and has none of the group on them. **Chosen:** which one is drawn at random; the statue's unit stands on
+  the residence's owner, roommates and neighbours if they have none of the group on them. **Chosen:** which one is drawn at random; the statue's unit stands on
   four sides of the statue and the horn's on three, invisible, in reach from the ground. The client offers both to the
-  residence's owner and neighbours only (Prerequisite 23816: types 182 and 186), whatever the comment on the statue's page
-  says; it knows the residence by the plot's WorldSocket, which every unit of a plug is sent with (`ServerEntityCreate`'s
+  residence's owner and to who has a neighbour entry there, as a roommate has (Prerequisite 23816, by 17536: types 182 and
+  186), whatever the comment on the statue's page says, and the script asks the same; the client knows the residence by the plot's WorldSocket, which every unit of a plug is sent with (`ServerEntityCreate`'s
   WorldPlacement type 1, prop 0 for a unit that stands for no prop). Without the socket nobody was offered them (seen in
   the client, 2026-12-25). Where: `Scripts.Housing.Blessings`, `Housing.Plugs.prop_units/2`, `Zone.HousingPlugs`. Status:
   reference (the spells, one at a time, the places to the metre, who may use it); guess (the draw).
@@ -17001,8 +17001,8 @@ are not listed.
   disguise ends when its player leaves the residence. The disguise's own ends are damage (its Proc row casts "Housing -
   Remove Disguise", 77189), a fight and its time: the client draws no buff icon for it (Spell4 uiFlags 0x2, seen in the
   client, 2026-12-25), so its player cannot cancel it. **Chosen:** while it is worn the player has a bar with one button,
-  a cross, that casts 77189. No ActionBarShortcutSet holds that spell: set **416** stands in, whose button reads "Remove
-  the Squirg from your head!" (44749) and may be pressed under the disguise's Ability Restriction. Where:
+  a cross, that casts 77189. No ActionBarShortcutSet holds that spell: set **416** stands in, whose button takes a
+  Squirg off (44749) and may be pressed under the disguise's Ability Restriction. Where:
   `Scripts.Housing.BotWorkshop`, `Spell.AuraEffects` (`@weapon_bars`, `@bar_stand_ins`). Status: reference (the units, the
   spells, the workbench's place to the metre); derived (friendly and hostile are the two ends of the interaction); guess
   (the rest).
