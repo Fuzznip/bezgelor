@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   and "Walking into a Trap" when the lost datachron is used, "Recognition of Faith" when the Provisions are collected,
   the three of "Sanctuary Enshrined" when their stone is used, "Dark Moodie Magic" when the Altar Focus is used,
   "In Too Deep" when the Locked Cryo Pod is unlocked, "Blademother's Refuge" when the Torine Trialstone is used,
-  "Come Out and Play" when the Luring Flare aboard the crashed ship is ignited,
+  "Come Out and Play" when the Luring Flare aboard the crashed ship is ignited, "Welcoming Committee" when the
+  Platform Control Panel is activated, which also sends the constructs out of the pod (`deliveries`),
   "Darkspur Karaoke" when the step before it is done (the song: `BezgelorWorld.Scripts.DarkspurKaraoke`). The run is `BezgelorWorld.Scripts.PathHoldout`, one for a step at a time,
   loaded under `{:quest_holdout, objective_id}`: it takes in the players on the step who are near, and does the step for
   them when the last wave has come and every attacker is beaten (dead, or gone after it gave up), or, for a timed one ("Striking Morale", "Terminated!"),
@@ -372,6 +373,32 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
     end
   end
 
+  # The next one comes out of the machine its players guard, while the holdout runs. Each has a tag and a timer of its
+  # own, by the first number that nobody outside has: those of a run that ended are still on their way.
+  def on_timer({:deliver, objective_id}, n, ctx) do
+    if Context.running?(ctx, {:quest_holdout, objective_id}) do
+      %{deliveries: d} = QuestHoldouts.get(objective_id)
+      %{points: [from, to | _] = points, wait_ms: wait_ms} = Enum.at(d.lanes, rem(n, length(d.lanes)))
+      creature_id = Enum.at(d.creatures, rem(n, length(d.creatures)))
+      free = Enum.find(Stream.iterate(0, &(&1 + 1)), &(Context.spawned(ctx, {:delivery, objective_id, &1}) == []))
+      tag = {:delivery, objective_id, free}
+
+      [
+        {:spawn, creature_id, from, Map.merge(%{tag: tag, keep_height: true}, facing(from, to))},
+        {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true}},
+        {:timer, tag, max(Holdout.scale(wait_ms), 1), {tl(points), way_ms(points, d.speed), d.speed}},
+        {:timer, {:deliver, objective_id}, Holdout.scale(d.every_ms), n + 1}
+      ]
+    else
+      :ok
+    end
+  end
+
+  def on_timer({:delivery, _objective_id, _number} = tag, {way, ms, speed}, _ctx),
+    do: [{:move_path, {:spawned, tag}, way, speed}, {:timer, tag, ms, :there}]
+
+  def on_timer({:delivery, _objective_id, _number} = tag, :there, _ctx), do: [{:despawn, {:spawned, tag}}]
+
   # (at the end of a walk)
   def on_timer({:gait_over, {:leaver, _objective_id, _creature_id, player}}, handles, _ctx),
     do: [{:packet, player, %ServerSpellVisualEffectRemoveList{effect_ids: handles}}]
@@ -568,6 +595,17 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   defp onlookers(%{leavers: leavers, objective_id: objective_id}),
     do: for(%{on: :start} = l <- leavers, do: {l, {:leaver, objective_id, l.creature_id, :everybody}})
 
+  defp deliver(%{deliveries: nil}), do: []
+
+  defp deliver(%{deliveries: d, objective_id: objective_id}),
+    do: [{:timer, {:deliver, objective_id}, max(Holdout.scale(d.first_ms), 1), 0}]
+
+  # How long a way takes at a speed, in ms.
+  defp way_ms(points, speed) do
+    metres = points |> Enum.zip(tl(points)) |> Enum.map(fn {a, b} -> Context.distance(a, b) end) |> Enum.sum()
+    max(round(1000 * metres / speed), 1)
+  end
+
   defp cutscene(%{objective_id: objective_id}, players) do
     for module <- List.wrap(@cutscenes[objective_id]), player <- players, do: {:cinematic, player, module}
   end
@@ -650,7 +688,10 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
       # (who is there from the start before the cutscene that shows them)
       for(unit <- followers, do: {:despawn, unit}) ++
-        [{:start_script, {:quest_holdout, h.objective_id}, PathHoldout, args} | appear(h) ++ cutscene(h, players)]
+        [
+          {:start_script, {:quest_holdout, h.objective_id}, PathHoldout, args}
+          | appear(h) ++ deliver(h) ++ cutscene(h, players)
+        ]
     else
       []
     end
