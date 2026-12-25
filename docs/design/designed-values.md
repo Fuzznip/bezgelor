@@ -2855,6 +2855,16 @@ Within each area the most gameplay-relevant entries come first.
   while the shield is empty, and any damage that is no hit, a fall for one
   (#2861; the last is our reading). Where: `zone/player_resources.ex`
   `regen_shield/4`, `damaged/2`. Status: designed, to tune.
+- **A shield reboot (HealShields dataBits04 = 1):** ends the wait since the
+  last hit, so the shield recharges from the next tick; it restores nothing by
+  itself, and the next hit starts the wait again. A shield heal over time
+  reboots it at each tick. Basis: row 231544 (Analyze Weakness Tier 4,
+  "reboots your shield") holds nothing else, and 124320 ("Restore ... shield
+  every ... and reboot your Shield") has the same flag. Text 289402 names "a
+  full restore and reboot" as two things. 19 more rows carry the flag and are
+  read the same way; the texts found for some of them name no reboot. Where:
+  `spell/support_effects.ex` `shield_heal_actions/5`, `zone/player_resources.ex`
+  `reboot_shield/1`. Status: designed.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.

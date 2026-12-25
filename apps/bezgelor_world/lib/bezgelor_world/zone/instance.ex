@@ -5370,6 +5370,7 @@ defmodule BezgelorWorld.Zone.Instance do
     :cast_started,
     :consume_shield,
     :heal_shield,
+    :reboot_shield,
     :resolve_shield_heal,
     :interrupt_cast,
     :stop_casts
@@ -7597,6 +7598,9 @@ defmodule BezgelorWorld.Zone.Instance do
             {:heal_shield, _target, _amount} = action, state ->
               aura_action(state, aura.caster_guid, action)
 
+            {:reboot_shield, _target} = action, state ->
+              aura_action(state, aura.caster_guid, action)
+
             {:consume_shield, _target, _amount} = action, state ->
               aura_action(state, aura.caster_guid, action)
 
@@ -9107,6 +9111,9 @@ defmodule BezgelorWorld.Zone.Instance do
     |> change_player_resources(target, &PlayerResources.heal_shield(&1, target, amount))
     |> shield_procs(target)
   end
+
+  defp aura_action(state, _guid, {:reboot_shield, target}),
+    do: change_player_resources(state, target, &{PlayerResources.reboot_shield(&1), []})
 
   defp aura_action(state, guid, {:resolve_shield_heal, target, {effect, spell4, caster, opts}}) do
     case unit_of(state, target, now()) do
