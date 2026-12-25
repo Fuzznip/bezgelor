@@ -1599,6 +1599,13 @@
           "ids": [210352],
           "issue": "#618",
           "reason": "Build 16042 tooltip 679906 specifies five Kinetic Energy per Kinetic Rage stack per tick. The child uses the current caster-specific application count."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@cost_row",
+          "ids": [147780],
+          "issue": "#2911",
+          "reason": "Transfusion's cost has no dataBits01 or dataBits05: its amount is its parameter alone (-0.25 Support Power), the tooltip's \"Sacrifice $(spell=60902.lasData00sdmg) health\". The other rows with parameters are not read this way without evidence for theirs."
         }
       ],
       "next_experiment": "Read the 1004 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -3444,7 +3451,15 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@heal_row",
+          "ids": [147773],
+          "issue": "#2911",
+          "reason": "Transfusion's heal is held by its caster persistence prerequisite 24396 (health at least 30%), which is the Medic's (tooltip 534308: \"while you have more than 30% health\"). It is asked of the Medic at each heal tick, not of the healed ally."
+        }
+      ],
       "next_experiment": "Read the 683 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
@@ -6857,6 +6872,13 @@
           "match": "@area_rows",
           "issue": "#2911",
           "reason": "Mental Boon's 45 area rows (76609, 76778 to 76781, 133538 to 133577) have no tickTime and their spell in dataBits01 alone; the tooltip and the spells' labels settle what they cast. 136 other rows have that shape, and a rule for all of them would need evidence for theirs."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@area_spell",
+          "ids": [77769, 203516],
+          "issue": "#2911",
+          "reason": "Transfusion's area spell has no telegraph and an AoE angle of 0, and its one place is for \"a party member within 15m who has less than 80% health\" (tooltip 534308): it is the circle round the Medic, and the row's target prerequisite and the group are asked before the place is given."
         }
       ],
       "next_experiment": "Read the 111 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",

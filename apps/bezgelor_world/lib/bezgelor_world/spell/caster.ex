@@ -74,6 +74,8 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:modify_vital, guid, vital, delta}` - change a player's class resource
     * `{:vital_share, guid, vital, share}` - change a player's health, shield or class
       resource by a share of its maximum (0.04: 4%)
+    * `{:health_cost, guid, amount}` - health a player's own tick takes from it, which is no hit
+      (`Spell.Transfusion`)
     * `{:heal, guid, amount}` - restore a player's health
     * `{:consume_absorb, guid, amount}` - damage the absorb shield took. Two
       ordered amounts are sent when the primary strike and Multi-Hit use different pools.
@@ -193,6 +195,7 @@ defmodule BezgelorWorld.Spell.Caster do
     SupportEffects,
     TelegraphRows,
     Tether,
+    Transfusion,
     Traps,
     Unit,
     UnitEffects,
@@ -473,6 +476,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:node_refused, non_neg_integer(), non_neg_integer(), atom()}
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:vital_share, non_neg_integer(), non_neg_integer(), float()}
+          | {:health_cost, non_neg_integer(), non_neg_integer()}
           | {:sap_vital, non_neg_integer(), non_neg_integer(), float()}
           | {:drain_shield, non_neg_integer(), pos_integer()}
           | {:schedule_queued, non_neg_integer(), channel()}
@@ -5091,8 +5095,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # the Grave 57807, My Turn's Stun 41021, Urgency 41704 / 41705); the rest wait for a survey, as the creature
   # rule above does.
   #
-  # Mental Boon's area spells, cast by its ticks, are one exception: its tooltip settles whom they
-  # take (`Spell.MentalBoon`).
+  # Mental Boon's area spells and Transfusion's, cast by their ticks, are exceptions: the tooltips
+  # settle whom they take (`Spell.MentalBoon`, `Spell.Transfusion`).
   #
   # Detonate Detonator Projection (32900, Detonator Duplicates 6346) is a player's blast where they stand, whatever
   # they have targeted: no telegraph, its constraints (169) a 10 m circle of 10 units, for the hut's target unit
@@ -5110,7 +5114,7 @@ defmodule BezgelorWorld.Spell.Caster do
     constraints = Store.spell4_aoe_target_constraints(spell4.id)
 
     cond do
-      (threat_rows_only?(spell4) or MentalBoon.area_spell?(spell4)) and
+      (threat_rows_only?(spell4) or MentalBoon.area_spell?(spell4) or Transfusion.area_spell?(spell4)) and
         is_number(constraints && constraints.maxRange) and constraints.maxRange > 0 ->
         Map.put(cast, :ground_position, at)
 
@@ -8610,8 +8614,14 @@ defmodule BezgelorWorld.Spell.Caster do
       else: []
   end
 
-  def periodic_tick(%{periodic: %{kind: :vital, effect: effect}}, victim, _opts) do
-    if Map.get(victim, :alive?, true), do: [vital_change(victim.guid, effect, 1)], else: []
+  def periodic_tick(%{periodic: %{kind: :vital, effect: effect} = p}, victim, _opts) do
+    cost = Transfusion.health_cost(effect, Map.get(p, :caster))
+
+    cond do
+      not Map.get(victim, :alive?, true) -> []
+      cost != nil -> [{:health_cost, victim.guid, cost}]
+      true -> [vital_change(victim.guid, effect, 1)]
+    end
   end
 
   def periodic_tick(%{periodic: %{kind: :heal_shield} = p} = aura, victim, opts) do
@@ -8633,7 +8643,7 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   def periodic_tick(%{periodic: %{kind: :heal} = p} = aura, victim, opts) do
-    if victim.alive? and victim.health > 0 do
+    if victim.alive? and victim.health > 0 and Transfusion.heals?(p.effect, opts[:caster_unit]) do
       {_info, actions} =
         SupportEffects.heal_target(
           p.effect,

@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.{FieldUnit, MentalBoon, Prerequisite, SupportEffects}
+  alias BezgelorWorld.Spell.{FieldUnit, MentalBoon, Prerequisite, SupportEffects, Transfusion}
 
   # Units are searched this far beyond the constraints' range (hit radii).
   @search_margin 20.0
@@ -180,7 +180,11 @@ defmodule BezgelorWorld.Spell.AoeTargets do
     case Store.spell4_aoe_target_constraints(spell4.id) do
       %{maxRange: max} = constraints when is_number(max) and max > 0 ->
         min = Map.get(constraints, :minRange) || 0.0
-        angle = Map.get(constraints, :angle) || 360.0
+        # (Transfusion's constraints name an angle of 0 for its circle.)
+        angle =
+          if Transfusion.area_spell?(spell4),
+            do: 360.0,
+            else: Map.get(constraints, :angle) || 360.0
 
         world
         |> units_near(point, max + @search_margin, fn u ->
@@ -188,6 +192,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
             not FieldUnit.field_unit?(u) and within?(point, u, min, max) and
             in_arc?(point, u, caster, angle)
         end)
+        |> Transfusion.eligible(spell4, caster, world)
         |> choose(cast, caster, can_hurt, constraints)
 
       _ ->
