@@ -6550,19 +6550,22 @@
           25579,
           41385,
           47793,
-          79737
+          79737,
+          26061,
+          79268
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave and Collider put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider and Quantum Cascade put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@while_channeling",
           "ids": [
-            55281
+            55281,
+            79268
           ],
           "issue": "#2911",
-          "reason": "Meditate's Tier 4 damage reduction (55281) lasts 5 s but ends with the channel, which only its tooltips say (\"Damage taken while channeling\"); the Spellslinger's passives outlast their casts, so the rule needs the spell named. Its own caster persistence (43670: type 191 equal to 0, casting nothing) is not asked, as it fails for the whole channel"
+          "reason": "Meditate's Tier 4 damage reduction (55281) lasts 5 s but ends with the channel, which only its tooltips say (\"Damage taken while channeling\"); the Spellslinger's passives outlast their casts, so the rule needs the spell named. Its own caster persistence (43670: type 191 equal to 0, casting nothing) is not asked, as it fails for the whole channel. Quantum Cascade's Tier 8 Empower (79268, until removed) ends with its channel too, as its tooltip says (514901, \"while channeling\")"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

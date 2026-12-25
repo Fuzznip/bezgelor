@@ -462,11 +462,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     # The Medic's Crisis Wave (GitHub #2588): 41385 (a Multi-Heal of the wave casts 83461, +1 Actuator).
     25_579 => [{5, 41_385}],
     # The Medic's Collider: 79737 (a hit casts 79729, a stack of Residual Energy; two build an Actuator).
-    47_793 => [{5, 79_737}]
+    47_793 => [{5, 79_737}],
+    # The Medic's Quantum Cascade: 79268 (+3% damage dealt while it channels, `while_channeling/1`).
+    26_061 => [{9, 79_268}]
   }
 
   # Those that last only while the ability channels (their tooltips say "while channeling").
-  @while_channeling [55_281]
+  @while_channeling [55_281, 79_268]
 
   @doc """
   The passives of `on_start/1` that end with the ability's channel, whether it runs to its last
@@ -501,6 +503,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   prints row 220599 of 83461, which "Crisis Wave - T4" (41385) casts on a Multi-Heal of group 497, the
   wave's own ranks from Tier 4 up. Only a deprecated proxy (79430) casts 41385. It lasts 2 s and the
   wave takes 1.25 s, so it goes on with the press, before the heal it listens for.
+
+  The Medic's Quantum Cascade at Tier 8 (issue 2911), text 514901: "grants an Empower while channeling.
+  $(spell=79268.cTooltip)". 79268, "Medic - Quantum Cascade - T8 Buff", is three rows on its caster (+3%
+  damage dealt) that last until removed, and no client row casts it. "T8 Removal" (69428) force-removes its
+  Spell4Base (row 208409); only the deprecated counter (60094) casts that. It goes on with the channel's
+  first phase, which has no tick, and comes off when the channel ends, however it ends (`while_channeling/1`).
   """
   @spec on_start(map() | nil) :: [non_neg_integer()]
   def on_start(%{base_spell_id: base} = root),

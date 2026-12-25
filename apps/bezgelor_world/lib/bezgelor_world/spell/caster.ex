@@ -1775,10 +1775,22 @@ defmodule BezgelorWorld.Spell.Caster do
     {caster, actions ++ release ++ field_unit_gone(cast) ++ passives}
   end
 
+  # Only a player's own press puts them on (`tier_passives/5`, `launch_passives/4`).
+  defp channel_passives(spell4, request, unit) do
+    if user_initiated?(request) and Map.get(unit, :type) == :player,
+      do: DesignedLinks.while_channeling(spell4),
+      else: []
+  end
+
   # A channel ended, at its last pulse or before: the passives that last only while it channels
   # (`DesignedLinks.while_channeling/1`) go with it. One whose own cast still waits to land is
-  # dropped, or it would land with no channel left to end it.
+  # dropped, or it would land with no channel left to end it. One that another pending channel holds
+  # stays, waiting or landed: Quantum Cascade's last tick can run late and overlap the next press, whose
+  # Empower replaces the first one's. (The ended cast is out of `caster.pending` by now.)
   defp channel_passives_gone(caster, %{channel_passives: [_ | _] = passives, caster_guid: guid}) do
+    still_held = for {_id, %{channel_passives: held}} <- caster.pending, id <- held, do: id
+    passives = passives -- still_held
+
     {waiting, pending} =
       Map.split_with(caster.pending, fn {_id, cast} ->
         not cast.user_initiated and cast.spell4.id in passives
@@ -4537,7 +4549,7 @@ defmodule BezgelorWorld.Spell.Caster do
       user_initiated: user_initiated?(request),
       # The passives its press puts on that end with its channel (`channel_passives_gone/2`).
       caster_guid: unit.guid,
-      channel_passives: DesignedLinks.while_channeling(spell4),
+      channel_passives: channel_passives(spell4, request, unit),
       # The spell the press named when this cast is its class-mechanic alternate (`with_pressed/3`).
       pressed_spell4_id: Map.get(request, :pressed_spell4_id),
       periodic_origin: Map.get(request, :periodic_origin, false),
