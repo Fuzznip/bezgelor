@@ -150,7 +150,6 @@ defmodule BezgelorWorld.Zone.Instance do
     Vital
   }
 
-  alias BezgelorWorld.Zone.CreatureCombat
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
 

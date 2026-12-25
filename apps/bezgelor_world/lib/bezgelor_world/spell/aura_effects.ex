@@ -792,15 +792,6 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     end
   end
 
-  # What this execution has put on the unit before its SpellForceRemove row stays: the row takes an earlier
-  # cast's (an Experience Station's row names its own Spell4Base, 12446, after the row with the bonus; 171
-  # spells name themselves this way, most of them a sky, a song or a look that replaces the one before).
-  defp landed_before({_targets, actions, _proxies}, guid),
-    do: for({:apply_aura, ^guid, %{effect_unique_id: id}} <- actions, do: id)
-
-  defp keep_own(opts, []), do: opts
-  defp keep_own(opts, ids), do: Keyword.put(opts, :keep, ids)
-
   # SpellForceRemoveChanneled (51): the target's casts under way of a Spell4 (dataBits00 2) or a
   # Spell4Base (3), dataBits01, stop (Quantum Cascade rank 2 ends the target's earlier Quantum
   # Cascade). The spell carrying the effect is left out: Locus of Power names its own base and
@@ -990,6 +981,15 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp run(_type, _effect, _effect_id, _t, _index, _spell4, _caster, acc), do: acc
+
+  # What this execution has put on the unit before its SpellForceRemove row stays: the row takes an earlier
+  # cast's (an Experience Station's row names its own Spell4Base, 12446, after the row with the bonus; 171
+  # spells name themselves this way, most of them a sky, a song or a look that replaces the one before).
+  defp landed_before({_targets, actions, _proxies}, guid),
+    do: for({:apply_aura, ^guid, %{effect_unique_id: id}} <- actions, do: id)
+
+  defp keep_own(opts, []), do: opts
+  defp keep_own(opts, ids), do: Keyword.put(opts, :keep, ids)
 
   # Tier 8 Nerve Induction's bonus row (Spell4 88227) names the spell group 783 (dataBits05): Discharge,
   # Collider, Atomize and Fissure, the four spells its tooltip lists (texts 767420, 767421). The bonus
