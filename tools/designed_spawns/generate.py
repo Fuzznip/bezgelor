@@ -296,6 +296,8 @@ SPIRIT_WALKER = ("on the marker of the step (WorldLocation2 23356), facing as th
                  "examine (30248) and the one to talk to (30561) lie in one place, and a player sees one of them")
 PORTABLE_GENERATOR = ("stands on the map's own generator (prop %d, prp_arkship_generatorsmall_000.m3, the model the unit is "
                       "drawn with), lying on its side as that prop does")
+# Creature2 CreationTypeEnum 11, a Platform: a thing players stand on or bump into, as the captures carry it.
+PLATFORM = 11
 LEAD_SEEN = ("where Jabbithole's users saw them, in the camp of their faction (https://datacube.nexus), on the floor of the "
              "client's collision mesh; turned to the camp's stage, a guess")
 CAMP_FACING = "facing as its receiver location (WorldLocation2 %d) does"
@@ -311,6 +313,15 @@ CORRECTED_PLACES = {
                         "on the step's marker (WorldLocation2 21653), where a recording has the fire after the hand-in: the "
                         "camera of two of its frames, solved from the map's props in view, puts it there and not on one of "
                         "the three huts round it"),
+    # "Pell Interrogation" (5500; GitHub #3443): its giver is the lit cage at the XAS Forward Camp, and Armin's later copy
+    # takes it in. Each stands where the capture has the earlier copy, which it replaces (`Zone.VisibilityGates`).
+    (51, 16838, 5500): ((5623.734, -1013.283, -2456.895),
+                        "stands on the captured empty cage (16853) and turned as it is, the one place where Jabbithole's "
+                        "users saw the Captive Pell (https://datacube.nexus/#/creatures/3026) and where a recording of the "
+                        "quest has it (#3443)", -2.070518, 'reference', {'type': PLATFORM}),
+    (51, 16814, 4509): ((5612.047, -1012.37, -2435.099),
+                        "stands on the captured earlier copy (16594) and turned as it is: a recording has one Armin, on one "
+                        "spot before and after 'Taken Away' (#3443)", -2.679376, 'reference'),
     # "Fallen Stars" (Exile 9621, Dominion 9618; GitHub #3061): the last step's target group holds the leads of both factions,
     # so the first of the two quests, 9618, places all six, on one ring round its camp's marker. Jabbithole's users saw each of them in the
     # camp of their own faction; the height is the floor's in the client's collision mesh. Each looks to the camp's stage
@@ -650,7 +661,7 @@ PATROLS = {
 # Units sent at the height they were given (`keep_height`): created with the client's default movement state, the
 # client lowers a unit onto what is under it. Exo-Lab 14's Cage Panels hang on a pillar: a client test saw one of a
 # pair drop to the floor while the other stayed at its height.
-KEEP_HEIGHT = {(51, 35249, 5261)}
+KEEP_HEIGHT = {(51, 35249, 5261), (51, 16838, 5500)}
 # Units of CORRECTED_PLACES bound to a prop of the client's map (`active_prop_id`, the prop's id): the client draws the
 # unit in place of that prop (BezgelorWorld.PropBindings). The correction gives the prop's own place and turn, so the unit
 # is sent at its height too (`keep_height`: a tilted unit is lowered and set upright without it).
@@ -3488,13 +3499,14 @@ def main():
         element is the unit's rotation (a yaw alone, or yaw, pitch, roll in radians), for a unit whose facing was checked in the game, or
         a list of rotations, one for each position of a list.
         A correction may end with its provenance ('reference' for a retail sighting; derived otherwise), and may name the
-        WorldZone it moves the unit to as {'area': id}.
+        WorldZone it moves the unit to as {'area': id}, and the entity type to create it as {'type': n}.
         A unit named in ACTIVE_PROPS is bound to that prop of the map."""
         if missing := set(ACTIVE_PROPS) - {key[:3] for key in CORRECTED_PLACES}:
             sys.exit('ACTIVE_PROPS: no CORRECTED_PLACES entry for %s' % sorted(missing))
         for key, (target, why, *extra) in sorted(CORRECTED_PLACES.items()):
             how = [x for x in extra if isinstance(x, str)]
-            area = next((x['area'] for x in extra if isinstance(x, dict)), None)
+            area = next((x['area'] for x in extra if isinstance(x, dict) and 'area' in x), None)
+            kind = next((x['type'] for x in extra if isinstance(x, dict) and 'type' in x), None)
             turn = [x for x in extra if not isinstance(x, (str, dict))]
             world, cid, qid = key[:3]
             targets = target if isinstance(target, list) else [target]
@@ -3512,6 +3524,8 @@ def main():
                 e['position'] = [round(v, 4) for v in pos]
                 if area:
                     e['area_id'] = area
+                if kind is not None:
+                    e['entity_type'] = kind
                 if rotation:
                     e.update(rotation=[round(v, 6) for v in rotation], faced=True)
                 if (world, cid, qid) in ACTIVE_PROPS:

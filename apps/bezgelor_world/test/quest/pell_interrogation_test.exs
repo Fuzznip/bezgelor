@@ -1,0 +1,178 @@
+defmodule BezgelorWorld.Quest.PellInterrogationTest do
+  @moduledoc """
+  "Pell Interrogation" (Quest2 5500, Exile, Galeras, XAS Forward Camp; GitHub #3443, report 3812): the captive was in no
+  cage, and the giver, the cage itself (Creature2 16838), stood 21 m from the captured one, beside Armin.
+
+  What a recording of the retail quest shows (https://www.youtube.com/watch?v=zleXBuwP5eE&t=343): one cage, empty until
+  "Taken Away" (4508) is achieved, then lit with the captive in it, before, on and after 5500; one Armin.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Quest.{MemoryStore, QuestLog}
+  alias BezgelorWorld.Scripts.CaptivePell
+
+  @moduletag timeout: 300_000
+
+  @taken_away 4508
+  @quest 5500
+  @empty_cage 16_853
+  @cage 16_838
+  @captive 16_600
+  @armin 16_594
+  @later_armin 16_814
+  @units [@empty_cage, @cage, @captive, @armin, @later_armin]
+  # Where the player of report 3812 stood.
+  @reporter {5615.9, -1013.0, -2432.0}
+
+  setup_all do
+    zone =
+      start_zone(
+        world_id: 51,
+        instance_id: 934_000 + System.unique_integer([:positive]),
+        scripts: [{:creature, @captive, CaptivePell, nil}],
+        load_timeout: 240_000
+      )
+
+    {:ok, zone: zone}
+  end
+
+  test "one cage and one Armin place, whichever copy a player sees", %{zone: zone} do
+    [empty] = units(zone, @empty_cage)
+    [cage] = units(zone, @cage)
+    [captive] = units(zone, @captive)
+    [armin] = units(zone, @armin)
+    [later] = units(zone, @later_armin)
+
+    assert cage.entity.position == empty.entity.position
+    assert cage.entity.rotation == empty.entity.rotation
+    # Both are Platforms, as the capture has the empty one, and stay at their height.
+    assert {empty.spawn_def.entity_type, cage.spawn_def.entity_type} == {11, 11}
+    assert empty.spawn_def.keep_height and cage.spawn_def.keep_height
+
+    {x, y, z} = cage.entity.position
+    assert {^x, floor, ^z} = captive.entity.position
+    assert_in_delta floor - y, 0.65, 0.3
+    assert captive.spawn_def.keep_height
+
+    assert later.entity.position == armin.entity.position
+    assert later.entity.rotation == armin.entity.rotation
+  end
+
+  test "the camp changes as Taken Away is achieved, and stays so", %{zone: zone} do
+    before = [@empty_cage, @armin]
+    from_then_on = [@cage, @captive, @later_armin]
+
+    assert seen(zone, player(zone, [])) == Enum.sort(before)
+    assert seen(zone, player(zone, [{@taken_away, :accepted}])) == Enum.sort(before)
+    assert seen(zone, player(zone, [{@taken_away, :achieved}])) == Enum.sort(from_then_on)
+    assert seen(zone, player(zone, [{@taken_away, :completed}])) == Enum.sort(from_then_on)
+
+    after_both = [{@taken_away, :completed}, {@quest, :completed}]
+    assert seen(zone, player(zone, after_both)) == Enum.sort(from_then_on)
+  end
+
+  test "the cage gives the quest, achieved at once, and the later Armin takes it in", %{zone: zone} do
+    id = character([{@taken_away, :completed}])
+    guid = enter(zone, connection(), id: id, position: @reporter, character: [level: 19])
+
+    Instance.quest_accept(zone, guid, @quest)
+    assert eventually(fn -> state(id) == QuestLog.state(:achieved) end, 5_000), inspect(state(id))
+    assert seen(zone, guid) == Enum.sort([@cage, @captive, @later_armin])
+
+    Instance.quest_complete(zone, guid, @quest, 0, false)
+    assert eventually(fn -> state(id) == QuestLog.state(:completed) end, 5_000), inspect(state(id))
+    assert seen(zone, guid) == Enum.sort([@cage, @captive, @later_armin])
+  end
+
+  test "the captive rants every 15 s, in a bubble, at those who see it", %{zone: zone} do
+    player(zone, [{@taken_away, :completed}])
+    [%{entity: %{guid: captive}}] = units(zone, @captive)
+
+    {first, at} = await_line(captive)
+    {second, later} = await_line(captive)
+    assert first in CaptivePell.lines() and second in CaptivePell.lines()
+    assert_in_delta later - at, 15_000, 1_000
+
+    # Another player at the same place, whose cage is still empty, hears nothing.
+    test = self()
+    other = connection(spawn_link(fn -> relay(test, captive) end))
+    enter(zone, other, id: character([]), position: @reporter, character: [level: 19])
+    await_line(captive)
+    refute_receive :heard_by_the_other, 1_000
+  end
+
+  test "its three lines are the client's" do
+    texts = for id <- CaptivePell.lines(), {:ok, text} <- [BezgelorData.get_text(id)], do: text
+
+    assert texts == [
+             "You cannot stop us!",
+             "We've learned the secrets of Veiled Canyon!",
+             "Stormtalon will be released!"
+           ]
+  end
+
+  defp units(zone, creature_id), do: creatures_of(zone, creature_id, @reporter, 60.0)
+
+  defp seen(zone, guid) do
+    hidden = Instance.hidden_units(zone, guid)
+    Enum.sort(for id <- @units, unit <- units(zone, id), not MapSet.member?(hidden, unit.entity.guid), do: id)
+  end
+
+  defp player(zone, quests),
+    do: enter(zone, connection(), id: character(quests), position: @reporter, character: [level: 19])
+
+  defp character(quests) do
+    id = 93_400 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+
+    for {quest, state} <- quests do
+      done = if quest == @taken_away and state != :accepted, do: [1, 1, 1, 1, 1, 1], else: []
+
+      MemoryStore.save_quest(id, %{
+        id: quest,
+        state: QuestLog.state(state),
+        flags: 2,
+        objectives: done,
+        reset: nil
+      })
+    end
+
+    id
+  end
+
+  defp state(id), do: id |> MemoryStore.dump() |> get_in([:quests, @quest, :state])
+
+  # The next bubble of `unit`: its text and when it came.
+  defp await_line(unit) do
+    receive do
+      {:sent, :server_story_text_unit, data, _} ->
+        case line(data) do
+          {^unit, text_id} -> {text_id, System.monotonic_time(:millisecond)}
+          _ -> await_line(unit)
+        end
+    after
+      20_000 -> flunk("no line within 20 s")
+    end
+  end
+
+  defp relay(test, unit) do
+    receive do
+      {:sent, :server_story_text_unit, data, _} ->
+        if match?({^unit, _}, line(data)), do: send(test, :heard_by_the_other)
+        relay(test, unit)
+
+      _ ->
+        relay(test, unit)
+    end
+  end
+
+  defp line(data) do
+    {:ok, text_id, reader} = PacketReader.read_bits(PacketReader.new(data), 32)
+    # (a RandomTextLine id and 8 bits)
+    {:ok, _, reader} = PacketReader.read_bits(reader, 40)
+    {:ok, unit, _} = PacketReader.read_bits(reader, 32)
+    {unit, text_id}
+  end
+end

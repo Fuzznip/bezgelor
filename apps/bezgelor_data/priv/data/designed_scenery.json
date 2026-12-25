@@ -10845,6 +10845,32 @@
    "basis": "Utility Platform of the Fist of Azrion, never captured: recording 4Oz5NwRejsw (2014) shows the fourth of the metal pallets the player runs along, which the client's map does not have; 39989 is the ship's only unit with that model. Its middle is where Jabbithole's users saw the Beam Tether Anchor beside it. The height, on the ledge below, is a guess.",
    "provenance": "guess",
    "keep_height": true
+  },
+  {
+   "world_id": 51,
+   "creature_id": 16600,
+   "entity_type": 0,
+   "position": [
+    5623.734,
+    -1012.633,
+    -2456.895
+   ],
+   "rotation": [
+    -2.070518,
+    0.0,
+    0.0
+   ],
+   "area_id": 943,
+   "display_info": 21321,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 18,
+   "respawn_time_ms": 0,
+   "quest_id": 5500,
+   "role": "scenery",
+   "basis": "The captive in the cage of 'Pell Interrogation' (5500, Galeras; GitHub #3443). No capture has it. A recording of the quest (https://www.youtube.com/watch?v=zleXBuwP5eE&t=388, 2014) shows it under the name Thundercall Windrunner, a friend, in the lit cage: Creature2 16600 is the only Thundercall Wind-Runner. It stands in the middle of the captured cage (16853), on the cage's floor.",
+   "provenance": "reference",
+   "keep_height": true
   }
  ]
 }
