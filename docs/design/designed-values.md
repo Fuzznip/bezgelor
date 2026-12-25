@@ -1668,7 +1668,7 @@ Within each area the most gameplay-relevant entries come first.
   "Blink backward" (GitHub #2911).
 - **The field Restrictor leaves behind (Spell4Base 22866):** it is laid where
   the Medic stood and faced before the blink and stays there for the spell's
-  duration (4 s, 5.75 s and 6 s at the higher ranks), with its positional unit
+  duration (4 s at the first rank, 0.25 s more with each rank, 6 s at the last), with its positional unit
   16623. At each tick (every 0.5 s, the first at once, none at the end) its
   Proxy row casts the Snare (2 s) at up to ten foes then in the field, so a foe
   that walks in is snared and one that walks out is no longer refreshed.
