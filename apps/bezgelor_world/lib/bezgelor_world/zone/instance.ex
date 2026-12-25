@@ -8522,7 +8522,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     {state, stopped} =
       update_caster_actions(state, guid, fn caster, unit ->
-        Caster.interrupt(caster, @cast_result_cc_interrupt, unit, now())
+        Caster.interrupt_controlled(caster, @cast_result_cc_interrupt, unit, now())
       end)
 
     if seen? and is_integer(by) and by != guid and stopped not in [nil, []] do

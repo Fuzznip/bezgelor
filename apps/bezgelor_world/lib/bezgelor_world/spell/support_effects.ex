@@ -696,7 +696,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     distance = bits_to_float(Map.get(effect, :dataBits01, 0))
 
     # (the kinds of `@move_forward`, defined further down)
-    if delay > 0 and mode in [0, 1, 3] and distance >= @hop and t.unit.guid == caster_unit.guid and
+    if delay > 0 and mode in [0, 3] and distance >= @hop and t.unit.guid == caster_unit.guid and
          Map.get(caster_unit, :type) == :player and
          BezgelorWorld.Spell.AuraEffects.holds_caster_at?(Map.get(spell4, :id), delay) do
       {targets, actions, proxies} = acc
@@ -879,8 +879,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   # ForcedMove dataBits00 is the kind of move (designed reading of how the
   # tables use it; dataBits01/02 the distance, 03 the time, 06 the arc height):
-  #   0, 1, 3 - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
-  #             Projected Spirit 3 jump, Restrictor 1)
+  #   0, 3    - along the caster's facing (Gate 0 blinks 20 m, Leap 3 and
+  #             Projected Spirit 3 jump)
+  #   1       - the caster backwards: the client's test spells 1120 and 1121 are
+  #             "Self Blink Forwards" (kind 0) and "Self Blink Backwards" (kind 1), and
+  #             the Medic's Restrictor (1) says "Blink backward" (GitHub #2911)
   #   4, 12   - away: the caster backwards (Tactical Retreat, Fade Out, Urgent
   #             Withdrawal), any other target away from the caster (the 1,767
   #             "damage and knockback" rows)
@@ -890,24 +893,25 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   #             target (8 on the caster: Rip Blink to Target, Shadow Step,
   #             Burrowed Ambush, the creatures' lunging Bite and Strike)
   # Kinds 6, 7, 11, 14 and 15 on a player are its own client's to fly (`lifts_player?/5`). The rest (2 warp,
-  # 5 knock-up, and those five on another unit) move nothing here.
-  @move_forward [0, 1, 3]
+  # 5 knock-up, and those five and 0, 1 and, but for `@ahead_pulls`, 3 on another unit) move nothing here.
+  @move_forward [0, 3]
   @move_away [4, 12]
+  @self_back [1 | @move_away]
   @move_to [9, 10]
   @move_pull [8, 13]
   @stop_short 1.5
   @no_move 0.01
 
-  # A move forward of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
+  # A blink or jump of a hair's breadth moves nothing: the row turns its unit in place (Gromka's
   # Fire Totems' Spin Left / Spin Right, 76211 / 76212, 0.000001 m; the housing Proto Hazards'
   # 0.001 m), and a move to where it stands would cut the turn short.
-  defp self_move(mode, _caster, distance, _target) when mode in @move_forward and abs(distance) < @no_move,
+  defp self_move(mode, _caster, distance, _target) when mode in [1 | @move_forward] and abs(distance) < @no_move,
     do: nil
 
   defp self_move(mode, caster, distance, _target) when mode in @move_forward,
     do: forward(caster.position, yaw(caster), distance)
 
-  defp self_move(mode, caster, distance, _target) when mode in @move_away,
+  defp self_move(mode, caster, distance, _target) when mode in @self_back,
     do: forward(caster.position, yaw(caster), -distance)
 
   # (onto a unit a script made untargetable, not short of it: a place to land with no body to stop at, Wrathbone's

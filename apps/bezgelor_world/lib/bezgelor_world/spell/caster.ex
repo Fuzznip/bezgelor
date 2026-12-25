@@ -2072,7 +2072,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # walks in takes them from then on. Without it the engine puts such a row as an aura on the units in the telegraphs at
   # the one execution (`bound_periodic_damage/2`): it ticked on them for the whole duration wherever they went, and on
   # nobody who walked in later (Darkwitch Gurka's Afflicted Soil, upstream #2456). Designed (opt-in, the encounter
-  # ability's `"field": true`; class fields such as Telekinetic Storm keep the aura).
+  # ability's `"field": true`; class fields such as Telekinetic Storm keep the aura). The field a Medic's Restrictor
+  # leaves behind is one too (`laid_field?/3`): its periodic row is a Proxy, which casts its Snare at each tick.
   defp field_step(%{field: true, spell4: spell4} = cast, now) do
     cast =
       case cast do
@@ -2089,19 +2090,26 @@ defmodule BezgelorWorld.Spell.Caster do
             else: Map.put(cast, :field_until, now)
       end
 
-    # The tick whose next one would fall at or after the end is the last.
-    if repeats?(cast) and now + cast.repeat_ms >= cast.field_until,
-      do: Map.delete(cast, :repeat_ms),
-      else: cast
+    # The tick whose next one would fall at or after the end is the last. A laid field stays drawn until its end.
+    cond do
+      not repeats?(cast) or now + cast.repeat_ms < cast.field_until ->
+        cast
+
+      Map.get(cast, :laid_field) == true ->
+        cast |> Map.delete(:repeat_ms) |> Map.put(:hold_finish_ms, cast.field_until - now)
+
+      true ->
+        Map.delete(cast, :repeat_ms)
+    end
   end
 
   defp field_step(cast, _now), do: cast
 
-  # The tick of a field: its periodic Damage and Transference rows' shortest tickTime (0: none).
+  # The tick of a field: the shortest tickTime of its periodic Damage, Transference and area Proxy rows (0: none).
   defp field_tick(spell4) do
     spell4.id
     |> Store.get_spell4_effects()
-    |> Enum.filter(&periodic_damage_row?/1)
+    |> Enum.filter(&(periodic_damage_row?(&1) or periodic_area_proxy?(&1)))
     |> Enum.map(&Map.get(&1, :tickTime))
     |> Enum.min(fn -> 0 end)
   end
@@ -2111,10 +2119,19 @@ defmodule BezgelorWorld.Spell.Caster do
       Map.get(row, :effectType) in [@effect_damage, @effect_transference] and
         (Map.get(row, :tickTime) || 0) > 0
 
+  # A Proxy row that casts its spell (dataBits01) at the units in the telegraphs every tickTime.
+  defp periodic_area_proxy?(row),
+    do:
+      Map.get(row, :effectType) == @effect_proxy and (Map.get(row, :tickTime) || 0) > 0 and
+        (Map.get(row, :dataBits01) || 0) > 0 and
+        Bitwise.band(Map.get(row, :targetFlags) || 0, @target_telegraph) != 0
+
   # A held cast's Go (`repeat_ms`). With `quiet_repeats` an execution after the first that strikes nobody sends none: each
   # Go is a new execution on the client, which starts the spell's visuals on the caster again, and a Botherbot's Smashy,
   # held on every 250 ms, restarted four times a second (guess: that this is what kept its spin from showing as it ran;
   # Scripts.ProtogamesAcademy.Botherbot). An execution that strikes someone still sends its Go, for its hits.
+  # A laid field's later ticks send none at all: the spell each casts at the units in it has its own.
+  defp go_packet(%{laid_field: true, went: true}, _hit, _go), do: []
   defp go_packet(%{quiet_repeats: true, went: true}, [], _go), do: []
   defp go_packet(_cast, _hit, go), do: [{:to_all, :server_spell_go, go}]
 
@@ -2501,7 +2518,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
         # A single cast's last execution keeps its ServerSpellFinish until the casts it
         # proxies have finished (`schedule_finish/6`): they carry its cast id.
-        tracked? = last? and Map.get(cast, :kind, :single) == :single
+        # (Not a laid field's: it ends with its duration, not with the last spell it cast.)
+        laid? = Map.get(cast, :laid_field) == true
+        tracked? = last? and Map.get(cast, :kind, :single) == :single and not laid?
         parent = if tracked?, do: %{parent_cast_id: cast_id}, else: %{}
 
         # The builder a pacing default attack casts holds the attack's channel
@@ -2634,7 +2653,7 @@ defmodule BezgelorWorld.Spell.Caster do
               {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(ended)}
 
             true ->
-              schedule_finish(caster, cast_id, ended, spell4, effect_actions, children)
+              schedule_finish(caster, cast_id, ended, spell4, effect_actions, if(laid?, do: 0, else: children))
           end
 
         {caster, next} =
@@ -3649,6 +3668,18 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   @doc """
+  An interrupting crowd control landed on a player: as `interrupt/4`, except that a field that went
+  off (`field: true`, the Medic's Restrictor) stays, as in `interrupt_under_way/3`: it is on the
+  ground, no longer the player's cast.
+  """
+  @spec interrupt_controlled(t(), non_neg_integer(), map(), integer()) :: {t(), [action()]}
+  def interrupt_controlled(%__MODULE__{} = caster, cast_result, unit, now) do
+    {down, rest} = Map.split_with(caster.pending, fn {_id, cast} -> field_down?(cast) end)
+    {caster, actions} = interrupt(%{caster | pending: rest}, cast_result, unit, now)
+    {%{caster | pending: Map.merge(caster.pending, down)}, actions}
+  end
+
+  @doc """
   The caster's own SpellCounter landed (a dash, Sprint, 75132 "Cancel Cast"): as `interrupt/4`,
   except an instant cast the server set off (not pressed by the player: a proc, a proxy) that only
   waits for its execution goes on. A dash's proc casts its buff when the dash starts and the dash's
@@ -4378,6 +4409,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
     ground = ground_position(spell4, request, unit)
     {request, field, own_field?} = field_unit(spell4, request, ground, unit)
+    laid? = laid_field?(spell4, request, unit)
+
+    # A laid field's telegraphs are placed now, where its caster stands and faces before it moves.
+    placed_telegraphs =
+      if laid?, do: telegraphs(spell4, placed_unit(unit, request), ground), else: start_telegraphs
 
     lethal_crit_group = lethal_crit_group(request, unit, now)
 
@@ -4432,7 +4468,7 @@ defmodule BezgelorWorld.Spell.Caster do
       steps: schedule.steps,
       step: 0,
       costs: if(carried?, do: [], else: cast_costs(spell4, unit)),
-      telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
+      telegraphs: if(placed_telegraphs == [], do: nil, else: placed_telegraphs),
       pre_move_origin: Map.get(request, :pre_move_origin),
       # Where its caster stood and faced as it began: its field position (`field_rows_at_origin/5`).
       field_origin: field_origin(placed_unit(unit, request)),
@@ -4514,7 +4550,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # circles hit twice), `select_targets/5`.
       every_area: Map.get(request, :every_area, false),
       # A field: its telegraphs strike whoever stands in them at each tick, for the spell's duration (`field_step/2`).
-      field: Map.get(request, :field, false) == true,
+      field: laid? or Map.get(request, :field, false) == true,
+      # A field a player's ability left behind (`laid_field?/3`).
+      laid_field: laid?,
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
@@ -4642,7 +4680,9 @@ defmodule BezgelorWorld.Spell.Caster do
     do: {request, field, Map.get(request, :places_field_unit, false) == true}
 
   defp field_unit(spell4, request, {_, _, _} = ground, unit) do
-    with true <- user_initiated?(request) or Map.get(request, :place_field_unit, false),
+    with true <-
+           user_initiated?(request) or Map.get(request, :place_field_unit, false) or
+             laid_field?(spell4, request, unit),
          %{} = field <- FieldUnit.new(spell4, ground, unit) do
       {Map.merge(request, %{target_id: field.guid, field_unit: field}), field, true}
     else
@@ -4688,7 +4728,21 @@ defmodule BezgelorWorld.Spell.Caster do
     if user_initiated?(request), do: position, else: nil
   end
 
-  defp ground_position(_spell4, _request, _unit), do: nil
+  defp ground_position(spell4, request, unit),
+    do: if(laid_field?(spell4, request, unit), do: unit.position, else: nil)
+
+  # The field a player's ability proxies and leaves behind where the player stands at that moment: "Medic -
+  # Restrictor - Field" (Spell4Base 22866, positional unit 16623, its telegraph 1659 at the field's position), which
+  # Restrictor casts in the execution that blinks the Medic away: "Blink backward and leave behind a field that lasts
+  # for ...s. Apply a Snare to foes inside the field every ...s" (GitHub #2911). It strikes whoever stands in it at
+  # each tick (`field_step/2`). Listed by base: other fields with a periodic Proxy are not shown to be laid this way.
+  @laid_fields [22_866]
+
+  defp laid_field?(%{base_spell_id: base}, request, %{type: :player, position: {_, _, _}})
+       when base in @laid_fields,
+       do: not user_initiated?(request)
+
+  defp laid_field?(_spell4, _request, _unit), do: false
 
   defp field_at_caster?(%{base_spell_id: base}), do: base in @fields_at_caster
 
@@ -5738,7 +5792,8 @@ defmodule BezgelorWorld.Spell.Caster do
       Map.get(row, :effectType) in @damage_types and
         Bitwise.band(Map.get(row, :targetFlags) || 0, @target_primary) != 0
 
-  # A field's rows at one of its ticks (`field_step/2`): a periodic Damage or Transference row strikes once; a row aimed
+  # A field's rows at one of its ticks (`field_step/2`): a periodic Damage or Transference row strikes once; a periodic
+  # Proxy row aimed at the units in its telegraphs casts its spell (dataBits01) once at each; another row aimed
   # at the units in its telegraphs that would last the spell (flag 0x2, no durationTime: Afflicted Soil's snare) lasts
   # two ticks, so it holds while the unit stands in the field and runs out soon after it leaves; the rows aimed
   # elsewhere (the caster's Fluff) run at the first tick only.
@@ -5753,6 +5808,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     cond do
       periodic_damage_row?(row) -> [Map.put(row, :tickTime, 0)]
+      periodic_area_proxy?(row) -> [Map.merge(row, %{dataBits00: row.dataBits01, dataBits01: 0, tickTime: 0})]
       not telegraph? and again? -> []
       telegraph? and lasting? and tick > 0 -> [Map.put(row, :durationTime, 2 * tick)]
       true -> [row]
