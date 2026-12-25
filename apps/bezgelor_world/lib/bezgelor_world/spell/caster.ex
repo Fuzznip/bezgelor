@@ -271,6 +271,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_damage 0x08
   # Heal (Spell.SupportEffects): a cast's damage or heal effect that selected no target is logged.
   @effect_heal 0x0A
+  @effect_unit_property_modifier 0x0B
+  @effect_modify_interrupt_armor 0x34
   @effect_transference 0x05
   # Damage, DistanceDependentDamage and Transference: what a damage immunity (SpellEffectImmunity
   # dataBits00 8, "Immune to Damage") is shown for.
@@ -7572,6 +7574,23 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp self_proxy?(%{id: id}, _target, _caster_unit, _spell4) when id in @self_proxy_rows, do: true
 
+  # Any other Proxy row a player's spell aims at the caster alone, when all that its spell does to its
+  # primary target is heal it, change its properties or give it interrupt armor (GitHub #2911). The tooltips
+  # give those rows to the caster: Decimate "gain a Defense for $(eff=113225.durationMS)s" (row 113229 casts
+  # 48113), Stim Drone "Restore $(eff=86849.input0pct) health and grant a Boost to yourself" (row 86847
+  # casts 39566). A spell that does anything else to its primary target (a field's visual, a forced move,
+  # another proxy) keeps no target, as before.
+  @self_support_effects [
+    @effect_heal,
+    @effect_unit_property_modifier,
+    @effect_modify_interrupt_armor
+  ]
+
+  defp self_proxy?(%{targetFlags: @target_caster} = effect, _target, %{type: :player}, _spell4) do
+    rows = proxied_primary_rows(effect)
+    rows != [] and Enum.all?(rows, &(Map.get(&1, :effectType) in @self_support_effects))
+  end
+
   # Affinity restores the Spellslinger with the same spells as the ally: "Proc - Proxy Heal" (Spell4Base
   # 54965) proxies "Proc - Heal" (54847), which proxies the stack removal, every row aimed at the
   # primary target. When that is the Spellslinger itself, the proxies pass it on.
@@ -7838,7 +7857,10 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # Has the spell a Proxy row casts a row aimed at its primary target (0x2)?
-  defp proxied_acts_on_primary?(effect) do
+  defp proxied_acts_on_primary?(effect), do: proxied_primary_rows(effect) != []
+
+  # The rows aimed at the primary target (0x2) of the spell a Proxy row casts.
+  defp proxied_primary_rows(effect) do
     id =
       case proxied_spell(effect) do
         %{spell4_base_id: base} ->
@@ -7851,11 +7873,13 @@ defmodule BezgelorWorld.Spell.Caster do
           id
       end
 
-    is_integer(id) and id > 0 and
-      Enum.any?(
-        Store.get_spell4_effects(id),
-        &(Bitwise.band(Map.get(&1, :targetFlags, 0) || 0, @target_primary) != 0)
-      )
+    if is_integer(id) and id > 0,
+      do:
+        Enum.filter(
+          Store.get_spell4_effects(id),
+          &(Bitwise.band(Map.get(&1, :targetFlags, 0) || 0, @target_primary) != 0)
+        ),
+      else: []
   end
 
   defp proxied_spell(effect) do

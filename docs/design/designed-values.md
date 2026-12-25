@@ -1656,7 +1656,15 @@ Within each area the most gameplay-relevant entries come first.
   effect doesn't check prerequisiteIdTargetApply (966 rows, many of
   unhandled types), and passing the target on more widely let the Ultimate
   Protogames' Elemental Master put on gated buffs. Where:
-  `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/3`. Status: designed.
+  `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/4`. Status: designed.
+- **A player's Proxy row aimed at the caster alone names the caster as its spell's
+  target** when every row of that spell aimed at the primary target is a Heal, a
+  UnitPropertyModifier or a ModifyInterruptArmor. Basis: the tooltips give those rows to
+  the caster (Decimate "gain a Defense for $(eff=113225.durationMS)s", Stim Drone
+  "Restore $(eff=86849.input0pct) health and grant a Boost to yourself"). A spell that does
+  anything else to its primary target keeps no target. Where: `spell/caster.ex`
+  `self_proxy?/4` `@self_support_effects`. Status: derived (the recipient), designed (the
+  limit to those three effect types).
 - **A ground-targeted cast goes off at the point the player placed**
   (Spell4TargetMechanics targetType 4: ClientMoveToCast, ClientCastObjectiveAbility and
   ClientItemUse carry it): its target-placed telegraphs (targetTypeFlags 0x2) are placed and
