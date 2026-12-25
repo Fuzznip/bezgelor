@@ -14152,7 +14152,9 @@ stated.
   (`Faction.units_hostile?/2`, tested in both directions), so a player cannot hurt it; respawn 0 means a killed unit is not put back, and none of
   these is a kill target (`Faction.kill_target?/1`). Where: `designed_live_event_spawns.json`, `events.winterfest.spawns`,
   24 rows, so the set comes and goes with the event. Basis: our own placement; retail decorated the capitals, positions unknown (the Illium rows add the far side and
-  the 1.5 m walk-line clearance). Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
+  the 1.5 m walk-line clearance). On 2026-12-25 one of the Illium Tour Holoprojectors (57065, quest 9368) went to its sourced place, 58 m behind
+  Papa Phineas, and two trees and a present stood within 1.5 m of the line to it. They moved to the nearest free places by the same rules: 1.0 m and 14.4 m
+  (trees), 10.7 m (present). The row of Illium's plug 2293 (`designed_live_event_plugs.json`) names units by their places, so it has the new ones too. A unit that a quest step has a player use counts as a unit for these lines, not as a quest giver. Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
   client; the four presents (72725 to 72728) are "Store Bundle Image" rows with model info 0; 16544 is named "Test". The server
   reads no activationFlags bit of these units (0x80 on 68477, 68538, 68623 and 68643 is read by no service or chair check in
   `bezgelor_world`). Status: guess, trial; the owner judges it in the next vm1 look; drop the commit if not wanted.
