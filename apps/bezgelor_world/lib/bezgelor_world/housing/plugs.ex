@@ -96,7 +96,7 @@ defmodule BezgelorWorld.Housing.Plugs do
     * **The Autumn Park** (565): the seats of its two benches, and through them
       its animals (`BezgelorWorld.Scripts.Housing.AutumnPark`).
     * **The Boxing Gym** (521): the Punching Bag, a training dummy, and the
-      Speed Bag (`BezgelorWorld.Scripts.Housing.BoxingGym`), beside its challenge.
+      Speed Bag (`BezgelorWorld.Scripts.Housing.BoxingGym`), beside its challenge; and two seats.
     * **The Customization Station** (522): a Runecrafting Station and the
       Protostar Appearance Modificator, a stylist.
     * **Festival Tier 1** (152): the Food Table
@@ -123,10 +123,18 @@ defmodule BezgelorWorld.Housing.Plugs do
     * **The Dueling Arena** (356): its two gates and the unseen units before and behind them
       (`BezgelorWorld.Scripts.Housing.DuelingArena`).
 
+    * **The Geyser Gully** (537): an unseen unit in the vent of each of its three geysers
+      (`BezgelorWorld.Scripts.Housing.GeyserGully`).
+    * **The Hedge Maze** (98): three Gnawing Jabbits, and **the Zen Pond** (290): four fish
+      (`BezgelorWorld.Scripts.Housing.PlugCritters`).
+    * **The Retris Tower** (562): an unseen unit in its middle (`BezgelorWorld.Scripts.Housing.RetrisTower`).
+    * **The Tiki Hangout** (575), **the Tournament Ground** (570) and **the Underground Casino** (561): a seat on each
+      chair the cell draws.
+
   ## Rooms under a plot
 
-  The Protostar Mini-House (545), the Arborian Festival (549), the Underground Casino (561) and the Ominous
-  Cellar (564) have a room in their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
+  The Protostar Mini-House (545), the Arborian Festival (549), the Underground Casino (561), the Ominous
+  Cellar (564) and Lazarin's Laboratory (577) have a room in their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
   in the room. Using one takes the player to the other (`Zone.HousingRooms`). The arrivals are designed: beside
   the unit, looking away from it. When the plug goes, whoever is in the room is put out.
 
@@ -1116,7 +1124,7 @@ defmodule BezgelorWorld.Housing.Plugs do
 
   # Plugs with a room under the plot (see "Rooms under a plot" in the moduledoc): the plug's world, its unit
   # outside and its unit in the room, `{creature, offset, display}`, and where a player who uses the one arrives
-  # by the other, `{offset, yaw}`. The cell draws the door, the hatch or the teleporter, so each unit is the
+  # by the other, `{offset, yaw}` (`{creature, [offset], display}`: at several places). The cell draws the door, the hatch or the teleporter, so each unit is the
   # invisible man, twice the size where its use has no range of its own, before the door or on the teleporter,
   # where a client sees it. `zone` is the room's WorldZone where it has one of its own, for the server: the client
   # does not tell it.
@@ -1150,6 +1158,15 @@ defmodule BezgelorWorld.Housing.Plugs do
       inside: {{2.6, -334.7, 12.0}, :math.pi() / 2},
       outside: {{-6.2, 1.4, -0.6}, :math.pi()},
       zone: 6015
+    },
+    # Lazarin's Laboratory: the upright pipe with a round door in it beside the platform, and the pipe in the wall of
+    # the laboratory. The units' use has a range of 2 m, so the hatch has one in the pipe, for a player who drops in
+    # from the platform, and one at its foot, for a player on the ground.
+    3535 => %{
+      door: {75_911, [{8.1, 0.8, 9.4}, {10.5, 1.2, 9.4}], @invisible_display},
+      exit: {75_912, {5.9, -333.8, 12.0}, @invisible_display},
+      inside: {{3.2, -334.8, 12.0}, :math.pi() / 2},
+      outside: {{12.0, 0.2, 10.5}, -2.2}
     }
   }
 
@@ -1158,15 +1175,17 @@ defmodule BezgelorWorld.Housing.Plugs do
                  for {kind, side} <- [room_door: :door, room_exit: :exit] do
                    {creature, offset, display} = Map.fetch!(room, side)
 
-                   %{
+                   unit = %{
                      kind: kind,
                      creature_id: creature,
-                     offset: offset,
-                     yaw: 0.0,
                      entity_type: 10,
                      display_info: display,
                      spawn: %{keep_height: true}
                    }
+
+                   if is_list(offset),
+                     do: Map.put(unit, :places, Enum.map(offset, &{&1, 0.0})),
+                     else: Map.merge(unit, %{offset: offset, yaw: 0.0})
                  end}
               end)
 
@@ -1270,9 +1289,171 @@ defmodule BezgelorWorld.Housing.Plugs do
         end
   }
 
+  # Seats (docs/research/2026-12-25-housing-small-plugs.md), each bound to a chair that the cell draws, and unseen, as
+  # the seats of decor are. The client has a chair to sit on for three 1x1 plugs by name: every upright chair of theirs has
+  # one. plug world => [{Creature2, [{prop, offset, yaw}]}].
+  @seats %{
+    # Tiki Hangout: the Tiki Hangout Chair, on each prp_tiki_chair_000.
+    3534 => [
+      {75_863,
+       [
+         {7_316_301, {-8.19, 0.03, 3.41}, -1.21},
+         {7_316_302, {-7.01, 0.03, 3.33}, -0.32},
+         {7_316_303, {-8.29, 0.03, 0.14}, -3.14},
+         {7_316_304, {-6.76, 0.03, 0.03}, 2.28},
+         {7_316_307, {-8.29, 0.03, 7.78}, -3.14},
+         {7_316_308, {-8.19, 0.03, 11.01}, -2.17},
+         {7_316_309, {-6.85, 0.03, 10.95}, 0.94},
+         {7_316_310, {-6.76, 0.03, 7.63}, -3.08},
+         {7_316_311, {7.88, 0.03, 7.76}, 2.66},
+         {7_316_312, {8.15, 0.03, 10.96}, 0.69},
+         {7_316_313, {9.64, 0.03, 10.95}, 0.98},
+         {7_316_314, {9.58, 0.03, 7.82}, -3.00},
+         {7_316_315, {8.06, 0.03, 0.24}, -3.14},
+         {7_316_316, {8.15, 0.03, 3.56}, 0.73},
+         {7_316_317, {9.49, 0.03, 3.43}, 0.32},
+         {7_316_318, {9.58, 0.03, 0.22}, -3.14},
+         {7_316_226, {-3.11, 1.32, -8.68}, 2.44},
+         {7_316_227, {-1.95, 1.32, -7.36}, 2.44},
+         {7_316_228, {2.0, 1.32, -7.47}, 2.44},
+         {7_316_229, {3.13, 1.32, -8.68}, 2.44},
+         {7_316_287, {-5.11, 1.32, -9.15}, 2.44},
+         {7_316_288, {-7.67, 1.32, -9.13}, 2.44},
+         {7_316_289, {-12.56, 1.32, -9.15}, 2.44},
+         {7_316_290, {-14.05, 1.32, -8.91}, 2.19},
+         {7_316_291, {5.28, 1.32, -9.15}, 1.69},
+         {7_316_293, {7.83, 1.32, -9.15}, 1.87},
+         {7_316_294, {11.36, 1.32, -9.15}, 1.87},
+         {7_316_295, {13.76, 1.32, -9.08}, 1.53}
+       ]}
+    ],
+    # Tournament Ground: the Tournament Ground Chair, on the chairs of the two stands (prp_chair_defiance_000 and
+    # prp_chair_heart_001).
+    3528 => [
+      {75_753,
+       [
+         {7_313_939, {14.76, 1.7, 0.62}, 1.57},
+         {7_313_051, {-14.41, 1.7, -0.52}, -1.57},
+         {7_313_130, {-14.41, 1.7, 1.1}, -1.57},
+         {7_313_952, {14.76, 1.7, -2.92}, 1.81},
+         {7_313_953, {14.92, 1.7, -4.67}, 1.45},
+         {7_313_954, {15.1, 1.7, -6.46}, 1.57},
+         {7_313_955, {15.1, 1.7, -8.13}, 1.63},
+         {7_313_956, {15.1, 1.7, 2.53}, 1.57},
+         {7_313_958, {15.1, 1.7, 5.99}, 1.57},
+         {7_313_959, {15.1, 1.7, 7.74}, 1.57},
+         {7_313_978, {14.76, 1.7, -1.01}, 1.57},
+         {7_313_099, {-14.74, 1.7, 3.02}, -1.57},
+         {7_313_100, {-14.57, 1.7, 4.77}, -1.44},
+         {7_313_101, {-14.62, 1.7, 6.56}, -1.48},
+         {7_313_102, {-14.74, 1.7, 8.23}, -1.57},
+         {7_313_103, {-14.39, 1.7, -2.43}, -1.85},
+         {7_313_104, {-14.74, 1.7, -4.1}, -1.57},
+         {7_313_105, {-14.74, 1.7, -5.89}, -1.57},
+         {7_313_106, {-14.74, 1.7, -7.64}, -1.57},
+         {7_313_957, {14.82, 1.7, 4.2}, 1.25}
+       ]}
+    ],
+    # Underground Casino: the Gambling Den Chair, on the chairs of the den (prp_chair_marauders_002 and
+    # prp_chair_bigroundworn_red_000; another lies overturned).
+    3516 => [
+      {75_296,
+       [
+         {7_224_328, {-7.04, 1.18, 6.11}, -2.97},
+         {7_224_329, {-14.38, 1.18, 6.11}, 2.91},
+         {7_224_307, {0.83, 1.18, -2.07}, -0.77},
+         {7_224_308, {13.77, 1.18, 6.28}, 2.71},
+         {7_224_312, {2.54, 1.47, 7.87}, 0.32}
+       ]}
+    ],
+    # Boxing Gym: a Stool (recorded at 10, 11) on the bar's chair there, and a Bench (recorded at 10, 22).
+    3093 => [
+      {57_205, [{6_101_968, {10.63, 0.75, 11.41}, 0.35}]},
+      {56_822, [{6_103_113, {10.64, 0.04, 22.74}, 0.00}]}
+    ]
+  }
+
+  @seat_units (for {world, kinds} <- @seats, into: %{} do
+                 {world,
+                  for {creature_id, seats} <- kinds, {prop, offset, yaw} <- seats do
+                    %{
+                      kind: :seat,
+                      creature_id: creature_id,
+                      offset: offset,
+                      yaw: yaw,
+                      entity_type: 10,
+                      display_info: @invisible_display,
+                      spawn: %{keep_height: true, active_prop_id: prop}
+                    }
+                  end}
+               end)
+
+  # The Geyser Gully, the Hedge Maze, the Zen Pond and the Retris Tower (the same note).
+  @small_plug_units %{
+    # Geyser Gully: a common unseen unit in the hollow of each geyser's vent, which the cell draws blowing.
+    3411 => [
+      %{
+        kind: :geyser_jet,
+        creature_id: 36_094,
+        places: [{{-4.7, 2.1, -6.9}, 0.0}, {{2.3, 3.0, 8.7}, 0.0}, {{9.2, 3.6, 7.2}, 0.0}],
+        entity_type: 10,
+        display_info: @invisible_display,
+        spawn: %{keep_height: true}
+      }
+    ],
+    # Hedge Maze: the Gnawing Jabbits, each at a stop of its run (`BezgelorWorld.Scripts.Housing.PlugCritters.stops/1`).
+    1427 => [
+      %{
+        kind: :gnawing_jabbit,
+        creature_id: 37_058,
+        places: [{{-9.8, 0.0, -8.2}, 2.6}, {{6.4, 0.0, 0.0}, -1.2}, {{-2.4, 0.0, 9.0}, 0.4}],
+        entity_type: 0,
+        display_info: 0,
+        spawn: %{
+          keep_height: true,
+          plain: false,
+          respawn_time_ms: 60_000,
+          no_loot: true,
+          no_experience: true
+        }
+      }
+    ],
+    # Zen Pond: four fish at places they were recorded at, a hand under the water (the lily pads lie at -0.6; the pond is
+    # some 2 m deep there).
+    1796 => [
+      %{
+        kind: :pond_fish,
+        creature_id: 40_249,
+        places: [
+          {{-4.0, -1.0, 2.0}, 0.0},
+          {{-1.0, -1.0, 1.0}, 1.6},
+          {{-2.0, -1.0, -3.0}, 3.1},
+          {{-4.0, -1.0, -4.0}, -1.6}
+        ],
+        entity_type: 0,
+        display_info: 0,
+        spawn: %{keep_height: true}
+      }
+    ],
+    # Retris Tower: a common unseen unit in the middle of the plot; the script knows the plot by it.
+    3505 => [
+      %{
+        kind: :retris_tower,
+        creature_id: 17_700,
+        offset: {0.0, 0.0, 0.0},
+        yaw: 0.0,
+        entity_type: 10,
+        display_info: @invisible_display,
+        spawn: %{keep_height: true}
+      }
+    ]
+  }
+
   @prop_units @prop_units
               |> Map.merge(@biome_portal_units)
               |> Map.merge(@festival_units)
+              |> Map.merge(@small_plug_units)
+              |> Map.merge(@seat_units, fn _world, units, seats -> units ++ seats end)
               |> Map.merge(@room_units, fn _world, units, room -> room ++ units end)
 
   @ring_radius 6.0

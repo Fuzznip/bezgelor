@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Housing.PlugRoomsTest do
   @moduledoc """
   The rooms under the plots of the Protostar Mini-House (545), the Arborian Festival (549), the Underground
-  Casino (561) and the Ominous Cellar (564): the unit outside takes a player in, the one in the room takes them out, a player in one is
+  Casino (561), the Ominous Cellar (564) and Lazarin's Laboratory (577): the unit outside takes a player in, the one in the room takes them out, a player in one is
   neither fallen nor in the house, and whoever is in it is put out when the plug goes. The test process is the
   player's connection.
   """
@@ -10,6 +10,7 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
   import BezgelorWorld.TestHelpers
 
   alias BezgelorData.Housing, as: Data
+  alias BezgelorData.Store
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
@@ -24,7 +25,8 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
     545 => {72_032, 72_033, 1},
     549 => {72_940, 72_941, 1},
     561 => {75_294, 75_295, 3},
-    564 => {75_513, 75_514, 3}
+    564 => {75_513, 75_514, 3},
+    577 => {75_911, 75_912, 3}
   }
   # The rooms with a WorldZone of their own ("Underground Casino", "Ominous Cellar"); the plot's is 1136 ("Skymap").
   @room_zones %{561 => 6015, 564 => 6024}
@@ -131,6 +133,9 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
     end
   end
 
+  defp first_place(%{offset: offset}), do: offset
+  defp first_place(%{places: [{offset, _yaw} | _]}), do: offset
+
   defp distance({ax, _, az}, {bx, _, bz}), do: :math.sqrt((ax - bx) ** 2 + (az - bz) ** 2)
 
   describe "the data" do
@@ -156,13 +161,14 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
                545,
                549,
                561,
-               564
+               564,
+               577
              ]
     end
 
     test "a player arrives beside the other unit, on the plot, with their back to it" do
       for {plug, {_, _, plot}} <- @rooms do
-        [%{offset: door}, %{offset: exit} | _] = Plugs.prop_units(plug, 2)
+        [door, exit | _] = plug |> Plugs.prop_units(2) |> Enum.map(&first_place/1)
         room = Plugs.room(plug, 2)
         property = Data.residence_property()
         {ax, ay, az} = Plugs.anchor(property, plot)
@@ -178,6 +184,32 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
           assert PlugChallenges.inside?(area, {ax + x, ay + y, az + z})
         end
       end
+    end
+  end
+
+  # Where a player can stand at the laboratory's units, from the cell's floors: in the hatch's pipe, on the ground at its
+  # foot and on the laboratory's floor before the pipe in the wall.
+  test "a player can come within the 2 m of the laboratory's units" do
+    for creature <- [75_911, 75_912] do
+      assert {:ok, %{activateSpellMaxRange: range}} = Store.get_creature_full(creature)
+      assert range == 2.0
+    end
+
+    places =
+      for %{creature_id: creature, position: [x, y, z]} <-
+            Plugs.prop_unit_spawns(7, 3, 577, 2, {0.0, 0.0, 0.0}),
+          do: {creature, {x, y, z}}
+
+    for {creature, {x, y, z}} <- [
+          {75_911, {8.1, -0.6, 9.4}},
+          {75_911, {10.9, 0.1, 9.4}},
+          {75_912, {4.8, -334.8, 12.0}}
+        ] do
+      assert Enum.any?(places, fn {id, {ux, uy, uz}} ->
+               id == creature and
+                 :math.sqrt((ux - x) ** 2 + (uy - y) ** 2 + (uz - z) ** 2) <= 2.0
+             end),
+             "no unit #{creature} within 2 m of #{inspect({x, y, z})}"
     end
   end
 

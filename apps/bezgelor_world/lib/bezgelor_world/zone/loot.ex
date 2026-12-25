@@ -207,10 +207,12 @@ defmodule BezgelorWorld.Zone.Loot do
   @spec no_experience?(map(), non_neg_integer()) :: boolean()
   def no_experience?(state, guid), do: flagged?(state, guid, :no_experience)
 
-  # A training dummy (`CreatureCombat.training_dummy?/1`) gives neither, without a script.
+  # A training dummy (`CreatureCombat.training_dummy?/1`) gives neither, without a script. A unit whose spawn definition
+  # has the flag has it from the moment it stands (the jabbits of the Hedge Maze: `Housing.Plugs`).
   defp flagged?(state, guid, flag) do
     case Map.get(state.zone_creatures.creatures, guid) do
       %{script_flags: %{^flag => true}} -> true
+      %{spawn_def: %{^flag => true}} -> true
       %{} = c -> CreatureCombat.training_dummy?(c)
       nil -> false
     end
