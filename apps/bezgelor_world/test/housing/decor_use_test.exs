@@ -108,7 +108,9 @@ defmodule BezgelorWorld.Housing.DecorUseTest do
         packet = create(state, id)
         assert (packet.active_prop_id || 0) == 0, "decor #{info}"
         assert packet.entity_type == 0, "decor #{info}"
-        assert stand_state(packet) == nil, "decor #{info}"
+        # A mannequin stands in the state that gives it its decor's pose; the others have none.
+        pose = if info == @mannequin, do: BezgelorWorld.Housing.Mannequins.stand_state()
+        assert stand_state(packet) == pose, "decor #{info}"
       end
     end
 
