@@ -128,6 +128,21 @@ defmodule BezgelorWorld.Pvp.Rules do
   """
   def deserter_penalty?(match_type), do: match_type != 6
 
+  @doc "How long the fight of an open arena must have lasted for a forfeit to pay (designed: 3 minutes)."
+  def forfeit_pays_after_ms,
+    do: Application.get_env(:bezgelor_world, :pvp_forfeit_pays_after_ms, 180_000)
+
+  @doc """
+  Does a match pay its members? `fought_ms` is how long the fight had lasted when the match ended, nil when it had
+  not begun. Every match pays but one: an open arena (match type 6) that ends by forfeit before the fight or in its
+  first `forfeit_pays_after_ms/0` gives nothing, to either side (designed). A match fought to its end pays however
+  short it was.
+  """
+  @spec pays?(non_neg_integer(), atom(), non_neg_integer() | nil) :: boolean()
+  def pays?(6, :forfeit, nil), do: false
+  def pays?(6, :forfeit, fought_ms), do: fought_ms >= forfeit_pays_after_ms()
+  def pays?(_match_type, _reason, _fought_ms), do: true
+
   @doc """
   A kill's assist window: damage to the victim in the last N ms counts as an
   assist for the damager (designed: 10 s).

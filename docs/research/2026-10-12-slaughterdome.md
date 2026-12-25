@@ -73,9 +73,10 @@ not exist for it.
 * **The match** (`Matching.Pvp`): unchanged states (initialized 10 s, preparation 30 s,
   in progress 30 min, finished); the setup carries `rules`, `pool`, `respawn_ms`,
   `team_size`; an entering member's pool is sent by the zone right after its state
-  (`{:send_pool, cid}`); a member who leaves the match under way is a deserter (15
-  minutes out of the arena queue, `ServerMatchingPenaltyUpdated`) and the zone is told
-  (`{:left, cid}`); a side with nobody left forfeits (existing rule). Arena rewards:
+  (`{:send_pool, cid}`); the zone is told who leaves the match under way
+  (`{:left, cid}`; an open arena has no deserters, `Pvp.Rules.deserter_penalty?/1`); a
+  side with nobody left forfeits (existing rule), and a forfeit before the fight or in
+  its first 3 minutes gives no reward (`Pvp.Rules.pays?/3`). Arena rewards:
   `Pvp.Rules.arena_rewards/1`.
 * **The rules** (`Pvp.Deathmatch`, pure; `Zone.PvpHooks`): a death marks the player dead
   and, if the team has respawns, schedules the automatic respawn after `respawn_ms`

@@ -210,6 +210,22 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
       assert :server_public_event_end in Enum.map(collect_packets(500), &elem(&1, 0))
       assert_action(zone, {:public_event, :complete, 205, :success})
     end
+
+    test "an end that pays nobody completes neither event and does no objective; the doors open and the scoreboard is shown",
+         %{zone: zone} do
+      Instance.pvp(zone, {:setup, setup_message()})
+      Instance.pvp(zone, {:state, :preparation})
+      assert eventually(fn -> Instance.pvp_info(zone).state == :preparation end, 3_000)
+      _ = collect_packets(200)
+      Instance.pvp(zone, {:finish, 1, :forfeit, :unpaid})
+
+      ended? = fn id -> public_events(zone)[id].status == :failure end
+      assert eventually(fn -> ended?.(205) and ended?.(209) end, 3_000)
+      refute objective(zone, 205, 739).status == :succeeded
+      refute objective(zone, 205, 740).status == :succeeded
+      assert_action(zone, {:door, {:spawned, :doors}, :open})
+      assert :server_public_event_end in Enum.map(collect_packets(500), &elem(&1, 0))
+    end
   end
 
   describe "the respawn pool" do

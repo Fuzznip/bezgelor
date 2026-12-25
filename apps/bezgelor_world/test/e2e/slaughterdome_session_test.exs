@@ -23,8 +23,8 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
   A second test takes the player's own way in: both queue for the open 2v2 arena
   with the client's queue message (match type 6), the finder makes a short 1v1
   after the fill timeout, both accept, are taken in; Beta leaves the match under
-  way with the Leave button: Alpha wins by forfeit, and Beta can queue again at once
-  (an open arena has no deserters).
+  way with the Leave button: Alpha wins by forfeit, with no reward since the fight had
+  only begun, and Beta can queue again at once (an open arena has no deserters).
   """
   use BezgelorDb.DataCase
 
@@ -392,6 +392,9 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
     {a, 426} = change_world(a)
     _ = Manager.sync()
     assert Manager.snapshot().matches == []
+
+    # The fight had only begun: the forfeit gives no reward.
+    assert get_in(BezgelorWorld.Quest.MemoryStore.dump(cid_a), [:currency, 5]) in [nil, 0]
     Enum.each([a, b], &TestClient.close/1)
   end
 end

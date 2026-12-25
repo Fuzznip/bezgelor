@@ -23692,6 +23692,15 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   can queue again at once.** The side left empty still forfeits. Basis: designed
   (open arenas are practice; nothing on record for WildStar). Where:
   `Pvp.Rules.deserter_penalty?/1`. Status: designed.
+- **An open arena (match type 6) that ends by forfeit before the fight or in
+  its first 3 minutes gives no reward, to either side: no Prestige, experience,
+  credits or decor. From 3 minutes of fight on a forfeit pays as any end does,
+  and a match fought to its end pays however short it was. A match that pays
+  nobody is no completed public event either.** The preparation does not count;
+  the time runs to the forfeit, so the grace of an empty side counts. Basis: designed (nothing on record for WildStar; the 3 minutes
+  are our choice). Where: `Pvp.Rules.pays?/3`, `forfeit_pays_after_ms/0`
+  (`:pvp_forfeit_pays_after_ms`), `Matching.Pvp.finish/5`,
+  `Scripts.TheSlaughterdome.on_pvp_match_finish/3`. Status: designed.
 - **No vote to kick, replacements or surrender in a battleground.** Basis: the
   client's scoreboard Lua shows a Surrender button only for warplots; kicks and
   backfill would unbalance a faction match. Where: `Matching.Match`. Status:

@@ -22,7 +22,9 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
       the states;
     * **finish**: the winner's "Defeat the Enemy Team" objective is done and both
       events end (the scoreboard is shown); the doors open so the arena can be
-      walked; the group finder announces the result and pays the rewards.
+      walked; the group finder announces the result and pays the rewards. A match that pays
+      nobody (`Pvp.Rules.pays?/3`) counts for nothing: no objective is done and both events
+      end as failed.
 
   The arena has no other mechanic in the client's tables: no power-ups, flags or
   control points (the older `Dominion/Exile Flag - PvP Object` rows of the world
@@ -92,10 +94,11 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
   def on_pvp_match_finish(winner, reason, ctx) do
     s = state(ctx)
     sub = sub(team_size(ctx))
-    result = if winner == :draw or reason == :cancelled, do: :failure, else: :success
+    unpaid? = match?(%{pvp: %{unpaid: true}}, ctx.z)
+    result = if winner == :draw or reason == :cancelled or unpaid?, do: :failure, else: :success
 
     won =
-      if winner in [0, 1],
+      if winner in [0, 1] and not unpaid?,
         do: [
           {:public_event, :activate, @event, {@objective[winner], 1}},
           {:public_event, :advance, @event, {@objective[winner], 1}}
