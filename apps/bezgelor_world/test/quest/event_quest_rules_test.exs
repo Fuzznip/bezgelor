@@ -84,8 +84,6 @@ defmodule BezgelorWorld.Quest.EventQuestRulesTest do
             {9494, 595},
             {5724, 165},
             {6919, 320},
-            {7068, 339},
-            {7069, 339},
             {7095, 340},
             {7426, 367},
             {7464, 369}
@@ -100,8 +98,9 @@ defmodule BezgelorWorld.Quest.EventQuestRulesTest do
     end
 
     # (422 is also Leveling the Field, a step of the Hycrest Insurrection, world 1149)
-    test "In Too Deep's defend step is a holdout's, not the marker's nor the event's of the same number" do
-      for {quest, event} <- [{7670, 422}, {8127, 451}] do
+    # (339 is also a step of an instance; the flare of Frozen Dinners starts the holdout of that number)
+    test "In Too Deep's and Frozen Dinners' defend step is a holdout's, not the marker's nor the event's of the same number" do
+      for {quest, event} <- [{7670, 422}, {8127, 451}, {7068, 339}, {7069, 339}] do
         o = event_objective(quest, event)
         refute ObjectiveRules.event_stand_in?(o), "quest #{quest}"
         refute ObjectiveRules.location_objective?(o), "quest #{quest}"
