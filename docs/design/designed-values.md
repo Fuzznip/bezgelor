@@ -1868,7 +1868,9 @@ Within each area the most gameplay-relevant entries come first.
   Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
   owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
   Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
-  up. Prerequisite type 106 is read as "in the other unit's
+  up. A critical hit taken puts the probe where the Medic stands: Proxy row 147738 casts it at the
+  Medic, and its SummonTrap row names no other place (`spell/caster.ex` `@self_proxy_rows`). A Medic
+  still injured there is the first to use it. Prerequisite type 106 is read as "in the other unit's
   party" for these checks. It is read so for an aura's persistence too, with the aura's caster as the
   other unit: the Explorer's Safe Fall (57781 to 57783, Prerequisite 33469: out of combat and in the
   party) now stays on party members, where it went within 250 ms, and still leaves everyone else. No

@@ -7648,7 +7648,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # Flash's detonation of the probes, from their fourth tier, has the same shape (GitHub #2911):
   # Flash casts "Mending Probes - Detonate Holder" (70756) at each holder, the Medic included, and
   # its five rows, one for each rank of the probes, cast the detonations 60221 to 60225.
-  @self_proxy_rows [209_364, 209_365, 180_595, 180_596, 180_597, 180_598, 180_599]
+  # The Medic's AMP Health Probes (GitHub #2911): a critical hit taken casts "Health Probes - Proxy"
+  # (60890) at the Medic, whose one row, 147738, aimed at the caster, casts the probe (60886). The
+  # probe's SummonTrap row is aimed at the primary target, so with no target no probe was placed. It is
+  # the only Proxy row aimed at the caster whose spell places a trap.
+  @self_proxy_rows [147_738, 209_364, 209_365, 180_595, 180_596, 180_597, 180_598, 180_599]
 
   defp self_proxy?(%{id: id}, _target, _caster_unit, _spell4) when id in @self_proxy_rows, do: true
 
