@@ -4383,6 +4383,14 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Jolt casts its Threaten on the Warrior from Tier 4** (2026-12-25, issue 2911). The tier text (516913) is "Grants
+  you a Threaten for 3s", the one row (118354: ThreatMultiplier x1.2, 3 s, aimed at the primary target) of "Warrior -
+  Jolt - Threaten T4" (Spell4 49855). No row of a Jolt casts it; the rows that do belong to the deprecated Cannon Volley
+  (49823-49847) and to a quest's teleport (79761). Ours: from tier index 5 up the Warrior casts 49855 with themselves as
+  its target when Jolt executes, hit or not, as Atomic Surge's own Proxy row casts its Threaten (57616). Jolt's own hit is
+  not raised. Where: `Spell.DesignedLinks` `@self_tier_links`. Status: client (spell, amount, duration), designed (the
+  link and its moment), not checked in a client.
+
 - **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
   the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
   Buff" (Spell4 70508): Shield Mitigation (property 175) +25% for 6 s, only in combat (Prerequisite 903). Text 491787
