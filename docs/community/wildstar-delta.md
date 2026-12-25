@@ -13,7 +13,7 @@ Of the **31,174** pieces of generated data on this page, **5,847** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,984 | 48.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 10,343 | 33.2% |
 
-Besides the data, 3,310 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 836 of them are guesses or still to be tuned.
+Besides the data, 3,311 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 836 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -135,8 +135,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 22 / 113 |
 | [Housing](#housing) | 85 | 453 | 18 | 3.2% | 69 / 137 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 111 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 423 / 1,135 |
-| **All** | 5,847 | 14,984 | 10,343 | 33.2% | 836 / 3,310 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 423 / 1,136 |
+| **All** | 5,847 | 14,984 | 10,343 | 33.2% | 836 / 3,311 |
 
 ## Combat and classes
 
@@ -8333,7 +8333,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-1,135 entries in the [designed-values register](../design/designed-values.md): 423 guess or to tune, 605 designed with a stated basis, 6 deviations from NexusForever, 101 taken from the client.
+1,136 entries in the [designed-values register](../design/designed-values.md): 423 guess or to tune, 606 designed with a stated basis, 6 deviations from NexusForever, 101 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -8347,6 +8347,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Airshrooms and Jumpshrooms | 1 | 0 | 0 | 0 | 1 |
 | Arenas (the Slaughterdome) | 16 | 8 | 7 | 0 | 1 |
 | Arrival grace | 1 | 0 | 1 | 0 | 0 |
+| Attacks with a damage row for one kind of creature (2026-12-25) | 1 | 0 | 1 | 0 | 0 |
 | Bots | 18 | 2 | 16 | 0 | 0 |
 | Celestion portal back to Everstar Grove | 1 | 1 | 0 | 0 | 0 |
 | Codebase scope (F1 cleanup) | 7 | 0 | 7 | 0 | 0 |
