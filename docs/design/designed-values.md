@@ -2137,7 +2137,7 @@ Within each area the most gameplay-relevant entries come first.
   match opponent and creatures not friendly to its faction can, a match's PvP ratings scale a hit on it (a missile's too), and
   a truce or the end of a duel stops one on its way; **destroying it credits nobody**, as with a class
   pet (no experience, loot, loot tag, quest, challenge or achievement credit, no damage counted, nothing that
-  goes off on killing a foe, and no `combat.kill` event), so a duel can't be used to earn them; a bolt that lands ends
+  goes off on killing a foe, and no `combat.kill` event); a bolt that lands ends
   an earlier Tether on that unit even when its own is then refused; it lasts as long as the Tether even when its caster dies or
   stops fighting, and goes when the caster leaves the zone or the held unit dies. A held creature does not
   turn on the anchor, and no line is drawn to it. A creature's Tether that names no unit, and Tether
