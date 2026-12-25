@@ -46,12 +46,18 @@ defmodule BezgelorWorld.Quest.BuriedShiniesTest do
     assert [{:spawn, @treasure, @at, _}, {:timer, {:treasure, 7}, ^ms}] =
              BuriedShinies.dig(@treasure, 1, pile, nil)
 
+    # It stands for a second first: a fight at once keeps the client from playing the burst.
     assert [
              {:spawn, @lootback, @at, %{birth: true}},
-             {:engage, {:spawned, {:lootback, 7}}, 1},
+             {:set_flags, {:spawned, {:lootback, 7}}, %{passive: true}},
+             {:timer, {:out, 7}, 1_000, 1},
              {:timer, {:lootback, 7}, _}
-           ] =
-             BuriedShinies.dig(@lootback, 1, pile, nil)
+           ] = BuriedShinies.dig(@lootback, 1, pile, nil)
+
+    assert [
+             {:clear_flags, {:spawned, {:lootback, 7}}, [:passive]},
+             {:engage, {:spawned, {:lootback, 7}}, 1}
+           ] = BuriedShinies.on_timer({:out, 7}, 1, nil)
 
     # An untaken treasure is gone before its pile can be back.
     {:ok, row} = BezgelorData.get_creature(@pile)
@@ -192,6 +198,14 @@ defmodule BezgelorWorld.Quest.BuriedShiniesTest do
       # (Dug: its spell takes it away.)
       assert eventually(fn -> living(zone, @pile) == [] end, 6_000)
       assert living(zone, @treasure) == [] and living(zone, @lootback) == []
+    end
+
+    test "Pallavi and Agni stand together at Infiltrator's Advance", %{zone: zone} do
+      [pallavi] = creatures_of(zone, 34_752, {3037.5, -805.9, 4465.5}, 1.0)
+      [agni] = creatures_of(zone, 34_754, {3039.5, -806.3, 4467.5}, 1.0)
+
+      for %{entity: %{rotation: {yaw, _, _}}} <- [pallavi, agni],
+          do: assert_in_delta(yaw, 1.571, 0.01)
     end
 
     test "a mine goes off when a player comes within its circle, and is gone", %{

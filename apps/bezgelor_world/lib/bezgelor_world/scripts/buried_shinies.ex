@@ -30,6 +30,8 @@ defmodule BezgelorWorld.Scripts.BuriedShinies do
   # Less than the shortest time until the pile is back (45 s, `Zone.Respawn`).
   @treasure_ms 40_000
   @lootback_ms 60_000
+  # From the burst of sand to the fight in the recording. (A fight at once would also cut the burst off.)
+  @out_ms 1_000
 
   @doc "The unit a dig uncovers. `random` is `fn n -> 1..n end` (`:rand.uniform/1`)."
   @spec uncovered((pos_integer() -> pos_integer())) :: pos_integer()
@@ -59,6 +61,11 @@ defmodule BezgelorWorld.Scripts.BuriedShinies do
   @impl true
   def on_timer({:treasure, _pile} = tag, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
 
+  def on_timer({:out, pile}, player, _ctx) do
+    lootback = {:spawned, {:lootback, pile}}
+    [{:clear_flags, lootback, [:passive]}, {:engage, lootback, player}]
+  end
+
   def on_timer({:lootback, _pile} = tag, _data, ctx) do
     living =
       for guid <- Context.spawned(ctx, tag),
@@ -80,7 +87,8 @@ defmodule BezgelorWorld.Scripts.BuriedShinies do
 
     [
       {:spawn, @lootback, pile.position, %{tag: tag, yaw: yaw(pile), birth: true}},
-      {:engage, {:spawned, tag}, player},
+      {:set_flags, {:spawned, tag}, %{passive: true}},
+      {:timer, {:out, pile.guid}, @out_ms, player},
       {:timer, tag, @lootback_ms}
     ]
   end

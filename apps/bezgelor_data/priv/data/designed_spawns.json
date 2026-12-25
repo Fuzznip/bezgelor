@@ -45633,12 +45633,12 @@
    "creature_id": 34752,
    "entity_type": 0,
    "position": [
-    3037.644,
-    -806.109,
-    4467.364
+    3037.5,
+    -805.875,
+    4465.5
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -45650,8 +45650,8 @@
    "respawn_time_ms": 0,
    "quest_id": 7149,
    "role": "receiver",
-   "basis": "quest 7149 receiver location (WorldLocation2 27062): no receiver of the quest within 50 m of it",
-   "provenance": "derived"
+   "basis": "quest 7149 receiver location (WorldLocation2 27062): no receiver of the quest within 50 m of it; corrected by hand: where Jabbithole's users saw Treasure Hunter Pallavi at Infiltrator's Advance, on the terrain; she faces west, as in a recording of the retail quest (#3465)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,

@@ -11895,6 +11895,31 @@
    "role": "activate",
    "basis": "Dirt Pile of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/9310: 19 places, whole metres with the fraction cut off; the other 18 are the captured piles). Derived: the height, the terrain's. Guess: that it stands there together with the others, and which way it faces. A recording or a capture of the whole field would settle it.",
    "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34754,
+   "entity_type": 0,
+   "position": [
+    3039.5,
+    -806.281,
+    4467.5
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 1866,
+   "display_info": 27619,
+   "faction1": 363,
+   "faction2": 363,
+   "level": 49,
+   "respawn_time_ms": 300000,
+   "quest_id": 7152,
+   "role": "giver",
+   "basis": "Treasure Hunter Agni at Infiltrator's Advance, beside Pallavi, as a recording of the retail quest shows him after the hand-in of 7149 (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1364), where he gives These Belong in a Museum!; the place is where Jabbithole's users saw him (https://datacube.nexus/#/creatures/7821: (3039, 4467), whole metres with the fraction cut off), the height is the terrain's, the facing is read from the recording.",
+   "provenance": "reference"
   }
  ]
 }
