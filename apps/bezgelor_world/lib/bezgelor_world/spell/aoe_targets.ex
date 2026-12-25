@@ -49,8 +49,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       heal takes allies (`SupportEffects.healable?/2`), others by their target mechanic's flags
       (Spell4TargetMechanics `flags` 0x10 foes, else 0x8 allies), else any unit;
     * only units that meet the spell's `prerequisiteIdAoeTarget`, when every condition of it has a rule
-      (`Prerequisite.handled?/1`), for a creature's cast (a player's keeps the units it took before):
-      Super-Invulnotron's Pillar - Damage 77139 takes players only;
+      (`Prerequisite.handled?/1`), for a creature's cast (a player's keeps the units it took before, but
+      for Magnum's void casing): Super-Invulnotron's Pillar - Damage 77139 takes players only;
     * the preferred units first, then by `targetSelection` (`order/3`); a tie goes to the nearer
       unit, then the lower guid; distances are from the cast's point, else the caster;
     * at most `targetCount` different units; a unit in two hit areas keeps both entries;
@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.{FieldUnit, MentalBoon, Prerequisite, SupportEffects}
+  alias BezgelorWorld.Spell.{DesignedLinks, FieldUnit, MentalBoon, Prerequisite, SupportEffects}
 
   # Units are searched this far beyond the constraints' range (hit radii).
   @search_margin 20.0
@@ -252,9 +252,15 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   # Read for a creature's cast only, once per selection: 55 class spells name one too (Stalker Pounce and Nano
   # Field, Spellslinger Affinity, Esper Mirage's heal), and a player's areas keep taking the units they took before
   # until that is tested on its own (review of 2026-12-12).
-  defp required_prerequisite(_spell4, %{type: :player}), do: nil
+  # The exception is Magnum's void casing, whose prerequisite says who may catch it: a unit that carries the
+  # marker a Magnum shot puts on its shooter (`DesignedLinks.casing/1`). It does not ask whose shot it was, so
+  # another Spellslinger with a marker of their own may catch this casing; an ally without one may not.
+  defp required_prerequisite(spell4, caster) do
+    if Map.get(caster, :type) != :player or DesignedLinks.casing?(spell4),
+      do: handled_prerequisite(spell4)
+  end
 
-  defp required_prerequisite(spell4, _caster) do
+  defp handled_prerequisite(spell4) do
     id = Store.spell4_aoe_target_prerequisite(spell4.id)
     if id && Prerequisite.handled?(id), do: id, else: nil
   end
@@ -357,7 +363,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
     * a row of another type, a Proxy above all: "finders" such as False Retreat's return 39252 (100 m) look for one
       unit of the caster's, named by a Spell4Base column that is not extracted (`@aoe_groups`);
-    * an AoE target prerequisite (`required_prerequisite/2` reads it for creatures only);
+    * an AoE target prerequisite (`required_prerequisite/2` reads it for creatures and Magnum's void casing only);
     * a mechanic that counts the caster among the units taken (0x20, `counts_caster/2`).
   """
   @spec starts_at_caster?(map()) :: boolean()

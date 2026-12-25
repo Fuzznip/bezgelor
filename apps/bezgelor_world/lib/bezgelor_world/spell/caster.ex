@@ -2496,6 +2496,9 @@ defmodule BezgelorWorld.Spell.Caster do
         # ... and Pounce with no foe in reach (DesignedLinks.unaimed/2, behind a switch).
         designed = designed ++ Enum.map(DesignedLinks.unaimed(spell4, proxies), &%{spell4_id: &1})
 
+        # ... and the void casing a Magnum shot throws (DesignedLinks.casing/1, behind a switch).
+        designed = if last?, do: designed ++ casing_requests(spell4, unit, world), else: designed
+
         # Restoring a buff does not trigger any of its cast's additional spells.
         designed = if Map.get(cast, :carried_rows), do: [], else: designed
 
@@ -3653,7 +3656,9 @@ defmodule BezgelorWorld.Spell.Caster do
   except an instant cast the server set off (not pressed by the player: a proc, a proxy) that only
   waits for its execution goes on. A dash's proc casts its buff when the dash starts and the dash's
   counter runs a moment later, at its execution: it stopped the buff (Speed Burst's Swiftness, Dash
-  for Heals!' Beacon). The player's own presses and every cast under way stop as before.
+  for Heals!' Beacon). Magnum's void casing goes on too (`DesignedLinks.casing?/1`): it has left the
+  gun, and a dash is how a player reaches it. The player's own presses and every other cast under way
+  stop as before.
   """
   @spec counter_own(t(), non_neg_integer(), map(), integer()) :: {t(), [action()]}
   def counter_own(%__MODULE__{} = caster, cast_result, unit, now) do
@@ -3661,7 +3666,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {kept, stopped} =
       Map.split_with(caster.pending, fn {_id, cast} ->
-        not Map.get(cast, :user_initiated, false) and CastMethod.duration(cast.spell4) == 0
+        not Map.get(cast, :user_initiated, false) and
+          (CastMethod.duration(cast.spell4) == 0 or DesignedLinks.casing?(cast.spell4))
       end)
 
     {caster, actions} = interrupt_pending(%{caster | pending: stopped}, cast_result, unit.guid)
@@ -3704,24 +3710,29 @@ defmodule BezgelorWorld.Spell.Caster do
 
   @doc """
   Is a cast under way that an interrupt would be seen to stop: one with a cast bar or a channel, as
-  `interrupt_under_way/3` counts them? Not an instant cast that only waits for its execution.
+  `interrupt_under_way/3` counts them? Not an instant cast that only waits for its execution, nor
+  Magnum's void casing in the air (`DesignedLinks.casing?/1`): its cast time is a flight.
   """
   @spec under_way?(t()) :: boolean()
   def under_way?(%__MODULE__{pending: pending}),
-    do: Enum.any?(pending, fn {_id, cast} -> CastMethod.duration(cast.spell4) > 0 and not field_down?(cast) end)
+    do: Enum.any?(pending, fn {_id, cast} -> casts?(cast.spell4) and not field_down?(cast) end)
 
   def under_way?(_caster), do: false
+
+  # Is the unit seen casting this spell while it is pending?
+  defp casts?(spell4), do: CastMethod.duration(spell4) > 0 and not DesignedLinks.casing?(spell4)
 
   defp field_down?(cast), do: Map.get(cast, :field) == true and Map.get(cast, :went) == true
 
   @doc """
   The Spell4 id of the cast under way (one with a cast time or a channel, as `interrupt_under_way/3`
-  counts them), or 0 when there is none. Prerequisite type 191 compares it (`Spell.Prerequisite`).
+  counts them; not Magnum's void casing in the air), or 0 when there is none. Prerequisite type 191
+  compares it (`Spell.Prerequisite`).
   """
   @spec casting_spell4_id(t()) :: non_neg_integer()
   def casting_spell4_id(%__MODULE__{pending: pending}) do
     Enum.find_value(Map.values(pending), 0, fn cast ->
-      if CastMethod.duration(cast.spell4) > 0, do: cast.spell4.id
+      if casts?(cast.spell4), do: cast.spell4.id
     end)
   end
 
@@ -4633,6 +4644,25 @@ defmodule BezgelorWorld.Spell.Caster do
        started ++
        [{:schedule, if(csi?, do: @csi_open_limit_ms, else: hd(schedule.steps).at), cast_id}]}
   end
+
+  # Magnum's void casing (`DesignedLinks.casing/1`): the marker its catch asks for goes on the shooter,
+  # and the casing is cast at the point it falls to, on a positional unit there.
+  defp casing_requests(spell4, %{position: {_, _, _} = position} = unit, world) do
+    with %{recharge: recharge, marker: marker} <- DesignedLinks.casing(spell4),
+         {:ok, casing} <- Store.get(:spells, recharge) do
+      random = Map.get(world, :random) || fn low, high -> low + :rand.uniform(high - low) - 1 end
+      point = DesignedLinks.casing_point(casing, position, yaw(unit), random)
+
+      [
+        %{spell4_id: marker, target_id: unit.guid},
+        %{spell4_id: recharge, ground_position: point, place_field_unit: true}
+      ]
+    else
+      _ -> []
+    end
+  end
+
+  defp casing_requests(_spell4, _unit, _world), do: []
 
   # A ground cast placed by the player or by an explicit scripted request gets the spell's
   # positional unit at that point (Spell.FieldUnit) as its primary target. A proxy that already

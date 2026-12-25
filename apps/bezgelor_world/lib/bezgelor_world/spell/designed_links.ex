@@ -163,11 +163,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Magnum's void casing (Spell4Base 63078, Spell Surge 63193, Spellslinger; issue 2911). Text
+      767524: "The discharged void casing can be caught to reduce Magnum's cooldown by 50%. ... Spell
+      Surge: Catching the void casing also increases your damage dealt by 20% for 7.5s". That is
+      "Magnum - Recharge" (88041, surged 88308), which no row casts: `casing/1`,
+      behind a switch that is off by default.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
   """
 
+  alias BezgelorCore.Telegraph
   alias BezgelorData.Store
   alias BezgelorWorld.Spell.{FoodBuffs, Prerequisite, SupportEffects}
 
@@ -519,6 +526,62 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def unaimed(_spell4, _proxies), do: []
 
+  # -- Magnum's void casing ------------------------------------------------------------------
+
+  # Magnum's Spell4Base (normal, surged) => the Spell4 of its casing, the same for every tier.
+  @casings %{63_078 => 88_041, 63_193 => 88_308}
+  @casing_bases [63_079, 63_194]
+  # "Magnum - Fluff", 3 s: the casing's AoE prerequisite (44293) asks for it and its rows remove it.
+  @casing_marker 88_318
+
+  @doc """
+  The void casing a Magnum shot throws, or nil: `recharge`, the spell of the casing in flight, and
+  `marker`, the aura on its shooter that lets its carrier catch a casing.
+
+  Behind a switch, `config :bezgelor_world, magnum_casing: true` (env MAGNUM_CASING), off by default:
+  the client may take the casing's 2 s cast for the shooter's current one and refuse their other
+  abilities until it lands, which has to be checked in a client first.
+
+  Client data: the casing's spell is a 2 s cast with a missile of 5 m/s, placed 10 m away
+  (`casing_point/4`), on a positional unit (Creature2 16623) with a 2 m circle round it. It takes who
+  stands in the circle and carries the marker, halves what is left of Magnum's cooldown (268), and
+  surged also casts "Surged Buff" 88319. Not in the data, so **designed**
+  (docs/design/designed-values.md): that Magnum casts the marker and the casing, as its shot goes off.
+  """
+  @spec casing(map()) :: %{recharge: non_neg_integer(), marker: non_neg_integer()} | nil
+  def casing(%{base_spell_id: base}) when is_map_key(@casings, base) do
+    if Application.get_env(:bezgelor_world, :magnum_casing, false),
+      do: %{recharge: @casings[base], marker: @casing_marker}
+  end
+
+  def casing(_spell4), do: nil
+
+  @doc "Is this spell a void casing in flight (`casing/1`)?"
+  @spec casing?(map()) :: boolean()
+  def casing?(spell4), do: Map.get(spell4, :base_spell_id) in @casing_bases
+
+  @doc """
+  Where a casing falls for a shooter at `position` facing `yaw`: at the distance of its Spell4Base's
+  `parameterAEDistance`..`parameterAEMaxDistance` (10 m) and at a random whole degree of
+  `parameterAEAngle`..`parameterAEMaxAngle` (-150 to 150) off the facing. `random` is C#'s
+  `Random.Next` (the upper bound is not drawn).
+  """
+  @spec casing_point(map(), tuple(), number(), (integer(), integer() -> integer())) :: tuple()
+  def casing_point(%{base_spell_id: base}, position, yaw, random) do
+    {:ok, row} = Store.get_spell4_base(base)
+    degrees = random.(trunc(row.parameterAEAngle), trunc(row.parameterAEMaxAngle) + 1)
+    distance = (row.parameterAEDistance + row.parameterAEMaxDistance) / 2
+    angle = yaw + degrees * :math.pi() / 180 + :math.pi() / 2
+    Telegraph.point_for_telegraph(position, angle, distance)
+  end
+
+  defp casing_spells(spell4) do
+    case casing(spell4) do
+      %{recharge: recharge, marker: marker} -> [marker, recharge]
+      nil -> []
+    end
+  end
+
   defp volatility(base), do: Map.get(@volatility_links, base, [])
 
   # The displayed Tier 8 tooltip (text 506153) promises a full refill on a
@@ -548,7 +611,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++
+        on_absorb_end([Map.get(spell4, :id)]) ++
+        casing_spells(spell4)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
