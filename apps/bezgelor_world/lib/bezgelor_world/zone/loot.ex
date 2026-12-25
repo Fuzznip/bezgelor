@@ -505,6 +505,33 @@ defmodule BezgelorWorld.Zone.Loot do
     end
   end
 
+  @doc """
+  `pieces` fragments of virtual item `virtual_id` fall off `unit` for player `guid` alone, one pinata each
+  (`BezgelorWorld.Zone.QuestCrystals`). Picking one up is no quest progress.
+  """
+  @spec virtual_mined(map(), non_neg_integer(), Entity.t(), non_neg_integer(), non_neg_integer()) :: map()
+  def virtual_mined(state, _guid, _unit, _virtual_id, 0), do: state
+
+  def virtual_mined(state, guid, %Entity{} = unit, virtual_id, pieces),
+    do: place_virtual(state, guid, unit, List.duplicate({virtual_id, 1}, pieces), :mined)
+
+  # A little under a second in a recording (`BezgelorWorld.Zone.QuestCrystals`); `tick/2` looks once a second.
+  @mined_gone_ms 500
+
+  @doc "The fragments that fell off `unit` (`virtual_mined/5`) go about a second from now, picked up or not: it is broken."
+  @spec mined_gone(map(), non_neg_integer()) :: map()
+  def mined_gone(state, unit_guid) do
+    at = now() + @mined_gone_ms
+
+    drops =
+      Map.new(loot(state).drops, fn
+        {id, %{owner: ^unit_guid, drop: %{source: :mined}} = entry} -> {id, %{entry | expires_at: at}}
+        drop -> drop
+      end)
+
+    put_loot(state, %{loot(state) | drops: drops})
+  end
+
   # Can the player get to a bag that lies at `place`? At the corpse: from the group's loot range, on about its level.
   # At the player's own height above or below the corpse (`resting_place/4`): only from where they stand, since the way
   # to it may lead to another height.
@@ -977,8 +1004,9 @@ defmodule BezgelorWorld.Zone.Loot do
     {:ok, state}
   end
 
-  # A virtual item (`virtual_dropped/5`, `virtual_killed/4`): nothing for the bags; the quest step that collects it and the
-  # public event objective whose item it is progress (`Zone.PublicEvents.virtual_picked_up/5`).
+  # A virtual item (`virtual_dropped/5`, `virtual_killed/4`, `virtual_mined/5`): nothing for the bags. The public event
+  # objective whose item it is (`Zone.PublicEvents.virtual_picked_up/5`) and the quest step that collects it
+  # (`PlayerQuests.virtual_looted/4`) can progress; a crystal's fragment (`:mined`) moves no quest step.
   defp deliver(
          state,
          %{drop: %{kind: :virtual, item_id: virtual_id, count: count, source: source}},

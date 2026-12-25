@@ -66,7 +66,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.{KillExperience, ObjectiveTeleports, Progress, VehicleRoutes, WorldManager}
   alias BezgelorWorld.LevelScaling
   alias BezgelorWorld.Ability.Loadout
-  alias BezgelorWorld.Zone.{Harvest, Loot}
+  alias BezgelorWorld.Zone.{Harvest, Loot, QuestCrystals}
   alias BezgelorWorld.Zone.StepBars
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
@@ -6319,13 +6319,16 @@ defmodule BezgelorWorld.Zone.Instance do
     case BezgelorWorld.Zone.Harvest.gate(state, target_guid, attacker_guid) do
       :ok ->
         before = get_in(state.zone_creatures.creatures, [target_guid, :entity, Access.key(:health)]) || 0
+        crystal = QuestCrystals.before_hit(state, attacker_guid, target_guid)
 
         case hurt_creature(state, target_guid, attacker_guid, amount) do
           {{:ok, :killed, _} = result, state} ->
+            state = QuestCrystals.hit(state, crystal)
             {result, Harvest.destroyed(state, attacker_guid, target_guid, &broken_credit/3)}
 
-          # A node mined past a health step drops a chunk now (Zone.Harvest.damaged/4).
+          # A node mined past a health step drops a chunk now (Zone.Harvest.damaged/4), as a quest's crystal does.
           {{:ok, _, _} = result, state} ->
+            state = QuestCrystals.hit(state, crystal)
             {result, Harvest.damaged(state, attacker_guid, target_guid, before)}
 
           other ->

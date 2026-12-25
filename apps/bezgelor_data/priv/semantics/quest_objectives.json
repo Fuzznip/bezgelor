@@ -2158,6 +2158,17 @@
      ],
      "issue": "#3327",
      "reason": "The client names the nests of Eager Egg Hunt (9304) \"Vind Eggs (1)\", \"(2)\" and \"(3)\" (Creature2 53548 to 53550); the archive's four places of the first and six of the others, taken as the second, hold the 16 eggs of 17787 (derived; docs/design/designed-values.md, Imbuements)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@crystals",
+     "ids": [
+      38425,
+      38445,
+      38446
+     ],
+     "issue": "#3470",
+     "reason": "The primal crystals of Power Denied (7728) and Cut Off the Source (7729): a recording of the retail quest (https://www.youtube.com/watch?v=4euUaA8luac&t=1864) shows one broken crystal do the whole step of ten, while the fragments that fall as it is mined count for nothing (reference; docs/design/designed-values.md, \"The primal crystals of Tanglevine Village\")."
     }
    ],
    "next_experiment": "",
