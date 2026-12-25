@@ -174,6 +174,34 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
     assert_in_delta hit.(geist, 0x04) / aimed, 0.1, 0.001
   end
 
+  test "Experiment X-89's Shattering Shockwave does a pet no damage, and its owner does take it", ctx do
+    %{zone: zone, esper: esper} = ctx
+    engineer = enter(zone, 2, @engineer)
+    geist = summon(zone, esper, @geist_t8)
+    server_cast(zone, engineer, @artillerybot)
+    [bot] = eventually(fn -> match?([_], pets(zone, engineer)) && pets(zone, engineer) end)
+    npc = unit(zone, foe(ctx))
+    {:ok, row} = Store.get(:spell4_effects, 110_974)
+    {:ok, shockwave} = Store.get(:spells, 47_271)
+    # (No chance succeeds, so nothing is deflected.)
+    world = Map.put(Instance.spell_world(zone_state(zone)), :random, fn low, high -> div(low + high, 2) end)
+
+    hits = fn guid, spell4 ->
+      acc = {[%{flags: row.targetFlags, unit: unit(zone, guid), effects: []}], [], []}
+      {_, actions, _} = Caster.run_effect(row, spell4, npc, acc, world)
+      for {:damage, ^guid, amount, _} <- actions, do: amount
+    end
+
+    assert [amount] = hits.(esper, shockwave)
+    assert amount > 0
+
+    for pet <- [geist, bot] do
+      assert hits.(pet, shockwave) == []
+      # The same row of any other spell hurts it.
+      assert [_] = hits.(pet, %{shockwave | id: 47_272})
+    end
+  end
+
   test "it has no bar, no stance, no Dismiss and no place in the bots' limit, and does not recover",
        ctx do
     %{zone: zone, esper: esper} = ctx

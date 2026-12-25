@@ -2860,7 +2860,8 @@ Within each area the most gameplay-relevant entries come first.
   combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
   before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM), in which an Esper's
   Geist shows its owner's maximum at five moments; being hurt, the patch notes of 2014-07-31 ("Shattering Shockwave no
-  longer damages pets. Classes that start with the letter 'E' rejoice."); the end of the buff, its text (570350, "While
+  longer damages pets. Classes that start with the letter 'E' rejoice."), so Experiment X-89's Shockwave (47271) does a
+  Geist or a bot no damage (`spell/caster.ex` `@pet_sparing_spells`), though it still aims at one he fights; the end of the buff, its text (570350, "While
   your Geist is alive"). No source gives a share of area hits for it, or says what became of its threat in a group.
   Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
   `spell/damage_calculator.ex` `area_multiplier/2`. Status: reference (its health, that it can be hurt), client (the

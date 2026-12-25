@@ -7662,6 +7662,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {info, new_actions} =
       cond do
+        spares_pet?(victim, spell4) ->
+          {info, []}
+
         can_damage?(victim, caster_unit) or friendly_hit?(victim, spell4) ->
           damage_target(victim, caster_unit, effect, spell4, info, opts)
 
@@ -8206,6 +8209,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp friendly_hit?(victim, spell4),
     do: spell4.id in @friendly_damage_spells and Unit.attackable?(victim) and victim.alive? and victim.health > 0
+
+  # Spells whose Damage row does a class pet none. Experiment X-89's Shattering Shockwave (47271): "Shattering Shockwave no
+  # longer damages pets" (patch notes of 31 July 2014). It still aims at a pet the boss fights.
+  @pet_sparing_spells [47_271]
+
+  defp spares_pet?(victim, spell4), do: Map.get(victim, :hurtable_pet?, false) and spell4.id in @pet_sparing_spells
 
   # Such a row on the friend it is meant for is no attack to be deflected (designed): with the 5 % every creature deflects,
   # one flea in twenty lived in a Bone Cage, which is spent after it. A player in the cage is a foe and deflects as before.
