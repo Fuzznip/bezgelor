@@ -4394,6 +4394,16 @@ table or NF data has drop rates) and **to tune**.
   `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
   links and their moment), not checked in a client.
 
+- **Tier 8 Relentless Strikes counts its uses for Kinetic Boost** (2026-12-25, issue 2911). Text 509188: "Every third
+  use of Relentless Strikes grants Kinetic Boost for 3s", row 132539 of Spell4 55534 (10 Kinetic Energy every 250 ms
+  for 3 s). "Relentless Strikes - Counter - T8" (77319) is a mark of 3 s with two stacks at most (Spell4StackGroup
+  1795); its Proxy row 214821 casts 55534 when the caster already has two and is in combat (Prerequisite 36077), and row
+  211376 of 55534 takes the marks off. No Spell4Effects row casts 77319. Ours: each of the combo's four hits (Spell4Base
+  18309, 18310, 18311 and 55309, tier index 9) casts it once on the caster when the hit executes, whether it strikes a
+  foe or not. So the count goes on from one combo to the next and past other abilities, and starts again when 3 s pass
+  without a use. Where: `Spell.DesignedLinks.on_finish/1`. Status: client (spells, amounts, durations, count,
+  conditions), designed (the link and its moment), not checked in a client.
+
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
   - *Focus on revival:* a revived player has at least half Focus, or full Focus in PvP instances and warplots.

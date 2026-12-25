@@ -163,6 +163,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Tier 8 Relentless Strikes (Spell4Base 18309 and its combo's later hits 18310, 18311 and 55309;
+      Warrior, issue 2911): text 509188 says "Every third use of `$(spell=32078)` grants Kinetic Boost
+      for `$(eff=132539.durationMS)`s", a row of 55534. "Relentless Strikes - Counter - T8" (77319)
+      counts the uses: a mark of 3 s, two stacks at most, whose own Proxy casts 55534 while the caster
+      has two and is in combat (Prerequisite 36077), and 55534 takes the marks off. No row casts 77319.
+      Cast on the caster when a hit of the combo executes.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -189,14 +196,19 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
-  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Regenerative Pulse, Quick Draw (both normal and surged), Disruptive Module and Relentless Strikes:
+  # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
     27_638 => [{9, 70_264}],
     52_215 => [{9, 70_264}],
-    26_010 => [{5, 70_508}]
+    26_010 => [{5, 70_508}],
+    # Relentless Strikes' four hits (moduledoc): the counter of its uses.
+    18_309 => [{9, 77_319}],
+    18_310 => [{9, 77_319}],
+    18_311 => [{9, 77_319}],
+    55_309 => [{9, 77_319}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
@@ -318,7 +330,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   """
   @spec on_finish_around(map()) :: [non_neg_integer()]
   def on_finish_around(spell4),
-    do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
+    do:
+      from_tier(
+        @tier_around_links,
+        Map.get(spell4, :base_spell_id),
+        Map.get(spell4, :tier_index) || 1
+      )
 
   @doc """
   Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing, those whose own
@@ -548,7 +565,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
