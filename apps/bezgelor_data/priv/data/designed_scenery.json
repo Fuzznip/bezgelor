@@ -12257,6 +12257,162 @@
    "role": "giver",
    "basis": "Treasure Hunter Agni at Infiltrator's Advance, beside Pallavi, as a recording of the retail quest shows him after the hand-in of 7149 (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1364), where he gives These Belong in a Museum!; the place is where Jabbithole's users saw him (https://datacube.nexus/#/creatures/7821: (3039, 4467), whole metres with the fraction cut off), the height is the terrain's, the facing is read from the recording.",
    "provenance": "reference"
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38448,
+   "entity_type": 10,
+   "position": [
+    1194.412,
+    -964.472,
+    -1397.695
+   ],
+   "rotation": [
+    -3.1416,
+    0.0,
+    -0.1009
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 988,
+   "faction2": 988,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Focus Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326637 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38448's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30485, and the harvest unit that is broken, 38425, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326637
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38448,
+   "entity_type": 10,
+   "position": [
+    1201.898,
+    -966.025,
+    -1672.776
+   ],
+   "rotation": [
+    -3.1416,
+    0.0,
+    0.0
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 988,
+   "faction2": 988,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Focus Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326636 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38448's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30488, and the harvest unit that is broken, 38425, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326636
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38449,
+   "entity_type": 10,
+   "position": [
+    1096.705,
+    -960.624,
+    -1506.068
+   ],
+   "rotation": [
+    -3.1416,
+    0.0,
+    0.0
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 988,
+   "faction2": 988,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Power Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326638 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38449's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30486, and the harvest unit that is broken, 38445, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326638
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38449,
+   "entity_type": 10,
+   "position": [
+    1095.455,
+    -959.52,
+    -1585.313
+   ],
+   "rotation": [
+    -2.9835,
+    0.0,
+    0.0
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 988,
+   "faction2": 988,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Power Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326633 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38449's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30489, and the harvest unit that is broken, 38445, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326633
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38450,
+   "entity_type": 10,
+   "position": [
+    1014.161,
+    -951.382,
+    -1470.019
+   ],
+   "rotation": [
+    3.078,
+    0.0,
+    0.0
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Life Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326639 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38450's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30487, and the harvest unit that is broken, 38446, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326639
+  },
+  {
+   "world_id": 1421,
+   "creature_id": 38450,
+   "entity_type": 10,
+   "position": [
+    1025.495,
+    -949.397,
+    -1623.166
+   ],
+   "rotation": [
+    -3.1416,
+    0.0,
+    -0.027
+   ],
+   "area_id": 2037,
+   "display_info": 26848,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 29,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "The Life Crystal of 'Power Denied' (7728) and 'Cut Off the Source' (7729) that a player sees (#3470) is a prop of the client's map, 2326634 (PRP_Crystal_LoftiteFormation_Gray_Broken_003, the model of 38450's display 26848), read from the area file's PROp records. This unit stands on it, bound to it, at the prop's place and rotation: the client shows it whole or broken by the player's own step (the unit's animation priority), and it bursts as the step is done, as in a recording (https://www.youtube.com/watch?v=4euUaA8luac&t=1738). Beside it are the step's marker, WorldLocation2 30490, and the harvest unit that is broken, 38446, which has the InvisibleMan model.",
+   "provenance": "derived",
+   "active_prop_id": 2326634
   }
  ]
 }

@@ -2170,6 +2170,17 @@
      ],
      "issue": "#3465",
      "reason": "For 13216 (Buried Shinies! Exploding Mines! 7149) the use of a Dirt Pile 34794, a member of the TargetGroup 8664, does not count: the treasure it uncovers does when it is taken, and the loot of the Lootback that comes out. Seen in a retail recording's tracker (docs/design/designed-values.md, Quests)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@crystals",
+     "ids": [
+      38425,
+      38445,
+      38446
+     ],
+     "issue": "#3470",
+     "reason": "The primal crystals of Power Denied (7728) and Cut Off the Source (7729): a recording of the retail quest (https://www.youtube.com/watch?v=4euUaA8luac&t=1864) shows one broken crystal do the whole step of ten, while the fragments that fall as it is mined count for nothing (reference; docs/design/designed-values.md, \"The primal crystals of Tanglevine Village\")."
     }
    ],
    "next_experiment": "",

@@ -4268,7 +4268,12 @@ table or NF data has drop rates) and **to tune**.
   0 so the corpse throws them at its death animation's loot event. Lifetime
   180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
   `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
-  (lifetime and scatter; the pinata model and flow are the client's).
+  (lifetime and scatter; the pinata model and flow are the client's). Each unit
+  faces its own way, drawn at random: the client throws a pinata several metres
+  the way its unit faces, and with one facing for all they landed in one heap to
+  the north (seen in the client, 2026-12-25). In a recording fragments fly to
+  both sides (https://www.youtube.com/watch?v=4euUaA8luac&t=1867). Status of
+  the facing: derived.
 - **A pinata is in view like a creature:** sent to a party member within 200
   units of it, destroyed for that member beyond 220 and sent again (with its
   ServerLootNotify) on coming back; the drop itself stays until taken or
@@ -8890,6 +8895,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Nobody has yet seen a client offer the key at the event's own microphone: one an owner placed is tied to its decor by a packet
     (ServerHousingAttachUnitToDecorItem), and this one has no decor and gets none.
 
+- **The primal crystals of Tanglevine Village** ("Power Denied" 7728 and its Dominion twin "Cut Off the Source" 7729,
+  Farside; 2026-12-25, GitHub #3470, report 3847). The crystal a player sees is a prop of the client's map with
+  two units: the harvest unit that is broken (38425 Focus, 38445 Power, 38446 Life), whose model is the client's
+  InvisibleMan, and one bound to the prop (38448 to 38450), by which the client shows the crystal whole or broken by the
+  player's own step (Prerequisites 14832 to 14834). We had only the first, so no crystal was seen to break. One broken
+  crystal gave about 1 of 10. After a recording of the Exile quest
+  (https://www.youtube.com/watch?v=4euUaA8luac&t=1689):
+  - *Places* of the units bound to the props: the props' own, 2326633, 2326634 and 2326636 to 2326639, two of each kind;
+    which kind is where is Jabbithole's and the steps' markers' (WorldLocation2 30485 to 30490). Status: derived.
+  - *One crystal does its step:* the tracker reads 0% until the crystal bursts, then the step is done, with a full
+    inventory too. It counts for the player whose hit breaks the crystal and, as any kill does, can count for their
+    group; a player outside that group who mined it too does not get the step. Status: reference (one crystal does the
+    step), guess (who gets it).
+  - *Fragments* fall while it is mined, one for each tenth of its health, for show, and those that lie there go about a
+    second after it breaks. The recording shows about ten; one a tenth is **our choice**, after the step's count. A
+    player may pick them up here; the recording shows nobody do it. Status: reference (they fall, and go within a
+    second), guess (one a tenth).
+  - *Call and buff* (Spell4 45028 to 45030, "Focus/Power/Life Aligned") at 25 m from the crystal, the buff off again
+    beyond it. Status: derived: at the Power Crystal the call comes, the player runs on for 1.5 to 2 s and stands 13.2 m
+    from it, by the tracker's distances to the markers of two steps (93 m and 224 m).
+  - *The Dominion quest* has no recording. It plays the same, with the client's three calls for the Dominion
+    (LocalizedText 407897 to 407899) from its giver (37898). Status: guess.
 - **VirtualCollect steps that name no unit count the units Jabbithole recorded for their quest**
   (2026-12-07). A VirtualCollect objective with no TargetGroup and no creature in its text gives no
   way to earn its virtual item. For 18 of them (13 quests: Lucido's Last Nap, Refrigerator Raiders,
@@ -8936,6 +8963,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Sandshifters in a recording with the stock interface, and the step moves by two as they go
     (https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1446). The labelled bags of the 7205 recordings are an add-on's icons.
   - *Hidden steps* (flag 0x8) count at the kill: the tracker does not show them.
+  - *Primal crystals* (38425, 38445, 38446) count at the kill too, all ten fragments. What falls off them, the
+    breaking hit included, is for show and counts for nothing ("The primal crystals of Tanglevine Village").
   The readings of two recordings, for 7205 and "Foot for a Foot" (7163), are those of GitHub #3271.
   Where: `BezgelorWorld.Quest.KillDrops`, `Zone.PlayerQuests.kill_drops/3`, `Zone.Loot.virtual_killed/4`. Status:
   reference (loot, and progress at the pickup), guess (the amounts).

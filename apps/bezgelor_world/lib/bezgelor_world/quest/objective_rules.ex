@@ -460,13 +460,34 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @nests %{53_549 => 2, 53_550 => 3}
 
+  # The primal crystals of Tanglevine Village and the VirtualItem each is made of: Focus, Power and Life.
+  @crystals %{38_425 => 443, 38_445 => 444, 38_446 => 445}
+  @crystal_items Map.values(@crystals)
+  @crystal_pieces 10
+
+  @doc """
+  The virtual item a primal crystal of "Power Denied" (7728) and "Cut Off the Source" (7729) is made of, nil for any
+  other creature. One broken crystal does its whole step: in a recording the tracker stays at 0% while fragments fall,
+  and the step is done as the crystal bursts, with a full inventory too
+  (https://www.youtube.com/watch?v=4euUaA8luac&t=1864 and &t=1969).
+  """
+  @spec crystal_item(non_neg_integer()) :: pos_integer() | nil
+  def crystal_item(creature_id), do: Map.get(@crystals, creature_id)
+
+  @doc "Is `objective` the fragments of a primal crystal (`crystal_item/1`), done by breaking it?"
+  @spec crystal?(map()) :: boolean()
+  def crystal?(%{type: @virtual_collect, data: item}), do: item in @crystal_items
+  def crystal?(_objective), do: false
+
   @doc """
   How many of its virtual item a used object gives a VirtualCollect (32) step: 1, but for the nests of "Eager Egg Hunt"
   (9304), whose Creature2 rows the client describes as "Vind Eggs (1)", "(2)" and "(3)" (53548, 53549, 53550). The
   archive has four places of the first and six of the others, which share the name "Vind Eggs"; taken as the second they
-  make the sixteen eggs the step asks for (derived).
+  make the sixteen eggs the step asks for (derived). A primal crystal holds all ten fragments of its step
+  (`crystal_item/1`).
   """
   @spec pieces(non_neg_integer()) :: pos_integer()
+  def pieces(creature_id) when is_map_key(@crystals, creature_id), do: @crystal_pieces
   def pieces(creature_id), do: Map.get(@nests, creature_id, 1)
 
   @doc """
