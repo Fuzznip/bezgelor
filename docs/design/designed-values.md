@@ -15686,6 +15686,16 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   Where: `BezgelorDb.Mail.claim_attachment/2`, `compact_attachment_indexes/1`,
   `Mail.Service`. Status: designed (client behaviour inferred from
   `Mail.lua`; to verify in client).
+- **The inbox may arrive in several messages of at most 48,000 bytes.** The
+  client skips a message over 131,070 bytes without a word (`connection.ex`,
+  `@client_default_message_limit`), so one message with a very full inbox looks
+  empty. `ServerMailAvailable.split/2` cuts a list into parts of at most 48,000
+  bytes, measured on each mail's encoded form with the message's 5 header
+  bytes; a mail larger than that by itself gets a part of its own, and the
+  new-mail flag goes on the first part only. The 48,000 bytes are our choice:
+  about a third of the client's limit, and the same value the store's offers
+  use (`ServerStoreOffers.limits/0`). Where: `ServerMailAvailable.split/2`
+  (`@max_packet_bytes`), `Mail.Service.transmit_mails/4`. Status: designed.
 - **Pushes:** a mail is sent to a connection once; a new-mail notice carries
   NewMail = true (the chime); the login list rings only when something is
   unread (NF always rings, and resends the whole inbox on every change).
