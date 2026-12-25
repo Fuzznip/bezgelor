@@ -24071,7 +24071,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   increased", Fusion Probe). Generic damage modifiers apply after armor and the damage-taken property, before
   the critical roll. Verified class rows for Ruin, Unsteady Miasma, Cheap Shot, Nano Spike, and Sigil of Recovery
   use their tooltip-backed direction and spell scope. Damage and eligible direct heals use those marks at impact
-  when the effect lands later. Nerve Induction's field membership, other unverified spell selectors, and the test
+  when the effect lands later. Nerve Induction's Tier 8 bonus (row 230911, x1.5) counts only for the spell group its
+  dataBits05 names, 783: Discharge, Collider, Atomize and Fissure, as text 768223 says ("now stacks but only
+  affects"). Each stack, up to its stack group's cap of 10, adds 50 percentage points; adding instead of compounding
+  is designed, a reading of the text's `pctAdd` as for Kinetic Rage. The damage dealt to the Medic (x0.8) does not
+  stack: the text gives that to the bonus alone. Where: `spell/aura_effects.ex` `@nerve_induction_bonus`,
+  `spell/auras.ex` `personal_mods/1`. Nerve Induction's field membership, other unverified spell selectors, and the test
   codes 9 and 13 still need separate rules. Status: derived from the tooltips. The placement in the damage order
   is designed.
 - **Elderoot Refuge aftermath** (2026-12-05). Once "Everything You Ever Wanted to Know" (8784) is achieved, the client

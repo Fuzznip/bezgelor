@@ -357,7 +357,14 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
 
       damage = round(damage * (1 - mitigated * (1 - pierce)))
       damage = round(damage * taken_multiplier(victim, damage_type) * area_multiplier(victim, effect))
-      damage = round(damage * personal_multiplier(attacker, victim, damage_type, &launch_personal_mod?/1))
+      spells = [opts[:spell4_id], opts[:root_spell4_id]]
+
+      personal =
+        personal_multiplier(attacker, victim, damage_type, fn mod ->
+          launch_personal_mod?(mod) and in_scope?(mod, spells)
+        end)
+
+      damage = round(damage * personal)
       vulnerable? = vulnerable?(victim)
       damage = if vulnerable?, do: round(damage * @vulnerability_multiplier), else: damage
       # A Multi-Hit is a second, smaller hit: a share of the hit before the crit.
@@ -1106,11 +1113,12 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   The PersonalDmgHealMod factor of a hit of `damage_type` (1 physical, 2 technology, 3 magic) from
   `attacker` to `victim` (Spell.AuraEffects): the victim's mods the attacker put on it for damage it
   takes from them (code 5 + type), times the attacker's mods the victim put on it for damage it
-  deals to them (code 2 + type). 1.0 when there are none.
+  deals to them (code 2 + type). 1.0 when there are none. A mod limited to a spell group is left out:
+  the hit's spell is not known here.
   """
   @spec personal_multiplier(map(), map(), integer()) :: float()
   def personal_multiplier(attacker, victim, damage_type),
-    do: personal_multiplier(attacker, victim, damage_type, fn _ -> true end)
+    do: personal_multiplier(attacker, victim, damage_type, &in_scope?(&1, []))
 
   defp personal_multiplier(attacker, victim, damage_type, include?) when damage_type in 1..3 do
     taken = mods_factor(victim, damage_type + 5, Map.get(attacker, :guid), include?)
@@ -1121,6 +1129,10 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   defp personal_multiplier(_attacker, _victim, _damage_type, _include?), do: 1.0
 
   defp launch_personal_mod?(mod), do: not Map.get(mod, :at_impact, false)
+
+  # A mod that names a spell group (Tier 8 Nerve Induction) scales only the hits of that group's spells.
+  defp in_scope?(mod, spells),
+    do: PersonalSpellModifiers.group_matches?(Map.get(mod, :group, 0), spells)
 
   # Healing `caster` gives `target`: the target's code 12 mods that caster put on it.
   defp personal_heal_multiplier(caster, target),

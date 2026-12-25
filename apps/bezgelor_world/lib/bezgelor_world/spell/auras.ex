@@ -424,14 +424,26 @@ defmodule BezgelorWorld.Spell.Auras do
 
   @doc """
   The PersonalDmgHealMod auras on a unit, with their owner and expiry.
-  Each scales damage or healing between the unit and the aura's caster.
+  Each scales damage or healing between the unit and the aura's caster. The multiplier of
+  a `stacking` one is that of all its stacks: each adds the row's change to 1.0.
   """
   @spec personal_mods(t()) :: [map()]
   def personal_mods(auras) do
     for aura <- Map.values(auras),
         %{} = mod <- [Map.get(aura, :personal_mod)],
-        do: Map.merge(mod, %{caster: Map.get(aura, :caster_guid), expires_at: Map.get(aura, :expires_at)})
+        do:
+          mod
+          |> stacked_multiplier(Map.get(aura, :stacks, 1))
+          |> Map.merge(%{
+            caster: Map.get(aura, :caster_guid),
+            expires_at: Map.get(aura, :expires_at)
+          })
   end
+
+  defp stacked_multiplier(%{stacking: true, multiplier: m} = mod, stacks),
+    do: %{mod | multiplier: 1.0 + (m - 1.0) * stacks}
+
+  defp stacked_multiplier(mod, _stacks), do: mod
 
   @doc """
   The stacks of each aura Spell4 by caster: `%{{spell4_id, caster_guid} => stacks}` (the

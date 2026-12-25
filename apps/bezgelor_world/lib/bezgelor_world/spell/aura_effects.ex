@@ -977,6 +977,23 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(_type, _effect, _effect_id, _t, _index, _spell4, _caster, acc), do: acc
 
+  # Tier 8 Nerve Induction's bonus row (Spell4 88227) names the spell group 783 (dataBits05): Discharge,
+  # Collider, Atomize and Fissure, the four spells its tooltip lists (texts 767420, 767421). The bonus
+  # "now stacks" (text 768223), so the aura's stacks add to it (`Auras.personal_mods/1`).
+  @nerve_induction_bonus 230_911
+
+  defp generic_personal_modifier(%{id: @nerve_induction_bonus} = effect) do
+    %{
+      personal_mod: %{
+        code: effect.dataBits00,
+        multiplier: float(effect.dataBits02, 1.0),
+        at_impact: false,
+        group: effect.dataBits05,
+        stacking: true
+      }
+    }
+  end
+
   defp generic_personal_modifier(effect) do
     code = Map.get(effect, :dataBits00, 0)
     multiplier = float(Map.get(effect, :dataBits02, 0), 1.0)
