@@ -515,7 +515,9 @@ defmodule BezgelorWorld.Zone.Creatures do
   # "Terminated!" (5696) stands on in a recording of the quest; and the Dominion Holotable under Varonia Cazalon's
   # hologram (48939, "Q6340 Trial of Strength", `designed_scenery.json`); and the empty cage of the XAS Forward Camp
   # (16853, "Cage - Q4510 - Empty"), which the cage with the captive (16838) takes the place of (`VisibilityGates`).
-  @standing_platforms [33_300, 48_939, 16_853]
+  # The nine Pumera Training Pens of Wilderrun (39795), scan targets of the Scientist's "Torine Culture" (2341), are
+  # Platforms in the capture too, most of them bound to the map's own pen.
+  @standing_platforms [33_300, 48_939, 16_853, 39_795]
   @plain_object_types [@mailbox, @bind_point, @instance_portal, @harvest_unit]
   # A harvest node's creature has no activate spell in the client's tables
   # (Creature2 spell4IdActivate00 = 0), so the client builds no "F" entry for it.

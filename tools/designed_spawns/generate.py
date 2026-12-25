@@ -57,6 +57,9 @@ where the quest says they are, from the client's own tables:
     for Life 8994 and Perfect Blemishes 9002, the wisps of 9009), provenance reference;
   * path mission targets the capture has too few of, where the Jabbithole archive saw the others
     (SIGHTED_MISSION_UNITS: Lopp Burrows of 2303, the album of 1851, data panels of 3162), provenance reference;
+  * the scan targets of the Scientist missions the capture has too few of, some of them shown to Scientists only, where
+    the Jabbithole archive saw them (scan_units.py: the Hoogle Statues of 3184, twelve more missions), provenance
+    as given there;
   * a Soldier mission's or holdout's second beacon: such a mission of both factions has one beacon for the
     Dominion and one for the Exiles, and the world data has one of the two; the other stands
     on the same spot (`place_faction_twins`);
@@ -130,6 +133,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DATA = os.path.join(ROOT, 'apps/bezgelor_data/priv/data/')
 sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'terrain'))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'designed_spawns'))
+from scan_units import SCAN_UNITS, UNBODIED_SCAN_UNITS  # noqa: E402
 
 # The quests that matter for levelling a new character (the day-one test): the
 # worlds of every faction's start and first levelling zones, up to this level,
@@ -3089,6 +3094,28 @@ def main():
             out[-1].update(rotation=[yaw, 0.0, 0.0], faced=True)
             if prop:
                 out[-1]['active_prop_id'] = prop
+
+    # Scientist missions whose scan targets the capture lacks, where the Jabbithole archive saw them (scan_units.py).
+    for mid, (world, parts) in sorted(SCAN_UNITS.items()):
+        for cid, cited, provenance, spots in parts:
+            for i, (pos, yaw, prop, index, area) in enumerate(spots):
+                basis = ("Jabbithole's database (%s): a place its users saw this unit path mission %d counts, %d of the %d the "
+                         'capture lacks%s' % (cited, mid, i + 1, len(spots), "; on the map's own prop there" if prop else ''))
+                if provenance == 'guess':
+                    basis = ('path mission %d: one of the places where the users of Jabbithole (%s) saw a unit of this name; '
+                             'which of the creatures of the name it was: guess' % (mid, cited))
+                elif provenance == 'derived':
+                    basis = ("path mission %d: on the map's own prop %d, one of a set the captured units of the mission are "
+                             'bound to, where the users of Jabbithole (%s) saw another thing of the set' % (mid, prop, cited))
+                if not place(world, cid, pos, area, 0, 'activate', basis,
+                             MISSION_UNIT_RESPAWN_MS, repeat=True, provenance=provenance,
+                             twin=cid in UNBODIED_SCAN_UNITS):
+                    sys.exit('scan mission %d: the unit %d at %s stands on another one' % (mid, cid, pos))
+                out[-1].update(rotation=[yaw, 0.0, 0.0], faced=bool(yaw), keep_height=True)
+                if prop:
+                    out[-1]['active_prop_id'] = prop
+                if index is not None:
+                    out[-1]['quest_checklist_idx'] = index
 
     # A Soldier mission of both factions has two beacons, one shown to the Dominion only and one to the Exiles only
     # (Creature2 prerequisiteIdVisibility, FACTION_GATES). A capture is one player's: it has their faction's beacon and

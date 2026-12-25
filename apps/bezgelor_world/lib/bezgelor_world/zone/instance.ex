@@ -14371,8 +14371,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp path_hidden(state, info) do
     case Map.get(state, :path_gates, %{}) do
-      gates when map_size(gates) == 0 -> MapSet.new()
-      gates -> VisibilityGates.path_hidden(gates, PlayerPaths.unit_view(info))
+      gates when map_size(gates) == 0 ->
+        MapSet.new()
+
+      gates ->
+        view = Map.put(PlayerPaths.unit_view(info), :path, get_in(info, [:path, :active]))
+        VisibilityGates.path_hidden(gates, view)
     end
   end
 

@@ -11863,20 +11863,48 @@ messages; everything below is ours.
   mission before it offers the scan: a ScanChecklist's unit its own (QuestChecklistIdx, 0x140573dc0), a survey's
   creature its objective's (0x140574160). The server set the lowest free bit, which showed another unit done and left
   the scanned one open; it now sets the bit the client asks for, except for a ScanChecklist's unit whose index is not
-  0 to 31 (as the four units of "Exanite Extraction", 3227, which read 33 and 34), which still takes the lowest free
-  bit. Units of a ScanChecklist the capture does not number get distinct bits (`Quest.ChecklistIndex`; in worlds 22
-  and 1421 all read 0); where more than 32 stand they share, and a datacube or journal object keeps its captured
-  index, as a pickup unlocks the entry of that bit. A Field Study still takes the lowest free bit: what the subject
-  does while it is scanned is not looked at. Texts that are empty are not counted (0x14056d4eb, 0x1405726f0,
-  0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client. Which creature belongs to which
-  objective is in no table: `specimen_survey_objectives.json` lists it per mission, read from the objectives' texts
-  and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168, guess). Designed: in some
-  missions only some of the objectives or bits have a unit in the mission's own episode (surveys 2085, 2341, 3071,
-  3168; checklists 1738, 1854, 2007, 3122, 3156, 3218, 3225); such a mission is complete once every bit that a unit
-  there holds is set. "The Starblight Spreads" (3118, 3119) has no target in its episode and cannot be completed.
-  Where: `path/scientist.ex`, `path/missions.ex`, `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived
-  from the client; designed (missions with too few units in their episode); guess (the creatures of "The Elements of
-  Creation").
+  0 to 31, which still takes the lowest free bit. Units of a ScanChecklist the capture does not number get distinct
+  bits (`Quest.ChecklistIndex`; in worlds 22 and 1421 all read 0); where more than 32 stand they share, and a datacube
+  or journal object keeps its captured index, as a pickup unlocks the entry of that bit. A Field Study still takes the
+  lowest free bit: what the subject does while it is scanned is not looked at. Texts that are empty are not counted
+  (0x14056d4eb, 0x1405726f0, 0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client.
+  Which creature belongs to which objective is in no table: `specimen_survey_objectives.json` lists it per mission,
+  read from the objectives' texts and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168,
+  guess). Designed: in some missions only some of the objectives or bits have a unit in the mission's own episode
+  (surveys 3119 and 3168, checklist 3122; until "Scan targets the capture lacks" below, nine more); such a mission is
+  complete once every bit that a unit there holds is set. Where: `path/scientist.ex`, `path/missions.ex`,
+  `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived from the client; designed (missions with too few
+  units in their episode); guess (the creatures of "The Elements of Creation").
+- **Scan targets the capture lacks** (2026-12-25, GitHub #3400, player report 3774): the client shows some of these
+  scan targets to Scientists only (Creature2 prerequisiteIdVisibility 2966; 19584 and 23245 also ask that the mission
+  is not complete), and the world capture lacks them; it also lacks others that every path sees. Of the 245 scan
+  missions, these got units, as worlds 22, 51 and 1061 had none for some of what they count, or another unit in its
+  place: Forgotten Filtration (1693), Ikthian Technology (1738), Eldan Communications (1854), Eldan Circuitry (2007),
+  Malgrave Anthropology (2085), Torine Culture (2341), Spider Sampling (3071), Power Outage (3156), Exanite Extraction
+  (3178, 3227), Hoogle Stones (3184), The X-Periment (3218) and Big Baby (3225). 159 units now stand where
+  Jabbithole's users saw a unit of the same name, but for the fourth generator of Eldan Circuitry (47674, derived):
+  they saw an Energy Switch (31382) there. 64 units have the place, facing and id of a prop of the client's map (every
+  Hoogle Stone is a Hoogle statue of the map; the Medic Scanners and the Cryo Pods are monitors beside their markers).
+  The Sparking Wires and the clues of the two ships have the index of their QuestDirection entry, the marker the
+  client draws. Not covered: other units behind these conditions, among them some that a scan mission counts (31382 of
+  2007, 50179 of 2341). Basis: reference (the places, but for the generator 47674); derived (heights but the valves',
+  from the client's floors and markers; targets, from the creatures' own descriptions, where the name guess had taken
+  a Power Switch or the Transmorphing Speed Hoogle Totem). Designed: the height of the three valves, and the facing of
+  a unit without a prop (0, but for the valves); a unit whose square metre lies in a rock takes the nearest free spot,
+  at most 2 m away; the door controls stand on the edge of the gallery, 5 m from their marker. Guess: of the thirty
+  Exanite Eruptions seen in each cavern the fifteen in or beside the crystal walls are the units to scan and the
+  others the visual. Left out, with two possible floors: an Ikthian Scanning Device at (-542, -3519) and a Sacred
+  Sword Shrine at (1160, -2768); with no sighting: the Floating Hoogle Statue (53582). The server applies the
+  visibility conditions (`Zone.VisibilityGates.path_index/1`): other paths do not get the 75 units whose condition
+  asks for the Scientist (2966, 19584, 23245), and a Sparking Wire goes for the player who scanned it. The nine
+  captured Pumera Training Pens (39795), Platforms that the server did not spawn, are spawned. Where:
+  `tools/designed_spawns/scan_units.py`, `SCAN_TARGETS` in `tools/tbl_extractor/path_mission_targets.py`. Status:
+  reference, derived, designed or guess as said.
+- **A Scan mission is complete after as many scans as its episode has units, when it has one to four** (2026-12-25): a
+  Scan (type 2) needs five scans of 20 percent. Forgotten Filtration (1693) has four units, the captured frame and
+  three valves on the sides of the pipes in Lake Larallen: the archive has no fifth, and a recording of 2014
+  (youtube.com/watch?v=gfuqSdXShMw, 0:48 to 2:32) shows these four as the targets of the finished mission. It is
+  complete after four. What a scan gave in retail is not known. Where: `Path.Scientist.all_held?/3`. Status: designed.
 - **Power of the Resonator** (3242, the Defile; 2026-12-23, GitHub #3081, player report 3545): the client's conditions
   give the chain: four Resonator Tower Controllers (bits 0 to 3), then two Eldan Generator Controllers (56563 west,
   64849 east; visibility 31856; bits 5 and 4), then the Power Infuser Control Panel (56579, interaction 32902: both).
