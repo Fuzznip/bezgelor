@@ -221,5 +221,16 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
       assert badge_in(html, "#not-built") == ["none"]
       assert badge_in(html, "#instance-rage-logic") == ["partial"]
     end
+
+    test "dungeons: an instance is for the level its Roadmap title names", %{conn: conn} do
+      html = conn |> get("/features/dungeons") |> html_response(200)
+      roadmap = Path.expand("../../../../../docs/community/roadmap-state.json", __DIR__) |> File.read!()
+
+      for inst <- InstanceCatalog.dungeons() ++ InstanceCatalog.adventures() ++ InstanceCatalog.expeditions() do
+        [_, level] = Regex.run(~r/"title": "(?:The )?#{Regex.escape(inst.name)} \([a-z]+, level (\d+)/, roadmap)
+        card = html |> LazyHTML.from_document() |> LazyHTML.query("#instance-#{inst.slug} .meta") |> LazyHTML.text()
+        assert card =~ ~r/For level #{level}\b/, "#{inst.name}: the Roadmap says level #{level}, the card #{inspect(card)}"
+      end
+    end
   end
 end
