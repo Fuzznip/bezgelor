@@ -1949,8 +1949,20 @@ Within each area the most gameplay-relevant entries come first.
   the closing heal, even when another Medic applied it. The zone keeps that application through
   expiry and consumes it once when the delayed heal arrives. The potion 35001 also has a closing
   heal (row 69958, its "bloom"). Basis: the row's delayTime and the tooltip (515447, "when
-  Rejuvenator expires"). Where: `spell/caster.ex` `closing_heal_delay/2`, `zone/instance.ex`
-  `track_closing_heal/3` and `take_closing_heal/2`. Status: designed.
+  Rejuvenator expires"). Where: `spell/caster.ex` `closing_row_delay/2`, `zone/instance.ex`
+  `track_closing_row/3` and `take_closing_row/2`. Status: designed.
+- **A Damage row due as its spell's own damage over time ends lands once, at that end**: the
+  Affliction of Nullifier's tiers 4 to 8 (77103 to 77107, rows 200452 and 200469 to 200472: a Damage
+  row at 2000 ms beside 2000 ms of damage over time) is applied again by the field every second. By
+  the rule for heals above, only the last accepted Affliction in the slot the Medics share (stack
+  group 1524) deals the extra hit. It is rolled as the Affliction lands and announced when it is
+  dealt. Line of sight is checked when the Affliction is cast, not again when the extra hit lands (an
+  exception to "Line of sight when a hit lands" below): like the Affliction's ticks, the hit comes
+  from an effect already on the target. An Affliction removed early still deals it at its time, as
+  the closing heal does. A row that flies with its spell's missile (flags 0x1) keeps the missile's
+  time; the one such spell is the quest weapon 41664. Basis: the rows' delayTime and the tooltip (574042, "when
+  Nullifier expires"); that one hit is meant, not one for each Affliction, is our reading of it.
+  Where: as above. Status: designed.
 - **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
   circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
   (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own

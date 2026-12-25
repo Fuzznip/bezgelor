@@ -4433,7 +4433,7 @@ defmodule BezgelorWorld.Zone.Instance do
     do: handle_info({:spell_impact, guid, target, landed, blocked, nil}, state)
 
   def handle_info({:spell_impact, guid, target, landed, blocked, ride}, state) do
-    {state, actions} = take_closing_heal(state, landed)
+    {state, actions} = take_closing_row(state, landed)
 
     state =
       with true <- actions != nil and impact_target?(state, target),
@@ -4453,7 +4453,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A creature's missile reached its target: as for a player's, from a creature still in the zone.
   def handle_info({:creature_spell_impact, guid, target, landed, blocked}, state) do
-    {state, actions} = take_closing_heal(state, landed)
+    {state, actions} = take_closing_row(state, landed)
 
     state =
       if actions != nil and impact_target?(state, target) and
@@ -6155,7 +6155,7 @@ defmodule BezgelorWorld.Zone.Instance do
           do: state,
           else:
             state
-            |> track_closing_heal(target_guid, aura)
+            |> track_closing_row(target_guid, aura)
             |> psi_charge_landed(guid, target_guid, aura)
             |> buff_procs(guid, target_guid, aura)
             |> aura_gained_procs(guid, target_guid, aura, :aura_gained)
@@ -6170,7 +6170,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}) do
     eligible_threat? = &living_player?(state, &1)
     zone_creatures = Creatures.apply_aura(state.zone_creatures, target_guid, aura, now(), eligible_threat?)
-    state = track_closing_heal(%{state | zone_creatures: zone_creatures}, target_guid, aura)
+    state = track_closing_row(%{state | zone_creatures: zone_creatures}, target_guid, aura)
     state = taunt_landed(state, target_guid, aura)
     by = Map.get(aura, :caster_guid)
 
@@ -6915,38 +6915,39 @@ defmodule BezgelorWorld.Zone.Instance do
       else: []
   end
 
-  # Rejuvenator's heal over time has one slot across Medics (stack group 1763). Only an accepted
-  # application takes over its closing heal. Keep the owner through the expiry sweep so that a
+  # Rejuvenator's heal over time and Nullifier's Affliction each have one slot across Medics (stack
+  # groups 1763 and 1524). Only an accepted application takes over the closing heal or hit
+  # (`Spell.Caster` `closing_row_delay/2`). Keep the owner through the expiry sweep so that a
   # late zone still knows which cast to close, even when several impacts are already due.
-  defp track_closing_heal(state, target, %{closing_heal: marker, effect_unique_id: id}) do
+  defp track_closing_row(state, target, %{closing_row: marker, effect_unique_id: id}) do
     auras =
       case state.player_info[target] do
         nil -> Creatures.auras(state.zone_creatures, target)
         info -> Map.get(info, :auras, %{})
       end
 
-    if match?(%{closing_heal: ^marker}, auras[id]) do
-      {:closing_heal, slot, application} = marker
-      pending = Map.get(state, :closing_heals, %{})
-      Map.put(state, :closing_heals, Map.put(pending, slot, application))
+    if match?(%{closing_row: ^marker}, auras[id]) do
+      {:closing_row, slot, application} = marker
+      pending = Map.get(state, :closing_rows, %{})
+      Map.put(state, :closing_rows, Map.put(pending, slot, application))
     else
       state
     end
   end
 
-  defp track_closing_heal(state, _target, _aura), do: state
+  defp track_closing_row(state, _target, _aura), do: state
 
   # Retire the winning marker even if either unit left or died. A superseded impact still releases
   # its cast's finish hold through complete_impact_results/4, without touching the current owner.
-  defp take_closing_heal(state, landed) do
-    case List.keytake(landed, :closing_heal, 0) do
+  defp take_closing_row(state, landed) do
+    case List.keytake(landed, :closing_row, 0) do
       nil ->
         {state, landed}
 
-      {{:closing_heal, slot, application}, actions} ->
-        case Map.get(state, :closing_heals, %{}) do
+      {{:closing_row, slot, application}, actions} ->
+        case Map.get(state, :closing_rows, %{}) do
           %{^slot => ^application} = pending ->
-            {Map.put(state, :closing_heals, Map.delete(pending, slot)), actions}
+            {Map.put(state, :closing_rows, Map.delete(pending, slot)), actions}
 
           _ ->
             {state, nil}
