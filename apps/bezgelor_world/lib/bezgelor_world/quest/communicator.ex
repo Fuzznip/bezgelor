@@ -247,7 +247,8 @@ defmodule BezgelorWorld.Quest.Communicator do
   docs/design/designed-values.md, Quests: "Communicator calls with no WorldZone"). A client-started
   row, a row of neither, a quest its giver offers without a call (e.g. "Deadstar Annihilation" 3780:
   its call 2220 is not needed, and ringing it with the needed ones hid them), a quest with no zone
-  and a test or deleted quest (its title starts with "[") have none.
+  and a test or deleted quest (its title starts with "[") have none. A row that a touch rings
+  (`BezgelorWorld.Zone.SpeedPads.calls/0`) still has its zone here, but entering it does not ring it.
   """
   @spec call_zone(map()) :: non_neg_integer() | nil
   def call_zone(m) do

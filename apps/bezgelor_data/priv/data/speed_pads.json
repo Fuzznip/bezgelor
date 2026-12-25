@@ -285,7 +285,7 @@
         "radius": 2.0,
         "center_height": 0.0,
         "provenance": "guess",
-        "basis": "The radius of the Loftite Crystal 13120, a unit of the same shape: the player's position is its feet, and 2 m lets a player whose body passes through the crystal set it off."
+        "basis": "The radius of the Loftite Crystal 13120, also taken by touch: the player's position is its feet, and 2 m lets a player whose body passes through the crystal set it off."
       }
     },
     {

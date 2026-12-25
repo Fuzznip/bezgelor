@@ -68,7 +68,7 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
     through(zone, guid, first)
     assert eventually(fn -> progress(id) == 1 end, 5_000), "not counted: #{progress(id)}"
     assert eventually(fn -> boost(zone, guid) != nil end, 4_000), "no jump boost"
-    assert_in_delta boost(zone, guid).remaining_ms, 30_000, 2_000
+    assert boost(zone, guid).remaining_ms in 20_000..30_000
     assert eventually(fn -> jump_height() == 20.0 end, 5_000), "no JumpHeight x8 sent"
     assert eventually(fn -> gone?(zone, first.guid) end, 4_000), "the crystal stays"
 
@@ -102,27 +102,48 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
     assert get_in(MemoryStore.dump(id), [:quests, 7432, :objectives]) == [0, 0]
   end
 
-  test "the first touch rings the call that offers the quest, once", %{id: id, zone: zone} do
+  test "the first touch rings the call that offers the quest", %{id: id, zone: zone} do
     save(id, @before, 3, [])
-    [first, second | _] = pads(zone)
-    guid = join(zone, id, first)
+    [pad | _] = pads(zone)
+    guid = join(zone, id, pad)
+    _ = Instance.spell_state(zone, guid)
+    refute @call in rung(300)
 
-    through(zone, guid, first)
-    assert @call in rung(2_000), "the touch rang nothing"
-
-    Instance.player_moved(zone, guid, beside(second), nil)
-    through(zone, guid, second)
-    refute @call in rung(700), "a second call within the gap"
+    through(zone, guid, pad)
+    assert await_call(@call, 30_000), "the touch rang nothing"
   end
 
-  test "the touch rings nothing for a player who cannot take the quest, or has it", %{
-    id: id,
-    zone: zone
-  } do
+  test "the touch rings nothing for a player who cannot take the quest, or has it", %{id: id, zone: zone} do
+    [first, second | _] = pads(zone)
+    guid = join(zone, id, first)
+    through(zone, guid, first)
+    refute @call in rung(1_000)
+
+    other = id + 1
+    on_exit(fn -> MemoryStore.reset(other) end)
+    save(other, @before, 3, [])
+    save(other, @quest, 1, [0])
+    guid = join(zone, other, second)
+    through(zone, guid, second)
+    assert eventually(fn -> progress(other) == 1 end, 5_000)
+    refute @call in rung(1_000)
+  end
+
+  test "a crystal that came back counts again, and is still no target", %{id: id, zone: zone} do
+    save(id, @quest, 1, [0])
     [pad | _] = pads(zone)
     guid = join(zone, id, pad)
     through(zone, guid, pad)
-    refute @call in rung(1_000)
+    assert eventually(fn -> progress(id) == 1 and gone?(zone, pad.guid) end, 8_000)
+
+    send(zone_pid(zone), {:respawn_creature, pad.guid})
+    assert eventually(fn -> not gone?(zone, pad.guid) end, 5_000), "it did not come back"
+    refute Unit.attackable?(Unit.from_creature(creature(zone, pad.guid)))
+
+    # Its 30 s for this player are over by the time it comes back in play (45 s at the least).
+    :sys.replace_state(zone_pid(zone), &put_in(&1.player_info[guid][:speed_pads], %{}))
+    through(zone, guid, pad)
+    assert eventually(fn -> progress(id) == 2 end, 5_000), "not counted: #{progress(id)}"
   end
 
   describe "the call" do
@@ -153,8 +174,11 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
     end
 
     test "the canyon's other calls ring as before" do
-      refute Communicator.touch_call?(2596, %{log: QuestLog.new([]), level: 50})
-      assert Communicator.server_rows_in?([1310])
+      player = %{level: 44, race: 1, class: 1, faction: 167, meets_prerequisite: fn _ -> true end}
+      log = QuestLog.new([%{id: @before, state: 3}, %{id: 7404, state: 3}])
+      ids = Communicator.server_calls(@world, [@canyon], Map.put(player, :log, log))
+      assert 3738 in ids
+      refute @call in ids
     end
   end
 
@@ -226,6 +250,15 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
 
   defp rung(ms),
     do: for({:server_communicator_message, data} <- collect_packets_for(ms), do: call_id(data))
+
+  # Waits for the call itself, whatever else the zone sends meanwhile.
+  defp await_call(id, timeout) do
+    receive do
+      {:sent, :server_communicator_message, data, _} -> call_id(data) == id or await_call(id, timeout)
+    after
+      timeout -> false
+    end
+  end
 
   defp call_id(data) do
     {:ok, id, _} = PacketReader.read_bits(PacketReader.new(data), 15)

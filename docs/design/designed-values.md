@@ -4902,8 +4902,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and this rule is ours. Rule now: when a quest's state changes (accept, achieve, complete, abandon, and
   Mentioned or Ignored), the server rings at most one server-started call of the zone the player is in (or
   its parents) that meets its conditions and has not rung this session (`PlayerQuests.quest_changed/3`,
-  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 114
-  server-started rows with a WorldZone (51 zones, 110 quests); the 146 rows without one keep the zone entry of
+  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 113
+  server-started rows with a WorldZone that no touch rings (51 zones, 109 quests); the 146 rows without one keep the zone entry of
   their quest (`Communicator.call_zone/1`). A call held back by the 10 s call gap (`:communicator_call_gap_ms`)
   waits for the next state change or zone entry; there is no timer. Status: guess, to test on vm1 and in a live zone.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
@@ -6502,7 +6502,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handlers. Where: `spell/caster.ex`, `quest/objective_rules.ex`. Status:
   designed.
 - **Communicator:** server-started calls (Flags & 1) are sent only when they
-  deliver a quest, on ClientZoneChange into the row's WorldZone; message-only
+  deliver a quest, on ClientZoneChange into the row's WorldZone (a row a touch
+  rings, `call_id`, only at the touch); message-only
   calls are not sent (they would repeat at every zone entry). Where:
   `quest/communicator.ex`. Status: designed.
 - **Communicator calls with no WorldZone ring in their quest's zone**

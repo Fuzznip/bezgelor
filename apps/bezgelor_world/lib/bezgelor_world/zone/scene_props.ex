@@ -21,8 +21,8 @@ defmodule BezgelorWorld.Zone.SceneProps do
       taxi, archive unlock, path mission link (`pathMissionIdSoldier`,
       datacube, experiment), and not a path mission unit at all
       (`BezgelorData.Paths.path_unit?/1`: beacons, holdout units, scan
-      targets, resource nodes). A unit the player uses or scans is left as it
-      is (2026-10-14: the first rule also caught prisoners and corpses that
+      targets, resource nodes). This rule does not pick a unit the player uses
+      or scans (2026-10-14: the first rule also caught prisoners and corpses that
       quests activate, and a scan target).
 
   9 creatures with 24 captured spawns matched the first rule: the Striker, Deceased
