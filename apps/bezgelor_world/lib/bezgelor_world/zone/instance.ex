@@ -12314,6 +12314,7 @@ defmodule BezgelorWorld.Zone.Instance do
     with %{entity: %Entity{} = unit} <- Creatures.get(state.zone_creatures, unit_id, now()) do
       state
       |> virtual_pickups(guid, unit, PlayerQuests.virtual_drops(info, creature_id), :quest)
+      |> use_drops(guid, info, unit, unit_key(state, unit_id, creature_id))
       |> virtual_pickups(
         guid,
         unit,
@@ -12322,6 +12323,20 @@ defmodule BezgelorWorld.Zone.Instance do
       )
     else
       _ -> state
+    end
+  end
+
+  # The bag a used quest object leaves (PlayerQuests.use_drops/3: the crates of "Frozen Dinners"), as a kill leaves its
+  # own; the use is recorded, so the object goes from the player's view until it is back.
+  defp use_drops(state, guid, info, %Entity{creature_id: creature_id} = unit, key) do
+    case PlayerQuests.use_drops(info, creature_id, key) do
+      [] ->
+        state
+
+      bags ->
+        state
+        |> update_quests(guid, &PlayerQuests.use_dropped(&1, creature_id, key))
+        |> Loot.virtual_killed(guid, unit, bags)
     end
   end
 

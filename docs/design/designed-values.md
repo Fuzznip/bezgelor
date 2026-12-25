@@ -3806,6 +3806,8 @@ Within each area the most gameplay-relevant entries come first.
   spell with no telegraph in its chain is not an area to step out of and is
   cast. A multiphase spell's phases run from the start of the cast in this
   server, whatever its cast time, so some with a cast bar are held too.
+  A spell a recording shows the creature cast is not held: its record in `creature_abilities.json` names it
+  (`unwarned`; the first is the Chemically Infused Embryo's Ethereal Emission, 2026-12-25).
   Status: designed.
 
 ## Hazards
@@ -7497,6 +7499,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   marker, and its QuestDirection 110 names two places on the same floor: the west wing (WorldLocation2 25459), which
   the server took, and the east wing (25993), with the same monitors and creatures. Both count now.
   `designed_quest_areas.json`. Status: derived, not checked in a client.
+- **Pell Interrogation (5500): the captive in the cage** (2026-12-25, #3443, report 3812). The quest's giver is a cage
+  (Creature2 16838, "Holds Captive Pell"), and the captive in it a unit of its own, 16600, the Thundercall Wind-Runner.
+  Reference: [a recording of the retail quest](https://www.youtube.com/watch?v=zleXBuwP5eE&t=343) (2014) and
+  [the one before it](https://www.youtube.com/watch?v=9kKT5mN3mX8&t=185). The XAS Forward Camp has one cage, open, dark
+  and empty (16853, captured) until "Taken Away" (4508) is achieved; from then on it is lit and holds the captive, still
+  so after 5500 is handed in. Jabbithole's users saw the Captive Pell at the captured cage's place alone
+  ([Datacube](https://datacube.nexus/#/creatures/3026)). Every 15 s the captive says one of three lines (texts 153731,
+  153732, 153733) in a bubble, with no line in the chat. Where: `Zone.VisibilityGates` `@designed`,
+  `Scripts.CaptivePell`, `designed_scenery.json`, `tools/designed_spawns/generate.py` (CORRECTED_PLACES).
+  - Lead Scientist Armin is two creatures in the camp, 16594 (captured) and 16814 ("Phase 2"). The recordings show one,
+    on one spot, so 16814 stands on the other's place and takes over with the cage. That he changes no later than the hand-in
+    of 4508 is from the recording: the talk that takes it in goes on to "Rescuing the Taken" (4510)
+    ([5:49](https://www.youtube.com/watch?v=zleXBuwP5eE&t=349)), which 16814 alone gives. The text of 4508 names 16594.
+    That he changes with the cage is our reading.
+  - Prerequisite 6956 (4508 achieved or completed) is the gate of all five; no client table names it for them.
+  - The later Armin comes back 60 s after a death (`RESPAWNING_NPCS`; designed): a Dominion player can kill him, and the
+    first copy is hidden from the players who need him.
+  - The first line of the recording comes as the player takes the quest, and the others at multiples of 15 s from there:
+    so taking it within 10 m of the captive has it speak at once, and the 15 s start over.
+  - Designed: the order of the lines (at random), the 10 m, that the captive also rants before the quest is taken (the
+    recording has the cage in view for 9 s before it, without a line), and the height of the captive on the cage's
+    floor, set by eye against the recording.
 - **A Frosty Request (5588): the snowlopp grows on the snow mound** (2026-12-23, #954, #2916, reports 464 to 3418).
   "Build a Snowlopp on Avanti's Snow Mound" (8393) is three casts of Spell4 30858. The client lets it be cast only at
   the units of its cast group (Spell4Base 17247 `targetGroupIdCastGroup`, TargetGroup 2596), which holds the ball of
@@ -7678,6 +7702,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.QuestHoldouts` (the start),
   `Scripts.PathHoldout` (the run). Status: designed (what the last two points call designed), the rest from the client
   and the recordings.
+- **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
+  its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
+  until then.
+  - From the client: the kind (Defend), the time between waves (30 s), the limit (240 s), the four waves, the defended
+    crate ("stolen supplies - frozen dinners holdout", 34061): reference. The client says the attackers' shouts itself. The crates' places and facing are WorldLocation2 26467 to 26469, the
+    attackers' 26464 to 26466, rows round the flare's (26472) that no table names: derived.
+  - From three recordings ([GreenyNeko, 2018](https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174), read at 2 frames a
+    second; [Kaos Sverige, 2015](https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397);
+    [smiley](https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845)): the flare starts it, the crates and the first wave come
+    within half a second; three Rime Hide Scroungers (33997) from three sides in each wave; the next wave 5 s after the
+    last kill, three times; they go for the crates until a player hurts them, and a hit costs a crate 0.023 of its
+    health; the holdout's Vigor: reference.
+  - Designed: the 2 s between two hits on a crate; that each wave has one attacker from each point; the 100 ms from the
+    use to the first wave (the recordings: within half a second); that a lost run starts again when the flare is used,
+    not by standing there.
+  Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recordings, designed (as listed).
 - **Quest holdout "Heresy Cubed" (2026-12-20, #2049):** "Survive the attacking Probes" of 8568 (Dominion, step 15258) and of
   its Exile twin 7372 (step 13601), both event 366, runs as the quest holdouts above. Standing at the marker did the step
   until then, with no probe to fight.
@@ -8586,7 +8626,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   shows the attackers of one wave at two defenders, not always the nearest; that of "We Built This Sentry" both
   attackers of each wave at one, which is not the nearest either. The defenders are seen in the fight too, all of them,
   from 1 s after the first attackers set out: the recording of "We Built This Sentry" shows the glow of that on its three
-  constructs 1.1 s after the first wave is announced (not those who hold a pose or work, nor the unit a run starts with).
+  constructs 1.1 s after the first wave is announced (not those who hold a pose or work, nor the unit a run starts with; nor, since
+  2026-12-25, an object, Creature2 archetype 29: in a fight the client drops the frost of the crates of "Frozen
+  Dinners", which the recordings show all through).
   Where: `BezgelorData.QuestHoldouts` (`arrive`, `attacked`), `Scripts.PathHoldout` (`defenders_come/2`,
   `attack_defenders/2`). Status: designed.
 - **Quest holdout "A Vigilant Defense" (2026-12-22, #2764):** the defence of 6648 (step 10318, event 293, Ellevar) runs
@@ -8624,6 +8666,33 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     who loses nothing by it: reference (which of the two is the first in range: designed). The other attackers of the
     first three waves only bite. The defenders cry out three times, as a cone or the strip lands, and at no bite.
   Where: `designed_quest_holdouts.json`. Status: guess (the guesses), the rest from the client and the recording.
+- **Quest holdout "Experiment Extermination" (2026-12-25, #3247):** the only step of 8914 (16011, event 553, Wilderrun)
+  runs as the quest holdouts above. Inspecting the Animal Carcass (49616) did nothing until then.
+  - From the client: the kind, the first wave's delay (1.5 s), the time between waves (90 s), the limit (360 s), the number
+    of waves, the attackers' rows ("Q8914"), and the 2 s of the inspecting: reference.
+  - From a recording ([Kirsti, 2015](https://www.youtube.com/watch?v=ARysIPJ9RPw&t=1516), read at 1 to 8 frames a second):
+    inspecting the carcass starts it; two Lab Slank Specimens, two more after 15 s, two more after 30 s; two Chemically
+    Infused Embryos, a Slank after 15 s, a Slank after 30 s; the Failed Experiment, with "BOSS!" in the window, and two
+    Slanks after 12 s; the next wave 8 s after a wave is dead; the Failed Experiment's death is the victory, and the two
+    Slanks still alive are gone with it (a wave's `boss`): reference.
+  - The Failed Experiment casts "Q8914 - Modify Unit Size and Stats 1" and "2" (47658, 47662) on itself as its health falls
+    (a record's `at_health`): the recording shows it grow at 69 to 72 % and at 32 to 34 % of its health; that these spells
+    are the ones, and 70 and 33 % within those ranges: derived.
+  - The points are WorldLocation2 39484 to 39486, three unnamed rows round the marker, by the directions the attackers come
+    from: derived.
+  - The Embryo's and the Failed Experiment's abilities are those of their Jabbithole pages (`creature_abilities.json`):
+    reference; that 53986 and 45289 are the casts of the pages' 69768 (Spectral Surge) and 69483 (Hurl Shard Boulder):
+    derived. When they cast them is the rule for all creatures (designed), and so is that two are left out: Ground Pound,
+    whose first hit comes 0.2 s after its telegraph, and Hurl Shard Boulder, which hits 2.1 s after its telegraph, but has
+    a visual effect at the start of its cast that `unwarned?/1` counts as a hit. The Embryo's Ethereal Emission hits
+    0.25 s after its telegraph, but the recording shows its circle, so its record names it (`unwarned`) and it is cast:
+    reference.
+  - Designed: that the Failed Experiment grows again in its next fight when it has left one and is whole again, and that a
+    Rumbleclaw it is casting goes on as it grows.
+  - Not known: the event's table has three rows for the last wave as for the others, which fits a third group; it had not
+    come 25.4 s after the wave began, when the recording's holdout was won, so there is none here.
+  Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.PathHoldout` (`won_by_boss?/2`),
+  `Scripts.PathHoldout.Attacker` (`at_health`). Status: the client and the recording, derived (as listed).
 - **Who takes part in a quest holdout has "Vigor" where its record says so (`vigor`, 2026-12-23):** Spell4 33794
   "[Holdout Buff] Vigor - Heal over time", 50 health every 2 s with no end of its own, from the start (or their joining)
   to the end or their leaving. Two recordings show it: its icon (UI_ss_knckdwnsgl) comes to the player's buffs with
@@ -8923,8 +8992,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited for such a run (5724, 6919, 7068, 7069, 7095, 7372, 7426, 7464, 7670, 7753, 8075, 8095, 8568, 9493,
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
-  Generator Epsilon"). Four of them, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a quest holdout
-  ("Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
+  Generator Epsilon"). Six of them, 7068, 7069, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a
+  quest holdout ("Frozen Dinners" and "Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
   the 2015-05-05 patch notes call it an open-world holdout of five, then three, waves, and since 2026-12-22 it runs as
   one ("In Too Deep, Dominion" above). Since 2026-12-20 the same holds for an
   open-world event of another world: Breaking and Entering (5078, Whitevale) names 100, which is Deradune's Bloodfire
@@ -9148,7 +9217,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Raucous Razortail 9766 (5 of 8 from 5, at 173 s), Seismic Disruption 13725 (2 of 12 from 2,
     https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1444) and Fragments are Better than Nothing 10386 (one at each of 7
     kills, https://www.youtube.com/watch?v=jcd16h1UZfw&t=130 and https://www.youtube.com/watch?v=dLfSKeKixrU&t=81).
-  - *Rows of their own:* nineteen steps have amounts of their own (`designed_virtual_kill_drops.json`): sixteen after
+  - *Rows of their own:* nineteen steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): sixteen after
     their recordings, 13744, 14277 and 16322 after the other faction's step on the same units. The `basis` of a row gives the
     readings, or names the step it copies.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would
@@ -9171,6 +9240,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   The readings of two recordings, for 7205 and "Foot for a Foot" (7163), are those of GitHub #3271.
   Where: `BezgelorWorld.Quest.KillDrops`, `Zone.PlayerQuests.kill_drops/3`, `Zone.Loot.virtual_killed/4`. Status:
   reference (loot, and progress at the pickup), guess (the amounts).
+- **A used object can leave a collecting step's item as loot too** (2026-12-25, GitHub #3334). A crate of Stolen Supplies
+  (34055) of "Frozen Dinners" (7068, 7069) bursts, and the supplies fly to the player; the tracker moves then. Basis
+  (reference): [a recording](https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1501) moves from 12 to 28 % and from 76 to
+  92 % of 25 at a crate with nothing killed, [another](https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1157) from 72 to
+  92 %: four, four and five pieces. **Our choice** (guess): four or five, as likely. The Skeech of the step keep the
+  general draw. A crate is used up for the player who used it, as any quest unit. Where: `used` in
+  `designed_virtual_kill_drops.json`, `BezgelorWorld.Quest.KillDrops.use_bag/3`, `Zone.PlayerQuests.use_drops/3`.
 - **Marauder pieces dropped as loot** (2026-12-05, 10587 and 10592; all four pieces since 2026-12-23, #2962). The
   Pantaloons (VirtualCollect 21444 and 21460, VirtualItem 1227), the Gloves (21457 and 21463, 1226), the Boots (21458
   and 21462, 1228) and the Jacket (21459 and 21461, 1223) are steps with no TargetGroup; the Clothesline (75495,
@@ -9672,7 +9748,15 @@ sightings of both, often one faction's of the other's. A quest's unit that stood
 no quest of the world names the other unit; a giver of one faction, the one among the most units of its faction within
 45 m (the radius is our choice; the camps are 400 to 700 m apart); where the client shows each unit to one faction
 only, both on each spot. 23 units: 8 of the Northern Wastes, 9 of the Crimson Badlands, 4 of Farside, 2 of Star-Comm
-Basin. Not seen in a client.
+Basin. Not seen in a client. Since 2026-12-25 (#3334) a unit gets them back although units of other names do the same
+step: before, the Skeech of "Frozen Dinners" (7068) kept its Stolen Supplies (34055) away, and another zone's (16329)
+stood there. Four more, all of Star-Comm Basin: the Grimvoid Buccaneer (63645), the Signal Flare of "Contain the Strain"
+(9375, 58976) and two entry points of "Bugs in the System" (9619, 63725 and 63726). The archive also saw the crates of
+the Frozen Dinners holdout (34061) under the name; the holdout brings those itself, so they stand nowhere, and the
+quest's stand on the other 20 places (`WRONG_ROWS`, `CLOSE_UNITS`). The same goes for its attackers, the Rime Hide
+Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`): three recordings show that ground
+empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
+(derived; the radius is the ring's, by eye).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
 the world does not spawn stand at every place Jabbithole's users saw one within 300 units of the
 challenge's indicator, one spawn per sighting (sightings within 2 units are one), respawning after 60 s
@@ -10167,8 +10251,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   The watchtower's ring (42238, objective 13219) stays: the map's tower stands 3 m from its marker, inside the ring.
   Which places retail used is not known. Status: derived (the camp from the client, the five nearest piles of two or
   more by our rule), not checked in a client.
-- **Kill targets and objects to use respawn after 60 s; NPCs don't**, except the six who may lead the band of "Fallen
-  Stars" (9621, 9618), whom a player of the other faction can kill. The
+- **Kill targets and objects to use respawn after 60 s; NPCs don't**, except those in
+  `RESPAWNING_NPCS` of the generator, whom a player of the other faction can kill. The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
 - **A kill target that hides in another unit stands beside that unit's
@@ -10439,18 +10523,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   terrain (a building, a bridge, a cave) keeps its ring at its own height.
   Basis: derived (the client's terrain). Status: designed. Guarded by
   `designed_spawns_ground_test.exs`.
-- **Ring units of two markers stand on the terrain whatever the marker's height**
+- **Ring units of some markers stand on the terrain whatever the marker's height**
   (`TERRAIN_MARKERS`, `grounded`; `quest_units_on_ground_test.exs`). `grounded` keeps
   the marker's height when the marker is more than 1 m off the terrain, and for
   these markers that put the units under the ground or in the air, as reported
-  in #960 (The Storm's Power, 6576), #1082 (Burn the Vermin Out, 5360) and #1607
+  in #1082 (Burn the Vermin Out, 5360) and #1607
   (Skywatch Must Hold, 4733):
-  - WorldLocation2 23696 (Ellevar, world 22, objective 10373 of 6576) stands 24 m
-    under the terrain at its centre. The six ring units 30817-30821 stood 8 to 33 m
-    under the ground; the players of reports 1558 and 1619 stood at -756 to -759
-    beside it, the terrain at 1558's spot being -757.3. Basis: derived (the client's
-    terrain at each unit). Status: designed.
-  - WorldLocation2 30951 (Whitevale, world 51, objective 7848 of 5360) was the third: it
+  - WorldLocation2 30951 (Whitevale, world 51, objective 7848 of 5360) was in the list: it
     stands 2.5 m over the terrain at its centre, and the four turrets 22696-22699 stood at
     its height until 1.2.1. They now stand on the markers of the steps they are tied to
     (below), each on the terrain, and no unit stands on 30951.
@@ -10628,13 +10707,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   A checklist objective (QuestObjectiveType 14, ActivateTargetGroupChecklist) with a
   count of at most 32 gets its whole count, and so does a checklist path mission
   (Scientist ScanChecklist 14, Explorer ActivateChecklist 17): each counts one bit per
-  unit, and a respawned unit has the same bit, so the respawn covers nothing. The
-  Storm's Power (6576) needs 13 emitters and had 12; every player on production
-  stopped at 11. Of its emitters, the one the ring stood on the ridge at
-  (-3597.7, -3273.4) was never used by any player since the 1.2.1 release (its
-  checklist bit never set): it stands by hand (`CORRECTED_PLACES`, whose key may
-  name the rule's (x, z) to pick one of several units of a creature) where a
-  reporting player stood beside the ring, on the terrain. Status: designed.
+  unit, and a respawned unit has the same bit, so the respawn covers nothing.
+  Status: designed.
 
   Group members with no spawn yet go first, then members repeat in
   order. A top-up is allowed near a spawn of the same creature (the 1 m check
@@ -10656,6 +10730,18 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   onto 25432's ring and changes no other designed spawn. Where:
   `tools/designed_spawns/generate.py` (`emptiest_first`),
   `test/quest/designed_spawns_test.exs`. Status: designed.
+
+  **The Primal Storm Emitters of The Storm's Power (6576)** need no top-up: objective 10373
+  counts 13 and has 20 units (`SIGHTED_QUEST_PROPS`). The Jabbithole archive saw emitters in 20
+  places of the Stormseeker Commune (Datacube creature 4003), and the 20 posts
+  `prp_pelltech_posttechmedium_aqua_000.m3` of the client's map there stand in the same 20
+  square metres, at the unit's scale (1.5). Each unit has its post's place, facing and id
+  (ActivePropId). Basis: reference (places). Which of the five creatures of TargetGroup 3511 stood on
+  which post is not recorded: all are 30817, the only one with a visibility prerequisite (11521: the
+  quest and the unit's own unset checklist bit), because a recording of the live game
+  (youtube.com/watch?v=dLfSKeKixrU, 2016, 3:15 to 5:45) shows a used emitter, and every one left
+  after the thirteenth, as the plain post. Basis: derived.
+  The respawn of 60 s is the one of every designed unit to use. Status: designed.
 - **A kill objective in an area the capture never saw is topped up to its
   `count` too** (2026-10-21, test report 50): where no captured creature
   (NonPlayer) stands within 40 units of the edge of any of the objective's

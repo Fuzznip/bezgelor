@@ -103,8 +103,10 @@ defmodule BezgelorWorld.Script.Actions do
       creature cast it at `who`; `{:apply_aura, who, spell4_id, caster, opts}` with
       `parent:` a spell the caster is casting (the cast is sent as that spell's proxy,
       its root and parent), `origin:` a unit the cast comes from (a Tether it lands
-      is anchored on that unit, `BezgelorWorld.Spell.Tether`) and `subdue_at:` the point
+      is anchored on that unit, `BezgelorWorld.Spell.Tether`), `subdue_at:` the point
       where a Subdue it lands drops the player's weapon (`BezgelorWorld.Zone.SubdueHooks`)
+      and `keep_cast: true` (a cast the caster has under way that lasts longer goes on, and it
+      keeps its facing until that one ends)
     * `{:move_to, who, {x, y, z}}`, `{:move_to, who, position, speed}` - walk
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);
