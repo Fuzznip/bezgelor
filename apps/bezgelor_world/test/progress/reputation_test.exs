@@ -183,7 +183,7 @@ defmodule BezgelorWorld.Progress.ReputationTest do
 
     test "a quest that names a faction of each side gives the player's own" do
       # 5588 A Frosty Request: The Whitevale Frontier 905 (Exile), The Whitevale Offensive 919
-      # (Dominion) and Lopp 927 (Unaligned). Recorded for a Dominion player: 919 and 927 only
+      # (Dominion) and Lopp 927 (Unaligned). Recorded for a Dominion player: 919 and 927, not 905
       assert Enum.sort(rewards(5588)) == [{905, 399}, {919, 399}, {927, 100}]
       assert Enum.sort(Reputation.own_side(rewards(5588), @dominion)) == [{919, 399}, {927, 100}]
       assert Enum.sort(Reputation.own_side(rewards(5588), @exile)) == [{905, 399}, {927, 100}]

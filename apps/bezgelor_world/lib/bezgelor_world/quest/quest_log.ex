@@ -1593,16 +1593,16 @@ defmodule BezgelorWorld.Quest.QuestLog do
       entries = Enum.flat_map(fixed ++ chosen, &reward_entry(&1, info.id))
       xp = Info.reward_experience(info)
       money = Info.reward_money(info)
+      side = Map.get(ctx, :faction)
+
+      reputations =
+        info |> Info.reward_reputations() |> Reputation.own_side(side) |> Reputation.with_main_share(side)
 
       {:ok,
        entries ++
          if(xp != 0, do: [{:xp, xp, @exp_reason_quest}], else: []) ++
          if(money != 0, do: [{:currency, @currency_credits, money}], else: []) ++
-         for(
-           {faction, amount} <-
-             info |> Info.reward_reputations() |> Reputation.own_side(Map.get(ctx, :faction)),
-           do: {:reputation, faction, amount}
-         )}
+         for({faction, amount} <- reputations, do: {:reputation, faction, amount})}
     end
   end
 

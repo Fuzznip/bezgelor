@@ -2752,7 +2752,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  # Quest2 reputation rewards (Info.reward_reputations): the tracker applies them.
+  # A quest's reputations (`QuestLog.rewards/3`): the tracker applies them.
   defp perform(info, {:reputation, faction, amount}) do
     publish(info, {:reputation_gain, faction, amount, :quest})
     {info, []}

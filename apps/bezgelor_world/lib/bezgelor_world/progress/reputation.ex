@@ -26,7 +26,8 @@ defmodule BezgelorWorld.Progress.Reputation do
   ## What the server decides
 
   See `docs/design/designed-values.md` (area "Reputation") for the basis of
-  each: the amount a quest gives when its row has no override, kill reputation,
+  each: the amount a quest gives when its row has no override, whose reputations
+  it gives and the main faction's share of them, kill reputation,
   and the bounds.
   """
 
@@ -66,6 +67,9 @@ defmodule BezgelorWorld.Progress.Reputation do
   @dominion 166
   @exile 167
   @main_factions [903, 914]
+
+  # Per cent of a quest's local reputations that the main faction gets too (see designed-values.md)
+  @main_share_percent 8
 
   # Faction2.flags
   @flag_untracked 1
@@ -257,12 +261,11 @@ defmodule BezgelorWorld.Progress.Reputation do
 
   @doc """
   Of a quest's reputations (`Quest.Info.reward_reputations/1`), those a player of `player_faction`
-  gets. A quest for both sides names a local faction of each; the player gets its own side's and the
-  unaligned ones. A quest with none of the player's side gives what it names.
+  gets. A quest for both sides can name a local faction of each: the player then gets all but the other
+  side's. A quest with none of the player's side gives what it names.
   """
-  @spec own_side([{non_neg_integer(), number()}], non_neg_integer() | nil) :: [
-          {non_neg_integer(), number()}
-        ]
+  @spec own_side([{non_neg_integer(), integer()}], non_neg_integer() | nil) ::
+          [{non_neg_integer(), integer()}]
   def own_side(rewards, player_faction) do
     main = main_faction(player_faction)
 
@@ -271,6 +274,31 @@ defmodule BezgelorWorld.Progress.Reputation do
         Enum.reject(rewards, fn {faction, _} -> root(faction) in (@main_factions -- [main]) end),
       else: rewards
   end
+
+  @doc """
+  A quest's reputations (`own_side/2`) with the share of the player's main faction: 8 % of the sum of
+  those with factions under it, cut to a whole number. It is one amount with what the quest gives the
+  main faction itself, which earns no share, and follows the first local reputation. Kills, spells
+  and `/c reputation` give none. The basis is in designed-values.md, "A quest's reputation also reaches
+  the player's main faction".
+  """
+  @spec with_main_share([{non_neg_integer(), integer()}], non_neg_integer() | nil) ::
+          [{non_neg_integer(), integer()}]
+  def with_main_share(rewards, player_faction) do
+    main = main_faction(player_faction)
+    local? = fn {faction, _} -> main != nil and faction != main and root(faction) == main end
+    share = div(@main_share_percent * sum(Enum.filter(rewards, local?)), 100)
+
+    if share == 0 do
+      rewards
+    else
+      {direct, rest} = Enum.split_with(rewards, fn {faction, _} -> faction == main end)
+      {before, [first | others]} = Enum.split_while(rest, &(not local?.(&1)))
+      before ++ [first, {main, share + sum(direct)} | others]
+    end
+  end
+
+  defp sum(rewards), do: rewards |> Enum.map(&elem(&1, 1)) |> Enum.sum()
 
   defp root(faction_id), do: faction_id |> ancestors_and_self() |> List.last()
 
