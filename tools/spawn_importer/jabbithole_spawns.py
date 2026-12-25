@@ -68,7 +68,9 @@ units per captured spawn there):
        a. both, where the client shows one to the Dominion only and the other to Exiles only: a copy on each spot;
        b. a quest step's unit: the sightings inside the step's marker, those of the other unit's own steps excepted
           (all of them when no quest of the world names the other unit at all);
-          A unit tools/designed_spawns already places in the world stays where that tool put it;
+          A unit tools/designed_spawns already places in the world stays where that tool put it. Only units of the
+          step with the unit's own name count as its stand-ins: the Skeech of "Frozen Dinners" (7068) do not make up
+          for its Stolen Supplies;
        c. a quest giver or receiver of one faction, when the other unit serves the other faction: the sighting with
           the most units of its faction (and the fewest of the other) round it, its camp.
 
@@ -97,7 +99,7 @@ units per captured spawn there):
        * Exit Tunnel (39529): its second sighting may be the tunnel of another mission (43995).
 
   7. Of several rows with one name step 3 takes the lowest id when nothing else tells them apart, and that is wrong
-     for some names. `WRONG_ROWS` has five of them with the evidence; `right_rows` gives their spawns the right row,
+     for some names. `WRONG_ROWS` has six of them with the evidence; `right_rows` gives their spawns the right row,
      puts the right units on the places the archive saw them at, or leaves them out. It runs before step 6.
 
 Rotation is 0 (the archive has none), the area id 0, the respawn 5 minutes
@@ -484,9 +486,10 @@ def share_sightings(zone, tables, designed=frozenset()):
         return [c for c in names.get(tables["name"](unit), []) if c != unit and spawns[c]]
 
     for units, spots in roles.steps:
-        if any(spawns.get(c) or c in designed for c in units):
-            continue
+        there = {tables["name"](c) for c in units if spawns.get(c) or c in designed}
         for unit, other in [(unit, other) for unit in units for other in others(unit)]:
+            if tables["name"](unit) in there:
+                continue
             near = [s for s in spawns[other] if inside(s["position"], spots)]
             if twin(unit, other):
                 copy(unit, other)
@@ -495,7 +498,7 @@ def share_sightings(zone, tables, designed=frozenset()):
             else:
                 move(unit, other, [s for s in near if not inside(s["position"], roles.markers.get(other, []))], "b")
             if spawns.get(unit):
-                break
+                there.add(tables["name"](unit))
     for unit in sorted(roles.serves):
         if spawns.get(unit) or unit in designed or len(roles.serves[unit]) != 1 or None in roles.serves[unit]:
             continue
@@ -557,6 +560,15 @@ CLOSE_UNITS = {
                     (4471.0, -752.8, -1539.0)],
     # Fresh Crystal, quest 7874.
     (1421, 38816): [(4422.0, -944.4, -1191.0)],
+    # Stolen Supplies, quests 7068 and 7069: every place the archive saw but the three round the signal flare
+    # (WorldLocation2 26467 to 26469), where the holdout's own crates (34061) stand.
+    (1658, 34055): [(-28130.0, -725.5, -29208.0), (-28087.0, -728.5, -29283.0), (-28085.0, -730.5, -29190.0),
+                    (-28066.0, -724.4, -29289.0), (-28048.0, -732.5, -29190.0), (-28025.0, -729.5, -29232.0),
+                    (-28019.0, -724.5, -29282.0), (-28002.0, -724.6, -29236.0), (-27971.0, -712.5, -29202.0),
+                    (-27958.0, -710.6, -29213.0), (-27804.0, -706.5, -29251.0), (-27787.0, -707.5, -29309.0),
+                    (-27781.0, -707.5, -29223.0), (-27770.0, -720.5, -29281.0), (-27757.0, -720.5, -29298.0),
+                    (-27756.0, -708.5, -29335.0), (-27749.0, -719.5, -29272.0), (-27707.0, -714.5, -29230.0),
+                    (-27701.0, -709.5, -29355.0), (-27672.0, -709.5, -29248.0)],
     # Lopp Dirt Mound, path mission 2277.
     (1421, 39437): [(3906.0, -929.1, -1443.0), (4218.0, -916.9, -1346.0)],
     # Elemental Heart, challenge 659 (the Exiles' lab).
@@ -734,6 +746,8 @@ WRONG_ROWS = [
                    (54518, (2894.0, -714.7, -2053.0)), (54519, (2898.0, -714.6, -2057.0))], None,
      "Bio-Dome Expedition Gear: the three units quest 8791 counts and the three of 8792, on the three places the "
      "archive saw in each camp; which of the three stands on which place is a guess"),
+    (1658, 34061, None, None, "\"stolen supplies - frozen dinners holdout\": the crates the wave defence of 7068 and "
+                              "7069 brings; the archive saw the quest's own (34055) under the same name"),
     (2979, 53480, None, None, "the adventure hub's 70221, which tools/designed_spawns puts on quest 9956's four "
                               "markers, where the archive saw them; 53480 is the Thayd sim core's"),
 ]
