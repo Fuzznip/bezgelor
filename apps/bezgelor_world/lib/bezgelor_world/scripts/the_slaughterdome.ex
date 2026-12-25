@@ -9,7 +9,9 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
   What it does, in the order of a match:
 
     * **load**: the two PvP forcefield doors (Creature2 35295 and 35296) stand
-      closed in front of the team starts;
+      closed in front of the team starts, each bound to the forcefield prop of the
+      client's map it stands on (`active_prop_id`), which the client keeps shut until
+      the unit says open;
     * **initialized**: public event 205 ("Arena": the scoreboard, objectives 739 and
       740 "Defeat the Enemy Team") and the sub event of the game size (209 2v2, 210
       3v3, 211 5v5: "Prepare for Battle", then "Participate in the Arena") start;
@@ -48,7 +50,8 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
   def on_load(_ctx) do
     actions =
       for d <- doors() do
-        {:spawn, d.creature_id, d.position, door: true, tag: :doors, yaw: d.yaw * :math.pi() / 180}
+        {:spawn, d.creature_id, d.position,
+         door: true, tag: :doors, yaw: d.yaw * :math.pi() / 180, active_prop_id: d.active_prop_id}
       end
 
     {actions, %{events?: false, done: false, result: nil}}
@@ -141,6 +144,12 @@ defmodule BezgelorWorld.Scripts.TheSlaughterdome do
 
   defp doors do
     for d <- instance()["doors"] || [],
-        do: %{creature_id: d["creature_id"], team: d["team"], position: List.to_tuple(d["position"]), yaw: (d["yaw"] || 0) / 1}
+        do: %{
+          creature_id: d["creature_id"],
+          team: d["team"],
+          position: List.to_tuple(d["position"]),
+          yaw: (d["yaw"] || 0) / 1,
+          active_prop_id: d["active_prop_id"]
+        }
   end
 end

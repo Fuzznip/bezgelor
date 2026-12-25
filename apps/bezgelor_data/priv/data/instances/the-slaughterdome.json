@@ -95,7 +95,8 @@
       "yaw": 180.0,
       "opens_on": "in_progress",
       "provenance": "reference",
-      "basis": "Creature2 35296 'PvP Forcefield Door', entity 4 (door) at this place in NexusForever's world database (retail capture, Instance/Arena/The Slaughterdome.sql), event 205 phase 0. That it is team 0's (it stands 2.8 m from the team 0 start) and that it opens when the preparation ends are guesses."
+      "basis": "Creature2 35296 'PvP Forcefield Door', entity 4 (door) at this place in NexusForever's world database (retail capture, Instance/Arena/The Slaughterdome.sql), event 205 phase 0. That it is team 0's (it stands 2.8 m from the team 0 start) and that it opens when the preparation ends are guesses. Bound by ActivePropId to the map prop 2848153, PRP_Door_Generic_Forcefield_000, which it stands on (within 1 mm: derived; the capture binds it to the same prop): the client keeps that prop shut until the unit says open.",
+      "active_prop_id": 2848153
     },
     {
       "creature_id": 35295,
@@ -109,7 +110,8 @@
       "yaw": 180.0,
       "opens_on": "in_progress",
       "provenance": "reference",
-      "basis": "Creature2 35295 'PvP Forcefield Door', entity 4 (door) at this place in the same capture, event 205 phase 0. That it is team 1's and that it opens when the preparation ends are guesses."
+      "basis": "Creature2 35295 'PvP Forcefield Door', entity 4 (door) at this place in the same capture, event 205 phase 0. That it is team 1's and that it opens when the preparation ends are guesses. Bound by ActivePropId to the map prop 2848156, PRP_Door_Generic_Forcefield_000, which it stands on (within 1 mm: derived; the capture binds it to the same prop): the client keeps that prop shut until the unit says open.",
+      "active_prop_id": 2848156
     }
   ],
   "anchors": [

@@ -11,6 +11,7 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
 
   alias BezgelorProtocol.ClientOracle
   alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateFloat
+  alias BezgelorWorld.DoorWire
   alias BezgelorWorld.Scripts.TheSlaughterdome
 
   defmodule Helper do
@@ -120,6 +121,58 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
 
       Instance.pvp(zone, {:send_pool, @red_cid})
       assert {3, 3} in pools(collect_packets(300))
+    end
+  end
+
+  describe "the forcefields on the client's own map" do
+    # The client keeps its map's two forcefield props shut until a door unit bound to each says open.
+    @fields [
+      {35_296, 2_848_153, {-1.0238295, -903.2668, -49.4867}},
+      {35_295, 2_848_156, {-1.2555943, -903.2668, 47.603226}}
+    ]
+
+    defp fields(zone),
+      do:
+        for({creature, prop, at} <- @fields, do: {prop, DoorWire.door(zone, creature, prop, at)})
+
+    test "are shut until the fight and open in it, for who is there and for who comes later; the next match finds them shut",
+         %{zone: zone, red: red} do
+      Instance.player_moved(zone, red, @middle, {0.0, 0.0, 0.0})
+      Instance.pvp(zone, {:setup, setup_message()})
+      Instance.pvp(zone, {:state, :preparation})
+      assert eventually(fn -> Instance.pvp_info(zone).state == :preparation end, 3_000)
+
+      for {prop, door} <- fields(zone) do
+        assert DoorWire.await_shown(zone, red, @middle, door.entity.guid, prop) == :shut
+        assert DoorWire.state(door) == :shut, "the field #{prop} is open before the fight"
+      end
+
+      Instance.pvp(zone, {:state, :in_progress})
+
+      for {_prop, door} <- fields(zone),
+          do: assert(DoorWire.await_opened(door.entity.guid) == :ok)
+
+      _ = collect_packets(200)
+
+      late =
+        enter(zone, connection(),
+          id: 3,
+          position: @middle,
+          health: 1000,
+          character: [faction_id: 166]
+        )
+
+      Instance.player_moved(zone, late, @middle, {0.0, 0.0, 0.0})
+
+      for {prop, door} <- fields(zone),
+          do: assert(DoorWire.await_shown(zone, late, @middle, door.entity.guid, prop) == :open)
+
+      # (a match gets an instance of its own: `Matching.Manager`)
+      next = start_zone(scripts: [{:map, :all, TheSlaughterdome, nil}])
+
+      for {prop, door} <- fields(next),
+          do:
+            assert(DoorWire.state(door) == :shut, "the field #{prop} is open for the next match")
     end
   end
 
