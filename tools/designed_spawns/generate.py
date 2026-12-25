@@ -64,6 +64,8 @@ where the quest says they are, from the client's own tables:
     talk): the record's place, else the step's first map marker (Brawn and Brains 9183);
   * a Scientist ScanChecklist mission whose area (a location with a radius) the capture never saw:
     its scan targets topped up on that area to the checklist's count (Eldan Enigma 1365);
+  * the units of an objective that are props of the client's map where Jabbithole's users saw them
+    (SIGHTED_QUEST_UNITS: the Primal Storm Emitters of 6576), provenance reference;
   * a creature none of these places, where Jabbithole's users saw it for that quest
     (jabbithole_positions.json, tools/ground_truth/jabbithole_positions.py), provenance reference;
   * with neither: the quest giver's own spawn (labelled so). Above level 30 an objective
@@ -447,16 +449,6 @@ CORRECTED_PLACES = {
     # within 1 m of them. Provenance reference.
     (51, 20427, 5315, (5912.052, -151.832)): ((5899.805, -952.605, -144.358), CAGE_SEEN, 'reference'),
     (51, 20427, 5315, (5930.052, -162.224)): ((5950.71, -950.842, -175.349), CAGE_SEEN, 'reference'),
-    # "The Storm's Power" (6576), objective 10373 "Disable the storm emitters" (ActivateTargetGroupChecklist, 13): of the
-    # ring of six emitters on the marker WorldLocation2 23696, the one the rule stood at (-3597.7, -3273.4), on the steep
-    # side of the ridge 16 m above where the players stand, was never used: every player of the quest since the 1.2.1
-    # release (production quest rows, 2026-12-11 and 12) used the other eleven of the twelve and none had checklist bit 6,
-    # this unit's (progress 11 of 13, checklist 4031). It stands where the player of report 1619 stood beside the ring
-    # (-3583.9, -3264.3), on the terrain there (-756.1), 4.7 m from the emitter at (-3579.7, -3263.0) that players use.
-    (22, 30819, 6576, (-3597.688, -3273.391)): ((-3583.9, -756.137, -3264.3),
-                                                "the rule's ring place on the ridge was never used by any player since the "
-                                                "1.2.1 release (checklist bit 6 never set); stands where the player of "
-                                                "report 1619 stood beside the ring, on the terrain"),
     # "Striking at the Snake" (5111): WorldLocation2 14910, where the direction of objective 7334 leads, is inside the edge of
     # the bunker's landing pad (PRP_LandingPad_Imperium_001, 1.6 to 2.6 m over the floor there in the client's collision mesh).
     (51, 19903, 5111): ((6366.57, -891.058, -96.052),
@@ -847,6 +839,39 @@ SIGHTED_MISSION_UNITS = {
         ((-597.648, -643.388, -3406.065), 0.1739, 23429047874549),
     ]),
 }
+# Quest units the capture has none of, each a prop of the client's map where the Jabbithole archive saw the unit:
+# objective -> (quest, creature, area id, how the archive is cited, places). A place is (the prop's position, facing, prop
+# id (ActivePropId)). The objective's other target creatures get no places of their own.
+SIGHTED_QUEST_UNITS = {
+    # "The Storm's Power" (6576, Ellevar): "Disable the Primal Storm Emitters", a checklist of 13. The archive saw emitters
+    # in twenty places, and the twenty posts prp_pelltech_posttechmedium_aqua_000.m3 of the Stormseeker Commune stand in
+    # the same twenty square metres, at the scale of the unit (1.5); the map has no other post of that model there. All are
+    # the first of the five target creatures: it alone is shown for the quest and its own unset checklist bit only
+    # (Creature2 prerequisiteIdVisibility 11521), and a recording of the live game (youtube.com/watch?v=dLfSKeKixrU, 2016,
+    # 3:15 to 5:45) shows each of the thirteen emitters used, and every other one after the last, as the plain post.
+    10373: (6576, 30817, 396, 'Datacube creature 4003', [
+        ((-3521.258, -753.606, -3391.197), 0.1467, 1676317),
+        ((-3302.650, -792.630, -3296.470), -0.2594, 1676318),
+        ((-3501.814, -766.888, -3213.201), 0.8404, 1676320),
+        ((-3613.105, -747.719, -3175.792), 2.3425, 1676323),
+        ((-3598.580, -745.610, -3372.110), 0.9488, 1676324),
+        ((-3554.249, -751.219, -3374.449), -2.8865, 3762965),
+        ((-3613.898, -742.960, -3327.992), -1.8282, 3762966),
+        ((-3652.682, -740.494, -3313.405), 0.7652, 3762967),
+        ((-3623.363, -741.476, -3271.395), -0.7531, 3762968),
+        ((-3634.415, -741.877, -3214.155), 0.7652, 3762969),
+        ((-3678.313, -736.116, -3206.867), 2.3206, 3762970),
+        ((-3710.564, -735.278, -3263.035), 1.1997, 3762972),
+        ((-3578.818, -755.792, -3185.199), 0.8811, 3763006),
+        ((-3550.853, -760.467, -3180.396), 3.0219, 3763009),
+        ((-3526.538, -763.390, -3202.033), 0.6993, 3763011),
+        ((-3461.778, -769.256, -3212.250), -2.6902, 3763017),
+        ((-3451.135, -772.762, -3270.768), 1.0244, 3763020),
+        ((-3409.837, -774.729, -3282.497), -3.1245, 3763022),
+        ((-3377.206, -779.161, -3313.702), 0.4126, 3763025),
+        ((-3343.828, -784.703, -3298.287), 2.5750, 3763034),
+    ]),
+}
 MISSION_UNIT_RESPAWN_MS = 300_000   # the captured ones' own
 # Prerequisites that ask for the player's faction and nothing else: 18 Dominion (166), 19 Exile (167).
 FACTION_GATES = (18, 19)
@@ -886,11 +911,6 @@ TERRAIN_MARKERS = {
     46901: "Mixing Mayhem (9587): the Parade Grounds marker is 1.1 m over the terrain",
     47221: "Mixing Mayhem (9587): the marker's centre is 2.8 m over the terrain; the plants stand on the ground",
     47224: "Mixing Mayhem (9587): the marker's centre is 4.2 m under the terrain; the plants stand on the ground",
-    # The Storm's Power (6576), objective 10373: WorldLocation2 23696 stands 24 m under the terrain (-742.0 at its centre)
-    # while the players of reports 1558 and 1619 stood at -756 to -759 beside it (terrain -757.3 at 1558's spot). Its six
-    # ring units (30817-30821) stood 8 to 33 m under the ground.
-    23696: "The Storm's Power (6576): the marker is 24 m under the terrain it is in; its ring units stood 8-33 m under the "
-           "ground the players stand on (reports 1558, 1619)",
     # (Burn the Vermin Out's WorldLocation2 30951, 2.5 m over the terrain, was here: its four turrets now stand on the
     # markers of the steps they are tied to, `tied_markers`.)
     # Skywatch Must Hold (4733), objective 6538 (kill of 6): WorldLocation2 12815 (Galeras, zone 979) stands at -878.6,
@@ -2248,6 +2268,17 @@ def main():
                                  lambda m, o=o, role=role, n=n: objective_label(o, role, n, m), respawn,
                                  repeat='_direction' in mk[0] or o['ID'] in text_named_talk)
         return len(out) - before
+
+    # Before the rules: they place nothing for an objective one of whose creatures stands.
+    for oid, (qid, cid, area, cited, spots) in sorted(SIGHTED_QUEST_UNITS.items()):
+        world = wl[objectives[oid]['worldLocationsIdIndicator00']]['worldId']
+        for i, (pos, yaw, prop) in enumerate(spots):
+            if not place(world, cid, pos, area, qid, 'activate',
+                         "objective %d: Jabbithole's database (%s): a place its users saw the unit, %d of %d; on the "
+                         "map's own prop there" % (oid, cited, i + 1, len(spots)),
+                         RESPAWN_MS, repeat=True, provenance='reference'):
+                sys.exit('objective %d: the unit %d at %s stands on another one' % (oid, cid, pos))
+            out[-1].update(rotation=[yaw, 0.0, 0.0], faced=True, active_prop_id=prop, keep_height=True)
 
     # A placed quest giver offers quests of its own, whose receivers and targets
     # may be missing too: go on until nothing new is placed.
