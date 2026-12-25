@@ -1,8 +1,7 @@
 defmodule BezgelorWorld.Combat.HealToShieldConversionTest do
   @moduledoc """
-  UnitProperty2 111 HealToShieldConversion, carried by the Warrior's Reserve Power (AMP 61, augment 59165, row 141838):
-  "Convert 20% of incoming healing to shield healing instead. Shield overheals from this effect are converted back to
-  health." (text 530923).
+  UnitProperty2 111 HealToShieldConversion, carried by the Warrior's Reserve Power (AMP 61, augment 59165, row 141838;
+  its rule is text 530923): a fifth of each heal goes to the shield, and what the shield cannot take is health again.
   """
   use BezgelorDb.DataCase
 

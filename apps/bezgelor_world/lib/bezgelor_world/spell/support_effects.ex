@@ -249,9 +249,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   defp roll_multi_heal_severity(_caster, _target, _amount, _opts), do: nil
 
   # UnitProperty2 111 HealToShieldConversion ("Incoming Heal to Shield Conversion"), default 0: the share of a
-  # health heal its target takes as shield instead. Reserve Power (Warrior AMP 61, row 141838, 0.2) says what the
-  # maximum does (text 530923): "Shield overheals from this effect are converted back to health", so only what the
-  # shield has room for leaves the heal. Players only: a shield heal lands on nothing else.
+  # health heal its target takes as shield instead. Reserve Power (Warrior AMP 61, row 141838, 0.2) says what a full
+  # shield does (text 530923): what it cannot take is health again, so only what the shield has room for leaves the
+  # heal. Players only: a shield heal lands on nothing else.
   @heal_to_shield_conversion 111
 
   defp heal_to_shield(%{type: :player} = target, amount, room) do

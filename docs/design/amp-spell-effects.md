@@ -44,10 +44,9 @@ say what it is. The client shows 135 as a percentage in its Character window (`C
   vitals are not scaled: the property's name says Focus and no table says it reaches the class resources.
 * **Healing (162, 163).** What a Heal effect restores is multiplied by the healer's 162 and the healed unit's 163 after the
   crit. Shield heals (HealShields) and absorbs are left alone.
-* **Heal to shield (111).** Reserve Power (AMP 61, augment 59165, row 141838) gives a Warrior 0.2: "Convert 20% of incoming
-  healing to shield healing instead. Shield overheals from this effect are converted back to health" (text 530923). That
-  share of each Heal, of its Multi-Heal and of each tick of a heal over time goes to the player's shield as far as the shield
-  has room, and the rest stays health. Test: `test/combat/heal_to_shield_conversion_test.exs`.
+* **Heal to shield (111).** Reserve Power (AMP 61, augment 59165, row 141838) gives a Warrior 0.2; the rule is its tooltip's
+  (text 530923). That share of each Heal, of its Multi-Heal and of each tick of a heal over time goes to the player's shield
+  as far as the shield has room, and the rest stays health. Test: `test/combat/heal_to_shield_conversion_test.exs`.
 
 All three are the identity at the 1.0 default, so a character with none of these AMPs casts as before. Where: `Spell.Caster`
 (`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`, `Spell.DamageCalculator.heal/4`. Tests:
