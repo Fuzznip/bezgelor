@@ -42,8 +42,8 @@ stood still. They also record three Celebratory Incenses; the challenge has one,
 
 Hariti is drawn with hearts and Pasang kneels, both by the client's own rows, and Pasang's lines, a GossipSet, are a
 proposal to Hariti: our choice is that the two face each other. The partygoers have a GossipSet too. The chief has none, but
-three texts next to the chief's name are the speech of a host (389602, 389603 and 389611).
-Our choice: the chief says them.
+three texts next to the chief's name are the speech of a host (389602, 389603 and
+389611). Our choice: the chief says them.
 
 ## Autumn Park (565, world 3523)
 
@@ -53,7 +53,7 @@ seat. No archived page records them; the cell draws two benches.
 Both animals are used with "Feed" (Spell4 87679, 1.5 s), which makes the animal 1.2 times as large, twice at the most. A second
 "Feed" (87680) can only be cast at an animal that holds two of the first. It makes it 1.5 times as large, and 0.9 s later the
 client plays an explosion with scraps and throws the feeder back. The achievement "It's Only Wafer Thin" (7083 to 7086) counts
-the animals a player has burst (text 764631), for 5, 20, 100 and 1,000 of them.
+the animals that burst by the player's hand (text 764631), for 5, 20, 100 and 1,000 of them.
 
 - The second spell is not one a unit offers, reaches 900 m and has that condition. So we take it that the server cast it for the
   player once two feedings were on the animal: the second feeding goes on into it (our choice).
@@ -62,7 +62,7 @@ the animals a player has burst (text 764631), for 5, 20, 100 and 1,000 of them.
   Activate effect too. So type 68 counts uses of a group's units, and is now implemented so. District Cleaner can advance with
   it as well.
 - A use of a unit whose spell has no Activate effect counts when the spell executes. The first feeding is left out of that rule:
-  with it one animal would count for each feeding, and what the achievement asks for is the second one's.
+  with it one animal would count for each feeding, and the bursting is the second one's.
 - Our choice: three Jabbits and two Rowsdowers on the open ground, and another one 30 s after a burst.
 
 ## Boxing Gym (521, world 3093)
@@ -71,21 +71,21 @@ The archived pages record a Punching Bag at 3, 27 and a Speed Bag at -2, 27 from
 The cell draws a target dummy with a top hat at the first place, and a red balloon that hangs head down at the second.
 
 - The Punching Bag has the target dummy's model and no use. Like the Training Grounds' dummy it is there to be hit.
-- The Speed Bag asks its user to keep a beat for 10 s. Who does gets "A-OK Kid" (text 624013): 5% more damage for each
-  stack, 2:30, three at the most.
+- The Speed Bag asks its user to keep a beat for 10 s. Who does gets "A-OK Kid" (text 624013): 5% more damage a
+  stack for 2:30, three at the most.
 - The client also has a Laser Gate (65761) and a Harvest Worm (65164) for the gym. Neither is recorded, the challenge works
   without them, and they are left out.
 
 ## Customization Station (522, world 3096)
 
-A place for looks and runes (the plug's text is 616954). No unit is named after it, but the archived
+The plug's tooltip (text 616954) speaks of appearance and runecrafting. No unit is named after it, but the archived
 pages record two units on 1x1 plots whose places fit its cell: a Runecrafting Station at -5, 9, where the cell draws that
 station, and a Protostar Appearance Modificator at 6, -5, on the stage with the curtain and the shirts. So the station is the capitals'
 (49962) and the Modificator is 65465, a stylist ("Dye Costume NPC"), whose use opens the client's appearance window.
 
 ## Festival Tier 1 (152, world 1886)
 
-Food and drink at home (the plug's text is 379983). The cell lays a picnic table with beer cans and a banana. The client has a Food
+The plug's tooltip (text 379983) speaks of food and drink. The cell lays a picnic table with beer cans and a banana. The client has a Food
 Table, "Festival Active Prop" (39909), and the archived page records it at -2, 1, that table. Its use is the general "Activating",
 which gives nothing by itself, and no page says what followed. Our choice: its user eats, with the spell of the plain food
 that vendors sell. The higher tiers of the festival are not on sale and still have none.

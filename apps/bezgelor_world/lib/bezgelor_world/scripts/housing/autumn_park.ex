@@ -9,8 +9,8 @@ defmodule BezgelorWorld.Scripts.Housing.AutumnPark do
     * Using one of them is "Feed" (Spell4 87679), which makes it 1.2 times as large and stays on it, twice at the most.
     * "Feed - Stage 2" (87680) can only be cast at one that holds two of the first. It makes it 1.5 times as large, and
       0.9 s later it bursts and its feeder is thrown back.
-    * Stage 2 has the Activate effect, so it is what the achievement "It's Only Wafer Thin" counts (7083 to 7086:
-      the animals burst, texts 764631, 764634 and 764637).
+    * Stage 2 has the Activate effect, so it is what the achievement "It's Only Wafer Thin" counts (7083 to 7086,
+      text 764631: the animals that burst by the player's hand).
 
   **Designed** (docs/design/designed-values.md, "Autumn Park"): that whoever feeds an animal the second time goes on
   with stage 2 by itself, how many animals there are and where they stand, and that a new one comes `back_ms/0` after

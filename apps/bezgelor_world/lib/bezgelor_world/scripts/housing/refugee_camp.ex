@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Scripts.Housing.RefugeeCamp do
   @moduledoc """
-  The Arcterra Refugee Camp (HousingPlugItem 552, a 1x2 plot plug; GitHub #1020), a camp of crash survivors in
-  the snow (text 742220). A finished plug stands Survivor Elby and the units of "Snowbound Survivors" (quest 10484, level
-  14, daily), which Elby gives and takes (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research:
+  The Arcterra Refugee Camp (HousingPlugItem 552, a 1x2 plot plug; GitHub #1020), a frozen camp of crash survivors (text
+  742220). A finished plug stands Survivor Elby and the units of "Snowbound Survivors" (quest 10484, level 14, daily),
+  which Elby gives and takes (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research:
   `docs/research/2026-12-25-housing-festival-refugees-duel.md`.
 
   The quest is the general rules': eight Buried Survivors (Creature2 73042) freed, then five Intact Power Cells (73072)
