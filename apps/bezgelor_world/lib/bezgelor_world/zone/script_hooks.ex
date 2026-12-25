@@ -2642,6 +2642,10 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  # What a residence keeps for a plug's script (`Zone.HousingPlugs.keep/3`).
+  defp apply_action(state, _key, {:residence_keeps, name, value}, _e) when is_binary(name),
+    do: BezgelorWorld.Zone.HousingPlugs.keep(state, name, value)
+
   # A battleground stat of a player: `{:pvp, :stat, player, stat, amount}`.
   defp apply_action(state, key, {:pvp, :stat, who, stat, amount}, _e) do
     Enum.reduce(
@@ -2919,13 +2923,14 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         # its entity type, display and outfit.
         # `active_prop_id`: the prop of the client's own map the unit stands for (a door's gate,
         # ServerEntityCreate's WorldPlacement type 1); the client draws and animates that prop as the unit.
+        # `socket_id`: the residence's plot it belongs to (`Housing.Plugs.plot_socket_id/2`), as a plug's own units have.
         # `keep_height`: sent at its own height (a console on a wall), not set down on the terrain.
         # `floor`: the height of the floor it is spawned on, a building's, where a flyer comes down (`Zone.CorpseFall`).
         # `scale`: ServerEntityCreate's SetScale, on top of the Creature2 modelScale.
         |> then(
           &Map.merge(
             &1,
-            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id, :quest_checklist_idx, :keep_height, :floor, :aggro_height, :scale, :script_data, :far_view, :experience, :yields_at, :training_dummy])
+            Map.take(opts, [:entity_type, :display_info, :outfit_info, :birth, :active_prop_id, :socket_id, :quest_checklist_idx, :keep_height, :floor, :aggro_height, :scale, :script_data, :far_view, :experience, :yields_at, :training_dummy])
           )
         )
         # A creature script's spawn is its owner's add: it drops no loot (`Zone.Loot`) unless it says `loot: true`.

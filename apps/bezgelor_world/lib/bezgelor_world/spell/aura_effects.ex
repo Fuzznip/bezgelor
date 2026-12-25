@@ -755,7 +755,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # duration or flag 0x2). A unit a player used shows its display by itself, for a timed row of its own activate
   # spell (`used_look/4`).
   defp run(@effect_disguise, effect, effect_id, t, index, spell4, caster, acc) do
-    disguise = %{disguise: Map.get(effect, :dataBits02) || 0}
+    disguise = Map.put(weapon_bar(spell4.id), :disguise, Map.get(effect, :dataBits02) || 0)
 
     if lasting?(effect),
       do: lasting(effect, effect_id, t, index, spell4, caster, acc, Map.merge(disguise, used_look(t, effect, spell4, caster))),
@@ -1547,7 +1547,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # client holds: set 1532, one button with another kick (71680, "Cosmic Kick"), stands in for it, and
   # its button casts the Strain Maw's (`bar_spell/2`). Designed (docs/design/designed-values.md, "Give
   # 'Em the Boot").
-  @weapon_bars %{47_730 => 448, 72_268 => 1532}
+  #
+  # The Bot Workshop's Spiderbot Disguise (41433) is one of the spells the client draws no buff icon for (Spell4 uiFlags
+  # 0x2), so there is nothing to right-click, and no set of the client holds its own "Housing - Remove Disguise" (77189).
+  # Set 416, one button with a cross ("Remove the Squirg from your head!", 44749), stands in: of the client's buttons that
+  # take something off, the one that may be pressed under the disguise's Ability Restriction. Designed
+  # (docs/design/designed-values.md, "Bot Workshop").
+  @weapon_bars %{47_730 => 448, 72_268 => 1532, 41_433 => 416}
   defp weapon_bar(spell4_id) do
     case Map.get(@weapon_bars, spell4_id) do
       nil -> %{}
@@ -1556,7 +1562,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   # Aura => the spells its bar's buttons cast in place of the ones the client's set names.
-  @bar_stand_ins %{72_268 => %{71_680 => 72_335}}
+  @bar_stand_ins %{72_268 => %{71_680 => 72_335}, 41_433 => %{44_749 => 77_189}}
 
   @doc """
   The spell a bar button that names `spell4_id` casts for a player with these auras
