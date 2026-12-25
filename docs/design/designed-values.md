@@ -20365,6 +20365,22 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   and refunded if writing fails; the row's xp gives the level (XpPerLevel).**
   NF checks only the token. Where: `BezgelorProtocol.CreationStart`. Status:
   designed.
+- **Character rename (the character screen's Rename Character): one Character
+  Rename Token (account currency 3) per rename, taken in the same transaction
+  as the name.** The messages are the client's (ClientCharacterRename 0x0786,
+  ServerCharacterRenameResult 0x014B with its result in 6 bits); NF has both
+  and no handler, so the rules are ours: the name passes the checks of a new
+  character's name; the name the character has now is refused as taken (a
+  rename that changes nothing would cost a token); the checks run before the
+  token is taken, in the order not the account's character (RenameFailed), in
+  the world (CharacterOnline), the name's shape (InvalidName), taken
+  (UniqueName), no token (NoCurrency). The token as the cost is the client's:
+  its Account Services window offers the rename by the balance of that
+  currency, and CharacterModifyResult has RenameFailed_NoCurrency. A request
+  from a session that is in the world gets no answer (the result is a message
+  of the character screen). Where:
+  `BezgelorWorld.Handler.CharacterRenameHandler`,
+  `BezgelorDb.Characters.rename_character/3`. Status: designed.
 - **Veteran starts by race (NF's character_create): Exile Human/Granok
   Northern Wilds, Aurin/Mordesh Everstar Grove; Dominion Cassian/Mechari
   Levian Bay, Draken/Chua Crimson Isle. Demo rows (1, 2) start like
