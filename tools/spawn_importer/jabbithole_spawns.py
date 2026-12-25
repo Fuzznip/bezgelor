@@ -753,6 +753,8 @@ WRONG_ROWS = [
                               "7069 brings; the archive saw the quest's own (34055) under the same name"),
     (1658, 33997, None, None, "the Rime Hide Scroungers are the attackers of the same defence: all four places lie within "
                               "55 m of its flare"),
+    (2997, 36379, None, None, "\"Q7488_SurgeBeacon\": the beacon a player has placed (BezgelorWorld.Scripts.SurgeBeacons); a "
+                              "recording shows none on either overlook before the use"),
     (2979, 53480, None, None, "the adventure hub's 70221, which tools/designed_spawns puts on quest 9956's four "
                               "markers, where the archive saw them; 53480 is the Thayd sim core's"),
 ]
@@ -762,6 +764,9 @@ WRONG_ROWS = [
 EMPTY_PLACES = [
     (1658, -28123.3, -29281.5, 17.0, {34062}, "the ring of the wave defence of 7068 and 7069: three recordings (see "
      "designed_quest_holdouts.json) show the ground round the signal flare empty before it is used"),
+    (2997, -22782.0, -28485.0, 17.0, {31934}, "the stairs before the World Destroyer Control Panel and the ground below them, "
+     "where the wave defence of 7488 comes in: a recording (see designed_quest_holdouts.json) shows nobody there before the "
+     "panel is used"),
 ]
 
 

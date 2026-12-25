@@ -7884,6 +7884,27 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.QuestHoldouts` (the start),
   `Scripts.PathHoldout` (the run). Status: designed (what the last two points call designed), the rest from the client
   and the recordings.
+- **Quest holdout "Electrical Disturbance" (2026-12-26, #3592):** "Use the World Destroyer Control Panel" of 7488 (Exile
+  daily, Crimson Badlands) starts step 13690, event 373, as the quest holdouts above. Before, standing at the panel did it.
+  - From the client: the kind (Kill), the first wave's delay (3 s), the time between waves (45 s), the limit (300 s), the
+    four waves: reference.
+  - From a recording ([Kaos Sverige, 2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=276), 4:36 to 5:46, read at 2 to
+    10 frames a second): the panel starts it; a Scarhide Scalper (36146) and a Butcher (36147), then a Scalper, a Tank
+    (36222) and a Tick (36142), then a Deadshot (36148) and a Butcher, then an Exorcist (36143) and a Butcher; the next
+    wave 10 s after the last kill (9.95, 10.0 and 10.1 s); the holdout's Vigor; no ring on the ground: reference.
+  - The holdout begins 2.75 s after the use (4:41.2 to 4:43.95; the record's `after_ms`): reference, seen once.
+  - The attackers' points are WorldLocation2 28615 to 28622, eight rows below the stairs that no table names; the
+    Jabbithole archive saw three of the attackers' kinds at three of them: derived. That each attacker comes from any of
+    the eight: guess.
+  - If who used the panel is dead, gone or off the quest when the 2.75 s are over, it starts by the rule above for the next
+    player on the step: designed.
+- **The Surge Beacons of Electrical Disturbance (2026-12-26, #3592).** On each overlook stands a mound of earth, the unit
+  that is used (36371, 36373), at the step's marker. The beacon (36379) comes down as it is used, with its impact and
+  the effects of its Creature2ActionSet 3428: the same recording, 3:01 and 3:29 (reference). Designed: a beacon is seen by its player
+  alone; it stands until the quest is handed in or dropped, and stands there again, without its impact, for a player who
+  comes back to the zone. Where: `Scripts.SurgeBeacons`. The control panel (36382) sits on its stand (36580) at WorldLocation2
+  28612, turned as that row says (derived); the archive has the panel's height and not the stand.
+  The way up to both overlooks is the rock itself: two recordings show players ride up it, and the client has no lift there.
 - **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
   its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
   until then.
@@ -9949,6 +9970,10 @@ quest's stand on the other 20 places (`WRONG_ROWS`, `CLOSE_UNITS`). The same goe
 Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`): three recordings show that ground
 empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
 (derived; the radius is the ring's, by eye).
+In Megatech Station (2997) the same goes for the stairs before the World Destroyer Control Panel and the ground below
+them, 17 m round -22782 -28485: a recording shows it empty before the panel of "Electrical Disturbance" (7488) is used,
+and the archive's eleven spawns there are the attackers of its wave defence and what players had set up; the electrified
+puddle stays (derived; the radius is by eye). The Surge Beacons (36379) stand nowhere until they are placed (#3592).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
 the world does not spawn stand at every place Jabbithole's users saw one within 300 units of the
 challenge's indicator, one spawn per sighting (sightings within 2 units are one), respawning after 60 s

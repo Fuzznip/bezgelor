@@ -53,7 +53,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   A player whose client can still be on the loading screen (`BezgelorWorld.Zone.Arrival`) does not start one by standing
   at its place.
   """
-  use BezgelorWorld.Script, map: [22, 51, 1061, 1658]
+  use BezgelorWorld.Script, map: [22, 51, 1061, 1658, 2997]
 
   alias BezgelorData.QuestHoldouts
   alias BezgelorProtocol.Packets.World.{ServerSpellVisualEffectRemoveList, ServerSpellVisualListAdd, ServerStoryPanelCustomShow}
@@ -155,7 +155,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
       for %{look: %{idle: idle}} = h <- holdouts,
           do: {:keep_stand_state, {:creature_id, QuestHoldouts.starter(h)}, idle}
 
-    {timers ++ looks, %{ended: %{}, near: %{}, greeted: %{}, mutters: %{}}}
+    {timers ++ looks, %{ended: %{}, near: %{}, greeted: %{}, mutters: %{}, waiting: MapSet.new()}}
   end
 
   @impl true
@@ -193,14 +193,25 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   # (the use may not be counted yet when this runs)
   @impl true
   def on_activate(%{guid: guid}, %{creature_id: creature_id} = unit, kind, ctx) do
-    starts =
+    begun =
       for %{start: {how, ^creature_id}} = h <- QuestHoldouts.in_world(ctx.world_id),
           kind in kinds(how),
           in_turn?(ctx, guid, h),
-          action <- start(ctx, h, guid),
-          do: action
+          do: h
 
-    starts ++ round_up(ctx, guid, unit, kind)
+    {later, now} = Enum.split_with(begun, &(&1.start_after_ms > 0))
+    starts = for h <- now, action <- start(ctx, h, guid), do: action
+    s = state(ctx)
+
+    # (one that is on already, or about to begin, is not begun again)
+    waits =
+      for %{objective_id: id} = h <- later,
+          id not in s.waiting,
+          not Context.running?(ctx, {:quest_holdout, id}),
+          do: {:timer, {:begin, id}, Holdout.scale(h.start_after_ms), guid}
+
+    waiting = for {:timer, {:begin, id}, _ms, _guid} <- waits, into: s.waiting, do: id
+    {starts ++ waits ++ round_up(ctx, guid, unit, kind), %{s | waiting: waiting}}
   end
 
   # A unit the player rounds up ("Rowsdower at Stake": the quest's ability, an Activate) becomes one that follows them,
@@ -255,6 +266,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
     starts =
       for {h, guids} <- here,
+          h.objective_id not in s.waiting,
           rested?(s.ended[h.objective_id], now(ctx)),
           guid = Enum.find(guids, &begun?(ctx, &1, h)),
           action <- start(ctx, h, guid),
@@ -275,6 +287,20 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
     {[{:timer, :check, @check_ms} | starts ++ greetings ++ muttered],
      %{s | near: near, greeted: said, mutters: mutters}}
+  end
+
+  # One that begins some time after its unit was used (`start_after_ms`). If who used it is not there any more, dead or
+  # has dropped the quest, the check starts it for the next player.
+  def on_timer({:begin, objective_id}, guid, ctx) do
+    s = state(ctx)
+    h = QuestHoldouts.get(objective_id)
+
+    starts =
+      if match?(%{alive?: true}, Context.player(ctx, guid)) and on_step?(ctx, guid, h),
+        do: start(ctx, h, guid),
+        else: []
+
+    {starts, %{s | waiting: MapSet.delete(s.waiting, objective_id)}}
   end
 
   # (a greeting stops when the holdout starts)

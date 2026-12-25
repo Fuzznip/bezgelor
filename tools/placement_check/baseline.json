@@ -1836,6 +1836,7 @@
   {"creature": 65751, "position": [-12737.68, -825.45, 1352.04], "source": "instances/ultimate-protogames.json", "verdict": "inside a prop", "world": 2980},
   {"creature": 65900, "position": [-12540.22, -775.67, -2762.08], "source": "instances/ultimate-protogames.json", "verdict": "floating", "world": 2980},
   {"creature": 67513, "position": [-12537.22, -775.67, -2758.08], "source": "instances/ultimate-protogames.json", "verdict": "floating", "world": 2980},
+  {"creature": 36382, "position": [-22803.06, -933.5, -28491.02], "source": "spawn_moves", "verdict": "floating", "world": 2997},
   {"creature": 66085, "position": [-4.0, -203.0, -1334.88], "source": "instances/redmoon-terror.json", "verdict": "inside a collision volume", "world": 3032},
   {"creature": 72752, "position": [304.0, -196.0, -1030.0], "source": "instances/redmoon-terror.json", "verdict": "inside a prop", "world": 3032},
   {"creature": 72752, "position": [394.0, -196.0, -1060.0], "source": "instances/redmoon-terror.json", "verdict": "floating", "world": 3032},
