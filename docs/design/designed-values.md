@@ -130,6 +130,14 @@ Within each area the most gameplay-relevant entries come first.
   ServerSpellGo ("Level Up and Leave", 35262: 5 s), on which the client plays the
   Go-stage visuals. A cast that waited for it as well would count the delay
   twice. Where: `spell/caster.ex` `effect_delay/1`. Status: NF deviation.
+- **Attrition's counter starts as combat does** (2026-12-24). The Medic AMP's counter 60755 has one row
+  (147079: a periodic Proxy, delayTime and tickTime both 60 s, while in combat). Held back for the
+  delayTime it landed after a minute and first ticked after two. It now lands with its cast, so its first
+  tick comes after 60 s and the next every 60 s. Basis: the tooltip (532846, "While remaining in combat for
+  60 s you restore 20 focus every 1 s for 10 s. This will continue to apply every 60 s you remain in
+  combat") and the AMP's row 141648, which starts the counter only while it is not on (Prerequisite 31395).
+  Other spells whose delayTime equals their tickTime still wait for it. Where: `spell/caster.ex`
+  `@delay_is_first_tick`. Status: derived (client data).
 - **A player's ServerSpellGo goes out when the cast goes off**, not after the effect delay.
   The client plays a spell's Go-stage visuals (the weapon trail, the swing sound) when
   ServerSpellGo arrives, while ServerSpellConfirmCast had already started the animation, so a
@@ -504,8 +512,12 @@ Within each area the most gameplay-relevant entries come first.
   the Spellslinger's AMP 277; the class tier buffs Bio Shell and Ricochet tier 5 "is now instant", Pyrokinetic Flame "is
   now instant" at 3 Psi Points, Mortar Strike tier 5 "Next Mortar Strike is free" and the Esper AMP
   57747's Empower, each with its On Start or AMP proc row enabled in `spell/procs.ex` and its rank
-  gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts its 5 s: no row
-  removes it when Mortar Strike is cast. Nano Field's and Barrier's rows keep their own handling.
+  gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts 5 s or until
+  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). The Medic's Running on Empty (AMP 654) runs its five rows
+  (the Actuator costs of Shield Surge, Crisis Wave and Rejuvenator, and the 5 s cooldowns of the first
+  two) while Actuators are at 0 (prerequisite 38658); its proc on trigger 103 starts them when a paid
+  cost or Recharge takes the last Actuator. Nano Field's and Barrier's rows keep their own handling; Barrier's
+  free Crisis Wave takes Running on Empty's cooldown at 0 Actuators, as the client folds every row.
   ModifySpellEffect (type 56) through `Spell4EffectModification` folds the same way (delta
   0x1403d6f20, rebuild 0x1403d4910) on the effect rows its row selects (0x1405d8ea1: dataBits00 an
   effect row or dataBits01 an effect group, every modification row; with dataBits04 set, dataBits02
@@ -696,7 +708,21 @@ Within each area the most gameplay-relevant entries come first.
   own spell. Read before the tick's stack lands, the count stayed one short on the last tick. Ours: such a check
   counts the stack this execution adds, up to the stack cap (`Spell.Caster`, `with_own_stack/4`). Basis: the
   tooltips' "after landing a hit with all ticks"; in which order retail resolved the two rows is not in the data.
-  Status: designed, not checked in a client.
+  The same holds for a counter on the caster, whose Proxy asks it in its caster prerequisite (`proxy_caster_holds?/4`,
+  2026-12-24): Collider's Residual Energy (79729, cap 2) builds its Actuator with the second stack (37343: type 60, at
+  least 2; text 575288, "Build 1 Actuator at 2 stacks"), not with a third hit. A deprecated Quantum Cascade counter
+  (60094) is the only other such row. Status: designed, not checked in a client.
+- **Each tick of Tier 8 Fissure adds a stack, though the ticks are one cast** (2026-12-24, GitHub #2588: no extra hit).
+  Its proxy (60111) runs three phases 250 ms apart. Each puts a 500 ms Fluff on the foe (row 148311, stack group 1363,
+  cap 3), and the third deals the extra hit (row 145014) to a foe with at least 2 stacks of 60111 from the Medic
+  (Prerequisite 24181, type 60). A cast's later phases otherwise add no stack, so the count stayed 1. Ours: when a row
+  of the spell asks its target for the spell's own stacks from its caster, a phase that applies a row again while the
+  earlier phase's copy lasts carries one stack more, up to the cap, for the later copy's time; 60111 is the only such
+  spell with several executions in the client's tables. The third phase reads the count before its own stack, so all
+  three ticks must land. Group 1363 (60111 alone, type 1) is kept per caster, as Bolster's is, because the condition
+  counts one caster's stacks. Where: `spell/auras.ex` `execution_stacks/2`, `counts_own_stacks?/1`,
+  `@per_caster_groups`. Basis: the rows above and the tooltip (text 514918, "after landing a hit with all ticks").
+  Status: client (rows, times, condition), derived (the stacking rule), not checked in a client.
 - **A push or pull never moves a gathering node** (2026-12-19, issue 2577: Grapple pulled a Whimlarch Tree to the
   Warrior). A HarvestUnit (entity type 5: trees, ore and relic nodes, plants) is still hit, rooted and broken by
   abilities (`Zone.Harvest`: hitting a node gathers it), but `Spell.SupportEffects` moves no such unit. Basis: a
@@ -985,6 +1011,17 @@ Within each area the most gameplay-relevant entries come first.
   heal, is not run. Where: `BezgelorWorld.Spell.DesignedLinks.on_absorb_end/1`, `Zone.Instance` `absorbs_ended/3`.
   Status: client (spells, amount, duration, condition), designed (which endings count), not checked in a client.
 
+- **Flash Freeze's Tier 8 Snare follows its Root** (2026-12-24, issue 2911). Text 506217: "When the Root ends foes are
+  Snared by $(cc=141304.dataFloat00pct) for $(eff=141304.durationMS)s", the one row of "Spellslinger - Flash Freeze -
+  Snare" (Spell4 58814: state 21, 3 s). No client row casts 58814, and the Tier 8 Root (49493, 4.8 s) has one row, the
+  Root itself. Ours: the Spellslinger casts 58814 at the foe when that Root ends, in either way: its time runs out
+  (within the zone's 250 ms aura sweep), or it is taken off early (a crowd control break, a dispel). Basis for the early
+  end: the text says "ends", where Personal Defense Unit's says "on expiration" and gives nothing early. A Root the same
+  Spellslinger renews has not ended. A foe that is dead or returning to its place gets no Snare, and a Spellslinger who
+  is dead or has left casts none. The Roots of lower tiers give none. Where: `BezgelorWorld.Spell.DesignedLinks.on_end/1`,
+  `Zone.Instance` `end_casts/3` and `creature_auras_ended/1`. Status: client (spells, durations, "when the Root ends"),
+  designed (the link, and which ends count), not checked in a client.
+
 - **Arcane Missiles, Rapid Fire and True Shot put their Tier 4 and Tier 8 passives on with each press** (2026-12-21).
   The client has a spell for each passive, with a Proc row for the ability's own damage, and no Spell4Effects row
   casts them: Arcane Missiles 77184 (Tier 4: a hit casts 77180, 5 Spell Power) and 77186 (Tier 8: a hit casts 77181,
@@ -1006,6 +1043,22 @@ Within each area the most gameplay-relevant entries come first.
   `launch_passives/4`, `Zone.SpecHooks` `press_passives/1`. Status: client (spells, procs, amounts, durations),
   designed (the link, its moment and its end with a loadout change), not checked in a client.
 
+- **Meditate halves the damage taken while it channels, from Tier 4 up** (2026-12-24, issues 1122 and 2911). The
+  tooltips of Meditate's Tier 4 to Tier 8 say "Damage taken while channeling reduced by" effect 131893, a row of
+  "Esper - Meditate - T4 Damage Reduction" (Spell4 55281: damage taken from physical, tech and magic times 0.5 for
+  5 s), which no Spell4Effects row casts. Ours: the player's own press casts it on the player as the channel starts,
+  from tier index 5 up, and it is taken off when the channel ends: at the last pulse, or at once when the player
+  stops it, moves away, casts another ability, is interrupted or dies. Basis for the moment: the tooltip's "while
+  channeling", and the row's 5 s, which is the length of the channel from its start (its first pulse comes at 1 s);
+  the channel of Tier 8 is 2 s long. Open: 55281's own Spell4 row has a caster persistence, prerequisite 43670 (type
+  191 equal to 0). The server reads type 191 as the Spell4 the unit is casting, a channel included (18228 names Bosun
+  Octog's 45 s channel 41872), so 43670 asks for a caster that casts nothing and would take the reduction off within
+  250 ms of the channel's start, against the tooltip. That row is not asked for this spell; the reading of type 191 is
+  unchanged. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, `while_channeling/1` and `while_channeling?/1`,
+  `Spell.Caster` `tier_passives/5` and `channel_passives_gone/2`, `Spell.AuraEffects` `persistence/2`. Status: client
+  (the spell, its amount and duration), designed (the link, its moment, its end with the channel, and the persistence
+  row that is not asked), not checked in a client.
+
 - **Quick Draw's Tier 4 Swiftness and Tier 8 Empower** (2026-12-23, issue 2911). Text 506142: "Each hit grants a
   Swiftness for $(eff=84403.durationMS)s", the row of "Quick Draw - Speed Buff" (Spell4 38940: 20% for 1 s). Text
   506143: "On channel end, grants an Empower for $(eff=177990.durationMS)s", a row of "Quick Draw - Damage Dealt
@@ -1018,6 +1071,15 @@ Within each area the most gameplay-relevant entries come first.
   `hit_links/4` and `cast_on_hit/4`. A timed shot waits for its first landed impact. Sentinel can deflect all three
   shots as one attack (see Sentinel's Guard below). Status: client (spells, amounts, durations, texts), designed
   (the link and its moments), not checked in a client.
+- **Collider puts its Tier 4 passive on with each press** (2026-12-24). Text 575288 has a hit grant a stack of
+  Residual Energy (Spell4 79729, 2 s) and two stacks build an Actuator. The client's "Medic - Collider - T4 - Residual
+  Energy - Stacks/Power Core" (79737) is a Proc row on damage from Collider's own damage spells (Spell4Base 20712), at
+  most once in 250 ms, that casts the stack; no Spell4Effects row casts 79737. Ours: a player's own press of Collider
+  casts it on the player, from tier index 5 (Tier 4) up. Basis for the moment: it lasts 1000 ms, and Collider's two hits
+  come 200 and 533 ms after the press, so each hit gives one stack however many foes it takes, and a press whose two
+  hits land builds one Actuator. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, as for the Spellslinger's
+  passives above. Status: client (spells, proc, amounts, durations), designed (the link and its moment), not checked in a
+  client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
@@ -1247,6 +1309,8 @@ Within each area the most gameplay-relevant entries come first.
   | Gunslinger | 149167 | 525554 |
   | Swiftness (Speed Burst) | 148125 | 550335 |
   | Empower (Piercing Shots) | 96025 | Piercing Shots AMP tooltip: "4% per stack" |
+  | Empower (Deadly Chain) | 135046, 135127 | 493224, 524302 |
+  | Empower (Core Damage) | 147246 | 526964 |
 
   Empower from Power Hitter (effect 147730, text 550776) uses the same flat
   rule. Cornered is a refresh-only control at cap one. Medic Power Charge
@@ -1510,7 +1574,8 @@ Within each area the most gameplay-relevant entries come first.
   a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
-  (70634), and the Spellslinger's critical-hit row (69704)**, on world
+  (70634), the Esper's Pyrokinetic Flame row (75261), and the
+  Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
   The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
@@ -1547,8 +1612,15 @@ Within each area the most gameplay-relevant entries come first.
   Other Engineer and Medic startup rows stay disabled.
   Stalker row 179699 checks that Decimate is slotted when the Stalker
   deflects. It resets Decimate's cooldown at most once every three seconds
-  (build 16042 tooltip 451641 and effects 179699 and 231551). Esper 75261
-  is not cast. The Spellslinger's
+  (build 16042 tooltip 451641 and effects 179699 and 231551). The Esper's
+  75261 is cast for its trigger-87 row (205153) only (2026-12-24, GitHub
+  #2911): it gives "Pyrokinetic Flame is now instant" (78231) when a vital
+  changes at 3 or more Psi Points while Pyrokinetic Flame is on the action
+  set (holder condition 36657, which is also the persistence of the buff's
+  ModifySpell row 205149). Its row on trigger 206 (194025, "Incapacitate -
+  Proc Blind") and its two on trigger 11 (200694 and 201501, which take off
+  markers that `spell/standing_still.ex` keeps with the cast) do not fire;
+  its Proxy row casts 29461, whose procs have no listener. The Spellslinger's
   69704 is cast for its trigger-145 row (175756) only (2026-12-08, reports
   1354, 1469, 1588, 1635: "Flame Burst never becomes usable after a crit"): it
   gives Flame Burst's Crit Fluff 69706 (5 s), which the ability's cast
@@ -1575,13 +1647,37 @@ Within each area the most gameplay-relevant entries come first.
   trigger-10 switch and does not repeat when the row's one-second window
   elapses. Where: `spell/caster.ex`, `zone/instance.ex` and `spell/procs.ex`.
   Status: designed (the debit event interprets client spell and tooltip data).
-- **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
-  away (the caster backwards, others away from the caster); 9, 10 to the
-  primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
-  6, 7, 11, 14, 15 are left to a player's own client (Trampolines lift any
-  player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
+- **Recharge consumes Actuators for Core Damage.** Recharge takes its
+  Actuators with a VitalModifier row (228362 and its tiers' 228397-228404:
+  vital 18, -4), not with a cost. Its tooltip (text 383170) says "Consumes up
+  to 4 Actuators", Core Damage's (532974) "Consuming an Actuator grants an
+  Empower", so the drain fires proc trigger 103 as a paid cost does, when there
+  was an Actuator to take. One cast gives one stack however many it takes, as
+  for a cost of two: whether each Actuator counted is not
+  known. It does not ask for Fissure's refund. Where: `spell/caster.ex`
+  `actuator_drain_action/3` and `zone/instance.ex`. Status: derived (the event), designed (one stack a cast).
+- **ForcedMove kinds (dataBits00):** 0, 3 along the caster's facing; 1 the
+  caster backwards; 4, 12 away (the caster backwards, others away from the
+  caster); 9, 10 to the primary target (the caster) or pulled to the caster
+  (others); 8, 13 pulled; 6, 7, 11, 14, 15 are left to a player's own client
+  (Trampolines lift any player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
-  designed (from how the tables use the kinds).
+  designed (from how the tables use the kinds); kind 1 derived: the client's
+  test spells 1120 (kind 0) and 1121 (kind 1) are named "Self Blink Forwards"
+  and "Self Blink Backwards", and the Medic's Restrictor (kind 1, 12 m) reads
+  "Blink backward" (GitHub #2911).
+- **The field Restrictor leaves behind (Spell4Base 22866):** it is laid where
+  the Medic stood and faced before the blink and stays there for the spell's
+  duration (4 s at the first rank, 0.25 s more with each rank, 6 s at the last), with its positional unit
+  16623. At each tick (every 0.5 s, the first at once, none at the end) its
+  Proxy row casts the Snare (2 s) at up to ten foes then in the field, so a foe
+  that walks in is snared and one that walks out is no longer refreshed.
+  Crowd control on the Medic leaves the field standing; death or leaving the
+  zone ends it. The later ticks send no ServerSpellGo for the field itself.
+  Where: `spell/caster.ex` `@laid_fields`, `field_step/2`, `interrupt_controlled/4`.
+  Status: derived (duration, tick, area, Snare and target limit from the client's
+  tables, "Blink backward and leave behind a field" from its text); designed
+  (the first tick at once, what ends it, and the quiet ticks).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
   Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
   PositionSwitch, Interrupt, Subdue) uses interrupt armor and is blocked while
@@ -1600,6 +1696,15 @@ Within each area the most gameplay-relevant entries come first.
   Where: `spell/interrupt_armor.ex` `points/1`, `hit/3`. Status: derived (the
   count, and 0 for those two states), designed (0 for the others, -1 and the
   overflow).
+- **Each cast of a stacking interrupt armor spell adds its points.** Stack
+  group 1756 (cap 999) holds the three such spells: 76766, 76767 and 79875. A
+  repeated cast adds to what the same caster's earlier casts have left, a
+  spent point stays spent, and all points then last for the newest cast's
+  duration. Basis: Phantasmal Armor casts 76766 once, and twice from tier 4,
+  whose text (508465) is "Grant an additional Interrupt Armor"; the shared
+  duration follows the stack rule above (a reapplication replaces the earlier
+  one) and is our choice. Where: `spell/auras.ex` `carry_interrupt_armor/3`.
+  Status: derived (the points add), designed (the shared duration).
 - **Interrupt armor recharges a point every InterruptArmor_RechargeTime
   (property 45) after the last point was taken, RechargeCount (46) points
   at a time; 5000 ms when the creature has no value** (CreatureLevel leaves
@@ -1631,7 +1736,15 @@ Within each area the most gameplay-relevant entries come first.
   effect doesn't check prerequisiteIdTargetApply (966 rows, many of
   unhandled types), and passing the target on more widely let the Ultimate
   Protogames' Elemental Master put on gated buffs. Where:
-  `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/3`. Status: designed.
+  `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/4`. Status: designed.
+- **A player's Proxy row aimed at the caster alone names the caster as its spell's
+  target** when every row of that spell aimed at the primary target is a Heal, a
+  UnitPropertyModifier or a ModifyInterruptArmor. Basis: the tooltips give those rows to
+  the caster (Decimate "gain a Defense for $(eff=113225.durationMS)s", Stim Drone
+  "Restore $(eff=86849.input0pct) health and grant a Boost to yourself"). A spell that does
+  anything else to its primary target keeps no target. Where: `spell/caster.ex`
+  `self_proxy?/4` `@self_support_effects`. Status: derived (the recipient), designed (the
+  limit to those three effect types).
 - **A ground-targeted cast goes off at the point the player placed**
   (Spell4TargetMechanics targetType 4: ClientMoveToCast, ClientCastObjectiveAbility and
   ClientItemUse carry it): its target-placed telegraphs (targetTypeFlags 0x2) are placed and
@@ -1783,7 +1896,9 @@ Within each area the most gameplay-relevant entries come first.
   Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
   owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
   Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
-  up. Prerequisite type 106 is read as "in the other unit's
+  up. A critical hit taken puts the probe where the Medic stands: Proxy row 147738 casts it at the
+  Medic, and its SummonTrap row names no other place (`spell/caster.ex` `@self_proxy_rows`). A Medic
+  still injured there is the first to use it. Prerequisite type 106 is read as "in the other unit's
   party" for these checks. It is read so for an aura's persistence too, with the aura's caster as the
   other unit: the Explorer's Safe Fall (57781 to 57783, Prerequisite 33469: out of combat and in the
   party) now stays on party members, where it went within 250 ms, and still leaves everyone else. No
@@ -2152,6 +2267,21 @@ Within each area the most gameplay-relevant entries come first.
   and is read so for these 45 rows only (GitHub #2911). Where:
   `spell/mental_boon.ex`, `spell/caster.ex` `round_caster/2` and
   `proxied_spell/1`. Status: derived (the client tables and the tooltip).
+- **Transfusion's one place goes to a hurt party member round the Medic, and
+  its cost is a loss of health, not a hit** (2026-12-24, GitHub #2911). The
+  area spell the AMP's tick casts (77769) places no telegraph and its
+  Spell4AoeTargetConstraints row (466: 1 unit, 15 m, the one missing the most
+  health) has an angle of 0, read here as the whole circle. The tooltip says
+  who is taken, "a party member within 15m who has less than 80% health": only
+  players of the Medic's group who meet the row's target prerequisite (11587,
+  which also takes exactly 80%) compete for the place. The transfer's heal
+  (147773) lasts while the Medic, not the ally, has 30% health (24396), and
+  its cost row 147780 takes the 0.25 Support Power its parameters name
+  ("Sacrifice 155 health"). The cost sets off no damage procs, as To the
+  Pain's drain does not. Where: `spell/transfusion.ex`, `spell/aoe_targets.ex`
+  `select/4`, `spell/caster.ex` `round_caster/2` and `periodic_tick/3`.
+  Status: derived (the client tables and the tooltip); that the cost is no hit
+  is designed.
 - **AggroImmune (Spell4Effects type 77):** while a player holds the aura, an
   idle creature does not start a fight with it. As with stealth, a fight under
   way goes on (the player stays on the threat lists it is on), and the holder
@@ -2843,6 +2973,21 @@ Within each area the most gameplay-relevant entries come first.
   buff is used by the cast and not by its hits, and the moment). Where:
   `spell/forced_action.ex` `used_next_crits/2`, `spell/caster.ex`. Status:
   derived, designed.
+- **Surgical's Empower makes every Gamma Rays and Triage crit** (issue 2911).
+  The Medic's Surgical counts casts with the aura 79283 and gives the Empower
+  79275 for 2 s on every second one (text 533151). Its two Proc rows are kept
+  apart by prerequisites 43687 and 43688 of type 280, which is read as type 59, a
+  count of an aura's stacks: 79283 below 1, and 79283 above 0. The client's own
+  case for 280 has not been read. The Empower's rows 212457 and 212458 name the
+  spell groups that crit, 745 and 746. No cast uses the Empower up, and the
+  rows' dataBits01 (100) is not counted. A cast crits when the Empower is up as
+  it goes off, so the cast that grants the Empower does not crit. A Triage heal
+  can be a certain critical hit; the ticks of a periodic heal cannot, as for
+  damage. Basis: derived (the count, the 2 s, the groups, the chance), designed
+  (the moment, dataBits01 not counted, no ticks). Where:
+  `spell/prerequisite.ex`, `spell/forced_action.ex` `group_crits/2`,
+  `spell/caster.ex`, `spell/damage_calculator.ex` `heal/4`. Status: derived,
+  designed.
 - **Crowd control in the combat log (CombatLogCCState) carries two values of
   ours.** An entry for a state that goes is sent with removed set and
   CCStateApplyRulesResult 10: the client's enum ends at 9
@@ -4383,6 +4528,17 @@ table or NF data has drop rates) and **to tune**.
   - T4" (76734), which nothing casts. Ours: when a rank 9 Triage finishes executing, the Medic casts 70662 with
   themselves as its target (`Spell.DesignedLinks`, `@self_links`). Status: designed, not checked in a client.
 
+- **Crisis Wave puts its fourth tier's listener on with the press** (2026-12-24, GitHub #2588, #2911). The tier text
+  (515302) is "Landing a Multi-Hit restores 1 Actuator" and prints row 220599 of 83461 (+1 Actuator). "Crisis Wave -
+  T4" (41385) casts that on a Multi-Heal (row 97524: trigger 253, spell group 497, which is Crisis Wave's ranks from
+  Tier 4 up, once in 500 ms, for 2 s), so one wave gives one Actuator however many units it Multi-Heals. No row of
+  Crisis Wave casts 41385; the one Proxy that does belongs to "[DEP] Medic - Crisis Wave - T4 - Proxy" (79430), which
+  nothing casts and which waits 1250 ms, the wave's cast time. Ours: a Medic's own press from tier index 5 up casts
+  41385 as the cast starts, so it is on before the heal lands (1250 ms and 133 to 167 ms of animation later; with
+  Barrier's instant wave the animation alone) and ends after it. A loadout change takes it off. Where:
+  `Spell.DesignedLinks.on_start/1`, `Spell.Procs` `@multi_heal_rows`. Status: client (spells, proc, amount, duration),
+  designed (the link and its moment), not checked in a client.
+
 - **Disruptive Module and Obstruct Vision cast their Tier 4 defenses** (2026-12-23, issue 2911). The tier texts name
   the spells and no Spell4Effects row casts either. Text 491707 reads row 179117 of "Engineer - Disruptive Module - T4
   Buff" (Spell4 70508): Shield Mitigation (property 175) +25% for 6 s, only in combat (Prerequisite 903). Text 491787
@@ -4393,6 +4549,22 @@ table or NF data has drop rates) and **to tune**.
   friendly creature or the Engineer's own bot in range can take one of the 4 places. Where: `Spell.DesignedLinks`
   `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
   links and their moment), not checked in a client.
+
+- **Triage builds its Actuator when it executes** (2026-12-24, GitHub #1054). The tooltips of all nine ranks (texts
+  195454, 514687-514694) end "and build $(eff=96818.data01rawint) Actuator". Row 96818 is the one effect of "Medic - Add 1
+  Power Core" (Spell4 42568: +1 to Resource1 on its caster), which no row of Triage casts. Ours: the Medic casts 42568 on
+  themselves when Triage finishes executing, whoever it heals and even when nobody was hurt; a refused press gives
+  nothing. It is not limited to combat: row 96818 has no combat prerequisite, unlike the Engineer's hidden Volatility
+  rows (903), and the tooltip names none. Where: `Spell.DesignedLinks`, `@links`. Status: client (the spell and the
+  amount), designed (the link and its moment), not checked in a client.
+- **Mortar Strike spends Overcharge and takes 2 s off its cooldown** (2026-12-24, issue 2911). Text 491672 (Tier 4):
+  under Overcharge (Spell4 77119) Mortar Strike is free "and the cooldown is reduced by" row 200534's 2 s. That row is
+  "Mortar Strike - Cooldown reduction" (77135), cast by row 200540 of "Mortar Strike - Remove Mortar Strike" (77128)
+  after 50 ms; 77128's other row (200516) takes Overcharge off. Both ask that the caster is under Overcharge
+  (Prerequisite 35923). No Spell4Effects row casts 77128. Ours: the Engineer casts it each time Mortar Strike executes,
+  from Tier 4 (tier index 5) up, after its cooldown has started. So Overcharge serves one Mortar Strike, and without it
+  the cast changes nothing. Where: `Spell.DesignedLinks` `on_finish/1`. Status: client (spells, condition, amount),
+  designed (the link and its moment), not checked in a client.
 
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
@@ -23954,7 +24126,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (`own_root?/4`). Status: established (the row and the tooltip), designed (that resilience does not shorten it); that
   the client holds the Medic in place is not checked in a client.
 - **The zone flies a player its own spell holds when a launch row falls due, along the launcher's facing, to
-  the ground.** A ForcedMove row of a player's activate spell (kind 0, 1 or 3, at least 5 m, `delayTime` above 0)
+  the ground.** A ForcedMove row of a player's activate spell (kind 0 or 3, at least 5 m, `delayTime` above 0)
   that falls due inside a timed CCState row aimed at the caster alone (`delayTime` to `delayTime` + `durationTime`) is
   not left to the client: the XAS Retrofitted Cannon's launch (Spell4Effects 108600: Disable 90878 from 100 to 7600 ms,
   launch at 7000 ms, `dataBits01` 200, `dataBits02` 250, 4000 ms, a 70 m arc) never moved the player in the client
@@ -24224,7 +24396,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   increased", Fusion Probe). Generic damage modifiers apply after armor and the damage-taken property, before
   the critical roll. Verified class rows for Ruin, Unsteady Miasma, Cheap Shot, Nano Spike, and Sigil of Recovery
   use their tooltip-backed direction and spell scope. Damage and eligible direct heals use those marks at impact
-  when the effect lands later. Nerve Induction's field membership, other unverified spell selectors, and the test
+  when the effect lands later. Nerve Induction's Tier 8 bonus (row 230911, x1.5) counts only for the spell group its
+  dataBits05 names, 783: Discharge, Collider, Atomize and Fissure, as text 768223 says ("now stacks but only
+  affects"). Each stack, up to its stack group's cap of 10, adds 50 percentage points; adding instead of compounding
+  is designed, a reading of the text's `pctAdd` as for Kinetic Rage. The damage dealt to the Medic (x0.8) does not
+  stack: the text gives that to the bonus alone. Where: `spell/aura_effects.ex` `@nerve_induction_bonus`,
+  `spell/auras.ex` `personal_mods/1`. Nerve Induction's field membership, other unverified spell selectors, and the test
   codes 9 and 13 still need separate rules. Status: derived from the tooltips. The placement in the damage order
   is designed.
 - **Elderoot Refuge aftermath** (2026-12-05). Once "Everything You Ever Wanted to Know" (8784) is achieved, the client
@@ -24456,8 +24633,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   the 44 items, among them all 21 of 9544, wait for Proc trigger 115: "When your shields are destroyed, deal ...
   damage to enemies" (82323, text 702684) and "... restore ... health to yourself and allies" (82325, text 702687).
   The zone reports it when a hit takes a player's shield from some to none, and the two discharges reach the units
-  within 10 m of the wearer (AoE constraints 388, `AoeTargets.starts_at_caster?/1`). These two and the Esper's
-  Feedback (57191) listen (`Spell.Procs`, `@shield_depleted_amps`). Known gap: the client's 50 other rows with this
+  within 10 m of the wearer (AoE constraints 388, `AoeTargets.starts_at_caster?/1`). These two, the Esper's
+  Feedback (57191) and the Defense of the Medic's Invigorating Shields (83298, "When your Shields are depleted,
+  restore ... health", text 732584) listen (`Spell.Procs`, `@shield_depleted_amps`). Known gap: the client's 49 other rows with this
   trigger are not read, among them the Stalker's Explosive Shields, older item specials (Resurgence, Counterlash,
   Recharge, Reflexive ...) and other AMPs. "Supercharged" (82314), "Transistor" (82318) and "Energized Restoration"
   (82336), on nine items, cost their wearer shield (effect type 138, DamageShields, 30 times the level budget by the

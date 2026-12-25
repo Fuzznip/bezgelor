@@ -113,8 +113,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Path.Settler
   alias BezgelorWorld.Spell.{CCResilience, InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
-  alias BezgelorWorld.Spell.{ForcedAction, PersonalSpellModifiers, SpellModification}
-  alias BezgelorWorld.Spell.ThreatControl
+  alias BezgelorWorld.Spell.{DesignedLinks, ForcedAction, PersonalSpellModifiers, SpellModification}
+  alias BezgelorWorld.Spell.{ThreatControl, Transfusion}
 
   # Scene states a script puts on its players until it takes them off: the client's own flavor
   # spells for a scripted scene. Hycrest's intro: "Transimulator Synchronization" (57750, the
@@ -991,6 +991,23 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(_type, _effect, _effect_id, _t, _index, _spell4, _caster, acc), do: acc
 
+  # Tier 8 Nerve Induction's bonus row (Spell4 88227) names the spell group 783 (dataBits05): Discharge,
+  # Collider, Atomize and Fissure, the four spells its tooltip lists (texts 767420, 767421). The bonus
+  # "now stacks" (text 768223), so the aura's stacks add to it (`Auras.personal_mods/1`).
+  @nerve_induction_bonus 230_911
+
+  defp generic_personal_modifier(%{id: @nerve_induction_bonus} = effect) do
+    %{
+      personal_mod: %{
+        code: effect.dataBits00,
+        multiplier: float(effect.dataBits02, 1.0),
+        at_impact: false,
+        group: effect.dataBits05,
+        stacking: true
+      }
+    }
+  end
+
   defp generic_personal_modifier(effect) do
     code = Map.get(effect, :dataBits00, 0)
     multiplier = float(Map.get(effect, :dataBits02, 0), 1.0)
@@ -1084,14 +1101,21 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # combat, as Spell Surge's buff goes below 25 Spell Power (36425).
   defp persistence(_effect, %{id: id}) when id in @scene_spells, do: []
 
+  # Transfusion's heal is on an ally and asks for the Medic's health: its ticks check it (`Transfusion.heals?/2`).
   defp persistence(effect, spell4) do
     row = BezgelorData.Store.get_spell4_aura(spell4.id)
 
+    # A passive its ability's channel holds (Meditate's 55281) ends with the channel, not by this row.
+    row_caster =
+      if DesignedLinks.while_channeling?(spell4.id),
+        do: 0,
+        else: Map.get(row, :prerequisiteIdCasterPersistence, 0)
+
     [
       Map.get(effect, :prerequisiteIdTargetPersistence, 0),
-      Map.get(effect, :prerequisiteIdCasterPersistence, 0),
+      if(Transfusion.caster_condition?(effect), do: 0, else: Map.get(effect, :prerequisiteIdCasterPersistence, 0)),
       Map.get(row, :prerequisiteIdTargetPersistence, 0),
-      Map.get(row, :prerequisiteIdCasterPersistence, 0)
+      row_caster
     ]
     |> Enum.filter(&(is_integer(&1) and &1 > 0))
     |> Enum.uniq()

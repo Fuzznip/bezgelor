@@ -112,9 +112,22 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Neutralize casts ("Neutralize - Cost Proxy", 82549, proxies it and nothing casts that). Cast on the
       caster when Neutralize executes; a second cast adds a stack.
 
+    * Triage (Spell4Base 16336, Medic; GitHub #1054): the tooltip of each of its nine ranks (195454,
+      514687-514694) ends "and build `$(eff=96818.data01rawint)` Actuator", the one effect of "Medic -
+      Add 1 Power Core" (Spell4 42568: VitalModifier +1 to Resource1 on its caster), which no row of
+      Triage casts (Atomize, 41496, has a Proxy row for it). Cast on the Medic when Triage executes,
+      whoever it heals. The Engineer's rows above need combat (prerequisite 903); 96818 does not.
+
     * Tier 8 Whirlwind (Spell4 48302, Warrior, issue 2911). Text 516891 links
       the opening damage (127215) and pull to 53597, which no row casts.
       Cast it once around the caster at the first pulse (`on_cast/1`).
+
+    * Meditate (Spell4Base 19028, Esper, issues 1122 and 2911): from Tier 4 its tooltips say "Damage taken
+      while channeling reduced by `$(eff=131893.data02pctSub)`", a row of "Esper - Meditate - T4 Damage
+      Reduction" (Spell4 55281: properties 159-161 times 0.5, 5 s), which no row casts. Cast on the caster
+      with its press (`on_start/1`) and taken off when the channel ends, however it ends
+      (`while_channeling/1`): the row's 5 s outlast the 2 s channel of Tier 8 and any interrupted one.
+      Its own caster persistence is not asked (`while_channeling?/1`).
 
     * Regenerative Pulse (Spell4Base 23959, surged 31034, Spellslinger, issue 2911) from Tier 4 and
       at Tier 8. Text 506197: "Cooldown is only triggered if `$(spell=39646)` is cast a second time
@@ -163,6 +176,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Mortar Strike (Spell4Base 25739, Engineer, issue 2911) from displayed Tier 4 up: text 491672,
+      under Overcharge (77119) it is free "and the cooldown is reduced by
+      `$(eff=200534.data03msfabs)`s", the row of "Mortar Strike - Cooldown reduction" (77135).
+      "Mortar Strike - Remove Mortar Strike" (77128) takes Overcharge off and casts 77135 50 ms later,
+      both only while the caster is under Overcharge (Prerequisite 35923), and no row casts 77128.
+      Cast on the caster when the ability executes, after its cooldown has started.
+
+    * Tier 8 Flash Freeze (Spell4 48899, Spellslinger, issue 2911): text 506217 says "When the Root
+      ends foes are Snared by `$(cc=141304.dataFloat00pct)` for `$(eff=141304.durationMS)`s", the one
+      row of "Spellslinger - Flash Freeze - Snare" (58814), which no row casts. Cast by the
+      Spellslinger at the foe when that tier's Root (49493) ends, by its time or early (`on_end/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -174,6 +199,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @links %{
     22522 => [42148],
     25951 => [78061],
+    # Triage's Actuator (moduledoc).
+    16336 => [42568],
     # Neutralize's Suit Power cost debuff (moduledoc).
     23218 => [58664]
   }
@@ -189,14 +216,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
-  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Regenerative Pulse, Quick Draw (both normal and surged), Disruptive Module and Mortar Strike:
+  # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
     27_638 => [{9, 70_264}],
     52_215 => [{9, 70_264}],
-    26_010 => [{5, 70_508}]
+    26_010 => [{5, 70_508}],
+    25_739 => [{5, 77_128}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
@@ -384,7 +412,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def on_expire(_aura), do: []
 
-  # -- the Spellslinger's tier passives ------------------------------------------------------
+  # An aura (Spell4) => what its end casts at the unit that held it: the Root of Tier 8 Flash Freeze
+  # => its Snare (see the moduledoc).
+  @end_links %{49_493 => [58_814]}
+
+  @doc """
+  Spell4 ids the caster of `aura` casts at the unit that held it when it ends, by its time or early.
+  Which endings count is designed (docs/design/designed-values.md, `Zone.Instance`).
+  """
+  @spec on_end(map()) :: [non_neg_integer()]
+  def on_end(%{spell4_id: id}), do: Map.get(@end_links, id, [])
+
+  # -- the tier passives of a press ----------------------------------------------------------
 
   # Spell4Base of an ability's first press (normal and surged) => `{tier index, holder}`: the
   # holder spell goes on with a cast of that tier index or a higher one (5 is the displayed
@@ -398,20 +437,51 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     53_001 => [{5, 77_240}],
     # True Shot: 77226 (a hit casts 77172: True Power 77171, then 77173, +15 Spell Power).
     21_650 => [{5, 77_226}],
-    21_677 => [{5, 77_226}]
+    21_677 => [{5, 77_226}],
+    # Meditate: 55281 (damage taken halved while it channels, `while_channeling/1`).
+    19_028 => [{5, 55_281}],
+    # The Medic's Crisis Wave (GitHub #2588): 41385 (a Multi-Heal of the wave casts 83461, +1 Actuator).
+    25_579 => [{5, 41_385}],
+    # The Medic's Collider: 79737 (a hit casts 79729, a stack of Residual Energy; two build an Actuator).
+    47_793 => [{5, 79_737}]
   }
+
+  # Those that last only while the ability channels (their tooltips say "while channeling").
+  @while_channeling [55_281]
+
+  @doc """
+  The passives of `on_start/1` that end with the ability's channel, whether it runs to its last
+  pulse or is stopped or interrupted before (`Spell.Caster`).
+  """
+  @spec while_channeling(map()) :: [non_neg_integer()]
+  def while_channeling(spell4), do: Enum.filter(on_start(spell4), &while_channeling?/1)
+
+  @doc """
+  Is Spell4 `id` a passive that lasts while its ability channels (`while_channeling/1`)? The channel
+  holds it, not the caster persistence of its own Spell4 row: 55281's (prerequisite 43670, type 191
+  equal to 0) asks for a caster that casts nothing, which fails for the whole channel.
+  """
+  @spec while_channeling?(non_neg_integer()) :: boolean()
+  def while_channeling?(id), do: id in @while_channeling
 
   @doc """
   Spell4 ids to cast on the caster with its own press of an ability, as the cast starts (a
   Multiphase ability, Arcane Missiles: as its first phase runs): the passives of the
-  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8. Each is a spell
-  with a Proc row for the ability's own damage, and no client row casts it. `root` is the spell of
+  Spellslinger's Arcane Missiles, Rapid Fire and True Shot at Tier 4 and Tier 8, each a spell
+  with a Proc row for the ability's own damage, that of the Medic's Collider at Tier 4 (79737,
+  "Medic - Collider - T4 - Residual Energy"; tooltip text 575288), and the damage reduction of the
+  Esper's Meditate at Tier 4. No client row casts them. `root` is the spell of
   the ability's first press, which carries the tier: a later tap (Rapid Fire, True Shot) is a
   spell of its own whose tier index is not the ability's.
 
-  The holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
-  2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
-  action set. Designed (docs/design/designed-values.md).
+  The Spellslinger's and Collider's holders last 1 to 8 s, as long as the ability's cast and tap window (True
+  Shot: 8000 ms, its 2000 ms cast and the 6000 ms window of Tier 8; Collider: 1000 ms, its hits at 200 and
+  533 ms), so they go on with each press and not once with the action set. Designed (docs/design/designed-values.md).
+
+  The Medic's Crisis Wave from Tier 4 up too: "Landing a Multi-Hit restores 1 Actuator" (text 515302)
+  prints row 220599 of 83461, which "Crisis Wave - T4" (41385) casts on a Multi-Heal of group 497, the
+  wave's own ranks from Tier 4 up. Only a deprecated proxy (79430) casts 41385. It lasts 2 s and the
+  wave takes 1.25 s, so it goes on with the press, before the heal it listens for.
   """
   @spec on_start(map() | nil) :: [non_neg_integer()]
   def on_start(%{base_spell_id: base} = root),
@@ -548,7 +618,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++
+        Map.get(@end_links, Map.get(spell4, :id), []) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 

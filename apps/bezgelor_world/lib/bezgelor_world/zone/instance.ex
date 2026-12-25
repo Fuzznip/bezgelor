@@ -5401,6 +5401,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:cast_executed, _}), do: true
   defp state_action?({:cast_landed, _, _}), do: true
   defp state_action?({:actuators_spent, _}), do: true
+  defp state_action?({:actuators_consumed, _}), do: true
   defp state_action?({:quest_advance_step, _, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
@@ -5633,6 +5634,12 @@ defmodule BezgelorWorld.Zone.Instance do
     |> fire_player_procs(guid, :cast_any, guid, source: source)
     |> fire_player_procs(guid, :spell_used, guid, source: source)
     |> fire_player_procs(guid, :ability_used, guid, source: source)
+  end
+
+  # Recharge took its Actuators by an effect row. Fissure's refund stays with the paid costs below.
+  defp apply_state_action(state, guid, {:actuators_consumed, spell4_id}) do
+    source = %{spell4_id: spell4_id, root_spell4_id: spell4_id}
+    fire_player_procs(state, guid, :actuators_consumed, guid, source: source)
   end
 
   defp apply_state_action(state, guid, {:actuators_spent, spell4_id}) do
@@ -7132,6 +7139,7 @@ defmodule BezgelorWorld.Zone.Instance do
       state
       |> run_periodic_auras(now)
       |> then(&%{&1 | zone_creatures: Creatures.expire_auras(&1.zone_creatures, now)})
+      |> creature_auras_ended()
 
     t5 = TickPhases.now_us()
 
@@ -7562,6 +7570,10 @@ defmodule BezgelorWorld.Zone.Instance do
             {:vital_share, _target, _vital, _share} = action, state ->
               apply_state_action(state, aura.caster_guid, action)
 
+            # The health a player's own spell takes is no hit, as a drain is not.
+            {:health_cost, target, amount}, state ->
+              damage_player(state, target, amount, target, 0, :vital_drain)
+
             {:heal_shield, _target, _amount} = action, state ->
               aura_action(state, aura.caster_guid, action)
 
@@ -7952,6 +7964,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # 197). After the interrupt above, which would otherwise stop the casts these procs start.
     state = Enum.reduce(Map.get(changes, :events, []), state, &cc_procs(&2, guid, &1))
     state = Enum.reduce(Map.get(changes, :events, []), state, &expiry_casts(&2, guid, &1))
+    state = Enum.reduce(Map.get(changes, :events, []), state, &end_casts(&2, guid, &1))
     state = absorbs_ended(state, guid, Map.get(changes, :events, []))
     aura_ended_procs(state, guid, Map.get(changes, :events, []))
   end
@@ -8014,6 +8027,45 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp expiry_casts(state, _guid, _event), do: state
+
+  # An aura on `guid` ended, by its time or taken off early: its caster casts what the tooltip promises
+  # "when" it "ends" at the unit that held it (`DesignedLinks.on_end/1`, Tier 8 Flash Freeze's Snare). One
+  # its caster renewed has not ended, and a dead holder gets nothing. A caster who is dead or gone casts
+  # nothing.
+  defp end_casts(state, guid, {:removed, aura, reason}) when reason not in [:replaced, :death] do
+    case DesignedLinks.on_end(aura) do
+      [] ->
+        state
+
+      spells ->
+        if living_player?(state, guid),
+          do: cast_at_holder(state, guid, aura, spells),
+          else: state
+    end
+  end
+
+  defp end_casts(state, _guid, _event), do: state
+
+  # The same for creatures, whose aura changes `Creatures` makes.
+  defp creature_auras_ended(state) do
+    {ended, creatures} = Creatures.take_ended_auras(state.zone_creatures)
+
+    Enum.reduce(ended, %{state | zone_creatures: creatures}, fn {guid, aura}, state ->
+      case state.zone_creatures.creatures[guid] do
+        %{ai: %{state: ai}} when ai not in [:dead, :evade] ->
+          cast_at_holder(state, guid, aura, DesignedLinks.on_end(aura))
+
+        _ ->
+          state
+      end
+    end)
+  end
+
+  defp cast_at_holder(state, guid, aura, spells) do
+    Enum.reduce(spells, state, fn spell4_id, state ->
+      cast_for(state, aura.caster_guid, %{spell4_id: spell4_id, target_id: guid}, now())
+    end)
+  end
 
   # A crowd control on `guid` was taken off before its time (a Tether's anchor destroyed, a Subdue's
   # weapon recovered, a script's release): the cast that applied it stops when it is still running and
@@ -8533,7 +8585,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     {state, stopped} =
       update_caster_actions(state, guid, fn caster, unit ->
-        Caster.interrupt(caster, @cast_result_cc_interrupt, unit, now())
+        Caster.interrupt_controlled(caster, @cast_result_cc_interrupt, unit, now())
       end)
 
     if seen? and is_integer(by) and by != guid and stopped not in [nil, []] do
@@ -8780,11 +8832,12 @@ defmodule BezgelorWorld.Zone.Instance do
           target,
           &PlayerAuras.remove(&1, target, selector, reason, opts)
         ),
-      else: %{
-        state
-        | zone_creatures:
-            Creatures.remove_auras(state.zone_creatures, target, selector, reason, opts)
-      }
+      else:
+        creature_auras_ended(%{
+          state
+          | zone_creatures:
+              Creatures.remove_auras(state.zone_creatures, target, selector, reason, opts)
+        })
   end
 
   # An interrupting CC met interrupt armor: its points go (as many as are left; none for a row that
@@ -10419,6 +10472,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:forced_deflects, BezgelorWorld.Spell.ForcedAction.deflects(own_auras, at))
     # "Your next Rive is a guaranteed critical hit" (`Spell.Caster` `execute/5`).
     |> Map.put(:next_crits, BezgelorWorld.Spell.ForcedAction.next_crits(own_auras, at))
+    # The spell groups that crit while Surgical's Empower lasts.
+    |> Map.put(:group_crits, BezgelorWorld.Spell.ForcedAction.group_crits(own_auras, at))
     |> Map.put(
       :runic_stationary?,
       BezgelorWorld.Spell.RunicHealing.stationary?(info[:runic_moved_at], at)
@@ -11235,6 +11290,8 @@ defmodule BezgelorWorld.Zone.Instance do
       players: fn ->
         for {guid, info} <- state.player_info, %Entity{} = entity <- [Map.get(state.entities, guid)], do: combat_unit(entity, info)
       end,
+      # Are two players of the zone in one group (Spell.Transfusion)?
+      same_group?: &same_group?(state, &1, &2),
       units_near: fn position, radius ->
         creatures =
           state.zone_creatures

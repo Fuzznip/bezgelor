@@ -367,7 +367,11 @@
       ],
       "hypotheses": [],
       "next_experiment": "",
-      "special_cases": []
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@delay_is_first_tick",
+         "ids": [60755], "issue": "#2911",
+         "reason": "Attrition's counter 60755 (delayTime and tickTime 60 s) lands with its cast, so its delay is the wait for its first tick: the tooltip gives the buff after 60 s of combat, and the AMP starts the counter only while it is not on (Prerequisite 31395)."}
+      ]
     },
     "threatMultiplier": {
       "name": "threatMultiplier",
@@ -1599,6 +1603,13 @@
           "ids": [210352],
           "issue": "#618",
           "reason": "Build 16042 tooltip 679906 specifies five Kinetic Energy per Kinetic Rage stack per tick. The child uses the current caster-specific application count."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@cost_row",
+          "ids": [147780],
+          "issue": "#2911",
+          "reason": "Transfusion's cost has no dataBits01 or dataBits05: its amount is its parameter alone (-0.25 Support Power), the tooltip's \"Sacrifice $(spell=60902.lasData00sdmg) health\". The other rows with parameters are not read this way without evidence for theirs."
         }
       ],
       "next_experiment": "Read the 1004 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -3444,7 +3455,15 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@heal_row",
+          "ids": [147773],
+          "issue": "#2911",
+          "reason": "Transfusion's heal is held by its caster persistence prerequisite 24396 (health at least 30%), which is the Medic's (tooltip 534308: \"while you have more than 30% health\"). It is asked of the Medic at each heal tick, not of the healed ally."
+        }
+      ],
       "next_experiment": "Read the 683 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
@@ -4269,6 +4288,7 @@
         "apps/bezgelor_world/test/combat/decimate_deflect_test.exs",
         "apps/bezgelor_world/test/combat/fissure_refund_test.exs",
         "apps/bezgelor_world/test/combat/multi_heal_dual_shock_test.exs",
+        "apps/bezgelor_world/test/combat/crisis_wave_multi_heal_test.exs",
         "apps/bezgelor_world/test/combat/affinity_heal_taken_test.exs",
         "apps/bezgelor_world/test/combat/telegraph_rows_test.exs",
         "apps/bezgelor_world/test/pvp/combat_state_zone_test.exs",
@@ -4312,8 +4332,8 @@
          "ids": [46707, 58450], "issue": "#708",
          "reason": "Filter only the always-present Warrior and Engineer On Start Glance listeners, leaving other effects eligible under the generic trigger."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@multi_heal_rows",
-         "ids": [141665, 141551], "issue": "#708",
-         "reason": "Direct Multi-Heals feed Dual Shock readiness and Armor Coating. Both require spell group 248; Dual Shock checks the active bar, and Armor Coating targets the healed unit."},
+         "ids": [141665, 141551, 97524], "issue": "#708",
+         "reason": "Direct Multi-Heals feed Dual Shock readiness and Armor Coating. Both require spell group 248; Dual Shock checks the active bar, and Armor Coating targets the healed unit. Crisis Wave's Tier 4 listener (97524, group 497: its own ranks) refunds an Actuator (#2588)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "defp enabled?(%{spell4_id: 70_634}",
          "ids": [70634, 179699], "issue": "#708",
          "reason": "Enable only the Stalker On Start listener for Decimate's incoming deflect cooldown reset."},
@@ -4399,11 +4419,11 @@
          "ids": [43207], "issue": "#2590",
          "reason": "Proc trigger 50 (took a critical direct hit) is read for Reflexive Actions, \"Taking critical damage restores ... Dash Token\"."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@shield_depleted_amps",
-         "ids": [57191, 82323, 82325], "issue": "#2590",
-         "reason": "Proc trigger 115 (a hit took the last shield) is read for the Esper's Feedback, \"When your shields become depleted\", and for the item specials Volatile Discharge and Protective Discharge an imbuement gives, \"When your shields are destroyed\" (texts 702684, 702687)."},
+         "ids": [57191, 82323, 82325, 83298], "issue": "#2590",
+         "reason": "Proc trigger 115 (a hit took the last shield) is read for the Esper's Feedback, \"When your shields become depleted\", for the item specials Volatile Discharge and Protective Discharge an imbuement gives, \"When your shields are destroyed\" (texts 702684, 702687), and for the Defense the Medic's Invigorating Shields gives, \"When your Shields are depleted, restore ... health\" (text 732584)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@actuators_consumed_amps",
-         "ids": [58882], "issue": "#2590",
-         "reason": "Proc trigger 103 (spent the class resource) is read for Core Damage, \"Consuming an Actuator grants an Empower\"."},
+         "ids": [58882, 58919], "issue": "#2590",
+         "reason": "Proc trigger 103 (spent the class resource) is read for Core Damage, \"Consuming an Actuator grants an Empower\", and Running on Empty, \"While at 0 Actuators ...\" (its row checks that none is left)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@killed_player_amps",
          "ids": [59014, 56655], "issue": "#2590",
          "reason": "Proc trigger 2 (killed a player) is read for Antigen Isolation and Headhunter, whose tooltips say so; the PvP item set stays off."},
@@ -4425,6 +4445,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@self_proxy_bases",
          "ids": [28614, 22861, 179953, 70663], "issue": "#2588",
          "reason": "Personal Defense Unit and Restrictor (Tier 8 row 179953 casting 70663) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@laid_fields",
+         "ids": [22866], "issue": "#2911",
+         "reason": "Restrictor's field (38287 and its ranks) is laid where the Medic stood before the blink, and its periodic Proxy row casts the Snare at the foes in it at each tick (text 306769, \"leave behind a field\"); other spells with a periodic Proxy are not shown to be fields laid this way."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex", "match": "@self_links",
          "ids": [60002, 70662], "issue": "#2588",
          "reason": "Triage Tier 8 (60002) grants the Efficiency of 70662 per its tier text; no live row casts 70662 (only the deprecated 76734 does), so it is cast with the caster as its target (designed)."},
@@ -6156,9 +6179,17 @@
         "apps/bezgelor_world/test/spell/forced_action_test.exs",
         "apps/bezgelor_world/test/combat/sentinel_deflect_test.exs",
         "apps/bezgelor_world/test/combat/rive_guaranteed_crit_test.exs",
+        "apps/bezgelor_world/test/combat/amp_surgical_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
+          "match": "@surgical_rows",
+          "ids": [212457, 212458],
+          "issue": "#2911",
+          "reason": "Build 16042 text 533151: Gamma Rays and Triage have a 100% chance to critically hit while Surgical's Empower lasts (2 s). dataBits04 2 and dataBits05 name the spell groups 745 and 746. No cast uses the buff up (dataBits01 is 100)."
+        },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
           "match": "146_910",
@@ -6506,10 +6537,25 @@
           77240,
           21650,
           21677,
-          77226
+          77226,
+          19028,
+          55281,
+          25579,
+          41385,
+          47793,
+          79737
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire and True Shot put on the Tier 4 and Tier 8 passives that no client row casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave and Collider put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@while_channeling",
+          "ids": [
+            55281
+          ],
+          "issue": "#2911",
+          "reason": "Meditate's Tier 4 damage reduction (55281) lasts 5 s but ends with the channel, which only its tooltips say (\"Damage taken while channeling\"); the Spellslinger's passives outlast their casts, so the rule needs the spell named. Its own caster persistence (43670: type 191 equal to 0, casting nothing) is not asked, as it fails for the whole channel"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
@@ -6546,10 +6592,12 @@
           "match": "@links",
           "ids": [
             26468,
-            25951
+            25951,
+            16336,
+            42568
           ],
           "issue": "#238",
-          "reason": "Pulse Blast and Volatile Injection cast spells only their tooltips name (42148, 78061); a rule casting a tooltip's unreachable effects would replace the list"
+          "reason": "Pulse Blast, Volatile Injection and Triage cast spells only their tooltips name (42148, 78061, 42568); a rule casting a tooltip's unreachable effects would replace the list"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
@@ -6615,6 +6663,16 @@
           ],
           "issue": "#2911",
           "reason": "Personal Defense Unit's Defense (28664) casts its Absorb (32714) of the same tier when it runs out, which only its tooltips say (419979, 490219-490226); no live row casts it, so a rule would need the client's link between the two"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@end_links",
+          "ids": [
+            49493,
+            58814
+          ],
+          "issue": "#2911",
+          "reason": "The Root of Tier 8 Flash Freeze (49493) casts its Snare (58814) at the foe when it ends, which only its tooltip says (506217); no client row casts the Snare, so a rule would need the client's link between the two"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
@@ -6843,6 +6901,13 @@
           "match": "@area_rows",
           "issue": "#2911",
           "reason": "Mental Boon's 45 area rows (76609, 76778 to 76781, 133538 to 133577) have no tickTime and their spell in dataBits01 alone; the tooltip and the spells' labels settle what they cast. 136 other rows have that shape, and a rule for all of them would need evidence for theirs."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",
+          "match": "@area_spell",
+          "ids": [77769, 203516],
+          "issue": "#2911",
+          "reason": "Transfusion's area spell has no telegraph and an AoE angle of 0, and its one place is for \"a party member within 15m who has less than 80% health\" (tooltip 534308): it is the circle round the Medic, and the row's target prerequisite and the group are asked before the place is given."
         }
       ],
       "next_experiment": "Read the 111 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",

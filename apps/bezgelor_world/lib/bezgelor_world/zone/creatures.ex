@@ -20,7 +20,15 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorData.Store
   alias BezgelorProtocol.{CreatureMovement, CreatureView}
   alias BezgelorWorld.{CreatureViewers, WorldManager}
-  alias BezgelorWorld.Spell.{AuraPackets, Auras, DiminishingReturns, InterruptArmor}
+
+  alias BezgelorWorld.Spell.{
+    AuraPackets,
+    Auras,
+    DesignedLinks,
+    DiminishingReturns,
+    InterruptArmor
+  }
+
   alias BezgelorWorld.Zone.{
     CorpseFall,
     CreatureActivity,
@@ -59,10 +67,14 @@ defmodule BezgelorWorld.Zone.Creatures do
   #
   # `by_creature` is the units of each creature, creature_id => %{guid => true} (`units_by_creature/1`), kept by
   # put/2 and drop/2 from the first spawn on, or nil in a struct not made by new/1.
+  #
+  # `ended_auras` are the auras whose end casts a spell (`DesignedLinks.on_end/1`), newest first, until the zone
+  # takes them (`take_ended_auras/1`): `{guid, aura}`.
   defstruct world_id: nil,
             creatures: %{},
             loaded: false,
             aura_holders: MapSet.new(),
+            ended_auras: [],
             grid: nil,
             grid_cells: %{},
             grid_mobile: %{},
@@ -1919,11 +1931,38 @@ defmodule BezgelorWorld.Zone.Creatures do
       %{auras: auras} = c when map_size(auras) > 0 ->
         {auras, events} = Auras.remove(auras, selector, reason, opts)
         announce(c, events, auras)
-        put(cs, Map.put(c, :auras, auras)) |> recharge_armor_after_cc(guid, events)
+
+        put(cs, Map.put(c, :auras, auras))
+        |> recharge_armor_after_cc(guid, events)
+        |> note_ended(guid, events)
 
       _ ->
         cs
     end
+  end
+
+  @doc """
+  The auras that ended on creatures, by their time or taken off, since the last call and whose end casts
+  a spell (`Spell.DesignedLinks.on_end/1`), oldest first: `{[{creature_guid, aura}], creatures}`. Not
+  one its caster renewed, nor one that ended with its holder's death, nor one cleared as its holder
+  evaded or gave up the fight (`evaded/2`).
+  """
+  @spec take_ended_auras(t()) :: {[{non_neg_integer(), map()}], t()}
+  def take_ended_auras(%__MODULE__{ended_auras: []} = cs), do: {[], cs}
+
+  def take_ended_auras(%__MODULE__{ended_auras: ended} = cs),
+    do: {Enum.reverse(ended), %{cs | ended_auras: []}}
+
+  defp note_ended(cs, guid, events) do
+    Enum.reduce(events, cs, fn
+      {:removed, aura, _reason}, cs ->
+        if DesignedLinks.on_end(aura) == [],
+          do: cs,
+          else: %{cs | ended_auras: [{guid, aura} | cs.ended_auras]}
+
+      _event, cs ->
+        cs
+    end)
   end
 
   @doc "A creature's auras (a `Spell.Auras` container)."
@@ -1966,7 +2005,11 @@ defmodule BezgelorWorld.Zone.Creatures do
               cs
             else
               announce(c, events, auras)
-              cs |> put(Map.put(c, :auras, auras)) |> recharge_armor_after_cc(guid, events)
+
+              cs
+              |> put(Map.put(c, :auras, auras))
+              |> recharge_armor_after_cc(guid, events)
+              |> note_ended(guid, events)
             end
 
           if auras == %{},
