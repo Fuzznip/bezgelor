@@ -95,7 +95,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroJoTest do
       assert jo_usable?(zone, player)
     end
 
-    test "control: the other searches keep their places; only 4421, 4420 (the Biomatics Chamber 4622), 4430 and 4443 (the Creche 4623) are done by their zones" do
+    test "control: only 4421, 4420, 4430 and 4443 are done by their zones" do
       d = BezgelorWorld.PublicEvent.Definitions.get(@event)
 
       assert d.enter_zones == %{
