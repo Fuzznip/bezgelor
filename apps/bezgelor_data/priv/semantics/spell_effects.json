@@ -6657,6 +6657,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@while_channeling",
+          "ids": [
+            26061,
+            79268
+          ],
+          "issue": "#2911",
+          "reason": "Tier 8 Quantum Cascade holds its Empower (79268, until removed) while the channel runs, as its tooltip (514901) says; no client row casts it, so a rule would need the client's link from a channel to its buff"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@channel_end_buffs",
           "ids": [
             32921,

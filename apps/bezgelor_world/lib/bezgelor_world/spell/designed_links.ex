@@ -429,6 +429,26 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   defp from_tier(links, base, tier),
     do: for({from, spell4_id} <- Map.get(links, base, []), tier >= from, do: spell4_id)
 
+  # -- a buff held while channeling ----------------------------------------------------------
+
+  # Spell4Base of a channel => `{tier index, buff}`: on from that tier index up (9 is Tier 8).
+  @while_channeling %{26_061 => [{9, 79_268}]}
+
+  @doc """
+  Spell4 ids on the caster for as long as its own cast of a Multiphase channel runs. Quantum Cascade at
+  Tier 8 (issue 2911), text 514901: "grants an Empower while channeling. $(spell=79268.cTooltip)".
+  79268, "Medic - Quantum Cascade - T8 Buff", is three rows on its caster (+3% damage dealt) that last
+  until removed, and no client row casts it. "T8 Removal" (69428) force-removes its Spell4Base (row
+  208409); only the deprecated counter (60094) casts that. `Spell.Caster` puts the buff on with the
+  channel's first phase and takes it off when the channel ends, however it ends. Designed
+  (docs/design/designed-values.md): the link and the two moments.
+  """
+  @spec while_channeling(map()) :: [non_neg_integer()]
+  def while_channeling(spell4) do
+    tier = Map.get(spell4, :tier_index) || 1
+    from_tier(@while_channeling, Map.get(spell4, :base_spell_id), tier)
+  end
+
   # -- False Retreat's marker ---------------------------------------------------------------
 
   # The second press of False Retreat, "Return" (Spell4Base 23592), and the marker the first
@@ -548,6 +568,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
+        while_channeling(spell4) ++
         on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------

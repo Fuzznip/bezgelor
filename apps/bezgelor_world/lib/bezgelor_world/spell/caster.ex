@@ -750,6 +750,34 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp launch_passives(_cast, _spell4, _index, _unit), do: []
 
+  # The buffs a player's own Multiphase channel holds on them while it runs
+  # (`DesignedLinks.while_channeling/1`, Quantum Cascade's Tier 8 Empower), as `{guid, spell4_id}`.
+  defp held_buffs(spell4, request, kind, unit) do
+    if kind == :multiphase and user_initiated?(request) and Map.get(unit, :type) == :player,
+      do: for(id <- DesignedLinks.while_channeling(spell4), do: {unit.guid, id}),
+      else: []
+  end
+
+  # They go on with its first phase. `while_cast` names the channel: one that stopped before the
+  # buff's own execution came round gives none (`execute/5`).
+  defp launch_held_buffs(%{held_buffs: buffs}, 0, cast_id),
+    do: for({guid, id} <- buffs, do: %{spell4_id: id, target_id: guid, while_cast: cast_id})
+
+  defp launch_held_buffs(_cast, _index, _cast_id), do: []
+
+  # And come off when it ends, at its last phase or before (at each place `field_unit_gone/1` is), with
+  # the cast already out of `caster.pending`. A buff another pending cast holds stays: a last phase that
+  # runs late can overlap the next press, whose buff replaces this one's (one per spell and caster).
+  defp held_buffs_gone(caster, %{held_buffs: [_ | _] = buffs}) do
+    still_held = for {_id, %{held_buffs: held}} <- caster.pending, buff <- held, do: buff
+
+    for {guid, id} = buff <- buffs,
+        buff not in still_held,
+        do: {:remove_auras, guid, {:spell4, id}, :removed, []}
+  end
+
+  defp held_buffs_gone(_caster, _cast), do: []
+
   defp deferred_prerequisite(request, unit) do
     case Map.get(request, :caster_prerequisite, 0) do
       id when is_integer(id) and id > 0 ->
@@ -1582,6 +1610,16 @@ defmodule BezgelorWorld.Spell.Caster do
           {caster, []}
         end
 
+      # A buff held by a channel (`held_buffs/4`) that stopped before the buff went on.
+      %{while_cast: channel} = cast
+      when is_integer(channel) and not is_map_key(caster.pending, channel) ->
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(cast_id, @cast_result_spell_cancelled, Map.get(unit, :guid))
+        )
+
       # A creature that died or gave up the fight (evading) while casting:
       # the cast goes with it, rather than landing from a corpse or on a
       # player it has leashed away from.
@@ -1740,7 +1778,7 @@ defmodule BezgelorWorld.Spell.Caster do
         Map.get(cast, :parent_cast_id)
       )
 
-    {caster, actions ++ release ++ field_unit_gone(cast)}
+    {caster, actions ++ release ++ field_unit_gone(cast) ++ held_buffs_gone(caster, cast)}
   end
 
   # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
@@ -2516,7 +2554,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # by the effect, which runs through the same loop (not
         # user-initiated, parented to this spell).
         {caster, proxy_actions, children} =
-          (launch_passives(cast, spell4, index, unit) ++ proxies ++ designed)
+          (launch_passives(cast, spell4, index, unit) ++
+             launch_held_buffs(cast, index, cast_id) ++ proxies ++ designed)
           # An Illusion's Removal that a later cast of Illusionary Blades has overtaken.
           |> Enum.reject(
             &BezgelorWorld.Spell.Illusion.early_removal?(Map.get(&1, :spell4_id), unit, now)
@@ -2631,7 +2670,8 @@ defmodule BezgelorWorld.Spell.Caster do
             # proxy of his cast, was taken down at its last execution, before the rock landed, a tester, 2026-12-11)
             Map.get(cast, :kind, :single) != :single and script_finish_hold(cast) == [] ->
               {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(ended)}
+              gone = field_unit_gone(ended) ++ held_buffs_gone(caster, ended)
+              {caster, [finish_packet(cast_id) | release] ++ gone}
 
             true ->
               schedule_finish(caster, cast_id, ended, spell4, effect_actions, children)
@@ -3591,7 +3631,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp release_parents(caster, casts, actions) do
     Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
       {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-      {caster, acc ++ release ++ field_unit_gone(cast)}
+      {caster, acc ++ release ++ field_unit_gone(cast) ++ held_buffs_gone(caster, cast)}
     end)
   end
 
@@ -4450,6 +4490,9 @@ defmodule BezgelorWorld.Spell.Caster do
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
       parent_cast_id: Map.get(request, :parent_cast_id),
+      # The buffs it holds on its caster while it runs, and the running cast that holds this one.
+      held_buffs: held_buffs(spell4, request, schedule.kind, unit),
+      while_cast: Map.get(request, :while_cast),
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
       origin_unit: Map.get(request, :origin_unit),

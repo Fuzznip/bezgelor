@@ -1006,6 +1006,17 @@ Within each area the most gameplay-relevant entries come first.
   `launch_passives/4`, `Zone.SpecHooks` `press_passives/1`. Status: client (spells, procs, amounts, durations),
   designed (the link, its moment and its end with a loadout change), not checked in a client.
 
+- **Quantum Cascade's Tier 8 Empower lasts as long as the channel** (2026-12-24, issue 2911). Text 514901: "The
+  second tick has no Actuator cost. In addition, grants an Empower while channeling." It names "Medic - Quantum
+  Cascade - T8 Buff" (Spell4 79268): rows 210355 to 210357, 3% more damage dealt, on the caster until removed. No
+  Spell4Effects row casts it. "T8 Removal" (69428, row 208409) force-removes it, and only a deprecated counter (60094)
+  casts that. Ours: a player's own press at tier index 9 puts the buff on with the channel's first phase, which has no
+  tick (the first tick is 500 ms later), and takes it off when the channel ends: after its last tick, or as soon as it
+  is stopped, interrupted or cannot pay a tick. When a late last tick overlaps the next press, the buff stays until
+  both channels have ended. So every tick has it, and so does anything else the Medic casts meanwhile. Where:
+  `BezgelorWorld.Spell.DesignedLinks.while_channeling/1`, `Spell.Caster` `held_buffs/4`. Status: client (spell,
+  amount, "while channeling"), designed (the link, the exact moments), not checked in a client.
+
 - **Quick Draw's Tier 4 Swiftness and Tier 8 Empower** (2026-12-23, issue 2911). Text 506142: "Each hit grants a
   Swiftness for $(eff=84403.durationMS)s", the row of "Quick Draw - Speed Buff" (Spell4 38940: 20% for 1 s). Text
   506143: "On channel end, grants an Empower for $(eff=177990.durationMS)s", a row of "Quick Draw - Damage Dealt
