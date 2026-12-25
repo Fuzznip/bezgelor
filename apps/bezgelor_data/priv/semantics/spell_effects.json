@@ -1617,7 +1617,7 @@
           "match": "@verified_stack_vital_ticks",
           "ids": [181092],
           "issue": "#2911",
-          "reason": "Text 574709 gives Invigorate's (70831) Suit Power per tick \"per stack\". The other periodic rows with a stack cap above 1 keep one application's amount."
+          "reason": "Text 574709 gives Invigorate's (70831, cast by Tier 8 Whiplash and Shred) Suit Power per tick \"per stack\". The other periodic rows with a stack cap above 1 keep one application's amount."
         }
       ],
       "next_experiment": "Read the 1004 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",

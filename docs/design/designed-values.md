@@ -1382,7 +1382,9 @@ Within each area the most gameplay-relevant entries come first.
   (59941) casts 70831 on its Stalker, whose periodic VitalModifier row 181092 gives 1 Suit Power every
   second for 5 s. Text 574709 says "per stack" and stack group 1537 has a cap of 2, so a tick gives 1 with
   one stack and 2 with two. Only this row is scaled: a stack cap alone does not say that a tick grows, and
-  the other periodic VitalModifier rows keep the amount of one application. One of them, 217328 (82564, Focus
+  the other periodic VitalModifier rows keep the amount of one application. Both hits of Tier 8 Shred (59236,
+  59244) cast 70831 on their Stalker too, by rows 181104 and 181105, so Shred builds the same two stacks.
+  One of the others, 217328 (82564, Focus
   for each active probe), has a "per stack" text too (711624); it is left out until its stacks are shown to
   follow the probes. Where: `spell/caster.ex` `@verified_stack_vital_ticks`. Status: client (row, text, cap).
 - **Whirlwind builds Empower on landed hits and does not consume it.** Tooltip

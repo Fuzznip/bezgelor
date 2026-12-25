@@ -7628,8 +7628,8 @@ defmodule BezgelorWorld.Spell.Caster do
   defp vital_modifier_stacks(_effect, _caster), do: 1
 
   # Periodic VitalModifier rows checked to give their amount for each stack. Invigorate (70831, Tier 8
-  # Whiplash): "Regenerating 1 Suit Power every 1s per stack" (text 574709). A stack cap alone does not say so:
-  # the other rows keep one application's amount (docs/design/designed-values.md).
+  # Whiplash and Shred): "Regenerating 1 Suit Power every 1s per stack" (text 574709). A stack cap alone does
+  # not say so: the other rows keep one application's amount (docs/design/designed-values.md).
   @verified_stack_vital_ticks [181_092]
   defp vital_tick_stacks(%{effect_id: id, stacks: stacks}) when id in @verified_stack_vital_ticks, do: stacks
   defp vital_tick_stacks(_aura), do: 1

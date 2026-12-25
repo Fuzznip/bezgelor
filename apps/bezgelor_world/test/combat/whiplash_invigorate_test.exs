@@ -46,6 +46,17 @@ defmodule BezgelorWorld.Combat.WhiplashInvigorateTest do
     assert {1, [{:modify_vital, @guid, @suit_power, 1}]} = tick(again)
   end
 
+  # Shred's first (59236) and second (59244) hit cast the same Invigorate at Tier 8, so the stacks are theirs too.
+  test "Tier 8 Whiplash and both hits of Tier 8 Shred cast Invigorate on the Stalker" do
+    for spell4 <- [59_941, 59_236, 59_244] do
+      assert Enum.any?(
+               Store.get_spell4_effects(spell4),
+               &match?(%{effectType: 26, targetFlags: 1, dataBits00: @invigorate}, &1)
+             ),
+             "Spell4 #{spell4}"
+    end
+  end
+
   # "Restoring 1 Spell Power every ..." (text 705379): a cap of 4, and no amount per stack.
   test "a periodic vital row whose text names no amount per stack keeps one application's amount" do
     assert %{cap: 4} = Auras.rule(@spell_power_buff)
