@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Scripts.OnRecord do
   @moduledoc """
   On Record (Quest2 7419, both factions; Malgrave, Area 77; GitHub #3419): the Protostar Formbot (Creature2 35876) puts
-  the four yes/no questions of the "security safety quiz" to the player, one at each talk. Every answer counts, a yes
-  and a no alike: the quiz cannot be passed ("inform him of your failure").
+  the four yes/no questions of its safety quiz to the player, one at each talk. Every answer counts, a yes and a no
+  alike: the quiz cannot be passed (LocalizedText 326851 says so).
 
   From the client tables: the questions, each a spell whose cast opens the client's yes/no window (Spell4 39700 to
   39703, "Q7419 - On Record- Question 1" to "4", ClientSideInteraction 477 to 480); the Formbot's remark on each answer
@@ -48,7 +48,7 @@ defmodule BezgelorWorld.Scripts.OnRecord do
     {39_703, 326_956, 326_995}
   ]
 
-  # "Your test is complete. Please return to the Safety and Security Supervisor and inform him of your failure."
+  # The call that ends the quiz and sends the player back to the giver (LocalizedText 326851).
   @complete 3562
 
   @doc "The questions in order: `{Spell4 id, the remark's LocalizedText for a yes, for a no}`."
