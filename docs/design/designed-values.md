@@ -7126,12 +7126,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Turbine Engine and three Grimvault troopers of another quest, so no kill counted (GitHub 1262). The
   Jabbithole pages of both quests (snapshots 2016-04-11) list five units with the target frame's
   active-quest icon: Ridgepaw Sniffer 56489, Spineridge Agent 38079, Spineridge Operative 38083,
-  Ridgepaw Hunter 56490 and Spineridge Watcher 38082, all spawned in the Corrupted Installation; a
-  kill of one can leave samples. Group 2362 of "Purging the Truth(bound)" (5397 objective 7941,
+  Ridgepaw Hunter 56490 and Spineridge Watcher 38082, all spawned in the Corrupted Installation and
+  Spineridge Nest; a kill of one leaves a sample. Group 2362 of "Purging the Truth(bound)" (5397 objective 7941,
   GitHub 1034) lists a Settler Depot, a Gallow Miner, a
   Deradune holdout, a Moodie and three deleted creatures; its Jabbithole page (snapshot 2016-04-09) marks
   the Truthbound Sentinel, Evocator, Vindicator and Convert in Whitevale, whose Whitevale Tract 2 rows
-  (22456, 23656, 23657, 22458, 23658, 22460, 23660, 23519) are spawned inside the objective's marker; a
+  (22456, 23656, 23657, 22458, 23658, 22460, 23660, 23519) are spawned in and around the Truthbound Encampment; a
   kill of one counts. The groups' own members do not count: Trooper Spinel 50303 and Trooper Jens 50304 stand at
   Camp Quick in Western Grimvault, and killing both gave a Dominion player two of the ten samples (GitHub 3493,
   report 3876). A recording of 8040 (https://www.youtube.com/watch?v=1GdPqRszfOE&t=915) shows all ten samples
@@ -7174,8 +7174,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **Where the text and the archived page of an objective both name its units, they take the place of
   the members of its type 9 TargetGroup** (2026-12-14, GitHub 1021; decided by Kaihanga). Reading the
   members as creature ids is our own choice, so it gives way to the two sources that name the units; a
-  type 1 group (a creature list in the client too) that disagrees with a text is kept. It changes four
-  objectives. Toxin Feeders (5347, 7898, group 2351) and Neurotoxin Samples (5348, 7911, group 6209):
+  type 1 group (a creature list in the client too) that disagrees with a text is kept. It changed four
+  objectives at first. Toxin Feeders (5347, 7898, group 2351) and Neurotoxin Samples (5348, 7911, group 6209):
   Toxic Fraz 23301 and Toxic Frizlet 23302, spawned 5 m and 9 m from the markers, not Blackfrost
   Security 22680 and Blackfrost Analyst 22681, whose nearest spawn is 698 m away (group 2351's own label
   is "q5345 - Toxic Fraz"). Yeti Extermination (4536, 6176, group 1584): Icemaw Alpha 16630, Mauler 16631
@@ -7185,7 +7185,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   creatures). No other objective uses these groups. The members dropped this way no longer send their id
   in the entity-create packet, so the client does not mark them for the quest. Since
   2026-12-25 (GitHub #3493) the same holds for Xenophobia (7896, 14171, and 8040, 14538, group 7090) and Purging the
-  Truth(bound) (5397, 7941, group 2362), which kept their members until then (the entry above). The generator of the
+  Truth(bound) (5397, 7941, group 2362). The decision of 2026-12-14 had kept Xenophobia's members; this reverses it
+  for that quest, after report 3876 and a recording of 8040 ("The units an archived page records for its objective",
+  above). The generator of the
   designed spawns reads the same list. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`), `tools/designed_spawns/generate.py`
   (`stated_units`). Status: reference (the
   units), designed (that they replace the members). Checked in the client on 2026-12-23: the marks are on the

@@ -1242,9 +1242,12 @@ def stated_units():
         block = re.search(r'^  @stated_units %\{\n(.*?)^  \}', f.read(), re.S | re.M)
     if not block:
         sys.exit('no @stated_units in %s' % UNIT_NAME_GROUPS)
-    rows = re.sub(r'#.*', '', block.group(1))
-    return {int(gid): [int(i.replace('_', '')) for i in re.findall(r'[\d_]+', ids)]
-            for gid, ids in re.findall(r'(\d+) => \[([^\]]*)\]', rows)}
+    rows = re.sub(r'\s+', '', re.sub(r'#.*', '', block.group(1)))
+    entry = r'(\d[\d_]*)=>\[((?:\d[\d_]*(?:,\d[\d_]*)*)?)\]'
+    # Anything but plain numbers in there (a range, an attribute, a sum of lists) would be read wrong without a word.
+    if not re.fullmatch('%s(?:,%s)*,?' % (entry, entry), rows):
+        sys.exit('@stated_units in %s is not a plain table of `id => [ids]`' % UNIT_NAME_GROUPS)
+    return {int(gid): [int(i) for i in ids.split(',') if i] for gid, ids in re.findall(entry, rows)}
 
 
 def main():

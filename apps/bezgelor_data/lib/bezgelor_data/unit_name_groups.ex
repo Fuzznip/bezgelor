@@ -63,8 +63,8 @@ defmodule BezgelorData.UnitNameGroups do
     # 8945 (50303-50305), Exiles in the Silverwaste of Western Grimvault, 1.8 km and more from the markers.
     7090 => [56_489, 38_079, 38_083, 56_490, 38_082],
     # "Kill Truthbound cultists" (5397 objective 7941): the Truthbound Convert (22456, 23656, 23657), Evocator
-    # (22458, 23658), Vindicator (22460, 23660) and Sentinel 23519 of Whitevale, spawned in the Truthbound
-    # Encampment, the objective's marker. The Jabbithole page purging-the-truthbound-5397 (snapshot
+    # (22458, 23658), Vindicator (22460, 23660) and Sentinel 23519 of Whitevale, spawned in and around the
+    # Truthbound Encampment. The Jabbithole page purging-the-truthbound-5397 (snapshot
     # 2016-04-09T03:53:42Z) lists them with the active-quest icon (its other rows are the Truthbound
     # Ascendancy instance's, of quest 5398). Not a Settler Depot 23051, a Gallow Miner 22890, a Deradune
     # Soldier holdout 22807, a Moodie 22809 and three deleted creatures.

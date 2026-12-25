@@ -3,7 +3,8 @@ defmodule BezgelorWorld.Quest.Type9KillTargetTest do
   The creatures a TargetGroup of type 9 stands for are kill targets when a quest's kill objective uses the group: a
   Friendly To All creature (faction 219) is at peace unless it is one (`Faction.kill_target?/1`), and the kill targets
   were once built from the type 1 groups only (`BezgelorData.Paths.target_group_creatures/1` skipped type 9, which
-  `Relations` reads as a creature list). Objective 4909 of quest 3795 uses group 1221, whose own members count.
+  `Relations` reads as a creature list). Objective 4016 of quest 3083 uses group 810, whose own member 8924, a Captured
+  Spy, is Friendly To All.
 
   "Purging the Truth(bound)" (5397, objective 7941) uses group 2362, whose members its text and its archived page
   replace: the Truthbound cultists are its kill targets, and the Moodie Mysticism beacon 22807 (Friendly To All, a
@@ -14,10 +15,10 @@ defmodule BezgelorWorld.Quest.Type9KillTargetTest do
   alias BezgelorData.Paths
   alias BezgelorWorld.Faction
 
-  @group 1221
-  @member 12_755
+  @group 810
+  @member 8_924
   @replaced_group 2362
-  @cultist 22_456
+  @sentinel 23_519
   @replaced_members [23_051, 22_890, 22_807, 22_809]
   @beacon 22_807
   @dominion 166
@@ -43,8 +44,8 @@ defmodule BezgelorWorld.Quest.Type9KillTargetTest do
 
   test "the units that take the members' place are the kill targets, the members are not" do
     units = Paths.target_group_creatures(@replaced_group)
-    assert @cultist in units
-    assert Faction.kill_target?(@cultist)
+    assert @sentinel in units
+    assert Faction.kill_target?(@sentinel)
 
     for id <- @replaced_members, do: refute(id in units, "#{id}")
     refute Faction.kill_target?(@beacon)
