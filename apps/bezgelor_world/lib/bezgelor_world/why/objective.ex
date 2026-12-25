@@ -323,6 +323,12 @@ defmodule BezgelorWorld.Why.Objective do
     {"Use the Darkspur Microphone on the stage of the Speakeasy and sing: it counts when the song is over.", false}
   end
 
+  # The Protostar Formbot's quiz (`BezgelorWorld.Scripts.OnRecord`), whose script owns the step.
+  defp counts_text(%{id: 13_589}, _ids) do
+    {"Talk to the Protostar Formbot and answer its question, one question a talk, four in all. " <>
+       "A yes and a no both count.", false}
+  end
+
   # The one eaten is in the last beast of a hidden tally (`BezgelorWorld.Scripts.Swallowed`).
   defp counts_text(%{id: id}, _ids) when id in [14_378, 14_544],
     do:

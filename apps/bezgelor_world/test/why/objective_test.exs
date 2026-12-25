@@ -67,6 +67,14 @@ defmodule BezgelorWorld.Why.ObjectiveTest do
   defp starts_text({:talk, _creature}), do: ~r/Talking to .+ starts them\.|They come once you have talked to .+\./
   defp starts_text(_accepted_or_step), do: nil
 
+  test "the quiz of On Record, whose script owns the step, says to talk to the Formbot and answer" do
+    {:ok, result} = Objective.explain(7419, 1, snap(%{log: in_progress(7419)}))
+
+    counts = inspect(Enum.map(result.objectives, & &1.counts), printable_limit: :infinity)
+    assert counts =~ "Talk to the Protostar Formbot and answer its question"
+    refute counts =~ "I can't tell"
+  end
+
   test "the song of Darkspur Karaoke, whose script owns the step, says what to use and when it counts" do
     {:ok, result} = Objective.explain(7154, 0, snap(%{log: in_progress(7154)}))
     assert result.answer == :nothing_wrong
