@@ -504,8 +504,9 @@ Within each area the most gameplay-relevant entries come first.
   the Spellslinger's AMP 277; the class tier buffs Bio Shell and Ricochet tier 5 "is now instant", Pyrokinetic Flame "is
   now instant" at 3 Psi Points, Mortar Strike tier 5 "Next Mortar Strike is free" and the Esper AMP
   57747's Empower, each with its On Start or AMP proc row enabled in `spell/procs.ex` and its rank
-  gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts its 5 s: no row
-  removes it when Mortar Strike is cast. Nano Field's and Barrier's rows keep their own handling.
+  gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts 5 s or until
+  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). Nano Field's and Barrier's rows keep their
+  own handling.
   ModifySpellEffect (type 56) through `Spell4EffectModification` folds the same way (delta
   0x1403d6f20, rebuild 0x1403d4910) on the effect rows its row selects (0x1405d8ea1: dataBits00 an
   effect row or dataBits01 an effect group, every modification row; with dataBits04 set, dataBits02
@@ -4393,6 +4394,15 @@ table or NF data has drop rates) and **to tune**.
   friendly creature or the Engineer's own bot in range can take one of the 4 places. Where: `Spell.DesignedLinks`
   `on_finish/1` and `on_finish_around/1`. Status: client (spells, amounts, durations, count, range), designed (the
   links and their moment), not checked in a client.
+
+- **Mortar Strike spends Overcharge and takes 2 s off its cooldown** (2026-12-24, issue 2911). Text 491672 (Tier 4):
+  under Overcharge (Spell4 77119) Mortar Strike is free "and the cooldown is reduced by" row 200534's 2 s. That row is
+  "Mortar Strike - Cooldown reduction" (77135), cast by row 200540 of "Mortar Strike - Remove Mortar Strike" (77128)
+  after 50 ms; 77128's other row (200516) takes Overcharge off. Both ask that the caster is under Overcharge
+  (Prerequisite 35923). No Spell4Effects row casts 77128. Ours: the Engineer casts it each time Mortar Strike executes,
+  from Tier 4 (tier index 5) up, after its cooldown has started. So Overcharge serves one Mortar Strike, and without it
+  the cast changes nothing. Where: `Spell.DesignedLinks` `on_finish/1`. Status: client (spells, condition, amount),
+  designed (the link and its moment), not checked in a client.
 
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:

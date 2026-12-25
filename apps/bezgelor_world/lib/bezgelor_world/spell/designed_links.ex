@@ -163,6 +163,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Mortar Strike (Spell4Base 25739, Engineer, issue 2911) from displayed Tier 4 up: text 491672,
+      under Overcharge (77119) it is free "and the cooldown is reduced by
+      `$(eff=200534.data03msfabs)`s", the row of "Mortar Strike - Cooldown reduction" (77135).
+      "Mortar Strike - Remove Mortar Strike" (77128) takes Overcharge off and casts 77135 50 ms later,
+      both only while the caster is under Overcharge (Prerequisite 35923), and no row casts 77128.
+      Cast on the caster when the ability executes, after its cooldown has started.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -189,14 +196,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
-  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Regenerative Pulse, Quick Draw (both normal and surged), Disruptive Module and Mortar Strike:
+  # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
     27_638 => [{9, 70_264}],
     52_215 => [{9, 70_264}],
-    26_010 => [{5, 70_508}]
+    26_010 => [{5, 70_508}],
+    25_739 => [{5, 77_128}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
