@@ -2676,8 +2676,8 @@ Within each area the most gameplay-relevant entries come first.
   primary target (targetFlags without 0x2) counts as area damage; a creature's auto-attack aims at it and does its full
   damage. Basis: a player's account of retail: bots were quite tanky to area attacks, so that one lagging behind its
   owner was not killed in one hit, and less so, but serviceable, against auto-attacks. No client row or patch note
-  found gives a share. The Esper's Geist follows the same rule (below); the other class pets take no attack. Where:
-  `spell/damage_calculator.ex` `area_multiplier/2`,
+  found gives a share. The Esper's Geist follows the same rule for creatures (below); the other class pets take no
+  attack. Where: `spell/damage_calculator.ex` `area_multiplier/3`,
   `spell/unit.ex` `attackable?/1`. Status: guess (the 10%, what counts as area damage, that creatures can
   attack a bot at any time).
 - **A pet counts as its owner between players.** Another player, or another player's pet, can hurt or control it only
@@ -2854,7 +2854,8 @@ Within each area the most gameplay-relevant entries come first.
   `unit/2`. Status: designed.
 - **An Esper's Geist can be hurt and killed** (every tier: Creature2 32944 and 52845 to 52852). Its health is its
   owner's maximum health at the summon. What may attack a bot may attack it (creatures, and between players whoever may
-  fight its owner), and an area hit does it a tenth of its damage, as a bot. At 0 it is gone like a dismissed pet: the
+  fight its owner). A creature's area hit does it a tenth of its damage, as a bot; one of a player or of a player's pet
+  does it all, unlike a bot, which takes a tenth from everybody. At 0 it is gone like a dismissed pet: the
   15% less damage its owner takes "while Geist is alive" (Spell4 70277) ends, the threat it took is lost with it, so a
   creature turns to the next on its list, and the cooldown of its button (25 s) runs on. It does not recover out of
   combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
@@ -2862,10 +2863,13 @@ Within each area the most gameplay-relevant entries come first.
   Geist shows its owner's maximum at five moments; being hurt, the patch notes of 2014-07-31 ("Shattering Shockwave no
   longer damages pets. Classes that start with the letter 'E' rejoice."), so Experiment X-89's Shockwave (47271) does a
   Geist or a bot no damage (`spell/caster.ex` `@pet_sparing_spells`), though it still aims at one he fights; the end of the buff, its text (570350, "While
-  your Geist is alive"). No source gives a share of area hits for it, or says what became of its threat in a group.
+  your Geist is alive"); that players' area hits do it all, a player's guide of June 2014, which calls it "somewhat
+  squishy" between players (https://taugrim.com/2014/06/15/guide-to-the-esper-melee-mage-pvp-build-in-wildstar/). No
+  source gives a share of area hits for it, or says what became of its threat in a group.
   Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
-  `spell/damage_calculator.ex` `area_multiplier/2`. Status: reference (its health, that it can be hurt), client (the
-  buff's end), guess (the tenth of an area hit), designed (its threat goes with it, no recovery).
+  `spell/damage_calculator.ex` `area_multiplier/3`. Status: reference (its health, that it can be hurt), client (the
+  buff's end), guess (the tenth of a creature's area hit, the whole of a player's), designed (its threat goes with it,
+  no recovery).
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself

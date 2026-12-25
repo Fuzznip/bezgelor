@@ -174,6 +174,35 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
     assert_in_delta hit.(geist, 0x04) / aimed, 0.1, 0.001
   end
 
+  test "an area hit of a player or a player's pet does it all, a creature's a tenth; a bot takes a tenth of each", ctx do
+    %{zone: zone, esper: esper} = ctx
+    engineer = enter(zone, 2, @engineer)
+    geist = unit(zone, summon(zone, esper, @geist_t8))
+    server_cast(zone, engineer, @artillerybot)
+    [bot] = eventually(fn -> match?([_], pets(zone, engineer)) && pets(zone, engineer) end)
+    bot = unit(zone, bot)
+    npc = unit(zone, foe(ctx))
+    player = unit(zone, engineer)
+
+    share = fn attacker, victim ->
+      [area, aimed] =
+        for flags <- [0x04, 0x02] do
+          # (The same middling roll each time; no chance succeeds.)
+          effect = %{targetFlags: flags, damageType: 0, parameterType00: 7, parameterValue00: 0.5}
+          roll = fn low, high -> div(low + high, 2) end
+          {:hit, d} = DamageCalculator.calculate(attacker, victim, effect, random: roll)
+          d.adjusted_damage + d.shield_absorb_amount
+        end
+
+      assert aimed > 1_000
+      area / aimed
+    end
+
+    for attacker <- [player, bot], do: assert_in_delta(share.(attacker, geist), 1.0, 0.001)
+    assert_in_delta share.(npc, geist), 0.1, 0.001
+    for attacker <- [player, geist, npc], do: assert_in_delta(share.(attacker, bot), 0.1, 0.001)
+  end
+
   test "Experiment X-89's Shattering Shockwave does a pet no damage, and its owner does take it", ctx do
     %{zone: zone, esper: esper} = ctx
     engineer = enter(zone, 2, @engineer)
