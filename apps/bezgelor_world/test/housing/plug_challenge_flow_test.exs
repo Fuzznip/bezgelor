@@ -510,13 +510,16 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
 
   # The unit the brew asks for next, chosen by the test instead of at random.
   defp prompt(key, guid, station) do
-    %{id: id} = Enum.find(Instance.scripts(key, :list), &(&1.name == "HoochVat"))
-
-    pid = GenServer.whereis(Instance.via_tuple(elem(key, 0), elem(key, 1)))
-
-    :sys.replace_state(pid, fn zone ->
-      put_in(zone.scripts.instances[id].state.prompt[guid], station)
+    in_zone(key, fn state ->
+      update_in(state, [Access.key(:scripts), Access.key(:instances)], fn instances ->
+        Map.new(instances, fn
+          {k, %{state: %{prompt: %{^guid => _}} = s} = i} -> {k, %{i | state: put_in(s.prompt[guid], station)}}
+          other -> other
+        end)
+      end)
     end)
+
+    assert script_state(key, "HoochVat").prompt[guid] == station
   end
 
   test "the Whirlwind: its funnel launches a player, and a crystal touched starts and counts Rider on the Storm",
