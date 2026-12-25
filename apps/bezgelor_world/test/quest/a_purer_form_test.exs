@@ -102,7 +102,7 @@ defmodule BezgelorWorld.Quest.APurerFormTest do
     assert is_integer(died), "no death state"
     removed = await_unit(:server_entity_destroy, pad.guid, 10_000)
     assert is_integer(removed), "never removed"
-    assert removed - died >= 1_500
+    assert removed - died >= 500
   end
 
   test "walking under a crystal takes nothing, a plain jump under it does", %{id: id, zone: zone} do

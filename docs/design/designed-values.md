@@ -23264,7 +23264,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   break itself takes about 1.3 s. A crystal comes back after the
   45 to 75 s of any ordinary spawn: in the second recording one taken at 11:54 hangs there again at 13:57. Where:
   `speed_pads.json`, `Zone.SpeedPads`, `Zone.SceneProps.mark/2`. Status: reference (what a touch does), derived (the
-  spell), guess (the trigger, the respawn time below the two minutes).
+  spell), guess (the trigger, the respawn time below the two minutes), designed (the 2 s
+  before the remains leave).
 - **A server-started call can wait for a touch** (`call_id` of a `speed_pads.json` record): call 3633, which offers A
   Purer Form, rings when the player touches a Pure Loftite Crystal, and no longer on entering the canyon. Basis: in the
   second recording above it rings 0.2 s after the first touch, 11 minutes into the canyon. The 10 s between two calls
