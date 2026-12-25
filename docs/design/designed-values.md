@@ -12784,6 +12784,29 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   ledge of the Door Cutter Controls inside the hull, and players stayed shut in. Measured against the client's own floors
   and walls, a player walks from 22616 out into the crash site. Status: guess (the marker), derived (that it lies outside),
   client check pending.
+- **Objective teleports: doors into quest places under the ground** (2026-12-23, player report 3608, #3166: "Enter
+  Drybore Hollow" did nothing). A look at every standing unit whose name or prompt says enter, exit, door, ladder and the
+  like, whose activate spells only say Activate and that no table moves, found the way in of six quests, and two doors no
+  quest needs. Each way in has its way back:
+  - *Drybore Hollow* (Crimson Badlands; Unexpected Discovery 7591, 7592): entrances 36899, 36900, 36901, exits 36904,
+    36906, 36907. The client's descriptions pair them: "entrance from bloodstone canyon" (36900) and "Exit to Bloodstone
+    Canyon" (36906), "entrance from venombite pass" (36901) and "Exit to Venombite Pass" (36907), the Megatech Gun
+    Emplacement's 36899 and 36904. QuestDirection 2011 (from Venombite Pass to 36901) and the six markers, 29199 to 29201
+    outside and 29202 to 29204 inside, agree. Rotter the Undying (37025, level 50) stood in five places, two of them 3 and
+    5 m from an arrival: sightings of one boss that players dragged. It stands once now, at the busiest sighting inside
+    the client's marker 43850 (`ONE_PLACE` in the importer; the choice of the place is derived).
+  - *Keyuri Catacomb* (Farside; Buried Shinies 8778): 45568 in, 45725 out. The giver stands inside.
+  - *The Dustrunner* (Farside; Element of Surprise 6179, 6471): the Hull Door 29385 leads each faction's quest to its own
+    Main Hold (WorldZones 1506 and 1521), 29389 out. A player with neither quest comes to their own faction's hold, where
+    a group member with the quest is (`to_faction`; guess).
+  - *Grimbone Tomb* (Algoroc; Corrupted Reconnaissance 7616): the Sinkhole 37377 in, the Climbing Rope 37392 out.
+  - *Lightreach Cellar* (Ellevar): 51438 in, 51442 out; the client offers no press for them, so they are walked into.
+
+  A door lands on the marker beside its other end. Provenance derived. The Jabbithole archive keys a unit by its name, so
+  the second and third entrance of Drybore Hollow, Keyuri's ladder and the inside doors of the Dustrunner stood as other
+  units of the same name (the ladder as an Explorer door of Whitevale, which would have led there); they have their own
+  Creature2 now, by the client's marker at each (`NAMED_DOORS` in `tools/spawn_importer/jabbithole_spawns.py`). Where:
+  `objective_teleports.json` (hand-written entries), `Zone.UndergroundDoorsTest`. Status: derived, client check pending.
 - **Objective teleports: the move waits for the client** (2026-12-03, retest r11 F9 and the test server's log): a
   teleport that lands inside a walk-in step's area completes the step on arrival; the step's move followed 30 ms
   later, while the client was still behind the first teleport's loading screen, and its position came back from the

@@ -12519,14 +12519,16 @@ defmodule BezgelorWorld.Zone.Instance do
   # An exit unit (the Portal to Celestion) used while its quest is in the log (`quests`: the log
   # before the use).
   defp exit_unit_activated(state, guid, unit_id, quests) do
-    with %{} = _info <- state.player_info[guid],
+    with %{} = info <- state.player_info[guid],
          creature when not is_nil(creature) <- Creatures.get(state.zone_creatures, unit_id, now()),
          creature_id when is_integer(creature_id) <- creature_id_of(creature),
          %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, quests),
          false <- BezgelorWorld.Zone.PlayerChallenges.active?(state, guid, entry.challenge) do
+      faction = Map.get(info[:character] || %{}, :faction_id)
+
       state
       |> BezgelorWorld.Zone.PlayerChallenges.by_door(guid, entry.challenge)
-      |> carry_to(guid, entry)
+      |> carry_to(guid, ObjectiveTeleports.for_faction(entry, faction))
     else
       _ -> state
     end

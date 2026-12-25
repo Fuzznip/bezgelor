@@ -47371,7 +47371,7 @@
     {
      "id": 2062,
      "entity_type": 10,
-     "creature_id": 24926,
+     "creature_id": 45725,
      "quest_checklist_idx": 0,
      "position": [
       4084.0,
@@ -47384,7 +47384,7 @@
       0.0
      ],
      "area_id": 0,
-     "display_info": 26423,
+     "display_info": 22991,
      "outfit_info": 0,
      "faction1": 219,
      "faction2": 219,
@@ -74626,7 +74626,7 @@
     {
      "id": 3249,
      "entity_type": 10,
-     "creature_id": 29385,
+     "creature_id": 29389,
      "quest_checklist_idx": 0,
      "position": [
       3391.0,
@@ -74639,7 +74639,7 @@
       0.0
      ],
      "area_id": 0,
-     "display_info": 24338,
+     "display_info": 24764,
      "outfit_info": 0,
      "faction1": 219,
      "faction2": 219,
@@ -74672,7 +74672,7 @@
     {
      "id": 3251,
      "entity_type": 10,
-     "creature_id": 29385,
+     "creature_id": 29389,
      "quest_checklist_idx": 0,
      "position": [
       3567.0,
@@ -74685,7 +74685,7 @@
       0.0
      ],
      "area_id": 0,
-     "display_info": 24338,
+     "display_info": 24764,
      "outfit_info": 0,
      "faction1": 219,
      "faction2": 219,
@@ -263125,7 +263125,7 @@
     {
      "id": 4,
      "entity_type": 10,
-     "creature_id": 36899,
+     "creature_id": 36901,
      "quest_checklist_idx": 0,
      "position": [
       -22310.0,
@@ -263148,7 +263148,7 @@
     {
      "id": 5,
      "entity_type": 10,
-     "creature_id": 36899,
+     "creature_id": 36900,
      "quest_checklist_idx": 0,
      "position": [
       -21788.0,
@@ -263177,75 +263177,6 @@
       -22019.0,
       -1053.5,
       -27947.0
-     ],
-     "rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "area_id": 0,
-     "display_info": 28677,
-     "outfit_info": 0,
-     "faction1": 1201,
-     "faction2": 1201,
-     "respawn_time_ms": 300000,
-     "patrol_path_id": null
-    },
-    {
-     "id": 7,
-     "entity_type": 0,
-     "creature_id": 37025,
-     "quest_checklist_idx": 0,
-     "position": [
-      -22029.0,
-      -1052.5,
-      -27978.0
-     ],
-     "rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "area_id": 0,
-     "display_info": 28677,
-     "outfit_info": 0,
-     "faction1": 1201,
-     "faction2": 1201,
-     "respawn_time_ms": 300000,
-     "patrol_path_id": null
-    },
-    {
-     "id": 8,
-     "entity_type": 0,
-     "creature_id": 37025,
-     "quest_checklist_idx": 0,
-     "position": [
-      -22028.0,
-      -1053.5,
-      -27918.0
-     ],
-     "rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "area_id": 0,
-     "display_info": 28677,
-     "outfit_info": 0,
-     "faction1": 1201,
-     "faction2": 1201,
-     "respawn_time_ms": 300000,
-     "patrol_path_id": null
-    },
-    {
-     "id": 9,
-     "entity_type": 0,
-     "creature_id": 37025,
-     "quest_checklist_idx": 0,
-     "position": [
-      -21965.0,
-      -1057.5,
-      -27957.0
      ],
      "rotation": [
       0.0,
@@ -294583,29 +294514,6 @@
      "outfit_info": 0,
      "faction1": 219,
      "faction2": 219,
-     "respawn_time_ms": 300000,
-     "patrol_path_id": null
-    },
-    {
-     "id": 1442,
-     "entity_type": 0,
-     "creature_id": 37025,
-     "quest_checklist_idx": 0,
-     "position": [
-      -22017.0,
-      -1053.5,
-      -27943.0
-     ],
-     "rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "area_id": 0,
-     "display_info": 28677,
-     "outfit_info": 0,
-     "faction1": 1201,
-     "faction2": 1201,
      "respawn_time_ms": 300000,
      "patrol_path_id": null
     },

@@ -394,6 +394,171 @@
    "derived": "WorldLocation2 29509, the map marker of 5387's 'Enter the Hideout' (13895) at the trap door (Creature2 37378 stands 2.5 m from it). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
   },
   {
+   "creature": 36899,
+   "quest": null,
+   "label": "Unexpected Discovery (7591, 7592): the entrance from the Megatech Gun Emplacement into Drybore Hollow",
+   "to": {
+    "world_location": 29202
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. 29202 stands 4.4 m from exit 1, 'Exit to Megatech Gun Emplacement'. Its activate spell (Spell4 39168) is Activate only, so nothing in the client data moves the player. No quest gate."
+  },
+  {
+   "creature": 36900,
+   "quest": null,
+   "label": "Unexpected Discovery (7591, 7592): the entrance from Bloodstone Canyon into Drybore Hollow",
+   "to": {
+    "world_location": 29203
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. 29203 stands 7.9 m from exit 2, 'Exit to Bloodstone Canyon'. Its activate spell (Spell4 39168) is Activate only, so nothing in the client data moves the player. No quest gate."
+  },
+  {
+   "creature": 36901,
+   "quest": null,
+   "label": "Unexpected Discovery (7591, 7592): the entrance from Venombite Pass into Drybore Hollow",
+   "to": {
+    "world_location": 29204
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. 29204 stands 5.7 m from exit 3, 'Exit to Venombite Pass'. Its activate spell (Spell4 39168) is Activate only, so nothing in the client data moves the player. No quest gate."
+  },
+  {
+   "creature": 36904,
+   "quest": null,
+   "label": "Drybore Hollow, the way back: exit 1, to the Megatech Gun Emplacement",
+   "to": {
+    "world_location": 29199
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. WorldLocation2 29199 is the one before this exit's entrance. Its activate spell (Spell4 1817) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 36906,
+   "quest": null,
+   "label": "Drybore Hollow, the way back: exit 2, to Bloodstone Canyon",
+   "to": {
+    "world_location": 29200
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. WorldLocation2 29200 is the one before this exit's entrance. Its activate spell (Spell4 1817) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 36907,
+   "quest": null,
+   "label": "Drybore Hollow, the way back: exit 3, to Venombite Pass",
+   "to": {
+    "world_location": 29201
+   },
+   "provenance": "derived",
+   "derived": "The entrances' descriptions name the exits' own words: 36899 'entrance from megatech gun emplacement' and 36904 'Exit to Megatech Gun Emplacement', 36900 'entrance from bloodstone canyon' and 36906 'Exit to Bloodstone Canyon', 36901 'entrance from venombite pass' and 36907 'Exit to Venombite Pass'; QuestDirection 2011 sends players in the Megatech Gun Emplacement to 36899 and those in Venombite Pass to 36901. The client's six markers agree: 29199 to 29201 before the entrances (11 to 14 m), 29202 to 29204 beside the exits (4 to 8 m), each with a facing as an arrival has. WorldLocation2 29201 is the one before this exit's entrance. Its activate spell (Spell4 1817) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 45568,
+   "quest": null,
+   "label": "Buried Shinies (8778): the 'Keyuri Catacomb' entrance in Farside",
+   "to": {
+    "world_location": 37398
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 37398 (WorldZone 2029, in the catacomb 323 m under the entrance) stands 4.8 m from the 'Ladder to Surface' (Creature2 45725) and carries a facing. The quest's giver and receiver, Nayita (45573), stands 9 m from it, inside. Its activate spell (Spell4 44536) is Activate only, so nothing in the client data moves the player. No quest gate."
+  },
+  {
+   "creature": 45725,
+   "quest": null,
+   "label": "Keyuri Catacomb, the way back: the 'Ladder to Surface' (Q8778 Catacomb Exit)",
+   "to": {
+    "world_location": 37490
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 37490 stands 5.6 m from the entrance (Creature2 45568), outside. Its activate spell (Spell4 116) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 29385,
+   "quest": 6179,
+   "label": "Element of Surprise (Exile 6179): the Dustrunner Hull Door into the Main Hold",
+   "to": {
+    "world_location": 22644
+   },
+   "provenance": "derived",
+   "derived": "The wreck has a Main Hold for each faction, WorldZone 1506 (the Exiles', 6179) and 1521 (the Dominion's, 6471): the QuestDirections of the two quests (6179's step 9907 at WorldLocation2 22645 in 1506, 6471's 9987 at 23106 in 1521) say whose is whose. 22644 (radius 1, with a facing) stands 2.5 m from the hold's own Hull Door, on its floor: an arrival. Its activate spell (Spell4 33758) is Activate only, so nothing in the client data moves the player."
+  },
+  {
+   "creature": 29385,
+   "quest": 6471,
+   "label": "Element of Surprise (Dominion 6471): the Dustrunner Hull Door into the Main Hold",
+   "to": {
+    "world_location": 22665
+   },
+   "provenance": "derived",
+   "derived": "The wreck has a Main Hold for each faction, WorldZone 1506 (the Exiles', 6179) and 1521 (the Dominion's, 6471): the QuestDirections of the two quests (6179's step 9907 at WorldLocation2 22645 in 1506, 6471's 9987 at 23106 in 1521) say whose is whose. 22665 (radius 1, with a facing) stands 3.1 m from the hold's own Hull Door, on its floor: an arrival. Its activate spell (Spell4 33758) is Activate only, so nothing in the client data moves the player."
+  },
+  {
+   "creature": 29385,
+   "quest": null,
+   "label": "The Dustrunner Hull Door for a player without Element of Surprise",
+   "to": {
+    "world_location": 22644
+   },
+   "to_faction": {
+    "166": {
+     "world_location": 22665
+    }
+   },
+   "provenance": "guess",
+   "derived": "The wreck has a Main Hold for each faction, WorldZone 1506 (the Exiles', 6179) and 1521 (the Dominion's, 6471): the QuestDirections of the two quests (6179's step 9907 at WorldLocation2 22645 in 1506, 6471's 9987 at 23106 in 1521) say whose is whose. A player with neither quest comes to the hold of their own faction (our choice), beside a group member who has it: 22665 for the Dominion (166), 22644 for everyone else. Its activate spell (Spell4 33758) is Activate only, so nothing in the client data moves the player."
+  },
+  {
+   "creature": 29389,
+   "quest": null,
+   "label": "The Dustrunner's Main Hold, the way back: the Hull Door inside",
+   "to": {
+    "world_location": 21568
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 21568 stands 5.2 m from the Hull Door outside (Creature2 29385) and is the marker of the steps 'Enter the crashed ship' (9512, 9986). Its activate spell (Spell4 33761) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 37377,
+   "quest": null,
+   "label": "Corrupted Reconnaissance (7616): the 'Sinkhole' (Sinkhole Door) into Grimbone Tomb",
+   "to": {
+    "world_location": 29496
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 29496 (WorldZone 1990, Grimbone Tomb) stands 3.1 m from the tomb's Climbing Rope (Creature2 37392, 'Micro Exit') and carries a facing. Its activate spell (Spell4 116) is Activate only, so nothing in the client data moves the player. No quest gate."
+  },
+  {
+   "creature": 37392,
+   "quest": null,
+   "label": "Grimbone Tomb, the way back: the 'Climbing Rope'",
+   "to": {
+    "world_location": 29508
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 29508 stands on the ground 5.6 m from the Sinkhole (Creature2 37377); the nearer marker, 29557, is on the sinkhole's own prop. Its activate spell (Spell4 116) is Activate only, so nothing in the client data moves the player. No quest gate. Nobody is kept inside."
+  },
+  {
+   "creature": 51438,
+   "quest": null,
+   "label": "Lightreach (Ellevar): the 'Lightreach Church Cellar Door' into the cellar",
+   "to": {
+    "world_location": 40835
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 40835 (WorldZone 2832, Lightreach Cellar) stands on the floor 2.1 m from the cellar's own door (Creature2 51442). A door with neither an activate spell nor a prerequisiteIdAnimState: the client offers no press for it, so the player walks into it (PortalPads.walk_in_door?/1). No quest gate."
+  },
+  {
+   "creature": 51442,
+   "quest": null,
+   "label": "Lightreach Cellar, the way back: the 'Lightreach Church Cellar Door' (Exit)",
+   "to": {
+    "world_location": 40834
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 40834 stands 3.7 m from the door in the church (Creature2 51438). A door with neither an activate spell nor a prerequisiteIdAnimState: the client offers no press for it, so the player walks into it (PortalPads.walk_in_door?/1). No quest gate. Nobody is kept inside."
+  },
+  {
    "creature": 27568,
    "quest": null,
    "label": "Breaker of Bonds (6188): the 'Slave Den' entrance (Slave Den Entrance) in the Toiling Fields",

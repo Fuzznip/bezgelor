@@ -263,7 +263,21 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # Plus the escape from the Terraformer (13691, 13692; Mutually Assured Destruction, issue 3349).
     # Plus the eight consoles of the crashed ships of Western Grimvault: into and out of each ship and each department
     # behind the sick bays (issues 2536 and 3267).
-    assert length(entries) == 122
+    #
+    # The number follows the table: every row with a destination loads, a unit once per quest. An Explorer door of
+    # two missions has a row for each, with the same destination.
+    rows =
+      :code.priv_dir(:bezgelor_data)
+      |> Path.join("data/objective_teleports.json")
+      |> File.read!()
+      |> Jason.decode!()
+      |> Map.fetch!("teleports")
+      |> Enum.filter(& &1["to"])
+
+    {unit_rows, step_rows} = Enum.split_with(rows, & &1["creature"])
+    units = Enum.uniq_by(unit_rows, &{&1["creature"], &1["quest"]})
+    assert units == Enum.uniq_by(unit_rows, &{&1["creature"], &1["quest"], &1["to"]})
+    assert length(entries) == length(step_rows) + length(units)
     assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))
