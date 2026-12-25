@@ -14302,6 +14302,24 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   `@tutorial_worlds`. Status: designed.
 - **One instance per zone** for the open world, instance 1. Where:
   `bezgelor_protocol/handler/world_entry_handler.ex`. Status: designed.
+- **A player whose zone fails is disconnected.** A zone instance that ends
+  abnormally (an error in it, or it is killed) is started again by its
+  supervisor with nobody in it. The connection of each player who was in it
+  ends through the ordinary logout path, with the reason `zone_down` on the
+  event stream; the place stored is the one the connection last knew. The
+  player logs in again into the new instance. A zone that is stopped (exit
+  reasons `normal`, `shutdown` and `{shutdown, _}`: an instance reset, an empty
+  instance unloaded, the server stopping) disconnects nobody: those flows move
+  their players themselves. Basis: the new instance knows nothing of the
+  players of the old one, so a connection left open is a player listed as
+  online, in no zone, whose every action goes nowhere. Logging in again is the
+  ordinary entry, which shows the client the new instance from the start;
+  admitting the player to the new instance in place was not attempted. Not
+  covered: the other
+  instances of an instanced world whose supervisor gives up after 3 restarts in
+  5 s end with `shutdown`, so their players are not disconnected by this rule.
+  Where: `BezgelorProtocol.Connection` (`watch_zone/2`, the `:DOWN` clause),
+  called from `WorldEntryHandler.complete_entry/4`. Status: designed.
 
 ## Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy)
 
