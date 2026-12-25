@@ -17365,6 +17365,39 @@ are not listed.
   (`@festival_units`), `public_event_definitions.json` (375, 379; `scope` "script"). Status: reference (the units, the
   texts and times, their order, the gates open but for a duel, the achievement at a duel's end: recordings of 2014);
   guess (the rest). The gates and their doorways seen in a client (2026-12-25), the use as it is now and a duel not yet.
+- **Lazarin's Laboratory (plug 577)** (#1020; this and the next five: `docs/research/2026-12-25-housing-small-plugs.md`):
+  its laboratory, about 335 m under the plot, is entered and left as the rooms of the Underground Casino and the Ominous
+  Cellar are (Creature2 75911 and 75912). **Chosen:** the way in is the upright pipe with a round door beside the
+  platform: one unit in the pipe, for a player who drops in from the platform, and one at its foot, as the units are
+  used from **2 m**; the way out is the pipe in the laboratory's wall; the two arrivals. Where: `Housing.Plugs.room/2`,
+  `Zone.HousingRooms`. Status: reference (the two units and their plug); guess (the places). Tried in a client, 2026-12-25: in at the pipe's foot and out.
+- **Geyser Gully (plug 537)** (#1020): a player in one of its three geysers is thrown up by Spell4 82015 (35 to 40 m, no
+  damage from a fall for 5 s), which counts for "Water Dancer" (6214). **Chosen:** the geysers always blow, as the cell
+  draws them; a geyser reaches **1.5 m** to each side of its vent, from **1 m** under it to **2.5 m** over it; who stays
+  in it is thrown again after **3 s**; a new plug's geysers work within **5 s**. Where: `Scripts.Housing.GeyserGully`.
+  Status: reference (the spell, the achievement and its ten); guess (the rest). Tried in a client, 2026-12-25, but not ten
+  throws.
+- **Hedge Maze (plug 98)** (#1020): Gnawing Jabbits (Creature2 37058) go about it, and each that is killed counts for
+  "Hedge Defender" (2424). **Chosen:** **three**, one for each part of the maze that they were recorded in; their stops,
+  by the recorded places; **2.5 m/s** with rests of **3 to 8 s**; they never fight back; another comes **60 s** after one
+  is killed. The Large Hedge Maze (99) has none. Where: `Scripts.Housing.PlugCritters`. Status: reference (the unit, its
+  plug, the recorded places, the achievement); guess (the rest). Tried in a client, 2026-12-25.
+- **Zen Pond (plug 290)** (#1020): fish (Creature2 40249) swim in it. **Chosen:** **four**; from any of the nine recorded
+  places to any other, at **0.8 m/s** with rests of **1 to 5 s**, **1 m** under the plot's ground (the water is at about
+  0.6 m under it). The ponds of the Hot Springs (394) and the Meditation Spot (289) have none, as the unit is described as
+  the 1x1 Koi Pond's. Where: `Scripts.Housing.PlugCritters`. Status: reference (the unit and its places, to the metre);
+  guess (the rest). Seen in a client, 2026-12-25.
+- **Retris Tower (plug 562)** (#1020): Spell4 87455 gives its players 4 times the jump and a quarter of gravity, and
+  takes the damage of a fall away. **Chosen:** it comes with the first step on the plot (16 m to each side of its
+  middle, at any height) and goes as the Low-Grav Pad's does; the script looks every **250 ms**, and every **5 s** for a
+  new tower. Where: `Scripts.Housing.RetrisTower`. Status: reference (the spell, named after the plug); guess (where and
+  for how long). Tried in a client, 2026-12-25.
+- **Seats of plugs** (#1020): the Tiki Hangout (575), the Tournament Ground (570) and the Underground Casino (561) have a
+  chair of their own name to sit on (Creature2 75863, 75753, 75296). **Chosen:** each chair that the cell draws upright has
+  one, 28, 20 and 5. The Boxing Gym (521) has the Stool (57205) and the Bench (56822) recorded in it. Each is bound to the
+  chair drawn and unseen, as the seats of decor are. Where: `Housing.Plugs` (`@seats`). Status: reference (the units; the
+  Boxing Gym's places, to the metre); guess (which chairs). Tried in a client, 2026-12-25: chairs of the first two; not the
+  casino's nor the gym's.
 - **The Wishing Well (plug 213) grants a character one wish a day, and each wish brings one of
   three things** (#1020). The client has the well (Creature2 39042, Activate 116, 10 m), its bar
   (Spell4 41219, an ActionBarSet of ActionBarShortcutSet 369: Wish for Love 41210, Riches 41214
@@ -17432,14 +17465,13 @@ are not listed.
   82373, the plain vendor food's "Basic Healing Only"). **Chosen:** that it is this spell, with no item, no lasting bonus and no
   limit. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.Festival`. Status: reference (the unit and its place, to the
   metre); guess (what its use gives). Not yet tried in a client.
-- **The house door is a pair of Activate units the zone spawns from the client's report.**
+- **The house door is a unit the zone spawns from the client's report, bound to the door.**
   The client sends ClientHousingPlaceDecor for the door decor it attached (outside and
-  inside, 100 m apart). The zone spawns, at each reported place, Creature2 47115
-  "Concealed Door" (Opening) for the outside door and 47118 (Exiting) for the inside one (the
-  lower place), each with the generic Activate spell 1817 (2 s, 3 m) and the invisible model
-  (21780), passive; using one (ClientActivateUnitCast) moves the player to the other door
-  (same instance, the map entry repeats). ClientHousingDoorInteraction (0x052F) does the
-  same if a client sends it. Only the residence's current door decor within 250 m of the plot
+  inside, 100 m apart). The zone spawns, at each reported place, the decor's active prop, Creature2 72338
+  "Housing Door" (Simple, no spell), with the reported decor id as its active prop id and the WorldSocket of the
+  house's plot, as the units of sofas and lamps have: the door that the client draws is then the unit, which lights up
+  and can be used under the mouse (tried in a client, 2026-12-25). Its use is ClientHousingDoorInteraction (0x052F), which moves the player to the other door
+  (same instance, the map entry repeats). Only the residence's current door decor within 250 m of the plot
   origin counts, one place a side, the latest report (houses may share a door decor, with their
   interiors at different heights); a remodelled door replaces the units. A report with decor id 0
   is the Remodel panel's preview and is ignored: its places are the preview's, three to six metres
@@ -17447,14 +17479,13 @@ are not listed.
   session, 2026-12-18; the real door's place did not change with the door or the entryway). A report sent while the
   client is still loading counts. Arriving inside
   faces as the door, arriving outside turns half a circle (HousingResidenceInfo 22's rows).
-  **Deviation:** retail's door unit is the decor's active prop, Creature2 72338, attached to
-  the decor, with the client's own HousingDoor marker; that did not give the player an F in
-  our client (attaching drops the unit's activations; unattached, its click handler found
-  no residence), so the door borrows the exit pad's mechanism with a creature whose name fits
-  ("Concealed Door"). Basis: the client's report function (`0x1405ae1c0`), the activation table
-  (`0x140c48150`, entry 6 HousingDoor, handler `0x14039d730`), the exit pad's F. Where:
-  `Housing.Doors`, `Zone.HousingDoors`. Status: designed; client check. The retail marker
-  stays an open question (research doc).
+  **Chosen:** a second unit at the same place, because the client offers F on the door's own unit only while the mouse is
+  on it: Creature2 47115 "Concealed Door" (Opening) outside and 47118 (Exiting) inside, bound to nothing, each with the
+  generic Activate spell 1817 (2 s, 3 m) and the invisible model (21780). It offers F to a player who walks up to the
+  door, as it did when it was the door's only unit. Where a decor of the residence has the door's id (the outside
+  door's is the residence's own), it is the only unit. Where: `Housing.Doors`, `Zone.HousingDoors`. Status: reference
+  (the door's own unit, HousingDecorInfo, and its message); designed (the second unit). The two together tried in a
+  client, 2026-12-25, on the spaceship's door from both sides.
 - **Leaving housing with no stored place** (the server restarted and the row is
   gone; a character created inside housing): the bind point, else the capital
   of the faction (Thayd, bind point 21, for the Exile; Illium, 56, for the
