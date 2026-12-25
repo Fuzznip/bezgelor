@@ -272,7 +272,8 @@ defmodule BezgelorWorld.Scripts.Housing.HeartAndSouls do
     end
   end
 
-  # The woken spirit appears at its gravestone, asks, and the patches lie out.
+  # The woken spirit appears at its gravestone, asks, and the patches lie out: for this player alone, as the eight
+  # places are the same for everybody who runs the challenge here.
   def on_timer({:rise, player}, at, ctx) do
     s = Context.state(ctx)
 
@@ -288,7 +289,7 @@ defmodule BezgelorWorld.Scripts.Housing.HeartAndSouls do
           |> Enum.with_index()
           |> Enum.map(fn {offset, i} ->
             {:spawn, Enum.at(@dirt, rem(i, length(@dirt))), PlugChallenges.place(offset, area),
-             keep_height: true, tag: {:dirt, player, run.n}, script_data: data}
+             keep_height: true, tag: {:dirt, player, run.n}, only_for: player, script_data: data}
           end)
 
         {[

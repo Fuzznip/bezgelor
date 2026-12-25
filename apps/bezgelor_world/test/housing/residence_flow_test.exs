@@ -589,4 +589,51 @@ defmodule BezgelorWorld.Housing.ResidenceFlowTest do
     assert Housing.residence_of(young.id)
     wait_until(fn -> Instances.list() != [] end)
   end
+
+  # Names are of two words in the client ("Casero Novato").
+  test "!house visit and !house neighbour take a name of two words", %{
+    owner: owner,
+    state: state
+  } do
+    host = named_like(owner, "Two Words#{System.unique_integer([:positive])}")
+    mate = named_like(owner, "Room Mate#{System.unique_integer([:positive])}")
+    {:ok, %{id: residence}} = Housing.ensure_residence(host)
+
+    {_, state} = log_in(state, owner)
+
+    {packets, state} =
+      Commands.run(["visit" | host.name |> String.downcase() |> String.split()], state)
+
+    assert List.keyfind(packets, :server_world_enter, 0), "no visit to #{host.name}"
+    assert world_of(packets) == @house
+    state = enter_world(state)
+    key = state.session_data.zone_key
+
+    assert [%{owner: {:residence, ^residence}}] =
+             Enum.filter(Instances.list(), &(&1.key == key))
+
+    {_, state} = Commands.run(["neighbour" | String.split(host.name)], state)
+    {_, _state} = Commands.run(["neighbour" | String.split(mate.name)] ++ ["roommate"], state)
+
+    assert Db.neighbours(Housing.residence_of(owner.id).id)
+           |> Enum.map(&{&1.name, &1.permission})
+           |> Enum.sort() == [{mate.name, 1}, {host.name, 0}]
+  end
+
+  defp named_like(%{account_id: account, realm_id: realm}, name) do
+    {:ok, character} =
+      Characters.create_character(account, %{
+        realm_id: realm,
+        name: name,
+        sex: 0,
+        race: 1,
+        class: 1,
+        faction_id: 166,
+        level: 14,
+        world_id: @open,
+        world_zone_id: 0
+      })
+
+    character
+  end
 end

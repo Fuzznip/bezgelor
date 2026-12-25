@@ -947,6 +947,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
   defp plug_request(state, r, ctx, plot, %{operation: @plug_place} = request) do
     with %{} = plug <- Data.plug(request.plug_item_id) || {:error, 33},
+         :ok <- plug_allowed(request, ctx, plug),
          :ok <- Rules.plug_fits?(plot, plug),
          {:ok, charges} <- plug_charges(request, Plugs.cost(plug)) do
       build_ms = Rules.build_ms(plug)
@@ -1045,6 +1046,10 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
     state
   end
+
+  # The level, faction, achievement or kit the plug asks for (not of the GM commands).
+  defp plug_allowed(%{free: true}, _ctx, _plug), do: :ok
+  defp plug_allowed(_request, ctx, plug), do: Rules.plug_allowed?(plug, facts(ctx))
 
   # What a plug costs, from the client's contributions (or, for the GM commands
   # and scripts, `free: true`).

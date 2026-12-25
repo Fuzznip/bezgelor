@@ -25,6 +25,8 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
     561 => {75_294, 75_295, 3},
     564 => {75_513, 75_514, 3}
   }
+  # The rooms with a WorldZone of their own ("Underground Casino", "Ominous Cellar"); the plot's is 1136 ("Skymap").
+  @room_zones %{561 => 6015, 564 => 6024}
 
   setup do
     {account, character} =
@@ -195,9 +197,15 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
       use_unit(state, door)
 
       assert_receive {:teleport_to,
-                      %{world_id: @house, position: {_, in_y, _} = room, rotation: {_, _, _}}},
+                      %{
+                        world_id: @house,
+                        position: {_, in_y, _} = room,
+                        rotation: {_, _, _},
+                        zone_id: room_zone
+                      }},
                      5_000
 
+      assert room_zone == @room_zones[unquote(plug)]
       assert distance(room, inside) < 11.0
       assert in_y < y - 300.0
 
@@ -208,7 +216,11 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
 
       stand(state, inside)
       use_unit(state, exit)
-      assert_receive {:teleport_to, %{world_id: @house, position: {_, out_y, _} = back}}, 5_000
+
+      assert_receive {:teleport_to,
+                      %{world_id: @house, position: {_, out_y, _} = back, zone_id: 1136}},
+                     5_000
+
       assert_in_delta out_y, y, 2.0
       assert distance(back, outside) < 5.0
     end

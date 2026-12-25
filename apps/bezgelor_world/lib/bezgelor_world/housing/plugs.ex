@@ -971,7 +971,8 @@ defmodule BezgelorWorld.Housing.Plugs do
   # outside and its unit in the room, `{creature, offset, display}`, and where a player who uses the one arrives
   # by the other, `{offset, yaw}`. The cell draws the door, the hatch or the teleporter, so each unit is the
   # invisible man, twice the size where its use has no range of its own, before the door or on the teleporter,
-  # where a client sees it.
+  # where a client sees it. `zone` is the room's WorldZone where it has one of its own, for the server: the client
+  # does not tell it.
   @rooms %{
     # The Protostar Mini-House: the two sides of its door.
     3240 => %{
@@ -985,14 +986,16 @@ defmodule BezgelorWorld.Housing.Plugs do
       door: {75_513, {-0.3, 1.2, 10.9}, @wide_invisible_display},
       exit: {75_514, {-3.0, -324.5, 14.6}, @invisible_display},
       inside: {{-3.0, -330.2, 4.5}, 0.0},
-      outside: {{-1.8, 0.2, 13.2}, :math.pi()}
+      outside: {{-1.8, 0.2, 13.2}, :math.pi()},
+      zone: 6024
     },
     # The Underground Casino: the teleporter in the shed and the one in the casino.
     3516 => %{
       door: {75_294, {-6.2, 1.8, -3.8}, @invisible_display},
       exit: {75_295, {5.9, -334.3, 12.0}, @invisible_display},
       inside: {{2.6, -334.7, 12.0}, :math.pi() / 2},
-      outside: {{-6.2, 1.4, -0.6}, :math.pi()}
+      outside: {{-6.2, 1.4, -0.6}, :math.pi()},
+      zone: 6015
     }
   }
 
@@ -1149,14 +1152,15 @@ defmodule BezgelorWorld.Housing.Plugs do
 
   @doc """
   The room under the plot of plug `plug_id` at `facing`: where its door (`inside`) and its way out (`outside`)
-  take a player, each `{offset from the plot's centre and ground, yaw}`. nil for a plug without one.
+  take a player, each `{offset from the plot's centre and ground, yaw}`, and its WorldZone (`zone`), when it has one.
+  nil for a plug without a room.
   """
   @spec room(map() | non_neg_integer() | nil, integer()) :: map() | nil
   def room(plug_id, facing) when is_integer(plug_id), do: room(Data.plug(plug_id), facing)
 
   def room(%{} = plug, facing) when facing in 0..3 do
     with %{} = room <- Map.get(@rooms, Map.get(plug, :"worldIdPlug0#{facing}")),
-         do: Map.take(room, [:inside, :outside])
+         do: Map.take(room, [:inside, :outside, :zone])
   end
 
   def room(_plug, _facing), do: nil

@@ -193,6 +193,14 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "The unit id of the world vehicle player `guid` sits in (`BezgelorWorld.Zone.VehicleSeats`), or nil."
+  def seated_in(%__MODULE__{z: z}, guid) do
+    case z.player_info[guid] do
+      %{vehicle: %{guid: vehicle}} -> vehicle
+      _ -> nil
+    end
+  end
+
   @doc "Live players within `range` of `position`."
   # Tested alive, then in range, on the entity and its info before each player's view is built (the
   # view's `alive?` and position are these): the same players, in the same order, as `players/1`
@@ -221,10 +229,13 @@ unit the player already used (a taken flag) checks this before acting on the pla
 
   @doc """
   A player's running challenge `challenge_id`: `%{count, tier, ends_at}` (`ends_at` in system ms), or
-  nil when it does not run.
+  nil when it does not run. For a unit of a housing plot (its `script_data` has the `plot`), nil too when the run
+  began on another plot: a residence can have two plugs of one kind.
   """
-  def challenge(%__MODULE__{z: z}, guid, challenge_id),
-    do: BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id)
+  def challenge(%__MODULE__{z: z} = ctx, guid, challenge_id) do
+    plot = with %{plot: plot} <- spawn_data(ctx), do: plot, else: (_ -> nil)
+    BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id, plot)
+  end
 
   @doc "What the zone's residence keeps under `key` (`{:residence_keeps, key, value}`), or nil."
   @spec kept(t(), String.t()) :: term()

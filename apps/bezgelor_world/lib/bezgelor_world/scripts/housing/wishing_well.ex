@@ -94,6 +94,9 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
   @follow_slack 2.0
   @follow_speed 9.0
   @follow_keep [skug: 2.5, groupie: 4.0]
+  # A follower farther off than this (m) does not walk: the player went through the house's door, whose rooms are far
+  # from the plots.
+  @follow_lost 40.0
 
   @tame %{passive: true, invulnerable: true}
 
@@ -248,13 +251,19 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
 
   # -- timers ---------------------------------------------------------------------------------------------
 
+  # (The house's door reloads the residence: the player is away for a moment, and their followers wait.)
   @impl true
   def on_timer({:follow, player}, _data, ctx) do
-    with %{position: at} <- Context.player(ctx, player),
-         [_ | _] = followers <- followers(ctx, player) do
-      follow(ctx, at, followers) ++ [{:timer, {:follow, player}, @follow_ms}]
-    else
-      _ -> :ok
+    case followers(ctx, player) do
+      [] ->
+        :ok
+
+      followers ->
+        moves =
+          with %{position: at} <- Context.player(ctx, player),
+               do: follow(ctx, player, at, followers)
+
+        List.wrap(moves) ++ [{:timer, {:follow, player}, @follow_ms}]
     end
   end
 
@@ -332,22 +341,36 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
     end
   end
 
-  # The units that follow the player, with the distance each keeps.
+  # The units that follow the player: which each is, the unit and the distance it keeps.
   defp followers(ctx, player) do
     for {kind, keep} <- @follow_keep,
         [unit] <- [Context.spawned(ctx, {kind, player})],
-        do: {unit, keep}
+        do: {kind, unit, keep}
   end
 
-  # Each walks up behind the player when it falls back.
-  defp follow(ctx, {px, py, pz} = at, followers) do
-    for {unit, keep} <- followers,
-        %{position: {x, y, z} = from} <- [Context.creature(ctx, unit)],
-        distance = Context.distance(from, at),
-        distance >= keep + @follow_slack do
-      k = keep / distance
-      {:move_to, unit, {px + (x - px) * k, py + (y - py) * k, pz + (z - pz) * k}, @follow_speed}
-    end
+  # Each walks up behind the player when it falls back, or is beside them again when it was left behind.
+  defp follow(ctx, player, {px, py, pz} = at, followers) do
+    Enum.flat_map(followers, fn {kind, unit, keep} ->
+      with %{position: {x, y, z} = from, creature_id: creature_id} <- Context.creature(ctx, unit),
+           distance when distance >= keep + @follow_slack <- Context.distance(from, at) do
+        if distance > @follow_lost do
+          tag = {kind, player}
+
+          [
+            {:despawn, unit},
+            {:spawn, creature_id, {px + keep, py, pz},
+             tag: tag, faction: @friendly, keep_height: true},
+            {:set_flags, {:spawned, tag}, @tame}
+          ]
+        else
+          k = keep / distance
+          to = {px + (x - px) * k, py + (y - py) * k, pz + (z - pz) * k}
+          [{:move_to, unit, to, @follow_speed}]
+        end
+      else
+        _ -> []
+      end
+    end)
   end
 
   # A point `d` metres from `at`, away from `from` (on the level), or toward it (`toward/3`).

@@ -360,6 +360,70 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert Rules.settled_house_plug(plots[2], 125) == 125
     end
 
+    # The tooltips are the client's ("Level 50+", "Exile Only"), so the test does not repeat our reading of the
+    # prerequisites.
+    test "a plug asks for the level and the faction its tooltips say" do
+      asks =
+        for plug <- Data.plugs(), i <- 0..2, tip = tooltip(plug, i), do: {plug, tip}
+
+      levels = for {plug, "Level " <> n} <- asks, do: {plug, n |> Integer.parse() |> elem(0)}
+      assert length(levels) > 60
+      assert {521, 50} in for({plug, level} <- levels, do: {plug.id, level})
+
+      sides = %{"Exile Only" => 167, "Exiles Only" => 167, "Dominion Only" => 166}
+      side = for {plug, tip} <- asks, faction = sides[tip], into: %{}, do: {plug.id, faction}
+      assert %{314 => 166, 392 => 167} = side
+
+      for {plug, level} <- levels do
+        own = Map.get(side, plug.id, 166)
+        unlocked = unlocked(plug)
+
+        allowed? = fn level, faction ->
+          Rules.plug_allowed?(plug, player(level, faction, unlocked))
+        end
+
+        assert {plug.id, :ok} == {plug.id, allowed?.(level, own)}
+        assert {plug.id, {:error, 32}} == {plug.id, allowed?.(level - 1, own)}
+
+        if side[plug.id],
+          do: assert({plug.id, {:error, 32}} == {plug.id, allowed?.(level, 333 - own)})
+      end
+
+      # No level asked: from the first day.
+      for id <- [25, 213, 356],
+          do: assert(:ok == Rules.plug_allowed?(Data.plug(id), player(14, 166)))
+    end
+
+    test "a plug that is unlocked asks for its achievement; what the server cannot decide does not refuse" do
+      # The Haunted House (its unlock item's achievement), the Osun House (its prerequisite's tooltip says so).
+      for {id, achievement} <- [{524, 6894}, {543, 6752}] do
+        plug = Data.plug(id)
+        assert {:error, 32} = Rules.plug_allowed?(plug, player(50, 166))
+        assert :ok = Rules.plug_allowed?(plug, player(50, 166, [achievement]))
+      end
+
+      # A warplot plug asks for a rating of the warparty, which the server does not keep.
+      assert :ok = Rules.plug_allowed?(Data.plug(450), player(50, 166))
+    end
+
+    defp player(level, faction, achievements \\ []) do
+      %{level: level, faction_id: faction}
+      |> BezgelorWorld.Spell.Unit.player_facts(%{achievements: MapSet.new(achievements)})
+    end
+
+    defp tooltip(plug, i),
+      do: BezgelorData.Names.text(Map.get(plug, :"localizedTextIdPrereqTooltip0#{i}"))
+
+    # The achievement a plug's unlock asks for, or none.
+    defp unlocked(%{prerequisiteIdUnlock: id}) when id > 0 do
+      case BezgelorData.Store.get_prerequisite(id) do
+        {:ok, %{prerequisiteTypeId0: 7, objectId0: achievement}} -> [achievement]
+        _ -> []
+      end
+    end
+
+    defp unlocked(_plug), do: []
+
     test "names: 3-24 characters, no edge or double spaces (HousingResidenceName)" do
       assert {:ok, "Sky Hut"} = Names.validate("Sky Hut")
       assert {:error, 47} = Names.validate("ab")

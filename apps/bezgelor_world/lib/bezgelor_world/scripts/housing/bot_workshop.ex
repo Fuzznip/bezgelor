@@ -57,7 +57,9 @@ defmodule BezgelorWorld.Scripts.Housing.BotWorkshop do
 
     with %{position: at} <- Context.player(ctx, player),
          %{guid: station} = unit <- PlugUnits.nearest(ctx, @station, at, @reach),
-         false <- out?(ctx, station, state.out[station]) do
+         false <- out?(ctx, station, state.out[station]),
+         # (a player has one construct, whichever of two workshops it is from)
+         false <- answer == :succeeded and Context.companion?(ctx, player, @friendly) do
       place = PlugUnits.place(unit, @plug, :construct_ai_station, @appears)
       kind = if answer == :succeeded, do: :friendly, else: :hostile
 
