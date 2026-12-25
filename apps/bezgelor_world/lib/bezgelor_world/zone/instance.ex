@@ -1646,10 +1646,14 @@ defmodule BezgelorWorld.Zone.Instance do
         {:board_vehicle, guid, unit_id, seat_type, seat_position}
       )
 
-  @doc "ClientVehicleDisembark: the player leaves its mount or world vehicle (ignored when in neither)."
-  @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
-  def dismount({zone_id, instance_id}, guid),
-    do: GenServer.cast(via_tuple(zone_id, instance_id), {:dismount, guid})
+  @doc """
+  ClientVehicleDisembark: the player leaves its mount or world vehicle (ignored when in neither). `falling` is the speed
+  its client falls at (m/s, `BezgelorProtocol.Falling`): off a mount it can go on falling, in place of stopping in the
+  air first.
+  """
+  @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer(), float() | nil) :: :ok
+  def dismount({zone_id, instance_id}, guid, falling \\ nil),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:dismount, guid, falling})
 
   @doc "Take the player off its mount or out of its vehicle, also one its pilot cannot leave (`dismount/2`)."
   @spec take_off_ride({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
@@ -2077,6 +2081,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:cast_spell, guid, %{released: true} = request}, state) do
     base = request.spell4_base_id
     {mount_slot?, request} = Map.pop(request, :mount_slot, false)
+    {falling, request} = Map.pop(request, :falling)
 
     case state.player_info[guid] do
       %{caster: %Caster{} = caster} = info ->
@@ -2088,7 +2093,7 @@ defmodule BezgelorWorld.Zone.Instance do
             {:noreply, state}
 
           mount_slot? and mount_key_dismounts?(info) ->
-            {:noreply, dismount_player(state, guid)}
+            {:noreply, dismount_player(state, guid, falling: falling)}
 
           true ->
             handle_cast({:cast_spell, guid, Map.delete(request, :released)}, state)
@@ -2254,13 +2259,15 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:dismount, guid}, state) do
+  def handle_cast({:dismount, guid, falling}, state) do
     if Mounts.can_disembark?(get_in(state.player_info, [guid, :mount])),
-      do: handle_cast({:take_off_ride, guid}, state),
+      do: handle_cast({:take_off_ride, guid, falling}, state),
       else: {:noreply, state}
   end
 
-  def handle_cast({:take_off_ride, guid}, state) do
+  def handle_cast({:take_off_ride, guid}, state), do: handle_cast({:take_off_ride, guid, nil}, state)
+
+  def handle_cast({:take_off_ride, guid, falling}, state) do
     # The vehicle's exit (ClientVehicleDisembark) leaves a world vehicle as well as a mount.
     state =
       if get_in(state.player_info, [guid, :vehicle]), do: leave_vehicle(state, guid), else: state
@@ -2276,7 +2283,7 @@ defmodule BezgelorWorld.Zone.Instance do
           state
       end
 
-    {:noreply, dismount_player(state, guid)}
+    {:noreply, dismount_player(state, guid, falling: falling)}
   end
 
   def handle_cast({:board_vehicle, guid, unit_id, seat_type, seat_position}, state),
