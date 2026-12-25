@@ -309,13 +309,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp passed_over?(objective_id, {:kill, creature_id}),
     do: Map.get(@sole_kill_units, objective_id, creature_id) != creature_id
 
-  # The samples of Components for Life (16322, quest 8994) and Perfect Blemishes (16512, quest 9002) come from the Grimwort
-  # and its parasites. The hole their TargetGroup 7981 also names is used for the step before: on a recording of the
-  # Dominion's quest (youtube.com/watch?v=xZeLIMBL320, 1:53:19) the count stands at 0 after two holes.
-  @tremor_holes %{16_322 => 52_619, 16_512 => 52_619}
+  # Units of a step's TargetGroup whose use counts nothing: what they uncover does. Objective id => creature id.
+  # Components for Life (8994) and Perfect Blemishes (9002): the hole 52619, used for the step before. The samples come
+  # from the Grimwort and its parasites (`BezgelorWorld.Scripts.TerrainTremors`): in a retail recording the tracker stands
+  # at 0 after two holes (docs/design/designed-values.md, Terrain Tremors; GitHub #3428).
+  @uncovering_units %{16_322 => 52_619, 16_512 => 52_619}
 
   defp passed_over?(objective_id, {:activate, creature_id}),
-    do: Map.get(@tremor_holes, objective_id) == creature_id
+    do: Map.get(@uncovering_units, objective_id) == creature_id
 
   defp passed_over?(_objective_id, _event), do: false
 

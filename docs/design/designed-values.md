@@ -10355,7 +10355,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   markers, nothing tells us retail's density, so the tool places the
   objective's targets on its markers until `count` of them (at most 12) stand
   there, counting the designed ones already on the markers. Elsewhere the
-  capture's own spawns are retail's density and the objective is left alone (a
+  capture's own spawns are retail's density and the objective is left alone, except where its targets have only
+  designed units, placed for other quests and away from its markers (`other_quests_units`) (a
   kill target respawns and is fought, not used once). Skeech Incursion (5960):
   "Kill Skeech" (9027, count 7, 1000/7 per kill) had only the five Skeech that
   "Collect Eldan Access Key Fragments from Skeech" (5959, 9024) placed on the
@@ -23554,8 +23555,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Components for Life 8994, Exile). A recording of the live game shows three holes of the Dominion's quest
   (https://www.youtube.com/watch?v=xZeLIMBL320&t=6770, 2018); the client's tables name the units and spells after the
   Exiles'. Where: `BezgelorWorld.Scripts.TerrainTremors`.
-  - **Places.** The 53 square metres where Jabbithole's users saw a hole, 19 at the Exiles' markers, 16 at the Dominion's
-    and 18 east of them, on the terrain (`SIGHTED_QUEST_UNITS` of `tools/designed_spawns/generate.py`). Status: reference.
+  - **Places.** The 53 square metres where Jabbithole's users saw a hole, 19 within 15 m of the Exiles' marker
+    circles, 16 within 15 m of the Dominion's and 18 farther away, on the terrain (`SIGHTED_QUEST_UNITS` of `tools/designed_spawns/generate.py`). Status: reference.
   - **Times.** Parasites and the 6 s of Living Grounds 3.7 s after the taps, then its circle of 1.5 s, then the Grimwort:
     read from the recording to 0.25 s, three times alike. The 6 s, the 1.5 s, the circle and the Grimwort's 60 s are the
     client's (Spell4 55075, 55076, 55146). Status: reference.
@@ -23568,8 +23569,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     who steps out of every circle. The one of Stage 3 stands there either way, so the other is left out. Status: guess.
   - **Parasites nobody fights** go after 60 s. Status: guess.
   - **Units counted for one quest.** The tool counted the units of an activation step over the whole world, so the units
-    placed for one quest left another with the same creature none. A step whose units all stand at another quest's markers,
-    and which no capture has, now gets its own (`other_quests_units`): the ten cocoons of one Backed Into A Corner (8241).
+    placed for one quest left another with the same creature none. A step whose units are all designed ones, none placed
+    for its quest and none at its markers, now gets its own (`other_quests_units`): the ten cocoons of one Backed Into A Corner (8241).
     Status: derived. The eight wisps of What's That Blue Thing Doing Here? (9009) stand where Jabbithole's users saw
     them over the Auric Gardens. Status: reference.
 

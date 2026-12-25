@@ -2158,6 +2158,17 @@
      ],
      "issue": "#3327",
      "reason": "The client names the nests of Eager Egg Hunt (9304) \"Vind Eggs (1)\", \"(2)\" and \"(3)\" (Creature2 53548 to 53550); the archive's four places of the first and six of the others, taken as the second, hold the 16 eggs of 17787 (derived; docs/design/designed-values.md, Imbuements)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@uncovering_units",
+     "ids": [
+      16322,
+      16512,
+      52619
+     ],
+     "issue": "#3428",
+     "reason": "For 16322 (Components for Life 8994) and 16512 (Perfect Blemishes 9002) the use of a hole 52619, a member of the TargetGroup 7981, does not count: the samples of the Grimwort it brings up do. Seen in a retail recording's tracker (docs/design/designed-values.md, Terrain Tremors)."
     }
    ],
    "next_experiment": "",

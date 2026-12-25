@@ -38,6 +38,8 @@ defmodule BezgelorWorld.Scripts.TerrainTremors do
   @back_ms 60_000
   @parasites 2
   @parasites_stay_ms 60_000
+  # EntityType Simple, the CreationTypeEnum of the hole and the Tremors.
+  @simple 10
   # Where the parasites land beside the Tremor (m).
   @beside 2.0
 
@@ -54,7 +56,7 @@ defmodule BezgelorWorld.Scripts.TerrainTremors do
     deploy(hole, @tremor, ctx, fn ->
       [
         {:keep_used, player, hole.guid},
-        {:timer, {:opens, use}, @opens_ms},
+        {:timer, {:opens, use}, @opens_ms, hole.position},
         {:timer, {:spent, hole.guid}, @in_use_ms, hole.position}
       ]
     end)
@@ -65,9 +67,15 @@ defmodule BezgelorWorld.Scripts.TerrainTremors do
   # From `Hole`: only a unit's own script hears that its window failed.
   @impl true
   def on_signal(:tremor_failed, hole, ctx),
-    do: deploy(hole, @broken_tremor, ctx, fn -> [{:timer, {:free, hole.guid}, @in_use_ms}] end)
+    do:
+      deploy(hole, @broken_tremor, ctx, fn ->
+        [{:timer, {:free, hole.guid}, @in_use_ms, hole.position}]
+      end)
 
   def on_signal(_name, _data, _ctx), do: :ok
+
+  @doc "Is a hole's press refused before its cast? While a Tremor stands in it, also a broken one, it answers nobody."
+  def refuses_unit?(_player, unit, in_use), do: MapSet.member?(in_use, unit)
 
   # One Tremor at a time in a hole.
   defp deploy(hole, tremor, ctx, more) do
@@ -77,24 +85,25 @@ defmodule BezgelorWorld.Scripts.TerrainTremors do
       :ok
     else
       {[
-         {:spawn, tremor, hole.position, %{tag: {:tremor, hole.guid}}},
+         {:spawn, tremor, hole.position,
+          %{tag: {:tremor, hole.position}, birth: true, entity_type: @simple}},
          in_use(hole.guid, true) | more.()
        ], MapSet.put(in_use, hole.guid)}
     end
   end
 
   @impl true
-  def on_timer({:opens, {player, hole, _at} = use}, _data, ctx) do
+  def on_timer({:opens, {player, _hole, _at} = use}, at, ctx) do
     case Context.player(ctx, player) do
       %{alive?: true} ->
-        tag = {:parasites, use}
+        tag = {:parasites, at}
 
         [
-          {:spawn, @parasite, {:around, {:spawned, {:tremor, hole}}, @beside},
+          {:spawn, @parasite, {:around, {:spawned, {:tremor, at}}, @beside},
            %{tag: tag, count: @parasites, ground: true}},
           {:engage, {:spawned, tag}, player},
           {:timer, {:idle, use}, @parasites_stay_ms, tag},
-          {:apply_aura, player, @living_grounds},
+          {:visual, player, @living_grounds, as_target: @grows_ms},
           {:timer, {:grows, use}, @grows_ms}
         ]
 
@@ -126,18 +135,18 @@ defmodule BezgelorWorld.Scripts.TerrainTremors do
 
   def on_timer({:spent, hole}, at, ctx) do
     {[
-       {:despawn, {:spawned, {:tremor, hole}}},
+       {:despawn, {:spawned, {:tremor, at}}},
        {:despawn, hole},
        {:timer, {:back, hole}, @back_ms - @in_use_ms, at}
      ], MapSet.delete(Context.state(ctx), hole)}
   end
 
-  def on_timer({:free, hole}, _data, ctx),
+  def on_timer({:free, hole}, at, ctx),
     do:
-      {[{:despawn, {:spawned, {:tremor, hole}}}, in_use(hole, false)],
+      {[{:despawn, {:spawned, {:tremor, at}}}, in_use(hole, false)],
        MapSet.delete(Context.state(ctx), hole)}
 
-  def on_timer({:back, _hole}, at, _ctx), do: [{:spawn, @hole, at, %{}}]
+  def on_timer({:back, _hole}, at, _ctx), do: [{:spawn, @hole, at, %{entity_type: @simple}}]
   def on_timer(_name, _data, _ctx), do: :ok
 
   defp in_use(hole, used?),
@@ -167,8 +176,9 @@ defmodule BezgelorWorld.Scripts.TerrainTremors.Base do
   @impl true
   def on_load(_ctx) do
     {[
-       {:set_flags, :self, %{stationary: true}},
-       {:auto_attack, :self, false},
+       # Nothing to fight or hit: it is only the ground the Grimwort grows from.
+       {:set_flags, :self,
+        %{passive: true, stationary: true, invulnerable: true, untargetable: true}},
        {:cast, :self, @living_grounds, :self}
      ], nil}
   end
@@ -177,7 +187,7 @@ defmodule BezgelorWorld.Scripts.TerrainTremors.Base do
   def on_spell_hit(@living_grounds, _hit, _ctx) do
     [
       {:spawn, @grimwort, :self, %{tag: :grimwort, loot: true, birth: true}},
-      {:set_flags, {:spawned, :grimwort}, %{stationary: true}},
+      {:set_flags, {:spawned, :grimwort}, %{passive: true, stationary: true}},
       {:auto_attack, {:spawned, :grimwort}, false},
       {:timer, :withers, @grimwort_stays_ms}
     ]

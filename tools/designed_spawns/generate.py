@@ -86,7 +86,7 @@ An activation objective needs its `count` in distinct live units (a used unit
 counts once until it respawns). When fewer live units exist, the tool tops the
 objective up on those same markers, group members with no spawn yet first, up
 to `count`; a kill objective too where the capture saw no creature on its
-markers. An activation whose standing group members all lack an activation spell gets the
+markers, or where only other quests have its units (`other_quests_units`). An activation whose standing group members all lack an activation spell gets the
 members that have one (Rowsdower at Stake 7000). A creature none of those source rows names is written to `unplaced` with the
 reason, never guessed. Every entry carries a `basis` (and a `provenance`) saying
 which of those it used.
@@ -861,8 +861,8 @@ SIGHTED_MISSION_UNITS = {
 # Each stands in the middle of its square metre, on the terrain.
 SIGHTED_QUEST_UNITS = {
     # Components for Life (8994) and Perfect Blemishes (9002): the holes in the Harrowing Heights a Terrain Tremor is
-    # deployed in. One creature serves both factions; 19 of the 53 places lie at the Exiles' markers, 16 at the
-    # Dominion's and the others east of them.
+    # deployed in. One creature serves both factions; 19 of the 53 places lie within 15 m of the
+    # Exiles' marker circles, 16 of the Dominion's and the others farther away.
     8994: (52619, 'activate', 1061, 2869, 'Datacube creatures 20467 and 27305', [
         (1321, -5133), (1324, -5164), (1330, -5187), (1345, -5138), (1348, -5205), (1353, -5183), (1374, -5169),
         (1393, -4886), (1400, -4927), (1411, -4865), (1413, -4960), (1425, -4925), (1441, -5270), (1446, -4948),
@@ -3081,7 +3081,7 @@ def main():
     # with no spawn yet go first, then members repeat in order. A top-up of a member that
     # already stands nearby is allowed (the 1 m check still keeps units apart); the
     # 40 m spacing only keeps unrelated units from piling up. A kill objective is topped
-    # up the same way, but only in an area the capture never saw a creature in, and
+    # up the same way, but only in an area the capture never saw a creature in or where `other_quests_units` holds, and
     # counting only the units on its markers (report 50: "Kill Skeech", 9027).
     def in_marker_area(p, mk):
         return any(math.dist(tuple(p), (m['position0'], m['position1'], m['position2'])) <= m['radius'] + NEARBY
@@ -3179,8 +3179,8 @@ def main():
                   if s['shortcutType%02d' % i] in (6, 7) and s['objectId%02d' % i]}
 
     def other_quests_units(qid, o, ids, mk):
-        """Do the units of the step all stand at another quest's markers, placed for it? Counted over the world, the units
-        placed for one quest left another one with the same creature none: one Backed Into A Corner (8241) after the
+        """Are the units of the step all designed ones, none placed for its quest and none at its markers? Counted over
+        the world, the units placed for one quest left another one with the same creature none: one Backed Into A Corner (8241) after the
         other (8240), Science Without Bounds (9003) after Clean Room (8993), 550 m apart. Only for units no
         capture has: where a capture saw them is where they were."""
         return (any(live_count(i) for i in ids) and not any(captured_live_count[i] for i in ids)

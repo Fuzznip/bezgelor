@@ -13,8 +13,9 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
     def on_load(_ctx), do: [{:spawn, 52_619, {0.0, 0.0, 0.0}, %{tag: :hole}}]
   end
 
-  alias BezgelorWorld.Quest.{KillDrops, MemoryStore, ObjectiveRules, Relations}
+  alias BezgelorWorld.Quest.{KillDrops, MemoryStore, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Scripts.TerrainTremors
+  alias BezgelorWorld.Why.Objective
   alias BezgelorWorld.Zone.Instance
 
   @hole 52_619
@@ -74,6 +75,20 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
     hole.entity.guid
   end
 
+  defp in_combat?({world, instance}, guid),
+    do:
+      MapSet.member?(:sys.get_state(Instance.via_tuple(world, instance)).players_in_combat, guid)
+
+  # Does a bit-packed packet hold the 32-bit number, at whatever bit it begins?
+  defp holds?(packet, number) do
+    bits = :binary.decode_unsigned(packet, :little)
+
+    Enum.any?(
+      0..(bit_size(packet) - 32),
+      &(rem(div(bits, Integer.pow(2, &1)), 0x1_0000_0000) == number)
+    )
+  end
+
   defp bags({world, instance}) do
     drops = Instance.loot_list(GenServer.whereis(Instance.via_tuple(world, instance))).drops
     Enum.filter(drops, &(&1.drop.kind == :virtual))
@@ -98,16 +113,33 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
                2_000
              )
 
+      # Living Grounds, Stage 1, shows its icon at once, with the 6 s it has left.
+      <<cast::little-32, _::binary>> = await_spell_start(55_075)
+      assert_receive {:sent, :server_spell_go, <<^cast::little-32, _::binary>> = go, _}, 500
+      assert holds?(go, 6_000)
       assert units(zone, @base) == []
 
       assert eventually(fn -> length(units(zone, @base)) == 1 end, 8_000)
       assert units(zone, @grimwort) == []
       assert eventually(fn -> length(units(zone, @grimwort)) == 1 end, 3_000)
 
+      # The parasites are the fight: the Grimwort, not hit yet, and the invisible Base hold nobody in combat.
+      for parasite <- units(zone, @parasite),
+          do: damage(zone, parasite.entity.guid, guid, 10_000_000)
+
+      assert eventually(fn -> not in_combat?(zone, guid) end, 10_000)
+      assert [_] = units(zone, @base)
+      left = Enum.filter(bags(zone), &(&1.creature_id == @parasite))
+      assert Enum.all?(left, &(&1.drop.count == 1))
+
       [grimwort] = units(zone, @grimwort)
+      assert_in_delta grimwort.entity.max_health, 3_711, 40
       damage(zone, grimwort.entity.guid, guid, 10_000_000)
-      assert eventually(fn -> length(bags(zone)) == 1 end, 3_000)
-      assert [%{creature_id: @grimwort, drop: %{item_id: @samples, count: 7}} = bag] = bags(zone)
+      assert eventually(fn -> length(bags(zone) -- left) == 1 end, 3_000)
+
+      assert [%{creature_id: @grimwort, drop: %{item_id: @samples, count: 7}} = bag] =
+               bags(zone) -- left
+
       Instance.loot(zone, guid, {:loot_item, bag.id})
 
       assert eventually(fn -> objectives(id, unquote(quest)) == [1, 7] end, 3_000),
@@ -123,6 +155,10 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
 
     assert eventually(fn -> length(units(zone, @broken)) == 1 end, 2_000)
     assert objectives(id, 9002) == [0, 0]
+    # The broken Tremor holds the hole: a press starts no cast.
+    collect_packets(100)
+    Instance.activate_unit(zone, guid, hole, :cast, 1)
+    refute_receive {:sent, :server_spell_start, _, _}, 1_000
     assert eventually(fn -> units(zone, @broken) == [] end, 13_000)
     assert [%{entity: %{guid: ^hole}}] = units(zone, @hole)
 
@@ -140,9 +176,27 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
     assert eventually(fn -> length(units(zone, @tremor)) == 1 end, 2_000)
     assert [_] = units(zone, @hole)
     assert eventually(fn -> units(zone, @hole) == [] and units(zone, @tremor) == [] end, 13_000)
+    assert {:back, old} in script(zone, "TerrainTremors").timers
     trigger(zone, "TerrainTremors", :on_timer, [{:back, old}, @origin])
     assert eventually(fn -> length(units(zone, @hole)) == 1 end, 2_000)
+
+    [placed | _] =
+      Enum.filter(BezgelorWorld.DesignedSpawns.for_world(1061), &(&1.creature_id == @hole))
+
+    [hole] = units(zone, @hole)
+    assert hole.spawn_def.entity_type == placed.entity_type
     assert script_errors(zone) == []
+  end
+
+  test "/c why says what the collect step counts" do
+    for quest <- [8994, 9002] do
+      open = QuestLog.new([%{id: quest, state: 1, objectives: [1, 0]}])
+
+      {:ok, why} =
+        Objective.explain(quest, 1, BezgelorWorld.WhyFixtures.snap(%{level: 50, log: open}))
+
+      assert Enum.any?(Objective.lines(why), &(&1 =~ "Use a hole")), inspect(Objective.lines(why))
+    end
   end
 
   test "using a hole gives no sample; the Grimwort and its parasites do" do

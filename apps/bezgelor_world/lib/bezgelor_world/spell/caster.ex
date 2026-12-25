@@ -2590,7 +2590,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         infos =
           target_infos(
-            targets |> empty_point_target(cast) |> visual_target(cast),
+            targets |> empty_point_target(cast) |> visual_target(cast, spell4, world),
             spell4,
             unit.guid,
             Map.get(cast, :go_shift, 0),
@@ -4347,7 +4347,8 @@ defmodule BezgelorWorld.Spell.Caster do
     # trail and sound) without waiting for the effect delay; its effects still land when they
     # did when the Go waited (`go_shift`, `go_timing/3`). A creature's cast still waits, and so
     # does a spell the player's press did not start itself (`early_go?/2`).
-    held = effect_delay(spell4)
+    # (A cast for its visuals alone with a time, `visual_ms:`, runs no row to wait for.)
+    held = if Map.get(request, :visual_ms), do: 0, else: effect_delay(spell4)
 
     early =
       if early_go?(unit, request) and not csi? and early_go_spell?(spell4), do: held, else: 0
@@ -4421,6 +4422,7 @@ defmodule BezgelorWorld.Spell.Caster do
       visual_only: Map.get(request, :visual_only, false),
       # (and its target listed in the Go, `visual_target: true`: `visual_target/2`)
       visual_target: Map.get(request, :visual_target, false),
+      visual_ms: Map.get(request, :visual_ms),
       started_at: now,
       # Its caster has not moved since it began, for the spells that ask (Spell.StandingStill).
       standing_still: StandingStill.start(spell4, unit),
@@ -8740,15 +8742,26 @@ defmodule BezgelorWorld.Spell.Caster do
   # A cast for its visuals alone that names its target (`visual_target: true`, a script's
   # `{:visual, who, spell4_id, as_target: true}`): no effect reaches the target, so it would be left
   # out of the Go, and the client plays a spell's target visuals (Spell4Visual targetTypeFlags 2) only
-  # on a unit the Go lists with 0x4 (`target_info_flags/3`). It is listed with no effect.
-  defp visual_target(targets, %{visual_only: true, visual_target: true, target_id: id}) do
+  # on a unit the Go lists with 0x4 (`target_info_flags/3`). It is listed with no effect, or, with a time
+  # (`as_target: ms`), with the spell's rows and that time left: the client then shows the spell's icon counting down.
+  defp visual_target(targets, %{visual_only: true, visual_target: true, target_id: id} = cast, spell4, world) do
     Enum.map(targets, fn
-      %{unit: %{guid: ^id}} = t -> Map.put(t, :target_shown, true)
+      %{unit: %{guid: ^id}} = t -> t |> Map.put(:target_shown, true) |> timed_rows(cast, spell4, world)
       t -> t
     end)
   end
 
-  defp visual_target(targets, _cast), do: targets
+  defp visual_target(targets, _cast, _spell4, _world), do: targets
+
+  defp timed_rows(target, %{visual_ms: ms}, spell4, world) when is_integer(ms) do
+    rows =
+      for row <- Store.get_spell4_effects(spell4.id),
+          do: %{entry: row, effect_unique_id: next_effect_id(world), time_remaining: ms}
+
+    %{target | effects: rows}
+  end
+
+  defp timed_rows(target, _cast, _spell4, _world), do: target
 
   # The targets ServerSpellGo leaves out because every effect on them was dropped, when one of
   # those was deflected: 0x07FB names them for the cast with miss reason 0 (Dodge), which the
