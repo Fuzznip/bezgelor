@@ -250,10 +250,11 @@ defmodule BezgelorWorld.Zone.PvpHooks do
   end
 
   # A member left the match for good (the group finder says so): not counted any more.
-  def message(%{pvp: %{rules: :pool, dm: dm, state: :in_progress} = pvp} = state, {:left, cid}, _effect) do
+  # Before the fight nobody can have won: the finder sees to a side that is empty.
+  def message(%{pvp: %{rules: :pool, dm: dm, state: now} = pvp} = state, {:left, cid}, _effect) when now != :finished do
     team = Map.get(dm.teams, cid)
     state = Map.put(state, :pvp, %{pvp | dm: Deathmatch.left(dm, cid)})
-    if team == nil, do: state, else: check_elimination(state)
+    if team == nil or now != :in_progress, do: state, else: check_elimination(state)
   end
 
   # The match pays nobody (`Pvp.Rules.pays?/3`): the map script must not count it as done.

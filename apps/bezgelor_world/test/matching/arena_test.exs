@@ -212,6 +212,14 @@ defmodule BezgelorWorld.Matching.ArenaTest do
       assert {:zone_pvp, @key, {:send_pool, 1}} in ef
     end
 
+    test "the zone is told who leaves before the fight as well" do
+      {state, id, _} = started()
+      {state, _} = Match.member_entered(state, 1, @key, 4_000)
+      assert state.matches[id].pvp.state == :initialized
+      {_state, ef} = Match.leave_member(state, state.matches[id], 1, :left, 5_000, [])
+      assert {:zone_pvp, @key, {:left, 1}} in ef
+    end
+
     test "a member who leaves while the fight is on is no deserter: no penalty, any queue is open, and the zone is told" do
       {state, id, _} = started()
       {state, _} = Enum.reduce(1..4, {state, []}, fn cid, {s, ef} -> {s2, more} = Match.member_entered(s, cid, @key, 4_000); {s2, ef ++ more} end)

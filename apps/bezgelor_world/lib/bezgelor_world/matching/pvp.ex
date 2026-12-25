@@ -377,8 +377,8 @@ defmodule BezgelorWorld.Matching.Pvp do
         {state, []}
       end
 
-    # An arena counts its living players: the zone is told who is gone for good.
-    gone = if match.pvp.rules == :pool and under_way?, do: [zone(match, {:left, cid})], else: []
+    # An arena counts its living players: the zone is told who is gone for good, before the fight too.
+    gone = if match.pvp.rules == :pool and match.pvp.state != :finished, do: [zone(match, {:left, cid})], else: []
 
     {state, gone ++ penalty ++ forfeit}
   end
