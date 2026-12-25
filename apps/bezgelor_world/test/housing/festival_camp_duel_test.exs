@@ -400,7 +400,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
     @arena 356
     @gate_a 42_282
     @gate_b 42_359
-    # The pit's PublicEventObjectives: wait for one more, begin, fight; and the pause after it.
+    # To enter the pit, to start, to fight, and to get ready for the next duel.
     @enter 1456
     @start 1464
     @duel 1460

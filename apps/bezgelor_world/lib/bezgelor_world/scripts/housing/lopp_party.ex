@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Scripts.Housing.LoppParty do
   alias BezgelorWorld.Script.Context
 
   @chief 42_373
-  # LocalizedText ids: a welcome, what is celebrated, what the guests may do.
+  # Text ids: he greets Lopps and big friends, says what is celebrated, and bids them eat, dance and chase the vinds.
   @speech [389_602, 389_603, 389_611]
   @line_ms 8_000
   @pause_ms 60_000

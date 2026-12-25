@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
   @moduledoc """
-  The Dueling Arena (HousingPlugItem 356, a 1x2 plot plug; GitHub #1020), a duel pit at home (text
-  407137). A finished plug stands the arena's two gates (Creature2 42282 and 42359), bound to the gates its cell draws,
+  The Dueling Arena (HousingPlugItem 356, a 1x2 plot plug; GitHub #1020), a pit to duel a friend in (text 407137).
+  A finished plug stands the arena's two gates (Creature2 42282 and 42359), bound to the gates its cell draws,
   and the four unseen units before and behind them (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research:
   `docs/research/2026-12-25-housing-festival-refugees-duel.md`.
 
@@ -9,11 +9,10 @@ defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
 
     * The duel is the ordinary one (`BezgelorWorld.Zone.Duels`).
     * The gates stand open, are shut while the two in the pit fight and are open again when the duel is over. A use of a
-      gate has a name of its own (texts 389083 and 389377); the client offers it to a player who is in no duel
-      (Prerequisite 16610).
-    * Whoever is in the pit has the "Dueling Pit" on the tracker, PublicEvent 379: objective 1456, waiting for one more,
-      1464 (60 s) with the second, 1460 (300 s) with the duel; and after the duel PublicEvent 375, objective 1459 (60 s).
-      Outside the pit the tracker has nothing of it.
+      gate is called "Entering the Ring"; the client offers it to a player who is in no duel (Prerequisite 16610).
+    * Whoever is in the pit has the "Dueling Pit" on the tracker, PublicEvent 379: to enter it (text 389121), waiting
+      for one more; to start (391627, 60 s) with the second; to fight (389321, 300 s) with the duel; and after the duel
+      PublicEvent 375, to get ready for another (389319, 60 s). Outside the pit the tracker has nothing of it.
     * The end of a duel gives Achievement 4993 "Pit Fighter" (text 544037) with its title.
     * Players walk in and out through the open gates; a shut one is solid.
     * The unseen units are named "Duel Pit - A - Inner" and "- Outside", and the same for B.
