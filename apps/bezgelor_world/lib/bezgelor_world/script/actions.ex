@@ -111,6 +111,8 @@ defmodule BezgelorWorld.Script.Actions do
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);
       `{:face, who, {x, y, z}, ms}` takes `ms` over the turn
+    * `{:put, who, {x, y, z}}` - creatures stand at the point at once, without a walk (a thing the Grapply Hook has
+      brought goes back to its place: `BezgelorWorld.Scripts.AllBrokeUp`)
     * `{:turn, who, radians, ms}` - turn where it stands by `radians` of yaw over `ms` (positive left,
       negative right; more than half a turn goes the long way round): a sweeping cone turns a step at a time
     * `{:patrol, who, [positions], opts}` - patrol the points (`speed:`,
@@ -386,7 +388,7 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:log, level, message}`
   """
 
-  @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to patrol pause_patrol stop stop_casting hold
+  @verbs ~w(say yell whisper emote spawn despawn cast apply_aura move_to put patrol pause_patrol stop stop_casting hold
             set_faction set_flags clear_flags set_leash set_run_speed auto_attack set_interrupt_armor fixate engage show_fight threat_reset
             evade set_health kill door advance_objective reset_objective quest_objective teleport objective_teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log

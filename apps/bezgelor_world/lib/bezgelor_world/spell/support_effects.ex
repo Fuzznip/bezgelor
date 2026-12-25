@@ -803,6 +803,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
         ally_pull?(mode, t.unit, caster_unit) ->
           target_move(mode, t.unit, caster_unit, distance)
 
+        fetched?(effect, t.unit, caster_unit) ->
+          target_move(mode, t.unit, caster_unit, distance)
+
         # (not one immune to crowd control: a script's `cc_immune`, Wrathbone; nor a gathering
         # node, entity type 5, a fixed object: Grapple pulled a tree, issue 2577). A player's pet between
         # two players counts as its owner (`Zone.Pets.with_owner_side/2`).
@@ -966,6 +969,15 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     do: toward(target.position, caster.position, @stop_short)
 
   defp target_move(_mode, _target, _caster, _distance), do: nil
+
+  # A quest's hook brings the thing it is cast at, which is nobody's foe: the Grapply Hook (79640) and Gizmo's parts
+  # ("All Broke Up" 9958). The caster aims it at one unit, so nothing beside that is moved.
+  @fetching_spells [79_640]
+  @fetched [70_247, 70_248, 70_249]
+  defp fetched?(effect, unit, caster),
+    do:
+      Map.get(effect, :spellId) in @fetching_spells and Map.get(caster, :type) == :player and
+        Map.get(unit, :creature_id) in @fetched
 
   # (whatever its faction: a group may hold both, and any player may heal any other; `healable?/2` leaves out duel
   # and match opponents)

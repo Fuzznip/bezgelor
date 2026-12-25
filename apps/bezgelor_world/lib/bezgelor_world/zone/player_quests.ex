@@ -2933,18 +2933,27 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     do: unit_recorded?(info, unit_key) and not unit_usable?(info, creature_id, unit_key)
 
   @doc """
-  Does the unit's own interaction read its checklist bit: its `prerequisiteIdAnimState`, followed
-  through the type 11 references it holds, has a type 94 condition (the unit's bit in a checklist's
-  progress, `checklist_shown?/3`)? The Signal Flare of "Lighting the Way" (26016) does, through
-  11686, so the client stops offering it while its bit is set. A unit whose gate does not read its
-  bit (a Trapped Scanbot, 25036, whose gate 8509 is a quest state) is offered as it was before the
-  bit was set, so a unit spent by its own use is not kept in view by the bit (#1324).
+  Does the client stop offering the unit by itself, its checklist bit `checklist_bit` being set: its `prerequisiteIdAnimState`,
+  followed through the type 11 references it holds, has a type 94 condition (the unit's bit in the progress of a quest's
+  objective), and the bit is set in the objective that condition names? The Signal Flare of "Lighting the Way" (26016) does,
+  through 11686. A unit whose gate does not read its bit (a Trapped Scanbot, 25036, whose gate 8509 is a quest state) is
+  offered as it was before the bit was set, so a unit spent by its own use is not kept in view by the bit (#1324). Nor is one
+  whose gate reads another objective than the one that counts it: Gizmo's parts (70247 to 70249, "All Broke Up" 9958) count
+  for the third step and their gate 37306 reads the sixth, a hidden one (#3491).
   """
-  @spec interaction_reads_checklist_bit?(non_neg_integer()) :: boolean()
-  def interaction_reads_checklist_bit?(creature_id) do
+  @spec interaction_shut_by_bit?(map(), non_neg_integer(), term()) :: boolean()
+  def interaction_shut_by_bit?(info, creature_id, checklist_bit) do
     with {:ok, creature} <- BezgelorData.Store.get_creature_full(creature_id),
          id when is_integer(id) and id > 0 <- Map.get(creature, :prerequisiteIdAnimState) do
-      prerequisite_reads_bit?(id, 4)
+      Enum.any?(checklist_conditions(id, 4), fn {quest_id, index} ->
+        with %{} = quest <- Map.get(log(info).quests, quest_id),
+             {:ok, info_q} <- Info.get(quest_id),
+             %{} = objective <- Enum.at(info_q.objectives, index) do
+          QuestLog.checklist_bit?(quest, objective, index, checklist_bit)
+        else
+          _ -> false
+        end
+      end)
     else
       _ -> false
     end
@@ -2985,21 +2994,24 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  defp prerequisite_reads_bit?(_id, 0), do: false
+  defp prerequisite_reads_bit?(id, depth), do: checklist_conditions(id, depth) != []
 
-  defp prerequisite_reads_bit?(id, depth) do
+  # The `{quest, objective index}` of the type 94 conditions of prerequisite `id` and of those it refers to.
+  defp checklist_conditions(_id, 0), do: []
+
+  defp checklist_conditions(id, depth) do
     case BezgelorData.Store.get_prerequisite(id) do
       {:ok, row} ->
-        Enum.any?(0..2, fn i ->
+        Enum.flat_map(0..2, fn i ->
           case Map.get(row, :"prerequisiteTypeId#{i}") do
-            94 -> true
-            11 -> prerequisite_reads_bit?(Map.get(row, :"objectId#{i}"), depth - 1)
-            _ -> false
+            94 -> [{Map.get(row, :"objectId#{i}"), Map.get(row, :"value#{i}") || 0}]
+            11 -> checklist_conditions(Map.get(row, :"objectId#{i}"), depth - 1)
+            _ -> []
           end
         end)
 
       _ ->
-        false
+        []
     end
   end
 
