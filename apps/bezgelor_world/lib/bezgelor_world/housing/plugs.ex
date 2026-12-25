@@ -89,6 +89,18 @@ defmodule BezgelorWorld.Housing.Plugs do
       server takes the player there (`BezgelorWorld.TransportShips.biome_portal/1`).
     * **The Eldan Statue** (90) and **the Warhorn** (210): one blessing at a time
       (`BezgelorWorld.Scripts.Housing.Blessings`).
+    * **The Lopp Party** (344): its 34 guests, beside its challenge
+      (`BezgelorWorld.Scripts.Housing.LoppParty`).
+    * **The Marauder Cove** (536): the journal, the drinks and the turrets, and
+      through the journal its crew (`BezgelorWorld.Scripts.Housing.MarauderCove`).
+    * **The Autumn Park** (565): the seats of its two benches, and through them
+      its animals (`BezgelorWorld.Scripts.Housing.AutumnPark`).
+    * **The Boxing Gym** (521): the Punching Bag, a training dummy, and the
+      Speed Bag (`BezgelorWorld.Scripts.Housing.BoxingGym`), beside its challenge.
+    * **The Customization Station** (522): a Runecrafting Station and the
+      Protostar Appearance Modificator, a stylist.
+    * **Festival Tier 1** (152): the Food Table
+      (`BezgelorWorld.Scripts.Housing.Festival`).
     * **The Low-Grav Pad** (102): its four pads
       (`BezgelorWorld.Scripts.Housing.LowGravPad`).
     * **The Outhouse** (184): its door and its seat
@@ -927,6 +939,134 @@ defmodule BezgelorWorld.Housing.Plugs do
       }
     ]
   }
+
+  # Plugs with a party, a park or a gym (docs/research/2026-12-25-housing-party-plugs.md). `place` and `yaw` as above; a
+  # `display` of 0 is the creature's own, and `more` is added to the spawn.
+  @party_units Map.new(
+                 %{
+                   # Lopp Party (facing 2, the only one with a cell). Where the archived records of a fan database have
+                   # the guests (reference, to the metre); that males and females alternate, and that a guest looks at
+                   # the next one, is ours. The chief is on the small platform in the middle, before its pole.
+                   1961 => [
+                     {:party_guest, 42_324, 0, 0,
+                      [
+                        {{-12.5, 0.0, -7.5}, -1.57},
+                        {{-11.5, 0.0, 6.5}, -2.68},
+                        {{-10.5, 0.0, 8.5}, 0.46},
+                        {{-4.5, 0.6, -2.5}, -2.08},
+                        {{-2.5, 0.0, -22.5}, -3.03},
+                        {{-0.5, -0.1, 13.5}, -1.11},
+                        {{0.5, 0.6, -4.5}, 3.03},
+                        {{0.5, 0.4, 21.5}, 0.0},
+                        {{1.5, -0.2, -12.5}, 0.0},
+                        {{3.5, -0.2, -13.5}, 1.11},
+                        {{3.5, 1.0, 21.5}, 1.57},
+                        {{7.5, 0.0, -22.5}, -3.14},
+                        {{8.5, -0.1, 19.5}, -3.14},
+                        {{9.5, 0.0, -21.5}, 1.11},
+                        {{10.5, 0.0, -5.5}, 0.46}
+                      ], %{}},
+                     {:party_guest, 42_325, 0, 0,
+                      [
+                        {{-11.5, 0.0, -5.5}, 0.46},
+                        {{-10.5, 0.0, -7.5}, 1.57},
+                        {{-7.5, 0.9, 16.5}, -0.43},
+                        {{-4.5, 0.6, 2.5}, -1.06},
+                        {{-0.5, 0.6, 4.5}, -0.11},
+                        {{-0.5, 0.5, 22.5}, -0.79},
+                        {{0.5, 0.4, 20.5}, -3.14},
+                        {{1.5, -0.1, -14.5}, -3.14},
+                        {{1.5, -0.1, 12.5}, 2.03},
+                        {{3.5, 0.7, 2.5}, 0.95},
+                        {{4.5, 0.6, -1.5}, 1.89},
+                        {{7.5, 0.0, -20.5}, 0.0},
+                        {{8.5, 0.0, 21.5}, 0.0},
+                        {{9.5, 0.0, -7.5}, -2.68}
+                      ], %{}},
+                     {:party_guest, 42_329, 0, 0,
+                      [{{-12.5, 0.0, 25.5}, -0.46}, {{4.5, 0.0, -28.5}, 2.98}], %{}},
+                     {:party_guest, 42_354, 0, 0, [{{-8.5, 0.0, -18.5}, -0.79}], %{}},
+                     {:party_guest, 42_355, 0, 0, [{{-7.5, 0.0, -19.5}, 2.36}], %{}},
+                     {:party_guest, 42_373, 0, 0, [{{2.5, 2.29, 0.2}, -1.57}], %{}}
+                   ],
+                   # Autumn Park: a seat on each bench (prp_bench_sanccommonwooden_brown_000), bound to it and unseen, as
+                   # the seats of decor are. The Jabbits and Rowsdowers come and burst
+                   # (`BezgelorWorld.Scripts.Housing.AutumnPark`).
+                   3523 => [
+                     {:park_bench, 75_583, 10, @invisible_display,
+                      [{{-0.07, 0.01, 10.33}, -0.048}], %{active_prop_id: 7_306_039}},
+                     {:park_bench, 75_583, 10, @invisible_display,
+                      [{{-1.23, 0.04, -9.08}, 3.141}], %{active_prop_id: 7_306_043}}
+                   ],
+                   # Boxing Gym: the Punching Bag is the target dummy the cell draws (recorded at 3..4, 27..28), and is there
+                   # to be hit, as the Training Grounds' is. The Speed Bag (recorded at -2..-1, 27..28) is the red balloon that
+                   # hangs head down from the gantry to 2.2 m (prp_balloon_generic_000); its unit stands under it, unseen.
+                   3093 => [
+                     {:punching_bag, 65_243, 0, 0, [{{3.15, -0.05, 27.41}, 0.0}],
+                      %{
+                        plain: false,
+                        training_dummy: true,
+                        respawn_time_ms: @dummy_respawn_ms,
+                        active_prop_id: 6_101_808
+                      }},
+                     {:speed_bag, 65_247, 0, @invisible_display, [{{-1.82, 0.21, 27.28}, 0.0}],
+                      %{}}
+                   ],
+                   # Customization Station: the Runecrafting Station of the capitals on the one the cell draws
+                   # (prp_tradeskill_weaponsmith_craftingstation_000, prop 6105820; recorded at -5..-4, 9..10), and the
+                   # Protostar Appearance Modificator on the tailor's stage (recorded at 6..7, -5..-4), looking off it.
+                   3096 => [
+                     {:station, 49_962, 10, @invisible_display, [{{-4.17, 0.0, 9.59}, -0.749}],
+                      %{}},
+                     {:stylist, 65_465, 0, 0, [{{6.5, 0.65, -4.5}, 1.571}], %{}}
+                   ],
+                   # Festival Tier 1: the Food Table over the picnic table the cell lays (prp_table_picnicboardsfold_brown_003,
+                   # prop 2283477; recorded at -2..-1, 1..2). `BezgelorWorld.Scripts.Housing.Festival` has its user eat.
+                   1886 => [
+                     {:food_table, 39_909, 10, @invisible_display, [{{-1.26, 0.9, 1.98}, 1.046}],
+                      %{}}
+                   ],
+                   # Marauder Cove: the journal on the coffee table, the drinks on the counter's end and on the table by
+                   # the chairs, and a turret for each gun the cell draws, bound to it (prp_marauder_tripodgun_000), whose
+                   # firing it plays. The crew comes and goes (`BezgelorWorld.Scripts.Housing.MarauderCove`). No source
+                   # records a place (designed). The spells of the Tonic and the Vial take the bottle away: another
+                   # stands there a minute later (designed).
+                   3410 => [
+                     {:cove_journal, 71_624, 10, 0, [{{-9.6, 0.9, -15.4}, -1.0}], %{}},
+                     {:cove_drink, 71_524, 10, 0,
+                      [{{0.6, 3.2, 13.7}, 0.0}, {{-0.5, 1.2, -23.7}, 0.0}], %{}},
+                     {:cove_drink, 71_523, 10, 0,
+                      [{{0.3, 3.1, 15.6}, 0.0}, {{-0.5, 1.2, -24.9}, 0.0}],
+                      %{respawn_time_ms: 60_000}},
+                     {:cove_drink, 71_525, 10, 0, [{{-1.9, 1.3, -24.7}, 0.0}],
+                      %{respawn_time_ms: 60_000}},
+                     {:cove_turret, 71_526, 10, 0, [{{12.45, 0.16, 25.67}, -1.266}],
+                      %{active_prop_id: 7_030_677}},
+                     {:cove_turret, 71_526, 10, 0, [{{-10.56, 0.16, -8.6}, 0.959}],
+                      %{active_prop_id: 7_030_678}},
+                     {:cove_turret, 71_526, 10, 0, [{{11.96, 0.25, -14.53}, -1.189}],
+                      %{active_prop_id: 7_030_788}}
+                   ]
+                 },
+                 fn {world, units} ->
+                   {world,
+                    for {kind, creature_id, entity_type, display, [{offset, yaw} | _] = places,
+                         more} <- units do
+                      %{
+                        kind: kind,
+                        creature_id: creature_id,
+                        offset: offset,
+                        yaw: yaw,
+                        places: places,
+                        entity_type: entity_type,
+                        display_info: display,
+                        spawn: Map.put(more, :keep_height, true)
+                      }
+                    end}
+                 end
+               )
+
+  @prop_units Map.merge(@prop_units, @party_units)
 
   # Biome plugs: the plug's world, where its portal stands (offset as above) and the portal, one Creature2 for
   # each faction the place has one for (or one for both). Recorded in the original game to the metre

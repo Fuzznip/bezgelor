@@ -956,8 +956,8 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
 
     assert wait_until(fn -> has_aura?(key, guid, ShinyVindChase.incense_spell()) end, 3_000)
 
-    # Run into one: it counts and is gone.
-    [first | _] = units(key, @vind)
+    # Run into one: it counts and is gone. (The nearest: one that is passed on the way to another counts too.)
+    first = nearest_vind(key, incense)
     Instance.player_moved(key, guid, position(first), nil)
     assert wait_until(fn -> match?(%{count: 1}, running(key, guid, @vind_chase)) end, 3_000)
     assert wait_until(fn -> length(units(key, @vind)) == length(spots) - 1 end, 3_000)
@@ -965,7 +965,7 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
 
     # Without the spell the vinds are out of the player's sight, and one run into counts nothing.
     {:ok, _} = Instance.clear_auras(key, guid)
-    [second | _] = units(key, @vind)
+    second = nearest_vind(key, incense)
     assert wait_until(fn -> hidden?(key, guid, second) end, 3_000)
     Instance.player_moved(key, guid, position(second), nil)
     Process.sleep(600)
@@ -982,6 +982,15 @@ defmodule BezgelorWorld.Housing.PlugChallengeFlowTest do
     # No one runs it any more: the vinds go.
     :ok = Instance.activity(key, {:challenge, guid, :abandon, @vind_chase, 1})
     assert wait_until(fn -> units(key, @vind) == [] end, 3_000)
+  end
+
+  defp nearest_vind(key, incense) do
+    {x, _, z} = position(incense)
+
+    Enum.min_by(units(key, @vind), fn vind ->
+      {vx, _, vz} = position(vind)
+      :math.pow(vx - x, 2) + :math.pow(vz - z, 2)
+    end)
   end
 
   defp use_incense(key, guid),

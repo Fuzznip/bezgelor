@@ -181,9 +181,19 @@ defmodule BezgelorWorld.Housing.PlugsTest do
       for plug <- Data.plugs(),
           f <- 0..3,
           %{kind: :station, creature_id: id} <- Plugs.prop_units(plug, f) do
-        assert BezgelorData.Tradeskills.station(id) != nil,
-               "plug #{plug.id}: creature #{id} is no station"
+        assert station?(id), "plug #{plug.id}: creature #{id} is no station"
       end
+
+      # The Customization Station's other unit, the stylist, is none.
+      refute station?(65_465)
+    end
+
+    # A tradeskill's station, or one where runes are made (the Customization Station's).
+    defp station?(id) do
+      BezgelorData.Tradeskills.station(id) != nil or
+        BezgelorWorld.Crafting.station_serves?(id, %{
+          tradeSkillId: BezgelorData.Tradeskills.id(:runecrafting)
+        })
     end
 
     test "harvest plugs, the Large Crafting Station placeholder and unknown plugs have none" do

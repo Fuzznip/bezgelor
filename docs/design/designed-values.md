@@ -16676,6 +16676,37 @@ are not listed.
   `Scripts.Housing.WishingWell`, `Housing.Wishes`, `Housing.Plugs.prop_units/2`. Status: guess
   (the chances, the amounts but the 75 copper, the daily limit, the timings, the display);
   client check.
+- **Marauder Cove (plug 536)** (#1020): the crew of six and a notice stand about the cell, and the owner sends the crew away
+  (Eviction Notice, Creature2 71491) or calls it back (Recruitment Notice, 71492). **Chosen:** where everything is, one of
+  each of the crew, two bottles of ale and tonic and one vial; that the two notices are at one place and one at a time, and
+  that both mean the whole crew; that the residence keeps the choice for its plot, also while the plug is away; a used-up
+  bottle is back after 60 s. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.MarauderCove`. Status: reference (the
+  units, their lines, the notices' questions and that they are the owner's, the drinks' and turrets' spells); guess (the
+  rest). Not yet tried in a client.
+- **Lopp Party guests (plug 344)** (#1020): 29 Glitterseek Partygoers, two Kurgs, Hariti, Pasang and Chief Sengemi stand where
+  archived records have them, to the metre. **Chosen:** who of the partygoers is male (42324) or female (42325): every
+  other one; which way each looks (at the next guest within 4 m, else at the middle); that three lines of the client's
+  about the Glitterseek shine festival (389602, 389603, 389611) are the chief's, 8 s apart, again after a minute, with a
+  player within 20 m. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.LoppParty`. Status: reference (the
+  units, their number and places, the lines' texts); guess (the rest). Not yet tried in a client.
+- **Autumn Park (plug 565)** (#1020): three Autumn Park Jabbits and two Rowsdowers are fed (Spell4 87679) until they burst (87680).
+  **Chosen:** how many there are and where; that whoever feeds one the second time goes on with the second spell by
+  itself, whose condition is two of the first on the animal; that the burst one is gone 900 ms after, as its explosion plays, and
+  another comes after 30 s. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.AutumnPark`. Status: reference (the
+  animals, both spells, the two benches' seats, that the second spell counts for "It's Only Wafer Thin", 7083 to 7086);
+  guess (the rest). Not yet tried in a client.
+- **Boxing Gym bags (plug 521)** (#1020): the Punching Bag (Creature2 65243) is a training dummy and the Speed Bag (65247) gives "A-OK
+  Kid" (Spell4 75771) to who keeps its beat. **Chosen:** that the Punching Bag is there to be hit, and is back 10 s after it is
+  destroyed, as the Training Grounds' dummy. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.BoxingGym`. Status:
+  reference (the units, their places to the metre, the beat, the bonus of 5% damage for 2:30, three at the most); guess (the
+  rest). Not yet tried in a client.
+- **Customization Station (plug 522)** (#1020): the capitals' Runecrafting Station (Creature2 49962) is on the station the cell draws, and
+  the Protostar Appearance Modificator (65465), a stylist, on the tailor's stage. **Chosen:** which way the stylist looks. Where:
+  `Housing.Plugs` (`@party_units`). Status: reference (both units and their places, to the metre). Not yet tried in a client.
+- **Festival Tier 1 (plug 152)** (#1020): the Food Table (Creature2 39909) over the picnic table has whoever uses it eat for 6 s (Spell4
+  82373, the plain vendor food's "Basic Healing Only"). **Chosen:** that it is this spell, with no item, no lasting bonus and no
+  limit. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.Festival`. Status: reference (the unit and its place, to the
+  metre); guess (what its use gives). Not yet tried in a client.
 - **The house door is a pair of Activate units the zone spawns from the client's report.**
   The client sends ClientHousingPlaceDecor for the door decor it attached (outside and
   inside, 100 m apart). The zone spawns, at each reported place, Creature2 47115

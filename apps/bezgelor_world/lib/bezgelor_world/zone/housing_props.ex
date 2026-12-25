@@ -32,6 +32,9 @@ defmodule BezgelorWorld.Zone.HousingProps do
   on a sofa, and a lamp shows the state its unit is given: `used/2` switches it between State0 and State1 for everyone,
   and it stays so until the next use or the end of the zone instance.
 
+  The unit of a decor that is a person or a creature (the 24 with a GossipSet, 3194 to 3496) is sent as itself, with its own
+  looks: the client says the lines of its set by itself to a player nearby, as it does for a zone's people.
+
   `reconcile/2` brings the props in line with the decor after any change; it
   walks the residence's decor once and only touches the creatures that differ
   (state: `state.housing.props`, decor id => `%{guid, creature_id, position, yaw, visuals}`).
