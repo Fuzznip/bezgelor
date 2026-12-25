@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Spell.MagnumCasingTest do
   @moduledoc """
-  Magnum's void casing (Spellslinger, Spell4Base 63078, Spell Surge 63193; issue 2911). "The discharged void casing
-  can be caught to reduce Magnum's cooldown by 50%. Spell Surge: Catching the void casing also increases your damage
-  dealt by 20% for 7.5s" (text 767524). The casing is "Magnum - Recharge" (88041, surged 88308), which no client row
+  Magnum's void casing (Spellslinger, Spell4Base 63078, Spell Surge 63193; issue 2911): caught, it halves what is left
+  of Magnum's cooldown, and with Spell Surge it gives 20% damage for 7.5 s (text 767524). The casing is "Magnum -
+  Recharge" (88041, surged 88308), which no client row
   casts: `Spell.DesignedLinks.casing/1`. In a real zone instance.
   """
   use BezgelorDb.DataCase
@@ -41,13 +41,7 @@ defmodule BezgelorWorld.Spell.MagnumCasingTest do
   # The casing's flight: 10 m at 5 m/s, its spell's cast time.
   @flight 2_000
 
-  # The casing is behind a switch that is off by default; every test but those tagged `casing: :default` turns it on.
-  setup tags do
-    if tags[:casing] != :default do
-      Application.put_env(:bezgelor_world, :magnum_casing, true)
-      on_exit(fn -> Application.delete_env(:bezgelor_world, :magnum_casing) end)
-    end
-
+  setup do
     packet_log()
     {zone, world_id} = start_zone()
     player = enter_player(zone, @id, class: 7, level: 50, position: @pos, health: 1_000_000)
@@ -69,28 +63,6 @@ defmodule BezgelorWorld.Spell.MagnumCasingTest do
       assert [%{damageShapeEnum: 0, param00: 2.0, targetTypeFlags: 2}] =
                Store.get_spell4_telegraphs(recharge)
     end
-  end
-
-  # The client may refuse other abilities during the casing's 2 s cast (docs/design/designed-values.md).
-  @tag casing: :default
-  test "by default the shot goes off and throws no casing: no marker, no cast of it to the client",
-       ctx do
-    flush_sent()
-    cast(ctx.zone, ctx.player, @magnum_base, ctx.creature)
-
-    eventually(
-      fn -> is_map_key(info(ctx).caster.cooldowns, @magnum) end,
-      1_000,
-      "Magnum was not cast"
-    )
-
-    ids = started(collect(500, @id))
-
-    assert @recharge not in ids, "the casing was thrown with the switch off"
-    refute aura?(ctx, @marker)
-    assert casing_at(ctx) == nil
-    {:ok, magnum} = Store.get(:spells, @magnum)
-    refute Enum.any?([@recharge, @marker], &(&1 in DesignedLinks.reachable(magnum)))
   end
 
   test "caught, the casing takes half of the cooldown that is left, and gives no damage without Spell Surge",
@@ -257,6 +229,18 @@ defmodule BezgelorWorld.Spell.MagnumCasingTest do
     # The casing does not throw another.
     {:ok, recharge} = Store.get(:spells, @recharge)
     assert DesignedLinks.casing(recharge) == nil
+  end
+
+  # The shared code asks these two questions of every spell (`Caster`, `AoeTargets`): only Magnum's rows get a yes.
+  test "of all the client's spells only Magnum's eighteen throw a casing, and only its two casings are one" do
+    spells = Store.list(:spells)
+    assert length(spells) > 60_000
+
+    assert spells |> Enum.filter(&DesignedLinks.casing/1) |> Enum.map(& &1.id) |> Enum.sort() ==
+             Enum.sort([@magnum, @magnum_surged] ++ Enum.to_list(88_151..88_158) ++ Enum.to_list(88_309..88_316))
+
+    assert spells |> Enum.filter(&DesignedLinks.casing?/1) |> Enum.map(& &1.id) |> Enum.sort() ==
+             [@recharge, @recharge_surged]
   end
 
   test "it lands 10 m away, up to 150 degrees to either side of the way the shooter faces" do

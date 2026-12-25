@@ -2579,7 +2579,7 @@ defmodule BezgelorWorld.Spell.Caster do
         # ... and Pounce with no foe in reach (DesignedLinks.unaimed/2, behind a switch).
         designed = designed ++ Enum.map(DesignedLinks.unaimed(spell4, proxies), &%{spell4_id: &1})
 
-        # ... and the void casing a Magnum shot throws (DesignedLinks.casing/1, behind a switch).
+        # ... and the void casing a Magnum shot throws (DesignedLinks.casing/1).
         designed = if last?, do: designed ++ casing_requests(spell4, unit, world), else: designed
 
         # Restoring a buff does not trigger any of its cast's additional spells.

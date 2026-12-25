@@ -219,11 +219,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       (Prerequisite 36077), and 55534 takes the marks off. No row casts 77319. Cast on the caster when
       a hit of the combo executes.
 
-    * Magnum's void casing (Spell4Base 63078, Spell Surge 63193, Spellslinger; issue 2911). Text
-      767524: "The discharged void casing can be caught to reduce Magnum's cooldown by 50%. ... Spell
-      Surge: Catching the void casing also increases your damage dealt by 20% for 7.5s". That is
-      "Magnum - Recharge" (88041, surged 88308), which no row casts: `casing/1`,
-      behind a switch that is off by default.
+    * Magnum's void casing (Spell4Base 63078, Spell Surge 63193, Spellslinger; issue 2911): text
+      767524 promises half of Magnum's cooldown back, and with Spell Surge 20% damage for 7.5 s, to
+      who catches it. That is "Magnum - Recharge" (88041, surged 88308), which no row casts: `casing/1`.
 
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
@@ -690,9 +688,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   The void casing a Magnum shot throws, or nil: `recharge`, the spell of the casing in flight, and
   `marker`, the aura on its shooter that lets its carrier catch a casing.
 
-  Behind a switch, `config :bezgelor_world, magnum_casing: true` (env MAGNUM_CASING), off by default:
-  the client may take the casing's 2 s cast for the shooter's current one and refuse their other
-  abilities until it lands, which has to be checked in a client first.
+  Not checked in a client: it may take the casing's 2 s cast for the shooter's current one and refuse
+  their other abilities until it lands. Nobody has Magnum before the Primal Matrix (issue 3273) gives
+  it out, and that is when to look.
 
   Client data: the casing's spell is a 2 s cast with a missile of 5 m/s, placed 10 m away
   (`casing_point/4`), on a positional unit (Creature2 16623) with a 2 m circle round it. It takes who
@@ -701,10 +699,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   (docs/design/designed-values.md): that Magnum casts the marker and the casing, as its shot goes off.
   """
   @spec casing(map()) :: %{recharge: non_neg_integer(), marker: non_neg_integer()} | nil
-  def casing(%{base_spell_id: base}) when is_map_key(@casings, base) do
-    if Application.get_env(:bezgelor_world, :magnum_casing, false),
-      do: %{recharge: @casings[base], marker: @casing_marker}
-  end
+  def casing(%{base_spell_id: base}) when is_map_key(@casings, base),
+    do: %{recharge: @casings[base], marker: @casing_marker}
 
   def casing(_spell4), do: nil
 

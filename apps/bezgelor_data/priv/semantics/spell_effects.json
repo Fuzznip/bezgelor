@@ -6836,7 +6836,7 @@
             88308
           ],
           "issue": "#2911",
-          "reason": "Magnum (Spell4Base 63078, surged 63193) throws its void casing, Magnum - Recharge (88041, surged 88308), which only its tooltip (767524) says; no client row casts it, so a rule would need the client's link between the two (designed, behind the switch magnum_casing, off by default)"
+          "reason": "Magnum (Spell4Base 63078, surged 63193) throws its void casing, Magnum - Recharge (88041, surged 88308), which only its tooltip (767524) says; no client row casts it, so a rule would need the client's link between the two (designed)"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
