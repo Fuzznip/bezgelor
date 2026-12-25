@@ -186,17 +186,29 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
     # (No chance succeeds, so nothing is deflected.)
     world = Map.put(Instance.spell_world(zone_state(zone)), :random, fn low, high -> div(low + high, 2) end)
 
-    hits = fn guid, spell4 ->
+    run = fn guid, spell4 ->
       acc = {[%{flags: row.targetFlags, unit: unit(zone, guid), effects: []}], [], []}
-      {_, actions, _} = Caster.run_effect(row, spell4, npc, acc, world)
+      Caster.run_effect(row, spell4, npc, acc, world)
+    end
+
+    hits = fn guid, spell4 ->
+      {_, actions, _} = run.(guid, spell4)
       for {:damage, ^guid, amount, _} <- actions, do: amount
+    end
+
+    # Is the row left out of what the clients are told of the cast?
+    untold? = fn guid ->
+      {[%{effects: [entry]}], _, _} = run.(guid, shockwave)
+      Map.get(entry, :dropped, false)
     end
 
     assert [amount] = hits.(esper, shockwave)
     assert amount > 0
+    refute untold?.(esper)
 
     for pet <- [geist, bot] do
       assert hits.(pet, shockwave) == []
+      assert untold?.(pet), "the pet is shown as hit"
       # The same row of any other spell hurts it.
       assert [_] = hits.(pet, %{shockwave | id: 47_272})
     end

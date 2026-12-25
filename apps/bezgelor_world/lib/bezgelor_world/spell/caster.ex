@@ -7662,8 +7662,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {info, new_actions} =
       cond do
+        # (dropped, as for an invulnerable unit: a pet the spell does nothing else to is not shown as hit)
         spares_pet?(victim, spell4) ->
-          {info, []}
+          {Map.put(info, :dropped, true), []}
 
         can_damage?(victim, caster_unit) or friendly_hit?(victim, spell4) ->
           damage_target(victim, caster_unit, effect, spell4, info, opts)
