@@ -28,6 +28,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.{Definitions, Rewards, Run}
   alias BezgelorWorld.Instances.Rules, as: InstanceRules
+  alias BezgelorWorld.Loot.DecorFinds
   alias BezgelorWorld.Quest.{ContentSteps, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Spell.Auras
   alias BezgelorWorld.Zone.{Creatures, ScriptHooks}
@@ -1229,7 +1230,16 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         BezgelorWorld.Loot.Seed.rand({:event_reward, id, class})
       )
 
-    actions = Rewards.for_event(tier, level) ++ gear
+    # Housing decor of the content's end chest, and an expedition's supplies (Loot.DecorFinds).
+    decor =
+      DecorFinds.event(id, BezgelorWorld.Loot.Seed.rand({:event_decor, id, class})) ++
+        DecorFinds.expedition(
+          ContentSteps.content_kind(id, get_in(state, [:zone_data, :instance])),
+          state.zone_id,
+          tier
+        )
+
+    actions = Rewards.for_event(tier, level) ++ gear ++ decor
 
     Logger.info(
       "[PublicEvent] Character #{character_id} completed #{name(id)} (#{id}): tier #{tier}, contribution #{contribution}",
