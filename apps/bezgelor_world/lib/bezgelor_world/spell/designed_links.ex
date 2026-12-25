@@ -96,7 +96,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the foe. Displayed Tier 8 (text 491770) "grants a Defense: Technology and Magic Damage Taken
       reduced by `$(eff=133445.data02pctSub)`", a row of 55919 (4 s, 5 allies within 10 m of its
       caster), which no row casts: cast by the bot when that tier's move (70651) is done
-      (`after_move/1`).
+      (`after_move/1`). Every tier's tooltip also has the bot "restore `$(eff=72905.input0pct)`
+      shield to `$(spell=35658.aoeTc)` allies within `$(spell=35658.aoeMax)`m every
+      `$(spell=35658.channelPulseMS)`s for `$(spell=35658.channelMaxMS)`s": the channel 21308 (35658
+      and its tiers), which no row casts either. The bot casts it in the move's tier, at the same
+      moment. The shield of the bot's swings (70622, its owner's alone) is apart (`Zone.Pets`).
 
     * Preparation (Spell4Base 32921, Stalker; issue 2050): its tooltips (463323 and one per tier)
       say "At the end of the channel, gain an Empower and a Defense for
@@ -326,6 +330,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   # Spell4Base, and what the last tier's move casts once it is done, by Spell4.
   @owner_commands [47_607]
   @after_move %{70_651 => [55_919]}
+  # ... and the channel every tier's move casts then, by Spell4Base, tier for tier: the shield.
+  @after_move_channel %{47_609 => 21_308}
 
   @doc "Does a bot cast this spell of its owner's command at the owner, whatever the owner has targeted?"
   @spec owner_command?(non_neg_integer()) :: boolean()
@@ -338,7 +344,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   @doc "Spell4 ids to cast on the caster once the move of a Spell4 is done, from where it then stands."
   @spec after_move(map()) :: [non_neg_integer()]
-  def after_move(spell4), do: Map.get(@after_move, Map.get(spell4, :id), [])
+  def after_move(spell4),
+    do: Map.get(@after_move, Map.get(spell4, :id), []) ++ same_tier(@after_move_channel, spell4)
 
   @doc "Is what a Spell4Base's cast casts when it finishes (`on_finish/1`) cast at the unit it took?"
   @spec aimed_command?(map()) :: boolean()

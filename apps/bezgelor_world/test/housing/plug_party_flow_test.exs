@@ -252,7 +252,7 @@ defmodule BezgelorWorld.Housing.PlugPartyFlowTest do
 
     test "the Speed Bag warms up who keeps its beat; the Punching Bag takes hits and gives none",
          %{owner: owner, state: state} do
-      home = state |> at_home(owner) |> build(521, 2, @large_plot)
+      home = state |> at_home(owner) |> build(521, 4, @large_plot)
       bag = node(home, @speed_bag)
 
       answer(home, bag, 0)

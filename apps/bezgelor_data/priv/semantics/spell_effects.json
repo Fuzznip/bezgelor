@@ -6747,6 +6747,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@after_move_channel",
+          "ids": [
+            47609,
+            21308
+          ],
+          "issue": "#2911",
+          "reason": "Shield Boost's move (47609) casts the channel that restores the shield (21308) in its own tier, from where the Repairbot then stands; only the tooltips (284889, 490474-490481) name the channel, no client row casts it"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@absorb_end_links",
           "ids": [
             57044,
