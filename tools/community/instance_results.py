@@ -51,7 +51,7 @@ END = '<!-- results:end -->'
 #   played_through: the day on which the live server's own record of finished runs showed that players finish it
 #            (several groups or many players, not one lucky run). Only for a level of Complete or above. The roadmap and the
 #            Features pages show it as "Played through"; the numbers are not published.
-#   known_faults: confirmed faults players still meet there, as whole sentences for the roadmap
+#   still_open: what players may still meet there and is not repaired or not settled, as whole sentences for the roadmap
 LEVELS = [
     dict(slug='stormtalons-lair', title="Stormtalon's Lair (dungeon, level 20)", group='Dungeons',
          doc='docs/dungeons/stormtalons-lair.md', phrase='Level 3', level=3, sim="Stormtalon's Lair",
@@ -142,10 +142,12 @@ LEVELS = [
     dict(slug='fragment-zero', title='They Came from Fragment Zero! (expedition, level 6)', group='Expeditions',
          doc='docs/research/2026-10-13-shiphands.md', phrase='Fragment Zero: Level 2', level=2, sim=None,
          played_through='2026-12-25',
+         still_open=['A player reported that Captain Hugo was spoken to and did not leave; whether that has the cause that was repaired is not settled.'],
          client_test=362, issues=[(355, 'Level 3'), (357, 'beams, Boon, veteran objectives'), (361, 'veteran, doors')]),
     dict(slug='infestation', title='Infestation (expedition, level 19)', group='Expeditions',
          doc='docs/research/2026-10-13-shiphands.md', phrase='Infestation: Level 2', level=2, sim=None,
          played_through='2026-12-25',
+         still_open=['The supplies behind the medbay door open only when the whole group stands at it at the same time.'],
          client_test=362, issues=[(355, 'Level 3'), (358, 'vignette, decompression, the fiend'), (361, 'veteran, doors')]),
     dict(slug='rage-logic', title='Rage Logic (expedition, level 27)', group='Expeditions',
          doc='docs/research/2026-10-13-shiphands.md', phrase='Rage Logic: Level 1', level=1, sim=None,

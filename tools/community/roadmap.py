@@ -176,9 +176,9 @@ def check_played_through(entry, state):
         fail('%s: played_through needs the day the live record was read, not %r' % (entry['slug'], entry['played_through']))
 
 
-def faults_note(entry):
-    faults = entry.get('known_faults') or []
-    return 'Known fault%s: %s' % ('' if len(faults) == 1 else 's', ' '.join(faults)) if faults else ''
+def open_note(entry):
+    still_open = entry.get('still_open') or []
+    return 'Still open: ' + ' '.join(still_open) if still_open else ''
 
 
 def level_token(cell):
@@ -324,7 +324,7 @@ class Derive:
             rated = 'Rated %s to %s (between %s and %s): %s' % (low, high, fs.NAMES[low], fs.NAMES[high], fs.INSTANCE[low + '+'])
         else:
             rated = 'Rated %s (%s): %s' % (lvl, fs.NAMES.get(lvl, lvl), fs.INSTANCE.get(lvl, ''))
-        note = ' '.join([rated, method, faults_note(e)])
+        note = ' '.join([rated, method, open_note(e)])
         return item(e['title'], state, note.strip(), LINKS['instance'])
 
     def system(self, row, fidelity_cell=None):
