@@ -639,7 +639,12 @@ Within each area the most gameplay-relevant entries come first.
   modifier; the share is rounded and kept within 0 to 1; the overheal rule
   holds for every row of the property, though only Reserve Power's text states
   it; the shield's part has a combat log of its own, as a HealShields effect
-  has, and its threat is that of the same amount of health. Where:
+  has, and its threat is that of the same amount of health. Four spells of the
+  client add to the property: Reserve Power's 59165 (0.2), and for a few
+  seconds, on any class, 79975 of the gadget 74102 (0.05), 79994 of the healer
+  set Symbiosis (0.03) and 82545 of the Medic set Great Aegis (1.0: the whole
+  heal, as far as the shield has room). The procs of the two sets (triggers 147
+  and 10) are not open (`spell/procs.ex`). Where:
   `spell/support_effects.ex` `heal_to_shield/3`. Status: derived (value and
   overheal rule), designed (the rest).
 - **Spell search margin: 20 units** beyond a telegraph's radius when

@@ -48,8 +48,9 @@ say what it is. The client shows 135 as a percentage in its Character window (`C
   (text 530923). That share of each Heal, of its Multi-Heal and of each tick of a heal over time goes to the player's shield
   as far as the shield has room, and the rest stays health. Test: `test/combat/heal_to_shield_conversion_test.exs`.
 
-All three are the identity at the 1.0 default, so a character with none of these AMPs casts as before. Where: `Spell.Caster`
-(`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`, `Spell.DamageCalculator.heal/4`. Tests:
+The multipliers change nothing at their default of 1.0, nor does 111 at its default of 0, so a character with none of these
+AMPs casts and is healed as before. Where: `Spell.Caster` (`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`,
+`Spell.DamageCalculator.heal/4`, for 111 `Spell.SupportEffects` (`heal_to_shield/3`). Tests:
 `test/spell/amp_property_effects_test.exs` (the calculation; 7 of its 9 fail without the change, the other two are the
 identity controls) and `test/e2e/amp_spell_modifiers_session_test.exs` (over the wire: a level 15 Warrior with AMPs 95 to 97
 casts Atomic Surge and is told 17000; without them 20000).
