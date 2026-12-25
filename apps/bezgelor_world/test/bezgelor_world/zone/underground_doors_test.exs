@@ -125,7 +125,8 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
             id: id,
             position: at,
             character: [level: 50, faction_id: faction],
-            health: 100_000
+            # (enemies stand round the canyon's way into Drybore Hollow)
+            health: 100_000_000
           )
 
         collect_packets(200)
