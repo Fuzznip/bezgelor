@@ -1247,6 +1247,8 @@ Within each area the most gameplay-relevant entries come first.
   | Gunslinger | 149167 | 525554 |
   | Swiftness (Speed Burst) | 148125 | 550335 |
   | Empower (Piercing Shots) | 96025 | Piercing Shots AMP tooltip: "4% per stack" |
+  | Empower (Deadly Chain) | 135046, 135127 | 493224, 524302 |
+  | Empower (Core Damage) | 147246 | 526964 |
 
   Empower from Power Hitter (effect 147730, text 550776) uses the same flat
   rule. Cornered is a refresh-only control at cap one. Medic Power Charge
