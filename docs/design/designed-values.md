@@ -14129,9 +14129,10 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   `Connection` and `Sts.Connection` `:idle_check`. Status: designed.
 - **A send to a realm or world client waits at most 60 s for room in the socket; then the socket
   closes and the connection ends.** A send only waits when the client has stopped reading and the
-  socket buffers of both ends are full. Without a limit the connection process stays in that send:
-  it handles no disconnect, idle check or shutdown signal, and what the zone sends it collects in
-  its mailbox for as long as the client keeps the socket open. Basis:
+  socket buffers of both ends are full. While it waits the connection process handles no
+  disconnect, idle check or shutdown signal, and what the zone sends it collects in its mailbox.
+  Ranch's own limit is 30 s (`ranch_tcp`, `send_timeout` with `send_timeout_close`); before, the
+  connection did not take its failed send as the end and went on until the idle check. Basis:
   designed. 60 s is a third of the idle timeout and longer than a loading screen; how long a
   healthy client goes without reading (on a loading screen, or with its window being dragged) was
   not measured, which is why it is not shorter. A world connection closed this way logs its

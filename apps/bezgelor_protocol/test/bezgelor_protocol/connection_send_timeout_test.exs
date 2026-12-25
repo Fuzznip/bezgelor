@@ -1,9 +1,9 @@
 defmodule BezgelorProtocol.ConnectionSendTimeoutTest do
   @moduledoc """
   A client that stops reading (frozen, stopped on a crash dialog, or on purpose) fills its socket,
-  and the connection's next send waits for room. With no limit on that wait the connection
-  process stays in the send for good: it handles no disconnect, no idle check and no shutdown
-  signal, and what the zone sends it meanwhile collects in its mailbox. A send that has waited
+  and the connection's next send waits for room. While it waits the connection process handles no
+  disconnect, no idle check and no shutdown signal, and what the zone sends it meanwhile collects
+  in its mailbox. A send that has waited
   `ConnectionLimits` `send_timeout_ms` fails and closes the socket, and the connection ends
   through its normal path.
   """

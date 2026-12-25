@@ -93,8 +93,8 @@ defmodule BezgelorProtocol.TcpListener do
     handler = Keyword.fetch!(opts, :handler)
     host = Keyword.get(opts, :host, "0.0.0.0")
 
-    # A client that stops reading must not hold its connection process in a send for good:
-    # after the send timeout the send fails and the socket closes (Connection ends on it).
+    # How long a client that stops reading may hold its connection process in a send: after the
+    # send timeout the send fails and the socket closes (Connection ends on it). Ranch's own is 30 s.
     send_timeout =
       Keyword.get_lazy(opts, :send_timeout_ms, fn ->
         BezgelorProtocol.ConnectionLimits.get(:game, :send_timeout_ms)
