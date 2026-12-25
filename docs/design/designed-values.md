@@ -24366,8 +24366,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   the 44 items, among them all 21 of 9544, wait for Proc trigger 115: "When your shields are destroyed, deal ...
   damage to enemies" (82323, text 702684) and "... restore ... health to yourself and allies" (82325, text 702687).
   The zone reports it when a hit takes a player's shield from some to none, and the two discharges reach the units
-  within 10 m of the wearer (AoE constraints 388, `AoeTargets.starts_at_caster?/1`). These two and the Esper's
-  Feedback (57191) listen (`Spell.Procs`, `@shield_depleted_amps`). Known gap: the client's 50 other rows with this
+  within 10 m of the wearer (AoE constraints 388, `AoeTargets.starts_at_caster?/1`). These two, the Esper's
+  Feedback (57191) and the Defense of the Medic's Invigorating Shields (83298, "When your Shields are depleted,
+  restore ... health", text 732584) listen (`Spell.Procs`, `@shield_depleted_amps`). Known gap: the client's 49 other rows with this
   trigger are not read, among them the Stalker's Explosive Shields, older item specials (Resurgence, Counterlash,
   Recharge, Reflexive ...) and other AMPs. "Supercharged" (82314), "Transistor" (82318) and "Energized Restoration"
   (82336), on nine items, cost their wearer shield (effect type 138, DamageShields, 30 times the level budget by the
