@@ -2637,7 +2637,8 @@ Within each area the most gameplay-relevant entries come first.
   The same tooltips have it "restore ... shield to" 5 "allies within" 10 "m every" 1 "s for" 4 "s": the channel 35658
   and its tiers (Spell4Base 21308), which no row casts. Ours: the bot casts it in the tier of its move (47609), when the
   move is done. It pulses 5 times (0 to 4 s, the client's pulse count), on allies chosen by the same rule as the Defense's.
-  The shield of the bot's own swings (70622) goes on beside it, to the Engineer alone. Where: `spell/designed_links.ex`
+  The circle lies where the bot stood when the channel began and does not go with it: who runs out of it gets the pulses
+  up to then. The shield of the bot's own swings (70622) goes on beside it, to the Engineer alone. Where: `spell/designed_links.ex`
   (`@owner_commands`, `@after_move`, `@after_move_channel`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`).
   Status: client (the numbers, the recipients), derived (whom the bot returns to), designed (the link, and when it is cast).
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
@@ -18092,7 +18093,7 @@ source that works, 24 wait for a housing expedition that hands out its reward ba
 Two data files, written by `tools/housing/decor_plan.py`, give the 1,116 rows that had neither: `decor_finds.json`
 (what the world gives) and `decor_vendors.json` (what vendors sell), read by `BezgelorData.DecorSources`. The recorded
 loot is that of Jabbithole's contributors, whose database Datacube publishes (https://datacube.nexus), with thanks to
-both; the files hold ids and counts only.
+both; the files hold ids, counts, names and our own numbers.
 
 - **What fell from creatures falls from them again, in its recorded proportion to gear.** 318 decor were recorded from
   ten or more creatures and make one list for the whole open world: 0.0781 decor for each piece of gear. 24 bosses
@@ -18101,8 +18102,9 @@ both; the files hold ids and counts only.
   average here, so the realm's gear multiplier moves both. A discovery stash uses the same roll, so it gives decor as
   an ordinary kill does. Where: `Loot.DecorFinds.kill/5`. Status: items and proportions reference; that a proportion to gear carries over to
   our gear rates, the threshold of ten creatures and the median are designed.
-- **`decor` in `Loot.Config` (1.0) scales the decor of kills, content, challenges and matches**, and nothing else; at 0
-  none of them gives any. The realm's gear multiplier moves kills only, as the gear that content pays does not follow
+- **`decor` in `Loot.Config` (1.0) scales the decor of kills, content, challenges and matches**; at 0 none of them gives
+  any, and a challenge no dye collection either, which 20 of the recorded lists hold. Above 1.0 a challenge gives no
+  more than its one item. The realm's gear multiplier moves kills only, as the gear that content pays does not follow
   it either. An expedition's supplies follow neither. Where: `Loot.DecorFinds.scale/0`. Status: designed.
 - **The end of an adventure, a dungeon or a raid gives what its end chest held** (nine public events), with the chest's
   proportion as the chance. Here the reward goes to the bags, as the content's gear does; there is no chest unit.

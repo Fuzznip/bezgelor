@@ -4,10 +4,12 @@ defmodule BezgelorWorld.Loot.DecorPayoutsTest do
   (`Zone.PlayerChallenges`) and a finished public event (`Zone.PublicEvents`), each driven by its zone functions
   with the zone's effects collected.
   """
-  use ExUnit.Case, async: true
+  # (one test changes the loot setting of the whole server)
+  use ExUnit.Case, async: false
 
   alias BezgelorCore.Entity
   alias BezgelorData.{DecorSources, PublicEvents}
+  alias BezgelorWorld.Challenge
   alias BezgelorWorld.Zone.PlayerChallenges
   alias BezgelorWorld.Zone.PublicEvents, as: ZoneEvents
 
@@ -62,18 +64,30 @@ defmodule BezgelorWorld.Loot.DecorPayoutsTest do
   end
 
   test "a finished challenge pays one of its recorded items" do
-    alias BezgelorWorld.Challenge
+    assert [_] = Enum.filter(finish_challenge(), &(&1 in DecorSources.challenge(@challenge).items))
+  end
+
+  test "with the decor setting at 0 neither a challenge nor an adventure gives any" do
+    Application.put_env(:bezgelor_world, :loot, %{decor: 0})
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :loot) end)
+
+    assert Enum.filter(finish_challenge(), &(&1 in DecorSources.challenge(@challenge).items)) == []
+
+    # (at 1.0, 30 runs without one come once in 10^9)
+    decor = Enum.map(DecorSources.event(146).items, &elem(&1, 0))
+    runs = for _ <- 1..30, do: finish(@crimelords)
+    assert Enum.filter(List.flatten(runs), &(&1 in decor)) == []
+  end
+
+  defp finish_challenge do
     {unlocked, _} = Challenge.unlock(%Challenge{}, @challenge, 0)
     player = %{challenges: unlocked, character_id: nil, zones: []}
     state = %{zone(1229) | player_challenges: %{@guid => player}}
 
-    items =
-      rewarded(fn effect ->
-        {state, :ok} = PlayerChallenges.gm(state, @guid, :activate, @challenge, effect)
-        PlayerChallenges.gm(state, @guid, :advance, @challenge, 1_000_000, effect)
-      end)
-
-    assert [_] = Enum.filter(items, &(&1 in DecorSources.challenge(@challenge).items))
+    rewarded(fn effect ->
+      {state, :ok} = PlayerChallenges.gm(state, @guid, :activate, @challenge, effect)
+      PlayerChallenges.gm(state, @guid, :advance, @challenge, 1_000_000, effect)
+    end)
   end
 
   test "a finished expedition pays its supplies" do

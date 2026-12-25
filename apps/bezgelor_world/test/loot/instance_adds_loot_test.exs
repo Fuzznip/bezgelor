@@ -136,20 +136,20 @@ defmodule BezgelorWorld.Loot.InstanceAddsLootTest do
 
     me = join(ctx.zone, player("Summoned", level: 10))
 
-    # (the control is not a Flameling: its `"loot": "none"` makes it drop nothing anywhere, summoned or not)
+    # (Fire Totems, not Flamelings, whose `"loot": "none"` makes them drop nothing anywhere, summoned or not)
     loose = spawn_creature(ctx.zone, @fire_totem)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, loose, me, 100)
     assert drops(ctx.pid, loose) != [], "a Fire Totem with no summoner drops as trash"
     assert decor.(loose) != [], "a Fire Totem with no summoner gives decor"
 
     summoner = spawn_creature(ctx.zone, @wrathbone)
-    add = spawn_creature(ctx.zone, @flameling, summon: summoner)
+    add = spawn_creature(ctx.zone, @fire_totem, summon: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, add, me, 100)
-    assert drops(ctx.pid, add) == [], "a summoned Flameling dropped: #{inspect(drops(ctx.pid, add))}"
+    assert drops(ctx.pid, add) == [], "a summoned Fire Totem dropped: #{inspect(drops(ctx.pid, add))}"
 
-    script_add = spawn_creature(ctx.zone, @flameling, add_of: summoner)
+    script_add = spawn_creature(ctx.zone, @fire_totem, add_of: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, script_add, me, 100)
-    assert drops(ctx.pid, script_add) == [], "a script's Flameling dropped: #{inspect(drops(ctx.pid, script_add))}"
+    assert drops(ctx.pid, script_add) == [], "a script's Fire Totem dropped: #{inspect(drops(ctx.pid, script_add))}"
 
     boss = spawn_creature(ctx.zone, @wrathbone, summon: summoner)
     {:ok, :killed, _} = Instance.damage_creature(ctx.zone, boss, me, 100)
