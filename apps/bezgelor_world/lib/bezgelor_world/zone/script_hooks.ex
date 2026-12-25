@@ -37,7 +37,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.{Cinematic, CreatureViewers}
   alias BezgelorWorld.Script.{Actions, Context}
-  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Instance, Platforms, Scripts}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Instance, Platforms, QuestFoes, Scripts}
 
   @max_depth 8
   # NF WorldEntity.NpcSay / NpcYell ranges; ChatChannelType NPCSay, NPCYell, NPCWhisper
@@ -1077,6 +1077,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   @doc "A script timer fired (`{:script_timer, key, name, token, data}`); stale ones are ignored."
   def timer(state, key, name, token, data, effect) do
+    {name, data} = Scripts.current(scripts(state), {name, data})
+
     case Scripts.take_timer(scripts(state), key, name, token) do
       {:ok, s} -> state |> put(s) |> fire(key, :on_timer, [name, data], effect)
       :stale -> state
@@ -1662,6 +1664,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           patrol_ground: ground && fn x, z -> ground.(x, z, elem(position, 1)) end
         )
 
+      # (who has hit a unit with a shared kill still has once it sets off)
+      ai =
+        if match?(%{script_flags: %{shared_kill: true}}, c),
+          do: %{ai | combat_participants: c.ai.combat_participants},
+          else: ai
+
       %{c | ai: ai} |> Map.put(:move, nil) |> then(&put_in(&1.entity.position, position))
     end)
   end
@@ -1742,6 +1750,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  defp apply_action(state, key, {:turn_foes, who, player}, _e),
+    do: QuestFoes.turn_on(state, units(state, key, who), player)
+
+  defp apply_action(state, key, {:turn_back, who}, _e),
+    do: QuestFoes.turn_back(state, units(state, key, who))
+
   defp apply_action(state, key, {:set_flags, who, flags}, _e),
     do:
       update_creatures(
@@ -1749,6 +1763,16 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         units(state, key, who),
         &Map.update(&1, :script_flags, Map.new(flags), fn f -> Map.merge(f, Map.new(flags)) end)
       )
+
+  # (with the last flag gone the unit is no scripted one any more: `CreatureCombat` asks for the key itself)
+  defp apply_action(state, key, {:clear_flags, who, names}, _e) do
+    update_creatures(state, units(state, key, who), fn c ->
+      case Map.drop(Map.get(c, :script_flags) || %{}, names) do
+        left when left == %{} -> Map.delete(c, :script_flags)
+        left -> Map.put(c, :script_flags, left)
+      end
+    end)
+  end
 
   defp apply_action(state, key, {:set_leash, who, range}, _e),
     do: update_creatures(state, units(state, key, who), &Map.put(&1, :leash_range, range / 1))
@@ -2078,10 +2102,16 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   defp apply_action(state, key, {:mount, player, creature_id}, effect),
-    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:mount, &1, creature_id}))
+    do: apply_action(state, key, {:mount, player, creature_id, []}, effect)
+
+  defp apply_action(state, key, {:mount, player, creature_id, opts}, effect),
+    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:mount, &1, creature_id, opts}))
 
   defp apply_action(state, key, {:dismount, player}, effect),
     do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1}))
+
+  defp apply_action(state, key, {:dismount, player, opts}, effect),
+    do: Enum.reduce(units(state, key, player), state, &effect.(&2, {:dismount, &1, opts}))
 
   defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
     do:
@@ -2200,14 +2230,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           state
       end
     end)
-  end
-
-  # To their residence, as Recall - House does (the Housing Model): `{:go_home, player}`.
-  defp apply_action(state, key, {:go_home, player}, _e) do
-    for guid <- units(state, key, player),
-        do: BezgelorWorld.Zone.HousingHooks.recall(state, guid)
-
-    state
   end
 
   defp apply_action(state, key, {:teleport, player, location}, _e) do
@@ -2471,6 +2493,17 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
       send_effect(state, guid, packets)
     end
+
+    state
+  end
+
+  # The effects a creature is created with (`BezgelorData.CreatureVisualEffects`) end for who sees it.
+  defp apply_action(state, key, {:creation_effects_end, who}, _effect) do
+    for guid <- units(state, key, who),
+        %{entity: %{creature_id: creature_id}} <- [creature(state, guid)],
+        {opcode, data} <- BezgelorProtocol.CreatureView.visual_effects_remove_packet(guid, creature_id),
+        pid <- CreatureViewers.viewers(guid),
+        do: Connection.send_packet(pid, opcode, data)
 
     state
   end
