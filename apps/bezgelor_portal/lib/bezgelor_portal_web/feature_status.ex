@@ -12,7 +12,7 @@ defmodule BezgelorPortalWeb.FeatureStatus do
       of the items that point at a roadmap item, and of every instance and world boss.
 
   Automated players, headless groups, the encounter simulator and end-to-end tests never count as
-  played: a roadmap state is at most "Built, not played yet". Both files are external resources, so
+  played: a roadmap state is at most "Playable, still being checked". Both files are external resources, so
   an edit recompiles this module.
   """
 

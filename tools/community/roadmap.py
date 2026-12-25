@@ -113,7 +113,7 @@ def fidelity_rows():
 # The method of each state, in fixed words (the owner's wording). A note says how an item was checked, then what its
 # state rests on and what is missing; the words come from the evidence, not from a hand-written claim.
 PLAYED = 'Played through by test characters or people.'
-HEADLESS = 'Tested by an automated client over the real protocol; no person has played it yet.'
+HEADLESS = 'Tested by an automated client over the real protocol.'
 SIMULATED_METHOD = 'Proven by headless group tests and encounter simulations.'
 PARTLY = 'Partly tested so far.'
 NOT_TESTED = 'Not tested yet.'

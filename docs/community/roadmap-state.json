@@ -393,7 +393,7 @@
               "title": "Quest prerequisites",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions.",
+              "note": "Tested by an automated client over the real protocol. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "2"
             },
@@ -401,7 +401,7 @@
               "title": "Paths",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few).",
+              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few).",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -410,7 +410,7 @@
               "title": "Combat rules (every class)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence.",
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1+",
               "capped": true
@@ -419,7 +419,7 @@
               "title": "Creature health and level",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed.",
+              "note": "Tested by an automated client over the real protocol. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "3"
             },
@@ -427,7 +427,7 @@
               "title": "Creature AI",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -436,7 +436,7 @@
               "title": "Death and resurrection",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -449,7 +449,7 @@
               "title": "Loot",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model.",
+              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -458,7 +458,7 @@
               "title": "Vendors and economy",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors.",
+              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -467,7 +467,7 @@
               "title": "Crafting and gathering",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -475,7 +475,7 @@
               "title": "Marketplace and storefront",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -483,7 +483,7 @@
               "title": "Player-to-player trade",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -491,7 +491,7 @@
               "title": "Travel",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -504,7 +504,7 @@
               "title": "Social, groups and guilds",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit.",
+              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -513,7 +513,7 @@
               "title": "Group finder",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -521,7 +521,7 @@
               "title": "Mounts",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -529,7 +529,7 @@
               "title": "Achievements",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit.",
+              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -538,7 +538,7 @@
               "title": "Reputation",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit.",
+              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -547,7 +547,7 @@
               "title": "Challenges",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance).",
+              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance).",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -556,7 +556,7 @@
               "title": "Public events",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts.",
+              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -565,7 +565,7 @@
               "title": "Mail",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -573,7 +573,7 @@
               "title": "Housing",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs.",
+              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -582,7 +582,7 @@
               "title": "Pets and costumes",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -994,42 +994,42 @@
               "title": "Quest prerequisites",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions."
+              "note": "Tested by an automated client over the real protocol. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions."
             },
             {
               "label": "Paths",
               "title": "Paths",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few)."
+              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few)."
             },
             {
               "label": "Combat rules",
               "title": "Combat rules (every class)",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence."
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence."
             },
             {
               "label": "Creature health and level",
               "title": "Creature health and level",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed."
+              "note": "Tested by an automated client over the real protocol. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed."
             },
             {
               "label": "Creature AI",
               "title": "Creature AI",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
             },
             {
               "label": "Death and resurrection",
               "title": "Death and resurrection",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record."
             }
           ]
         },
@@ -1042,42 +1042,42 @@
               "title": "Loot",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model."
+              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model."
             },
             {
               "label": "Vendors and economy",
               "title": "Vendors and economy",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors."
+              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors."
             },
             {
               "label": "Crafting and gathering",
               "title": "Crafting and gathering",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item."
+              "note": "Tested by an automated client over the real protocol. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item."
             },
             {
               "label": "Marketplace and storefront",
               "title": "Marketplace and storefront",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item."
+              "note": "Tested by an automated client over the real protocol. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item."
             },
             {
               "label": "Player-to-player trade",
               "title": "Player-to-player trade",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record."
             },
             {
               "label": "Travel",
               "title": "Travel",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record."
             }
           ]
         },
@@ -1090,70 +1090,70 @@
               "title": "Social, groups and guilds",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit."
+              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit."
             },
             {
               "label": "Group finder",
               "title": "Group finder",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record."
             },
             {
               "label": "Mounts",
               "title": "Mounts",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells."
+              "note": "Tested by an automated client over the real protocol. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells."
             },
             {
               "label": "Achievements",
               "title": "Achievements",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit."
+              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit."
             },
             {
               "label": "Reputation",
               "title": "Reputation",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit."
+              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit."
             },
             {
               "label": "Challenges",
               "title": "Challenges",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance)."
+              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance)."
             },
             {
               "label": "Public events",
               "title": "Public events",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts."
+              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts."
             },
             {
               "label": "Mail",
               "title": "Mail",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record."
             },
             {
               "label": "Housing",
               "title": "Housing",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs."
+              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs."
             },
             {
               "label": "Pets and costumes",
               "title": "Pets and costumes",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record."
             }
           ]
         },
@@ -2878,7 +2878,7 @@
               "title": "Duels",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record.",
+              "note": "Tested by an automated client over the real protocol. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -2886,7 +2886,7 @@
               "title": "Battlegrounds",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play.",
+              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -2895,7 +2895,7 @@
               "title": "Arenas",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to.",
+              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -2935,21 +2935,21 @@
               "title": "Duels",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record."
+              "note": "Tested by an automated client over the real protocol. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record."
             },
             {
               "label": "Battlegrounds",
               "title": "Battlegrounds",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play."
+              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play."
             },
             {
               "label": "Arenas",
               "title": "Arenas",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to."
+              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to."
             }
           ]
         },

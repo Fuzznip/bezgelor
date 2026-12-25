@@ -167,6 +167,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
              "Stages, not dates. Each column is a milestone; select one to read its checklist."
 
     assert html =~ "simulated"
+    refute html =~ "no person has played it"
     # The poster header carries only the title and that line: no release badge, marker or banner.
     refute html =~ "Validated through"
     refute html =~ state.working_on

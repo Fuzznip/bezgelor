@@ -332,6 +332,12 @@ class SimulatedTests(unittest.TestCase):
         self.assertEqual(rm.row_state([u]), rm.UNTESTED)
 
 
+class NobodyPlayedTests(unittest.TestCase):
+    def test_no_note_says_that_nobody_played(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            self.assertNotIn('no person has played', f.read())
+
+
 class AssembledLaneTests(unittest.TestCase):
     """A lane proven by segment reports counts like a full run (the rule of the testing status page)."""
 

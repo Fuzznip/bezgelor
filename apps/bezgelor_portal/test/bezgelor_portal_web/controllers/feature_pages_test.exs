@@ -8,7 +8,7 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
   alias BezgelorPortalWeb.{FeatureHTML, FeatureStatus, InstanceCatalog}
 
   @pages ~w(/features /features/races /features/classes /features/combat /features/housing /features/paths /features/dungeons)
-  @labels ["Played by us", "Built, not played yet", "Partly there", "Not built yet"]
+  @labels ["Played by us", "Playable, still being checked", "Partly there", "Not built yet"]
 
   setup do
     dir = Path.join(System.tmp_dir!(), "feature-images-#{System.unique_integer([:positive])}")
@@ -127,9 +127,11 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
 
         for {state, label} <- found do
           assert state in ~w(played built partial none), path
-          assert label in @labels or label == "Largely untested by people", "#{path}: #{label}"
+          assert label in @labels, "#{path}: #{label}"
         end
 
+        # people play on the live server, so no page may say that nobody has
+        refute html =~ ~r/untested by people|no person has|played through by people|test players only/, path
         assert html =~ ~s(<nav class="fx-subnav" aria-label="Features">), path
         assert [current] = html |> LazyHTML.from_document() |> LazyHTML.query("nav.fx-subnav a.on") |> Enum.to_list(), path
         assert LazyHTML.attribute(current, "href") == [path], path
@@ -179,7 +181,7 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
       refute paths =~ "Mission kinds that work"
 
       assert conn |> get("/features/dungeons") |> html_response(200) =~
-               "The group content in the game so far. Much of it has not yet been played through by people."
+               "The group content in the game so far. Much of it is still being checked."
 
       assert conn |> get("/features") |> html_response(200) =~ "Active dodging and movement (some rules are missing)"
 
