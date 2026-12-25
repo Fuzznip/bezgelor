@@ -213,11 +213,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Proxy of its own, and the Threatens that need a hit say so ("Landing a hit grants", 530912).
 
     * Tier 8 Relentless Strikes (Spell4Base 18309 and its combo's later hits 18310, 18311 and 55309;
-      Warrior, issue 2911): text 509188 says "Every third use of `$(spell=32078)` grants Kinetic Boost
-      for `$(eff=132539.durationMS)`s", a row of 55534. "Relentless Strikes - Counter - T8" (77319)
-      counts the uses: a mark of 3 s, two stacks at most, whose own Proxy casts 55534 while the caster
-      has two and is in combat (Prerequisite 36077), and 55534 takes the marks off. No row casts 77319.
-      Cast on the caster when a hit of the combo executes.
+      Warrior, issue 2911): text 509188 promises Kinetic Boost (55534) on the third use of the ability,
+      for the 3 s of row 132539. "Relentless Strikes - Counter - T8" (77319) counts the uses: a mark of
+      3 s, two stacks at most, whose own Proxy casts 55534 while the caster has two and is in combat
+      (Prerequisite 36077), and 55534 takes the marks off. No row casts 77319. Cast on the caster when
+      a hit of the combo executes.
 
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by

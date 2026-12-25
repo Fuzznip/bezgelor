@@ -1,8 +1,7 @@
 defmodule BezgelorWorld.Spell.RelentlessStrikesBoostTest do
   @moduledoc """
-  Relentless Strikes' Tier 8 in a real zone instance (GitHub #2911). Text 509188: "Every third use of
-  Relentless Strikes grants Kinetic Boost for `$(eff=132539.durationMS)`s", row 132539 of 55534: 10
-  Kinetic Energy every 250 ms for 3 s.
+  Relentless Strikes' Tier 8 in a real zone instance (GitHub #2911): Kinetic Boost on its third use
+  (text 509188), row 132539 of 55534: 10 Kinetic Energy every 250 ms for 3 s.
 
   "Relentless Strikes - Counter - T8" (77319) counts the uses: a mark of 3 s, two stacks at most, whose
   Proxy row casts 55534 when the caster already has two and is in combat (Prerequisite 36077). 55534

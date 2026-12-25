@@ -4678,9 +4678,9 @@ table or NF data has drop rates) and **to tune**.
   cast is the same. Ours: the amount is taken from the caster when the aura lands and stays for its 12 s, and current
   health is not raised with the maximum. Where: `spell/property_modifiers.ex` `@support_power_rows`. Status: derived
   (amount), designed (when it is read, current health), not checked in a client.
-- **Tier 8 Relentless Strikes counts its uses for Kinetic Boost** (2026-12-25, issue 2911). Text 509188: "Every third
-  use of Relentless Strikes grants Kinetic Boost for 3s", row 132539 of Spell4 55534 (10 Kinetic Energy every 250 ms
-  for 3 s). "Relentless Strikes - Counter - T8" (77319) is a mark of 3 s with two stacks at most (Spell4StackGroup
+- **Tier 8 Relentless Strikes counts its uses for Kinetic Boost** (2026-12-25, issue 2911). Text 509188 promises
+  the boost on the third use of the ability: row 132539 of Spell4 55534 (10 Kinetic Energy every 250 ms for 3 s).
+  "Relentless Strikes - Counter - T8" (77319) is a mark of 3 s with two stacks at most (Spell4StackGroup
   1795); its Proxy row 214821 casts 55534 when the caster already has two and is in combat (Prerequisite 36077), and row
   211376 of 55534 takes the marks off. No Spell4Effects row casts 77319. Ours: each of the combo's four hits (Spell4Base
   18309, 18310, 18311 and 55309, tier index 9) casts it once on the caster when the hit executes, whether it strikes a
