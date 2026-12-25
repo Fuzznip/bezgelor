@@ -11343,6 +11343,8 @@ defmodule BezgelorWorld.Zone.Instance do
     %{
       # (Line of sight over its terrain: BezgelorWorld.Sight.)
       world_id: state.zone_id,
+      # Is a player in mid-air, swimming, or carried by a unit (Spell.Traps.point_ahead/4)?
+      footing: &BezgelorWorld.Zone.FallDamage.footing(state, &1),
       # Every player in the instance (a script's `all_players` cast).
       players: fn ->
         for {guid, info} <- state.player_info, %Entity{} = entity <- [Map.get(state.entities, guid)], do: combat_unit(entity, info)

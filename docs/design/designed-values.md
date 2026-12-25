@@ -2028,6 +2028,26 @@ Within each area the most gameplay-relevant entries come first.
   alone and its failure text is "Your target is not in your party"; the tooltips say "party
   member"); the client's function for it has not been read. Where: `spell/traps.ex`,
   `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
+- **Rejuvenator's activator lies on the ground 15 m ahead of the Medic** (2026-12-25, #2280, #2911). The 15 m are the
+  client's: TelegraphDamage 2825 lies on the caster with `zPositionOffset` 15, 2826 for 60 s at the cast's field position,
+  and Spell4Base 24867's `parameterAEDistance` is 15 (the 2.5 m of the rows is the activator's radius). The tooltip says
+  "$(spell=40653.lasData04rawInt)m in front of the caster"; that token's column is not extracted. The spell is of target
+  type 7, for which the client sends no point, so the server works it out from where the Medic stands and faces at the
+  press. Ours is the height, from the highest surface under the Medic (terrain up to 0.75 m over the feet, a building's
+  floor up to 0.6 m), so that a press in a jump does not leave it in the air. From there the height follows the terrain and
+  the floors to the point, metre by metre, to the highest surface at most 1.5 m up or down (a ramp or stairs of up to 56
+  degrees), and stays as it was where there is none. At the point it goes down to the surface below when that is at most
+  10 m lower (past the edge of a floor), and for a Medic over the terrain up to terrain at most 10 m higher (a bank); else
+  it keeps the height it has. From a floor to a point whose floors are not known it does not go down. A floor more than
+  1.5 m over the ground with no way up to it is not climbed: the activator lies on the ground under it. Where the floors
+  under the Medic are not known (`BezgelorData.Floors`), a Medic counts as over the
+  terrain in mid-air (`FallDamage.airborne?/2`) or at most a jump above it (UnitProperty2 129 JumpHeight, 2.5 m), and keeps
+  their own height otherwise, as on a lift. So there the top of a double jump still keeps the Medic's height, and a jump
+  on a floor can put the activator on the terrain below. A Medic who swims (`Zone.Breath.mode/4`) keeps their own height
+  too, whatever the depth of the water, or that of the terrain ahead where it is up to 10 m higher (a shore); one who
+  stands on a shore and faces the water has it on the bed. Walls between are not looked at. A Medic who walks into it sets
+  it off as a party member does. Where: `spell/traps.ex` `point_ahead/4`, `spell/caster.ex` `with_point_ahead/4`,
+  `zone/fall_damage.ex` `footing/2`. Status: client (distance, direction), designed (height).
 - **An area that names its heal only by its ticks takes allies**: a Proxy row with a tickTime, a
   spell to cast each tick (dataBits01) and no dataBits00 is read by the ticked spell when that spell
   only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
