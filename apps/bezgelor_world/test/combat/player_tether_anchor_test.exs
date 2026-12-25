@@ -253,9 +253,10 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
     assert anchors(ctx.zone) == []
     assert TetherAnchors.anchors(zone_state(ctx.zone)) == %{}
 
-    # The same bolt holds the next foe.
+    # The same bolt holds a foe without that immunity. A second Warrior casts it: the first one's is on its cooldown.
     other = foe(ctx, 6.0)
-    cast(ctx.zone, warrior, {:spell4, @tier_1}, other)
+    second = enter_player(ctx.zone, 2, position: @pos, health: 1_000_000, level: 50)
+    cast(ctx.zone, second, {:spell4, @tier_1}, other)
     eventually(fn -> tether_auras(ctx.zone, other) != [] end, 5_000, "the other foe was never tethered")
   end
 
