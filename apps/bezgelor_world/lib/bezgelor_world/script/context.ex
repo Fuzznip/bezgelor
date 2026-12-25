@@ -19,7 +19,7 @@ defmodule BezgelorWorld.Script.Context do
     * `spawn_data/1` - the `script_data` the owner was spawned with
     * `spawned/2` - unit ids this script spawned with a tag
     * `threat/1` - the owner's threat list, highest first
-    * `kept/2`, `residence_owner?/2` - what a residence keeps for a script, and whether a player owns it
+    * `kept/2`, `residence_relation/2`, `residence_owner?/2` - what a residence keeps for a script, and what a player is there
     * `zone/1` - `{world_id, instance_id}`
     * `instance/1` - for an instanced map (F4, `BezgelorWorld.Instances`): its
       `kind`, `owner` (`{:group, id}` or `{:solo, character_id}`),
@@ -247,15 +247,19 @@ unit the player already used (a taken flag) checks this before acting on the pla
 
   @doc "Is a player the owner of the residence the zone is?"
   @spec residence_owner?(t(), non_neg_integer()) :: boolean()
-  def residence_owner?(%__MODULE__{z: z}, guid) do
+  def residence_owner?(%__MODULE__{} = ctx, guid), do: residence_relation(ctx, guid) == :owner
+
+  @doc "What a player is in the residence the zone is (`Housing.Rules.relation/2`), or nil outside one."
+  @spec residence_relation(t(), non_neg_integer()) :: :owner | :roommate | :neighbour | :visitor | nil
+  def residence_relation(%__MODULE__{z: z}, guid) do
     residence = get_in(z, [:housing, :residence])
 
     case z.player_info[guid] do
       %{character: %{id: _} = character} when residence != nil ->
-        BezgelorWorld.Housing.Residence.relation(residence, character) == :owner
+        BezgelorWorld.Housing.Residence.relation(residence, character)
 
       _ ->
-        false
+        nil
     end
   end
 

@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.{Crafting, Housing, Instances, Tradeskills}
   alias BezgelorWorld.Housing.{Commands, Plugs, Rules, Wishes}
-  alias BezgelorWorld.Scripts.Housing.{ContainmentUnit, CorruptedLaboratory, FireworkLauncher, HoboTrain, TikiLounge, TrainingGrounds, WishingWell}
+  alias BezgelorWorld.Scripts.Housing.{Blessings, ContainmentUnit, CorruptedLaboratory, FireworkLauncher, HoboTrain, TikiLounge, TrainingGrounds, WishingWell}
   alias BezgelorWorld.Instances.Manager
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Test.SpellPacketDecode
@@ -946,6 +946,43 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert stored_garden(rid) == %{"#{@mining_plot}:pumera" => [3, 0]}
   end
 
+  # Uses only what 1.2.10.2 has too, so that it can run on that version: after a rollback it reads the same rows.
+  test "a den's meals in the garden column load, and outlast a sowing, a harvest and the ground's return (#1020)",
+       %{owner: owner, state: state} do
+    {_, %{id: rid}} = Housing.ensure_residence(owner)
+    kept = %{"#{@mining_plot}:pumera" => [3, 0], "1:pumera" => [5, 1]}
+    Db.update(rid, %{garden: kept})
+
+    {state, key, pid} = at_home(state, owner)
+    oguid = state.session_data.entity_guid
+    {_, _state} = Commands.run(["plug", "#{@mining_plot}", "8"], state)
+    wait_until(fn -> length(nodes(key)) == 6 end, 3_000)
+    assert :sys.get_state(pid).housing.residence.garden == kept
+    assert Db.load(rid).garden == kept
+
+    ground = hd(nodes(key))
+    sown = "#{@mining_plot}:#{ground.spawn_def.housing.slot}"
+    :sys.replace_state(pid, &HousingPlugs.plant(&1, oguid, ground.guid, 3))
+    assert %{^sown => [3, _]} = saved = Db.load(rid).garden
+    assert Map.delete(saved, sown) == kept
+
+    # Sown a day ago: grown.
+    :sys.replace_state(pid, fn st ->
+      st = update_in(st.housing.residence.garden[sown], fn [plant, at] -> [plant, at - 86_400] end)
+      HousingPlugs.grown(st, sown)
+    end)
+
+    assert [plant] = Enum.filter(nodes(key), &(&1.kind == :plant))
+    Instance.update_entity_position(key, oguid, plant.position)
+    Instance.activate_unit(key, oguid, plant.guid, :plain)
+    Instance.loot_list(pid)
+    refute Enum.any?(nodes(key), &(&1.guid == plant.guid))
+    send(pid, {:harvest_respawn, plant.spawn_def})
+    assert Enum.count(nodes(key), &(&1.kind == :garden)) == 6
+    assert Db.load(rid).garden == kept
+    assert :sys.get_state(pid).housing.residence.garden == kept
+  end
+
   test "a garden of another tier keeps what is sown, with one growth timer a plant", %{owner: owner, state: state} do
     {state, key, pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id
@@ -1108,6 +1145,33 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     Instance.loot_list(pid)
     assert Enum.any?(nodes(key), &(&1.guid == node.guid))
     assert_receive {:event, :harvest_refused, %{reason: :owner_only}}
+  end
+
+  for {who, permission} <- [neighbour: 0, roommate: 1] do
+    test "the Eldan Statue has no blessing for a visitor, and one for a #{who} (#1020)",
+         %{owner: owner, visitor: visitor, state: state} do
+      {state, key, pid} = at_home(state, owner)
+      rid = Housing.residence_of(owner.id).id
+      {_, _state} = Commands.run(["plug", "#{@mining_plot}", "90"], state)
+      wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
+      statue = hd(nodes(key))
+      vguid = join(key, visitor, forwarder(:visitor), statue.position)
+      blessings = fn -> pid |> auras(vguid) |> Enum.filter(&(&1 in Blessings.group())) |> Enum.uniq() end
+
+      # (A press during the last one's global cooldown does nothing, so each is made again.)
+      press = fn ->
+        Instance.activate_unit(key, vguid, statue.guid)
+        Process.sleep(1_500)
+      end
+
+      for _ <- 1..2, do: press.()
+      assert blessings.() == []
+
+      Db.put_neighbour(rid, visitor.id, unquote(permission))
+      call(key, :neighbours_changed)
+      Enum.find(1..4, fn _ -> press.() && blessings.() != [] end)
+      assert [_one] = blessings.()
+    end
   end
 
   test "inside the house the decor buffs go on and the rested pool grows; outside it doesn't", %{owner: owner, state: state} do
