@@ -4622,8 +4622,8 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))}
   end
 
-  # A bot's buff left its owner (Zone.Pets): the owner's client is told what the properties are now.
-  def handle_info({:bot_buff_ended, guid, properties}, state) do
+  # A pet's buff left its owner (Zone.Pets): the owner's client is told what the properties are now.
+  def handle_info({:pet_buff_ended, guid, properties}, state) do
     Enum.each(properties, &send_modified_property(state, guid, &1))
     {:noreply, state}
   end
@@ -6369,7 +6369,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A bot that dies goes as a dismissed one does; nobody is credited with a class pet's death (Zone.Pets). A quest's
+  # A pet that dies goes as a dismissed one does; nobody is credited with a class pet's death (Zone.Pets). A quest's
   # companion (no power owner) falls as any creature does, and leaves its body.
   defp hurt_creature(state, target_guid, attacker_guid, amount) do
     {state, amount} = spare_held_pet(state, target_guid, attacker_guid, amount)
@@ -6390,10 +6390,10 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A killed bot is gone at once, and its button summons it again. Another class pet, which takes no attack in play,
-  # lies where it fell until it is dismissed (a Phantom of Spectral Swarm).
+  # A killed bot or Geist (`Pets.hurtable?/1`) is gone at once, and its button summons it again. Another class pet,
+  # which takes no attack in play, lies where it fell until it is dismissed (a Phantom of Spectral Swarm).
   defp pet_killed(state, owner, guid) do
-    if Pets.bot?(get_in(state.zone_creatures.creatures, [guid, :spawn_def, :pet])),
+    if Pets.hurtable?(get_in(state.zone_creatures.creatures, [guid, :spawn_def, :pet])),
       do: Pets.died(state, owner, guid),
       else: stop_dead_creature_casts(state, guid)
   end

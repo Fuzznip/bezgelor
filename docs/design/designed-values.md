@@ -2676,7 +2676,8 @@ Within each area the most gameplay-relevant entries come first.
   primary target (targetFlags without 0x2) counts as area damage; a creature's auto-attack aims at it and does its full
   damage. Basis: a player's account of retail: bots were quite tanky to area attacks, so that one lagging behind its
   owner was not killed in one hit, and less so, but serviceable, against auto-attacks. No client row or patch note
-  found gives a share. The other class pets take no attack. Where: `spell/damage_calculator.ex` `area_multiplier/2`,
+  found gives a share. The Esper's Geist follows the same rule (below); the other class pets take no attack. Where:
+  `spell/damage_calculator.ex` `area_multiplier/2`,
   `spell/unit.ex` `attackable?/1`. Status: guess (the 10%, what counts as area damage, that creatures can
   attack a bot at any time).
 - **A pet counts as its owner between players.** Another player, or another player's pet, can hurt or control it only
@@ -2842,8 +2843,8 @@ Within each area the most gameplay-relevant entries come first.
   duration, at the primary target) and that the row's spell, "Esper - Pet - Geist - Enrage" (36737), is for "yourself or
   an ally" (Spell4TargetMechanic 4). No row casts that spell. Ours: the new Geist of 55895 casts it at its owner; the
   share is taken on every creature that fights the owner; the owner keeps at least 1; the Geist stays on those lists
-  until it goes, and what it took goes with it. A creature whose highest threat it is turns to it, but its attacks land
-  nothing there: the Geist cannot be attacked, as before, and its own damage is still its owner's threat. A boss
+  until it goes, and what it took goes with it. A creature whose highest threat it is turns to it and can kill it (next
+  entry), and the Geist's own damage is still its owner's threat. A boss
   script that picks or spares the tank takes the player with the highest threat while the boss fights a Geist; one that
   aims at what the boss fights (a pool, a line, a leap) aims at the Geist. The adds that join a creature's fight (a
   script's `aggro: true` spawns, the creatures it summons, Kel Voreth's linked pairs) attack that same player, not the
@@ -2851,6 +2852,19 @@ Within each area the most gameplay-relevant entries come first.
   creature fights, a bot whose Taunt holds it too. Where: `spell/designed_links.ex` `pet_opener/1`,
   `zone/creatures.ex` `take_threat/5`, `with_fought_pets/4`, `tank/3`, `script/context.ex` `player_threat/1`,
   `unit/2`. Status: designed.
+- **An Esper's Geist can be hurt and killed** (every tier: Creature2 32944 and 52845 to 52852). Its health is its
+  owner's maximum health at the summon. What may attack a bot may attack it (creatures, and between players whoever may
+  fight its owner), and an area hit does it a tenth of its damage, as a bot. At 0 it is gone like a dismissed pet: the
+  15% less damage its owner takes "while Geist is alive" (Spell4 70277) ends, the threat it took is lost with it, so a
+  creature turns to the next on its list, and the cooldown of its button (25 s) runs on. It does not recover out of
+  combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
+  before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM), in which an Esper's
+  Geist shows its owner's maximum at five moments; being hurt, the patch notes of 2014-07-31 ("Shattering Shockwave no
+  longer damages pets. Classes that start with the letter 'E' rejoice."); the end of the buff, its text (570350, "While
+  your Geist is alive"). No source gives a share of area hits for it, or says what became of its threat in a group.
+  Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
+  `spell/damage_calculator.ex` `area_multiplier/2`. Status: reference (its health, that it can be hurt), client (the
+  buff's end), guess (the tenth of an area hit), designed (its threat goes with it, no recovery).
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself

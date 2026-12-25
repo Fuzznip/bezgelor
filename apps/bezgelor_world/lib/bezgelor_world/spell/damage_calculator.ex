@@ -401,13 +401,14 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     end
   end
 
-  # An Engineer's bot takes a tenth of a hit that is not aimed at it: a damage row whose targetFlags
-  # have no primary target (0x2), as a telegraph's. Creatures' auto-attacks have it (94 of the 95 damage
-  # rows of `creature_auto_attacks`). Designed (docs/design/designed-values.md).
+  # An Engineer's bot and an Esper's Geist (`Zone.Pets.hurtable?/1`) take a tenth of a hit that is not
+  # aimed at them: a damage row whose targetFlags have no primary target (0x2), as a telegraph's.
+  # Creatures' auto-attacks have it (94 of the 95 damage rows of `creature_auto_attacks`). Designed
+  # (docs/design/designed-values.md).
   @target_primary 0x02
-  @bot_area_damage 0.1
-  defp area_multiplier(%{bot?: true}, effect),
-    do: if(Bitwise.band(field(effect, :targetFlags) || 0, @target_primary) == 0, do: @bot_area_damage, else: 1.0)
+  @pet_area_damage 0.1
+  defp area_multiplier(%{hurtable_pet?: true}, effect),
+    do: if(Bitwise.band(field(effect, :targetFlags) || 0, @target_primary) == 0, do: @pet_area_damage, else: 1.0)
 
   defp area_multiplier(_victim, _effect), do: 1.0
 
