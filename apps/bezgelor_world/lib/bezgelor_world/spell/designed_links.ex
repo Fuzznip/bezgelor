@@ -407,7 +407,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     21_650 => [{5, 77_226}],
     21_677 => [{5, 77_226}],
     # Meditate: 55281 (damage taken halved while it channels, `while_channeling/1`).
-    19_028 => [{5, 55_281}]
+    19_028 => [{5, 55_281}],
+    # The Medic's Crisis Wave (GitHub #2588): 41385 (a Multi-Heal of the wave casts 83461, +1 Actuator).
+    25_579 => [{5, 41_385}]
   }
 
   # Those that last only while the ability channels (their tooltips say "while channeling").
@@ -440,6 +442,11 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   The Spellslinger's holders last 1 to 8 s, as long as the ability's cast and tap window (True Shot: 8000 ms, its
   2000 ms cast and the 6000 ms window of Tier 8), so they go on with each press and not once with the
   action set. Designed (docs/design/designed-values.md).
+
+  The Medic's Crisis Wave from Tier 4 up too: "Landing a Multi-Hit restores 1 Actuator" (text 515302)
+  prints row 220599 of 83461, which "Crisis Wave - T4" (41385) casts on a Multi-Heal of group 497, the
+  wave's own ranks from Tier 4 up. Only a deprecated proxy (79430) casts 41385. It lasts 2 s and the
+  wave takes 1.25 s, so it goes on with the press, before the heal it listens for.
   """
   @spec on_start(map() | nil) :: [non_neg_integer()]
   def on_start(%{base_spell_id: base} = root),
