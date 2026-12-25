@@ -405,12 +405,23 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
   end
 
   # Are the defenders in the fight too, all of them, from soon after the first attackers set out? Not those who hold a
-  # pose or work, nor the unit it was started with.
+  # pose or work, nor the unit it was started with, nor a thing: in a fight the client drops the look a unit has in
+  # peace, and with it the frost of the crates of "Frozen Dinners", which they keep in the recordings.
   defp alarmed?(plan) do
     posed? =
       match?(%{pose: pose} when pose != nil, plan.defend_arrive) or plan.defend_works != nil
 
-    not (plan.defend_starter or posed?)
+    not (plan.defend_starter or posed? or Enum.all?(plan.defend, &thing?/1))
+  end
+
+  # (Creature2 archetype 29: an object)
+  @object_archetype 29
+
+  defp thing?(creature_id) do
+    case BezgelorData.Store.get_creature_full(creature_id) do
+      {:ok, %{creature2ArcheTypeId: @object_archetype}} -> true
+      _ -> false
+    end
   end
 
   defp opened(s, %{guid: guid} = attacker) do

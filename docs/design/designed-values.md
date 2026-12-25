@@ -7447,8 +7447,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
   until then.
   - From the client: the kind (Defend), the time between waves (30 s), the limit (240 s), the four waves, the defended
-    crate ("stolen supplies - frozen dinners holdout", 34061), the attackers' shouts and their chance of 30 in 100
-    (Creature2ActionText 263): reference. The crates' places and facing are WorldLocation2 26467 to 26469, the
+    crate ("stolen supplies - frozen dinners holdout", 34061): reference. The client says the attackers' shouts itself. The crates' places and facing are WorldLocation2 26467 to 26469, the
     attackers' 26464 to 26466, rows round the flare's (26472) that no table names: derived.
   - From three recordings ([GreenyNeko, 2018](https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174), read at 2 frames a
     second; [Kaos Sverige, 2015](https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397);
@@ -8339,7 +8338,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   shows the attackers of one wave at two defenders, not always the nearest; that of "We Built This Sentry" both
   attackers of each wave at one, which is not the nearest either. The defenders are seen in the fight too, all of them,
   from 1 s after the first attackers set out: the recording of "We Built This Sentry" shows the glow of that on its three
-  constructs 1.1 s after the first wave is announced (not those who hold a pose or work, nor the unit a run starts with).
+  constructs 1.1 s after the first wave is announced (not those who hold a pose or work, nor the unit a run starts with; nor, since
+  2026-12-25, an object, Creature2 archetype 29: in a fight the client drops the frost of the crates of "Frozen
+  Dinners", which the recordings show all through).
   Where: `BezgelorData.QuestHoldouts` (`arrive`, `attacked`), `Scripts.PathHoldout` (`defenders_come/2`,
   `attack_defenders/2`). Status: designed.
 - **Quest holdout "A Vigilant Defense" (2026-12-22, #2764):** the defence of 6648 (step 10318, event 293, Ellevar) runs

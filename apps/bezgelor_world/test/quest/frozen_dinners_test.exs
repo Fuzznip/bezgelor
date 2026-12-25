@@ -223,6 +223,16 @@ defmodule BezgelorWorld.Quest.FrozenDinnersTest do
                  end,
                  15_000
                )
+
+        # (nor are they shown in a fight, in which the client drops their frost; the Scroungers are)
+        crates = for c <- living(zone, @defended), do: c.entity.guid
+
+        fighting =
+          for {:server_unit_entered_combat, <<unit::little-32, 1>>} <- collect_packets_for(2_000),
+              do: unit
+
+        assert length(fighting) >= 3
+        assert Enum.filter(fighting, &(&1 in crates)) == []
       end
     end
   end

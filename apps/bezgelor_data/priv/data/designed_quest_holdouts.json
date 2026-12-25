@@ -2947,26 +2947,6 @@
      "every_ms": 2000
     }
    },
-   "cries": [
-    {
-     "on": "fight",
-     "creature_ids": [33997],
-     "text_ids": [308703, 308704, 308705, 308706],
-     "chance": 30
-    },
-    {
-     "on": "death",
-     "creature_ids": [33997],
-     "text_ids": [308707, 308708, 308709, 308710],
-     "chance": 30
-    },
-    {
-     "on": "kill",
-     "creature_ids": [33997],
-     "text_ids": [308711, 308712, 308713, 308714],
-     "chance": 30
-    }
-   ],
    "field_provenance": {
     "start": "reference",
     "waves": "guess",
@@ -2975,11 +2955,10 @@
     "clear_pause_ms": "reference",
     "ring": "derived",
     "defenders": "guess",
-    "vigor": "reference",
-    "cries": "reference"
+    "vigor": "reference"
    },
    "provenance": "guess",
-   "basis": "The holdout of 7069 on the same flare: both steps name the event (339) and the place (WorldLocation2 26472). Three recordings of the live game: GreenyNeko, https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174 (2018, an Exile), Kaos Sverige, https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397 (2015, an Exile) and smiley, https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845. The first was read at 2 frames a second. Using the Signal Flare starts it: within half a second the three crates fade in round the flare, \"Incoming!\" stands there with 0:29 on the clock, and three Rime Hide Scroungers (33997, by their name plates) come from three sides; three more in each of the four waves, the next 5 s after the last kill, three times. The third recording's window shows four waves too. The victory comes with the last kill. The Scroungers go for the crates (the first hits a crate 2 to 3 s after it came) until the player hurts them; a hit takes a crate from 32.7k to 31.9k and to 31.2k, a share of 0.023; the 2 s between two hits are a guess, as in the other holdouts. The crates are Creature2 34061, \"stolen supplies - frozen dinners holdout\", at the three WorldLocation2 rows round the flare that no table names (26467, 26468, 26469), where the archive saw them, turned as those rows say. The Scroungers' points are the rows before them, 26464, 26465 and 26466, 21 to 37 m from the flare. The player's buffs show the holdout's Vigor (Spell4 33794) from the use to the victory. The shouts and their chance are the client's (Creature2ActionText 263); \"Kill you!\", \"Outsider!\" and \"Pain.\" are heard in the recordings. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
+   "basis": "The holdout of 7069 on the same flare: both steps name the event (339) and the place (WorldLocation2 26472). Three recordings of the live game: GreenyNeko, https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174 (2018, an Exile), Kaos Sverige, https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397 (2015, an Exile) and smiley, https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845. The first was read at 2 frames a second. Using the Signal Flare starts it: within half a second the three crates fade in round the flare, \"Incoming!\" stands there with 0:29 on the clock, and three Rime Hide Scroungers (33997, by their name plates) come from three sides; three more in each of the four waves, the next 5 s after the last kill, three times. The third recording's window shows four waves too. The victory comes with the last kill. The Scroungers go for the crates (the first hits a crate 2 to 3 s after it came) until the player hurts them; a hit takes a crate from 32.7k to 31.9k and to 31.2k, a share of 0.023; the 2 s between two hits are a guess, as in the other holdouts. The crates are Creature2 34061, \"stolen supplies - frozen dinners holdout\", at the three WorldLocation2 rows round the flare that no table names (26467, 26468, 26469), where the archive saw them, turned as those rows say. The Scroungers' points are the rows before them, 26464, 26465 and 26466, 21 to 37 m from the flare. The player's buffs show the holdout's Vigor (Spell4 33794) from the use to the victory. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
   },
   {
    "objective_id": 12998,
@@ -3017,26 +2996,6 @@
      "every_ms": 2000
     }
    },
-   "cries": [
-    {
-     "on": "fight",
-     "creature_ids": [33997],
-     "text_ids": [308703, 308704, 308705, 308706],
-     "chance": 30
-    },
-    {
-     "on": "death",
-     "creature_ids": [33997],
-     "text_ids": [308707, 308708, 308709, 308710],
-     "chance": 30
-    },
-    {
-     "on": "kill",
-     "creature_ids": [33997],
-     "text_ids": [308711, 308712, 308713, 308714],
-     "chance": 30
-    }
-   ],
    "field_provenance": {
     "start": "reference",
     "waves": "guess",
@@ -3045,11 +3004,10 @@
     "clear_pause_ms": "reference",
     "ring": "derived",
     "defenders": "guess",
-    "vigor": "reference",
-    "cries": "reference"
+    "vigor": "reference"
    },
    "provenance": "guess",
-   "basis": "Three recordings of the live game: GreenyNeko, https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174 (2018, an Exile), Kaos Sverige, https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397 (2015, an Exile) and smiley, https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845. The first was read at 2 frames a second. Using the Signal Flare starts it: within half a second the three crates fade in round the flare, \"Incoming!\" stands there with 0:29 on the clock, and three Rime Hide Scroungers (33997, by their name plates) come from three sides; three more in each of the four waves, the next 5 s after the last kill, three times. The third recording's window shows four waves too. The victory comes with the last kill. The Scroungers go for the crates (the first hits a crate 2 to 3 s after it came) until the player hurts them; a hit takes a crate from 32.7k to 31.9k and to 31.2k, a share of 0.023; the 2 s between two hits are a guess, as in the other holdouts. The crates are Creature2 34061, \"stolen supplies - frozen dinners holdout\", at the three WorldLocation2 rows round the flare that no table names (26467, 26468, 26469), where the archive saw them, turned as those rows say. The Scroungers' points are the rows before them, 26464, 26465 and 26466, 21 to 37 m from the flare. The player's buffs show the holdout's Vigor (Spell4 33794) from the use to the victory. The shouts and their chance are the client's (Creature2ActionText 263); \"Kill you!\", \"Outsider!\" and \"Pain.\" are heard in the recordings. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
+   "basis": "Three recordings of the live game: GreenyNeko, https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174 (2018, an Exile), Kaos Sverige, https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397 (2015, an Exile) and smiley, https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845. The first was read at 2 frames a second. Using the Signal Flare starts it: within half a second the three crates fade in round the flare, \"Incoming!\" stands there with 0:29 on the clock, and three Rime Hide Scroungers (33997, by their name plates) come from three sides; three more in each of the four waves, the next 5 s after the last kill, three times. The third recording's window shows four waves too. The victory comes with the last kill. The Scroungers go for the crates (the first hits a crate 2 to 3 s after it came) until the player hurts them; a hit takes a crate from 32.7k to 31.9k and to 31.2k, a share of 0.023; the 2 s between two hits are a guess, as in the other holdouts. The crates are Creature2 34061, \"stolen supplies - frozen dinners holdout\", at the three WorldLocation2 rows round the flare that no table names (26467, 26468, 26469), where the archive saw them, turned as those rows say. The Scroungers' points are the rows before them, 26464, 26465 and 26466, 21 to 37 m from the flare. The player's buffs show the holdout's Vigor (Spell4 33794) from the use to the victory. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
   }
  ]
 }
