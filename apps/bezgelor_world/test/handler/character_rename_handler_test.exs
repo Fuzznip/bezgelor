@@ -239,7 +239,9 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandlerTest do
         WorldManager.release_entry(unquote(kind), entry)
       end
 
-      assert {:reply_multi_world_encrypted, packets, _} = rename(ctx.state, ctx.character.id, name)
+      assert {:reply_multi_world_encrypted, packets, _} =
+               rename(ctx.state, ctx.character.id, name)
+
       assert %{code: @ok, name: ^name} = result(packets)
       assert tokens_left(ctx.account) == 0
     end
