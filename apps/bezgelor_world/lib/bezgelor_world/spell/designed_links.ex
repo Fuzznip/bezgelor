@@ -541,6 +541,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   def reachable(spell4),
     do:
       List.wrap(bot_buff_of(spell4)) ++
+        List.wrap(pet_opener(Map.get(spell4, :id))) ++
         List.wrap(Map.get(@interrupt_links, Map.get(spell4, :id))) ++
         on_cast(spell4) ++
         on_hit(spell4) ++
@@ -549,6 +550,19 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         after_move(spell4) ++
         conditional(spell4) ++
         on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+
+  # A summon (Spell4) => the spell its new pet casts at its owner.
+  @pet_openers %{55_895 => 36_737}
+
+  @doc """
+  The Spell4 that the pet of `summon_spell4_id` casts at its owner as it appears, or nil. Displayed Tier 8 Geist
+  (55895, tier index 9): text 508581, "On summon, Geist takes $(eff=85699.data01pct) of your current Threat",
+  names the one row of "Esper - Pet - Geist - Enrage" (36737), which no row casts. The row aims at the primary
+  target, and the spell is for "yourself or an ally" (Spell4TargetMechanic 4): the unit whose threat is taken.
+  Designed (docs/design/designed-values.md): the link.
+  """
+  @spec pet_opener(non_neg_integer() | nil) :: non_neg_integer() | nil
+  def pet_opener(summon_spell4_id), do: Map.get(@pet_openers, summon_spell4_id)
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 

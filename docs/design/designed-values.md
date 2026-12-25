@@ -2382,7 +2382,7 @@ Within each area the most gameplay-relevant entries come first.
 - **The creatures a bot's Taunt holds attack the bot.** For the Taunt's 4 s the bot is their target; it is on no threat
   list, so they then go back to their highest threat, and its damage stays its owner's threat. Basis: the Taunt's
   caster is the bot (its row reduces damage to everyone else); a player's account of retail. The 4 s are the row's.
-  Where: `zone/creatures.ex` `with_taunting_pet/4`. Status: guess (that the bot is attacked, and that it is on no threat
+  Where: `zone/creatures.ex` `with_fought_pets/4`. Status: guess (that the bot is attacked, and that it is on no threat
   list).
 - **An Engineer's bot can be attacked, and takes 10% of area damage.** A damage row that does not aim at the cast's
   primary target (targetFlags without 0x2) counts as area damage; a creature's auto-attack aims at it and does its full
@@ -2549,6 +2549,20 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **A Tier 8 Geist takes 75% of the Esper's threat as it appears** (#2911). The client's: the text (508581, "On
+  summon, Geist takes $(eff=85699.data01pct) of your current Threat"), its row (85699, ThreatTransfer mode 1, 0.75, no
+  duration, at the primary target) and that the row's spell, "Esper - Pet - Geist - Enrage" (36737), is for "yourself or
+  an ally" (Spell4TargetMechanic 4). No row casts that spell. Ours: the new Geist of 55895 casts it at its owner; the
+  share is taken on every creature that fights the owner; the owner keeps at least 1; the Geist stays on those lists
+  until it goes, and what it took goes with it. A creature whose highest threat it is turns to it, but its attacks land
+  nothing there: the Geist cannot be attacked, as before, and its own damage is still its owner's threat. A boss
+  script that picks or spares the tank takes the player with the highest threat while the boss fights a Geist; one that
+  aims at what the boss fights (a pool, a line, a leap) aims at the Geist. The adds that join a creature's fight (a
+  script's `aggro: true` spawns, the creatures it summons, Kel Voreth's linked pairs) attack that same player, not the
+  Geist: with only the Geist on their lists they would give up the fight when it goes. That holds for any pet the
+  creature fights, a bot whose Taunt holds it too. Where: `spell/designed_links.ex` `pet_opener/1`,
+  `zone/creatures.ex` `take_threat/5`, `with_fought_pets/4`, `tank/3`, `script/context.ex` `player_threat/1`,
+  `unit/2`. Status: designed.
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself

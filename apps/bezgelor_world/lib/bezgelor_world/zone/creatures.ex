@@ -1255,6 +1255,52 @@ defmodule BezgelorWorld.Zone.Creatures do
     end)
   end
 
+  @doc """
+  Pet `pet` takes `share` of the threat its `owner` has now (the Geist's Enrage), on every creature that fights
+  the owner: what the pet gains the owner loses. The owner keeps at least 1, so it stays in the fight. A
+  creature that has no threat on the owner is left alone.
+  """
+  @spec take_threat(t(), non_neg_integer(), non_neg_integer(), float(), integer()) :: t()
+  def take_threat(%__MODULE__{creatures: creatures} = cs, pet, owner, share, now) do
+    for guid <- Map.keys(Map.get(cs, :active) || creatures),
+        %{ai: %{state: :combat, threat_table: %{^owner => current}}} <- [Map.get(creatures, guid)],
+        amount = min(round(current * share), current - 1),
+        amount > 0,
+        reduce: cs do
+      cs ->
+        cs
+        |> update(guid, &put_in(&1.ai.threat_table[owner], current - amount))
+        |> transfer_threat(guid, pet, amount, now)
+    end
+  end
+
+  @doc """
+  The unit that tanks creature `guid`, or nil: its target, and while that is a pet (a Tier 8 Geist, a bot whose
+  Taunt holds it) or gone, the one of `players` (a map by unit id) with the highest threat on it. For whoever picks
+  or spares the tank, and for the adds that join the creature's fight: a pet leaves in seconds, and an add with
+  nobody else on its list would give up the fight.
+  """
+  @spec tank(t(), non_neg_integer() | nil, map()) :: non_neg_integer() | nil
+  def tank(%__MODULE__{creatures: creatures}, guid, players) do
+    with %{ai: %{target_guid: target, threat_table: threat}} when is_integer(target) <- creatures[guid] do
+      cond do
+        is_map_key(players, target) ->
+          target
+
+        match?(%{spawn_def: %{pet: _}}, creatures[target]) or not is_map_key(creatures, target) ->
+          threat
+          |> Map.take(Map.keys(players))
+          |> Enum.max_by(&elem(&1, 1), fn -> {nil, 0} end)
+          |> elem(0)
+
+        true ->
+          target
+      end
+    else
+      _ -> nil
+    end
+  end
+
   @doc "Is the creature alive (targetable)?"
   @spec targetable?(t(), non_neg_integer()) :: boolean()
   def targetable?(%__MODULE__{} = cs, guid) do
@@ -1460,12 +1506,20 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # The units a creature may fight: the players, and while a pet's Taunt holds it (the Bruiser Bot's
-  # Blitz) that pet, which it attacks as its taunter (`CreatureCombat.taunter/3`). A pet is never on the
+  # Blitz) that pet, which it attacks as its taunter (`CreatureCombat.taunter/3`). A bot is not put on the
   # threat list, so the creature goes back to its highest threat when the Taunt ends or the pet is gone.
-  defp with_taunting_pet(cs, c, players, now) do
-    for {_id, %{cc_state: 13, caster_guid: guid} = aura} <- Map.get(c, :auras, %{}),
-        not Auras.expired?(aura, now),
-        %{spawn_def: %{pet: _}, ai: %{state: state}, entity: entity} = pet when state != :dead <- [Map.get(cs.creatures, guid)],
+  # And a pet that took threat of its owner's (`take_threat/5`): on the list while it lives.
+  defp with_fought_pets(cs, c, players, now) do
+    taunters =
+      for {_id, %{cc_state: 13, caster_guid: guid} = aura} <- Map.get(c, :auras, %{}),
+          not Auras.expired?(aura, now),
+          do: guid
+
+    listed = for {guid, _threat} <- c.ai.threat_table, not is_map_key(players, guid), do: guid
+
+    for guid <- taunters ++ listed,
+        %{spawn_def: %{pet: _}, ai: %{state: state}, entity: entity} = pet when state != :dead <-
+          [Map.get(cs.creatures, guid)],
         into: players do
       {guid,
        %{
@@ -2512,7 +2566,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           |> recharge_armor(now)
 
         {creature_state, new_casts} =
-          CreatureCombat.tick(creature_state, with_taunting_pet(cs, creature_state, players, now), now)
+          CreatureCombat.tick(creature_state, with_fought_pets(cs, creature_state, players, now), now)
 
         cs = put(cs, creature_state)
 

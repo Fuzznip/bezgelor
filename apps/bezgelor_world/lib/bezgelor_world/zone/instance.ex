@@ -8909,6 +8909,13 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A pet takes a share of its owner's current threat (Spell.AuraEffects, the Geist's Enrage).
+  defp aura_action(state, _guid, {:threat, :all, pet, {:take, owner, share}}) do
+    Logger.debug("[Threat] pet #{pet} takes #{share} of #{owner}'s threat")
+
+    %{state | zone_creatures: Creatures.take_threat(state.zone_creatures, pet, owner, share, now())}
+  end
+
   # A bot of displayed Tier 4 or higher comes with a buff that it and its owner each cast on
   # themselves (`Spell.DesignedLinks.bot_buff/1`); Zone.Pets ends the owner's when the bot goes.
   defp aura_action(state, _guid, {:summon_pet, owner, %{spell4_id: summon} = spec}) do
@@ -8930,7 +8937,7 @@ defmodule BezgelorWorld.Zone.Instance do
           state
       end
 
-    sync_pet_death_effects(state, owner)
+    state |> open_with_pets(owner, summon, new) |> sync_pet_death_effects(owner)
   end
 
   defp aura_action(state, _guid, {:pets_go_to, owner, point}),
@@ -9854,6 +9861,17 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp pet_guids(state, owner), do: Map.keys(get_in(state.player_info, [owner, :pets]) || %{})
 
+  # The spell a new pet casts at its owner as it appears (`DesignedLinks.pet_opener/1`).
+  defp open_with_pets(state, owner, summon, pets) do
+    case DesignedLinks.pet_opener(summon) do
+      nil ->
+        state
+
+      opener ->
+        Enum.reduce(pets, state, &cast_for(&2, &1, %{spell4_id: opener, target_id: owner}, now()))
+    end
+  end
+
   # The on-death effects an owner's AMPs give its pets (Pets.death_effects/1): each living pet
   # casts on itself the ones whose prerequisite the owner meets, and loses the others.
   defp sync_pet_death_effects(state, owner) do
@@ -10203,7 +10221,7 @@ defmodule BezgelorWorld.Zone.Instance do
           case Creatures.get(state.zone_creatures, owner, now) do
             %{entity: entity, ai: ai} = creature ->
               {faction, _} = ServerEntityCreate.creature_factions(creature)
-              target = if ai.state == :combat, do: ai.target_guid
+              target = if ai.state == :combat, do: Creatures.tank(state.zone_creatures, owner, state.player_info)
               [faction: faction, level: entity.level, target: target]
 
             _ ->

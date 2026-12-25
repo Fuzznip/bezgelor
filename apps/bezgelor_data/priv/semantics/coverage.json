@@ -6944,7 +6944,7 @@
         "action": 17
       },
       "rows": 32,
-      "static_handled": 17,
+      "static_handled": 18,
       "unhandled_count": 15,
       "unhandled_sample": [
         67420,

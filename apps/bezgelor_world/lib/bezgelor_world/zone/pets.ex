@@ -32,8 +32,9 @@ defmodule BezgelorWorld.Zone.Pets do
       its place beside the owner's line (two on one point walked one path,
       merged); Go To sends each bot to its place beside the point.
     * **Threat and credit:** the pet's damage counts as its owner's (the
-      creature fights the owner, the owner gets the kill): a pet is never on a
-      threat list.
+      creature fights the owner, the owner gets the kill). A pet is on a threat
+      list only with what it took from its owner: a Tier 8 Geist takes 75% of
+      the owner's threat as it appears (`Creatures.take_threat/5`).
     * **Blitz** (the Bruiser Bot's Taunt): the creatures it holds attack the bot
       until it ends.
     * **Health** (the bots): a bot can be attacked and has its owner's maximum

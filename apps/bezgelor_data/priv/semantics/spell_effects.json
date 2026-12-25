@@ -9475,7 +9475,18 @@
       "tests": [
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@pet_openers",
+          "ids": [
+            55895,
+            36737
+          ],
+          "issue": "#2911",
+          "reason": "The Geist that Tier 8 (55895) summons casts Enrage (36737, row 85699, mode 1) at its owner as it appears and takes 75% of the owner's threat; only the tier's text (508581) names the row, no client row casts the spell, so a rule would need the client's link from a summon to its pet's opening spell"
+        }
+      ],
       "next_experiment": "Implement with the threat table (Code Red).",
       "columns": {
         "dataBits00": {
