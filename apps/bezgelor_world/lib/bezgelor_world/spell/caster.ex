@@ -8208,6 +8208,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # prerequisite 26328: the fleas 33837, 37200, 56485 and 56575 only) is how a cage kills the flea a player leads into it.
   @friendly_damage_spells [29_487, 40_784]
 
+  # (Not for a class pet, which no quest means.)
+  defp friendly_hit?(%{hurtable_pet?: true}, _spell4), do: false
+
   defp friendly_hit?(victim, spell4),
     do: spell4.id in @friendly_damage_spells and Unit.attackable?(victim) and victim.alive? and victim.health > 0
 

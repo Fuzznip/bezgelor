@@ -214,6 +214,31 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
     end
   end
 
+  test "Administering Medicine is for its patients, not for pets", ctx do
+    %{zone: zone, world_id: world_id, esper: esper} = ctx
+    engineer = enter(zone, 2, @engineer)
+    geist = summon(zone, esper, @geist_t8)
+    server_cast(zone, engineer, @artillerybot)
+    [bot] = eventually(fn -> match?([_], pets(zone, engineer)) && pets(zone, engineer) end)
+    # (170: the Dominion's own, a friend of these players)
+    patient = spawn_creature(world_id, ahead(@pos, 0.0, 4.0), level: 50, health: @health, faction: 170)
+    medic = unit(zone, enter(zone, 3, 1))
+    {:ok, row} = Store.get(:spell4_effects, 96_306)
+    {:ok, medicine} = Store.get(:spells, 29_487)
+    world = Map.put(Instance.spell_world(zone_state(zone)), :random, fn low, high -> div(low + high, 2) end)
+
+    hits = fn guid ->
+      victim = unit(zone, guid)
+      refute Caster.damageable?(victim, medic)
+      acc = {[%{flags: row.targetFlags, unit: victim, effects: []}], [], []}
+      {_, actions, _} = Caster.run_effect(row, medicine, medic, acc, world)
+      for {:damage, ^guid, amount, _} <- actions, do: amount
+    end
+
+    assert [_] = hits.(patient)
+    for pet <- [geist, bot], do: assert(hits.(pet) == [])
+  end
+
   test "it has no bar, no stance, no Dismiss and no place in the bots' limit, and does not recover",
        ctx do
     %{zone: zone, esper: esper} = ctx
