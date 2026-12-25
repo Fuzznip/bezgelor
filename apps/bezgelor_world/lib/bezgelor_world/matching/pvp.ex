@@ -40,6 +40,7 @@ defmodule BezgelorWorld.Matching.Pvp do
   inside for `Pvp.Rules.forfeit_grace_ms/0`, forfeits. A player who leaves a match
   that is under way is a **deserter**: closed out of the battleground queue for
   `Pvp.Rules.deserter_ms/0` and told the time (ServerMatchingPenaltyUpdated).
+  An open arena is practice and has no deserters (`Pvp.Rules.deserter_penalty?/1`).
   """
 
   alias BezgelorWorld.Matching.{Core, Messages, Rules}
@@ -317,12 +318,16 @@ defmodule BezgelorWorld.Matching.Pvp do
 
   @doc """
   A member left the match (`reason` as `Match.leave_member/6`): a deserter
-  while the match is under way, and a side with nobody left forfeits. `match` is
+  while the match is under way (but in an open arena), and a side with nobody left forfeits. `match` is
   the match as it was before the member was removed.
   """
   def left(state, match, cid, reason, now) do
     under_way? = match.pvp.state in [:preparation, :in_progress]
-    deserter? = under_way? and reason in [:left, :exited, :kicked, :left_group]
+
+    deserter? =
+      under_way? and reason in [:left, :exited, :kicked, :left_group] and
+        PvpRules.deserter_penalty?(match.match_type)
+
     member = match.members[cid]
 
     {state, penalty} =

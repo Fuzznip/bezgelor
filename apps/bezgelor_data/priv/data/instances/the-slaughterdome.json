@@ -43,7 +43,7 @@
   "lockout": {
     "period": "none",
     "provenance": "guess",
-    "basis": "No lockout rows exist for the arena maps; the group finder's deserter penalty (15 minutes out of the queue for leaving a match under way) is the only rule, as for the battlegrounds"
+    "basis": "No lockout rows exist for the arena maps, and leaving an open arena under way does not close the queue (Pvp.Rules.deserter_penalty?/1)"
   },
   "spawn_source": "instance",
   "labels": "source is derived (a client table gives it), reference (public record or a retail capture) or guess",

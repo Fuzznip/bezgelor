@@ -102,8 +102,8 @@ not exist for it.
 * **Rewards** (designed): Prestige 60 win / 40 draw / 20 loss, +3 per kill, +1 per
   assist, halved below half the match, and the battleground experience formula.
 * **Exit and lockout**: no lockout; the Leave button (`ClientMatchingMatchLeave`) takes the
-  player back to where it queued from; leaving under way is desertion (15 minutes out of
-  the arena queue); a finished match closes after GameFormula 656 (300 s); the dead are
+  player back to where it queued from; leaving under way was desertion (15 minutes out of
+  the arena queue) and since 2026-12-25 costs nothing in an open arena; a finished match closes after GameFormula 656 (300 s); the dead are
   brought back where they fell when the match ends.
 * **Instance data** (`priv/data/instances/the-slaughterdome.json`, kind `pvp`): starts,
   doors, eight unassigned `WorldLocation2` rows (anchors), the sizes with their pools and
@@ -172,7 +172,7 @@ A second character (or a second client) is needed; both of the same faction is f
    Arena Victory/Defeat banner. Prestige (60 + 3 per kill for the winner, 20 for the loser)
    shows in the currencies.
 6. Leave with the Leave button: you return to where you queued from. Leaving during a match
-   instead gives the deserter notice and blocks the arena queue for 15 minutes.
+   does the same, and you can queue again at once.
 7. Admin: `/admin/matching` shows the match with its respawn pool.
 
 ## Left over (GitHub issues)

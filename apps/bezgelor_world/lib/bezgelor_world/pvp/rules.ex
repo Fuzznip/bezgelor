@@ -122,6 +122,13 @@ defmodule BezgelorWorld.Pvp.Rules do
   def deserter_ms, do: Application.get_env(:bezgelor_world, :pvp_deserter_ms, 900_000)
 
   @doc """
+  Does leaving a match of this type while it is under way close the queue (`deserter_ms/0`)? Not in an open arena
+  (match type 6), which is for practice: the match ends as a forfeit when a side is empty, and nothing else follows
+  (designed).
+  """
+  def deserter_penalty?(match_type), do: match_type != 6
+
+  @doc """
   A kill's assist window: damage to the victim in the last N ms counts as an
   assist for the damager (designed: 10 s).
   """

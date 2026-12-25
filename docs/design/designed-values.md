@@ -23688,6 +23688,10 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   (the place is kept).** Basis: guess (nothing on record for WildStar; WoW's
   Deserter debuff is the usual shape). Where: `Pvp.Rules.deserter_ms/0`
   (`:pvp_deserter_ms`), `Matching.Pvp.left/5`. Status: to tune.
+- **An open arena (match type 6) has no deserters: who leaves a match under way
+  can queue again at once.** The side left empty still forfeits. Basis: designed
+  (open arenas are practice; nothing on record for WildStar). Where:
+  `Pvp.Rules.deserter_penalty?/1`. Status: designed.
 - **No vote to kick, replacements or surrender in a battleground.** Basis: the
   client's scoreboard Lua shows a Surrender button only for warplots; kicks and
   backfill would unbalance a faction match. Where: `Matching.Match`. Status:

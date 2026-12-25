@@ -212,12 +212,23 @@ defmodule BezgelorWorld.Matching.ArenaTest do
       assert {:zone_pvp, @key, {:send_pool, 1}} in ef
     end
 
-    test "a member who leaves while the fight is on is a deserter and the zone is told" do
+    test "a member who leaves while the fight is on is no deserter: no penalty, any queue is open, and the zone is told" do
       {state, id, _} = started()
       {state, _} = Enum.reduce(1..4, {state, []}, fn cid, {s, ef} -> {s2, more} = Match.member_entered(s, cid, @key, 4_000); {s2, ef ++ more} end)
       {state, _} = BezgelorWorld.Matching.Pvp.advance(state, state.matches[id], :in_progress, 5_000)
-      {_state, ef} = BezgelorWorld.Matching.Pvp.left(state, state.matches[id], 1, :left, 6_000)
-      assert {:zone_pvp, @key, {:left, 1}} in ef
+
+      for reason <- [:left, :exited, :left_group] do
+        {after_leaving, ef} = BezgelorWorld.Matching.Pvp.left(state, state.matches[id], 1, reason, 6_000)
+        assert {:zone_pvp, @key, {:left, 1}} in ef
+        assert of_type(ef, 1, W.ServerMatchingPenaltyUpdated) == []
+        assert after_leaving.penalties == %{}
+      end
+
+      # A battleground (match type 0) keeps the penalty.
+      battleground = %{state.matches[id] | match_type: 0}
+      {closed, ef} = BezgelorWorld.Matching.Pvp.left(state, battleground, 1, :left, 6_000)
+      assert [_] = of_type(ef, 1, W.ServerMatchingPenaltyUpdated)
+      assert closed.penalties[1][0] == 906_000
     end
 
     test "arena rewards: Prestige only, lower than a battleground's, win over draw over loss" do
