@@ -51,6 +51,9 @@ defmodule BezgelorWorld.Crafting.LootBags do
   client gives no contents, so that is a designed guess. The Runecrafting Bag (85262, "an assortment of
   Runecrafting components", a loot bag no reward hands out) rolls the same way.
 
+  Listed: Daily Rewards bags that pay one character currency (`currency_bag/1`), in the amount a player wiki of
+  the live game gives. Their tooltips name the currency and no amount.
+
   Listed: the eight path Upgrade Kits (49993-50000), the PathReward items of path levels 15 and 30 (`path_kit/1`).
   Each gives two items on every open: at 15 its path's AMP Power Upgrade and a Festival Tier 3 FABkit, at 30 its
   path's Ability Tier Point Unlock and its 14-slot bag. Reference: the Contains tabs of the archived Jabbithole
@@ -77,6 +80,14 @@ defmodule BezgelorWorld.Crafting.LootBags do
   @token_sacks %{84_946 => 30, 84_949 => 140}
   @omnibit 6
   @omnibit_bags %{84_948 => 25, 84_947 => 50, 84_623 => 20}
+
+  # The Daily Rewards bags that pay a character currency: {CurrencyType, amount}. The amounts are those of the
+  # WildStar Wiki (wildstar.fandom.com), whose pages were written on 4 November 2017 while the game was live.
+  # The pages name one amount and no level; that it is the same for everyone is our reading.
+  @currency_bags %{
+    # Elder Gem Voucher; a player's sum of 200 login days (Reddit, 10 February 2016) fits: 300 Elder Gems
+    83_618 => {3, 15}
+  }
 
   # The Daily Rewards bags whose contents follow the opener's level.
   @level_bags %{
@@ -243,7 +254,7 @@ defmodule BezgelorWorld.Crafting.LootBags do
           omnibits_of(item_id)} do
       {nil, nil, nil} ->
         challenge_bag(item_id) || decor_chest(item_id) || level_bag(item_id) || path_kit(item_id) ||
-          voucher(item_id) ||
+          currency_bag(item_id) || voucher(item_id) ||
           dye_bag(item_id) || dye_collection(item_id)
 
       {nil, nil, omnibits} ->
@@ -481,6 +492,15 @@ defmodule BezgelorWorld.Crafting.LootBags do
       end)
 
     item_id || elem(List.last(contents), 0)
+  end
+
+  @doc "A Daily Rewards bag that pays one character currency in an amount known from the live game, or nil."
+  @spec currency_bag(non_neg_integer()) :: contents() | nil
+  def currency_bag(item_id) do
+    case Map.get(@currency_bags, item_id) do
+      nil -> nil
+      pay -> %{items: [], credits: 0, tokens: 0, currencies: [pay], dye: nil}
+    end
   end
 
   @doc """

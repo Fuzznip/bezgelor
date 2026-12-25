@@ -734,11 +734,12 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
 
       state = %{session_data: %{character: c, entity_guid: BezgelorCore.EntityId.player(cid)}}
 
-      # Daily Rewards bags with no designed contents: 83618 Elder Gem Voucher and 84943 Renown Certificate (their
-      # tooltips name no amount). 84947 Satchel of OmniBits used to stand here; since 2026-12-12 the three OmniBits
+      # Loot bags with no contents: 75012 Phageform Mount Customization and 91009 Contract Commission. 83618 Elder
+      # Gem Voucher and 84943 Renown Certificate stood here; the amounts of the login vouchers are known from the
+      # live game (Crafting.LootBags.currency_bag/1). 84947 Satchel of OmniBits used to stand here; since 2026-12-12 the three OmniBits
       # bags open into OmniBits on the account (Crafting.LootBags, the owner's call), so the Satchel is no longer
       # refused. 84942 Plump Purse and 83615 Nexus Survival Kit stood here too: they open now (contents by level).
-      for id <- [83_618, 84_943] do
+      for id <- [75_012, 91_009] do
         give(cid, id)
         item = cid |> Inventory.load() |> Inventory.items() |> Enum.find(&(&1.item_id == id))
 
@@ -759,13 +760,37 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       end
     end
 
+    # The login vouchers whose tooltips name a currency and no amount. The amounts are those of the WildStar Wiki's
+    # pages of 4 November 2017 (docs/design/designed-values.md, "Loot bags"). They were refused before (report 3964).
+    @login_vouchers [
+      # Elder Gem Voucher
+      {83_618, 3, :elder_gems, 15}
+    ]
+
+    test "a login voucher pays the amount known from the live game and is used up", %{c: c, cid: cid} do
+      for {bag, type, field, amount} <- @login_vouchers do
+        before = BezgelorDb.Inventory.get_currency(cid, field)
+        give(cid, bag, 2)
+
+        assert {:ok, packets, []} = Salvage.salvage(c, guid(cid, bag)), "bag #{bag}"
+        assert count(cid, bag) == 1, "bag #{bag}: one opening uses up one"
+        assert BezgelorDb.Inventory.get_currency(cid, field) == before + amount, "bag #{bag}"
+
+        # the client is told the new total
+        told = BezgelorProtocol.Packets.World.ServerCombatReward.currency(type, before + amount)
+        assert told in packets, "bag #{bag}"
+      end
+
+      assert SupplySatchel.load(cid) == %{}
+    end
+
     # Daily Rewards (1.1.3 report): the login days give loot bags whose contents no client table holds. Opening
     # one used to roll crafting materials (84949 Hefty Sack of Service Tokens into Galactium Chunk, 83615 Nexus
     # Survival Kit into Iron Chunk) and the bag was gone. Every loot bag the 365 days hand out is one of these.
     # (83632, the Common Dye Bag, opens now: it is a dye box; 83616, the Housing Decor Bag, opens now: it is a decor
     # chest, test/housing/decor_chests_test.exs; 83615 Nexus Survival Kit, 84942 Plump Purse and 83667 Assorted
     # Runecrafting Bag open now too, into contents by the opener's level)
-    @daily_bags [83_618, 83_634, 84_945, 84_943, 84_944, 75_012]
+    @daily_bags [83_634, 84_945, 84_943, 84_944, 75_012]
 
     test "a loot bag with no designed contents is refused and kept, never salvaged into materials", %{c: c, cid: cid} do
       for bag <- @daily_bags do
@@ -840,8 +865,8 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
     end
 
     test "a box whose tooltip names no amount, or a random one, is not a voucher and stays shut", %{c: c, cid: cid} do
-      # 84943 Renown Certificate ("a bounty of Renown"), 91009 Contract Commission ("a small amount of Prestige")
-      for box <- [84_943, 91_009] do
+      # 75012 Phageform Mount Customization (no currency), 91009 Contract Commission ("a small amount of Prestige")
+      for box <- [75_012, 91_009] do
         assert LootBags.voucher(box) == nil, "box #{box}"
         give(cid, box)
         assert {:error, :not_openable} = Salvage.salvage(c, guid(cid, box))

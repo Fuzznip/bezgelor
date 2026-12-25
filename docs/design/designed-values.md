@@ -18681,6 +18681,19 @@ Nexus Survival Kit, had been salvaged into materials).
   Assorted Runecrafting Bag, by the opener's rune tier. Where:
   `BezgelorCore.ChallengeBags`, `Crafting.LootBags.level_bag/1`. Status:
   designed guess (the recipe costs and tiers derived); retail contents unknown.
+- **The Daily Rewards vouchers pay the amounts of a player wiki of the live
+  game.** Their tooltips name a currency and no amount ("Redeemable for Elder
+  Gems."), so they were refused and kept before (report 3964). The WildStar Wiki
+  has a page for each, all by one editor on 4 November 2017, while the servers
+  were running; its amounts did not change in later revisions. No source says
+  whether an amount depends on the opener's level or on a roll: that each is
+  fixed is our reading. Where: `Crafting.LootBags.currency_bag/1`,
+  `Crafting.Salvage`. Status: amounts reference, "fixed" designed.
+  - Elder Gem Voucher (83618): 15 Elder Gems
+    ([wiki](https://wildstar.fandom.com/wiki/Elder_Gem_Voucher)). A player's sum
+    of 200 login days fits: 300 Elder Gems, with 19 vouchers in that time
+    ([Reddit](https://www.reddit.com/r/WildStar/comments/453aro/_/czv1bj5/), 10
+    February 2016).
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,
