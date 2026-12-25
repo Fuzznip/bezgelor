@@ -6224,7 +6224,9 @@ defmodule BezgelorWorld.Zone.Instance do
     do: update_caster(state, guid, &Caster.cast_on_hit(&1, cast_id, &2, now()))
 
   defp apply_creature_damage(state, guid, {:damage, target_guid, amount, source}, cast_id) do
-    node? = BezgelorWorld.Zone.Harvest.node?(state, target_guid)
+    # (read before the hit: a destroyed anchor is gone after it)
+    no_foe? =
+      BezgelorWorld.Zone.Harvest.node?(state, target_guid) or TetherAnchors.owner(state, target_guid) != nil
 
     case damage_creature_in_zone(state, target_guid, guid, amount) do
       {{:error, reason}, state} ->
@@ -6242,9 +6244,9 @@ defmodule BezgelorWorld.Zone.Instance do
             do: state,
             else: dealt_damage_type_procs(state, guid, target_guid, source)
 
-        # "Killing a foe ..." (proc trigger 1): a broken gathering node is no foe.
+        # "Killing a foe ..." (proc trigger 1): a broken gathering node is no foe, nor is a Warrior's Tether Anchor.
         state =
-          if node?,
+          if no_foe?,
             do: state,
             else: state |> fire_unit_procs(guid, :killed_foe, target_guid, source: source) |> kill_links(guid, source)
 
@@ -6419,6 +6421,9 @@ defmodule BezgelorWorld.Zone.Instance do
     before =
       get_in(state.zone_creatures.creatures, [target_guid, :entity, Access.key(:health)]) || 0
 
+    # A hit on a Warrior's Tether Anchor counts for nothing, as one on a class pet does.
+    anchor? = TetherAnchors.owner(state, target_guid) != nil
+
     {result, state} =
       case Creatures.damage(state.zone_creatures, target_guid, attacker_guid, amount, now()) do
         {{:ok, :killed, info} = result, zone_creatures} ->
@@ -6451,7 +6456,7 @@ defmodule BezgelorWorld.Zone.Instance do
           {result, %{state | zone_creatures: zone_creatures}}
       end
 
-    if match?({:ok, _, _}, result),
+    if match?({:ok, _, _}, result) and not anchor?,
       do:
         BezgelorWorld.Zone.EventHooks.creature_damaged(
           state,
@@ -6460,7 +6465,10 @@ defmodule BezgelorWorld.Zone.Instance do
           min(amount, before)
         )
 
-    state = ActivityHooks.damaged(state, target_guid, attacker_guid, amount, &script_effect/2)
+    state =
+      if anchor?,
+        do: state,
+        else: ActivityHooks.damaged(state, target_guid, attacker_guid, amount, &script_effect/2)
 
     {result,
      ScriptHooks.creature_damaged(

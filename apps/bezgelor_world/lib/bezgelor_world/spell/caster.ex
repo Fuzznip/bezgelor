@@ -4906,11 +4906,11 @@ defmodule BezgelorWorld.Spell.Caster do
   defp laid_field?(_spell4, _request, _unit), do: false
 
   # The field for allies that Field Probes proxies ("Medic - Field Probes - Ben Field", Spell4Base 25601, every tier):
-  # "Create a field, lasting for 10s. Grants a Beacon to allies" (GitHub #2911). Its rows are those of Restrictor's field:
+  # text 361255, "Grants a Beacon to allies" (GitHub #2911). Its rows are those of Restrictor's field:
   # the Aura cast method, positional unit 16623, a duration, and a Proxy row that casts Beacon (4 s) every 0.5 s at the
   # units in its telegraph. So it takes whoever stands in it at each tick (`field_step/2`). It lies where that telegraph
   # was placed before (targetTypeFlags 0x2: at the unit the press was aimed at, else ahead of the Medic), over the
-  # ability's other field, for foes (35779), which still puts its ticks on the foes in it at the cast.
+  # ability's other field, for foes (base 35779), which still puts its ticks on the foes in it at the cast.
   @ally_fields [25_601]
 
   defp ally_field?(%{base_spell_id: base}, request, %{type: :player, position: {_, _, _}})

@@ -86,8 +86,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the channel "Strobe - Base" (27143: 42958) proxies, 55049 is "Strobe - Aura" (35782), and no row casts
       either base. The bot casts the base when its move has executed (`on_finish/1`), and the field when the
       base has, each in the tier of the spell before it. The field waits for the base because a spell cast as
-      the move executes is still placed where the bot was. At Tier 8 (text 491783: "Enemies are now pulled
-      toward the Diminisherbot when Strobe starts") the base also casts 56076, before the field: its one
+      the move executes is still placed where the bot was. At Tier 8 (text 491783: foes are "pulled
+      toward" the bot) the base also casts 56076, before the field: its one
       row is a Pull (133812) on 5 foes within 10 m by the move Collapse's names (72356), and no row casts it.
 
     * Shield Boost (Spell4Base 21307, the Repairbot's button; issue 2911): its tooltips (284889,

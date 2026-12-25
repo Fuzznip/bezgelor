@@ -232,6 +232,33 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
     assert [%{tether: %{anchor_id: ^second}}] = tether_auras(ctx.zone, foe)
   end
 
+  test "a foe that takes no crowd control is not held, and no anchor stays behind", ctx do
+    warrior = warrior(ctx)
+    immune = foe(ctx)
+
+    :sys.replace_state(via(ctx.zone), fn state ->
+      update_in(state.zone_creatures.creatures[immune], fn c ->
+        Map.update(c, :script_flags, %{cc_immune: true}, &Map.put(&1 || %{}, :cc_immune, true))
+      end)
+    end)
+
+    cast(ctx.zone, warrior, {:spell4, @tier_1}, immune)
+
+    # (the bolt lands within this: the tests above see its Tether well before)
+    for _ <- 1..15 do
+      Process.sleep(100)
+      assert tether_auras(ctx.zone, immune) == []
+    end
+
+    assert anchors(ctx.zone) == []
+    assert TetherAnchors.anchors(zone_state(ctx.zone)) == %{}
+
+    # The same bolt holds the next foe.
+    other = foe(ctx, 6.0)
+    cast(ctx.zone, warrior, {:spell4, @tier_1}, other)
+    eventually(fn -> tether_auras(ctx.zone, other) != [] end, 5_000, "the other foe was never tethered")
+  end
+
   test "Tier 8 holds two foes, each to its own anchor", ctx do
     warrior = warrior(ctx)
     foes = [foe(ctx, 4.0), foe(ctx, 5.0)]
@@ -322,7 +349,7 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
           else: Application.delete_env(:bezgelor_world, :loot)
       end)
 
-      subscribe([:combat_kill])
+      subscribe([:combat_kill, :combat_damage_dealt])
       :ok
     end
 
@@ -340,7 +367,15 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
           0 -> false
         end
 
+      damage? =
+        receive do
+          {:event, :combat_damage_dealt, %{target_id: ^creature_id}} -> true
+        after
+          0 -> false
+        end
+
       %{
+        damage: damage?,
         experience: :server_experience_gained in sent,
         loot: Enum.any?(drops(ctx), &(&1.owner == unit)),
         kill: kill?,
@@ -348,7 +383,7 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
       }
     end
 
-    @nothing %{experience: false, loot: false, kill: false, tag: false}
+    @nothing %{damage: false, experience: false, loot: false, kill: false, tag: false}
 
     for {name, spell, creature_id} <- [
           {"base", @tier_1, @anchor},
@@ -379,7 +414,7 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
 
         # The same unit that is no player's anchor pays as any creature does.
         other = spawn_creature(ctx.world_id, at, creature_id: unquote(creature_id), level: 10)
-        assert %{experience: true, loot: true, kill: true} = paid(ctx, other, rival, 2)
+        assert %{damage: true, experience: true, loot: true, kill: true} = paid(ctx, other, rival, 2)
       end
     end
   end

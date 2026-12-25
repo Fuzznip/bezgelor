@@ -40,12 +40,12 @@ defmodule BezgelorWorld.Zone.TetherAnchors do
 
   ## A player's Tether (the Warrior's Tether Bolt, Spell4Base 32720)
 
-  Evidence: "Shoot a Tether Anchor ... The enemy is leashed to the anchor ... until it is destroyed"
-  (text 235170). Tiers 1 to 4 (49557, 49784 to 49786) name CCStateAdditionalData 79, 5 m and no unit:
+  Evidence: text 235170 (the foe is "leashed to the anchor" until that is destroyed). Tiers 1 to 4 (49557, 49784 to 49786) name CCStateAdditionalData 79, 5 m and no unit:
   the client's default, GameFormula 646's Creature2 33916 "Tether Anchor". Tiers 5 to 9 (49787 to
   49791, the ability's Tier 4 bonus and up) name row 127: Creature2 50698 "Warrior - Tether Anchor -
   Tier 4", the same unit at difficulty 5 instead of 3, so with 1.485 times the health ("Tether health
   increased", text 518465). The health is the unit's own at its level; nothing here multiplies it.
+  The text names 10 m, the two rows 5 m: the row is used.
 
   The same mechanism, with these differences:
 
@@ -53,8 +53,9 @@ defmodule BezgelorWorld.Zone.TetherAnchors do
     * **Its level** is the player's.
     * **Whose it is** (`tether_owner` of its spawn, `Spell.Unit` `owner_guid`): between players it
       counts as its caster's, as a pet does. The caster and players at peace with them can't break
-      it; a duel or match opponent and hostile creatures can. As with a pet, nobody is credited with
-      its destruction: no experience, loot, quest or achievement credit.
+      it; a duel or match opponent and creatures not friendly to its faction can. As with a pet, nobody
+      is credited with its destruction: no experience, loot, quest or achievement credit, no damage
+      counted, and nothing that goes off on killing a foe.
     * **It lasts** as long as the Tether, whether or not its caster fights; it goes when they leave
       the zone, and when a held creature dies or no longer holds the Tether.
     * One per held unit, so Tier 8's two foes have an anchor each.

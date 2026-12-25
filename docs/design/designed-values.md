@@ -1798,10 +1798,10 @@ Within each area the most gameplay-relevant entries come first.
   tick, and one who walks out keeps the last one for the rest of its 4 s. The
   field stays where it was cast. As with Restrictor's, crowd control on the Medic
   leaves it standing, and death or leaving the zone ends it. The ability's field
-  for foes (35779) still ticks on the foes it took at the cast. Where:
+  for foes (base 35779) still ticks on the foes it took at the cast. Where:
   `spell/caster.ex` `@ally_fields`, `field_step/2`. Status: derived (the Aura cast
   method, positional unit, duration, tick and area, the same as Restrictor's
-  field, and the tooltip, "Create a field, lasting for 10s"); designed (the first
+  field, and tooltip 361255, whose duration is the spell's); designed (the first
   tick at once, that Beacon runs out rather than goes at once on leaving, and
   what ends the field).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
@@ -2115,18 +2115,19 @@ Within each area the most gameplay-relevant entries come first.
   Status: designed.
 - **A player's Tether places its anchor too, and only the caster's foes can break it** (the Warrior's
   Tether Bolt, Spell4Base 32720). Reference: tiers 5 to 9 (49787 to 49791) name row 127, Creature2 50698
-  "Warrior - Tether Anchor - Tier 4", 5 m; text 235170, "The enemy is leashed to the anchor ... until it
-  is destroyed". Derived: tiers 1 to 4 (49557, 49784 to 49786) name row 79, which has no unit, so theirs
+  "Warrior - Tether Anchor - Tier 4", 5 m (text 235170, "leashed to the anchor", names 10 m; the row is
+  used). Derived: tiers 1 to 4 (49557, 49784 to 49786) name row 79, which has no unit, so theirs
   is GameFormula 646's Creature2 33916 "Tether Anchor" (Invulnotron's Tether names row 79 too); the
   health is each unit's own, difficulty 5 against 3, 1.485 times as much at Tier 4 (text 518465, "Tether
   health increased"; the number that text shows was not read). Ours, all guesses: the anchor stands **where
   the target is when the Tether lands**, at **the caster's level**, one per held unit (Tier 8 has two; a
   later Tether on the same unit, whoever's, takes the earlier one's place); **between players it counts as
   its caster's**, as a pet does, so the caster and players at peace with them can't hurt it, a duel or
-  match opponent and hostile creatures can, a match's PvP ratings scale a hit on it (a missile's too), and
+  match opponent and creatures not friendly to its faction can, a match's PvP ratings scale a hit on it (a missile's too), and
   a truce or the end of a duel stops one on its way; **destroying it credits nobody**, as with a class
-  pet (no experience, loot, loot tag, quest, challenge or achievement credit, and no `combat.kill` event), so a
-  duel can't be used to earn them; it lasts as long as the Tether even when its caster dies or
+  pet (no experience, loot, loot tag, quest, challenge or achievement credit, no damage counted, nothing that
+  goes off on killing a foe, and no `combat.kill` event), so a duel can't be used to earn them; a bolt that lands ends
+  an earlier Tether on that unit even when its own is then refused; it lasts as long as the Tether even when its caster dies or
   stops fighting, and goes when the caster leaves the zone or the held unit dies. A held creature does not
   turn on the anchor, and no line is drawn to it. A creature's Tether that names no unit, and Tether
   Mine's, stay as they were. Where: `zone/tether_anchors.ex`, `spell/tether.ex` `to_place/2` and
@@ -2656,10 +2657,10 @@ Within each area the most gameplay-relevant entries come first.
   the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
   spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
   client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
-  walks in later is not Snared and one who leaves keeps it. Tier 8 (text 491783) says "Enemies are now pulled toward the
-  Diminisherbot when Strobe starts": that tier's "Strobe - Base" (56046) also casts 56076, once and before the field. Its
+  walks in later is not Snared and one who leaves keeps it. At Tier 8 (text 491783) foes are "pulled toward" the
+  bot: that tier's "Strobe - Base" (56046) also casts 56076, once and before the field. Its
   one row is a Pull (133812) on 5 foes within 10 m, and no client row casts it. The foes move as Collapse's do, up to
-  10 m toward the bot, 1.5 m short. Where: `spell/designed_links.ex` (`@strobe_chain`, `@tier_links`). Status: derived
+  10 m toward the bot, 1.5 m short; the Pull also takes a point of interrupt armor and interrupts a cast, as its row says. Where: `spell/designed_links.ex` (`@strobe_chain`, `@tier_links`). Status: derived
   (the spells and the numbers of the rows), designed (the order of the links, the pull's direction and stop, and who the
   field Snares), not checked in a client.
 - **The Repairbot's Shield Boost brings it back, and grants the Tier 8 Defense** (#2911). The spell the button has the
