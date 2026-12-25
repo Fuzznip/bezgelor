@@ -82,7 +82,8 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
   end
 
   setup do
-    before = {LiveEvents.scheduled(), LiveEvents.overrides()}
+    keys = [:live_events, :live_event_calendar_on, :live_event_overrides]
+    before = for key <- keys, do: {key, Application.fetch_env(:bezgelor_world, key)}
 
     # The pay goes through the quest store, which the test helper keeps in memory: here it is the server's own, so
     # that the database shows what a player really has.
@@ -91,9 +92,13 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
 
     on_exit(fn ->
       Application.put_env(:bezgelor_world, :quest_store, store)
-      {scheduled, overrides} = before
-      Application.put_env(:bezgelor_world, :live_events, scheduled)
-      Application.put_env(:bezgelor_world, :live_event_overrides, overrides)
+
+      for {key, value} <- before do
+        case value do
+          {:ok, previous} -> Application.put_env(:bezgelor_world, key, previous)
+          :error -> Application.delete_env(:bezgelor_world, key)
+        end
+      end
     end)
 
     :ok = LiveEvents.override("winterfest", :on)
@@ -272,6 +277,74 @@ defmodule BezgelorWorld.E2E.SnowtronSmashSessionTest do
 
       assert meter(%{client: client}, city) == {39, 40}
       assert [^id] = throwers(zone, city)
+      TestClient.close(client)
+    end
+  end
+
+  test "at midnight Pacific both capitals leave a running Snowtron Smash without a medal or pay",
+       %{port: port} do
+    alias BezgelorWorld.LiveEvents.Calendar
+
+    Application.put_env(:bezgelor_world, :live_events, [])
+    rules = Calendar.rules()
+    :ok = LiveEvents.schedule(Calendar.on(rules, ~U[2027-01-02 07:59:59Z]))
+    :ok = LiveEvents.override("winterfest", :auto)
+    assert LiveEvents.active?("winterfest")
+
+    rings =
+      for city <- [@illium, @thayd] do
+        zone = capital(city)
+        p = player(port, city, {4.0, 0.0, 3.0})
+        {x, y, z} = city.at
+        client = GroupRun.move(p.client, {x + 4.0, y, z + 3.0})
+        start_run(zone, city)
+
+        client =
+          client
+          |> await_button(city, "the player before midnight")
+          |> throw_snowball(1, city)
+          |> await_hits(city, 1, "the last throw before midnight")
+
+        assert meter(%{client: client}, city) == {39, 40}
+        assert throwers(zone, city) == [p.id]
+        {city, zone, %{p | client: client}, BezgelorDb.Characters.get_character(p.id).total_xp}
+      end
+
+    :ok = LiveEvents.schedule(Calendar.on(rules, ~U[2027-01-02 08:00:00Z]))
+    refute LiveEvents.active?("winterfest")
+
+    for {city, zone, p, xp} <- rings do
+      removed = {@toss_snowball, @event_objective, city.throwing, 0}
+      # A reset sends Leave (LeftArea), with no End or result.
+      left = {city.event, 3}
+
+      client =
+        p.client
+        |> await(:server_quest_spell_shortcut, &(shortcut(&1) == removed), fn _ ->
+          "the snowball button remained after midnight"
+        end)
+        |> await(:server_public_event_leave, &(event_end(&1) == left), fn _ ->
+          "the event tracker was not dismissed at midnight"
+        end)
+
+      assert ends(client, city) == []
+      refute music?(zone, p.id)
+      refute snowtron(zone, city)
+      event = Instance.scripts(zone, :public_events)[city.event]
+      assert event.status != :active
+      assert event.medals == %{}
+
+      refute Enum.any?(client.inbox, fn
+               {:server_experience_gained, data} ->
+                 elem(experience(data), 1) == @xp_reason_public_event
+
+               _ ->
+                 false
+             end)
+
+      assert BezgelorDb.Characters.get_character(p.id).total_xp == xp
+      assert Inventory.get_currency(p.id, :gold) == p.credits
+      assert item_count(p.id) == p.items
       TestClient.close(client)
     end
   end

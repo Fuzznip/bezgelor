@@ -42,6 +42,75 @@ defmodule BezgelorWorld.LiveEvents.LiveEventScriptsTest do
     :ok
   end
 
+  test "closing and reopening Winterfest between activity ticks retires the old run" do
+    alias BezgelorWorld.PublicEvent.Definitions
+    alias BezgelorWorld.Scripts.SnowtronSmash
+
+    :ok = LiveEvents.schedule(["winterfest"])
+
+    # An unrelated open-world event runs in the same zone.
+    %{154 => other} =
+      Definitions.parse(%{"events" => [%{"id" => 154, "anchor" => [0.0, 0.0, 0.0]}]})
+
+    zone =
+      start_zone(
+        world_id: 22,
+        instance_id: 1,
+        public_events: [Definitions.get(733), other],
+        scripts: [{:creature, [70_852], SnowtronSmash, nil}]
+      )
+
+    pid = GenServer.whereis(Instance.via_tuple(22, 1))
+    assert :ok = Instance.activity(zone, {:start, 154, :gm})
+    assert :ok = Instance.activity(zone, {:start, 733, :gm})
+    assert [%{module: SnowtronSmash, owner: old, timers: timers}] = script_list(zone)
+    assert :leave in timers
+
+    old_key = {:creature, old, SnowtronSmash}
+    assert %{timers: %{leave: {timer, _}}} = Scripts.get(:sys.get_state(pid).scripts, old_key)
+    assert is_integer(Process.read_timer(timer))
+    observer = self()
+
+    # Handle both notifications in one turn of the real zone. The once-a-second activity
+    # tick must not get a chance to end the old run for us.
+    :sys.replace_state(pid, fn state ->
+      closed =
+        try do
+          Application.put_env(:bezgelor_world, :live_event_calendar_on, [])
+          {:noreply, closed} = Instance.handle_cast(:live_events_changed, state)
+          closed
+        after
+          Application.put_env(:bezgelor_world, :live_event_calendar_on, ["winterfest"])
+        end
+
+      send(
+        observer,
+        {:closed, Map.has_key?(closed.zone_creatures.creatures, old),
+         Scripts.creature_keys(closed.scripts, old), Process.read_timer(timer)}
+      )
+
+      {:noreply, opened} = Instance.handle_cast(:live_events_changed, closed)
+      opened
+    end)
+
+    assert_received {:closed, false, [], false}
+    assert %{154 => %{status: :active}} = public_events(zone)
+    refute match?(%{733 => %{status: :active}}, public_events(zone))
+    assert :ok = Instance.activity(zone, {:start, 733, :gm})
+    assert [%{module: SnowtronSmash, owner: new, timers: timers}] = script_list(zone)
+    assert new != old
+    assert :leave in timers
+    new_key = {:creature, new, SnowtronSmash}
+
+    assert %{timers: %{leave: {replacement, _}}} =
+             Scripts.get(:sys.get_state(pid).scripts, new_key)
+
+    assert replacement != timer
+    assert is_integer(Process.read_timer(replacement))
+    assert %{733 => %{status: :active}} = public_events(zone)
+    assert script_errors(zone) == []
+  end
+
   test "the calendar adds the Snowman's script once per appearance and cancels its timer on removal" do
     zone =
       start_zone(world_id: 22, instance_id: 1, scripts: [{:creature, [@snowman], Watch, self()}])

@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
 
   alias BezgelorWorld.LiveEvents
   alias BezgelorWorld.Quest.Relations
-  alias BezgelorWorld.Zone.{Creatures, ScriptHooks}
+  alias BezgelorWorld.Zone.{Creatures, PublicEvents, ScriptHooks}
 
   # Our value, the respawn time of most units of the live events (docs/design/designed-values.md).
   @return_ms 30_000
@@ -29,13 +29,22 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
   zone passes its effect handler so only the units that come and go change scripts.
   """
   @spec sync(map(), function() | nil) :: {map(), [non_neg_integer()]}
-  def sync(state, effect \\ nil)
+  def sync(state, effect \\ nil) do
+    # The holiday can switch again before the next activity tick, even during this
+    # notification. End runs and replace their units from one reading of the calendar.
+    active = LiveEvents.active()
+    state = if effect, do: PublicEvents.live_events_changed(state, active, effect), else: state
+    sync_creatures(state, active, effect)
+  end
 
-  def sync(%{instance_id: 1} = state, effect) do
-    hand_ins = hand_in_defs(state.zone_id)
+  defp sync_creatures(%{instance_id: 1} = state, active, effect) do
+    hand_ins = hand_in_defs(state.zone_id, active)
 
     wanted =
-      Map.new(LiveEvents.spawn_defs(state.zone_id) ++ hand_ins, &{&1.live_event, returning(&1)})
+      Map.new(
+        LiveEvents.spawn_defs(state.zone_id, active) ++ hand_ins,
+        &{&1.live_event, returning(&1)}
+      )
 
     standing =
       for {guid, %{spawn_def: %{live_event: key} = spawn_def}} <- state.zone_creatures.creatures,
@@ -86,7 +95,7 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
     {state, added}
   end
 
-  def sync(state, _effect), do: {state, []}
+  defp sync_creatures(state, _active, _effect), do: {state, []}
 
   @doc """
   The spawn definitions of the events that are off in `world_id` whose creature takes in a quest
@@ -94,9 +103,11 @@ defmodule BezgelorWorld.Zone.LiveEventHooks do
   unit and takes in the SuperMall's quest.
   """
   @spec hand_in_defs(non_neg_integer()) :: [map()]
-  def hand_in_defs(world_id) do
+  def hand_in_defs(world_id), do: hand_in_defs(world_id, LiveEvents.active())
+
+  defp hand_in_defs(world_id, active) do
     for %{id: id} <- LiveEvents.definitions(),
-        not LiveEvents.active?(id),
+        id not in active,
         %{world_id: ^world_id} = spawn_def <- LiveEvents.event_spawn_defs(id),
         Relations.received_by(spawn_def.creature_id) != [],
         do: spawn_def
