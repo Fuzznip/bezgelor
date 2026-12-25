@@ -539,6 +539,36 @@ defmodule BezgelorWorld.Script.GeneticArchivesTest do
       drain_packets()
     end
 
+    test "Experiment X-89 casts his Shockwave at a Geist: it takes no damage, its owner beside it does, and the platform breaks" do
+      zone = raid_zone()
+      {ax, ay, az} = @x89_at
+      esper = join(zone, {ax + 10.0, ay, az})
+      x89 = unit(zone, @x89, @x89_at)
+      hold_timers(zone, script_id(zone, ExperimentX89, x89))
+      # (none but the Shockwave strikes)
+      :ok = Instance.update_creature(zone, x89, &Map.put(&1, :auto_attack, false))
+      geist = geist_on(zone, x89, esper)
+      assert eventually(fn -> sstate(zone, ExperimentX89, x89).phase == 1 end, 2_000)
+
+      # Neither of them deflects it (33, 101).
+      for guid <- [geist, x89], do: :ok = Instance.update_creature(zone, guid, &put_in(&1.entity, Map.put(&1.entity, :properties, %{33 => 0.0, 101 => 0.0})))
+      %{health: whole} = Instance.get_creature(zone, geist).entity
+      {:ok, %{health: before}} = Instance.get_entity(zone, esper)
+
+      # Cast as the encounter casts it: turned to its target.
+      %{position: at} = Instance.get_creature(zone, geist).entity
+      yaw = BezgelorCore.Telegraph.angle_to(Instance.get_creature(zone, x89).entity.position, at)
+      :ok = Instance.update_creature(zone, x89, &put_in(&1, [:entity, Access.key(:rotation)], {yaw, 0.0, 0.0}))
+      request = %{spell4_id: 47_271, target_id: geist, target_position: at, user_initiated: false}
+      send(GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))), {:creature_delayed_cast, x89, request})
+
+      assert sstate(zone, ExperimentX89, x89).lost == 0
+      assert eventually(fn -> sstate(zone, ExperimentX89, x89).lost == 1 end, 5_000), "no platform broke"
+      assert eventually(fn -> match?({:ok, %{health: health}} when health < before, Instance.get_entity(zone, esper)) end, 2_000), "the Shockwave struck nobody"
+      assert Instance.get_creature(zone, geist).entity.health == whole
+      drain_packets()
+    end
+
     test "Kuralak fights a tank's Geist: neither tank is incubated" do
       zone = raid_zone()
       {ax, ay, az} = @kuralak_at
