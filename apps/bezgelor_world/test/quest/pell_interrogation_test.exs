@@ -72,7 +72,9 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
     assert seen(zone, player(zone, after_both)) == Enum.sort(from_then_on)
   end
 
-  test "the cage gives the quest, achieved at once, and the later Armin takes it in", %{zone: zone} do
+  test "the cage gives the quest, achieved at once, and the later Armin takes it in", %{
+    zone: zone
+  } do
     id = character([{@taken_away, :completed}])
     guid = enter(zone, connection(), id: id, position: @reporter, character: [level: 19])
 
@@ -81,7 +83,10 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
     assert seen(zone, guid) == Enum.sort([@cage, @captive, @later_armin])
 
     Instance.quest_complete(zone, guid, @quest, 0, false)
-    assert eventually(fn -> state(id) == QuestLog.state(:completed) end, 5_000), inspect(state(id))
+
+    assert eventually(fn -> state(id) == QuestLog.state(:completed) end, 5_000),
+           inspect(state(id))
+
     assert seen(zone, guid) == Enum.sort([@cage, @captive, @later_armin])
   end
 
@@ -116,11 +121,22 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
 
   defp seen(zone, guid) do
     hidden = Instance.hidden_units(zone, guid)
-    Enum.sort(for id <- @units, unit <- units(zone, id), not MapSet.member?(hidden, unit.entity.guid), do: id)
+
+    Enum.sort(
+      for id <- @units,
+          unit <- units(zone, id),
+          not MapSet.member?(hidden, unit.entity.guid),
+          do: id
+    )
   end
 
   defp player(zone, quests),
-    do: enter(zone, connection(), id: character(quests), position: @reporter, character: [level: 19])
+    do:
+      enter(zone, connection(),
+        id: character(quests),
+        position: @reporter,
+        character: [level: 19]
+      )
 
   defp character(quests) do
     id = 93_400 + System.unique_integer([:positive])

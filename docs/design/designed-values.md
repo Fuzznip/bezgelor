@@ -7262,6 +7262,21 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   marker, and its QuestDirection 110 names two places on the same floor: the west wing (WorldLocation2 25459), which
   the server took, and the east wing (25993), with the same monitors and creatures. Both count now.
   `designed_quest_areas.json`. Status: derived, not checked in a client.
+- **Pell Interrogation (5500): the captive in the cage** (2026-12-25, #3443, report 3812). The quest's giver is a cage
+  (Creature2 16838, "Holds Captive Pell"), and the captive in it a unit of its own, 16600, the Thundercall Wind-Runner.
+  Reference: [a recording of the retail quest](https://www.youtube.com/watch?v=zleXBuwP5eE&t=343) (2014) and
+  [the one before it](https://www.youtube.com/watch?v=9kKT5mN3mX8&t=185). The XAS Forward Camp has one cage, open, dark
+  and empty (16853, captured) until "Taken Away" (4508) is achieved; from then on it is lit and holds the captive, still
+  so after 5500 is handed in. Jabbithole's users saw the Captive Pell at the captured cage's place alone
+  ([Datacube](https://datacube.nexus/#/creatures/3026)). Every 15 s the captive says one of three lines (texts 153731,
+  153732, 153733) in a bubble, with no line in the chat. Where: `Zone.VisibilityGates` `@designed`,
+  `Scripts.CaptivePell`, `designed_scenery.json`, `tools/designed_spawns/generate.py` (CORRECTED_PLACES).
+  - Lead Scientist Armin is two creatures in the camp, 16594 (captured) and 16814 ("Phase 2"). The recordings show one,
+    on one spot, so 16814 stands on the other's place and takes over with the cage. That he changes at that moment is our
+    reading: 16814 takes 4508 in as well.
+  - Prerequisite 6956 (4508 achieved or completed) is the gate of all five; no client table names it for them.
+  - Designed: the order of the lines (at random), and the height of the captive on the cage's floor, set by eye against
+    the recording.
 - **A Frosty Request (5588): the snowlopp grows on the snow mound** (2026-12-23, #954, #2916, reports 464 to 3418).
   "Build a Snowlopp on Avanti's Snow Mound" (8393) is three casts of Spell4 30858. The client lets it be cast only at
   the units of its cast group (Spell4Base 17247 `targetGroupIdCastGroup`, TargetGroup 2596), which holds the ball of
