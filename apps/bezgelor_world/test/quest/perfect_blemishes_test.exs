@@ -79,7 +79,7 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
     Enum.filter(drops, &(&1.drop.kind == :virtual))
   end
 
-  for {quest, faction} <- [{9002, 166}] do
+  for {quest, faction} <- [{9002, 166}, {8994, 167}] do
     test "quest #{quest}: from the hole to the samples" do
       %{id: id, zone: zone, guid: guid} = stage(unquote(quest), unquote(faction))
       tap(zone, guid, 1)
@@ -148,7 +148,7 @@ defmodule BezgelorWorld.Quest.PerfectBlemishesTest do
   test "using a hole gives no sample; the Grimwort and its parasites do" do
     groups = MapSet.new(Relations.target_groups(@hole))
 
-    for {step, deploy} <- [{16_512, 16_511}] do
+    for {step, deploy} <- [{16_512, 16_511}, {16_322, 16_261}] do
       {:ok, collect} = BezgelorData.Store.get_quest_objective(step)
       {:ok, first} = BezgelorData.Store.get_quest_objective(deploy)
       refute ObjectiveRules.matches?(collect, {:activate, @hole}, groups)

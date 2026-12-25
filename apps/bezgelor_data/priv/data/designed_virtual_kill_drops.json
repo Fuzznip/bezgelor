@@ -383,6 +383,25 @@
     "https://www.youtube.com/watch?v=6KmzJS9uvn4&t=3670"
    ]
   },
+  "16322": {
+   "quest": 8994,
+   "name": "Components for Life",
+   "creatures": {
+    "52647": [
+     7,
+     7
+    ],
+    "53452": [
+     0,
+     1
+    ]
+   },
+   "provenance": "guess",
+   "basis": "As 16512 of Perfect Blemishes (9002), its Dominion twin.",
+   "source": [
+    "https://www.youtube.com/watch?v=xZeLIMBL320&t=6805"
+   ]
+  },
   "16512": {
    "quest": 9002,
    "name": "Perfect Blemishes",
