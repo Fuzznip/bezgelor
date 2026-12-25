@@ -11,6 +11,7 @@
   {"creature": 33241, "position": [-4748.75, -1219.0, -1844.95], "source": "designed_scenery", "verdict": "inside a prop", "world": 22},
   {"creature": 33241, "position": [-4745.15, -1172.5, -1831.45], "source": "designed_scenery", "verdict": "floating", "world": 22},
   {"creature": 48936, "position": [1296.75, -722.61, -1830.52], "source": "designed_scenery", "verdict": "floating", "world": 22},
+  {"creature": 59079, "position": [2608.32, -775.18, -4285.58], "source": "designed_scenery", "verdict": "floating", "world": 22},
   {"creature": 59254, "position": [1380.2, -772.7, -2627.9], "source": "designed_scenery", "verdict": "floating", "world": 22},
   {"creature": 62465, "position": [-3376.68, -1031.52, -1876.9], "source": "designed_scenery", "verdict": "floating", "world": 22},
   {"creature": 9611, "position": [-5610.41, -978.25, -683.18], "source": "designed_spawns", "verdict": "sunk", "world": 22},

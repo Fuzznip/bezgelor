@@ -774,6 +774,26 @@ Within each area the most gameplay-relevant entries come first.
   Where: `Scripts.CraftyCritter`, `Zone.PlayerQuests` (`ride_kept?/4`), `designed_scenery.json`. Status: reference
   (lines, times, places), designed (as listed).
 
+- **Observe the Test** (2026-12-25, 7754 and its Exile twin 8077, GitHub #3344), after a recording of each quest on the
+  retail servers (7754: FlamingGnats, "Playthrough 38", 2018, youtube MjqQkQkxHg0, 38:35 to 39:40; 8077: Kirsti, "Let's
+  Play WildStar [Part 100]", 2015, youtube y8lFgsju0HY, 15:42 to 17:35; times read at half a second).
+  From the recordings: who says the lines and when (LocalizedText 372510 and 559733 as step 0 is done, 561863 and 560438
+  5 s later; 561563 and 560396, Researcher Anton's scream, as step 1 is done, 561864 and 560710 4.6 s and 561562 and 560716
+  10.6 s after it); that "Observe the Test" (18060, 18008) is done about 3 s after the Molecular Reconstructor, with the
+  burst; that four Strain Spawns stand in the forcefield from then on; their places, to about half a metre
+  (one of the four of 7754 hangs 0.9 m above the others); where Researcher Anton's Field Journal (59148) lies;
+  that the two panels of 7754 stay in view once used (`PlayerQuests.kept_when_used?/1`).
+  From the client's tables: who sees Anton and the spawns, his convulsions and the green light over the spawns (their
+  prerequisites on the two quests); the Strain Cure (58797), whose attached visuals are the lightning and, 3 s later, the
+  burst; Anton's place, the marker of "Observe the Test". From Jabbithole's sightings: the same place, the journals and Lucy's Jabbit
+  (58943).
+  Our choice: that the Strain Cure, whose row names 8077, plays in 7754 as well (that quest has no row of its own, and its
+  recording shows the same effects); that only the player who runs the test sees it; that it goes after 5.5 s; that 561863 and
+  560438 are dropped when step 1 is done before they are due; that a player who left the zone during the 3 s can see the test
+  again on coming back; that the spawns face the middle; that nobody can fight Anton or the spawns.
+  Where: `Scripts.ObserveTheTest`, `designed_scenery.json`. Status: reference (lines, times), derived (places), designed
+  (as listed).
+
 - **Knockback, Pushback and Pull move the creature they land on with the spell their CC row names** (2026-12-13,
   issue 1235: Grapple rooted and did not pull). A CCStateSet of state 16, 17 or 18 names a CCStateAdditionalData row
   (`dataBits07`) of the same state; every such row names in `dataInt00` a "Generic Knockback / Pushback / Pull" spell
@@ -5481,7 +5501,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   only while nothing can use it: no unfinished objective in their log, no open
   path mission target, no quest it gives that they have not taken, no unfinished
   quest holdout that starts with it (the consoles of 4853, the charge of 6900), no console of
-  "Terminated!" (5696, `PlayerQuests.kept_when_used?/1`: they stay in the recording), and no active
+  "Terminated!" (5696) and no panel of "Symptoms May Include" (7754; `PlayerQuests.kept_when_used?/1`: they stay in the
+  recordings), and no active
   kill objective that counts it (`Quest.Foes.targets/1`, bez-wcfo: the confrontation
   of 6591 spends Pyrius Octavian 51440 by an activation, and his kill is the next
   step, so he stays in view). It is shown again when that changes (accept, abandon,
