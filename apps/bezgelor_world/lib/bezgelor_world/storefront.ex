@@ -11,7 +11,10 @@ defmodule BezgelorWorld.Storefront do
   the store UI waits for `ServerStorePurchaseOfferResult` **and** a
   `ServerAccountCurrencyGrant` before it shows "purchase confirmed", so a successful
   purchase always sends the currency grant, even when it cost nothing. What is bought
-  lands in the **account inventory**: the character *takes* it (`BezgelorWorld.Account.Items`).
+  lands in the **account inventory**: the character *takes* it (`BezgelorWorld.Account.Items`),
+  unless its AccountItem row grants an account currency: the client never shows such a row
+  (`AccountItemLib.GetAccountItems` skips every row with a nonzero `accountCurrencyEnum`), so
+  the purchase credits that currency itself instead of leaving a row no one can take.
 
   ## Rules (all designed; see `docs/research/2026-10-12-storefront.md`)
 
@@ -22,11 +25,14 @@ defmodule BezgelorWorld.Storefront do
     * The price the client sends must be the current price (a stale catalog is refused as
       InvalidPrice).
     * A purchase is one Postgres transaction (`BezgelorDb.Storefront.purchase/2`): price,
-      account items, Cosmic Reward Points, purchase row. Insufficient funds change nothing.
+      the currencies the bought account items grant, account items, Cosmic Reward Points,
+      purchase row. Insufficient funds change nothing. The purchase history keeps every
+      original AccountItem id of the offer, also those that became currency.
     * Every purchase earns the buyer Cosmic Reward Points: 2 per premium coin of the list
       price (a retail rule; `loyalty_per_premium/0`), also in free mode.
     * A **gift** (a recipient character name) puts the items in the recipient account's
-      pending items, to be claimed; the recipient must be another account's character.
+      pending items, to be claimed, and credits the buyer nothing; the recipient must be
+      another account's character.
     * Staff can switch an offer off or change its prices and flags (the portal's store page,
       `BezgelorDb.Storefront.put_setting/3`).
   """
@@ -142,7 +148,9 @@ defmodule BezgelorWorld.Storefront do
     %{categories: categories, offers: offers} = catalog()
     # Retail offers come in retail's groups, each listed where retail listed it (Featured too);
     # designed ones (a catalog built without the retail data) one per group.
-    {retail, active} = offers |> Enum.filter(& &1.active) |> Enum.split_with(&Map.has_key?(&1, :group))
+    {retail, active} =
+      offers |> Enum.filter(& &1.active) |> Enum.split_with(&Map.has_key?(&1, :group))
+
     # The Featured Items page: its offers also name the featured category (the client attaches a
     # group to a category only when that category is in the categories message).
     featured = if retail == [], do: Featured.select(active), else: []
@@ -153,7 +161,10 @@ defmodule BezgelorWorld.Storefront do
         do: MapSet.new(active, & &1.category_id),
         else: MapSet.new([Catalog.featured_category_id() | Enum.map(active, & &1.category_id)])
 
-    used = Enum.reduce(retail, used, fn o, acc -> Enum.reduce(o.group.categories, acc, &MapSet.put(&2, elem(&1, 0))) end)
+    used =
+      Enum.reduce(retail, used, fn o, acc ->
+        Enum.reduce(o.group.categories, acc, &MapSet.put(&2, elem(&1, 0)))
+      end)
 
     visible_parents =
       for c <- categories, c.parent_id != 0, c.id in used, into: MapSet.new(), do: c.parent_id
@@ -311,7 +322,14 @@ defmodule BezgelorWorld.Storefront do
     currency_data =
       for {c, price} <- currency_data do
         {type, value} = Map.get(discounts, if(c == @omnibits, do: c, else: 11), {0, 0.0})
-        %{currency_id: c, price: price / 1, discount_type: type, discount_value: value / 1, ends_at: expires_at}
+
+        %{
+          currency_id: c,
+          price: price / 1,
+          discount_type: type,
+          discount_value: value / 1,
+          ends_at: expires_at
+        }
       end
 
     %{
@@ -502,24 +520,36 @@ defmodule BezgelorWorld.Storefront do
     list_price = list_unit * quantity
     loyalty = loyalty_points(offer, quantity)
 
-    params = %{
-      offer_id: offer.id,
-      offer_name: offer.name,
-      category_id: request.category_id,
-      quantity: quantity,
-      currency_id: currency,
-      price: price,
-      list_price: list_price,
-      mode: mode,
-      account_item_ids: account_item_ids(offer),
-      character_id: ctx[:character_id],
-      bound_character_id: bound,
-      gift_to_account_id: gift && gift.account_id,
-      gift_to_character: gift && gift.name,
-      loyalty_points: loyalty,
-      actor: "player #{ctx[:character_id] || ctx.account_id}"
-    }
+    case components(offer, quantity, gift) do
+      {:ok, item_ids, currency_grants} ->
+        params = %{
+          offer_id: offer.id,
+          offer_name: offer.name,
+          category_id: request.category_id,
+          quantity: quantity,
+          currency_id: currency,
+          price: price,
+          list_price: list_price,
+          mode: mode,
+          account_item_ids: item_ids,
+          history_account_item_ids: expanded_item_ids(offer, quantity),
+          currency_grants: currency_grants,
+          character_id: ctx[:character_id],
+          bound_character_id: bound,
+          gift_to_account_id: gift && gift.account_id,
+          gift_to_character: gift && gift.name,
+          loyalty_points: loyalty,
+          actor: "player #{ctx[:character_id] || ctx.account_id}"
+        }
 
+        complete_purchase(ctx, request, offer, params, gift)
+
+      {:error, detail} ->
+        refuse(ctx, request, :generic, detail)
+    end
+  end
+
+  defp complete_purchase(ctx, request, offer, params, gift) do
     case Storefront.purchase(ctx.account_id, params) do
       {:ok, result} ->
         success(ctx, offer, params, result, gift)
@@ -536,6 +566,158 @@ defmodule BezgelorWorld.Storefront do
     end
   end
 
+  # What a purchase of the offer delivers, from the validated AccountItem rows of its components:
+  # the account inventory rows the buyer will take (`:ok, ids, grants`), and the account currency
+  # those rows grant themselves. A row that names a currency is never added to the account
+  # inventory: the client skips such a row (`AccountItemLib.GetAccountItems`) and nothing would
+  # ever take it, so the purchase credits the currency instead, in its own transaction step.
+  # A gift credits the buyer nothing: everything the offer grants waits in the recipient's
+  # pending items, as before.
+  defp components(offer, quantity, gift) do
+    ids = account_item_ids(offer)
+
+    if gift do
+      {:ok, ids, []}
+    else
+      Enum.reduce_while(ids, {:ok, [], %{}}, fn id, {:ok, item_ids, grants} ->
+        case currency_component(id) do
+          {:ok, nil} ->
+            {:cont, {:ok, [id | item_ids], grants}}
+
+          {:ok, {currency, amount}} ->
+            grants = Map.update(grants, currency, amount, &(&1 + amount))
+            {:cont, {:ok, item_ids, grants}}
+
+          {:error, detail} ->
+            {:halt, {:error, detail}}
+        end
+      end)
+      |> case do
+        {:ok, item_ids, grants} ->
+          {:ok, Enum.reverse(item_ids),
+           grants
+           |> Enum.sort()
+           |> Enum.map(fn {currency, amount} ->
+             %{currency_id: currency, amount: amount * quantity}
+           end)}
+
+        {:error, detail} ->
+          {:error, detail}
+      end
+    end
+  end
+
+  @doc """
+  The account currency one AccountItem row grants: `{:ok, {currency_id, amount}}` for a row that
+  is **pure currency**, `{:ok, nil}` for a row that is an ordinary item, and `{:error, detail}`
+  for a row whose currency grant the purchase cannot honour (an unknown currency, a non-positive
+  amount, or a row that would both credit a currency and add an item, entitlement or unlock set:
+  one delivery path, not two).
+
+  This is the one definition the store and the login's inventory conversion share: the client
+  never shows such a row in the account inventory (`AccountItemLib.GetAccountItems` skips every
+  row with a nonzero `accountCurrencyEnum`), so a row that is pure currency has to become the
+  currency itself, by whichever path delivered it.
+  """
+  @spec currency_component(integer()) ::
+          {:ok, {integer(), pos_integer()} | nil} | {:error, String.t()}
+  def currency_component(id) do
+    case Store.get_account_item(id) do
+      {:ok, entry} -> currency_component(id, entry)
+      # No data row: delivered as an account inventory row, as any other.
+      :error -> {:ok, nil}
+    end
+  end
+
+  @doc false
+  @spec currency_component(integer(), map()) ::
+          {:ok, {integer(), pos_integer()} | nil} | {:error, String.t()}
+  def currency_component(id, entry) do
+    currency = Map.get(entry, :accountCurrencyEnum) || 0
+    amount = Map.get(entry, :accountCurrencyAmount) || 0
+
+    cond do
+      currency == 0 and amount == 0 ->
+        {:ok, nil}
+
+      currency == 0 ->
+        {:error, "account item #{id} names an amount of no currency (#{inspect(amount)})"}
+
+      not is_integer(currency) or not Currencies.valid?(currency) ->
+        {:error, "account item #{id} names an unknown currency (#{inspect(currency)})"}
+
+      not is_integer(amount) or amount <= 0 ->
+        {:error, "account item #{id} names an invalid amount (#{inspect(amount)})"}
+
+      also_grants_a_row?(entry) ->
+        {:error,
+         "account item #{id} both credits currency #{currency} and grants a row; the purchase cannot deliver it once"}
+
+      true ->
+        {:ok, {currency, amount}}
+    end
+  end
+
+  @doc """
+  The pure-currency components of the catalog's offers, for the account inventory rows given:
+  `%{account_item_id => %{currency_id, amount}}`, only for the ids those rows hold.
+
+  Every offer of the catalog counts, `Catalog.offers/0`: an offer staff switched off, or one no
+  category shows, is still the definition of what its components grant, so a row of an off-sale
+  offer is converted like any other. The check is the shared `currency_component/1`, so a row
+  that also grants an item, an entitlement or an unlock set is left alone, and so is a row the
+  client gates behind a prerequisite (delivering it here would bypass the gate). Nothing here is
+  hard-coded: what is eligible comes from the loaded catalog, wholesale.
+
+  The rows are taken rather than their ids alone so an empty inventory costs no catalog scan.
+  """
+  @spec catalog_currency_components([map()]) :: %{
+          integer() => %{currency_id: integer(), amount: pos_integer()}
+        }
+  def catalog_currency_components(rows) do
+    wanted = MapSet.new(rows, & &1.account_item_id)
+
+    if MapSet.size(wanted) == 0 do
+      %{}
+    else
+      Catalog.offers()
+      |> Enum.reduce(%{}, fn offer, acc ->
+        Enum.reduce(offer.items, acc, &component_of(&1.account_item_id, wanted, &2))
+      end)
+    end
+  end
+
+  defp component_of(id, wanted, acc) do
+    cond do
+      not MapSet.member?(wanted, id) -> acc
+      Map.has_key?(acc, id) -> acc
+      true -> put_component(id, acc)
+    end
+  end
+
+  defp put_component(id, acc) do
+    case Store.get_account_item(id) do
+      {:ok, entry} ->
+        with {:ok, {currency, amount}} <- currency_component(id, entry),
+             false <- prerequisite_gated?(entry) do
+          Map.put(acc, id, %{currency_id: currency, amount: amount})
+        else
+          _ordinary_ambiguous_or_gated -> acc
+        end
+
+      :error ->
+        acc
+    end
+  end
+
+  defp prerequisite_gated?(entry), do: (Map.get(entry, :prerequisiteId) || 0) != 0
+
+  defp also_grants_a_row?(entry) do
+    Enum.any?([:item2Id, :entitlementId, :genericUnlockSetId, :instantEventEnum], fn field ->
+      (Map.get(entry, field) || 0) != 0
+    end)
+  end
+
   # The account items one unit of an offer grants: each `{account_item_id, amount}` of the offer
   # is `amount` rows of that AccountItem ("Lockbox Key x3" is [[248, 3]]: three keys; a pack of
   # flasks, five). What an AccountItem row itself grants when taken (30 service tokens, say) is
@@ -544,6 +726,13 @@ defmodule BezgelorWorld.Storefront do
     Enum.flat_map(offer.items, fn item ->
       List.duplicate(item.account_item_id, max(Map.get(item, :amount, 1), 1))
     end)
+  end
+
+  # The same ids for a whole purchase: every row of `quantity` units, in the offer's order. This
+  # is what the purchase history keeps, whichever of them became a balance instead of a row.
+  defp expanded_item_ids(offer, quantity) do
+    ids = account_item_ids(offer)
+    Enum.flat_map(1..quantity//1, fn _ -> ids end)
   end
 
   # The list price in the currency, ignoring the mode (what a free purchase would have cost).
@@ -560,7 +749,8 @@ defmodule BezgelorWorld.Storefront do
   end
 
   # 2 points per premium coin of list price; Omnibit purchases count their premium price too.
-  defp loyalty_points(offer, quantity), do: (offer.premium_price || 0) * quantity * loyalty_per_premium()
+  defp loyalty_points(offer, quantity),
+    do: (offer.premium_price || 0) * quantity * loyalty_per_premium()
 
   defp success(ctx, offer, params, result, gift) do
     Logger.info(
@@ -606,6 +796,18 @@ defmodule BezgelorWorld.Storefront do
           :store
         )
 
+    # The currencies the bought account items grant themselves (a service-token pack's tokens):
+    # their own credits, apart from the price.
+    for grant <- result.currency_grants do
+      BezgelorWorld.EconomyEvents.account_currency(
+        ctx.account_id,
+        grant.currency_id,
+        grant.amount,
+        grant.balance,
+        :store
+      )
+    end
+
     # No points (a price of 0 set by staff): no balance came back, nothing changed.
     rewards =
       case result.loyalty_balance do
@@ -634,14 +836,34 @@ defmodule BezgelorWorld.Storefront do
     packets =
       Enum.map(result.items, &%World.ServerAccountItemAdd{item: wire_item(&1)}) ++
         account_list(result.items, ctx) ++
-        [%World.ServerAccountCurrencyGrant{type: params.currency_id, new_amount: result.balance}] ++
-        loyalty_grant(result.loyalty_balance) ++
+        committed_grants(params, result) ++
         rewards ++
         [%World.ServerStorePurchaseOfferResult{success: true, reason: 0}] ++
         claim_hint(result.items, ctx)
 
     {packets, []}
   end
+
+  # One grant per currency the purchase changed, each the committed balance after the whole
+  # transaction (not a value read inside it), the price first: the client waits for the price
+  # grant before "purchase confirmed". A currency that is both the price and something else (a
+  # pack paid in the tokens it grants, an offer's currency credited by a component) is sent
+  # once, with its final balance. A component that became currency has no inventory row, so it
+  # adds no item packet.
+  defp committed_grants(params, result) do
+    grants = Map.get(result, :currency_grants, [])
+    loyalty? = params.loyalty_points not in [nil, 0] and result.loyalty_balance != nil
+    components = Enum.map(grants, & &1.currency_id)
+
+    currencies =
+      Enum.uniq([params.currency_id] ++ components ++ if(loyalty?, do: [@loyalty], else: []))
+
+    for currency <- currencies,
+        do: grant(currency, Map.fetch!(result.final_balances, currency))
+  end
+
+  defp grant(currency_id, amount),
+    do: %World.ServerAccountCurrencyGrant{type: currency_id, new_amount: amount}
 
   # What is bought waits in the Account Inventory until the character takes it there
   # (`Account.Items.take/2`): a quest that asks for a store item, such as Learning to Shop with
@@ -668,11 +890,6 @@ defmodule BezgelorWorld.Storefront do
   # an add (the list replaces the client's copy; the adds alone never made one show up on vm1).
   defp account_list([], _ctx), do: []
   defp account_list(_items, ctx), do: [BezgelorWorld.Account.Items.list_packet(ctx.account_id)]
-
-  defp loyalty_grant(nil), do: []
-
-  defp loyalty_grant(balance),
-    do: [%World.ServerAccountCurrencyGrant{type: @loyalty, new_amount: balance}]
 
   defp notify_recipient(gift, offer, pending) do
     Logger.info("[Store] gift of #{offer.name} for account #{gift.account_id}",

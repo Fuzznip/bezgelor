@@ -13,7 +13,13 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   3. ServerAccountEntitlements
   4. ServerAccountTier
   5. ServerMaxCharacterLevelAchieved
-  6. ServerCharacterList
+  6. ServerPendingAccountItemsAdd (only when the account has pending items)
+  7. ServerCharacterList
+
+  The pending items are sent here because this is where the client can claim them: it
+  draws the account's pending list at character select, and names a row by its transaction
+  id when it claims one (`ClientPendingAccountItemClaim`). Nothing is claimed, credited or
+  deleted here; the list is read and sent as it is.
 
   This matches NexusForever's CharacterListManager. ServerPremiumRewards
   (ServerRewardPropertySet) is not sent here: NexusForever sends it after the
@@ -32,7 +38,9 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
     ServerAccountEntitlements,
     ServerAccountTier,
     ServerMaxCharacterLevelAchieved,
-    ServerCharacterList
+    ServerCharacterList,
+    ServerPendingAccountItemsAdd,
+    PendingAccountItem
   }
 
   alias BezgelorProtocol.{Appearance, PacketReader, PacketWriter}
@@ -111,6 +119,22 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
     @base_slots + Map.get(account_entitlements(account_id, has_signature), @slot_entitlement, 0)
   end
 
+  # The pending items message, or nothing when the account has none.
+  defp pending_items_packet(account_id) do
+    case BezgelorDb.AccountItems.pending(account_id) do
+      [] ->
+        []
+
+      pending ->
+        [
+          {:server_pending_account_items_add,
+           encode_packet(%ServerPendingAccountItemsAdd{
+             items: Enum.map(pending, &PendingAccountItem.from_row/1)
+           })}
+        ]
+    end
+  end
+
   defp slot_entitlement_max do
     case BezgelorData.Store.get_entitlement(@slot_entitlement) do
       {:ok, %{maxCount: max}} when is_integer(max) and max > 0 -> max
@@ -181,6 +205,11 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       tier = %ServerAccountTier{tier: account_tier}
       max_level_packet = %ServerMaxCharacterLevelAchieved{level: max_level}
 
+      # The pending items the client may claim at the selection screen. Sent only when there are
+      # some: the client clears its list when the message arrives, so an empty one would say the
+      # same thing as no message, and an account with none gets none.
+      pending_packet = pending_items_packet(account_id)
+
       # Build gear visuals for each character, with its worn costume over them
       # (NexusForever CharacterListManager), and the costume's visibility mask.
       gear_by_character =
@@ -202,14 +231,16 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       log_sent(account_id, account_tier, total_slots, length(characters), account_entitlements, enabled_ids)
 
       # Send all packets as encrypted world packets
-      responses = [
-        {:server_account_currency_set, encode_packet(currency_set)},
-        {:server_generic_unlock_account_list, encode_packet(unlock_list)},
-        {:server_account_entitlements, encode_packet(entitlements)},
-        {:server_account_tier, encode_packet(tier)},
-        {:server_max_character_level_achieved, encode_packet(max_level_packet)},
-        {:server_character_list, encode_packet(character_list)}
-      ]
+      responses =
+        [
+          {:server_account_currency_set, encode_packet(currency_set)},
+          {:server_generic_unlock_account_list, encode_packet(unlock_list)},
+          {:server_account_entitlements, encode_packet(entitlements)},
+          {:server_account_tier, encode_packet(tier)},
+          {:server_max_character_level_achieved, encode_packet(max_level_packet)}
+        ] ++
+          pending_packet ++
+          [{:server_character_list, encode_packet(character_list)}]
 
       {:reply_multi_world_encrypted, responses, state}
     end
@@ -258,6 +289,12 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   defp encode_packet(%ServerMaxCharacterLevelAchieved{} = packet) do
     writer = PacketWriter.new()
     {:ok, writer} = ServerMaxCharacterLevelAchieved.write(packet, writer)
+    PacketWriter.to_binary(writer)
+  end
+
+  defp encode_packet(%ServerPendingAccountItemsAdd{} = packet) do
+    writer = PacketWriter.new()
+    {:ok, writer} = ServerPendingAccountItemsAdd.write(packet, writer)
     PacketWriter.to_binary(writer)
   end
 

@@ -19226,6 +19226,17 @@ rules**; everything below is ours.
   it, `Account.Items`); a gift goes to the recipient account's pending items, for
   another account's character only, items only (not entitlements or currency).
   Status: designed (the UI's "Open inventory" button implies it).
+- **An AccountItem row that names an account currency is credited by the purchase, not
+  added to the account inventory.** The client's `AccountItemLib.GetAccountItems` skips
+  every row with a nonzero `accountCurrencyEnum` before it reaches the store window, so a
+  player can never reach a Take for one: the service-token packs (rows 249, 250, 251) and the
+  Character Rename Token (row 31) would stay unclaimed. The purchase credits what those rows
+  grant (`store_purchase_item` x the row's `accountCurrencyAmount`, added up per currency and
+  multiplied by the quantity) in the same transaction as the price and the items, leaves no
+  row for them, and keeps their ids in the purchase history. A gift credits the buyer nothing
+  and stays pending for the recipient. Where: `Storefront.purchase/2` (the components),
+  `BezgelorDb.Storefront.purchase/2` (the credit). Status: derived (the client's skip rule and
+  the AccountItem table), designed (the ledger reason and the history's completeness).
 - **Cosmic Reward Points: 2 per premium coin of the list price** (Omnibit purchases
   count their premium list price). Retail's rate was 2 per NCoin spent (third-party
   report). Where: `Storefront.loyalty_per_premium/0`, config
