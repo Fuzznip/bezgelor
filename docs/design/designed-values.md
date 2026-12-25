@@ -130,6 +130,14 @@ Within each area the most gameplay-relevant entries come first.
   ServerSpellGo ("Level Up and Leave", 35262: 5 s), on which the client plays the
   Go-stage visuals. A cast that waited for it as well would count the delay
   twice. Where: `spell/caster.ex` `effect_delay/1`. Status: NF deviation.
+- **Attrition's counter starts as combat does** (2026-12-24). The Medic AMP's counter 60755 has one row
+  (147079: a periodic Proxy, delayTime and tickTime both 60 s, while in combat). Held back for the
+  delayTime it landed after a minute and first ticked after two. It now lands with its cast, so its first
+  tick comes after 60 s and the next every 60 s. Basis: the tooltip (532846, "While remaining in combat for
+  60 s you restore 20 focus every 1 s for 10 s. This will continue to apply every 60 s you remain in
+  combat") and the AMP's row 141648, which starts the counter only while it is not on (Prerequisite 31395).
+  Other spells whose delayTime equals their tickTime still wait for it. Where: `spell/caster.ex`
+  `@delay_is_first_tick`. Status: derived (client data).
 - **A player's ServerSpellGo goes out when the cast goes off**, not after the effect delay.
   The client plays a spell's Go-stage visuals (the weapon trail, the swing sound) when
   ServerSpellGo arrives, while ServerSpellConfirmCast had already started the animation, so a

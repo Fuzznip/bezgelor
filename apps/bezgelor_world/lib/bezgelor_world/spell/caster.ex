@@ -4912,7 +4912,16 @@ defmodule BezgelorWorld.Spell.Caster do
   # ServerSpellGo tells the client to hold their numbers back as long (EffectInfo
   # DelayTime, `target_infos/4`), and proxies and the Finish wait for it too, so
   # the damage comes exactly when it did.
+  #
+  # Nor does a counter whose delayTime is the wait for its own first tick. Attrition's (the Medic AMP's
+  # 60755, row 147079: delayTime and tickTime 60 s, while in combat) is put on as combat starts: "While
+  # remaining in combat for 60 s you restore 20 focus ..." (text 532846), and the AMP starts it only
+  # while it is not on yet (row 141648, Prerequisite 31395). Held back, it landed after a minute and
+  # ticked after two, and a fight begun meanwhile started another.
   @effect_despawn_unit 0x61
+  @delay_is_first_tick [60_755]
+
+  defp effect_delay(%{id: spell4_id}) when spell4_id in @delay_is_first_tick, do: 0
 
   defp effect_delay(spell4) do
     effects = Store.get_spell4_effects(spell4.id)
