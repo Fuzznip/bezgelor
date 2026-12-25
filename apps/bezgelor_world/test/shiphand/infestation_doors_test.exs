@@ -95,7 +95,8 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
   end
 
   # (the client's row of the step counts one player: PublicEventObjective 1005, count 1)
-  test "issue 2581: one player of a group boards for all, wherever along the ship, while another is still at the start" do
+  # {12.0, -499.0, 30.0} lies by the hall's wall, 12.7 m from the old circle's middle: who kept to the wall ran past it.
+  test "issue 2581: one player of a group boards for all by the hall's wall, while another is still at the start" do
     zone = zone()
     first = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_715)
     _behind = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_716)
@@ -105,7 +106,7 @@ defmodule BezgelorWorld.Shiphand.InfestationDoorsTest do
     Process.sleep(1_200)
     assert %{status: :active} = objective(zone, @event, 1005)
 
-    move(zone, first, {-1.3, -497.8, 97.6})
+    move(zone, first, {12.0, -499.0, 30.0})
     await_status(zone, @event, 1005, :succeeded)
     await_status(zone, @event, 228, :active)
     assert script_errors(zone) == []

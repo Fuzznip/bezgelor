@@ -112,7 +112,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     * `enter_zones` - `%{objective_id => world_zone_id}`: an `enter` objective that a member inside that WorldZone (or a
       sub-zone; the zone its client last reported) also completes, where the area is a marker the group has already passed
       when the objective opens (Fragment Zero's \"Search inside the Incubation Complex\": the marker 48521 lies outside the
-      airlock, and the step opens inside it);
+      airlock, and the step opens inside it). An objective of type 6 (participants in a trigger volume) without a count still
+      wants every member there (the same event's Creche);
     * `early_kills` - `[objective_id]`: kill objectives (TargetGroup kills) of units that stand before the objective opens and
       do not come back (Fragment Zero's three prototypes, which wait from the airlock on while their steps open later, and
       Project "Matron", who spawns with phase 4 before her step): a

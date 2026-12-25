@@ -541,8 +541,8 @@ ENTRANCES = [
           'basis': 'As the first trigger: the next circle of the row.'},
      ]},
     {'kind': 'exit_portal', 'label': 'Leave the Ruins of Kel Voreth', 'world_id': 1336, 'creature_id': 40771,
-     'instance_portal_id': 42, 'position': [-33.6, -732.9, 1009.73], 'yaw': 137.2, 'source': 'derived',
-     'basis': 'Creature2 40771 "e161 - Leave the Ruins of Kel Voreth - Portal" (InstancePortal 42, portal type 3 = exit); placed at the unassigned anchor WL48146 beside Trogun (guess)'},
+     'instance_portal_id': 42, 'position': [-15.03, -733.58, 1009.12], 'yaw': -44.3, 'spawned_by': 'script', 'source': 'reference',
+     'basis': 'Creature2 40771 "e161 - Leave the Ruins of Kel Voreth - Portal" (InstancePortal 42, portal type 3 = exit; derived). Spawned by the map script (Scripts.RuinsOfKelVoreth) when Trogun is down, not before (a community tester, retail), entity type 14 with the display of the entrance portal 33528 (guess); place: the tester\'s in-game /loc in retail after free-to-play (x, y, z, yaw), kept at that height.'},
 ]
 
 

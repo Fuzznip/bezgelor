@@ -106,7 +106,9 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroHugoTest do
     move(zone, player, @report_position)
     Process.sleep(1_200)
     assert %{status: :active} = objective(zone, @event, 4430)
-    assert %{status: :inactive} = objective(zone, @event, 4445)
+
+    for step <- [4443, 4444, 4445],
+        do: assert(%{status: :inactive} = objective(zone, @event, step))
 
     Instance.zone_entered(zone, behind, 4633)
     for step <- [4430, 4443, 4444], do: await_status(zone, @event, step, :succeeded, 5_000)
