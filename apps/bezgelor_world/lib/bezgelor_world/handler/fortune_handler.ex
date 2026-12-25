@@ -17,9 +17,10 @@ defmodule BezgelorWorld.Handler.FortuneHandler do
   So:
 
     * `NotifyGame` (0x0793) is answered with an empty ServerFortuneCards, "no game is under way".
-      Recordings of the retail server show the same answer (NexusForever's note on the message).
+      NexusForever's note on the message says it is generally all zeroes at this point.
     * `Start` (0x03D4), a coin laid on the table, is answered with ServerFortuneReset: no game
-      begins. No coin is taken, and a line in chat says so.
+      begins. No coin is taken, and a line in chat says so. The value is 3, the only one a client
+      that waits for its game acts on (0x72920D).
   """
 
   defmodule NotifyGame do
