@@ -2844,9 +2844,9 @@ Within each area the most gameplay-relevant entries come first.
   an ally" (Spell4TargetMechanic 4). No row casts that spell. Ours: the new Geist of 55895 casts it at its owner; the
   share is taken on every creature that fights the owner; the owner keeps at least 1; the Geist stays on those lists
   until it goes, and what it took goes with it. A creature whose highest threat it is turns to it and can kill it (next
-  entry), and the Geist's own damage is still its owner's threat. A boss
-  script that picks or spares the tank takes the player with the highest threat while the boss fights a Geist; one that
-  aims at what the boss fights (a pool, a line, a leap) aims at the Geist. The adds that join a creature's fight (a
+  entry), and the Geist's own damage is still its owner's threat. A boss script that picks or spares the tank takes the
+  player with the highest threat while the boss fights a Geist; one that aims at what the boss fights (a pool, a line, a
+  leap) aims at the Geist. The adds that join a creature's fight (a
   script's `aggro: true` spawns, the creatures it summons, Kel Voreth's linked pairs) attack that same player, not the
   Geist: with only the Geist on their lists they would give up the fight when it goes. That holds for any pet the
   creature fights, a bot whose Taunt holds it too. Where: `spell/designed_links.ex` `pet_opener/1`,
@@ -2859,17 +2859,23 @@ Within each area the most gameplay-relevant entries come first.
   15% less damage its owner takes "while Geist is alive" (Spell4 70277) ends, the threat it took is lost with it, so a
   creature turns to the next on its list, and the cooldown of its button (25 s) runs on. It does not recover out of
   combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
-  before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM), in which an Esper's
-  Geist shows its owner's maximum at five moments; being hurt, the patch notes of 2014-07-31 ("Shattering Shockwave no
-  longer damages pets. Classes that start with the letter 'E' rejoice."), so Experiment X-89's Shockwave (47271) does a
-  Geist or a bot no damage (`spell/caster.ex` `@pet_sparing_spells`), though it still aims at one he fights; the end of the buff, its text (570350, "While
-  your Geist is alive"); that players' area hits do it all, a player's guide of June 2014, which calls it "somewhat
-  squishy" between players (https://taugrim.com/2014/06/15/guide-to-the-esper-melee-mage-pvp-build-in-wildstar/). No
-  source gives a share of area hits for it, or says what became of its threat in a group.
+  before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM) of one Esper: four
+  stills show the Geist with its owner's maximum, and a fifth (1:00, the Geist at 98 %) gives the same by calculation.
+  Being hurt is read from the patch notes of 2014-07-31, by which an attack stopped hurting pets to the joy of "classes
+  that start with the letter 'E'" (next entry): the Engineer and the Esper. They do not name the Geist; players of 2014
+  to 2017 write of it taking hits and dying. The end of the buff is its text's (570350, "While your Geist is alive").
+  That players' area hits do it all rests on a player's guide of June 2014, which calls it "somewhat squishy" between
+  players (https://taugrim.com/2014/06/15/guide-to-the-esper-melee-mage-pvp-build-in-wildstar/). No source gives a share
+  of area hits for it, or says what became of its threat in a group.
   Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
-  `spell/damage_calculator.ex` `area_multiplier/3`. Status: reference (its health, that it can be hurt), client (the
-  buff's end), guess (the tenth of a creature's area hit, the whole of a player's), designed (its threat goes with it,
-  no recovery).
+  `spell/damage_calculator.ex` `area_multiplier/3`. Status: reference (its health, for one character), derived (that it
+  can be hurt), client (the buff's end), guess (the tenth of a creature's area hit, the whole of a player's), designed
+  (its threat goes with it, no recovery).
+- **Experiment X-89's Shattering Shockwave (47271) does no pet damage**: neither an Engineer's bot nor an Esper's Geist,
+  the class pets that can be hurt. It still aims at one that he fights, and breaks the platform on that line. The pet is
+  not listed as hit. His other attacks hurt pets. Basis: the patch notes of 2014-07-31, "Shattering Shockwave no longer
+  damages pets". Ours: how the cast is shown for a pet it reaches. Where: `spell/caster.ex` `@pet_sparing_spells`,
+  `spares_pet?/2`. Status: reference (no damage), designed (not listed as hit).
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself
