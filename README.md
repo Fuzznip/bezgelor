@@ -36,8 +36,8 @@ not a level cap.
 | Levels 1 and 2 (new player experience) | Validated | Short runs of a new level 1 character of every class and faction, up to level 3 |
 | Levels 3 to 15 | Validated; released as 1.0 | All six classes on both factions reach level 15. Each of the twelve routes (class and faction) reached level 15 in a confirming run within an eight-hour budget (newest round: 4 November 2026) |
 | Levels 16 to 30 | Levels validated; band in progress | All six classes on both factions reached every level, in runs of five levels each (15 to 20, 20 to 25, 25 to 30) |
-| Instances of levels 16 to 30 | Five simulated, two partly tested | Seven instances (dungeons, adventures and expeditions), each played through by a group of five test characters over the wire; boss abilities are tested by simulation only |
-| Levels 31 to 50 | Not yet tested | |
+| Instances of levels 16 to 30 | Three played through, two simulated, two in progress | Seven instances (dungeons, adventures and expeditions), each run by a group of five test characters over the wire; boss abilities are tested by simulation only. Players have finished Stormtalon's Lair, the Ruins of Kel Voreth and Infestation on the live server |
+| Levels 31 to 50 | Levels untested; four instances simulated, three in progress | Headless group tests and encounter simulations of Skullcano, the Sanctuary of the Swordmaiden, Crimelords of Whitevale and the Malgrave Trail; three expeditions are partly tested |
 | Level 50 raids, dungeons and world bosses | Simulated | Headless group tests and encounter simulations; level 50 characters, gear and attunement are not validated |
 | PvP | In progress | Duels validated; battlegrounds and the Slaughterdome arena play over the wire; rated play is not built |
 
