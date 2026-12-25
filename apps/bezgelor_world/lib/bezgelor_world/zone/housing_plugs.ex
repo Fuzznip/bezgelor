@@ -387,9 +387,22 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   defp garden_key(%{plot: plot, slot: slot}), do: "#{plot}:#{slot}"
 
+  # The zone goes on with the new garden when it cannot be stored: the next change writes the whole of it.
   defp save_garden(%{housing: %{residence: r}} = state, garden) do
-    BezgelorDb.Housing.update(r.id, %{garden: garden})
+    case store_garden(r.id, garden) do
+      {:ok, _} -> :ok
+      {:error, reason} -> Logger.warning("[Housing] the garden of residence #{r.id} was not saved: #{inspect(reason, limit: 5)}")
+    end
+
     put_in(state.housing.residence, Residence.update(r, %{garden: garden}))
+  end
+
+  defp store_garden(residence_id, garden) do
+    BezgelorDb.Housing.update(residence_id, %{garden: garden})
+  rescue
+    error -> {:error, Exception.message(error)}
+  catch
+    :exit, reason -> {:error, reason}
   end
 
   # Replace the unit on the sown ground with the plant's current stage; arm the next one.

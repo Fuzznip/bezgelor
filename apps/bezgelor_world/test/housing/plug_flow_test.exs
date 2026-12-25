@@ -947,7 +947,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   end
 
   # Uses only what 1.2.10.2 has too, so that it can run on that version: after a rollback it reads the same rows.
-  test "a den's meals in the garden column load, and outlast a sowing, a harvest and the ground's return (#1020)",
+  test "a den's meals in the garden column load, and outlast a sowing, a harvest and the garden (#1020)",
        %{owner: owner, state: state} do
     {_, %{id: rid}} = Housing.ensure_residence(owner)
     kept = %{"#{@mining_plot}:pumera" => [3, 0], "1:pumera" => [5, 1]}
@@ -955,7 +955,7 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
 
     {state, key, pid} = at_home(state, owner)
     oguid = state.session_data.entity_guid
-    {_, _state} = Commands.run(["plug", "#{@mining_plot}", "8"], state)
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "8"], state)
     wait_until(fn -> length(nodes(key)) == 6 end, 3_000)
     assert :sys.get_state(pid).housing.residence.garden == kept
     assert Db.load(rid).garden == kept
@@ -981,6 +981,35 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert Enum.count(nodes(key), &(&1.kind == :garden)) == 6
     assert Db.load(rid).garden == kept
     assert :sys.get_state(pid).housing.residence.garden == kept
+
+    Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    assert Db.load(rid).garden == kept
+  end
+
+  test "a garden that cannot be stored is logged, and the zone goes on with it", %{owner: owner, state: state} do
+    {_state, _key, pid} = at_home(state, owner)
+    zone = :sys.get_state(pid)
+    kept = "#{@mining_plot}:pumera"
+
+    # No row of this number.
+    lost = put_in(zone.housing.residence.id, -1)
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        assert %{^kept => [1, 0]} = HousingPlugs.keep(lost, kept, [1, 0]).housing.residence.garden
+      end)
+
+    assert log =~ "the garden of residence -1 was not saved"
+
+    # The database refuses the question itself: an id that is no number.
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        broken = put_in(zone.housing.residence.id, "none")
+        assert %{^kept => [1, 0]} = HousingPlugs.keep(broken, kept, [1, 0]).housing.residence.garden
+      end)
+
+    assert log =~ "the garden of residence none was not saved"
   end
 
   test "a garden of another tier keeps what is sown, with one growth timer a plant", %{owner: owner, state: state} do

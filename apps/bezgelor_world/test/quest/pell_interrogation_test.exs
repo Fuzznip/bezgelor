@@ -140,11 +140,9 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
     assert Enum.any?(Registry.lookup(:quest, @quest), &match?({CaptivePell.Taken, _}, &1))
   end
 
-  test "its three lines are texts of the client, and three different ones" do
-    texts = for id <- CaptivePell.lines(), {:ok, text} <- [BezgelorData.get_text(id)], do: text
-
-    assert [_, _, _] = Enum.uniq(texts)
-    assert Enum.all?(texts, &(&1 != ""))
+  test "its three lines are the client's (LocalizedText 153731 to 153733)" do
+    assert CaptivePell.lines() == [153_731, 153_732, 153_733]
+    assert Enum.all?(CaptivePell.lines(), &match?({:ok, <<_, _::binary>>}, BezgelorData.get_text(&1)))
   end
 
   # The captive's id, its own timer held: it speaks when the test has it speak.
