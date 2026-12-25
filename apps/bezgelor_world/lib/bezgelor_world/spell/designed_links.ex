@@ -130,6 +130,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(eff=179117.durationMS)`s", the one row of "Disruptive Module - T4 Buff" (Spell4 70508, only
       in combat), which no row casts. Cast on the caster when the ability executes.
 
+    * Void Pact (Spell4Base 34372, Spellslinger, issues 990 and 2911) from displayed Tier 4 up: text
+      508353, "Reduce your active Assault and Support ability cooldowns by
+      `$(eff=177231.data03pctSub)`", a row of "Void Pact - CDR" (Spell4 70075: ModifySpellCooldown
+      x 0.5 on spell groups 559 and 560, on its caster), which no row casts. Cast on the caster
+      when the ability executes. Void Pact is in neither group, so its own cooldown stays whole.
+
     * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
       491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
       `$(spell=70543.aoeMax)`m": "Obstruct Vision - T4" (Spell4 70543), which no row casts. Cast by
@@ -189,14 +195,15 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Regenerative Pulse, Quick Draw (both normal and surged) and Disruptive Module: `{tier index, spell}`,
-  # cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
+  # Regenerative Pulse, Quick Draw (both normal and surged), Disruptive Module and Void Pact:
+  # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     23_959 => [{5, 83_946}, {9, 78_232}],
     31_034 => [{5, 83_946}, {9, 78_232}],
     27_638 => [{9, 70_264}],
     52_215 => [{9, 70_264}],
-    26_010 => [{5, 70_508}]
+    26_010 => [{5, 70_508}],
+    34_372 => [{5, 70_075}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
@@ -318,7 +325,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   """
   @spec on_finish_around(map()) :: [non_neg_integer()]
   def on_finish_around(spell4),
-    do: from_tier(@tier_around_links, Map.get(spell4, :base_spell_id), Map.get(spell4, :tier_index) || 1)
+    do:
+      from_tier(
+        @tier_around_links,
+        Map.get(spell4, :base_spell_id),
+        Map.get(spell4, :tier_index) || 1
+      )
 
   @doc """
   Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing, those whose own
@@ -548,7 +560,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish_around(spell4) ++
         after_move(spell4) ++
         conditional(spell4) ++
-        on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
+        on_start(spell4) ++
+        same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 
   # -- the Engineer's bots' Tier 4 -----------------------------------------------------------
 
