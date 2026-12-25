@@ -143,6 +143,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(eff=179117.durationMS)`s", the one row of "Disruptive Module - T4 Buff" (Spell4 70508, only
       in combat), which no row casts. Cast on the caster when the ability executes.
 
+    * Void Pact (Spell4Base 34372, Spellslinger, issues 990 and 2911) from displayed Tier 4 up: text
+      508353, "Reduce your active Assault and Support ability cooldowns by
+      `$(eff=177231.data03pctSub)`", a row of "Void Pact - CDR" (Spell4 70075: ModifySpellCooldown
+      x 0.5 on spell groups 559 and 560, on its caster), which no row casts. Cast on the caster
+      when the ability executes. Void Pact is in neither group, so its own cooldown stays whole.
+
     * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
       491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
       `$(spell=70543.aoeMax)`m": "Obstruct Vision - T4" (Spell4 70543), which no row casts. Cast by
@@ -221,7 +227,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module and Mortar Strike:
+  # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike and
+  # Void Pact:
   # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     20_325 => [{5, 79_822}],
@@ -230,7 +237,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     27_638 => [{9, 70_264}],
     52_215 => [{9, 70_264}],
     26_010 => [{5, 70_508}],
-    25_739 => [{5, 77_128}]
+    25_739 => [{5, 77_128}],
+    34_372 => [{5, 70_075}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.

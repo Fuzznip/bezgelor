@@ -6646,10 +6646,12 @@
             83946,
             78232,
             26010,
-            70508
+            70508,
+            34372,
+            70075
           ],
           "issue": "#2911",
-          "reason": "Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Only tier texts 506197, 506198 and 491707 link the abilities to these spells."
+          "reason": "Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. Only tier texts 506197, 506198, 491707 and 508353 link the abilities to these spells."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

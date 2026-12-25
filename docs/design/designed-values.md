@@ -843,6 +843,14 @@ Within each area the most gameplay-relevant entries come first.
   within 5 s keeps its cooldown. See `Spell.DesignedLinks.on_finish/1`. The spells, conditions, window and amount come
   from the client. The window keeps its original deadline across a map change, following the same rule as the
   ability cooldown. The transfer rule, link and timing of the link are designed and have not been checked in a client.
+- **Void Pact halves the caster's running Assault and Support cooldowns from Tier 4** (2026-12-24, issues 990 and
+  2911). Text 508353: "Reduce your active Assault and Support ability cooldowns by" the share of row 177231. That row
+  and 211107 are "Void Pact - CDR" (Spell4 70075), which multiplies the running cooldowns of spell groups 559 (Assault)
+  and 560 (Support) by 0.5, on its caster alone. No client row casts 70075. The server casts it on the caster each time
+  Void Pact executes, from tier index 5 (Tier 4) up. Void Pact is in neither group, so its own cooldown stays whole, and
+  cooldowns that start later run in full. Where: `Spell.DesignedLinks.on_finish/1`. Status: client (the spell, amount,
+  groups and text), designed (the link, its tier and its moment; the tier is the one player report 2022 names), not
+  checked in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
