@@ -271,6 +271,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_damage 0x08
   # Heal (Spell.SupportEffects): a cast's damage or heal effect that selected no target is logged.
   @effect_heal 0x0A
+  @effect_heal_shields 0x76
   @effect_transference 0x05
   # Damage, DistanceDependentDamage and Transference: what a damage immunity (SpellEffectImmunity
   # dataBits00 8, "Immune to Damage") is shown for.
@@ -6476,7 +6477,9 @@ defmodule BezgelorWorld.Spell.Caster do
                 params
               )
 
-            if type == @effect_heal, do: track_healing(result, acc, t.unit.guid), else: result
+            if type in [@effect_heal, @effect_heal_shields],
+              do: track_healing(result, acc, t.unit.guid),
+              else: result
           else
             acc
           end
@@ -8775,29 +8778,31 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # Project only heals that land now, including the extra heal. Timed actions
-  # are wrapped by on_impact/6 and use the zone's health when they arrive.
-  defp track_healing({targets, actions, proxies} = result, {_, before, _}, guid) do
-    healed =
-      for {:heal, ^guid, amount} <- Enum.drop(actions, length(before)), reduce: 0 do
-        total -> total + amount
+  # Project only heals that land now, including the extra heal, on health and on the shield. Timed actions
+  # are wrapped by on_impact/6 and use the zone's health and shield when they arrive.
+  defp track_healing({targets, actions, proxies}, {_, before, _}, guid) do
+    targets =
+      for action <- Enum.drop(actions, length(before)), reduce: targets do
+        targets ->
+          case action do
+            {:heal, ^guid, amount} -> project_heal(targets, guid, :health_after, :health, amount)
+            {:heal_shield, ^guid, amount} -> project_heal(targets, guid, :shield_after, :shield, amount)
+            _ -> targets
+          end
       end
 
-    if healed > 0 do
-      targets =
-        Enum.map(targets, fn
-          %{unit: %{guid: ^guid} = unit} = target ->
-            health = Map.get(unit, :health_after, unit.health)
-            %{target | unit: Map.put(unit, :health_after, health + healed)}
+    {targets, actions, proxies}
+  end
 
-          target ->
-            target
-        end)
+  defp project_heal(targets, guid, after_key, key, amount) do
+    Enum.map(targets, fn
+      %{unit: %{guid: ^guid} = unit} = target ->
+        value = Map.get(unit, after_key) || Map.get(unit, key) || 0
+        %{target | unit: Map.put(unit, after_key, value + amount)}
 
-      {targets, actions, proxies}
-    else
-      result
-    end
+      target ->
+        target
+    end)
   end
 
   # NexusForever SendSpellGo: targets with effects; targets whose every effect

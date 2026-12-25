@@ -615,6 +615,17 @@ Within each area the most gameplay-relevant entries come first.
   `spell/caster.ex` `start_cooldown/5`, `spell/vital.ex` `scale_costs/2`,
   `spell/damage_calculator.ex` `heal/4`. Status: designed (values from the
   tables, scope ours).
+- **Healing converted to shield** (UnitProperty2 111 HealToShieldConversion,
+  default 0). The share of a health heal its player target takes as shield;
+  what the shield has no room for stays health (Reserve Power's tooltip, text
+  530923). Our choices: it reads Heal effects only (as 163 does, so not a
+  Transference's drain or a share of maximum health), after every healing
+  modifier; the share is rounded and kept within 0 to 1; the overheal rule
+  holds for every row of the property, though only Reserve Power's text states
+  it; the shield's part has a combat log of its own, as a HealShields effect
+  has, and its threat is that of the same amount of health. Where:
+  `spell/support_effects.ex` `heal_to_shield/3`. Status: derived (value and
+  overheal rule), designed (the rest).
 - **Spell search margin: 20 units** beyond a telegraph's radius when
   collecting candidate targets. Where: `spell/caster.ex` `@search_margin`.
   Status: designed, to tune.
