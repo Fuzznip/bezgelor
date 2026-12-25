@@ -1616,6 +1616,15 @@ Within each area the most gameplay-relevant entries come first.
   Where: `spell/interrupt_armor.ex` `points/1`, `hit/3`. Status: derived (the
   count, and 0 for those two states), designed (0 for the others, -1 and the
   overflow).
+- **Each cast of a stacking interrupt armor spell adds its points.** Stack
+  group 1756 (cap 999) holds the three such spells: 76766, 76767 and 79875. A
+  repeated cast adds to what the same caster's earlier casts have left, a
+  spent point stays spent, and all points then last for the newest cast's
+  duration. Basis: Phantasmal Armor casts 76766 once, and twice from tier 4,
+  whose text (508465) is "Grant an additional Interrupt Armor"; the shared
+  duration follows the stack rule above (a reapplication replaces the earlier
+  one) and is our choice. Where: `spell/auras.ex` `carry_interrupt_armor/3`.
+  Status: derived (the points add), designed (the shared duration).
 - **Interrupt armor recharges a point every InterruptArmor_RechargeTime
   (property 45) after the last point was taken, RechargeCount (46) points
   at a time; 5000 ms when the creature has no value** (CreatureLevel leaves

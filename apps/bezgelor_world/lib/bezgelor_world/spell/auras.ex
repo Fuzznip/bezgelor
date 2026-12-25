@@ -167,7 +167,7 @@ defmodule BezgelorWorld.Spell.Auras do
         {auras, removed} = drop(auras, same, :replaced)
         waiting = waiting_ticks(same, aura.caster_guid)
         {aura, waiting} = take_waiting_tick(%{aura | stacks: stacks}, waiting)
-        aura = put_waiting_ticks(aura, waiting)
+        aura = aura |> put_waiting_ticks(waiting) |> carry_interrupt_armor(same, rule)
 
         events = removed ++ [{:added, aura}] ++ stack_event(aura, stacks)
         {Map.put(auras, aura.effect_unique_id, aura), events}
@@ -189,6 +189,23 @@ defmodule BezgelorWorld.Spell.Auras do
         {Map.put(auras, aura.effect_unique_id, aura), added}
     end
   end
+
+  # A stacking interrupt armor spell adds its points to what the replaced application has left:
+  # Phantasmal Armor casts "Interrupt Armor - 5 Seconds" (76766, group 1756, cap 999) once, and twice
+  # from tier 4 ("Grant an additional Interrupt Armor", text 508465). Points already spent stay spent,
+  # so the stack count is only the ceiling.
+  defp carry_interrupt_armor(%{interrupt_armor: points} = aura, replaced, %{cap: cap})
+       when cap > 1 do
+    left =
+      replaced
+      |> Enum.filter(&(&1.effect_id == aura.effect_id))
+      |> Enum.map(&(Map.get(&1, :interrupt_armor) || 0))
+      |> Enum.sum()
+
+    %{aura | interrupt_armor: min(left + points, aura.stacks * points)}
+  end
+
+  defp carry_interrupt_armor(aura, _replaced, _rule), do: aura
 
   # Keep only ticks the old caster could still deliver. A shared stack group
   # may replace another caster's application, but that is not a renewal.
