@@ -1580,6 +1580,28 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
+  The player touched a unit that rings server-started call `call_id` (`Zone.SpeedPads`, `call_id`): it is
+  sent when the player meets its conditions (`Communicator.touch_call?/2`: the quest it delivers can be
+  taken and is not Mentioned yet) and no call rang within `call_gap_ms/0`. A call the client did not answer
+  rings again at a later touch.
+  """
+  @spec touch_call(map(), non_neg_integer(), map()) :: {map(), outbound()}
+  def touch_call(info, call_id, ctx \\ %{}) do
+    now = Map.get(ctx, :now) || System.monotonic_time(:millisecond)
+    last = Map.get(info, :last_call_at)
+    player = communicator_player(info, Map.get(ctx, :unit, %{}))
+
+    if (last == nil or now - last >= call_gap_ms()) and Communicator.touch_call?(call_id, player) do
+      Logger.info("[Quest] Character #{Map.get(info.character, :id)} communicator call #{call_id}")
+      emit(info, :communicator_call, %{call_id: call_id, world_zone_id: Map.get(info, :world_zone_id)})
+      call = player(%ServerCommunicatorMessage{communicator_messages_id: call_id, check_conditions: true})
+      {Map.put(info, :last_call_at, now), [call]}
+    else
+      {info, []}
+    end
+  end
+
+  @doc """
   The zone's server-started calls (`zone_calls/2`), but only when a quest's state changed since
   `old_log` (accept, achieve, complete, abandon, and Mentioned or Ignored): an objective tick or a
   kill credit changes no state, so it checks nothing. A call held back by the call gap waits for

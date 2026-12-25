@@ -23250,6 +23250,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (1265, 1.0), since the player's position is the feet. Not built: the crystal breaking and disappearing, and the
   quest item of 3777 (6998) a crossing should give. Where: `speed_pads.json`, `SpeedPads.moved/5`. Status:
   guess, to check in a client.
+- **The Pure Loftite Crystals of Shardspire Canyon are taken by touch** (A Purer Form 7434, Upstairs Management 7432,
+  Malgrave; #3435, #2947). Creature2 35884 (42 captured spawns) and Spell4 39926 share the tag "Q7434 ... Malgrave
+  Tract 2" in their internal names: JumpHeight x8.0 and a glow, 30 s each in the client's rows. Two recordings show a
+  touch: the icon counts down from 30 s and starts again with the next crystal, the crystal breaks and goes, whether
+  or not 7434 is open (https://www.youtube.com/watch?v=EJV3XS8Dx1Y&t=948), and each counts one of the twenty
+  (https://www.youtube.com/watch?v=1j4MISrmt3Q&t=713). The record says `activates` and `despawn`; a unit with both is a
+  thing to pick up (`SpeedPads.pickup?/1`), so it is no target and is sent at its captured height, as a scene prop is.
+  The trigger is 2 m round the spawn point, that of the Loftite Crystals of Algoroc. A crystal comes back after the
+  45 to 75 s of any ordinary spawn: in the second recording one taken at 11:54 hangs there again at 13:57. Where:
+  `speed_pads.json`, `Zone.SpeedPads`, `Zone.SceneProps.mark/2`. Status: reference (what a touch does), derived (the
+  spell), guess (the radius, the respawn time below the two minutes).
+- **A server-started call can wait for a touch** (`call_id` of a `speed_pads.json` record): call 3633, which offers A
+  Purer Form, rings when the player touches a Pure Loftite Crystal, and no longer on entering the canyon. Basis: in the
+  second recording above it rings 0.2 s after the first touch, 11 minutes into the canyon. The 10 s between two calls
+  still holds; a call the client did not answer rings again at a later touch (designed). Where:
+  `Zone.PlayerQuests.touch_call/3`, `Quest.Communicator.touch_call?/2`. Status: reference (the touch), designed (the rest).
 - **The Eldan Power Converters of the Skywind Ruins give a player on foot the jump boost of If It Ain't Broke, Break
   It** (4908, Galeras; 2026-12-14, #1032). The step "Gain a jump boost by moving through an Eldan Power Converter"
   (QuestObjective 7140) names no unit: its `data` 2190 is no creature, and as a TargetGroup it is the Windyburrow

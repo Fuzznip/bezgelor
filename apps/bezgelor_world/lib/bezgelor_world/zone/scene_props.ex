@@ -218,6 +218,8 @@ defmodule BezgelorWorld.Zone.SceneProps do
   attackable, never aggroes), a corpse with nothing to use likewise but lowered onto the ground
   as before (`scene_prop` only), a corpse a quest uses (`corpse`: it never starts a fight,
   `Zone.CreatureCombat.aggro_target/3`, and stays usable), and a hologram `hologram?/2` picks (`keep_height` only).
+  A thing taken by touch (`Zone.SpeedPads.pickup?/1`) is marked as a scene prop is: a Pure Loftite Crystal hangs in
+  the air and is no target.
   """
   @spec mark(map(), non_neg_integer() | nil) :: map()
   def mark(spawn_def, creature_id) do
@@ -261,6 +263,7 @@ defmodule BezgelorWorld.Zone.SceneProps do
 
       cond do
         row_scene_prop?(row) and not path_unit? -> :scene_prop
+        BezgelorWorld.Zone.SpeedPads.pickup?(creature_id) -> :scene_prop
         corpse? and (interactive?(row) or path_unit?) -> :corpse
         corpse? -> :corpse_prop
         true -> nil

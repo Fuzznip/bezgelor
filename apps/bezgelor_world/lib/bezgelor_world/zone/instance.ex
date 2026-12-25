@@ -9381,8 +9381,20 @@ defmodule BezgelorWorld.Zone.Instance do
   # ("Use the Big Waterspout to get to the floating islands", 13659, TargetGroup 7664 = 34306).
   # Through `use_unit/3`, as a press is: the spout must be in the rider's view (`@quest_view_range`).
   # The player's challenges count the use too, as they do a unit passed through (Chasing Fireflies 493).
-  defp launched_by_spout(state, guid, %{guid: unit_guid}),
-    do: state |> use_unit(guid, unit_guid) |> pass_through_activity(guid, unit_guid)
+  # A record's `call_id` rings its communicator call too (the Pure Loftite Crystals of A Purer Form, 7434).
+  defp launched_by_spout(state, guid, %{guid: unit_guid} = pad) do
+    state = state |> use_unit(guid, unit_guid) |> pass_through_activity(guid, unit_guid)
+
+    case Map.get(pad, :call_id) do
+      nil ->
+        state
+
+      call_id ->
+        update_quests(state, guid, fn info, entity ->
+          PlayerQuests.touch_call(info, call_id, %{unit: player_unit(entity, info)})
+        end)
+    end
+  end
 
   # An Eldan Teleporter's effect on the player it carries (Zone.TeleporterHooks), cast as a
   # speed pad's boost is.
