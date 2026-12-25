@@ -35,6 +35,10 @@ defmodule BezgelorData.QuestHoldouts do
       drawn when it comes: all its attackers without a point of their own come in round that one ("Terminated!": each
       wave whole from one of ten). A number after the point, `[creature, count, point, ms]`, brings those that long after
       the others of their wave;
+    * a wave's `boss` (a Creature2 of its spawns) makes it a boss wave: the window says "BOSS!", and in the last wave the
+      boss's death is the victory, whoever of the others is alive or still to come ("Experiment Extermination", 8914);
+    * `at_health` lists the spells an attacker casts on itself in the fight, `[creature, percent, spell]`: each once, at
+      the first hit that leaves it at or below that share of its health;
     * `first_wave_ms` is how long after the start the first wave comes, in place of the event's own time
       (`initialSpawnTime`): with neither, a holdout waits the 10 s of `BezgelorWorld.Path.Holdout`;
     * `levels` (`[lowest, highest]`) are its attackers' levels where they are not the whole range of their rows;
@@ -167,6 +171,7 @@ defmodule BezgelorData.QuestHoldouts do
             %{
               wave: non_neg_integer(),
               boss: boolean(),
+              boss_creature: pos_integer() | nil,
               spawns: [{pos_integer(), pos_integer()}],
               from: [point() | {:any, [point()]} | nil],
               one_of: [{float(), float(), float()}],
@@ -174,6 +179,7 @@ defmodule BezgelorData.QuestHoldouts do
               delay_ms: non_neg_integer()
             }
           ],
+          at_health: %{pos_integer() => [{number(), pos_integer()}]},
           vigor?: boolean(),
           defend: [pos_integer()],
           defend_at: [{float(), float(), float()}],
@@ -409,6 +415,7 @@ defmodule BezgelorData.QuestHoldouts do
         clear_pause_ms: r["clear_pause_ms"],
         levels: levels(r["levels"]),
         waves: for({wave, i} <- Enum.with_index(r["waves"]), do: wave(wave, i, r["points"])),
+        at_health: at_health(r["at_health"] || []),
         vigor?: r["vigor"] == true,
         defend: defenders.creatures,
         defend_at: defenders.at,
@@ -461,7 +468,8 @@ defmodule BezgelorData.QuestHoldouts do
   defp wave(%{"spawns" => spawns} = wave, i, points) do
     %{
       wave: i,
-      boss: false,
+      boss: wave["boss"] != nil,
+      boss_creature: boss(wave["boss"], spawns),
       spawns: for([creature, count | _] <- spawns, do: {creature, count}),
       from: for([_creature, count | rest] <- spawns, _ <- 1..count//1, do: point(Enum.take(rest, 1), points)),
       one_of: for(name <- wave["one_of"] || [], do: point([name], points)),
@@ -469,6 +477,19 @@ defmodule BezgelorData.QuestHoldouts do
       delay_ms: wave["delay_ms"] || 0
     }
   end
+
+  defp boss(nil, _spawns), do: nil
+
+  defp boss(creature, spawns) do
+    unless Enum.any?(spawns, &(hd(&1) == creature)),
+      do: raise(ArgumentError, "a wave's boss is one of its attackers, #{inspect(creature)}")
+
+    creature
+  end
+
+  # Each attacker's spells, by its Creature2 id.
+  defp at_health(list),
+    do: Enum.group_by(list, &hd/1, fn [_creature, pct, spell] when pct > 0 and pct < 100 -> {pct, spell} end)
 
   defp point([], _points), do: nil
   defp point([names], points) when is_list(names), do: {:any, for(name <- names, do: point([name], points))}

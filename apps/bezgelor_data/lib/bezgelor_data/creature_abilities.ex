@@ -20,6 +20,9 @@ defmodule BezgelorData.CreatureAbilities do
       contributors; provenance `reference`);
     * `designed`: a hand-written override; `"abilities": []` turns abilities off.
 
+  A record can name in `unwarned` those of its `abilities` that a recording of the retail game shows it cast although
+  their first hit comes with the telegraph: the world, which leaves such spells out, casts these.
+
   A creature with no record keeps its auto-attack only. Which of the listed spells
   it actually casts (auto-attacks, passives and hits with no warning are left out)
   is decided by the world (`BezgelorWorld.Zone.CreatureAbilityRotation`), which can
@@ -32,6 +35,7 @@ defmodule BezgelorData.CreatureAbilities do
 
   @file_name "creature_abilities.json"
   @key {__MODULE__, :index}
+  @unwarned_key {__MODULE__, :unwarned}
   @sources %{
     "jabbithole" => :jabbithole,
     "ours" => :ours,
@@ -51,6 +55,23 @@ defmodule BezgelorData.CreatureAbilities do
   end
 
   def spell_ids(_creature_id), do: []
+
+  @doc "The listed abilities a creature casts although they hit as their telegraph appears (a record's `unwarned`)."
+  @spec unwarned(term()) :: [pos_integer()]
+  def unwarned(creature_id) do
+    index =
+      case :persistent_term.get(@unwarned_key, nil) do
+        nil ->
+          index = build_unwarned(DataDir.resolve(@file_name))
+          :persistent_term.put(@unwarned_key, index)
+          index
+
+        index ->
+          index
+      end
+
+    Map.get(index, creature_id, [])
+  end
 
   @doc "Where a creature's list came from (`t:source/0`), or nil."
   @spec source(term()) :: source() | nil
@@ -93,6 +114,7 @@ defmodule BezgelorData.CreatureAbilities do
   @spec reload() :: :ok
   def reload do
     :persistent_term.erase(@key)
+    :persistent_term.erase(@unwarned_key)
     :ok
   end
 
@@ -114,6 +136,14 @@ defmodule BezgelorData.CreatureAbilities do
           creature_id != nil,
           into: %{},
           do: {creature_id, {Map.get(@sources, rec["source"], :designed), spell4_ids(abilities)}}
+    else
+      _ -> %{}
+    end
+  end
+
+  defp build_unwarned(path) do
+    with {:ok, %{"creatures" => creatures}} when is_map(creatures) <- read_json(path) do
+      for {id, %{"unwarned" => [_ | _] = spells}} <- creatures, into: %{}, do: {to_id(id), spell4_ids(spells)}
     else
       _ -> %{}
     end

@@ -3638,6 +3638,8 @@ Within each area the most gameplay-relevant entries come first.
   spell with no telegraph in its chain is not an area to step out of and is
   cast. A multiphase spell's phases run from the start of the cast in this
   server, whatever its cast time, so some with a cast bar are held too.
+  A spell a recording shows the creature cast is not held: its record in `creature_abilities.json` names it
+  (`unwarned`; the first is the Chemically Infused Embryo's Ethereal Emission, 2026-12-25).
   Status: designed.
 
 ## Hazards
@@ -8360,6 +8362,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     who loses nothing by it: reference (which of the two is the first in range: designed). The other attackers of the
     first three waves only bite. The defenders cry out three times, as a cone or the strip lands, and at no bite.
   Where: `designed_quest_holdouts.json`. Status: guess (the guesses), the rest from the client and the recording.
+- **Quest holdout "Experiment Extermination" (2026-12-25, #3247):** the only step of 8914 (16011, event 553, Wilderrun)
+  runs as the quest holdouts above. Inspecting the Animal Carcass (49616) did nothing until then.
+  - From the client: the kind, the first wave's delay (1.5 s), the time between waves (90 s), the limit (360 s), the number
+    of waves, the attackers' rows ("Q8914"), and the 2 s of the inspecting: reference.
+  - From a recording ([Kirsti, 2015](https://www.youtube.com/watch?v=ARysIPJ9RPw&t=1516), read at 1 to 8 frames a second):
+    inspecting the carcass starts it; two Lab Slank Specimens, two more after 15 s, two more after 30 s; two Chemically
+    Infused Embryos, a Slank after 15 s, a Slank after 30 s; the Failed Experiment, with "BOSS!" in the window, and two
+    Slanks after 12 s; the next wave 8 s after a wave is dead; the Failed Experiment's death is the victory, and the two
+    Slanks still alive are gone with it (a wave's `boss`): reference.
+  - The Failed Experiment casts "Q8914 - Modify Unit Size and Stats 1" and "2" (47658, 47662) on itself as its health falls
+    (a record's `at_health`): the recording shows it grow at 69 to 72 % and at 32 to 34 % of its health; that these spells
+    are the ones, and 70 and 33 % within those ranges: derived.
+  - The points are WorldLocation2 39484 to 39486, three unnamed rows round the marker, by the directions the attackers come
+    from: derived.
+  - The Embryo's and the Failed Experiment's abilities are those of their Jabbithole pages (`creature_abilities.json`):
+    reference. When they cast them is the rule for all creatures (designed), and so is that Ground Pound and Hurl Shard
+    Boulder, which hit as their telegraphs appear, are left out. The Embryo's Ethereal Emission is one of those too, but
+    the recording shows its circle, so its record names it (`unwarned`) and it is cast: reference.
+  - Not known: the event's table has three rows for the last wave as for the others, which fits a third group; it had not
+    come 25.4 s after the wave began, when the recording's holdout was won, so there is none here.
+  Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.PathHoldout` (`won_by_boss?/2`),
+  `Scripts.PathHoldout.Attacker` (`at_health`). Status: the client and the recording, derived (as listed).
 - **Who takes part in a quest holdout has "Vigor" where its record says so (`vigor`, 2026-12-23):** Spell4 33794
   "[Holdout Buff] Vigor - Heal over time", 50 health every 2 s with no end of its own, from the start (or their joining)
   to the end or their leaving. Two recordings show it: its icon (UI_ss_knckdwnsgl) comes to the player's buffs with
