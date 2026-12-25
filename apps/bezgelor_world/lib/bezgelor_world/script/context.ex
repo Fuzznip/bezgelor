@@ -300,6 +300,22 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc """
+  Has the player's use of creature unit `unit_guid` counted for a quest, in the unit's present life
+  (`BezgelorWorld.Zone.PlayerQuests.unit_recorded?/2`)? As for `path_unit_counted?/4`, an `on_activate` hook of kind
+  `:activate` sees its own use.
+  """
+  def quest_unit_counted?(%__MODULE__{z: z, now: now}, guid, unit_guid) do
+    with %{} = info <- z.player_info[guid],
+         %{entity: %{creature_id: creature_id}} = creature <-
+           Creatures.get(z.zone_creatures, unit_guid, now),
+         {_key, _period} = ref <- Creatures.unit_ref(creature, creature_id) do
+      BezgelorWorld.Zone.PlayerQuests.unit_recorded?(info, ref)
+    else
+      _ -> false
+    end
+  end
+
   # -- creatures -------------------------------------------------------------------
 
   @doc "A creature's entity view, or nil."

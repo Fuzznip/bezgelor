@@ -597,6 +597,12 @@ CORRECTED_PLACES = {
                           PORTABLE_GENERATOR % 6067010, (2.657779, -0.088103, -1.570796)),
     (1061, 56100, 9177): ((4255.3784, -995.4091, -4847.8462),
                           PORTABLE_GENERATOR % 6067002, (0.747662, -0.065474, -1.570796)),
+    # "Buried Shinies! Exploding Mines!" (7149): the marker of the hand-in (WorldLocation2 27062, radius 12 m) has no facing.
+    # Jabbithole's users saw Treasure Hunter Pallavi 2 m from it, and a recording of the retail quest shows her there with
+    # Treasure Hunter Agni (`designed_scenery.json`), both facing west, the holdout's beacon on her left (#3465).
+    (1061, 34752, 7149): ((3037.5, -805.875, 4465.5),
+                          "where Jabbithole's users saw Treasure Hunter Pallavi at Infiltrator's Advance, on the terrain; she "
+                          "faces west, as in a recording of the retail quest (#3465)", 1.570796, 'reference'),
 }
 # Quest units a map script spawns, for the quest's player alone: (creature, quest) -> the reason written to `unplaced`.
 # `leave_to_scripts` takes out the ones a rule has placed.

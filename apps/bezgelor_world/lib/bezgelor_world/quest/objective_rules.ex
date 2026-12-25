@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       Soldiers 12537/21015/21016; 8565, data = 2815 with no targetGroupIdRewardPane).
     * **VirtualCollect (32)**, data a VirtualItem: progresses when the player
       activates a creature of the objective's TargetGroup, or picks up what the kill of one
-      left (`BezgelorWorld.Quest.KillDrops`). Hidden objectives count the kill itself.
+      left (`BezgelorWorld.Quest.KillDrops`). Hidden objectives count the kill itself. Digging up a
+      Dirt Pile (34794) does not count for 13216, what it uncovers does (`passed_over?/2`).
       Examples include TargetGroup 4372 (crate 12919) and TargetGroup 4985
       (Frostbite and Crystal Guardian). The virtual item itself is only a
       name and an icon (VirtualItem.tbl); nothing is put in the inventory. For the objectives
@@ -306,8 +307,17 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # Renkel's death (docs/design/designed-values.md, Quests; GitHub #1926).
   @sole_kill_units %{14_657 => 40_736}
 
+  # Units of a step's TargetGroup whose use counts nothing: what they uncover does. Objective id => creature id.
+  # "Buried Shinies! Exploding Mines!" (7149): the Dirt Pile 34794, which hides a treasure to take or a Venomtip Lootback
+  # to fight (`BezgelorWorld.Scripts.BuriedShinies`). In a retail recording the tracker stands still through the dig and
+  # rises as the treasure is taken (docs/design/designed-values.md, Quests; GitHub #3465).
+  @uncovering_units %{13_216 => 34_794}
+
   defp passed_over?(objective_id, {:kill, creature_id}),
     do: Map.get(@sole_kill_units, objective_id, creature_id) != creature_id
+
+  defp passed_over?(objective_id, {:activate, creature_id}),
+    do: Map.get(@uncovering_units, objective_id) == creature_id
 
   defp passed_over?(_objective_id, _event), do: false
 

@@ -2160,6 +2160,16 @@
      ],
      "issue": "#3327",
      "reason": "The client names the nests of Eager Egg Hunt (9304) \"Vind Eggs (1)\", \"(2)\" and \"(3)\" (Creature2 53548 to 53550); the archive's four places of the first and six of the others, taken as the second, hold the 16 eggs of 17787 (derived; docs/design/designed-values.md, Imbuements)."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@uncovering_units",
+     "ids": [
+      13216,
+      34794
+     ],
+     "issue": "#3465",
+     "reason": "For 13216 (Buried Shinies! Exploding Mines! 7149) the use of a Dirt Pile 34794, a member of the TargetGroup 8664, does not count: the treasure it uncovers does when it is taken, and the loot of the Lootback that comes out. Seen in a retail recording's tracker (docs/design/designed-values.md, Quests)."
     }
    ],
    "next_experiment": "",

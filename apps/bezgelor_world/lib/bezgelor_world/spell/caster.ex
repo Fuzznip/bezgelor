@@ -2880,6 +2880,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # of the retail servers, and the client draws it until the Finish. Held for the 2 s of its ForcedMove row, the thread
   # trailed the player through the whole flight; the flight itself does not need the cast.
   @web_slinging 61_382
+  # Land Mine Proximity (39279): the mine leaves with its DespawnUnit row, 400 ms after it goes off, but only once its
+  # cast has ended (`Zone.Instance.despawn_after_casts/4`). Held for the 2.25 s of its throw, the mine stood there
+  # unharmed after its own explosion; ended after 400 ms, the client drew no explosion. The flight does not need the
+  # cast. (Client tests, 2026-12-25.)
+  @land_mine 39_279
+  @land_mine_ms 900
   # Re-check a cast's auras this long after the latest of them should have run out, and
   # this often while one lasts until removed.
   @aura_margin 100
@@ -2894,6 +2900,7 @@ defmodule BezgelorWorld.Spell.Caster do
   """
   @spec finish_hold(map()) :: non_neg_integer()
   def finish_hold(%{id: @web_slinging}), do: 0
+  def finish_hold(%{id: @land_mine} = spell4), do: @land_mine_ms - effect_delay(spell4)
 
   def finish_hold(spell4) do
     longest =

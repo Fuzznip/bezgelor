@@ -11182,6 +11182,1081 @@
    "basis": "Researcher Anton's Field Journal (Creature2 59148, datacube volume 307), never captured. Where Jabbithole's users saw it (2383, -3996; creature 10145 on https://datacube.nexus), on the furniture where the recording shows it: Kirsti, 'Let's Play WildStar [Part 100]' (2015, https://www.youtube.com/watch?v=y8lFgsju0HY), 16:22; height and facing fitted to the recording in the client. docs/design/designed-values.md, 'Observe the Test'.",
    "provenance": "derived",
    "keep_height": true
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3062.5,
+    -806.438,
+    4502.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3064.5,
+    -799.031,
+    4432.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3072.5,
+    -802.031,
+    4407.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3078.5,
+    -799.656,
+    4430.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3079.5,
+    -808.594,
+    4502.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3088.5,
+    -806.812,
+    4486.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3092.5,
+    -800.625,
+    4442.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3100.5,
+    -801.312,
+    4453.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3102.5,
+    -800.969,
+    4462.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3106.5,
+    -807.094,
+    4409.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3106.5,
+    -802.125,
+    4452.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3107.5,
+    -809.0,
+    4372.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3109.5,
+    -807.594,
+    4382.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3109.5,
+    -803.062,
+    4446.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3110.5,
+    -803.531,
+    4438.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3114.5,
+    -803.594,
+    4476.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3116.5,
+    -804.5,
+    4445.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3118.5,
+    -806.594,
+    4426.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3118.5,
+    -805.406,
+    4488.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3125.5,
+    -805.5,
+    4494.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3130.5,
+    -806.812,
+    4453.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3134.5,
+    -804.938,
+    4498.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3138.5,
+    -803.625,
+    4487.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3141.5,
+    -808.594,
+    4388.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3141.5,
+    -807.688,
+    4455.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3141.5,
+    -804.5,
+    4500.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3144.5,
+    -809.625,
+    4432.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3146.5,
+    -806.469,
+    4478.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3152.5,
+    -809.531,
+    4405.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3153.5,
+    -807.875,
+    4475.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3158.5,
+    -809.031,
+    4454.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3159.5,
+    -806.188,
+    4489.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3162.5,
+    -809.031,
+    4405.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3162.5,
+    -808.156,
+    4481.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3164.5,
+    -810.406,
+    4445.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3170.5,
+    -808.031,
+    4487.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3174.5,
+    -810.0,
+    4479.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3176.5,
+    -813.812,
+    4448.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3181.5,
+    -811.469,
+    4476.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3181.5,
+    -809.562,
+    4485.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34807,
+   "entity_type": 0,
+   "position": [
+    3195.5,
+    -813.75,
+    4476.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24610,
+   "faction1": 218,
+   "faction2": 218,
+   "level": 42,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "scenery",
+   "basis": "Land Mine of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/12700: 93 places, whole metres with the fraction cut off; 52 of them are captured mines, this is one of the other 41). Derived: the height, the terrain's, on which every captured mine stands. Guess: that it stands there together with all the others. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34794,
+   "entity_type": 10,
+   "position": [
+    3077.5,
+    -808.25,
+    4498.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1865,
+   "display_info": 24050,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 300000,
+   "quest_id": 7149,
+   "role": "activate",
+   "basis": "Dirt Pile of the Volatile Field. Reference: the place, where Jabbithole's users saw one (https://datacube.nexus/#/creatures/9310: 19 places, whole metres with the fraction cut off; the other 18 are the captured piles). Derived: the height, the terrain's. Guess: that it stands there together with the others, and which way it faces. A recording or a capture of the whole field would settle it.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 34754,
+   "entity_type": 0,
+   "position": [
+    3039.5,
+    -806.281,
+    4467.5
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 1866,
+   "display_info": 27619,
+   "faction1": 363,
+   "faction2": 363,
+   "level": 49,
+   "respawn_time_ms": 300000,
+   "quest_id": 7152,
+   "role": "giver",
+   "basis": "Treasure Hunter Agni at Infiltrator's Advance, beside Pallavi, as a recording of the retail quest shows him after the hand-in of 7149 (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1364), where he gives These Belong in a Museum!; the place is where Jabbithole's users saw him (https://datacube.nexus/#/creatures/7821: (3039, 4467), whole metres with the fraction cut off), the height is the terrain's, the facing is read from the recording.",
+   "provenance": "reference"
   }
  ]
 }

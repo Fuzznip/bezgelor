@@ -1377,7 +1377,8 @@ Within each area the most gameplay-relevant entries come first.
   Charged Shot) waits for the window's close, and a cast waits for the casts its
   Proxy effects started (Leap's press, jump and landing end together after the
   landing). Instant hits finish at once, and so does Web Slinging (61382), whose thread the client draws until the
-  Finish ("Who is freed in An Eight-Legged Heel-Turn"). Basis:
+  Finish ("Who is freed in An Eight-Legged Heel-Turn"); Land Mine Proximity (39279) finishes 900 ms after it goes off,
+  not after the 2.25 s of its throw ("The Volatile Field"). Basis:
   the client drops a spell object only on Finish, Interrupted, the last target's
   BuffRemove, a failed CastResult or the caster's removal (no timeout); Finish
   (0x14053e1b0 reason 8) detaches the visuals without stopping them (0x14053ff40)
@@ -1598,8 +1599,8 @@ Within each area the most gameplay-relevant entries come first.
 - **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
   away (the caster backwards, others away from the caster); 9, 10 to the
   primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
-  6, 7, 11, 14, 15 are left to a player's own client (Trampolines lift any
-  player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
+  6, 7, 11, 14, 15 are left to a player's own client (Trampolines lift any player they land on), and so is a player's flight by the kind 4 row of
+  Land Mine Proximity (39279) and the kind 12 row of Snow Blast (83902); others nothing. Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
   designed (from how the tables use the kinds).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
@@ -3680,7 +3681,7 @@ Within each area the most gameplay-relevant entries come first.
   cast (reports 551, 1058, 1448). A designed list gives each one its
   spell, its reach (ground distance plus the player's hit radius, at most 3 m up
   or down) and the least time between casts. The spell is the unit's recorded
-  ability; the client tables do not say when a unit casts it.
+  ability, but for the Strainpod's, the Strain Mine's and the Land Mine's; the client tables do not say when a unit casts it.
 
   | Hazard (Creature2) | Spell4 | Reach | Every |
   |---|---|---|---|
@@ -3694,11 +3695,12 @@ Within each area the most gameplay-relevant entries come first.
   | Cactoid, Deradune (23155) | 29862 | 4 m | 8 s |
   | Cactoid, The Defile (48281) | 46676 | 4 m | 8 s |
   | Strainpod, Vitara's Refuge (39170) | 42183 | 1.5 m | 10 s |
+  | Land Mine, the Volatile Field (34807) | 39279 | 5 m | 10 s |
 
   Reach follows the spell's telegraph radius where it has one; the rest, and
   every period, are ours. The Strainpod (2026-12-13, GitHub #1955; Clearing the
   Air 7790, the Podsweeper challenge 683, "Destroy Strainpods while avoiding
-  blasts") is the one entry whose spell is not its recorded ability: Strainpod
+  blasts") is an entry whose spell is not its recorded ability: Strainpod
   Proximity (42183, base 26375 named "Strainpod Proximity": 1.25 s cast, 5 m
   telegraph, damage and a knock-up, the pod despawns itself 400 ms later) is
   linked to it only by that name. Its reach is shorter than the pod's 4 m
@@ -3707,14 +3709,18 @@ Within each area the most gameplay-relevant entries come first.
   followed the player): its one telegraph (TelegraphDamage 2011, targetTypeFlags 0, no 0x1000/0x4000) is
   drawn by the client on the primary target (WildStar64.exe 0x140546e60) and placed by the server on the
   caster, and its damage and knock-up reach the player through it (Spell4Effects targetFlags 0x4). The
-  rule is general (`Zone.Hazards.at_self?/1`); no other listed spell has such a row. The cactoids' period is the Spell4 cooldown of the
+  rule is general (`Zone.Hazards.at_self?/1`); of the other listed spells only the Land Mine's (39279) has such a row, the same one. The cactoids' period is the Spell4 cooldown of the
   Defile's Spines of Shezka (8 s; the Deradune one's row says 1 s), inside the
   10 s its poison lasts, so a player who stays beside one stays poisoned. The Strain Mine (2026-12-14, GitHub #2067;
   the Demolition Expert challenge 658 of the Boiling Cauldron, "Set off Strain Mines without getting hit") is an
   entry whose spell is not its recorded ability: Strain Mine - C658 (41567, base 25763 named "Strain Mine": 2 s
   cast, 15 m telegraph, 34% damage to the players in it, 200% of the mine's own health to the mine) is linked to
   it by that name and the challenge's. Its 3 m reach is ours: the player sets the mine off and has the cast's 2 s
-  to leave the circle. The Exile Mine (24251) has no trigger: one would also
+  to leave the circle. The Land Mine of the Volatile Field (2026-12-25, GitHub #3465; "Buried Shinies! Exploding
+  Mines!") has its spell by name: its archived page (https://datacube.nexus/#/creatures/12700) lists Land Mine Proximity,
+  and of the two Spell4 rows whose base has that name (38756 with a 2 s cast, 39279 with 1.25 s) a retail recording
+  (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1194) shows the 1.25 s and the throw of 39279. Its reach is the
+  circle's 5 m: in the recording it goes off as a player comes within about that. The Exile Mine (24251) has no trigger: one would also
   catch the player disarming it. Where: `Zone.Hazards`; checked by
   `test/bezgelor_world/zone/hazards_test.exs`. Status: designed.
 
@@ -6033,6 +6039,33 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   reach, 4 m past its hit radius) secures it, once per point. The seventh and eighth entries of the list. In the Flank
   Tank this is what recordings show (the next entry); that a point also counts on foot is ours.
   Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed (on foot), client check pending.
+- **The Volatile Field (7149 "Buried Shinies! Exploding Mines!", both factions; GitHub #3465).** Evidence: a retail
+  recording of the whole quest (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1155, 2015).
+  - **What a dig uncovers.** A Dirt Pile (34794) counts nothing itself. As its 2 s dig ends a Darkspur Treasure (34870)
+    stands in its place, which the player takes for one piece, or a Venomtip Lootback (58268) comes out and attacks. Its
+    kill leaves pieces by the general draw of `Quest.KillDrops`, which can be none (the recording's held two). The pile
+    goes 500 ms after the dig (its spell's DespawnUnit), for every player. Status: reference (what comes up, the 500 ms),
+    guess (how many pieces), designed (that the pile goes for every player).
+  - **One dig in nine brings the Lootback:** the recording's one of nine. Status: guess, from a single run.
+  - **Both are there for everybody,** no row marks them as one player's. A treasure nobody takes goes after 40 s, before
+    the pile can be back (45 s at the earliest); a Lootback nobody fights goes after 60 s. Status: designed.
+  - **101 mines and 19 piles.** The capture has 60 and 18. Jabbithole's users saw mines at 93 places, of which 52 are
+    captured ones within 1.5 m, and piles at 19, of which 18 are; the other 41 and 1 stand where they were seen, on the
+    terrain, as every captured mine does (`designed_scenery.json`). Status: reference (the places), guess (that all stand
+    at once; which way the pile faces). In the recording a run of 8 s, about 70 m, sets off six mines, one for about 120 m²
+    of ground passed; 101 mines are one for 160 m² of the field, 60 were one for 270 m².
+  - **A mine's blast.** The player is thrown up by the spell's ForcedMove row (kind 4: 5 m away, up an arc of 18 m, over
+    2.25 s), which the player's own client flies, and loses 10 % of the maximum health; the landing costs none, as in the
+    recording (`Spell.SupportEffects.thrown/2`). Status: reference. The mine leaves 900 ms after it goes off: its row says
+    400 ms, but then the client drew no explosion (client test, 2026-12-25). Status: designed.
+  - **The Lootback stands for 1 s before it fights.** In the recording the fight begins about a second after the burst
+    of sand; a fight at once also kept the client from playing the burst. Status: reference.
+  - **Treasure Hunter Agni (34754) stands beside Pallavi at Infiltrator's Advance** (`designed_scenery.json`), both facing
+    west: the recording, and the places Jabbithole's users saw them at. Status: reference.
+  - Mines and piles come back after 45 to 75 s, as every unit of their rank (`Zone.Respawn`). Status: designed.
+  - The Lootback's abilities are those its archived page lists (https://datacube.nexus/#/creatures/9351).
+  Where: `Scripts.BuriedShinies`, `Zone.Hazards`, `Quest.ObjectiveRules` (`passed_over?/2`), `Spell.SupportEffects`
+  (`lifts_player?/5`), `Spell.Caster.finish_hold/1`, `creature_abilities.json`.
 - **Flank Tanks (7664 "Gates of Fire" Dominion, 8054 Exile; GitHub #963).** Evidence: three recordings of the whole quest,
   two of the Dominion's (2017, https://www.youtube.com/watch?v=KAH4XsSM9j0&t=520; 2018,
   https://www.youtube.com/watch?v=nKEc9a2ni2E&t=775) and one of the Exiles' (2015,
@@ -6507,7 +6540,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (see Groups). Status: NF-default.
 - **VirtualCollect** advances on activating a creature of its TargetGroup, or on
   picking up what the kill of one left, or for a hidden step at the kill ("A kill
-  leaves a collecting step's item as loot" below); TargetGroup type 11 (a group of groups) is expanded recursively;
+  leaves a collecting step's item as loot" below), but not on the use of a Dirt Pile for 13216 (7149,
+  `ObjectiveRules.passed_over?/2`); TargetGroup type 11 (a group of groups) is expanded recursively;
   EnterZone also credits a zone's parents. Where: `quest/relations.ex`,
   `quest/objective_rules.ex`. Status: designed (NF caches only type 1).
   A VirtualCollect with no TargetGroup names where its virtual item comes from
