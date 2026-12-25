@@ -36,8 +36,8 @@ defmodule BezgelorWorld.Scripts.CaptivePell do
   defmodule Taken do
     @moduledoc """
     Tells the captive that a player beside the cage took "Pell Interrogation". The quest has no steps, so it goes into
-    the log as achieved. Coming into the world with the quest in the log is told the same way, so only a player within
-    reach of the cage counts.
+    the log as achieved. It can be taken away from the cage too, from a group member who shares it: only a player within
+    reach of the captive counts.
     """
     use BezgelorWorld.Script, quest: 5500
 
@@ -51,7 +51,8 @@ defmodule BezgelorWorld.Scripts.CaptivePell do
     @impl true
     def on_quest_state_change(%{guid: player}, _quest, @achieved, nil, ctx) do
       with %{position: at} <- Context.player(ctx, player),
-           true <- Enum.any?(Context.creatures_in_range(ctx, at, @reach), &(&1.creature_id == @captive)) do
+           true <-
+             Enum.any?(Context.creatures_in_range(ctx, at, @reach), &(&1.creature_id == @captive)) do
         [{:signal, {:creature_id, @captive}, :taken, nil}]
       else
         _ -> :ok

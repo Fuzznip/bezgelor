@@ -124,8 +124,14 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
     Instance.quest_accept(zone, guid, @quest)
     assert await_line(captive) in CaptivePell.lines()
 
-    # Who comes in with the quest in the log, out of the cage's reach.
-    player(zone, [{@taken_away, :completed}, {@quest, :achieved}])
+    # The zone lets the quest be taken from farther off too (a group member's share has no place at all).
+    far = character([{@taken_away, :completed}])
+    guid = enter(zone, connection(), id: far, position: @reporter, character: [level: 19])
+    Instance.quest_accept(zone, guid, @quest)
+
+    assert eventually(fn -> state(far) == QuestLog.state(:achieved) end, 5_000),
+           inspect(state(far))
+
     refute_receive {:sent, :server_story_text_unit, _, _}, 1_000
   end
 
@@ -147,7 +153,8 @@ defmodule BezgelorWorld.Quest.PellInterrogationTest do
   # The captive's id, its own timer held: it speaks when the test has it speak.
   defp quiet(zone) do
     %{id: script} = script(zone, "CaptivePell")
-    hold_timers(zone, script)
+    # (0: also one that is about to fire)
+    hold_timers(zone, script, 0)
     [%{entity: %{guid: captive}}] = units(zone, @captive)
     captive
   end
