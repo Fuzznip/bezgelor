@@ -6843,8 +6843,8 @@ defmodule BezgelorWorld.Spell.Caster do
   defp transference_delay(_effect, _spell4, _caster), do: nil
 
   # The share of a DistributedDamage row's damage each of the `hit` units takes: an even one, but no more than
-  # dataBits03 (a float; Tier 8 Rive's 0.7: "each target will take no more than 70% of the total damage"). What
-  # the cap leaves over is dealt to nobody. 1.0 and more caps nothing, nor does a row without one.
+  # dataBits03 (a float; 0.7 for Tier 8 Rive, as text 767235 says). What the cap leaves over is dealt to
+  # nobody. 1.0 and more caps nothing, nor does a row without one.
   defp distributed_share(effect, hit) do
     even = 1 / max(hit, 1)
     cap = SupportEffects.bits_to_float(Map.get(effect, :dataBits03))

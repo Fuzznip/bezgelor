@@ -111,8 +111,8 @@ defmodule BezgelorWorld.Spell.DistributedDamageTest do
     end
   end
 
-  # dataBits03 is the most of the total one unit takes. Text of Rive's Tier 8 (row 230673, 0.7): "each target will
-  # take no more than $(eff=230673.data03pct) of the total damage"; text 569619 says the same of row 221158 (0.2).
+  # dataBits03 is the most of the total one unit takes: text 767235 for Rive's Tier 8 (row 230673, 0.7), text
+  # 569619 for row 221158 (0.2).
   describe "the most one unit takes (dataBits03)" do
     @distributed_damage 0x21
     @rive 88_012
@@ -164,7 +164,7 @@ defmodule BezgelorWorld.Spell.DistributedDamageTest do
     end
 
     test "a cap under an even share holds for each of several targets" do
-      # Row 221158: "Each foe can only take up to 20% of the total damage".
+      # Row 221158: at most 20 % for each foe (text 569619).
       for count <- 1..5, do: assert_share(83_670, count, 0.2)
     end
 
