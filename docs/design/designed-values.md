@@ -12752,15 +12752,15 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
-- **Objective teleports: the Air Vent of the Cassian wreck** (2026-12-20, player report 3344; corrected 2026-12-25, report
-  3720): the exit of the Explorer door at the Ancient Crash Site, Wilderrun (Creature2 49609, yes/no spell 52020 "leave
-  wreckage", Activate only), puts anyone at WorldLocation2 22616, on the open ground under the wreck. No row names the way
-  out. 22616 is the last of five markers made one after the other for that door (22611 the crash site as an area, 22612 the
-  entrance, 22614 and 22615 in the inner zone 2702), and no table refers to it; that it is the vent's exit is our
-  reading. Until 2026-12-25 it was 22612, the marker PathExplorerDoorEntrance 69 names: that is the ledge of the Door
-  Cutter Controls inside the hull, and players stayed shut in. Measured against the client's own floors and walls,
-  a player walks from 22616 out into the crash site. Status: guess (the marker), derived (that it lies outside), client
-  check pending.
+- **Objective teleports: the Air Vent of the Cassian wreck** (2026-12-20, player report 3344; corrected 2026-12-25, reports
+  3720 and 3932): the exit of the Explorer door at the Ancient Crash Site, Wilderrun (Creature2 49609, yes/no spell 52020
+  "leave wreckage", Activate only), puts anyone at WorldLocation2 22616, on the ground outside, about 25 m lower than the
+  vent room. No row names the way out. 22616 is the last of five markers with neighbouring ids for that door (22611 the
+  crash site as an area, 22612 the entrance, 22614 and 22615 in the inner zone 2702), and no table refers to it; that it is
+  the vent's exit is our reading. Until 2026-12-25 it was 22612, the marker PathExplorerDoorEntrance 69 names: that is the
+  ledge of the Door Cutter Controls inside the hull, and players stayed shut in. Measured against the client's own floors
+  and walls, a player walks from 22616 out into the crash site. Status: guess (the marker), derived (that it lies outside),
+  client check pending.
 - **Objective teleports: the move waits for the client** (2026-12-03, retest r11 F9 and the test server's log): a
   teleport that lands inside a walk-in step's area completes the step on arrival; the step's move followed 30 ms
   later, while the client was still behind the first teleport's loading screen, and its position came back from the
