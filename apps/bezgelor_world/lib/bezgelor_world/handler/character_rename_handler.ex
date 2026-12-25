@@ -138,7 +138,7 @@ defmodule BezgelorWorld.Handler.CharacterRenameHandler do
     {:reply_multi_world_encrypted,
      [
        {:server_account_currency_set,
-        encode(ServerAccountCurrencySet, Currencies.list_packet(account_id))},
+        encode(ServerAccountCurrencySet, Currencies.snapshot(account_id))},
        {:server_character_rename_result, encode(ServerCharacterRenameResult, result)}
      ], state}
   end
