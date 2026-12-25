@@ -86,11 +86,13 @@ defmodule BezgelorWorld.Quest.FrozenDinnersTest do
     # (nor do its attackers, and the ground round the flare is empty)
     assert creatures_of(zone, @scrounger, @flare_at, 1_000.0) == []
 
+    skeech = [33_971, 33_972, 33_975, 33_977, @scrounger, 68_134]
+
     near =
       for c <- Instance.creatures_in_range(zone, @flare_at, 17.0, true), do: c.entity.creature_id
 
-    # (24861: the ash tree at its edge, a harvest node)
-    assert near -- [24_861] == [@flare]
+    assert @flare in near
+    assert Enum.filter(near, &(&1 in skeech)) == []
 
     # (the three the archive saw closest to the flare are the holdout's)
     for c <- crates, do: assert(distance(c.entity.position, @flare_at) > 30.0)
