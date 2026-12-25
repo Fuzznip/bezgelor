@@ -32,6 +32,7 @@ defmodule BezgelorWorld.Spell.RunningOnEmptyZoneTest do
   @shield_surge 16_757
   @crisis_wave 25_579
   @rejuvenator 24_867
+  @recharge 42_596
   @spells %{@shield_surge => 30_354, @crisis_wave => 41_382, @rejuvenator => 40_653}
 
   @actuator 18
@@ -172,6 +173,27 @@ defmodule BezgelorWorld.Spell.RunningOnEmptyZoneTest do
 
         refute press(ctx, base, n + 10), "#{base} was cast again on its cooldown"
       end
+    end
+
+    # Recharge takes its Actuators with an effect row (228362: vital 18, -4), not with a cost.
+    test "a Recharge that takes the last Actuators starts it too", ctx do
+      amps(ctx, [@running_on_empty])
+      ready(ctx, 2)
+      cast(ctx.zone, ctx.guid, {:spell4, @recharge}, ctx.guid)
+
+      eventually(
+        fn -> has?(ctx, @buff) end,
+        8_000,
+        "no #{@buff} after Recharge took the last Actuators"
+      )
+
+      assert info(ctx).vitals[@actuators] == 0
+
+      ready(ctx, 0)
+      free = press(ctx, @shield_surge, 2)
+      assert free, "Shield Surge was refused at 0 Actuators"
+      assert actuators(free) == 0
+      assert free.spell4.cooldown == 5_000
     end
 
     test "an Actuator back ends it: cost again, no cooldown", ctx do

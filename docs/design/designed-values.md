@@ -516,7 +516,7 @@ Within each area the most gameplay-relevant entries come first.
   Mortar Strike is cast ("Mortar Strike spends Overcharge", below). The Medic's Running on Empty (AMP 654) runs its five rows
   (the Actuator costs of Shield Surge, Crisis Wave and Rejuvenator, and the 5 s cooldowns of the first
   two) while Actuators are at 0 (prerequisite 38658); its proc on trigger 103 starts them when a paid
-  cost takes the last Actuator. Nano Field's and Barrier's rows keep their own handling; Barrier's
+  cost or Recharge takes the last Actuator. Nano Field's and Barrier's rows keep their own handling; Barrier's
   free Crisis Wave takes Running on Empty's cooldown at 0 Actuators, as the client folds every row.
   ModifySpellEffect (type 56) through `Spell4EffectModification` folds the same way (delta
   0x1403d6f20, rebuild 0x1403d4910) on the effect rows its row selects (0x1405d8ea1: dataBits00 an
