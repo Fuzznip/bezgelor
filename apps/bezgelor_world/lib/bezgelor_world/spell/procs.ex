@@ -566,7 +566,8 @@ defmodule BezgelorWorld.Spell.Procs do
   # technology damage to enemies within 10m" (text 702684), and Protective Discharge (82325), "... restore ... health to
   # yourself and allies within 10m" (702687)
   @shield_depleted_amps [57_191, 82_323, 82_325]
-  # Trigger 103 (the holder spent its class resource; fired for a paid Actuator cost, `Zone.Instance`).
+  # Trigger 103 (the holder spent its class resource; fired for a paid Actuator cost and for Recharge's own drain,
+  # `Zone.Instance`).
   # Medic, Core Damage: "Consuming an Actuator grants an Empower for 5s ... Stacks ? times" (row 147248)
   @actuators_consumed_amps [58_882]
   # Trigger 2 (the holder, or its pet, killed a player; a duel's defeat is none).

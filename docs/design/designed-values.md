@@ -1575,6 +1575,15 @@ Within each area the most gameplay-relevant entries come first.
   trigger-10 switch and does not repeat when the row's one-second window
   elapses. Where: `spell/caster.ex`, `zone/instance.ex` and `spell/procs.ex`.
   Status: designed (the debit event interprets client spell and tooltip data).
+- **Recharge consumes Actuators for Core Damage.** Recharge takes its
+  Actuators with a VitalModifier row (228362 and its tiers' 228397-228404:
+  vital 18, -4), not with a cost. Its tooltip (text 383170) says "Consumes up
+  to 4 Actuators", Core Damage's (532974) "Consuming an Actuator grants an
+  Empower", so the drain fires proc trigger 103 as a paid cost does, when there
+  was an Actuator to take. One cast gives one stack however many it takes, as
+  for a cost of two: whether each Actuator counted is not
+  known. It does not ask for Fissure's refund. Where: `spell/caster.ex`
+  `actuator_drain_action/3` and `zone/instance.ex`. Status: derived (the event), designed (one stack a cast).
 - **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
   away (the caster backwards, others away from the caster); 9, 10 to the
   primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
