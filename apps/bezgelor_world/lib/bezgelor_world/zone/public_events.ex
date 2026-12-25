@@ -599,7 +599,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       # (the definition's radius where it gives one, `radii`)
       r = radii[oid] || max(wl_radius || 0.0, 5.0)
 
-      # An `enter` objective of `enter_zones` is also done by a member inside that WorldZone (as its client last reported it).
+      # For an `enter` objective of `enter_zones` a member inside that WorldZone (as its client last reported it) is there too.
       zone = if oid in enter, do: enter_zones[oid]
 
       {oid,
