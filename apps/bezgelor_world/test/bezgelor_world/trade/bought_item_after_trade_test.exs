@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Trade.BoughtItemAfterTradeTest do
     @opts [write_behind: write_behind]
 
     test "the buyer moves, spends from and deletes it (#{inspect(@opts)})", %{buyer: buyer, stack: stack} do
+      assert WriteBehind.enabled?()
       model = Inventory.load(buyer.id)
       item = Inventory.get_item(model, @bag, 0)
       assert {:ok, _} = model |> Inventory.move(item, {@bag, 7}) |> Inventory.commit(@opts)

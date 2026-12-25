@@ -34,7 +34,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
 
   `reconcile/2` brings the props in line with the decor after any change; it
   walks the residence's decor once and only touches the creatures that differ
-  (state: `state.housing.props`, decor id => `%{guid, creature_id, position, yaw, display_info, scale, visuals}`).
+  (state: `state.housing.props`, decor id => its row of `wanted/1` and the unit's `guid`).
   """
 
   alias BezgelorData.Housing, as: Data
@@ -167,7 +167,7 @@ defmodule BezgelorWorld.Zone.HousingProps do
       {{:ok, guid}, cs} ->
         cs = if dummy?, do: cs, else: Creatures.update(cs, guid, &passive/1)
         cs = if w.used_as == :switch, do: Creatures.update(cs, guid, &Map.put(&1, :door_open, w[:on] == true)), else: cs
-        props = Map.put(state.housing.props, decor_id, Map.put(w, :guid, guid))
+        props = Map.put(state.housing.props, decor_id, w |> Map.delete(:on) |> Map.put(:guid, guid))
 
         Logger.info("[Housing] decor #{decor_id} of residence #{r.id}: active prop #{creature} (unit #{guid})", residence_id: r.id)
         :telemetry.execute([:bezgelor, :housing, :active_prop], %{count: 1}, %{action: :spawn, creature_id: creature})
