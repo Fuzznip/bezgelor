@@ -7627,6 +7627,13 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp vital_modifier_stacks(_effect, _caster), do: 1
 
+  # Periodic VitalModifier rows checked to give their amount for each stack. Invigorate (70831, Tier 8
+  # Whiplash): "Regenerating 1 Suit Power every 1s per stack" (text 574709). A stack cap alone does not say so:
+  # the other rows keep one application's amount (docs/design/designed-values.md).
+  @verified_stack_vital_ticks [181_092]
+  defp vital_tick_stacks(%{effect_id: id, stacks: stacks}) when id in @verified_stack_vital_ticks, do: stacks
+  defp vital_tick_stacks(_aura), do: 1
+
   # dataBits00 is the Spell4 to cast, or with dataBits08 = 1 a Spell4Base cast at
   # the caster's tier (the Warrior auto-attack proxies Relentless Strikes, base
   # 18309, this way; read as a Spell4 id, 18309 is an unrelated Brawler stun).
@@ -8800,13 +8807,13 @@ defmodule BezgelorWorld.Spell.Caster do
       else: []
   end
 
-  def periodic_tick(%{periodic: %{kind: :vital, effect: effect} = p}, victim, _opts) do
+  def periodic_tick(%{periodic: %{kind: :vital, effect: effect} = p} = aura, victim, _opts) do
     cost = Transfusion.health_cost(effect, Map.get(p, :caster))
 
     cond do
       not Map.get(victim, :alive?, true) -> []
       cost != nil -> [{:health_cost, victim.guid, cost}]
-      true -> [vital_change(victim.guid, effect, 1)]
+      true -> [vital_change(victim.guid, effect, vital_tick_stacks(aura))]
     end
   end
 

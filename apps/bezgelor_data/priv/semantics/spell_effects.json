@@ -1593,6 +1593,7 @@
         "apps/bezgelor_world/test/spell/vital_test.exs",
         "apps/bezgelor_world/test/spell/caster_test.exs",
         "apps/bezgelor_world/test/spell/kinetic_rage_stack_test.exs",
+        "apps/bezgelor_world/test/combat/whiplash_invigorate_test.exs",
         "apps/bezgelor_world/test/spell/max_health_restore_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
@@ -1610,6 +1611,13 @@
           "ids": [147780],
           "issue": "#2911",
           "reason": "Transfusion's cost has no dataBits01 or dataBits05: its amount is its parameter alone (-0.25 Support Power), the tooltip's \"Sacrifice $(spell=60902.lasData00sdmg) health\". The other rows with parameters are not read this way without evidence for theirs."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+          "match": "@verified_stack_vital_ticks",
+          "ids": [181092],
+          "issue": "#2911",
+          "reason": "Text 574709 gives Invigorate's (70831) Suit Power per tick \"per stack\". The other periodic rows with a stack cap above 1 keep one application's amount."
         }
       ],
       "next_experiment": "Read the 1004 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
