@@ -16250,6 +16250,23 @@ are not listed.
   NF writes 64) tells the client. Display infos are the first display-group
   entry (`tools/housing/generate_props.py`). Where:
   `Zone.HousingProps`, `Housing.Props`. Status: designed; client check.
+- **Decor that is used itself: seats are sat on, lamps, gates, cages and screens
+  switch.** Which: decor drawn by its own model whose creature has `activationFlags`
+  0x400 without 0x4 (the house doors). With 0x200000 it is a seat (51 decor); with no
+  activate spell or the generic one (Spell4 1817) it switches (113 decor). The three
+  with a spell of their own (Shade Trap 1807, Smoldering Doll 1819, Redmoon Terror
+  teleporter 3415) keep to that spell. The unit of such a decor is created as a Simple
+  unit bound to the decor (`active_prop_id` its decor id, `socket_id` the WorldSocket of
+  the property's plot 0), so that it has the decor's seat and states. Basis: derived. The models
+  of all 51 seats have a seat attachment and those of 102 of the 113 have the
+  animations of State0 and State1 (client files); the 600 captured chairs of the world
+  are Simple units bound to a prop of the map. There is no capture of a home's decor.
+  **Our choices:** a use changes State0 to State1 and the next one back, for everyone in
+  the home, whoever uses it; a decor just placed is in State0; it keeps its state when it
+  is moved or turned, and is in State0 again when the home's zone has been stopped; the
+  eleven without both animations are switched too, which their models may not show. Where:
+  `Housing.Props.used_as/1`, `Zone.HousingProps`. Status: designed; a sofa (168), a lamp (67),
+  a gate (837) and a cage (1469) used in a client, the others not.
 - **The exit teleporter is Creature2 6153 "Exit Teleporter", activated like any
   unit with the Activate spell (Spell4 1817), standing at WorldLocation2 20537**
   in every residence. Basis: the client table names the creature and its
