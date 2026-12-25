@@ -12318,6 +12318,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   units at the landing are all accepted by the client's parser (client oracle). The cause is not proven: the
   entries of 67490 and of its way back (46185, 46182 before 2026-12-06) carry `world_change: true`, so the move takes the full world
   change as the other ships do. Remove the flag if a client test shows the crash with it.
+- **Where the portals of the housing Biome plugs land** (2026-12-24). The portals (24 Creature2, `biome_portals` of
+  `transport_ships.json`) are InstancePortal units like the capitals' ships: their rows name no map and their spells
+  move nobody. **One rule for all:** a portal lands where the game already sends a player of that faction on the trip
+  to that place: the arrival of the capital's ship there (Whitevale, Farside, Wilderrun, Malgrave, Grimvault, Northern
+  Wastes, Crimson Badlands, Arcterra), else that of the client's own travel spell (Algoroc, Celestion, Deradune,
+  Ellevar, Auroria), else the place its job posting or travel quest names (Galeras: Tempest Refuge; Halon Ring:
+  Graylight; Star-Comm Basin: the Auxiliary Control Hub, on the platform above the quests' marker). Everstar Grove
+  lands at the arrival of a new character, as the entries for the other starting zones. The level is the client's: the
+  portal row's, or the one its unit is lit at (56515, which has no row). **Chosen:** the rule, and that a player under
+  the level is refused with the message of an instance portal used too early. Each entry says its basis. Where:
+  `BezgelorWorld.TransportShips.biome_portal/1`, `Instances.portal/1`, `Instances.Rules.travel_levels/2`. Status:
+  derived; guess for Galeras, Halon Ring and Star-Comm Basin. Whitevale, Deradune, Everstar
+  Grove, Halon Ring and Arcterra tried in a client (2026-12-25), the others not.
 - **Objective teleports: the Control Room under the Exanite Resonance Tower, "The Game's Afoot" (9179, 9185) and
   "Endgame" (9180, 9186)** (2026-12-20, #2742, a player report: nothing happens where the map sends you for "Locate
   Stephanus the Traitor"). The step's `data` (17874: 8701) named a placeholder creature, which stood at the marker and
@@ -15544,7 +15557,7 @@ Challenges (`BezgelorWorld.Challenge`, `Zone.PlayerChallenges`); research doc
 - `General (2) with target 0 counts reaching worldLocation2IdIndicator (within its radius, at least 6 units)` — races and vistas ("Reach the top ... before time runs out") — `Challenge:@reach_radius` — designed
 - `General (2) with target 0 whose area has challenge NPCs counts touching them instead (Flitterfly Chaser, 410)` — the challenge NPCs are the Creature2 rows whose description reads "CHnnn ... Challenge NPC" (derived from the client data; only 410 has any: 28977 "CH410 - Everstar Butterfly - Challenge NPC", 129 spawns in world 990); tier 6 (ChallengeTier 929) and achievement 3505 "Flitter Flyin'" (type 12, value 6) agree. A catch is coming within 3.5 units (3D) of a flitterfly: it gives the Butterfly Buff (Spell4 50157, refreshed), counts one, starts the unlocked challenge anywhere in its area (no start place needed), steps 3505 (`{:scripted_step, id}`) and hides that flitterfly from the catcher for 5 minutes; reaching the indicator no longer counts — `Scripts.EverstarFlitterfly` (`catch_range/0`, `back_ms/0`, `buff/0`), `Challenge.touch_creatures/1`, `ScriptedAwards.for_touch/1` — designed (range, hide time), derived (the NPCs, buff, tier, achievement) (2026-12-04)
 - `Xenobite Egg Smasher (107): walking over an egg smashes it` — a Combat challenge (TargetGroup 1854 = Xenobite Egg 12836, ChallengeTier 158: ten) that counts kills, and nothing broke the eggs: no activate spell, and players walk over them (a community tester, 2026-12-11, retail). A living player who comes within 2 m of a living egg kills it, credited to that player (the kill path, so the challenge counts and starts it); it comes back after its spawn's respawn time (300 s) — `Scripts.ColdburrowXenobiteEggs` (`smash_range/0`) — designed (the range; 2 m covers a player running past at 7 m/s between two 250 ms creature ticks) (2026-12-11)
-- `General (2) with target 0 and a reward pane counts the uses of the pane's units (13 challenges: Frantic Field Medicine 112, Minefield Mayhem 114, Explosive Beginnings 302, Stinger Extraction 359, Tunnel Vision 472, Webwood Cocktail Party 516, Burn the Bodies 522, Picking the Desert Rose 552, Where There's Smoke 581, Garr Egg Squish 664, Spider Egg Poacher 986, It Looked Back! 1090, The Price of Clean Energy 1114)` — the client names nothing to count (target 0) but its targetGroupIdRewardPane lists the units the progress text names, as for Item and Collect challenges; Not when the challenge is time-tiered (Pulp-Gulp Guzzler 666) or its first tier is 0 (743, 753, 1078): they keep the indicator. Using a pane unit counts, reaching the indicator does not — `Challenge` (`pane_counts?/1`) — derived (2026-12-05)
+- `General (2) with target 0 and a reward pane counts the uses of the pane's units (12 challenges: Frantic Field Medicine 112, Minefield Mayhem 114, Explosive Beginnings 302, Stinger Extraction 359, Tunnel Vision 472, Webwood Cocktail Party 516, Burn the Bodies 522, Picking the Desert Rose 552, Where There's Smoke 581, Garr Egg Squish 664, Spider Egg Poacher 986, It Looked Back! 1090)` — the client names nothing to count (target 0) but its targetGroupIdRewardPane lists the units the progress text names, as for Item and Collect challenges; Not when the challenge is time-tiered (Pulp-Gulp Guzzler 666) or its first tier is 0 (743, 753, 1078): they keep the indicator. Nor The Price of Clean Energy 1114, whose script counts the waste brought to its intake. Using a pane unit counts, reaching the indicator does not — `Challenge` (`pane_counts?/1`) — derived (2026-12-05)
 - `General (2) whose row names nothing to count (no reward pane; target 0, or a number that is no creature list and no unit's activate spell) counts the uses of the units labelled with it: the Creature2 rows whose description reads "CHnnn" or "Challenge nnn" and whose activate spell has a DespawnUnit effect (Spell4Effects 97), and any unit with the same name and activate spell` — seven challenges with a count as first tier (not time-tiered): Green Thumb 185, Hot Hand 467, Dig Site Security 504, Lowland Lavender Eggs 505, Capital Trash 710, Hot Feet 952 and 954. GitHub #2329: 504's target 3513 is a TargetGroup of two Pell factions and an unused Esper spell, so its lights (33146 "Dominion Bio-Mech Security - Challenge 504", 14 spawns, tiers 4 and 8) counted nothing; the other six have target 0 and were completed by reaching the indicator, which they no longer are. Retail recordings show the count: 504 starts at 0/4, 467, 505 and 710 at 1/6 and 185 at 1/4 on the first use. The DespawnUnit condition keeps out the beacons and people that start a challenge. The "Bad Vegetable" units of 185 (21186, 21188: their spell 39920 poisons) do not count. 952 and 954 share the Fire Mote 45263, the one the world data has in both halls. Not covered, as their units are not used: Larallen Lake Currents 494 (swum through) and Getting into the Flow 496 (its crystals 32188 have no spawn), which have the same target 3513 — `Challenge.labelled_creatures/1` — derived (the labels, the recordings), designed (the shared Fire Mote) (2026-12-15)
 - `Chasing Fireflies (493) counts the Fireflies (30974) the player jumps through` — a General (2) challenge with target 0, no reward pane and a first tier of 6, "Collect Fireflies near Celestial Falls", so it was completed by reaching its indicator. Its unit's label names the quest of the same place ("Q6680 - Fireflies ... (Quest Target)"), not the challenge, so the rule above does not find it. Recordings show the first swarm start it at 1/6 with 5:00 on the clock (links in `designed_challenge_durations.json`; also, uploaded before the launch, https://www.youtube.com/watch?v=WsK4_CD6v_A&t=110). Reaching the indicator no longer counts — `Challenge:@designed_units`, `Zone.Instance` (`launched_by_spout/3`) — derived (the unit), 2026-12-22, #1451
 - `The same rule (a General challenge whose row names nothing to count counts the units labelled with it) also reads a label "Cnnn" or the challenge's name, and also takes a unit whose use does not take it away, when the challenge has no flag 0x04 and either the client offers the unit for the challenge (its Creature2 prerequisiteIdAnimState reads PrerequisiteType 69 "challenge is active" of it) or the label calls it a target` — six more challenges, which were completed by standing at their indicator: Defusing the Situation 236 (Sunderstone Proximity Mine 23151, "Ch236 - Quest Target"), Veggie Delight 294 (Sallec Radish 25444 and Sallec Carrot 25445, prerequisite 22390), Speeder Beater 424 (Darkspur Speeder 29638, prerequisite 10368), Shifting Priorities 437 (Eldan Relay 29893, prerequisite 22392), Here Comes the Boom 490 (Mining Burrow 32060, prerequisite 11654) and Waterlogged 603 (Shipwrecked Victims 36879, 36888 to 36890; 31 of 36879 stand in world 2997). The flag condition keeps out the beacons of 183 and 433, which start a challenge; the bottle 31482 that begins What's on Tap? 460 has neither the prerequisite nor the word. The plagued vegetables of 294 (25447, 25448) do not count ("Gather good Veggies"). Not enforced: "without taking any damage from the blast" (236) — `Challenge.labelled_creatures/1`, `counted_unit?/2` — derived (2026-12-22)
@@ -16085,10 +16098,11 @@ are not listed.
   `Zone.HousingHooks.house_replaced/4`, `Zone.HousingDoors.put_out/2`. Status:
   designed.
 - **A player who falls below every house is put back at the house's outside door**
-  (the residence's entrance when the door is not known): below a height of -1050,
+  (the residence's entrance when the door is not known): below a height of -1100,
   once in 5 s. Basis: the lowest interior model of a house on offer reaches down to
-  -1009.0 (plug 534) and the plot's ground is at -714.75, so there is nothing to land on
-  below; the 5 s are the time the connection may take to move the player. No client
+  -1009.0 (plug 534), the lowest floor of a room under a plot is at about -1051 (the
+  Protostar Mini-House's, plug 545; the height was -1050 before its room could be entered)
+  and the plot's ground is at -714.75, so there is nothing to land on below; the 5 s are the time the connection may take to move the player. No client
   or retail source for the rescue. Where: `Housing.Doors.below_houses?/1`,
   `Zone.HousingDoors.moved/3`. Status: designed (#1828).
 - **Neighbours are mutual**: an accepted invite links both residences, an
@@ -16507,6 +16521,82 @@ are not listed.
   2592), in turn. Analyzing a fragment whispers its line, and the notes are a paper panel for 20 s. Where:
   `tools/designed_spawns/generate.py` (`CACHE_CLUES`), `Scripts.TechCacheClues`. Status: reference (the units, the texts,
   the codes); guess (the places, how a text is shown, which fragment has which line).
+- **The Biome plugs' portals** (17 plugs, Ellevar 354 to Arcterra 546): each stands the portal to the place it is made
+  after, one unit for each faction where the client has two, and the server shows a unit of one faction to that faction
+  only. Where they land is under "Transport ships". The places along x and z of 14 are those an archived fan database
+  recorded in the original game, to the metre (`docs/research/2026-12-24-housing-biome-portals-and-interiors.md`).
+  **Chosen:** the place within the recorded metre, Grimvault's between the two factions' records 2 m apart, the heights
+  (the ground or the rock of the cell at that place), the facing (the middle of the plot), and the places of the three
+  without a record: Everstar Grove (506), Halon Ring (358) and Arcterra (546), on open ground of their cells. Where:
+  `Housing.Plugs` (`@biome_portals`). Status: reference (14 places), designed (the rest); those of Whitevale, Deradune,
+  Everstar Grove, Halon Ring and Arcterra seen in a client (2026-12-25), the others not.
+- **The rooms under the Protostar Mini-House (plug 545), the Underground Casino (561) and the Ominous Cellar (564)**: the
+  plugs' cells draw a room about 335 m under the plot, and the client has a pair of units for each (72032 and 72033,
+  75294 and 75295, 75513 and 75514) whose use is a plain activation. No client data says where they lead. **Chosen:**
+  using one takes the player to the other, in the same zone; the units stand before the door or the hatch, or on the
+  teleporter, that the cell draws, as the invisible man (twice the size for 72032 and 75513, whose use has no range of
+  its own); the player arrives beside the other unit with their back to it, in the cellar at the foot of the stairs;
+  anyone on the plot may enter; whoever is in the room when the plug goes (removed, replaced, out of upkeep) is put at
+  the residence's entrance. A new house does not put out who is in such a room. Where: `Housing.Plugs.room/2`,
+  `Zone.HousingRooms`. Status: designed; the three tried in a client (2026-12-25).
+- **Eldan Statue and Warhorn (plugs 90 and 210)** (#1020; this and the next seven:
+  `docs/research/2026-12-24-housing-scenery-plugs.md`): the statue (Creature2 25233) gives one of its four blessings
+  (31164, 31239, 31242, 31249) and the horn (56144) one of its six (63540, 63541, 63543 to 63546), an hour each, to
+  whoever uses it and has none of the group on them. **Chosen:** which one is drawn at random; the statue's unit stands on
+  four sides of the statue and the horn's on three, invisible, in reach from the ground. The client offers both to the
+  residence's owner and neighbours only (Prerequisite 23816: types 182 and 186), whatever the comment on the statue's page
+  says; it knows the residence by the plot's WorldSocket, which every unit of a plug is sent with (`ServerEntityCreate`'s
+  WorldPlacement type 1, prop 0 for a unit that stands for no prop). Without the socket nobody was offered them (seen in
+  the client, 2026-12-25). Where: `Scripts.Housing.Blessings`, `Housing.Plugs.prop_units/2`, `Zone.HousingPlugs`. Status:
+  reference (the spells, one at a time, the places to the metre, who may use it); guess (the draw).
+- **Low-Grav Pad (plug 102)** (#1020): stepping on the Center Pad (Creature2 41177) or one of the three Edge Pads (41178)
+  gives Spell4 33816, "Low Grav Pad": 15 times the jump height. **Chosen:** a pad is a circle of **2.2 m**; the low
+  gravity stays over the plot (16 m to each side) at any height, and off the plot until the player is within **3 m** of
+  the pads' height again; a pad is in its working state while someone stands on it; the script looks every 250 ms, and
+  every second with nobody there. Where: `Scripts.Housing.LowGravPad`. Status: reference (the spell, the pads' places
+  to the metre, their two states); guess (the rest).
+- **Outhouse (plug 184)** (#1020): a use of the door opens the Musty Outhouse (Creature2 50397) and shows the client's bar
+  for it (Spell4 72104: Flush Toilet, Use Spray, Cancel); the toilet (50185) can be sat on. **Chosen:** the unit that is
+  used, the client's "Door" of housing (70052) before the door, as the Musty Outhouse has no activate spell and a client
+  offers nothing to press on it (seen in the client, 2026-12-25); the door shuts after **15 s** or by another use, but
+  not with a player within **2.6 m** of the middle (looked at again every **2 s**); the seat is there for the players only
+  while the door is open; the bar goes with Cancel or beyond **8 m**. Where: `Scripts.Housing.Outhouse`. Status:
+  reference (the units, the bar and its spells, the place to the metre); guess (what a use does, and the unit for it).
+- **Granok Trailer (plug 164)** (#1020): a knock at its Door Knocker (Creature2 56188). **Chosen:** all of what follows:
+  **1.2 s** later someone answers from inside with one of seven of the client's lines for Granok, never the same twice in
+  a row. Where: `Scripts.Housing.GranokTrailer`. Status: reference (the knocker, its spell, its place to the metre); guess
+  (the answer).
+- **Darkspur Floor Piano (plug 352)** (#1020): 13 keys, three Octave levers with a light each, Clear, Record and Play
+  (Creature2 42378 to 42382, 42398, 42399), and the client's 37 notes (VisualEffect 20411 to 20447). **Chosen:** a key
+  sounds as a player steps on it and again only once they have left it; the lever by the low C is the lowest octave, and
+  the middle one is on at first; a recording ends with another press, after **60 s** or **200** notes, and is kept while the
+  plug stands and the residence runs; Play plays it back from its first note, the keys with it; the notes are heard
+  **45 m** around; the script looks for steps every 100 ms. Where: `Scripts.Housing.FloorPiano`,
+  `Housing.Plugs.piano_keys/0`. Status: reference (the units, the levers' and panels' places to the metre, the notes);
+  derived (which key is which note: the names of the keys' models and 37 = 3 x 12 + 1); guess (how it is played).
+- **Pumera Matriarch Den (plug 538)** (#1020): Fresh Meat (Creature2 71377) is taken and fed to the matriarch (71372),
+  her health is told by the client's six texts, and at the last the owner gets the achievement Den Mother (6748); the
+  ward (71607) sends the pumeras away and the lure (71608) brings them back. **Chosen:** each meal is worth one cub (71376),
+  five at most; new meat lies there **60 s** after the last was taken; the den does not get worse by itself; only the owner
+  can look after it; the residence keeps it for its plot, also while another plug stands there; every place in the den. Where:
+  `Scripts.Housing.PumeraDen`, `Zone.HousingPlugs.keep/3` (the residence's `garden` map). Status: reference (the units, the
+  spells, the texts, the achievement, the owner alone); guess (the rest).
+- **Bot Workshop (plug 266)** (#1020): the Scrapyard Workbench (Creature2 39333) gives the Spiderbot Disguise (Spell4
+  41433, 5 minutes), and the Construct AI Station (45512) its interaction (44518). **Chosen:** a success brings the Construct
+  Friendly (45538), which goes along with its player for **3 minutes**, a failure the Construct Hostile (45531), which
+  attacks them and is taken away after **1 minute**; a station has one construct out at a time; the station's place; the
+  disguise ends when its player leaves the residence. The disguise's own ends are damage (its Proc row casts "Housing -
+  Remove Disguise", 77189), a fight and its time: the client draws no buff icon for it (Spell4 uiFlags 0x2, seen in the
+  client, 2026-12-25), so its player cannot cancel it. **Chosen:** while it is worn the player has a bar with one button,
+  a cross, that casts 77189. No ActionBarShortcutSet holds that spell: set **416** stands in, whose button reads "Remove
+  the Squirg from your head!" (44749) and may be pressed under the disguise's Ability Restriction. Where:
+  `Scripts.Housing.BotWorkshop`, `Spell.AuraEffects` (`@weapon_bars`, `@bar_stand_ins`). Status: reference (the units, the
+  spells, the workbench's place to the metre); derived (friendly and hostile are the two ends of the interaction); guess
+  (the rest).
+- **Science Lab (plug 192)** (#1020): a Bubbling Liquid (Creature2 56332) at each of two beakers brings one of the three
+  "Lab Accident" transformations (Spell4 62901 to 62903, 5 minutes). **Chosen:** which one is drawn at random; it ends when its
+  player leaves the residence. Where: `Scripts.Housing.ScienceLab`. Status: reference (the units, the spells, none to who
+  has one or the Bot Workshop's disguise, the places to the metre); guess (the draw).
 - **The Wishing Well (plug 213) grants a character one wish a day, and each wish brings one of
   three things** (#1020). The client has the well (Creature2 39042, Activate 116, 10 m), its bar
   (Spell4 41219, an ActionBarSet of ActionBarShortcutSet 369: Wish for Love 41210, Riches 41214
@@ -16569,12 +16659,12 @@ are not listed.
   stored place is the one `Instances.track_return/3` saves on entering housing.
   Where: `Housing.Exit.fallback/1`, `Instances.default_return/2`. Status: guess.
 - **A plug's challenge lives on its plot** (2026-12-19, GitHub issue 1020). The 34 challenges of WorldZone 1630
-  (Housing) are no longer unlocked by entering a residence: 29 of them belong to a plug, found from the client's
+  (Housing) are no longer unlocked by entering a residence: 30 of them belong to a plug, found from the client's
   text (the plug's HousingPlugItem tooltip quotes the challenge's name, else the plug's name is the challenge's
-  `localizedTextIdLocation`; derived), and are unlocked, started and kept only on a plot where that plug is
-  finished and not decayed. Their area is the plot's WorldSocket rectangle plus a **2 m margin**, at any height
+  `localizedTextIdLocation`, else the challenge's units name the plug: 1114; derived), and are unlocked,
+  started and kept only on a plot where that plug is finished and not decayed. Their area is the plot's WorldSocket rectangle plus a **2 m margin**, at any height
   (designed; the challenge's TriggerVolume2 is a server table the client does not have). Leaving it gives the
-  usual 10 s warning, then fails the challenge. The five housing challenges with no plug (1114, 1117, 1137 and the
+  usual 10 s warning, then fails the challenge. The four housing challenges with no plug (1117, 1137 and the
   nameless 741 and 744) are unlocked nowhere. The Ice Pond's area is less than its plot (Ice Anomalies, below).
   Where: `Housing.PlugChallenges`, `Challenge.in_area?/2`, `Zone.HousingPlugs.challenges_at/2`,
   `Zone.PlayerChallenges`. Status: derived (the link), designed (the area).
@@ -17161,6 +17251,23 @@ are not listed.
   corners, the auras, which zombie is weak to what, the hazard's circle); derived (the start at the skull, the globes at the
   stations); guess (the zombies' number, pace and ways, the clock, the skull's place, the hazards' number and places, that
   the element kills by nearness, the blindness ending outside the circle, when the way out is taken).
+- **The Price of Clean Energy (1114, Power Generator).** No plug's text names it; its units' rows do ("Housing Plug
+  Challenge - Power Generator"). A yes at the Controls (67783, on the cell's console) starts it. While a player runs it a
+  Quantum-Custodial Suit (67784) waits by the Controls, its Charger (67785) stands on the roof, the Intake (67786) in the
+  roof's middle, the Containment Field (68078) about it all, and the four forks and the Big Fork (67788 to 67792) on the
+  cell's own. **10** Chronal Creepoids (67795) and **4** Spatial Sleazoids (67794) are out at a time, in 19 places on the roof
+  and on the ground, and another comes elsewhere **5 s** after one was taken. A player in the suit takes one stack of
+  Temporal Waste from a Creepoid and up to three from a Sleazoid within 3 m, five at most, and one who carries five leaves
+  them alone; within **5 m** of the Intake's axis, on the roof or over it, each stack counts one. Without a suit a wasteoid
+  takes 66% of the player's health. The waste goes with the suit, and the suit with the run or beyond **23 m** from the
+  generator, which holds the field and the plot's corners. The clock is the usual 5:00. A use of its units counts nothing.
+  The Jet Boost asks for trigger volume 7863, the field: the server reads it as "in a residence", since the suit does not
+  leave the field. No recording was found. Basis: the client's units, spells and texts; the cell, whose console and five
+  forks have the models of the units. Where: `Housing.PlugChallenges` (`@by_units`, `layout/1`),
+  `Scripts.Housing.PriceOfCleanEnergy`, `Challenge.counts?/2`, `Spell.Prerequisite` (`@volume_worlds`). Status: reference
+  (the suit and its minute, the stacks, the 3 m, the 66%, the goals 30, 40 and 50); derived (its plug, the Controls' and
+  the forks' places); guess (the other places, how many wasteoids and how soon they return, the Intake's reach, the
+  suit's edge, the clock).
 
 ## Tradeskills, gathering and crafting
 

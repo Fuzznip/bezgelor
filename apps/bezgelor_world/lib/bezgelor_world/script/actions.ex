@@ -49,7 +49,8 @@ defmodule BezgelorWorld.Script.Actions do
       player), `door: true` (spawned as a Door entity, closed), `entity_type:`,
       `display_info:`, `outfit_info:` (as a world capture has them),
       `active_prop_id:` (the prop of the client's map the unit stands for: a
-      door's gate), `stand_state:` (the pose sent whenever the unit comes into view),
+      door's gate), `socket_id:` (the plot of a residence it belongs to, a plug unit's own
+      `Context` view has it: some units are offered to the residence's owner only), `stand_state:` (the pose sent whenever the unit comes into view),
       `keep_height: true` (keep the supplied height on creation instead of settling
       onto terrain), `floor:` (the height of the floor it is spawned
       on, for the fall of a flyer's corpse, `Zone.CorpseFall`), `yields_at: pct` (it never dies: the hit that leaves it below that share of its health, or
@@ -261,6 +262,10 @@ defmodule BezgelorWorld.Script.Actions do
       stands, and have their movement back (`Zone.VehicleSeats.leave/4`): Dump Diving's garbage
       piles throw their diver out
 
+    * `{:residence_keeps, key, value}` - the residence the zone is keeps `value` (numbers, strings and lists of them) under
+      the string `key`, also when the zone closes (nil: no longer); `Context.kept/2` reads it. Keys start with the plot
+      they are for, "3:pumera" (`BezgelorWorld.Scripts.Housing.PumeraDen`)
+
   ## Public events and phases
 
     * `{:public_event, :start, event_id}` (or `{:public_event, :start, event_id, :stays}`: it does not
@@ -381,7 +386,7 @@ defmodule BezgelorWorld.Script.Actions do
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish keep_used companion dismiss_companion start_script quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect creation_effects_end fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
             set_max_health set_damage_scale talking_head use_unit spent give_item give_credits mail stand_state keep_stand_state keep_scale
-            award touch settle pose face turn mount dismount halt_platform launch_platform)a
+            award touch settle pose face turn mount dismount halt_platform launch_platform residence_keeps)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

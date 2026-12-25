@@ -19,6 +19,7 @@ defmodule BezgelorWorld.Script.Context do
     * `spawn_data/1` - the `script_data` the owner was spawned with
     * `spawned/2` - unit ids this script spawned with a tag
     * `threat/1` - the owner's threat list, highest first
+    * `kept/2`, `residence_owner?/2` - what a residence keeps for a script, and whether a player owns it
     * `zone/1` - `{world_id, instance_id}`
     * `instance/1` - for an instanced map (F4, `BezgelorWorld.Instances`): its
       `kind`, `owner` (`{:group, id}` or `{:solo, character_id}`),
@@ -224,6 +225,24 @@ unit the player already used (a taken flag) checks this before acting on the pla
   """
   def challenge(%__MODULE__{z: z}, guid, challenge_id),
     do: BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id)
+
+  @doc "What the zone's residence keeps under `key` (`{:residence_keeps, key, value}`), or nil."
+  @spec kept(t(), String.t()) :: term()
+  def kept(%__MODULE__{z: z}, key), do: Map.get(get_in(z, [:housing, :residence, Access.key(:garden)]) || %{}, key)
+
+  @doc "Is a player the owner of the residence the zone is?"
+  @spec residence_owner?(t(), non_neg_integer()) :: boolean()
+  def residence_owner?(%__MODULE__{z: z}, guid) do
+    residence = get_in(z, [:housing, :residence])
+
+    case z.player_info[guid] do
+      %{character: %{id: character}} when residence != nil ->
+        BezgelorWorld.Housing.Residence.relation(residence, character) == :owner
+
+      _ ->
+        false
+    end
+  end
 
   @doc "The `script_data` the owner creature was spawned with (`{:spawn, ...}`'s option), or nil."
   def spawn_data(%__MODULE__{owner: guid, z: z}) when is_integer(guid) do
@@ -433,6 +452,10 @@ unit the player already used (a taken flag) checks this before acting on the pla
       in_combat?: ai.state == :combat,
       ai_state: ai.state,
       target: Map.get(ai, :target_guid),
+      # (the residence's plot whose plug it came with; nil for all others)
+      plot: get_in(Map.get(c, :spawn_def) || %{}, [:housing, :plot]),
+      # (that plot's world socket, by which the client knows whose residence the unit is in; nil for all others)
+      socket_id: Map.get(Map.get(c, :spawn_def) || %{}, :socket_id),
       # (the player whose pet it is; nil for all others)
       pet_owner: get_in(Map.get(c, :spawn_def) || %{}, [:pet, :owner]),
       spawn_position: Map.get(c, :spawn_position),
