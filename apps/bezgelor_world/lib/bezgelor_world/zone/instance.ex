@@ -6226,7 +6226,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # "Killing a foe ..." (proc trigger 1): a broken gathering node is no foe.
         state =
-          if node?, do: state, else: fire_unit_procs(state, guid, :killed_foe, target_guid, source: source)
+          if node?,
+            do: state,
+            else: state |> fire_unit_procs(guid, :killed_foe, target_guid, source: source) |> kill_links(guid, source)
 
         grant_hit(state, guid, cast_id)
 
@@ -6279,6 +6281,20 @@ defmodule BezgelorWorld.Zone.Instance do
       {caster, actions} = Caster.apply_charge_reward(caster, spell4_id, ability_tiers(info))
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
       put_in(state.player_info[guid].caster, caster)
+    else
+      _ -> state
+    end
+  end
+
+  # What an ability casts on its player when it kills a foe (`DesignedLinks.on_kill/1`: Tier 8 Impale's
+  # Suit Power), once for each press: `press` is the cast the hit came from (`Spell.Caster`).
+  defp kill_links(state, guid, source) do
+    with [_ | _] = ids <- DesignedLinks.on_kill(source),
+         %{press: press} <- source,
+         %{} = info <- state.player_info[guid],
+         true <- Map.get(info, :kill_press) != press do
+      state = put_in(state.player_info[guid][:kill_press], press)
+      Enum.reduce(ids, state, &cast_for(&2, guid, %{spell4_id: &1, target_id: guid}, now()))
     else
       _ -> state
     end
@@ -9675,6 +9691,7 @@ defmodule BezgelorWorld.Zone.Instance do
                   |> player_died(guid, attacker)
                   |> award_killing_blow_charges(attacker, source)
                   |> killed_player_procs(attacker, guid, source)
+                  |> kill_links(attacker, source)
 
                 health != entity.health ->
                   health_procs(state, guid)
@@ -9916,7 +9933,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state =
       case damage_creature_in_zone(state, guid, attacker, health) do
-        {{:ok, :killed, info}, state} -> creature_killed(state, attacker, source, info)
+        {{:ok, :killed, info}, state} -> state |> creature_killed(attacker, source, info) |> kill_links(attacker, source)
         {_result, state} -> state
       end
 
