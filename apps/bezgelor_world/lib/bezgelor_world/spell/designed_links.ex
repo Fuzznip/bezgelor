@@ -205,6 +205,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       when either of the rank's damage spells (59371, 59380) kills a foe, once for each press
       (`on_kill/1`).
 
+    * Jolt (Spell4Base 35468, Warrior, issue 2911) from displayed Tier 4 up: text 516913, "Grants you
+      a Threaten for `$(eff=118354.durationMS)`s", the one row of "Warrior - Jolt - Threaten T4" (Spell4
+      49855: threat x1.2, 3 s, aimed at the primary target). Only the "[DEPRECATED]" Cannon Volley
+      (49823-49847) and a quest's teleport (79761) name it. Cast with the Warrior as its target when
+      Jolt executes, hit or not (`on_finish_self/1`): Atomic Surge's Threaten (57616) is a caster-aimed
+      Proxy of its own, and the Threatens that need a hit say so ("Landing a hit grants", 530912).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -271,6 +278,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   @self_links %{
     60_002 => [70_662]
   }
+
+  # The same by Spell4Base, from a tier index up: Jolt's Threaten (see the moduledoc).
+  @self_tier_links %{35_468 => [{5, 49_855}]}
 
   # An Engineer bot's ability button (Spell4Base) -> the Spell4Base that commands the bot.
   @bot_commands %{
@@ -413,10 +423,18 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   @doc """
   Spell4 ids to cast at the caster itself (as the cast's target) when a rank's cast finishes
-  executing (`@self_links`).
+  executing (`@self_links`, `@self_tier_links`).
   """
   @spec on_finish_self(map()) :: [non_neg_integer()]
-  def on_finish_self(%{id: id}), do: Map.get(@self_links, id, [])
+  def on_finish_self(%{id: id} = spell4) do
+    Map.get(@self_links, id, []) ++
+      from_tier(
+        @self_tier_links,
+        Map.get(spell4, :base_spell_id),
+        Map.get(spell4, :tier_index) || 1
+      )
+  end
+
   def on_finish_self(_spell4), do: []
 
   # Spell4Base of an aura => the Spell4Base its running out casts, tier for tier (Personal Defense
@@ -686,6 +704,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_cast(spell4) ++
         on_hit(spell4) ++
         on_finish(spell4) ++
+        on_finish_self(spell4) ++
         on_finish_around(spell4) ++
         after_move(spell4) ++
         kill_links_of(spell4) ++
