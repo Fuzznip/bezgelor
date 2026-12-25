@@ -23770,6 +23770,30 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   `priv/data/instances/walatiki-temple.json`. Status: guess (client test).
 - **Totems and masks are invulnerable, passive and stationary objects.** Basis:
   designed. Where: `Scripts.WalatikiTemple`. Status: designed.
+- **The team starts have four door units, one bound to each of the map's four
+  door props by the prop's id (`active_prop_id`), shut from the load until the
+  match is in progress and sent open from then on, to everyone who has the unit;
+  a new match's instance starts with them shut again.** Basis: derived (the
+  map's PROp records place the four PRP_Door_Moodie_000 props, and Creature2
+  66081 is a door that takes such a prop's model; while the client's only other
+  rows drawn with that model each carry an animation prerequisite, so none of
+  them can stand for a prop a script opens); that each prop is its team's nearer
+  start is a guess. That the gates open when the battle starts is a reference: a
+  pre-release account of Walatiki (Gareth Harmer, "PvP - Chaotic & Strategic",
+  MMORPG.com, 12 December 2013,
+  https://www.mmorpg.com/general-articles/pvp-chaotic-and-strategic-2000095151)
+  describes a player waiting at Walatiki's gated spawn in the Winter test until
+  the gates opened with the battle horn
+  (`docs/research/2026-10-12-battlegrounds.md`, the public record's row and "The
+  sub event"). Opening them at the match's `:in_progress` is our implementation,
+  as are the four props' places and yaw (taken from world 797's data), the team
+  each is nearest to, and Creature2 66081 as the substitute unit; no retail
+  timing is asserted. Where: `priv/data/instances/walatiki-temple.json`,
+  `Scripts.WalatikiTemple.on_load/1`, `on_pvp_match_state/2`. Status: derived
+  (the bindings), reference (that they open as the battle starts), designed
+  (the state they open in). The test reads the units' creation and StandState
+  packets (`DoorWire`), not what a client draws; Walatiki only, no other map's
+  props were read for this, and collision is not tested.
 - **Stats: Masks Placed (custom stat 0) and Masks Stolen (custom stat 1) for
   the scoreboard; the kill streak stat is the best streak of the match.** Basis:
   derived (`PublicEventCustomStat` texts); the streak rule is a guess. Where:
