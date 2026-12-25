@@ -19837,12 +19837,12 @@
    "creature_id": 16814,
    "entity_type": 0,
    "position": [
-    5611.08,
-    -1013.147,
-    -2436.631
+    5612.047,
+    -1012.37,
+    -2435.099
    ],
    "rotation": [
-    0.0,
+    -2.679376,
     0.0,
     0.0
    ],
@@ -19851,10 +19851,10 @@
    "faction1": 171,
    "faction2": 171,
    "level": 18,
-   "respawn_time_ms": 0,
+   "respawn_time_ms": 60000,
    "quest_id": 4509,
    "role": "giver",
-   "basis": "quest 4509 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12330), after quest 4510",
+   "basis": "quest 4509 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12330), after quest 4510; corrected by hand: stands on the captured earlier copy (16594) and turned as it is: a recording has one Armin, on one spot before and after 'Taken Away' (#3443)",
    "provenance": "derived"
   },
   {
@@ -28278,14 +28278,14 @@
   {
    "world_id": 51,
    "creature_id": 16838,
-   "entity_type": 0,
+   "entity_type": 11,
    "position": [
-    5614.08,
-    -1012.505,
-    -2436.631
+    5623.734,
+    -1013.283,
+    -2456.895
    ],
    "rotation": [
-    0.0,
+    -2.070518,
     0.0,
     0.0
    ],
@@ -28297,8 +28297,9 @@
    "respawn_time_ms": 0,
    "quest_id": 5500,
    "role": "giver",
-   "basis": "quest 5500 giver at the receiver location of the quest it follows, 4508 (WorldLocation2 12330)",
-   "provenance": "derived"
+   "basis": "quest 5500 giver at the receiver location of the quest it follows, 4508 (WorldLocation2 12330); corrected by hand: where Jabbithole's users saw the Captive Pell, and nowhere else (https://datacube.nexus/#/creatures/3026): on the captured empty cage (16853) and turned as it is, as a recording of the quest has it (#3443)",
+   "provenance": "reference",
+   "keep_height": true
   },
   {
    "world_id": 51,
