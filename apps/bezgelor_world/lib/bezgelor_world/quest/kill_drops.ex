@@ -44,12 +44,15 @@ defmodule BezgelorWorld.Quest.KillDrops do
 
   @doc """
   Does a kill leave this step's virtual item to pick up, instead of counting for the step itself? Every VirtualCollect
-  does, except those whose unit drops the item when it is used (`ObjectiveRules.looted?/1`) and the hidden ones: the
-  tracker does not show them, so a player who left the bag would not learn what is missing.
+  does, except those whose unit drops the item when it is used (`ObjectiveRules.looted?/1`), the fragments of a primal
+  crystal, which count as it breaks (`ObjectiveRules.crystal?/1`), and the hidden ones: the tracker does not show them,
+  so a player who left the bag would not learn what is missing.
   """
   @spec drops?(map()) :: boolean()
   def drops?(%{type: @virtual_collect} = objective),
-    do: not ObjectiveRules.looted?(objective) and not Info.hidden?(objective)
+    do:
+      not ObjectiveRules.looted?(objective) and not ObjectiveRules.crystal?(objective) and
+        not Info.hidden?(objective)
 
   def drops?(_objective), do: false
 

@@ -122,6 +122,14 @@ defmodule BezgelorData.QuestHoldouts do
       when they kill a player who takes part (`kill`), one of `text_ids` at random, `chance` times in 100. The texts and
       the chances are the client's Creature2ActionText rows, which the extracted tables do not have. With `distinct`,
       those who come together shout different ones while there are any left;
+    * `deliveries` is what the machine its players guard sends out while it runs (the constructs of "Welcoming
+      Committee"): from `first_ms` after the start, one every `every_ms`, the next of `creatures` along the next of
+      `splines` (Spline2 rows of the client, each list from its start again), at `speed` (m/s) from the row's first
+      node, after that node's delay, to the one with event 100, where it is gone. They fight nobody and nobody can hurt
+      them; when the holdout ends no more come out, and those on their way go to the end of it. `machine` is the
+      machine itself, where it is only there while the holdout runs: the unit `creature_id`, shown as `display_info` and turned by `yaw` (radians, 0 without it),
+      comes in at the holdout's place as it starts, with the VisualEffect `comes`, opens (StandState State1)
+      `opens_ms` later, and at the end plays the VisualEffect `leaves` and is gone `gone_ms` after it;
     * `yields` lists the attackers who give up instead of dying, `{"creature_id", "below_pct", "lines"}`: at the hit that
       leaves one below that share of its health it kneels and says one of the lines (the first to give up after a wave has
       come the first of them, the others any other), then it turns to the record's
@@ -282,6 +290,26 @@ defmodule BezgelorData.QuestHoldouts do
               step: pos_integer() | nil
             }
           ],
+          deliveries:
+            %{
+              creatures: [pos_integer()],
+              lanes: [%{points: [{float(), float(), float()}], wait_ms: non_neg_integer()}],
+              first_ms: non_neg_integer(),
+              every_ms: pos_integer(),
+              speed: float(),
+              machine:
+                %{
+                  creature_id: pos_integer(),
+                  display_info: pos_integer(),
+                  yaw: float(),
+                  comes: pos_integer(),
+                  opens_ms: pos_integer(),
+                  leaves: pos_integer(),
+                  gone_ms: pos_integer()
+                }
+                | nil
+            }
+            | nil,
           look:
             %{idle: non_neg_integer(), running: non_neg_integer(), ms: pos_integer() | nil} | nil,
           arrival: %{pos_integer() => pos_integer()},
@@ -434,6 +462,7 @@ defmodule BezgelorData.QuestHoldouts do
         poses: Enum.map(r["poses"] || [], &pose/1),
         walks: Enum.map(r["walks"] || [], &walk/1),
         leavers: Enum.map(r["leavers"] || [], &leaver/1),
+        deliveries: deliveries(r["deliveries"]),
         look: look(r["look"]),
         arrival: Map.new(r["arrival"] || [], fn [creature, spell] -> {creature, spell} end),
         hidden: r["hidden"] || [],
@@ -531,6 +560,55 @@ defmodule BezgelorData.QuestHoldouts do
 
   defp followers(%{"of" => of, "as" => as} = f), do: %{of: of, as: as, aura: f["aura"]}
   defp followers(nil), do: nil
+
+  defp deliveries(nil), do: nil
+
+  defp deliveries(%{"creatures" => [_ | _], "splines" => [_ | _], "every_ms" => every, "speed" => speed} = d)
+       when every > 0 and speed > 0 do
+    %{
+      creatures: d["creatures"],
+      lanes: Enum.map(d["splines"], &lane/1),
+      first_ms: d["first_ms"] || 0,
+      every_ms: every,
+      speed: speed / 1,
+      machine: machine(d["machine"])
+    }
+  end
+
+  defp machine(nil), do: nil
+
+  defp machine(%{} = m) do
+    %{
+      creature_id: Map.fetch!(m, "creature_id"),
+      display_info: Map.fetch!(m, "display_info"),
+      yaw: (m["yaw"] || 0) / 1,
+      comes: Map.fetch!(m, "comes"),
+      opens_ms: Map.fetch!(m, "opens_ms"),
+      leaves: Map.fetch!(m, "leaves"),
+      gone_ms: Map.fetch!(m, "gone_ms")
+    }
+  end
+
+  # A Spline2 row's nodes up to the one with event 100, near the end of each row used here: we take the unit away there
+  # (our reading; what the event means is not known).
+  @gone_event 100
+  defp lane(spline_id) do
+    nodes = Store.get_spline_nodes(spline_id)
+
+    if length(nodes) < 2,
+      do: raise(ArgumentError, "deliveries: Spline2 #{inspect(spline_id)} has no way to go")
+
+    way =
+      case Enum.find_index(nodes, &(&1.event_id == @gone_event)) do
+        nil -> nodes
+        last -> Enum.take(nodes, last + 1)
+      end
+
+    %{
+      points: for(n <- way, do: {n.position0, n.position1, n.position2}),
+      wait_ms: round(1000 * hd(way).delay)
+    }
+  end
 
   defp look([idle, running]), do: look([idle, running, nil])
   defp look([idle, running, ms]), do: %{idle: idle, running: running, ms: ms}

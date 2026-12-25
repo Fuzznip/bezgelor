@@ -168,6 +168,11 @@ defmodule BezgelorWorld.Spell.SpellLifecycleTest do
       assert Caster.finish_hold(web_slinging) == 0
     end
 
+    test "a Land Mine's cast ends as the mine leaves, not with the flight of whom it threw" do
+      {:ok, land_mine} = BezgelorData.Store.get(:spells, 39_279)
+      assert Caster.finish_hold(land_mine) == 900
+    end
+
     test "a cast waits for the casts it proxied: Leap's chain finishes after the landing, last first" do
       none = fn _ -> :none end
       {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: 18_359}, @unit, 0)

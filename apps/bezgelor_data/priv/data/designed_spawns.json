@@ -38112,6 +38112,256 @@
   },
   {
    "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    590.123,
+    -964.515,
+    2454.32
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33073)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    590.123,
+    -964.258,
+    2440.213
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33073)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    590.983,
+    -964.623,
+    2455.372
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33073)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    603.54,
+    -965.558,
+    2435.854
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33073)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    603.54,
+    -963.69,
+    2458.679
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33073)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    709.901,
+    -970.741,
+    2536.043
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33754)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    709.901,
+    -967.084,
+    2550.15
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33754)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    723.317,
+    -970.958,
+    2531.684
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33754)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    724.82,
+    -957.06,
+    2555.01
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33754); corrected by hand: the ring's unit stood inside a dead branch; the placement check's nearest standing spot",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42664,
+   "entity_type": 0,
+   "position": [
+    731.609,
+    -968.974,
+    2543.097
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2247,
+   "display_info": 26808,
+   "faction1": 538,
+   "faction2": 538,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8241,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15019 (marker WorldLocation2 33754)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 41358,
    "entity_type": 0,
    "position": [
@@ -45633,12 +45883,12 @@
    "creature_id": 34752,
    "entity_type": 0,
    "position": [
-    3037.644,
-    -806.109,
-    4467.364
+    3037.5,
+    -805.875,
+    4465.5
    ],
    "rotation": [
-    0.0,
+    1.570796,
     0.0,
     0.0
    ],
@@ -45650,8 +45900,8 @@
    "respawn_time_ms": 0,
    "quest_id": 7149,
    "role": "receiver",
-   "basis": "quest 7149 receiver location (WorldLocation2 27062): no receiver of the quest within 50 m of it",
-   "provenance": "derived"
+   "basis": "quest 7149 receiver location (WorldLocation2 27062): no receiver of the quest within 50 m of it; corrected by hand: where Jabbithole's users saw Treasure Hunter Pallavi at Infiltrator's Advance, on the terrain; she faces west, as in a recording of the retail quest (#3465)",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -47376,81 +47626,6 @@
    "quest_id": 7414,
    "role": "receiver",
    "basis": "quest 7414 receiver location (WorldLocation2 28766)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 35876,
-   "entity_type": 10,
-   "position": [
-    1687.14,
-    -819.864,
-    2904.68
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 427,
-   "display_info": 23475,
-   "faction1": 255,
-   "faction2": 255,
-   "level": 43,
-   "respawn_time_ms": 60000,
-   "quest_id": 7419,
-   "role": "activate",
-   "basis": "top-up to count 4 for objective 13589 (marker WorldLocation2 28200)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 35876,
-   "entity_type": 10,
-   "position": [
-    1690.14,
-    -819.875,
-    2907.68
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 427,
-   "display_info": 23475,
-   "faction1": 255,
-   "faction2": 255,
-   "level": 43,
-   "respawn_time_ms": 60000,
-   "quest_id": 7419,
-   "role": "activate",
-   "basis": "top-up to count 4 for objective 13589 (marker WorldLocation2 28200)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 35876,
-   "entity_type": 10,
-   "position": [
-    1693.14,
-    -819.875,
-    2904.68
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 427,
-   "display_info": 23475,
-   "faction1": 255,
-   "faction2": 255,
-   "level": 43,
-   "respawn_time_ms": 60000,
-   "quest_id": 7419,
-   "role": "activate",
-   "basis": "top-up to count 4 for objective 13589 (marker WorldLocation2 28200)",
    "provenance": "derived"
   },
   {
@@ -51914,9 +52089,9 @@
    "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1597.567,
-    -957.98,
-    -4916.139
+    1321.5,
+    -962.062,
+    -5133.5
    ],
    "rotation": [
     0.0,
@@ -51931,17 +52106,17 @@
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41505)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1597.567,
-    -955.821,
-    -4895.355
+    1324.5,
+    -961.406,
+    -5164.5
    ],
    "rotation": [
     0.0,
@@ -51956,17 +52131,17 @@
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41505)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
    "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1603.567,
-    -955.6,
-    -4905.747
+    1330.5,
+    -960.5,
+    -5187.5
    ],
    "rotation": [
     0.0,
@@ -51981,17 +52156,17 @@
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "objective 16261 marker WorldLocation2 41505 (activate of 1)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52631,
+   "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1394.162,
-    -960.07,
-    -4934.276
+    1345.5,
+    -960.562,
+    -5138.5
    ],
    "rotation": [
     0.0,
@@ -51999,24 +52174,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 21780,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52631,
+   "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1394.162,
-    -957.206,
-    -4913.491
+    1348.5,
+    -965.219,
+    -5205.5
    ],
    "rotation": [
     0.0,
@@ -52024,24 +52199,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 21780,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52631,
+   "creature_id": 52619,
    "entity_type": 10,
    "position": [
-    1412.162,
-    -957.119,
-    -4923.884
+    1353.5,
+    -965.344,
+    -5183.5
    ],
    "rotation": [
     0.0,
@@ -52049,24 +52224,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 21780,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52647,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1591.567,
-    -955.809,
-    -4905.747
+    1374.5,
+    -965.594,
+    -5169.5
    ],
    "rotation": [
     0.0,
@@ -52074,24 +52249,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 29911,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41505)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52647,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1609.567,
-    -959.946,
-    -4916.139
+    1393.5,
+    -955.781,
+    -4886.5
    ],
    "rotation": [
     0.0,
@@ -52099,24 +52274,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 29911,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41505)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 52647,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1609.567,
-    -956.136,
-    -4895.355
+    1400.5,
+    -959.438,
+    -4927.5
    ],
    "rotation": [
     0.0,
@@ -52124,24 +52299,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 29911,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41505)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 53452,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1388.162,
-    -959.728,
-    -4923.884
+    1411.5,
+    -955.219,
+    -4865.5
    ],
    "rotation": [
     0.0,
@@ -52149,24 +52324,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 28908,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 53452,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1406.162,
-    -958.577,
-    -4934.276
+    1413.5,
+    -955.125,
+    -4960.5
    ],
    "rotation": [
     0.0,
@@ -52174,24 +52349,24 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 28908,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
-   "creature_id": 53452,
-   "entity_type": 0,
+   "creature_id": 52619,
+   "entity_type": 10,
    "position": [
-    1406.162,
-    -957.28,
-    -4913.491
+    1425.5,
+    -955.031,
+    -4925.5
    ],
    "rotation": [
     0.0,
@@ -52199,15 +52374,1040 @@
     0.0
    ],
    "area_id": 2869,
-   "display_info": 28908,
-   "faction1": 978,
-   "faction2": 978,
-   "level": 50,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
    "respawn_time_ms": 60000,
    "quest_id": 8994,
    "role": "activate",
-   "basis": "top-up to count 12 for objective 16322 (marker WorldLocation2 41506)",
-   "provenance": "derived"
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1441.5,
+    -965.094,
+    -5270.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1446.5,
+    -953.812,
+    -4948.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1458.5,
+    -960.688,
+    -5300.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1474.5,
+    -965.875,
+    -5287.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1482.5,
+    -965.875,
+    -5261.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1490.5,
+    -963.438,
+    -5314.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1497.5,
+    -964.562,
+    -5287.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1509.5,
+    -964.312,
+    -5230.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1515.5,
+    -966.562,
+    -5255.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1528.5,
+    -968.25,
+    -5329.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1536.5,
+    -963.531,
+    -5227.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1543.5,
+    -966.531,
+    -5369.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1562.5,
+    -954.406,
+    -4937.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1563.5,
+    -955.031,
+    -4857.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1570.5,
+    -972.375,
+    -5346.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1584.5,
+    -953.25,
+    -4864.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1585.5,
+    -956.156,
+    -4943.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1586.5,
+    -955.5,
+    -4915.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1594.5,
+    -955.344,
+    -4889.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1596.5,
+    -954.062,
+    -4961.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1615.5,
+    -960.656,
+    -4909.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1630.5,
+    -957.062,
+    -4878.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1631.5,
+    -951.312,
+    -4983.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1633.5,
+    -961.312,
+    -4937.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1648.5,
+    -963.906,
+    -4907.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1661.5,
+    -965.375,
+    -4938.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1667.5,
+    -963.562,
+    -4875.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1689.5,
+    -947.438,
+    -5014.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1699.5,
+    -965.969,
+    -4969.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1703.5,
+    -959.5,
+    -5136.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1717.5,
+    -968.812,
+    -4851.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1738.5,
+    -972.188,
+    -5172.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1741.5,
+    -941.375,
+    -5065.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1750.5,
+    -945.812,
+    -5027.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1757.5,
+    -941.125,
+    -5086.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1761.5,
+    -969.812,
+    -4981.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1775.5,
+    -974.938,
+    -5184.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1793.5,
+    -975.188,
+    -5156.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1809.5,
+    -973.781,
+    -5216.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1837.5,
+    -977.156,
+    -5202.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 52619,
+   "entity_type": 10,
+   "position": [
+    1838.5,
+    -984.031,
+    -5145.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 24324,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8994,
+   "role": "activate",
+   "basis": "Jabbithole's database (Datacube creatures 20467 and 27305): one of 53 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,
@@ -52506,7 +53706,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52531,7 +53731,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52556,7 +53756,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52581,7 +53781,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52606,7 +53806,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52631,7 +53831,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52656,7 +53856,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -52681,7 +53881,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 9001,
    "role": "kill",
-   "basis": "objective 16533 marker WorldLocation2 42800 (kill of 8)",
+   "basis": "top-up to count 8 for objective 16533 (marker WorldLocation2 42800)",
    "provenance": "derived"
   },
   {
@@ -53058,6 +54258,206 @@
    "role": "activate",
    "basis": "objective 16559 marker WorldLocation2 42410 (activate of 1)",
    "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1632.5,
+    -974.375,
+    -5315.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1672.5,
+    -974.375,
+    -5257.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1687.5,
+    -974.375,
+    -5374.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1697.5,
+    -974.375,
+    -5377.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1707.5,
+    -974.344,
+    -5289.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1748.5,
+    -974.375,
+    -5424.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1776.5,
+    -974.375,
+    -5262.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54328,
+   "entity_type": 0,
+   "position": [
+    1801.5,
+    -974.188,
+    -5334.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2873,
+   "display_info": 30345,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9009,
+   "role": "kill",
+   "basis": "Jabbithole's database (Datacube creature 22439): one of 8 places where its users saw this unit; the height is the terrain's",
+   "provenance": "reference"
   },
   {
    "world_id": 1061,

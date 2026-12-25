@@ -1578,7 +1578,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   ServerEntityDestroy and forget it, it drops out of every range query and it is dead to the AI
   and to targeting; it comes back as a new incarnation (`respawn/2`) when its spawn's respawn
   period has passed (`Zone.Respawn`, like a killed creature of its rank), and a spawn with no
-  respawn (a script's) is removed for good. A dead, despawned or unknown creature is left alone.
+  respawn (a script's) is removed for good. A dead, despawned or unknown creature is left alone. A thing
+  taken by touch (`Zone.SpeedPads.pickup?/1`) breaks first: it dies and leaves its viewers 2 s later.
   """
   @spec despawn_unit(t(), non_neg_integer()) :: t()
   def despawn_unit(%__MODULE__{} = cs, guid) do
@@ -1592,6 +1593,9 @@ defmodule BezgelorWorld.Zone.Creatures do
         cs
     end
   end
+
+  # How long the break of a thing taken by touch is left to play (a Pure Loftite Crystal's takes about 1.3 s).
+  @break_ms 2_000
 
   defp do_despawn_unit(cs, guid, creature_state) do
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
@@ -1615,24 +1619,31 @@ defmodule BezgelorWorld.Zone.Creatures do
         if is_integer(respawn_ms) and respawn_ms > 0,
           do: Process.send_after(self(), {:respawn_creature, guid}, respawn_ms)
 
-      data = encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid})
-
-      for pid <- CreatureViewers.viewers(guid) do
-        BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
-        send(pid, {:forget_creature, guid})
-        CreatureViewers.remove(guid, pid)
-      end
-
-      put(
-        cs,
+      gone =
         Map.merge(creature_state, %{
           ai: AI.set_dead(creature_state.ai),
           respawn_timer: timer,
-          despawned: true,
           move: nil,
           busy: false
         })
-      )
+
+      if BezgelorWorld.Zone.SpeedPads.pickup?(creature_id(creature_state)) do
+        # Taken by touch: it breaks. The client plays that for a unit that dies, not for one that is removed, so it
+        # dies and its remains leave when the break is over (`despawn_corpse/2`).
+        broadcast_to_viewers(guid, death_state(guid, true, 0))
+        Process.send_after(self(), {:despawn_corpse, guid}, @break_ms)
+        put(cs, gone)
+      else
+        data = encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid})
+
+        for pid <- CreatureViewers.viewers(guid) do
+          BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
+          send(pid, {:forget_creature, guid})
+          CreatureViewers.remove(guid, pid)
+        end
+
+        put(cs, Map.put(gone, :despawned, true))
+      end
     end
   end
 

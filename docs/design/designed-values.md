@@ -800,6 +800,26 @@ Within each area the most gameplay-relevant entries come first.
   Where: `Scripts.CraftyCritter`, `Zone.PlayerQuests` (`ride_kept?/4`), `designed_scenery.json`. Status: reference
   (lines, times, places), designed (as listed).
 
+- **Observe the Test** (2026-12-25, 7754 and its Exile twin 8077, GitHub #3344), after a recording of each quest on the
+  retail servers (7754: FlamingGnats, "Playthrough 38", 2018, youtube MjqQkQkxHg0, 38:35 to 39:40; 8077: Kirsti, "Let's
+  Play WildStar [Part 100]", 2015, youtube y8lFgsju0HY, 15:42 to 17:35; times read at half a second).
+  From the recordings: who says the lines and when (LocalizedText 372510 and 559733 as step 0 is done, 561863 and 560438
+  5 s later; 561563 and 560396, Researcher Anton's scream, as step 1 is done, 561864 and 560710 4.6 s and 561562 and 560716
+  10.6 s after it); that "Observe the Test" (18060, 18008) is done about 3 s after the Molecular Reconstructor, with the
+  burst; that four Strain Spawns stand in the forcefield from then on; their places, to about half a metre
+  (one of the four of 7754 hangs 0.9 m above the others); where Researcher Anton's Field Journal (59148) lies;
+  that the two panels of 7754 stay in view once used (`PlayerQuests.kept_when_used?/1`).
+  From the client's tables: who sees Anton and the spawns, his convulsions and the green light over the spawns (their
+  prerequisites on the two quests); the Strain Cure (58797), whose attached visuals are the lightning and, 3 s later, the
+  burst; Anton's place, the marker of "Observe the Test". From Jabbithole's sightings: the same place, the journals and Lucy's Jabbit
+  (58943).
+  Our choice: that the Strain Cure, whose row names 8077, plays in 7754 as well (that quest has no row of its own, and its
+  recording shows the same effects); that only the player who runs the test sees it; that it goes after 5.5 s; that 561863 and
+  560438 are dropped when step 1 is done before they are due; that a player who left the zone during the 3 s can see the test
+  again on coming back; that the spawns face the middle; that nobody can fight Anton or the spawns.
+  Where: `Scripts.ObserveTheTest`, `designed_scenery.json`. Status: reference (lines, times), derived (places), designed
+  (as listed).
+
 - **Knockback, Pushback and Pull move the creature they land on with the spell their CC row names** (2026-12-13,
   issue 1235: Grapple rooted and did not pull). A CCStateSet of state 16, 17 or 18 names a CCStateAdditionalData row
   (`dataBits07`) of the same state; every such row names in `dataInt00` a "Generic Knockback / Pushback / Pull" spell
@@ -1421,7 +1441,8 @@ Within each area the most gameplay-relevant entries come first.
   Charged Shot) waits for the window's close, and a cast waits for the casts its
   Proxy effects started (Leap's press, jump and landing end together after the
   landing). Instant hits finish at once, and so does Web Slinging (61382), whose thread the client draws until the
-  Finish ("Who is freed in An Eight-Legged Heel-Turn"). Basis:
+  Finish ("Who is freed in An Eight-Legged Heel-Turn"); Land Mine Proximity (39279) finishes 900 ms after it goes off,
+  not after the 2.25 s of its throw ("The Volatile Field"). Basis:
   the client drops a spell object only on Finish, Interrupted, the last target's
   BuffRemove, a failed CastResult or the caster's removal (no timeout); Finish
   (0x14053e1b0 reason 8) detaches the visuals without stopping them (0x14053ff40)
@@ -1660,7 +1681,9 @@ Within each area the most gameplay-relevant entries come first.
   caster backwards; 4, 12 away (the caster backwards, others away from the
   caster); 9, 10 to the primary target (the caster) or pulled to the caster
   (others); 8, 13 pulled; 6, 7, 11, 14, 15 are left to a player's own client
-  (Trampolines lift any player they land on); others nothing. Only hostile creatures are pushed or pulled. Where:
+  (Trampolines lift any player they land on), and so is a player's flight by the kind 4 row of
+  Land Mine Proximity (39279) and the kind 12 row of Snow Blast (83902); others nothing.
+  Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
   designed (from how the tables use the kinds); kind 1 derived: the client's
   test spells 1120 (kind 0) and 1121 (kind 1) are named "Self Blink Forwards"
@@ -3805,7 +3828,7 @@ Within each area the most gameplay-relevant entries come first.
   cast (reports 551, 1058, 1448). A designed list gives each one its
   spell, its reach (ground distance plus the player's hit radius, at most 3 m up
   or down) and the least time between casts. The spell is the unit's recorded
-  ability; the client tables do not say when a unit casts it.
+  ability, but for the Strainpod's, the Strain Mine's and the Land Mine's; the client tables do not say when a unit casts it.
 
   | Hazard (Creature2) | Spell4 | Reach | Every |
   |---|---|---|---|
@@ -3819,11 +3842,12 @@ Within each area the most gameplay-relevant entries come first.
   | Cactoid, Deradune (23155) | 29862 | 4 m | 8 s |
   | Cactoid, The Defile (48281) | 46676 | 4 m | 8 s |
   | Strainpod, Vitara's Refuge (39170) | 42183 | 1.5 m | 10 s |
+  | Land Mine, the Volatile Field (34807) | 39279 | 5 m | 10 s |
 
   Reach follows the spell's telegraph radius where it has one; the rest, and
   every period, are ours. The Strainpod (2026-12-13, GitHub #1955; Clearing the
   Air 7790, the Podsweeper challenge 683, "Destroy Strainpods while avoiding
-  blasts") is the one entry whose spell is not its recorded ability: Strainpod
+  blasts") is an entry whose spell is not its recorded ability: Strainpod
   Proximity (42183, base 26375 named "Strainpod Proximity": 1.25 s cast, 5 m
   telegraph, damage and a knock-up, the pod despawns itself 400 ms later) is
   linked to it only by that name. Its reach is shorter than the pod's 4 m
@@ -3832,14 +3856,18 @@ Within each area the most gameplay-relevant entries come first.
   followed the player): its one telegraph (TelegraphDamage 2011, targetTypeFlags 0, no 0x1000/0x4000) is
   drawn by the client on the primary target (WildStar64.exe 0x140546e60) and placed by the server on the
   caster, and its damage and knock-up reach the player through it (Spell4Effects targetFlags 0x4). The
-  rule is general (`Zone.Hazards.at_self?/1`); no other listed spell has such a row. The cactoids' period is the Spell4 cooldown of the
+  rule is general (`Zone.Hazards.at_self?/1`); of the other listed spells only the Land Mine's (39279) has such a row, the same one. The cactoids' period is the Spell4 cooldown of the
   Defile's Spines of Shezka (8 s; the Deradune one's row says 1 s), inside the
   10 s its poison lasts, so a player who stays beside one stays poisoned. The Strain Mine (2026-12-14, GitHub #2067;
   the Demolition Expert challenge 658 of the Boiling Cauldron, "Set off Strain Mines without getting hit") is an
   entry whose spell is not its recorded ability: Strain Mine - C658 (41567, base 25763 named "Strain Mine": 2 s
   cast, 15 m telegraph, 34% damage to the players in it, 200% of the mine's own health to the mine) is linked to
   it by that name and the challenge's. Its 3 m reach is ours: the player sets the mine off and has the cast's 2 s
-  to leave the circle. The Exile Mine (24251) has no trigger: one would also
+  to leave the circle. The Land Mine of the Volatile Field (2026-12-25, GitHub #3465; "Buried Shinies! Exploding
+  Mines!") has its spell by name: its archived page (https://datacube.nexus/#/creatures/12700) lists Land Mine Proximity,
+  and of the two Spell4 rows whose base has that name (38756 with a 2 s cast, 39279 with 1.25 s) a retail recording
+  (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1194) shows the 1.25 s and the throw of 39279. Its reach is the
+  circle's 5 m: in the recording it goes off as a player comes within about that. The Exile Mine (24251) has no trigger: one would also
   catch the player disarming it. Where: `Zone.Hazards`; checked by
   `test/bezgelor_world/zone/hazards_test.exs`. Status: designed.
 
@@ -4387,7 +4415,12 @@ table or NF data has drop rates) and **to tune**.
   0 so the corpse throws them at its death animation's loot event. Lifetime
   180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
   `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
-  (lifetime and scatter; the pinata model and flow are the client's).
+  (lifetime and scatter; the pinata model and flow are the client's). Each unit
+  faces its own way, drawn at random: the client throws a pinata several metres
+  the way its unit faces, and with one facing for all they landed in one heap to
+  the north (seen in the client, 2026-12-25). In a recording fragments fly to
+  both sides (https://www.youtube.com/watch?v=4euUaA8luac&t=1867). Status of
+  the facing: derived.
 - **A pinata is in view like a creature:** sent to a party member within 200
   units of it, destroyed for that member beyond 220 and sent again (with its
   ServerLootNotify) on coming back; the drop itself stays until taken or
@@ -5074,8 +5107,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and this rule is ours. Rule now: when a quest's state changes (accept, achieve, complete, abandon, and
   Mentioned or Ignored), the server rings at most one server-started call of the zone the player is in (or
   its parents) that meets its conditions and has not rung this session (`PlayerQuests.quest_changed/3`,
-  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 114
-  server-started rows with a WorldZone (51 zones, 110 quests); the 146 rows without one keep the zone entry of
+  `zone_calls/2`). An objective tick or a kill credit changes no state and rings nothing. Applies to the 113
+  server-started rows with a WorldZone that no touch rings (51 zones, 109 quests); the 146 rows without one keep the zone entry of
   their quest (`Communicator.call_zone/1`). A call held back by the 10 s call gap (`:communicator_call_gap_ms`)
   waits for the next state change or zone entry; there is no timer. Status: guess, to test on vm1 and in a live zone.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
@@ -5653,7 +5686,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   only while nothing can use it: no unfinished objective in their log, no open
   path mission target, no quest it gives that they have not taken, no unfinished
   quest holdout that starts with it (the consoles of 4853, the charge of 6900), no console of
-  "Terminated!" (5696, `PlayerQuests.kept_when_used?/1`: they stay in the recording), and no active
+  "Terminated!" (5696) and no panel of "Symptoms May Include" (7754; `PlayerQuests.kept_when_used?/1`: they stay in the
+  recordings), and no active
   kill objective that counts it (`Quest.Foes.targets/1`, bez-wcfo: the confrontation
   of 6591 spends Pyrius Octavian 51440 by an activation, and his kill is the next
   step, so he stays in view). It is shown again when that changes (accept, abandon,
@@ -6184,6 +6218,33 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   reach, 4 m past its hit radius) secures it, once per point. The seventh and eighth entries of the list. In the Flank
   Tank this is what recordings show (the next entry); that a point also counts on foot is ours.
   Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed (on foot), client check pending.
+- **The Volatile Field (7149 "Buried Shinies! Exploding Mines!", both factions; GitHub #3465).** Evidence: a retail
+  recording of the whole quest (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1155, 2015).
+  - **What a dig uncovers.** A Dirt Pile (34794) counts nothing itself. As its 2 s dig ends a Darkspur Treasure (34870)
+    stands in its place, which the player takes for one piece, or a Venomtip Lootback (58268) comes out and attacks. Its
+    kill leaves pieces by the general draw of `Quest.KillDrops`, which can be none (the recording's held two). The pile
+    goes 500 ms after the dig (its spell's DespawnUnit), for every player. Status: reference (what comes up, the 500 ms),
+    guess (how many pieces), designed (that the pile goes for every player).
+  - **One dig in nine brings the Lootback:** the recording's one of nine. Status: guess, from a single run.
+  - **Both are there for everybody,** no row marks them as one player's. A treasure nobody takes goes after 40 s, before
+    the pile can be back (45 s at the earliest); a Lootback nobody fights goes after 60 s. Status: designed.
+  - **101 mines and 19 piles.** The capture has 60 and 18. Jabbithole's users saw mines at 93 places, of which 52 are
+    captured ones within 1.5 m, and piles at 19, of which 18 are; the other 41 and 1 stand where they were seen, on the
+    terrain, as every captured mine does (`designed_scenery.json`). Status: reference (the places), guess (that all stand
+    at once; which way the pile faces). In the recording a run of 8 s, about 70 m, sets off six mines, one for about 120 m²
+    of ground passed; 101 mines are one for 160 m² of the field, 60 were one for 270 m².
+  - **A mine's blast.** The player is thrown up by the spell's ForcedMove row (kind 4: 5 m away, up an arc of 18 m, over
+    2.25 s), which the player's own client flies, and loses 10 % of the maximum health; the landing costs none, as in the
+    recording (`Spell.SupportEffects.thrown/2`). Status: reference. The mine leaves 900 ms after it goes off: its row says
+    400 ms, but then the client drew no explosion (client test, 2026-12-25). Status: designed.
+  - **The Lootback stands for 1 s before it fights.** In the recording the fight begins about a second after the burst
+    of sand; a fight at once also kept the client from playing the burst. Status: reference.
+  - **Treasure Hunter Agni (34754) stands beside Pallavi at Infiltrator's Advance** (`designed_scenery.json`), both facing
+    west: the recording, and the places Jabbithole's users saw them at. Status: reference.
+  - Mines and piles come back after 45 to 75 s, as every unit of their rank (`Zone.Respawn`). Status: designed.
+  - The Lootback's abilities are those its archived page lists (https://datacube.nexus/#/creatures/9351).
+  Where: `Scripts.BuriedShinies`, `Zone.Hazards`, `Quest.ObjectiveRules` (`passed_over?/2`), `Spell.SupportEffects`
+  (`lifts_player?/5`), `Spell.Caster.finish_hold/1`, `creature_abilities.json`.
 - **Flank Tanks (7664 "Gates of Fire" Dominion, 8054 Exile; GitHub #963).** Evidence: three recordings of the whole quest,
   two of the Dominion's (2017, https://www.youtube.com/watch?v=KAH4XsSM9j0&t=520; 2018,
   https://www.youtube.com/watch?v=nKEc9a2ni2E&t=775) and one of the Exiles' (2015,
@@ -6658,7 +6719,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (see Groups). Status: NF-default.
 - **VirtualCollect** advances on activating a creature of its TargetGroup, or on
   picking up what the kill of one left, or for a hidden step at the kill ("A kill
-  leaves a collecting step's item as loot" below); TargetGroup type 11 (a group of groups) is expanded recursively;
+  leaves a collecting step's item as loot" below), but not on the use of a Dirt Pile for 13216 (7149,
+  `ObjectiveRules.passed_over?/2`); TargetGroup type 11 (a group of groups) is expanded recursively;
   EnterZone also credits a zone's parents. Where: `quest/relations.ex`,
   `quest/objective_rules.ex`. Status: designed (NF caches only type 1).
   A VirtualCollect with no TargetGroup names where its virtual item comes from
@@ -6674,7 +6736,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handlers. Where: `spell/caster.ex`, `quest/objective_rules.ex`. Status:
   designed.
 - **Communicator:** server-started calls (Flags & 1) are sent only when they
-  deliver a quest, on ClientZoneChange into the row's WorldZone; message-only
+  deliver a quest, on ClientZoneChange into the row's WorldZone (a row a touch
+  rings, `call_id`, only at the touch); message-only
   calls are not sent (they would repeat at every zone entry). Where:
   `quest/communicator.ex`. Status: designed.
 - **Communicator calls with no WorldZone ring in their quest's zone**
@@ -8413,6 +8476,35 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   played to the players who take part (those near, for a line on their approach), as the client's Datachron, after the
   row's own delay. Where: `BezgelorData.QuestHoldouts` (`message`), `Scripts.PathHoldout`, `Scripts.QuestHoldouts`
   (`say/1`). Status: designed.
+- **Quest holdout "Welcoming Committee" (2026-12-25, #3429):** activating the Platform Control Panel in Western
+  Grimvault (8584 Dominion, 8992 Exile) starts a timed holdout; walking up to the panel did the step before. No
+  recording of the quest is known.
+  - From the client's tables: the event (PathSoldierEvent 490 and 565: Timed, 150 s, first wave after 7 s, the next at
+    most 20 s later, four waves), the Platform Control Panel of each quest, the three kinds of attacker, the kinds of
+    construct, and four Spline2 rows that begin in each Spawner Pod (12988, 16444 to 16446; 16453 to 16456), which we
+    take as their ways.
+  - From the archived Jabbithole pages: the attackers' level (47), interrupt armor (Pumera 1, Malverine 2, as the
+    client's tables give it), spells and the counts of their common drops (about 3 to 2 to 1: Pumera, Ravenok,
+    Malverine), and the spots where the constructs were seen (88 of the Facility Protector, 16 of the Custodian).
+  - Our choice (guess): three Pumera, two Ravenok and a Malverine in the four waves, after that ratio, and their order
+    (a Pumera; a Pumera and a Ravenok, twice; a Malverine) and that they start again until the time is up; that each
+    attacker comes from any of seven WorldLocation2 rows round the pod; a construct every 10 s from 7 s after the
+    start, five Protectors and then a Custodian, the four ways in turn, at walking speed (3 m/s). The pause of 9 s
+    after a beaten wave is the one recorded for "We Built This Sentry", the holdout next door. That the constructs
+    fight nobody is a guess too: their faction (219) has no enemy in Faction2Relationship, but the archived page of
+    the Facility Protector lists three spells that do damage, and a fifth of the spots where it was seen lie more than
+    8 m from the ways.
+  - The Spawner Pod comes in as the holdout starts and leaves as it ends: the panel's activation is named "Teleporting
+    Spawner Pod", and the pod's model has animations for it. The captured pods (43013, 51907) are not visible, since
+    their rows hold them in the animation State_Dead; Creature2 29952, with the same model, stands in for them
+    (guess), with the VisualEffects of another holdout's Construct Spawner (16504, 16507). It opens 3.4 s after it
+    comes, the first construct comes out at 7 s (guess), and it is taken away 3.3 s after the end, when its leaving
+    animation is over.
+  Attackers alive at the end of a holdout end their casts before they go: the client keeps the visual of a channel
+  whose end it is not told (Optical Blaster, 47853). A recording of the quest would settle these. Where:
+  `designed_quest_holdouts.json` (`deliveries`), `creature_abilities.json`, `Scripts.QuestHoldouts`,
+  `Quest.WelcomingCommitteeTest`. Status: guess (the choices above), the rest from the client's tables and the
+  archive.
 - **Quest holdout "We Built This Sentry" (2026-12-21, #1424):** the four repair points of the Eldan sentry turret in
   Western Grimvault, in 8574 (Dominion: steps 15272, 15273, 15307 and 15308, events 485, 487, 488 and 489) and in 8984
   (Exile: steps 16176 to 16179, events 561 to 564), run as the quest holdouts above, of the Defend kind
@@ -9006,6 +9098,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     The event's landing-pad microphone worked in a client. A placed microphone also has a decor
     attachment (ServerHousingAttachUnitToDecorItem). Its new display still needs a client check.
 
+- **The primal crystals of Tanglevine Village** ("Power Denied" 7728 and its Dominion twin "Cut Off the Source" 7729,
+  Farside; 2026-12-25, GitHub #3470, report 3847). The crystal a player sees is a prop of the client's map with
+  two units: the harvest unit that is broken (38425 Focus, 38445 Power, 38446 Life), whose model is the client's
+  InvisibleMan, and one bound to the prop (38448 to 38450), by which the client shows the crystal whole or broken by the
+  player's own step (Prerequisites 14832 to 14834). We had only the first, so no crystal was seen to break. One broken
+  crystal gave about 1 of 10. After a recording of the Exile quest
+  (https://www.youtube.com/watch?v=4euUaA8luac&t=1689):
+  - *Places* of the units bound to the props: the props' own, 2326633, 2326634 and 2326636 to 2326639, two of each kind;
+    which kind is where is Jabbithole's and the steps' markers' (WorldLocation2 30485 to 30490). Status: derived.
+  - *One crystal does its step:* the tracker reads 0% until the crystal bursts, then the step is done, with a full
+    inventory too. It counts for the player whose hit breaks the crystal and, as any kill does, can count for their
+    group; a player outside that group who mined it too does not get the step. Status: reference (one crystal does the
+    step), guess (who gets it).
+  - *Fragments* fall while it is mined, one for each tenth of its health, for show, and those that lie there go about a
+    second after it breaks. The recording shows about ten; one a tenth is **our choice**, after the step's count. A
+    player may pick them up here; the recording shows nobody do it. Status: reference (they fall, and go within a
+    second), guess (one a tenth).
+  - *Call and buff* (Spell4 45028 to 45030, "Focus/Power/Life Aligned") at 25 m from the crystal, the buff off again
+    beyond it. Status: derived: at the Power Crystal the call comes, the player runs on for 1.5 to 2 s and stands 13.2 m
+    from it, by the tracker's distances to the markers of two steps (93 m and 224 m).
+  - *The Dominion quest* has no recording. It plays the same, with the client's three calls for the Dominion
+    (LocalizedText 407897 to 407899) from its giver (37898). Status: guess.
 - **VirtualCollect steps that name no unit count the units Jabbithole recorded for their quest**
   (2026-12-07). A VirtualCollect objective with no TargetGroup and no creature in its text gives no
   way to earn its virtual item. For 18 of them (13 quests: Lucido's Last Nap, Refrigerator Raiders,
@@ -9034,8 +9148,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Raucous Razortail 9766 (5 of 8 from 5, at 173 s), Seismic Disruption 13725 (2 of 12 from 2,
     https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1444) and Fragments are Better than Nothing 10386 (one at each of 7
     kills, https://www.youtube.com/watch?v=jcd16h1UZfw&t=130 and https://www.youtube.com/watch?v=dLfSKeKixrU&t=81).
-  - *Rows of their own:* seventeen steps have amounts of their own (`designed_virtual_kill_drops.json`): fifteen after
-    their recordings, 13744 and 14277 after the other faction's step on the same units. The `basis` of a row gives the
+  - *Rows of their own:* nineteen steps have amounts of their own (`designed_virtual_kill_drops.json`): sixteen after
+    their recordings, 13744, 14277 and 16322 after the other faction's step on the same units. The `basis` of a row gives the
     readings, or names the step it copies.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would
     lie (an instance credits its whole party), or more than the pickup range (30 m) above or below it. Recordings show
@@ -9052,6 +9166,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Sandshifters in a recording with the stock interface, and the step moves by two as they go
     (https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1446). The labelled bags of the 7205 recordings are an add-on's icons.
   - *Hidden steps* (flag 0x8) count at the kill: the tracker does not show them.
+  - *Primal crystals* (38425, 38445, 38446) count at the kill too, all ten fragments. What falls off them, the
+    breaking hit included, is for show and counts for nothing ("The primal crystals of Tanglevine Village").
   The readings of two recordings, for 7205 and "Foot for a Foot" (7163), are those of GitHub #3271.
   Where: `BezgelorWorld.Quest.KillDrops`, `Zone.PlayerQuests.kill_drops/3`, `Zone.Loot.virtual_killed/4`. Status:
   reference (loot, and progress at the pickup), guess (the amounts).
@@ -9231,6 +9347,24 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Creature2 rows name the quest. The number of waves and of units, and the ranges, are ours (guess). Where:
   `scripts/buzzbing_onslaught.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/buzzbing_onslaught_test.exs`. Status: guess, not checked in a client.
+- **On Record's quiz** (2026-12-25, GitHub #3419). "Complete the Protostar Formbot's security safety quiz" (On Record
+  7419, Malgrave, Area 77, both factions, QuestObjective 13589, count 4) counted a click on each of four Formbots, three
+  of them designed top-ups. The one captured Formbot (35876) now asks the four questions, one at each talk, in the
+  client's yes/no window, and each answer counts, a yes and a no alike. Reference (a recording of the retail quest,
+  https://www.youtube.com/watch?v=o8PcWYjWyXc from 4870 s, 2015): one Formbot, the window at the talk with no greeting
+  and with the global cooldown on the action bar, the remark in a bubble at the Formbot, 25 % and a cheer of the player
+  (animation Default_Emote_Cheer, VisualEffect 7692) with each answer, the call "Your test is complete"
+  (CommunicatorMessages 3562) with the last. Derived: Spell4 39700 to 39703 ("Q7419 - On Record- Question 1" to "4",
+  ClientSideInteraction 477 to 480); the remarks on a no, which the recording does not show (CommunicatorMessages 3565,
+  3567, 3569 and 3571, each beside the one for a yes), and the player's gesture with them (Default_Emote_No,
+  VisualEffect 21591, the windows' `visualEffectIdCaster02`); that each question takes a talk of its own (objective
+  13590 is a talk to the Formbot, counted 1000 times, and the recording's player targets it again as the second window
+  opens). Ours: the remarks are said to everyone in range (NPCSay); a window closed with its X or left for its 60 s is
+  taken for a no, because the client sends the same answer; a talk from farther than 6 m opens no window; a window the
+  player walked away from, which the client closes 5 m from where it opened, does not count (more than 4.5 m on the
+  server; guess). Not sent: the greeting 3561, which the recording does not have. Where: `scripts/on_record.ex`,
+  `tools/designed_spawns/generate.py` ONE_UNIT_COUNTS. Test: `test/quest/on_record_test.exs`. Status: reference where
+  the recording shows it, designed for the rest.
 - **Logical Security's questions** (2026-12-20, GitHub #2744). "Answer all of the security questions correctly" (Logical
   Security 9282 and 9839, The Defile, QuestObjectives 17753 and 18821) had nothing that asked them. Once the player has
   talked to the Caretaker (57123), the five questions now open one after the other in the client's yes/no window.
@@ -9389,9 +9523,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   not count when killed for an ActivateEntity step of the same quest, and that step makes it no kill target, unless a
   kill step of the quest names the unit too. Ten steps have such units: 7089 (4907), 7452 (5070), 7525 (4766),
   7722 (5257), 8307 (5539), 8872 (5832), 10291 (6619), 10421 (6588), 13589 (7419) and 16170 (6591, whose Pyrius
-  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525 and 8307, the
-  escort's arrival does 10421, and a talk to the unit counts for the other seven. Where a step counts one creature
-  several times there is a unit for each count (8872: three Game Show Hosts; 13589: four Formbots). Basis: a
+  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525, 8307 and
+  13589, the escort's arrival does 10421, and a talk to the unit counts for the other six. Where a step counts one creature
+  several times there is a unit for each count (8872: three Game Show Hosts), or the unit counts it itself (13589: the
+  one Formbot's four questions, "On Record's quiz"). Basis: a
   recording of the retail quest shows the groomsmen friendly and answering to a talk (youtube mHBc_VcrU2Q, 26:58 to
   32:35); for the other quests, their texts. Where: `quest/objective_rules.ex` `talked_to?/2`. Test:
   `test/quest/talked_to_units_test.exs`. Status: designed. With it, `Faction.kill_target?/1` tests each step with its id,
@@ -9462,7 +9597,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   7942 (quest 5386; two of them stand twice for the count of six), the Holographic Recording Panels of 16300 (quest
   9014; the fifth stands on the fifth point of QuestDirection 861, whose other four are the captured panels), and the
   Golden Jabbits of 16257 (quest 8993; using one counts, as in the Dominion's 9003). The jabbits of the two quests are
-  counted each in their own area. Where: `tools/designed_spawns/generate.py` (`PLACEHOLDER_DATA`, `OWN_AREA_COUNT`),
+  counted each in their own area. Where: `tools/designed_spawns/generate.py` (`PLACEHOLDER_DATA`, `other_quests_units`),
   `Quest.ObjectiveRules` (`@designed_credit_units`). Status: derived (the units, the panel's place); the places of the
   captives and jabbits are a ring on the step's marker, to be checked in the client.
 - **Poxbrew Enclave prisoners** (The New Plague, 5618): the three captured Black Hoods Cages
@@ -10527,7 +10662,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   markers, nothing tells us retail's density, so the tool places the
   objective's targets on its markers until `count` of them (at most 12) stand
   there, counting the designed ones already on the markers. Elsewhere the
-  capture's own spawns are retail's density and the objective is left alone (a
+  capture's own spawns are retail's density and the objective is left alone, except where its targets have only
+  designed units, placed for other quests and away from its markers (`other_quests_units`) (a
   kill target respawns and is fought, not used once). Skeech Incursion (5960):
   "Kill Skeech" (9027, count 7, 1000/7 per kill) had only the five Skeech that
   "Collect Eldan Access Key Fragments from Skeech" (5959, 9024) placed on the
@@ -23575,6 +23711,26 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (1265, 1.0), since the player's position is the feet. Not built: the crystal breaking and disappearing, and the
   quest item of 3777 (6998) a crossing should give. Where: `speed_pads.json`, `SpeedPads.moved/5`. Status:
   guess, to check in a client.
+- **The Pure Loftite Crystals of Shardspire Canyon are taken by touch** (A Purer Form 7434, Upstairs Management 7432,
+  Malgrave; #3435, #2947). Creature2 35884 (42 captured spawns) and Spell4 39926 share the tag "Q7434 ... Malgrave
+  Tract 2" in their internal names: JumpHeight x8.0 and a glow, 30 s each in the client's rows. Two recordings show a
+  touch: the icon counts down from 30 s and starts again with the next crystal, the crystal breaks and goes, whether
+  or not 7434 is open (https://www.youtube.com/watch?v=EJV3XS8Dx1Y&t=948), and each counts one of the twenty
+  (https://www.youtube.com/watch?v=1j4MISrmt3Q&t=713). The record says `activates` and `despawn`; a unit with both is a
+  thing to pick up (`SpeedPads.pickup?/1`), so it is no target and is sent at its captured height, as a scene prop is.
+  The trigger is a sphere of 2.6 m centred 3.4 m above the spawn point: in the client the crystal hangs 2.7 to
+  6.4 m above it, so a player walks under one and takes it with a jump. The client plays the break when the unit dies,
+  not when it is removed, so a taken crystal dies and its remains leave 2 s later (`Zone.Creatures.despawn_unit/2`); the
+  break itself takes about 1.3 s. A crystal comes back after the
+  45 to 75 s of any ordinary spawn: in the second recording one taken at 11:54 hangs there again at 13:57. Where:
+  `speed_pads.json`, `Zone.SpeedPads`, `Zone.SceneProps.mark/2`. Status: reference (what a touch does), derived (the
+  spell), guess (the trigger, the respawn time below the two minutes), designed (the 2 s
+  before the remains leave).
+- **A server-started call can wait for a touch** (`call_id` of a `speed_pads.json` record): call 3633, which offers A
+  Purer Form, rings when the player touches a Pure Loftite Crystal, and no longer on entering the canyon. Basis: in the
+  second recording above it rings 0.2 s after the first touch, 11 minutes into the canyon. The 10 s between two calls
+  still holds; a call the client did not answer rings again at a later touch (designed). Where:
+  `Zone.PlayerQuests.touch_call/3`, `Quest.Communicator.touch_call?/2`. Status: reference (the touch), designed (the rest).
 - **The Eldan Power Converters of the Skywind Ruins give a player on foot the jump boost of If It Ain't Broke, Break
   It** (4908, Galeras; 2026-12-14, #1032). The step "Gain a jump boost by moving through an Eldan Power Converter"
   (QuestObjective 7140) names no unit: its `data` 2190 is no creature, and as a TargetGroup it is the Windyburrow
@@ -23872,6 +24028,31 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     This fallback is a server decision.
     Status: derived.
   - **Trigger.** 3.1 m, the platform model's half width. Status: derived.
+
+## Terrain Tremors
+
+- **The holes and the Grimwort of the Harrowing Heights** (2026-12-25, issue 3428; Perfect Blemishes 9002, Dominion, and
+  Components for Life 8994, Exile). A recording of the live game shows three holes of the Dominion's quest
+  (https://www.youtube.com/watch?v=xZeLIMBL320&t=6770, 2018); the client's tables name the units and spells after the
+  Exiles'. Where: `BezgelorWorld.Scripts.TerrainTremors`.
+  - **Places.** The 53 square metres where Jabbithole's users saw a hole, 19 within 15 m of the Exiles' marker
+    circles, 16 within 15 m of the Dominion's and 18 farther away, on the terrain (`SIGHTED_QUEST_UNITS` of `tools/designed_spawns/generate.py`). Status: reference.
+  - **Times.** Parasites and the 6 s of Living Grounds 3.7 s after the taps, then its circle of 1.5 s, then the Grimwort:
+    read from the recording to 0.25 s, three times alike. The 6 s, the 1.5 s, the circle and the Grimwort's 60 s are the
+    client's (Spell4 55075, 55076, 55146). Status: reference.
+  - **The Tremor stands 10 s**, as long as the hole is in use (the SetBusy row of Spell4 55052); then both go. In the
+    recording the second hole is not back after 19 s. **It comes back 60 s after its use**: ours, as for other units a
+    quest has the player use. Status: guess.
+  - **A missed tap** brings the client's "Failed" Tremor, which breaks. That it stands 10 s too, that nothing comes out of
+    it and that the hole can be used again after it are ours; no recording shows one. Status: guess.
+  - **One Grimwort for each circle.** Stage 2 would also put one for 3 s at each player it hits. The recording has a player
+    who steps out of every circle. The one of Stage 3 stands there either way, so the other is left out. Status: guess.
+  - **Parasites nobody fights** go after 60 s. Status: guess.
+  - **Units counted for one quest.** The tool counted the units of an activation step over the whole world, so the units
+    placed for one quest left another with the same creature none. A step whose units are all designed ones, none placed
+    for its quest and none at its markers, now gets its own (`other_quests_units`): the ten cocoons of one Backed Into A Corner (8241).
+    Status: derived. The eight wisps of What's That Blue Thing Doing Here? (9009) stand where Jabbithole's users saw
+    them over the Auric Gardens. Status: reference.
 
 ## Aboard the crashed ships
 

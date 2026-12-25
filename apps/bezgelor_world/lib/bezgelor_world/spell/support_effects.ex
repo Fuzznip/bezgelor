@@ -81,6 +81,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   @effect_forced_move 0x03
   @snow_blast 83_902
+  @land_mine 39_279
   # A ForcedMove shorter than this is a hop the client makes itself (`forced_move_action/8`).
   @hop 5.0
   # The damage types of Spell.Caster (@damage_types, @effect_transference, @effect_distributed_damage):
@@ -557,6 +558,18 @@ defmodule BezgelorWorld.Spell.SupportEffects do
        ),
        do: world_caster?(caster_unit, unit, @snow_blast)
 
+  # The kind 4 row of Land Mine Proximity (the mines of the Volatile Field, `Zone.Hazards`): away from the mine, up an
+  # arc of 18 m over 2.25 s. A retail recording shows the player thrown up by it, foe of the mine or not
+  # (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1196); the client flies it. Any other kind 4 row is moved as before.
+  defp lifts_player?(
+         %{dataBits00: 4},
+         %{unit: %{type: :player}},
+         %{id: @land_mine},
+         %{type: caster},
+         _targets
+       ),
+       do: caster != :player
+
   defp lifts_player?(_effect, _t, _spell4, _caster_unit, _targets), do: false
 
   # The unit a kind 15 row goes to. Not the unit it moves: the client divides by the distance between the two.
@@ -580,14 +593,15 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   The players a cast throws, from the rows listed for its targets: `{:thrown, guid, delay_ms, ms}`, the row's delay
   before the arc begins (`delayTime`) and the arc's time (`flight_ms/1`). The first landing after such a throw costs no health
   (`BezgelorWorld.Zone.FallDamage.thrown/5`). A foe's throw is not among them, that of a unit which is neutral in the
-  player's view and hates players included: whoever it throws lands as after any fall, unless the spell itself protects.
+  player's view and hates players included: whoever it throws lands as after any fall, unless the spell itself protects. The
+  Land Mine's is among them: in the recording of its throws no landing costs any health.
   """
   @spec thrown([map()], map()) ::
           [{:thrown, non_neg_integer(), non_neg_integer(), non_neg_integer()}]
   def thrown(targets, caster_unit) do
     for %{unit: %{type: :player} = unit, effects: effects} <- targets,
         %{entry: row} <- [Enum.find(effects, &client_flown?/1)],
-        unit.guid == caster_unit.guid or not foe?(unit, caster_unit),
+        unit.guid == caster_unit.guid or Map.get(row, :spellId) == @land_mine or not foe?(unit, caster_unit),
         do: {:thrown, unit.guid, Map.get(row, :delayTime) || 0, flight_ms(row)}
   end
 
@@ -644,6 +658,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     Faction.units_hostile?(unit, player) and
       not Faction.friendly_to_all_faction?(Map.get(unit, :faction))
   end
+
+  defp client_flown?(%{entry: %{effectType: @effect_forced_move, spellId: @land_mine}}), do: true
 
   defp client_flown?(%{entry: %{effectType: @effect_forced_move, dataBits00: kind}}),
     do: kind in @client_flown
