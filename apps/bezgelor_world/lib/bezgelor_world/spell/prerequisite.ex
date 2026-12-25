@@ -118,6 +118,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       Equal, 2). 592 of the 610 type-59 conditions name a Spell4Aura id.
       The count is `:aura_stacks` (`%{spell4_id => stacks}`, `Spell.Unit`);
       without it, a spell listed in `:auras` counts 1.
+    * 280 (NexusForever "Spell280", no check; the client's case has not been read) - as 59. Derived from
+      its three rows, each an aura Spell4 in `objectId` and a small count in `value`. Two of them hold the
+      Medic's Surgical to every second cast: its counter 79283 is put on at "79283 < 1" (43687) and spent
+      for the Empower at "79283 > 0" (43688).
     * 19 TradeSkillProfession ("You must have the correct tradeskill tier") -
       `objectId` is a TradeskillTier row; the unit's tier in that row's
       tradeskill (`:tradeskills`, `%{tradeskill_id => tier}`, 0 without it) is
@@ -368,6 +372,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_health 40
   @type_spell_stack 59
   @type_spell_stack_by_other 60
+  # Spell280 ("Spell requirements not met", as 59): read as 59 (the moduledoc).
+  @type_spell_280 280
   @type_positional 108
   @type_eldan_augmentation 227
   @type_recent_event 92
@@ -563,6 +569,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_casting_spell,
                    @type_spell_stack,
                    @type_spell_stack_by_other,
+                   @type_spell_280,
                    @type_positional,
                    @type_item_on_character,
                    @type_inventory,
@@ -1234,7 +1241,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
-  defp condition_met?({@type_spell_stack, comparison, spell4_id, value}, unit) do
+  defp condition_met?({type, comparison, spell4_id, value}, unit) when type in [@type_spell_stack, @type_spell_280] do
     stacks = Map.get(unit, :aura_stacks) || stacks_from_auras(unit)
     compare_value(comparison, Map.get(stacks, spell4_id, 0), value)
   end

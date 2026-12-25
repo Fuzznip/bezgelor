@@ -6175,9 +6175,17 @@
         "apps/bezgelor_world/test/spell/forced_action_test.exs",
         "apps/bezgelor_world/test/combat/sentinel_deflect_test.exs",
         "apps/bezgelor_world/test/combat/rive_guaranteed_crit_test.exs",
+        "apps/bezgelor_world/test/combat/amp_surgical_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
+          "match": "@surgical_rows",
+          "ids": [212457, 212458],
+          "issue": "#2911",
+          "reason": "Build 16042 text 533151: Gamma Rays and Triage have a 100% chance to critically hit while Surgical's Empower lasts (2 s). dataBits04 2 and dataBits05 name the spell groups 745 and 746. No cast uses the buff up (dataBits01 is 100)."
+        },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
           "match": "146_910",

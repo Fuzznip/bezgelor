@@ -2945,6 +2945,21 @@ Within each area the most gameplay-relevant entries come first.
   buff is used by the cast and not by its hits, and the moment). Where:
   `spell/forced_action.ex` `used_next_crits/2`, `spell/caster.ex`. Status:
   derived, designed.
+- **Surgical's Empower makes every Gamma Rays and Triage crit** (issue 2911).
+  The Medic's Surgical counts casts with the aura 79283 and gives the Empower
+  79275 for 2 s on every second one (text 533151). Its two Proc rows are kept
+  apart by prerequisites 43687 and 43688 of type 280, which is read as type 59, a
+  count of an aura's stacks: 79283 below 1, and 79283 above 0. The client's own
+  case for 280 has not been read. The Empower's rows 212457 and 212458 name the
+  spell groups that crit, 745 and 746. No cast uses the Empower up, and the
+  rows' dataBits01 (100) is not counted. A cast crits when the Empower is up as
+  it goes off, so the cast that grants the Empower does not crit. A Triage heal
+  can be a certain critical hit; the ticks of a periodic heal cannot, as for
+  damage. Basis: derived (the count, the 2 s, the groups, the chance), designed
+  (the moment, dataBits01 not counted, no ticks). Where:
+  `spell/prerequisite.ex`, `spell/forced_action.ex` `group_crits/2`,
+  `spell/caster.ex`, `spell/damage_calculator.ex` `heal/4`. Status: derived,
+  designed.
 - **Crowd control in the combat log (CombatLogCCState) carries two values of
   ours.** An entry for a state that goes is sent with removed set and
   CCStateApplyRulesResult 10: the client's enum ends at 9

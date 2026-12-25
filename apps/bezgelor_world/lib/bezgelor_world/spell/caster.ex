@@ -2353,10 +2353,14 @@ defmodule BezgelorWorld.Spell.Caster do
             do: ForcedAction.used_next_crits(unit, spell4.id),
             else: []
 
+        # "Gamma Rays and Triage have a 100% chance to Critically hit" (Surgical's Empower), as the cast
+        # goes off: Gamma Rays' side beams go off with it, before the Empower that same cast may grant.
+        group_crit? = ForcedAction.group_crit?(Map.get(unit, :group_crits, []), spell4.id)
+
         params = %{
           opener: opener,
           cast_id: cast_id,
-          forced_crit: next_crits != [],
+          forced_crit: next_crits != [] or group_crit?,
           taxi_node: Map.get(cast, :taxi_node),
           visual_only: Map.get(cast, :visual_only, false),
           phase: step.phase,
