@@ -8369,7 +8369,9 @@
    ]
   },
   "280": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -8394,20 +8396,24 @@
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "medium",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 280"
+      "PrerequisiteType.tbl 280 has the failure text of type 59",
+      "The Medic's Surgical ('Every second cast of Gamma Rays and Triage will grant an Empower', text 533151): Proc row 208502 casts the counter 79283 under 43687 (79283 < 1, and not the Empower 79275), row 228541 casts the Empower under 43688 (79283 > 0), and the Empower's row 228542 removes the counter; read as a stack count, the pair gives every second cast"
      ],
-     "statement": "The condition tests what the failure text names ('Spell requirements not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "The condition compares the unit's stack count of the aura Spell4 objectId with value, as type 59; what sets it apart from 59 is not known"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Spell requirements not met'.",
+   "meaning": "The unit's stack count of the aura Spell4 objectId, compared with value, as type 59.",
    "name": "Spell280",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares, and how it differs from type 59.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs",
+    "apps/bezgelor_world/test/combat/amp_surgical_test.exs"
+   ]
   },
   "281": {
    "consumers": [],

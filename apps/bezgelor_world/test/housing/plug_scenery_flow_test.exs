@@ -535,20 +535,24 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     wait_until(fn -> Enum.map([matriarch, cub, ward, lure], count) == [1, 5, 1, 0] end, 5_000)
 
     # All of it goes with the plug.
-    unplug(home)
+    {_, state} = unplug(home)
 
     wait_until(
       fn -> Enum.map([matriarch, cub, meat, ward, lure], count) == [0, 0, 0, 0, 0] end,
       6_000
     )
+
+    # Her meals are kept without the plug, and her cubs are there when it is placed again.
+    assert %{"2:pumera" => [5, 0]} = Db.load(rid).garden
+    Commands.run(["plug", "#{home.plot}", "538", "2"], state)
+    wait_until(fn -> {count.(matriarch), count.(cub)} == {1, 5} end, 8_000)
   end
 
-  test "the Bot Workshop: a reprogrammed construct follows its player, a botched one attacks, one at a time; the disguise",
+  test "the Bot Workshop: a reprogrammed construct follows its player, a botched one attacks, one at a time",
        %{owner: owner, state: state} do
     home = home_with(state, owner, 266, 2, @large_plot)
 
-    %{workbench: workbench, station: station, friendly: friendly, hostile: hostile} =
-      BotWorkshop.units()
+    %{station: station, friendly: friendly, hostile: hostile} = BotWorkshop.units()
 
     count = fn id -> length(units(home, id)) end
 
@@ -566,14 +570,19 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     wait_until(fn -> count.(hostile) == 1 end, 4_000)
     [%{entity: %{guid: foe}}] = units(home, hostile)
 
+    # It is brought out as often as its player likes: its death gives neither loot nor experience.
+    wait_until(
+      fn ->
+        flags = Instance.get_creature(home.key, foe)[:script_flags] || %{}
+        flags[:no_loot] == true and flags[:no_experience] == true
+      end,
+      2_000
+    )
+
     wait_until(
       fn -> Instance.get_creature(home.key, foe).ai.target_guid == home.player end,
       4_000
     )
-
-    # The disguise comes last: its crowd-control state (Disguised) keeps its player from the station's spell.
-    use_unit(home, node(home, workbench))
-    wait_until(fn -> has?(home, BotWorkshop.spells().disguise) end, 6_000)
 
     unplug(home)
     wait_until(fn -> count.(hostile) == 0 end, 6_000)
@@ -599,7 +608,7 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
            "the second workshop gave another construct, which goes when the first one's time is up"
   end
 
-  test "the Spiderbot Disguise, which shows no buff icon, brings a button that takes it off", %{
+  test "the Spiderbot Disguise, which shows no buff icon, brings a button that takes it off, and does not last in a fight", %{
     owner: owner,
     state: state
   } do
@@ -620,5 +629,23 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     assert Instance.bar_button(home.key, home.player, press) == :cast
     wait_until(fn -> not has?(home, disguise) end, 4_000)
     assert bars.() == []
+
+    # Its own row (Spell4Aura 41433, caster persistence 30354: not in combat) takes it off in a fight: the workbench's cast
+    # goes through, and nothing of it stays while the botched construct attacks.
+    %{station: station, hostile: hostile, workbench: workbench} = BotWorkshop.units()
+    health = fn -> :sys.get_state(home.pid).entities[home.player].health end
+    casting? = fn ->
+      pending = :sys.get_state(home.pid).player_info[home.player].caster.pending
+      Enum.any?(pending, fn {_id, cast} -> cast.spell4.id == disguise end)
+    end
+
+    answer(home, node(home, station), 0)
+    wait_until(fn -> length(units(home, hostile)) == 1 end, 4_000)
+    whole = health.()
+    wait_until(fn -> health.() < whole end, 8_000)
+    use_unit(home, node(home, workbench))
+    wait_until(casting?, 3_000)
+    wait_until(fn -> not casting?.() end, 4_000)
+    wait_until(fn -> not has?(home, disguise) and bars.() == [] end, 1_500)
   end
 end

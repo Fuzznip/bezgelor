@@ -63,6 +63,34 @@ defmodule BezgelorWorld.Housing.PlugPartyFlowTest do
       wait_until(fn -> there(home) == [] end, 6_000)
     end
 
+    test "a visitor's yes leaves the crew where it is; the same yes from the owner sends it away",
+         %{owner: owner, state: state} do
+      home = cove(state, owner)
+      wait_for(home, false)
+      %{id: rid} = Db.get_by_owner(owner.id)
+      go(home, notice(home, :eviction).entity.position)
+
+      yes = fn ->
+        trigger(home, "MarauderCove", :on_interaction_answer, [
+          home.player,
+          MarauderCove.spells().evict,
+          :succeeded
+        ])
+
+        trigger(home, "MarauderCove", :on_timer, [:look, nil])
+      end
+
+      # (the residence becomes somebody else's, so that the player is its visitor)
+      :sys.replace_state(home.pid, &put_in(&1.housing.residence.owner_id, owner.id + 1))
+      yes.()
+      assert :captain in there(home)
+      refute Map.has_key?(Db.load(rid).garden || %{}, "1:cove")
+
+      :sys.replace_state(home.pid, &put_in(&1.housing.residence.owner_id, owner.id))
+      yes.()
+      wait_for(home, true)
+    end
+
     test "with two coves a notice is about its own crew", %{owner: owner, state: state} do
       first = cove(state, owner)
       second = build(first, 536, 9, @other_large_plot)

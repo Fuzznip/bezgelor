@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Scripts.Housing.ScienceLab do
   @moduledoc """
-  The Science Lab (HousingPlugItem 192, a 1x1 plot plug; GitHub #1020): "An elaborate lab...for science." A finished plug
+  The Science Lab (HousingPlugItem 192, a 1x1 plot plug; GitHub #1020; text 479005). A finished plug
   stands a Bubbling Liquid (Creature2 56332) at two of the cell's beakers
   (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-24-housing-scenery-plugs.md`.
 

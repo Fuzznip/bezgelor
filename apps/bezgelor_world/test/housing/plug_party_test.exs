@@ -131,8 +131,10 @@ defmodule BezgelorWorld.Housing.PlugPartyTest do
 
       assert row(42_373).gossipSetId == 0
 
-      assert [<<"Welcome to Glitterseek shine festival", _::binary>>, _, _] =
-               Enum.map(LoppParty.speech(), &BezgelorData.text_or_nil/1)
+      assert LoppParty.speech() == [389_602, 389_603, 389_611]
+
+      for id <- LoppParty.speech(),
+          do: assert(BezgelorData.text_or_nil(id) not in [nil, ""], "#{id}")
     end
   end
 

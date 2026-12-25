@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Housing.DecorUseTest do
   alias BezgelorProtocol.Packets.World.{ClientEntityInteractChair, ServerEntityCreate}
   alias BezgelorWorld.Handler.{ChairHandler, MailHandler}
   alias BezgelorWorld.{CreatureViewers, Housing, Instances}
-  alias BezgelorWorld.Housing.Props
+  alias BezgelorWorld.Housing.{Mannequins, Props}
   alias BezgelorWorld.Zone.{Creatures, HousingProps, Instance, InstanceSupervisor}
 
   @residence_world 1229
@@ -108,8 +108,8 @@ defmodule BezgelorWorld.Housing.DecorUseTest do
         packet = create(state, id)
         assert (packet.active_prop_id || 0) == 0, "decor #{info}"
         assert packet.entity_type == 0, "decor #{info}"
-        # A mannequin stands in the state that gives it its decor's pose; the others have none.
-        pose = if info == @mannequin, do: BezgelorWorld.Housing.Mannequins.stand_state()
+        # (a mannequin's holds its pose)
+        pose = if info == @mannequin, do: Mannequins.stand_state()
         assert stand_state(packet) == pose, "decor #{info}"
       end
     end

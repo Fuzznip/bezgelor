@@ -78,7 +78,9 @@ defmodule BezgelorWorld.Scripts.Housing.BotWorkshop do
 
   defp comes(:hostile, player, station, place),
     do: [
-      {:spawn, @hostile, place, tag: station, keep_height: true, loot: false, experience: false},
+      {:spawn, @hostile, place, tag: station, keep_height: true, experience: false},
+      # (A map script's spawn is nobody's add: only the flag keeps its loot away, `Zone.Loot`.)
+      {:set_flags, {:spawned, station}, %{no_loot: true, no_experience: true}},
       {:engage, {:spawned, station}, player},
       {:timer, {:over, station}, @hostile_ms}
     ]

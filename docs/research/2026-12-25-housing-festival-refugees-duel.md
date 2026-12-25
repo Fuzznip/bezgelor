@@ -90,8 +90,8 @@ Three recordings of 2014 show it in use: [a walk through the arena](https://www.
 All of this works the same way now. The duel itself is the server's ordinary duel.
 
 **The doorways.** The players of 2014 walk through the open gates, and so they can now: the cell has invisible volumes around the
-pit and across each doorway, but they have no collision. A shut gate is solid. The client also offers the use of a gate,
-"Entering the Ring", to a player who is in no duel, and four unseen units fit it: "Duel Pit - A - Inner" (42313), "- A -
+pit and across each doorway, but they have no collision. A shut gate is solid. The client also offers the use of a gate
+to a player who is in no duel, and four unseen units fit it: "Duel Pit - A - Inner" (42313), "- A -
 Outside" (42361) and the same for B (42362, 42363). Our choice: a gate's use takes a player to the one on its other side, in or
 out, and in the doorway itself the side they came from counts. Their places are our choice, four metres from the gate. Which
 gate is A is our choice too.

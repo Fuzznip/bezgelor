@@ -326,7 +326,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
 
       # What somebody freed says: twelve lines, none of them their name.
       lines = Enum.map(RefugeeCamp.lines(), &Names.text/1)
-      assert length(lines) == 12 and "Thanks for the assist!" in lines
+      assert length(lines) == 12 and Names.text(742_465) in lines
       assert Enum.all?(lines, &(is_binary(&1) and &1 != "Refugee"))
     end
 
@@ -361,6 +361,11 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       assert at == hand.position
       assert [line] = for({:say, {:spawned, _}, {:text_id, line}} <- log(home), do: line)
       assert line in RefugeeCamp.lines()
+
+      # (another use of that hand while they stand there brings nobody more)
+      again = [%{guid: home.player, position: hand.position}, %{hand | creature_id: @survivor}]
+      for kind <- [:plain, :activate], do: trigger(home, "RefugeeCamp", :on_activate, again ++ [kind])
+      assert [%{entity: %{guid: ^guid}}] = people.()
 
       [use] = for {:timer, {:gone, use}, _} <- log(home), do: use
       trigger(home, "RefugeeCamp", :on_timer, [{:gone, use}, nil])
@@ -416,7 +421,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
         assert %{entity_type: 4, door_open: true, active_prop_id: prop} = unit
         assert prop in [2_542_552, 2_542_553]
         assert creature(gate).spell4IdActivate00 == 1545
-        assert Names.text(creature(gate).localizedTextIdActivateSpellText) == "Entering the Ring"
+        assert creature(gate).localizedTextIdActivateSpellText in [389_083, 389_377]
 
         assert Names.name(:creature, inner) =~ ~r/Duel Pit - . - Inner/
         assert Names.name(:creature, outside) =~ ~r/Duel Pit - . - Outside/
@@ -625,7 +630,7 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
     do:
       PublicEvents.unit_view(:sys.get_state(home.pid), guid || home.player).public_event_objectives
 
-  # How many "Enter the Dueling Pit" has, and wants.
+  # How many objective 1456 has, and wants.
   defp waiting(home) do
     count = fn ->
       home.pid

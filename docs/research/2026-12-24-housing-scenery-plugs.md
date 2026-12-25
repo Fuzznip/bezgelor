@@ -30,7 +30,7 @@ Units that move with their prop (pads, keys, levers, the outhouse's door) are bo
 
 **Eldan Statue and Warhorn.** The client has a "Housing Statue Buff" and a "Housing Warhorn Buff" family, an hour each, in
 one spell group, and offers neither unit to a player who holds one of the group, nor to anyone but the residence's owner and
-neighbours: a unit has to be sent with its plot's WorldSocket for that. A player's comment on the statue's archived
+those with a neighbour entry there, roommates among them; the server asks the same. A unit has to be sent with its plot's WorldSocket for that. A player's comment on the statue's archived
 page says that it gives one of four buffs, that a buff can be cancelled to get another, that it does not stack with the
 Warhorn and that everybody can use it with no cooldown. Our choice: which one comes is drawn at random.
 
@@ -49,7 +49,7 @@ names of the keys' models (left, centre, right, end) say which end is low. Our c
 played back.
 
 **Pumera Matriarch Den.** The client has the meat, its carrying and feeding, six texts for the matriarch's health with no cub
-to "a full pride of five cubs", the ward and the lure with their questions, the journal and the achievement Den Mother. The
+to five of them, the ward and the lure with their questions, the journal and the achievement Den Mother. The
 meat, the ward and the lure are for the residence's owner, so they are sent with the plot they belong to. Our choice: one
 cub for each meal, new meat after a minute, no decay, and every place.
 
@@ -64,16 +64,15 @@ drink draws one of them.
 ## The Price of Clean Energy (challenge 1114)
 
 No plug's name or tooltip names this challenge; its units' rows do ("Housing Plug Challenge - Power Generator"). They
-and the texts give the whole of it: "Put on a suit and get the Temporal Wasteoids into the Temporal Waste Disposal
-Intake!", with goals of 30, 40 and 50.
+and the texts (629818 and those below) give the whole of it: bring temporal waste to an intake, in a suit, with goals of
+30, 40 and 50.
 
-* The Controls ask "Flush the CoGS Temporal Waste Disposal?"; a yes starts it ("FLUSH ERROR. TEMPORAL WASTEOIDS DETECTED.
-  CONTAINMENT FIELD ACTIVATED.").
-* The Quantum-Custodial Suit lasts a minute, gives a Jet Boost, and "must be recharged" at its Charger "or it will remove
-  itself". It is "fully-functional only within the white Containment Field", and leaves with the challenge.
-* Contact with a Chronal Creepoid in the suit gives one stack of Temporal Waste, with a Spatial Sleazoid up to three; "you can
-  carry a max of five stacks". Without the suit the contact costs 66% of the health.
-* The Intake: "Enter with Temporal Waste for Challenge Credit", one for each stack. Losing the suit loses the waste.
+* The Controls ask whether to flush the disposal (text 629950); a yes starts it (text 630074).
+* The Quantum-Custodial Suit lasts a minute, gives a Jet Boost, and comes off unless its Charger renews it. It works
+  fully only inside the Containment Field (text 629900), and leaves with the challenge.
+* Contact with a Chronal Creepoid in the suit gives one stack of Temporal Waste, with a Spatial Sleazoid up to three; five
+  is the most one carries (text 630396). Without the suit the contact costs 66% of the health.
+* The Intake counts one for each stack of waste brought into it (text 629964). Losing the suit loses the waste.
 * The four forks and the Big Fork change their look with the count (30, 35, 40, 45, 50), which the client does itself.
 
 The cell (world 1920) draws the console of the Controls by the generator, and five code transmitters, four on the roof and a

@@ -5,8 +5,8 @@ defmodule BezgelorWorld.Scripts.Housing.LoppParty do
   Research: `docs/research/2026-12-25-housing-party-plugs.md`.
 
   The client says the lines of the Glitterseek Partygoers and of Pasang itself (their GossipSets), shows Hariti's hearts
-  and has Pasang kneel. Chief Sengemi has no GossipSet, and the client's texts have the speech of the chief of the
-  "Glitterseek shine festival" (389602, 389603 and 389611), so this script says it.
+  and has Pasang kneel. Chief Sengemi has no GossipSet, and the client's texts have a host's speech for a festival of
+  the Glitterseek (389602, 389603 and 389611), so this script says it.
 
   **Designed** (docs/design/designed-values.md, "Lopp Party guests"): that the speech is the chief's, that it is said one
   line at a time and begins again after a pause, for players near the chief. Logs `[Script] LoppParty`.

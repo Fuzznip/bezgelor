@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Scripts.Housing.GranokTrailer do
   @moduledoc """
-  The Granok Trailer (HousingPlugItem 164, a 1x1 plot plug; GitHub #1020): "Always wanted your own Granok squatters? Here
-  they are, complete with their grungy trailer!" A finished plug stands the Granok Door Knocker (Creature2 56188) at its
-  door (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-24-housing-scenery-plugs.md`.
+  The Granok Trailer (HousingPlugItem 164, a 1x1 plot plug; GitHub #1020), a trailer with Granok squatters in it (text
+  479002). A finished plug stands the Granok Door Knocker (Creature2 56188) at its door
+  (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-24-housing-scenery-plugs.md`.
 
   **From the client tables** (reference): the knocker is used with Spell4 62669 "Knocking on the Door" (5 m, a 5 s
   cooldown). The plug has no unit for the squatters.
@@ -17,8 +17,7 @@ defmodule BezgelorWorld.Scripts.Housing.GranokTrailer do
   @knocker 56_188
   @answer_ms 1_200
 
-  # "Who's there? Speak up, you dagun!", "Huh? Who's there?", "Whaddya doin' here?", "Beat it, kid. I'm busy.",
-  # "Scram, before I take my fist to your skull!", "Go away!", "Get lost!"
+  # LocalizedText ids: two ask who is there, one what the caller wants, four send them away.
   @lines [321_903, 244_493, 257_852, 457_806, 173_348, 208_146, 306_713]
 
   @doc "The Granok Door Knocker's Creature2 id."

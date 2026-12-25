@@ -349,6 +349,8 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     state = update_in(state.session_data, &Map.drop(&1, [:pending_communicator, :deferred_inventory]))
     admitted(session, session.zone_key, session.entity_guid, login?)
     state = put_in(state.session_data[:entered_map_entry_ref], session.map_entry_ref)
+    # From here the connection ends with a zone that fails (Connection.watch_zone/2).
+    state = Connection.watch_zone(state, zone)
 
     # A camera that a fall has left behind follows the player again.
     {camera, session_data} = BezgelorProtocol.FixedCamera.arrived(state.session_data, login?)

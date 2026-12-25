@@ -223,8 +223,8 @@ defmodule BezgelorWorld.Scripts.Housing.DuelingArena do
     {before ++ scene(state.scene, scene) ++ [members], %{state | scene: scene}}
   end
 
-  # From one scene to the next. (The second player in the pit takes the event itself from "Enter the Dueling Pit" to
-  # "Start dueling!": it counts its members.)
+  # From one scene to the next. (The second player in the pit takes the event itself from objective 1456 to 1464:
+  # it counts its members.)
   defp scene(same, same), do: []
   defp scene(_from, nil), do: stop()
   defp scene(:enter, :start), do: []

@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Scripts.Housing.BoxingGym do
   (`BezgelorWorld.Housing.Plugs.prop_units/2`). Research: `docs/research/2026-12-25-housing-party-plugs.md`.
 
   **From the client tables** (reference): "Speed Bagging" (Spell4 74644) is a beat to keep for 10 s, and who keeps it
-  is an "A-OK Kid" (75771, 2:30): "You're warmed up. Damage Dealt increased by 5% per stack."
+  is an "A-OK Kid" (75771, 2:30), with 5% more damage for each stack (text 624013).
 
   The first spell names the second in a row aimed at its caster, whose own rows are aimed at a target it does not have,
   so this script puts it on the player.

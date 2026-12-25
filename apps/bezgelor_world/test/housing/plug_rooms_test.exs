@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.{Housing, Instances}
   alias BezgelorWorld.Housing.{Commands, Doors, PlugChallenges, Plugs}
-  alias BezgelorWorld.Zone.{HousingRooms, Instance, InstanceSupervisor}
+  alias BezgelorWorld.Zone.{HousingDoors, HousingRooms, Instance, InstanceSupervisor}
 
   @open 625
   @house 1229
@@ -235,6 +235,11 @@ defmodule BezgelorWorld.Housing.PlugRoomsTest do
     r = zone(state).housing.residence
     assert HousingRooms.plot_of(r, inside) == 3
     assert HousingRooms.plot_of(r, outside) == nil
+
+    # The room is not the house: the house's rest and decor buffs stay in the house.
+    refute HousingDoors.in_house?(r, inside)
+    {ax, ay, az} = Plugs.anchor(Data.residence_property(), 0)
+    assert HousingDoors.in_house?(r, {ax, ay - 100.0, az})
 
     stand(state, inside)
     sent_plots()
