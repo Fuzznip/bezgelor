@@ -163,6 +163,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Cast round the caster when the channel's last pulse executes, so it hits one pulse later. A
       channel that is cut short casts nothing (designed).
 
+    * Tier 8 Impale (Spell4 59362, Stalker, issue 2911): text 510648 says "Regenerate
+      `$(eff=142304.data02rawInt)` Suit Power if used to kill a foe", the one row of "Stalker -
+      Impale - Tier 9" (59421: +12 of vital 8 on its caster), which no row casts. Cast on the caster
+      when either of the rank's damage spells (59371, 59380) kills a foe, once for each press
+      (`on_kill/1`).
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -533,6 +539,25 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
 
   def on_killing_blow(_source), do: nil
 
+  # {the ability's Spell4, its damage spell} => the spell its kill casts (see the moduledoc).
+  @kill_links %{
+    {59_362, 59_371} => 59_421,
+    {59_362, 59_380} => 59_421
+  }
+
+  @doc """
+  Spell4 ids to cast on the caster when a hit of `source` (`%{spell4_id, root_spell4_id}`) kills a
+  foe: once for each press, however many foes it kills (`Zone.Instance` `kill_links/3`).
+  """
+  @spec on_kill(term()) :: [non_neg_integer()]
+  def on_kill(%{root_spell4_id: root, spell4_id: hit}),
+    do: List.wrap(Map.get(@kill_links, {root, hit}))
+
+  def on_kill(_source), do: []
+
+  defp kill_links_of(spell4),
+    do: Enum.uniq(for {{root, _hit}, id} <- @kill_links, root == Map.get(spell4, :id), do: id)
+
   @doc "All designed destinations for a spell, including conditional casts."
   @spec reachable(map()) :: [non_neg_integer()]
   def reachable(%{id: @assassinate_tier_8} = spell4),
@@ -547,6 +572,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
         on_finish(spell4) ++
         on_finish_around(spell4) ++
         after_move(spell4) ++
+        kill_links_of(spell4) ++
         conditional(spell4) ++
         on_start(spell4) ++ same_tier(@expiry_links, spell4) ++ on_absorb_end([Map.get(spell4, :id)])
 

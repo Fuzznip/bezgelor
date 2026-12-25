@@ -7965,6 +7965,10 @@ defmodule BezgelorWorld.Spell.Caster do
         _ -> source
       end
 
+    # Impale hits each foe with a cast of its own: what a kill gives once for each press needs the press.
+    source =
+      if DesignedLinks.on_kill(source) != [], do: Map.put(source, :press, opts[:cast_root]), else: source
+
     # The hit's procs need the broken stealth only for the spells it held.
     source =
       case opts[:opener] do

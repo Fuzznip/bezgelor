@@ -844,6 +844,14 @@ Within each area the most gameplay-relevant entries come first.
   Basis: the Spell4Effects rows and those texts. Where: `Spell.SupportEffects` `@ahead_pulls`, `Spell.Caster`
   `root_after_pull/2` and `land_later/4`. Status: the delays, durations and 10 m are reference; the direction, the stop
   and the limit to a Root after a Pull are designed, not checked in a client.
+- **Tier 8 Impale gives its Suit Power once for a press that kills** (2026-12-25, issue 2911). Text 510648: "Regenerate
+  12 Suit Power if used to kill a foe", the amount of row 142304, the one row of Spell4 59421 ("Stalker - Impale - Tier
+  9"), which no client row casts. Ours: the Stalker casts it on themselves when a hit of the Tier 8 rank (59362, by its
+  damage spells 59371 and 59380) kills a creature or a player. Impale hits two foes, and a press that kills both gives
+  12, not 24: the text makes it a condition on the use, not an amount for each foe. A broken gathering node is no foe,
+  a duel's defeat is no kill, and a Stalker who is dead by then gets nothing. Where: `Spell.DesignedLinks.on_kill/1`,
+  `Zone.Instance` `kill_links/3`. Status: client (the spell, amount, its 100 ms delay and "used to kill a foe"),
+  designed (the link, once a press, what counts as a kill), not checked in a client.
 - **Tier 8 Blade Dance deals one more tick when its channel has run in full** (2026-12-24, issue 2911). Text 507899:
   "On channel end, deal an additional tick of damage". Spell4 54385 ("Esper - Blade Dance - T8 Damage") has the
   damage rows of the Tier 8 channel (54369), one per Psi Point spent, the same AoE constraints (321: the 5 nearest

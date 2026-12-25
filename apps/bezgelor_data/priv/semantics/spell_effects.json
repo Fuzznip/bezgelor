@@ -6657,6 +6657,18 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@kill_links",
+          "ids": [
+            59362,
+            59371,
+            59380,
+            59421
+          ],
+          "issue": "#2911",
+          "reason": "Tier 8 Impale (59362) casts its Suit Power (59421) when one of its damage spells (59371, 59380) kills a foe, once for each press; only its tier text (510648) says so and no client row casts 59421, so a rule would need the client's link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@channel_end_buffs",
           "ids": [
             32921,
