@@ -183,6 +183,8 @@ defmodule BezgelorWorld.Why.ObjectiveTest do
           8494 -> "at Eldan Power Controller."
           _ when stone != false -> "at #{stone}."
           16_341 -> "at Altar Focus."
+          id when id in [13_973, 14_619] -> "at Luring Flare."
+          id when id in [15_320, 16_210] -> "at Platform Control Panel."
           _ -> "at the place marked on your map."
         end
 
