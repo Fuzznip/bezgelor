@@ -56,7 +56,11 @@ defmodule BezgelorWorld.Quest.OnRecordTest do
     Instance.client_side_interaction(zone, player, cast_id, answer)
   end
 
+  defp caster(%{zone: {world, instance}, player: player}),
+    do: :sys.get_state(Instance.via_tuple(world, instance)).player_info[player].caster
+
   defp said(zone), do: for({_, {:say, _, {:text_id, id}}} <- actions(zone), do: id)
+  defp gestures(zone), do: for({_, {:visual_effect, _, id}} <- actions(zone), do: id)
   defp calls(zone), do: for({_, {:talking_head, _, id}} <- actions(zone), do: id)
 
   test "the questions are the client's yes/no windows" do
@@ -75,12 +79,15 @@ defmodule BezgelorWorld.Quest.OnRecordTest do
       talk(c)
       cast_id = window(spell4_id)
       assert %{state: 1, objectives: [_, ^n]} = quest(id)
+      # The question is a cast the player presses: the global cooldown runs.
+      assert map_size(caster(c).global_cooldowns) > 0
       answer(c, cast_id, answer)
       assert eventually(fn -> match?(%{objectives: [_, m]} when m == n + 1, quest(id)) end, 3_000)
     end
 
     assert said(zone) == [326_881, 326_903, 326_908, 326_995]
     assert calls(zone) == [3562]
+    assert gestures(zone) == [7692, 21_591, 7692, 21_591]
     assert %{state: 2} = quest(id)
 
     # Done: the Formbot asks nothing more.
@@ -89,7 +96,7 @@ defmodule BezgelorWorld.Quest.OnRecordTest do
     assert script_errors(zone) == []
   end
 
-  test "a click, a cancelled window and an answer from far away do not count",
+  test "a click, a cancelled window and one left behind do not count",
        %{zone: zone, id: id} = c do
     [{first, _, _} | _] = OnRecord.questions()
 
@@ -102,13 +109,28 @@ defmodule BezgelorWorld.Quest.OnRecordTest do
     cast_id = window(first)
     # A second press leaves the open window alone.
     talk(c)
-    refute_packet(:server_spell_start, 1_000)
-    {x, y, z} = @at
-    Instance.player_moved(zone, c.player, {x + 20.0, y, z}, nil)
+    refute_packet(:server_spell_start, 2_500)
+    # The client fails the window, as for a no, once the player is more than 5 m away.
+    walk(c, 7.0)
     answer(c, cast_id, @no)
     _ = Instance.info(zone)
     assert %{objectives: [_, 0]} = quest(id)
     assert said(zone) == []
+
+    # From there the Formbot is out of the script's reach.
+    walk(c, 20.0)
+    talk(c)
+    refute_packet(:server_spell_start, 2_500)
+    walk(c, 1.5)
+    talk(c)
+    answer(c, window(first), @no)
+    assert eventually(fn -> match?(%{objectives: [_, 1]}, quest(id)) end, 3_000)
+    assert said(zone) == [326_888]
     assert script_errors(zone) == []
+  end
+
+  defp walk(c, metres) do
+    {x, y, z} = @at
+    Instance.player_moved(c.zone, c.player, {x + metres, y, z}, nil)
   end
 end

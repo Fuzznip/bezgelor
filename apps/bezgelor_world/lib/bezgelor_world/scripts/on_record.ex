@@ -10,10 +10,13 @@ defmodule BezgelorWorld.Scripts.OnRecord do
   1000) and the four answers (objective 13589).
 
   From a recording of the retail quest (https://www.youtube.com/watch?v=o8PcWYjWyXc&t=4870): one Formbot; the window at
-  the talk, with no greeting; the remark in a bubble at the Formbot and 25 % with each answer; the call with its portrait
-  as the last answer is given. The recording answers yes each time.
+  the talk, with no greeting, as a cast of the player's own (the global cooldown runs on the action bar); at each answer
+  the remark in a bubble at the Formbot, 25 % and a cheer of the player; the call with its portrait as the last answer is
+  given. The recording answers yes each time.
 
-  Designed (docs/design/designed-values.md, "On Record's quiz"): an answer from farther than 10 m does not count.
+  Designed (docs/design/designed-values.md, "On Record's quiz"): at a no the player makes the gesture for it, which is the
+  animation the client's row of the window names; a talk from farther than 6 m opens no window; and a window the player
+  walked away from does not count.
   """
   use BezgelorWorld.Script, map: 1061, objectives: [13_589]
 
@@ -24,7 +27,18 @@ defmodule BezgelorWorld.Scripts.OnRecord do
   @answers 13_589
 
   @formbot 35_876
-  @range 10.0
+  # The reach of the client's talk key (`BezgelorWorld.Handler.NpcHandler`). A targeted Formbot can be talked to from any
+  # distance.
+  @reach 6.0
+
+  # The client fails a yes/no window once the player is more than 5 m from where it opened, and sends the same answer as
+  # for a no (docs/research/2026-10-11-npe.md, section 11). The server's position can be a little behind.
+  @left_behind 4.5
+
+  # VisualEffect rows of one animation each: Default_Emote_Cheer, Default_Emote_No (ClientSideInteraction 477 to 480,
+  # visualEffectIdCaster02).
+  @cheer 7692
+  @refuse 21_591
 
   # `{Spell4 id, the remark on a yes, on a no}`, in order.
   @questions [
@@ -40,12 +54,23 @@ defmodule BezgelorWorld.Scripts.OnRecord do
   @doc "The questions in order: `{Spell4 id, the remark's LocalizedText for a yes, for a no}`."
   def questions, do: @questions
 
+  # State: player guid => where its window opened.
   @impl true
-  def on_activate(%{guid: guid}, %{creature_id: @formbot}, _kind, ctx) do
-    with {spell4_id, _yes, _no} <- question(ctx, guid),
+  def on_load(_ctx), do: {[], %{}}
+
+  @impl true
+  def on_activate(
+        %{guid: guid, position: position},
+        %{creature_id: @formbot} = formbot,
+        _kind,
+        ctx
+      ) do
+    with true <- Context.distance(position, formbot.position) <= @reach,
+         {spell4_id, _yes, _no} <- question(ctx, guid),
          false <- Context.interaction_open?(ctx, guid, spell4_id) do
-      # The player casts the question; the cast's start opens the window.
-      [{:apply_aura, guid, spell4_id}]
+      # The cast's start opens the window.
+      {[{:player_cast, guid, spell4_id, formbot.guid, pressed: true}],
+       Map.put(opened(ctx), guid, position)}
     else
       _ -> :ok
     end
@@ -53,25 +78,47 @@ defmodule BezgelorWorld.Scripts.OnRecord do
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok
 
-  # The client sends success for a yes and failure for a no (or for the window closed with its X, or after a minute).
   @impl true
-  def on_interaction_answer(_guid, _spell4_id, :cancelled, _ctx), do: :ok
+  def on_remove_from_map(%{guid: guid}, ctx), do: {[], Map.delete(opened(ctx), guid)}
 
+  # The client sends success for a yes and failure for a no, for the window closed with its X, after its minute and once
+  # the player has left it behind; only the last can be told from a no.
+  @impl true
   def on_interaction_answer(guid, spell4_id, answer, ctx) do
-    with {^spell4_id, yes, no} <- question(ctx, guid),
-         %{} = formbot <- formbot_near(ctx, guid) do
-      remark = if answer == :succeeded, do: yes, else: no
+    with {^spell4_id, yes, no} <- question(ctx, guid) do
+      left = Map.delete(opened(ctx), guid)
 
-      [
-        {:say, formbot.guid, {:text_id, remark}},
-        {:advance_objective, guid, @answers, 1}
-        | if(List.last(@questions) == {spell4_id, yes, no},
-            do: [{:talking_head, guid, @complete}],
-            else: []
-          )
-      ]
+      if answer == :cancelled or (answer == :failed and left_behind?(ctx, guid)) do
+        {[], left}
+      else
+        {remark, gesture} = if answer == :succeeded, do: {yes, @cheer}, else: {no, @refuse}
+
+        {[
+           {:say, {:creature_id, @formbot}, {:text_id, remark}},
+           {:visual_effect, guid, gesture},
+           {:advance_objective, guid, @answers, 1}
+         ] ++ call(guid, spell4_id), left}
+      end
     else
       _ -> :ok
+    end
+  end
+
+  defp call(guid, spell4_id) do
+    case List.last(@questions) do
+      {^spell4_id, _yes, _no} -> [{:talking_head, guid, @complete}]
+      _ -> []
+    end
+  end
+
+  defp opened(ctx), do: state(ctx) || %{}
+
+  defp left_behind?(ctx, guid) do
+    with {_, _, _} = from <- opened(ctx)[guid],
+         %{position: position} <- Context.player(ctx, guid) do
+      Context.distance(from, position) > @left_behind
+    else
+      _ -> false
     end
   end
 
@@ -82,15 +129,6 @@ defmodule BezgelorWorld.Scripts.OnRecord do
       Enum.at(@questions, answered)
     else
       _ -> nil
-    end
-  end
-
-  defp formbot_near(ctx, guid) do
-    with %{position: position} <- Context.player(ctx, guid) do
-      Enum.find(
-        Context.creatures(ctx, @formbot),
-        &(Context.distance(&1.position, position) <= @range)
-      )
     end
   end
 end

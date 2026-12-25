@@ -2377,7 +2377,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   # A player casts a spell at a unit, as if the player had pressed it: `{:player_cast, who, spell4_id, target}`
   # (the Bone Pit's Spirit Zapper channel on the spirit the player selected, Scripts.Housing.ThatsTheSpirit).
-  defp apply_action(state, key, {:player_cast, who, spell4_id, target}, effect) do
+  # `pressed: true`: with the global cooldown and the checks of an ability the player presses.
+  defp apply_action(state, key, {:player_cast, who, spell4_id, target}, effect),
+    do: apply_action(state, key, {:player_cast, who, spell4_id, target, []}, effect)
+
+  defp apply_action(state, key, {:player_cast, who, spell4_id, target, opts}, effect) do
+    pressed? = Keyword.get(opts, :pressed, false)
+
     case one(state, key, target) do
       target_guid when is_integer(target_guid) ->
         Enum.reduce(units(state, key, who), state, fn guid, state ->
@@ -2386,7 +2392,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
               effect.(
                 state,
                 {:player_cast, guid,
-                 %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}
+                 %{spell4_id: spell4_id, target_id: target_guid, user_initiated: pressed?}}
               ),
             else: state
         end)

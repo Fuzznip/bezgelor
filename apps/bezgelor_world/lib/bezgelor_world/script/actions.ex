@@ -341,6 +341,9 @@ defmodule BezgelorWorld.Script.Actions do
       buff's glow and sound) play on them
     * `{:player_cast, who, spell4_id, target}` - players cast the spell at the unit `target` names,
       as if they had pressed it (a channel's beam and pulses: the Bone Pit's Spirit Zapper)
+      `{:player_cast, who, spell4_id, target, pressed: true}` also starts the spell's global cooldown and has the
+      caster-state and prerequisite checks of a pressed ability; a spell of globalCooldownEnum 0 or 2 waits for a
+      cooldown that runs. The range is not checked as the cast starts: the script does that
     * `{:pvp, :stat, who, stat, amount}` - add to a scoreboard stat (`:objectives`,
       or a stat of `PublicEventData`)
     * `{:pvp, :objective, who, kind, team, score}` - an objective event for the

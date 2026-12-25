@@ -9059,20 +9059,24 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Creature2 rows name the quest. The number of waves and of units, and the ranges, are ours (guess). Where:
   `scripts/buzzbing_onslaught.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/buzzbing_onslaught_test.exs`. Status: guess, not checked in a client.
-- **On Record's quiz** (2026-12-25, GitHub #3419). "Complete the Protostar Formbot's security safety quiz" (On Record 7419,
-  Malgrave, Area 77, both factions, QuestObjective 13589, count 4) counted a click on each of four Formbots, three of them
-  designed top-ups. The one captured Formbot (35876) now asks the four questions, one at each talk, in the client's yes/no
-  window, and each answer counts, a yes and a no alike. Reference (a recording of the retail quest,
-  https://www.youtube.com/watch?v=o8PcWYjWyXc from 4870 s, 2015): one Formbot, the window at the talk with no greeting,
-  the remark in a bubble at the Formbot and 25 % with each answer, the call "Your test is complete" (CommunicatorMessages
-  3562) with the last. Derived: Spell4 39700 to 39703 ("Q7419 - On Record- Question 1" to "4", ClientSideInteraction 477 to
-  480); the remarks on a no, which the recording does not show (CommunicatorMessages 3565, 3567, 3569 and 3571, each beside
-  the one for a yes); that each question takes a talk of its own (objective 13590 is a talk to the Formbot, counted 1000
-  times, and the recording's player targets it again as the second window opens). Ours: the remarks are said to everyone in
-  range (NPCSay), a window closed with its X or left for its 60 s counts as a no, because the client sends the same answer,
-  and an answer from farther than 10 m does not count (guess). Not sent: the greeting 3561, which the recording does not
-  have. Where: `scripts/on_record.ex`, `tools/designed_spawns/generate.py` ONE_UNIT_COUNTS. Test:
-  `test/quest/on_record_test.exs`. Status: reference where the recording shows it, designed for the rest.
+- **On Record's quiz** (2026-12-25, GitHub #3419). "Complete the Protostar Formbot's security safety quiz" (On Record
+  7419, Malgrave, Area 77, both factions, QuestObjective 13589, count 4) counted a click on each of four Formbots, three
+  of them designed top-ups. The one captured Formbot (35876) now asks the four questions, one at each talk, in the
+  client's yes/no window, and each answer counts, a yes and a no alike. Reference (a recording of the retail quest,
+  https://www.youtube.com/watch?v=o8PcWYjWyXc from 4870 s, 2015): one Formbot, the window at the talk with no greeting
+  and with the global cooldown on the action bar, the remark in a bubble at the Formbot, 25 % and a cheer of the player
+  (animation Default_Emote_Cheer, VisualEffect 7692) with each answer, the call "Your test is complete"
+  (CommunicatorMessages 3562) with the last. Derived: Spell4 39700 to 39703 ("Q7419 - On Record- Question 1" to "4",
+  ClientSideInteraction 477 to 480); the remarks on a no, which the recording does not show (CommunicatorMessages 3565,
+  3567, 3569 and 3571, each beside the one for a yes), and the player's gesture with them (Default_Emote_No,
+  VisualEffect 21591, the windows' `visualEffectIdCaster02`); that each question takes a talk of its own (objective
+  13590 is a talk to the Formbot, counted 1000 times, and the recording's player targets it again as the second window
+  opens). Ours: the remarks are said to everyone in range (NPCSay); a window closed with its X or left for its 60 s is
+  taken for a no, because the client sends the same answer; a talk from farther than 6 m opens no window; a window the
+  player walked away from, which the client closes 5 m from where it opened, does not count (more than 4.5 m on the
+  server; guess). Not sent: the greeting 3561, which the recording does not have. Where: `scripts/on_record.ex`,
+  `tools/designed_spawns/generate.py` ONE_UNIT_COUNTS. Test: `test/quest/on_record_test.exs`. Status: reference where
+  the recording shows it, designed for the rest.
 - **Logical Security's questions** (2026-12-20, GitHub #2744). "Answer all of the security questions correctly" (Logical
   Security 9282 and 9839, The Defile, QuestObjectives 17753 and 18821) had nothing that asked them. Once the player has
   talked to the Caretaker (57123), the five questions now open one after the other in the client's yes/no window.
