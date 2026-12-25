@@ -635,8 +635,13 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     base = base_damage(caster, target, effect, multiplier)
     amount = trunc(base * (random.(95, 103) / 100))
 
+    # A certain critical heal (Surgical's Empower on Triage, `Spell.ForcedAction`); a tick is none, as for damage.
+    forced_crit? = opts[:forced_crit] == true and opts[:periodic] != true and opts[:periodic_origin] != true
+
     {amount, result} =
-      if Keyword.get(opts, :crit, true), do: crit(caster, %{}, amount, random), else: {amount, @hit}
+      if Keyword.get(opts, :crit, true),
+        do: crit(caster, %{}, amount, random, forced_crit?),
+        else: {amount, @hit}
 
     amount = healing_scaled(caster, target, effect, amount)
     amount = trunc(amount * personal_heal_multiplier(caster, target))
