@@ -207,6 +207,18 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
           do: assert(DoorWire.state(door) == :shut, "the door #{prop} is open for the next match")
     end
 
+    test "open at the end of a match that never began", %{zone: zone} do
+      Instance.pvp(zone, {:setup, setup_message()})
+      Instance.pvp(zone, {:state, :preparation})
+      assert eventually(fn -> Instance.pvp_info(zone).state == :preparation end, 3_000)
+      for {prop, door} <- doors(zone), do: assert(DoorWire.state(door) == :shut, "#{prop}")
+
+      Instance.pvp(zone, {:finish, 0, :forfeit})
+
+      all_open? = fn -> Enum.all?(doors(zone), fn {_, door} -> DoorWire.state(door) == :open end) end
+      assert eventually(all_open?, 3_000), "a door is shut after the match"
+    end
+
     test "each stands at its own team's start" do
       doc = BezgelorData.Instances.for_world(797)
 

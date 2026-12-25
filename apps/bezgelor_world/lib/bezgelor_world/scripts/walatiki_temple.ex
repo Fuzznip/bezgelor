@@ -25,8 +25,8 @@ defmodule BezgelorWorld.Scripts.WalatikiTemple do
       scores at the team's own totem. A carrier gets the carrier spell (Sprint and
       Dash disabled); a carrier who dies or leaves drops the mask where they were;
     * **time expired**: the team with more masks wins (a draw if level);
-    * **finish**: both public events end (the scoreboard is shown); the group
-      finder announces the result and pays the rewards.
+    * **finish**: both public events end (the scoreboard is shown) and the doors
+      open, if they were not open yet; the group finder announces the result and pays the rewards.
 
   Every step reaches the client's MatchTracker as a LuaEvent
   (`Mask.lua_events/1`; `PvP_CTF_*` in LuaEvent.tbl) and the event stream
@@ -132,7 +132,13 @@ defmodule BezgelorWorld.Scripts.WalatikiTemple do
     s = state(ctx)
     result = if winner == :draw or reason == :cancelled, do: :failure, else: :success
 
-    {[{:cancel_timer, :tick}, {:public_event, :complete, @sub_event, result}, {:public_event, :complete, @event, result}],
+    # (a match given up in the preparation never opened the doors: who stayed must not stand behind them)
+    {[
+       {:cancel_timer, :tick},
+       {:door, {:spawned, :doors}, :open},
+       {:public_event, :complete, @sub_event, result},
+       {:public_event, :complete, @event, result}
+     ],
      %{s | done: true, result: {winner, reason}, refused: MapSet.new()}}
   end
 
