@@ -2798,6 +2798,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp item_execution(_cast, _spell4, _guid, _index, _last?, actions), do: {[], actions}
 
+  # "Feed" (87679) of an Autumn Park animal has no Activate row and does not count: the one it leads to (87680, which wants
+  # two of the first on its target) has the row (`BezgelorWorld.Scripts.Housing.AutumnPark`).
+  @first_feeding 87_679
+
   # The cast of a unit's activate spell (ClientActivateUnitCast, `activate_unit`): the
   # activation counts when the spell executes, not when the client asked. The quest steps
   # it takes count the unit once (`:quest_advance_by_unit`); a spell with no Activate
@@ -2817,9 +2821,11 @@ defmodule BezgelorWorld.Spell.Caster do
     # The Activate row did not name the unit: the spell has none (464 of 8,658), or it
     # targets "yourself or an ally" (169; the unit named by the client is not the
     # spell's target then, `select_targets/4`).
-    if index == 0 and not Enum.any?(actions, &(activation_target(&1) == unit_id)) and not minigame_activates?(spell4),
-      do: actions ++ [{:unit_activated, unit.guid, unit_id}],
-      else: actions
+    if index == 0 and not Enum.any?(actions, &(activation_target(&1) == unit_id)) and
+         not minigame_activates?(spell4) and
+         spell4.id != @first_feeding,
+       do: actions ++ [{:unit_activated, unit.guid, unit_id}],
+       else: actions
   end
 
   # A quest-gated item (Item2 quest2IdActivationRequired) used on a unit, the way "Use the Roll Call

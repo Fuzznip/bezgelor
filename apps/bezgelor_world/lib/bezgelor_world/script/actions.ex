@@ -277,6 +277,7 @@ defmodule BezgelorWorld.Script.Actions do
       `{:public_event, :advance, event_id, objective_id, amount}`,
       `{:public_event, :activate, event_id, objective_id}` (or `{objective_id, max}`),
       `{:public_event, :phase, event_id, phase}`,
+      `{:public_event, :members, event_id, [player]}` (who takes part in an event of `scope` "script"),
       `{:public_event, :set, event_id, {objective_id, count}}` (a count set, not added:
       a battleground's victory points), `{:public_event, :drain, event_id,
       {objective_id, amount}}` (points off a ResourcePool (type 21) objective,

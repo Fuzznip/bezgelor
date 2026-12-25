@@ -43,6 +43,9 @@ defmodule BezgelorData.AchievementTypes do
     1 => %{kind: :kill_creature, style: :count, zero: :skip, alt: :equal},
     # objectId = TargetGroup id
     2 => %{kind: :kill_group, style: :count, zero: :skip, alt: :equal},
+    # objectId = TargetGroup id, of units used: "It's Only Wafer Thin" (7083-7086, the Autumn Park's Jabbits and
+    # Rowsdowers, whose last feeding is their Activate effect), "District Cleaner" (2804, the Ravenous Corpses burned)
+    68 => %{kind: :use_group, style: :count, zero: :skip, alt: :equal},
     # boss kills: checklist rows hold Creature2 ids (dungeons and adventures)
     5 => %{kind: :kill_creature, style: :checklist, zero: :skip, alt: :equal},
     # chains and episodes / "find and complete N quests in a zone": checklist rows hold Quest2 ids
@@ -134,7 +137,6 @@ defmodule BezgelorData.AchievementTypes do
     26 => {:script, "ate a quest food N times"},
     65 => {:script, "found a hidden spot / jumped a waterfall (trigger volumes)"},
     66 => {:script, "Soldier disguise gun"},
-    68 => {:script, "burned corpses, fed jabbits (event counters)"},
     79 => {:script, "no description; objectId is a script id"},
     38 => {:script, "pre-order and edition unlocks (entitlements)"},
     # Tradeskills: crafted items (35, 76, 40), tiers (37), schematics (44), salvage (33, 77)

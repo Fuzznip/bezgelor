@@ -256,6 +256,32 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert {:ok, 0x1F, _} = BezgelorProtocol.PacketReader.read_bits(reader, 6)
   end
 
+  # The Hoverboard Workshop: "Level 15+" in the client's list, 14,470 credits.
+  test "a plug above the owner's level is refused and not paid for; by the chat command it is placed, and at the level paid",
+       %{owner: owner, state: state} do
+    Bezgelor.Events.TestHelpers.subscribe([:housing_refused, :housing_plug_paid])
+    {state, key, pid} = at_home(state, owner, 20_000)
+    rid = Housing.residence_of(owner.id).id
+
+    plug_request(state, rid, 395, 1)
+    _ = summary(key)
+    assert_receive {:event, :housing_refused, %{residence_id: ^rid, result: 32}}
+    assert plot(rid).plug_item_id != 395
+    assert credits(owner) == 20_000
+
+    {_, state} = Commands.run(["plug", "#{@mining_plot}", "395"], state)
+    _ = summary(key)
+    assert plot(rid).plug_item_id == 395
+    {_, state} = Commands.run(["unplug", "#{@mining_plot}"], state)
+
+    guid = state.session_data.entity_guid
+    :sys.replace_state(pid, &put_in(&1.player_info[guid].character.level, 15))
+    plug_request(state, rid, 395, 1)
+    _ = summary(key)
+    refute_received {:event, :housing_refused, _}
+    assert_received {:event, :housing_plug_paid, %{plug_item_id: 395}}
+  end
+
   test "the owner gathers a node; a visitor may not; a neighbour does and the owner is mailed its share", %{owner: owner, visitor: visitor, state: state} do
     Bezgelor.Events.TestHelpers.subscribe([:housing_harvest_shared, :harvest_gathered, :harvest_refused])
     {state, key, pid} = at_home(state, owner)
@@ -2101,6 +2127,47 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert y - lift_y > 30
   end
 
+  test "the Corrupted Laboratory's sky goes with the plug, and with who leaves", %{
+    owner: owner,
+    state: state
+  } do
+    owner = BezgelorDb.Repo.update!(Ecto.Changeset.change(owner, level: 50))
+    {state, key, pid} = at_home(state, owner)
+    guid = state.session_data.entity_guid
+    sky = CorruptedLaboratory.skybox()
+
+    up = fn ->
+      {_, _} = Commands.run(["plug", "#{@large_plot}", "516", "2"], state)
+      wait_until(fn -> length(nodes(key, @large_plot)) == 30 end, 3_000)
+    end
+
+    up.()
+    panel = Enum.find(nodes(key, @large_plot), &(&1.creature_id == 63_077))
+    Instance.player_moved(key, guid, panel.position, nil)
+    Instance.quest_accept(key, guid, 9585)
+
+    wait_until(
+      fn -> match?(%{state: 1}, :sys.get_state(pid).player_info[guid].quests.quests[9585]) end,
+      3_000
+    )
+
+    assert {:ok, _} = Instance.quest_command(key, guid, {:step, 9585, 5})
+    assert soon?(fn -> sky in auras(pid, guid) end, 4_000), "no sky while the controls wait"
+
+    {_, _} = Commands.run(["unplug", "#{@large_plot}"], state)
+    wait_until(fn -> nodes(key, @large_plot) == [] end, 3_000)
+
+    assert soon?(fn -> sky not in auras(pid, guid) end, 4_000),
+           "the sky stays without its laboratory"
+
+    up.()
+    wait_until(fn -> sky in auras(pid, guid) end, 4_000)
+    taken_off = fn -> Enum.count(script_log(key), &(&1 == {:remove_aura, guid, sky})) end
+    before = taken_off.()
+    {:ok, _entity, _airborne} = GenServer.call(pid, {:leave_for_move, guid})
+    assert taken_off.() == before + 1, "the sky goes along with who leaves"
+  end
+
   test "the Rocket Platform's elevator takes a player who stands on it to the deck, comes when called, and goes with its plug",
        %{owner: owner, state: state} do
     {state, key, _pid} = at_home(state, owner)
@@ -2250,6 +2317,37 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   end
 
   @tag :wishing_well
+  test "the well says what its bar is for, once; the bar stays up when the well is used again before a wish is made", %{
+    owner: owner,
+    state: state
+  } do
+    {_state, key, pid, guid, well} = at_the_well(state, owner)
+    _ = floating_bars(key)
+
+    Instance.activate_unit(key, guid, well, :plain)
+    wait_until(fn -> WishingWell.bar() in auras(pid, guid) end, 3_000)
+    assert floating_bars(key) == [{369, guid}]
+
+    told = fn ->
+      Enum.count(script_log(key), &match?({:whisper, _, ^guid, _}, &1))
+    end
+
+    assert {:whisper, well, guid, WishingWell.invitation()} in script_log(key)
+    assert told.() == 1
+
+    # Again, at the well itself and at another of its places.
+    other = Enum.find(wells(key), &(&1.guid != well)).guid
+
+    for unit <- [well, other] do
+      Instance.activate_unit(key, guid, unit, :plain)
+      Process.sleep(1_000)
+      assert WishingWell.bar() in auras(pid, guid)
+      assert {369, guid} == List.last([{369, guid} | floating_bars(key)])
+      assert told.() == 1
+    end
+  end
+
+  @tag :wishing_well
   test "a wish made elsewhere that day is refused at the bar; Cancel puts the bar away", %{
     owner: owner,
     state: state
@@ -2331,6 +2429,36 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     # Leaving the residence, the Skug goes.
     {:ok, _entity, _airborne} = GenServer.call(pid, {:leave_for_move, guid})
     wait_until(fn -> Instance.get_creature(key, skug.entity.guid) == nil end, 3_000)
+  end
+
+  # The door reloads the same residence: its owner is nowhere for longer than the Skug looks after them.
+  @tag :wishing_well
+  test "the Skug comes along through the house's door", %{owner: owner, state: state} do
+    {state, key, pid, guid, well} = at_the_well(state, owner)
+    {x, y, z} = :sys.get_state(pid).entities[guid].position
+    wish(key, guid, :love, 0.1, well)
+    assert [_] = units_of(key, 39_043, {x, y, z})
+
+    follow = fn ->
+      for {_, %{timers: timers}} <- :sys.get_state(pid).scripts.instances,
+          {{:follow, _player}, {ref, _}} <- timers,
+          do: ref
+    end
+
+    at_the_door = follow.()
+    inside = {x + 30.0, y - 300.0, z}
+    to = %{world_id: elem(key, 0), position: inside, rotation: {0.0, 0.0, 0.0}, zone_id: nil}
+    {:ok, _packets, state} = BezgelorProtocol.Teleport.teleport_to(state, to)
+    wait_until(fn -> follow.() != at_the_door end, 3_000)
+    state = enter_world(state)
+
+    at = :sys.get_state(pid).entities[state.session_data.entity_guid].position
+    assert distance(at, inside) < 1.0
+
+    assert soon?(fn -> length(units_of(key, 39_043, at, 6.0)) == 1 end, 4_000),
+           "the Skug stayed behind the door"
+
+    assert units_of(key, 39_043, {x, y, z}, 60.0) == []
   end
 
   @tag :wishing_well

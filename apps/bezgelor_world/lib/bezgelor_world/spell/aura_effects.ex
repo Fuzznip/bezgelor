@@ -1311,11 +1311,12 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       t.unit.guid == caster.guid and Map.get(caster, :type) == :player and Map.get(spell4, :id) == @tank_root and
         match?(%{shown_as: {_, _}}, caster)
 
-  # What the units of three housing plugs do to the player who uses them, each one row aimed at the target: the drinks
+  # What the units of four housing plugs do to the player who uses them, each one row aimed at the target: the drinks
   # of the Tiki Lounge, Spell4 45013 "Packs a Punch" (Knockdown), 45014 "Blackout" (Blind) and 45015 "Disorient", 8 s
   # each (Scripts.Housing.TikiLounge), the Hobo Train's 47135 "Blind Drunk", 4 s (Scripts.Housing.HoboTrain), and the
   # Containment Unit's 75581 "Ghastly Distraction" (Disorient), 18 s (Scripts.Housing.ContainmentUnit).
-  @housing_plug_cc [45_013, 45_014, 45_015, 47_135, 75_581]
+  # And the Marauder Cove's vial, 82232 "Drinking" (Stun), 2 s (Scripts.Housing.MarauderCove).
+  @housing_plug_cc [45_013, 45_014, 45_015, 47_135, 75_581, 82_232]
   defp plug_cc?(t, spell4, caster),
     do: t.unit.guid == caster.guid and Map.get(caster, :type) == :player and Map.get(spell4, :id) in @housing_plug_cc
 

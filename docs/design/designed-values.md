@@ -78,9 +78,13 @@ Within each area the most gameplay-relevant entries come first.
   Status: designed.
 - **Logout waits 30 seconds, except in the capitals and a residence** (a community contribution). The client counts
   the time the server sends; the server keeps it too, so a confirm before the end (the exit window's button) is
-  carried out when the countdown ends, less 1 s for the reply's travel. No wait in Thayd (122), Illium (2191) and the
-  residences' zone (1630). Nothing cancels a countdown on damage or movement, and closing the client still removes
-  the character at once. 30 s is NexusForever's; the instant places are our choice. Where:
+  carried out when the countdown ends, less 1 s for the reply's travel. No wait in Thayd (122), Illium (2191) and at
+  home: the residences' zone (1630), the sky round a residence (Skymap, 1136) and the inside of a house (Indoors, 1799),
+  with every zone under these two, which is what a client reports there (412 and 434, "Indoors"; GitHub #3501), and the
+  residences' world before a client has reported a zone. The other zones under 1630 wait: the Underground Casino (6015),
+  the Ominous Cellar (6024), the expeditions (2790) and the zones no residence uses. Nothing cancels a countdown on
+  damage or movement, and closing the client still removes the character at once. 30 s is NexusForever's; the instant
+  places are our choice. Where:
   `bezgelor_protocol` `handler/logout_handler.ex`, `handler/logout_confirm_handler.ex`. Status: designed.
 - **ThreatTransfer moves threat, it does not lose it** (a community contribution). The share of a Code Red holder's
   damage, healing and absorb threat goes to the aura's caster, who joins the creature's list if not on it; shares
@@ -16780,6 +16784,13 @@ are not listed.
   (relative to arrival, in days), the stage as 0: the build countdown restarts
   for anyone who is told; designed.
 
+- **A plug asks for what its row asks for** (2026-12-25): `prerequisiteId00` to `02`, whose tooltips are "Level 50+",
+  "Exile Only" or "Dominion Only", and `prerequisiteIdUnlock` (an achievement, the plug's FABkit in the bags). A
+  player's request that does not meet them is refused with Plug_PrereqNotMet (32), before anything is paid. **Chosen:**
+  a condition the server cannot decide does not refuse, as the client has judged it before it offers the plug (of all
+  plugs, only the warparty rating of two warplot plugs, 450 and 452: prerequisite type 230); a plug already standing
+  stays; the chat commands place anything. Where: `Housing.Rules.plug_allowed?/2`, `Zone.HousingHooks.plug_allowed/3`. Status:
+  reference (the conditions), designed (the rest); not yet tried in a client.
 - **Plug prices are the plug's HousingContributionInfo rows, paid in full at
   placement** (the client shows `tCostRequirements` from the same rows and
   disables Place when it can't be met): a Money row costs
@@ -17154,7 +17165,9 @@ are not listed.
   right, upper left) is a player's comment on the archived quest page. **Chosen:** each unit stands a step before the prop it
   was recorded in, where a player can use it; a control answers "Status: rebooting." in the right order and
   "Status: offline." out of it, which starts the order again; a filled tube earns the achievement its gel shows by, in
-  the order of their ids; the Visage of the Entity stands 4.2 m up over the panel; the platforms go by the Arboretum lift's rules
+  the order of their ids; the sky (Spell4 73141) is over who has the controls before them, and goes with the step, with
+  the plug and with who leaves: it asks for trigger volume 7546, which the server reads as "in a residence" (without
+  that it never stayed); the Visage of the Entity stands 4.2 m up over the panel; the platforms go by the Arboretum lift's rules
   ("Lifts" above) with a reach of 2.6 m on them and 6 m where they are not; and the Grav Lift, between the towers,
   throws who has completed the quest onto the left tower in 2.2 s and gives the laboratory's own spell there (Spell4
   73300, Assault and Support Rating +50 for 1 h). The step's units come and go with the client's visibility
@@ -17190,8 +17203,10 @@ are not listed.
   teleporter, that the cell draws, as the invisible man (twice the size for 72032 and 75513, whose use has no range of
   its own); the player arrives beside the other unit with their back to it, in the cellar at the foot of the stairs;
   anyone on the plot may enter; whoever is in the room when the plug goes (removed, replaced, out of upkeep) is put at
-  the residence's entrance. A new house does not put out who is in such a room. Where: `Housing.Plugs.room/2`,
-  `Zone.HousingRooms`. Status: designed; the three tried in a client (2026-12-25).
+  the residence's entrance. A new house does not put out who is in such a room. In the casino and the cellar the player
+  is in the room's own WorldZone (6015, 6024), which the client does not report, until they leave it (2026-12-25; for the
+  logout's wait, above). Where: `Housing.Plugs.room/2`,
+  `Zone.HousingRooms`. Status: designed; the three tried in a client (2026-12-25), the rooms' own WorldZone not yet.
 - **Eldan Statue and Warhorn (plugs 90 and 210)** (#1020; this and the next seven:
   `docs/research/2026-12-24-housing-scenery-plugs.md`): the statue (Creature2 25233) gives one of its four blessings
   (31164, 31239, 31242, 31249) and the horn (56144) one of its six (63540, 63541, 63543 to 63546), an hour each, to
@@ -17237,7 +17252,8 @@ are not listed.
 - **Bot Workshop (plug 266)** (#1020): the Scrapyard Workbench (Creature2 39333) gives the Spiderbot Disguise (Spell4
   41433, 5 minutes), and the Construct AI Station (45512) its interaction (44518). **Chosen:** a success brings the Construct
   Friendly (45538), which goes along with its player for **3 minutes**, a failure the Construct Hostile (45531), which
-  attacks them and is taken away after **1 minute**; a station has one construct out at a time; the station's place; the
+  attacks them and is taken away after **1 minute**; a station has one construct out at a time, and a player one
+  friendly construct, whichever of two workshops it is from; the station's place; the
   disguise ends when its player leaves the residence. The disguise's own ends are damage (its Proc row casts "Housing -
   Remove Disguise", 77189), a fight and its time: the client draws no buff icon for it (Spell4 uiFlags 0x2, seen in the
   client, 2026-12-25), so its player cannot cancel it. **Chosen:** while it is worn the player has a bar with one button,
@@ -17250,6 +17266,37 @@ are not listed.
   "Lab Accident" transformations (Spell4 62901 to 62903, 5 minutes). **Chosen:** which one is drawn at random; it ends when its
   player leaves the residence. Where: `Scripts.Housing.ScienceLab`. Status: reference (the units, the spells, none to who
   has one or the Bot Workshop's disguise, the places to the metre); guess (the draw).
+- **Arborian Festival (plug 549)** (#1020; this and the next two:
+  `docs/research/2026-12-25-housing-festival-refugees-duel.md`): the festival's Aurin and veggie sprouts (Creature2 72948 to
+  72950, 72954 to 72956, 72959, 72960), the notices that send them away and call them back (72952, 72953), the Arborian
+  Vittles Cart (72946), and the hatch (72940) to the hollow with the Arborian Portal (72941), which leads back. **Chosen:** the
+  cart gives one Aurin Sweetbread (Item2 14621) and the same player another after **60 s**; how many there are of each (three
+  Aurin of each sex, one of every other), who dances (emotes 34 and 297), drinks (5) and sleeps (32); the places of Matria
+  Sagebloom, the drunk ones, the sprouts and the notices (the shelf of the platform by the way in); a festival begins with
+  its Aurin there; the residence keeps the answer for its plot, also while another plug stands there; the arrivals. Where:
+  `Scripts.Housing.ArborianFestival`, `Housing.Plugs` (`@festival_units`, `@rooms`). Status: reference (the units, the
+  questions and that the owner alone sees them, the hatch, the portal and the cart, which the cell draws, the dancers' places
+  to a metre or two); guess (the rest); not yet tried in a client.
+- **Arcterra Refugee Camp (plug 552)** (#1020): Survivor Elby (Creature2 73041) and the units of "Snowbound Survivors" (quest
+  10484, daily): Buried Survivors (73042), Intact Power Cells (73072), four refugees in winter clothes (73068, 73069).
+  **Chosen:** every place (Elby and the four by the campfire, the buried in the open snow about the wreck, the cells nearer
+  to it) and how many there are (**10** buried for the 8 asked for, **7** cells for 5); a freed one (73044 or 73063) comes out
+  of the snow where the hand was, says one of the quest's twelve lines of thanks, drawn at random, and is gone after **10
+  s**. Where: `Scripts.Housing.RefugeeCamp`, `Housing.Plugs` (`@festival_units`). Status: reference (the units, the quest,
+  who sees which unit in which step, the lines, the snow that bursts about the freed); guess (the rest); not yet tried in a
+  client.
+- **Dueling Arena (plug 356)** (#1020): its gates (Creature2 42282, 42359), the unseen units before and behind them
+  (42313, 42361 to 42363), the "Dueling Pit" on the tracker (PublicEvents 379 and 375) and the achievement "Pit Fighter"
+  (4993). **Chosen:** a gate's use takes a player to the unseen unit on its other side, 4 m from the gate, without a
+  loading screen, and not one who is in a duel (in the doorway, **17** to **20.5 m** from the middle of the pit, the
+  side they came from counts); the pit is the ground between the gates up to the palisade, looked at once a **second**;
+  the gates shut for everybody while two in the pit fight, not in their countdown; both have the achievement, however
+  the duel ended; a time on the tracker that runs out starts again, and the duel goes on; the pause after a duel lasts
+  the 60 s of its text; no reward, no scoreboard and nothing in the event history; of two arenas in one residence the
+  one that somebody is in first has the tracker. Where: `Scripts.Housing.DuelingArena`, `Housing.Plugs`
+  (`@festival_units`), `public_event_definitions.json` (375, 379; `scope` "script"). Status: reference (the units, the
+  texts and times, their order, the gates open but for a duel, the achievement at a duel's end: recordings of 2014);
+  guess (the rest). The gates and their doorways seen in a client (2026-12-25), the use as it is now and a duel not yet.
 - **The Wishing Well (plug 213) grants a character one wish a day, and each wish brings one of
   three things** (#1020). The client has the well (Creature2 39042, Activate 116, 10 m), its bar
   (Spell4 41219, an ActionBarSet of ActionBarShortcutSet 369: Wish for Love 41210, Riches 41214
@@ -17269,7 +17316,9 @@ are not listed.
   with his threat, a dying line and his line for when he kills the player; the letters use the
   later copies of the client's texts (414915 to 414932). One wish a day for each character at any
   well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made, or
-  with the plug;
+  with the plug; as it shows the bar the well says "Make a wish: toss a coin for Love, Riches or Fame with the buttons of
+  the bar below." (once while the bar is up; the bar stands in the place of the house's own buttons and was missed in a
+  client on 2026-12-25);
   a character who has wished is told "The Wishing Well has granted your wish for today. Come back
   tomorrow." by the well and gets no bar; a wish costs nothing. The well unit, a NonPlayer unit
   drawn as the invisible man (21780), stands at eight places around the fountain's centre (its
@@ -17278,10 +17327,43 @@ are not listed.
   with nothing between them. A single unit in the middle was used from part of the rim only in
   the client with a hit radius of 4 m (Creature2DisplayInfo 23478), and not at all with 8 m
   (29604). Its Creature2 display is a smaller well that would stand in the fountain's column.
+  A follower waits while its player goes through the house's door and is beside them on the other side: more than
+  **40 m** away it does not walk (2026-12-25; not yet tried in a client).
   Where:
   `Scripts.Housing.WishingWell`, `Housing.Wishes`, `Housing.Plugs.prop_units/2`. Status: guess
   (the chances, the amounts but the 75 copper, the daily limit, the timings, the display);
   client check.
+- **Marauder Cove (plug 536)** (#1020): the crew of six and a notice stand about the cell, and the owner sends the crew away
+  (Eviction Notice, Creature2 71491) or calls it back (Recruitment Notice, 71492). **Chosen:** where everything is, one of
+  each of the crew, two bottles of ale and tonic and one vial; that the two notices are at one place and one at a time, and
+  that both mean the whole crew; that the residence keeps the choice for its plot, also while the plug is away; a used-up
+  bottle is back after 60 s. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.MarauderCove`. Status: reference (the
+  units, their lines, the notices' questions and that they are the owner's, the drinks' and turrets' spells); guess (the
+  rest). Not yet tried in a client.
+- **Lopp Party guests (plug 344)** (#1020): 29 Glitterseek Partygoers, two Kurgs, Hariti, Pasang and Chief Sengemi stand where
+  archived records have them, to the metre. **Chosen:** who of the partygoers is male (42324) or female (42325): every
+  other one; which way each looks (at the next guest within 4 m, else at the middle); that three lines of the client's
+  about the Glitterseek shine festival (389602, 389603, 389611) are the chief's, 8 s apart, again after a minute, with a
+  player within 20 m. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.LoppParty`. Status: reference (the
+  units, their number and places, the lines' texts); guess (the rest). Not yet tried in a client.
+- **Autumn Park (plug 565)** (#1020): three Autumn Park Jabbits and two Rowsdowers are fed (Spell4 87679) until they burst (87680).
+  **Chosen:** how many there are and where; that whoever feeds one the second time goes on with the second spell by
+  itself, whose condition is two of the first on the animal; that the burst one is gone 900 ms after, as its explosion plays, and
+  another comes after 30 s. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.AutumnPark`. Status: reference (the
+  animals, both spells, the two benches' seats, that the second spell counts for "It's Only Wafer Thin", 7083 to 7086);
+  guess (the rest). Not yet tried in a client.
+- **Boxing Gym bags (plug 521)** (#1020): the Punching Bag (Creature2 65243) is a training dummy and the Speed Bag (65247) gives "A-OK
+  Kid" (Spell4 75771) to who keeps its beat. **Chosen:** that the Punching Bag is there to be hit, and is back 10 s after it is
+  destroyed, as the Training Grounds' dummy. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.BoxingGym`. Status:
+  reference (the units, their places to the metre, the beat, the bonus of 5% damage for 2:30, three at the most); guess (the
+  rest). Not yet tried in a client.
+- **Customization Station (plug 522)** (#1020): the capitals' Runecrafting Station (Creature2 49962) is on the station the cell draws, and
+  the Protostar Appearance Modificator (65465), a stylist, on the tailor's stage. **Chosen:** which way the stylist looks. Where:
+  `Housing.Plugs` (`@party_units`). Status: reference (both units and their places, to the metre). Not yet tried in a client.
+- **Festival Tier 1 (plug 152)** (#1020): the Food Table (Creature2 39909) over the picnic table has whoever uses it eat for 6 s (Spell4
+  82373, the plain vendor food's "Basic Healing Only"). **Chosen:** that it is this spell, with no item, no lasting bonus and no
+  limit. Where: `Housing.Plugs` (`@party_units`), `Scripts.Housing.Festival`. Status: reference (the unit and its place, to the
+  metre); guess (what its use gives). Not yet tried in a client.
 - **The house door is a pair of Activate units the zone spawns from the client's report.**
   The client sends ClientHousingPlaceDecor for the door decor it attached (outside and
   inside, 100 m apart). The zone spawns, at each reported place, Creature2 47115
@@ -17319,8 +17401,12 @@ are not listed.
   (designed; the challenge's TriggerVolume2 is a server table the client does not have). Leaving it gives the
   usual 10 s warning, then fails the challenge. The four housing challenges with no plug (1117, 1137 and the
   nameless 741 and 744) are unlocked nowhere. The Ice Pond's area is less than its plot (Ice Anomalies, below).
-  Where: `Housing.PlugChallenges`, `Challenge.in_area?/2`, `Zone.HousingPlugs.challenges_at/2`,
-  `Zone.PlayerChallenges`. Status: derived (the link), designed (the area).
+  **A run belongs to the plot it began on** (2026-12-25): a residence can have two plugs of one kind, with the same
+  challenge. On the other one's plot the player has left the run's area (the 10 s warning), nothing there counts for
+  it, and that plug's units neither take the player for one of theirs nor advance or fail the run; a run begun off its
+  plots, by a GM, is any plot's. Designed; not yet tried in a client.
+  Where: `Housing.PlugChallenges`, `Challenge.in_area?/2`, `Zone.HousingPlugs.challenges_at/2` and `plots_at/3`,
+  `Zone.PlayerChallenges` (`running/4`, `of_plot?/4`). Status: derived (the link), designed (the area, two of a kind).
 - **A plug's challenge units stand where the plug's scenery puts them.** The plug worlds all use the map
   `HousingPlugs00`, one plug per cell; World.tbl `chunkBounds` gives the cell (32 m chunks from -32768) and
   `plugAverageHeight` its ground (eighths of a metre above -2048, as a socket's height). A unit's offset from the
@@ -17597,7 +17683,8 @@ are not listed.
   with the white flash of Ikthian Abduction Interrupt (VisualEffect 13884); a player who stays in it breaks it again
   **1 s** later, and two breaks of one beam are at least **0.5 s** apart. A Jabbit is released by one break, a Cubig
   by two and a Roan by three (the hint, text 404792); a released animal counts one for the player who broke its beam
-  last, drops **3 m** out in **0.5 s**, and is gone **3 s** later, and the beam and the saucer go. A player under a
+  last (also when that jump started the run), drops **3 m** out in **0.5 s**, and is gone **3 s** later, and the beam
+  and the saucer go. A player under a
   beam starts the challenge (tried again after **10 s**, as a start on cooldown is refused), and the hint goes to the
   Datachron. The pen is looked at every **200 ms**. Basis: four retail recordings (saucers over the pen, three to six
   at once; the beam from the saucer to the animal, which rises slowly; breaks in the air, 0.65 to 2.7 s apart; a
@@ -17621,7 +17708,8 @@ are not listed.
   middle). Failed, the player is thrown out the same way and a Stinky monster of the challenge's reward pane (42322,
   42400, 42413 or 42417) comes instead, which counts **1** when killed (a player's description: "a failure spawns a
   Stinky Canimid"; the count is ours). The challenge's own kill count is off for it, so a find counts its size. A
-  diver still in a pile after **12 s** is put out with nothing. A find lies **60 s** before it is gone. The challenge
+  diver still in a pile after **12 s** is put out with nothing; one who climbed out by themself is none of that pile's any
+  more. A find lies **60 s** before it is gone. The challenge
   runs **4:10** (listed). Basis: four retail recordings (the clock appearing as the first dive's minigame opens; the
   minigame harder the higher the pile; the throw onto the grass at the mound's foot next to the treasure; +10, +7,
   +1; a pile used again at once; 21 dives without a failure) and a player's description; the client's units,
@@ -17673,7 +17761,8 @@ are not listed.
   wakes one spirit, which appears at it **1.2 s** later, asks for its item and follows the player **2.5 m** behind at
   **8 m/s**; it is any of the four kinds but the last one, and a player has one spirit out at a time (a second
   gravestone wakes no one). Dirt Activate Tag (55716) then replaces the grave tag, and **6** patches of Loosely Packed
-  Dirt lie out at **6** of **8** fixed places on open ground. A dig passed (the client's rapid tap, 45245) takes the
+  Dirt lie out at **6** of **8** fixed places on open ground, for this player alone (2026-12-25: two players who run it on
+  one plot took each other's). A dig passed (the client's rapid tap, 45245) takes the
   patch away; what comes up: a wrong item the spirit has not been shown, **40%** of the time while it has been shown
   fewer than **2**; else a Lost Soul **25%** of the time, else its own item. An item floats 1 m over the patch for
   **10 s**. A Lost Soul (one race a run, drawn at the start) comes at the player's level within its row's 6 to 50 and
@@ -18560,6 +18649,11 @@ Nexus Survival Kit, had been salvaged into materials).
       tea set, garden flowers and flower pots (86655-86670), the fencing bag the
       flowering vines, arbors and white picket fence (86671-86681), the Spring
       Decor Bag the whole block. Which flora goes in which bag is a guess.
+    - Elby's Decor Bag (85942, the reward of "Snowbound Survivors", quest
+      10484): one of the six decor items the client lists just before it
+      (85935, 85936, 85937, 85939, 85940, 85941), each as likely as the next.
+      Five of the six are models that stand in the Arcterra Refugee Camp,
+      whose quest it is. Derived; the equal weights and the one item are a guess.
   Where: `Crafting.LootBags.decor_chest/1` and `open_chest/2`,
   `Crafting.Salvage`. Status: contents reference, derived or guess as above;
   the noise rule designed; to the bags after the client's crate flow.

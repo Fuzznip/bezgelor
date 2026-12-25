@@ -89,6 +89,18 @@ defmodule BezgelorWorld.Housing.Plugs do
       server takes the player there (`BezgelorWorld.TransportShips.biome_portal/1`).
     * **The Eldan Statue** (90) and **the Warhorn** (210): one blessing at a time
       (`BezgelorWorld.Scripts.Housing.Blessings`).
+    * **The Lopp Party** (344): its 34 guests, beside its challenge
+      (`BezgelorWorld.Scripts.Housing.LoppParty`).
+    * **The Marauder Cove** (536): the journal, the drinks and the turrets, and
+      through the journal its crew (`BezgelorWorld.Scripts.Housing.MarauderCove`).
+    * **The Autumn Park** (565): the seats of its two benches, and through them
+      its animals (`BezgelorWorld.Scripts.Housing.AutumnPark`).
+    * **The Boxing Gym** (521): the Punching Bag, a training dummy, and the
+      Speed Bag (`BezgelorWorld.Scripts.Housing.BoxingGym`), beside its challenge.
+    * **The Customization Station** (522): a Runecrafting Station and the
+      Protostar Appearance Modificator, a stylist.
+    * **Festival Tier 1** (152): the Food Table
+      (`BezgelorWorld.Scripts.Housing.Festival`).
     * **The Low-Grav Pad** (102): its four pads
       (`BezgelorWorld.Scripts.Housing.LowGravPad`).
     * **The Outhouse** (184): its door and its seat
@@ -103,11 +115,18 @@ defmodule BezgelorWorld.Housing.Plugs do
       (`BezgelorWorld.Scripts.Housing.BotWorkshop`).
     * **The Science Lab** (192): two Bubbling Liquids
       (`BezgelorWorld.Scripts.Housing.ScienceLab`).
+    * **The Arborian Festival** (549): the Arborian Vittles Cart and the light in the frame of its portal
+      (`BezgelorWorld.Scripts.Housing.ArborianFestival`, which brings the festival's Aurin).
+    * **The Arcterra Refugee Camp** (552): Survivor Elby 73041, who gives "Snowbound Survivors" (quest 10484), its
+      Buried Survivors and Intact Power Cells, and four refugees by the fire
+      (`BezgelorWorld.Scripts.Housing.RefugeeCamp`).
+    * **The Dueling Arena** (356): its two gates and the unseen units before and behind them
+      (`BezgelorWorld.Scripts.Housing.DuelingArena`).
 
   ## Rooms under a plot
 
-  The Protostar Mini-House (545), the Underground Casino (561) and the Ominous Cellar (564) have a room in
-  their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
+  The Protostar Mini-House (545), the Arborian Festival (549), the Underground Casino (561) and the Ominous
+  Cellar (564) have a room in their own cell, about 335 m under the plot, and a pair of units: a door, hatch or teleporter outside and one
   in the room. Using one takes the player to the other (`Zone.HousingRooms`). The arrivals are designed: beside
   the unit, looking away from it. When the plug goes, whoever is in the room is put out.
 
@@ -921,6 +940,134 @@ defmodule BezgelorWorld.Housing.Plugs do
     ]
   }
 
+  # Plugs with a party, a park or a gym (docs/research/2026-12-25-housing-party-plugs.md). `place` and `yaw` as above; a
+  # `display` of 0 is the creature's own, and `more` is added to the spawn.
+  @party_units Map.new(
+                 %{
+                   # Lopp Party (facing 2, the only one with a cell). Where the archived records of a fan database have
+                   # the guests (reference, to the metre); that males and females alternate, and that a guest looks at
+                   # the next one, is ours. The chief is on the small platform in the middle, before its pole.
+                   1961 => [
+                     {:party_guest, 42_324, 0, 0,
+                      [
+                        {{-12.5, 0.0, -7.5}, -1.57},
+                        {{-11.5, 0.0, 6.5}, -2.68},
+                        {{-10.5, 0.0, 8.5}, 0.46},
+                        {{-4.5, 0.6, -2.5}, -2.08},
+                        {{-2.5, 0.0, -22.5}, -3.03},
+                        {{-0.5, -0.1, 13.5}, -1.11},
+                        {{0.5, 0.6, -4.5}, 3.03},
+                        {{0.5, 0.4, 21.5}, 0.0},
+                        {{1.5, -0.2, -12.5}, 0.0},
+                        {{3.5, -0.2, -13.5}, 1.11},
+                        {{3.5, 1.0, 21.5}, 1.57},
+                        {{7.5, 0.0, -22.5}, -3.14},
+                        {{8.5, -0.1, 19.5}, -3.14},
+                        {{9.5, 0.0, -21.5}, 1.11},
+                        {{10.5, 0.0, -5.5}, 0.46}
+                      ], %{}},
+                     {:party_guest, 42_325, 0, 0,
+                      [
+                        {{-11.5, 0.0, -5.5}, 0.46},
+                        {{-10.5, 0.0, -7.5}, 1.57},
+                        {{-7.5, 0.9, 16.5}, -0.43},
+                        {{-4.5, 0.6, 2.5}, -1.06},
+                        {{-0.5, 0.6, 4.5}, -0.11},
+                        {{-0.5, 0.5, 22.5}, -0.79},
+                        {{0.5, 0.4, 20.5}, -3.14},
+                        {{1.5, -0.1, -14.5}, -3.14},
+                        {{1.5, -0.1, 12.5}, 2.03},
+                        {{3.5, 0.7, 2.5}, 0.95},
+                        {{4.5, 0.6, -1.5}, 1.89},
+                        {{7.5, 0.0, -20.5}, 0.0},
+                        {{8.5, 0.0, 21.5}, 0.0},
+                        {{9.5, 0.0, -7.5}, -2.68}
+                      ], %{}},
+                     {:party_guest, 42_329, 0, 0,
+                      [{{-12.5, 0.0, 25.5}, -0.46}, {{4.5, 0.0, -28.5}, 2.98}], %{}},
+                     {:party_guest, 42_354, 0, 0, [{{-8.5, 0.0, -18.5}, -0.79}], %{}},
+                     {:party_guest, 42_355, 0, 0, [{{-7.5, 0.0, -19.5}, 2.36}], %{}},
+                     {:party_guest, 42_373, 0, 0, [{{2.5, 2.29, 0.2}, -1.57}], %{}}
+                   ],
+                   # Autumn Park: a seat on each bench (prp_bench_sanccommonwooden_brown_000), bound to it and unseen, as
+                   # the seats of decor are. The Jabbits and Rowsdowers come and burst
+                   # (`BezgelorWorld.Scripts.Housing.AutumnPark`).
+                   3523 => [
+                     {:park_bench, 75_583, 10, @invisible_display,
+                      [{{-0.07, 0.01, 10.33}, -0.048}], %{active_prop_id: 7_306_039}},
+                     {:park_bench, 75_583, 10, @invisible_display,
+                      [{{-1.23, 0.04, -9.08}, 3.141}], %{active_prop_id: 7_306_043}}
+                   ],
+                   # Boxing Gym: the Punching Bag is the target dummy the cell draws (recorded at 3..4, 27..28), and is there
+                   # to be hit, as the Training Grounds' is. The Speed Bag (recorded at -2..-1, 27..28) is the red balloon that
+                   # hangs head down from the gantry to 2.2 m (prp_balloon_generic_000); its unit stands under it, unseen.
+                   3093 => [
+                     {:punching_bag, 65_243, 0, 0, [{{3.15, -0.05, 27.41}, 0.0}],
+                      %{
+                        plain: false,
+                        training_dummy: true,
+                        respawn_time_ms: @dummy_respawn_ms,
+                        active_prop_id: 6_101_808
+                      }},
+                     {:speed_bag, 65_247, 0, @invisible_display, [{{-1.82, 0.21, 27.28}, 0.0}],
+                      %{}}
+                   ],
+                   # Customization Station: the Runecrafting Station of the capitals on the one the cell draws
+                   # (prp_tradeskill_weaponsmith_craftingstation_000, prop 6105820; recorded at -5..-4, 9..10), and the
+                   # Protostar Appearance Modificator on the tailor's stage (recorded at 6..7, -5..-4), looking off it.
+                   3096 => [
+                     {:station, 49_962, 10, @invisible_display, [{{-4.17, 0.0, 9.59}, -0.749}],
+                      %{}},
+                     {:stylist, 65_465, 0, 0, [{{6.5, 0.65, -4.5}, 1.571}], %{}}
+                   ],
+                   # Festival Tier 1: the Food Table over the picnic table the cell lays (prp_table_picnicboardsfold_brown_003,
+                   # prop 2283477; recorded at -2..-1, 1..2). `BezgelorWorld.Scripts.Housing.Festival` has its user eat.
+                   1886 => [
+                     {:food_table, 39_909, 10, @invisible_display, [{{-1.26, 0.9, 1.98}, 1.046}],
+                      %{}}
+                   ],
+                   # Marauder Cove: the journal on the coffee table, the drinks on the counter's end and on the table by
+                   # the chairs, and a turret for each gun the cell draws, bound to it (prp_marauder_tripodgun_000), whose
+                   # firing it plays. The crew comes and goes (`BezgelorWorld.Scripts.Housing.MarauderCove`). No source
+                   # records a place (designed). The spells of the Tonic and the Vial take the bottle away: another
+                   # stands there a minute later (designed).
+                   3410 => [
+                     {:cove_journal, 71_624, 10, 0, [{{-9.6, 0.9, -15.4}, -1.0}], %{}},
+                     {:cove_drink, 71_524, 10, 0,
+                      [{{0.6, 3.2, 13.7}, 0.0}, {{-0.5, 1.2, -23.7}, 0.0}], %{}},
+                     {:cove_drink, 71_523, 10, 0,
+                      [{{0.3, 3.1, 15.6}, 0.0}, {{-0.5, 1.2, -24.9}, 0.0}],
+                      %{respawn_time_ms: 60_000}},
+                     {:cove_drink, 71_525, 10, 0, [{{-1.9, 1.3, -24.7}, 0.0}],
+                      %{respawn_time_ms: 60_000}},
+                     {:cove_turret, 71_526, 10, 0, [{{12.45, 0.16, 25.67}, -1.266}],
+                      %{active_prop_id: 7_030_677}},
+                     {:cove_turret, 71_526, 10, 0, [{{-10.56, 0.16, -8.6}, 0.959}],
+                      %{active_prop_id: 7_030_678}},
+                     {:cove_turret, 71_526, 10, 0, [{{11.96, 0.25, -14.53}, -1.189}],
+                      %{active_prop_id: 7_030_788}}
+                   ]
+                 },
+                 fn {world, units} ->
+                   {world,
+                    for {kind, creature_id, entity_type, display, [{offset, yaw} | _] = places,
+                         more} <- units do
+                      %{
+                        kind: kind,
+                        creature_id: creature_id,
+                        offset: offset,
+                        yaw: yaw,
+                        places: places,
+                        entity_type: entity_type,
+                        display_info: display,
+                        spawn: Map.put(more, :keep_height, true)
+                      }
+                    end}
+                 end
+               )
+
+  @prop_units Map.merge(@prop_units, @party_units)
+
   # Biome plugs: the plug's world, where its portal stands (offset as above) and the portal, one Creature2 for
   # each faction the place has one for (or one for both). Recorded in the original game to the metre
   # (docs/research/2026-12-24-housing-biome-portals-and-interiors.md) but where noted; the height is the
@@ -971,7 +1118,8 @@ defmodule BezgelorWorld.Housing.Plugs do
   # outside and its unit in the room, `{creature, offset, display}`, and where a player who uses the one arrives
   # by the other, `{offset, yaw}`. The cell draws the door, the hatch or the teleporter, so each unit is the
   # invisible man, twice the size where its use has no range of its own, before the door or on the teleporter,
-  # where a client sees it.
+  # where a client sees it. `zone` is the room's WorldZone where it has one of its own, for the server: the client
+  # does not tell it.
   @rooms %{
     # The Protostar Mini-House: the two sides of its door.
     3240 => %{
@@ -980,19 +1128,28 @@ defmodule BezgelorWorld.Housing.Plugs do
       inside: {{-12.0, -336.0, -15.9}, -:math.pi() / 2},
       outside: {{7.4, 0.0, 0.2}, -:math.pi() / 2}
     },
+    # The Arborian Festival: the hatch of leaves in the ground, and the portal in the hollow under it.
+    3442 => %{
+      door: {72_940, {9.2, 0.9, 25.8}, @invisible_display},
+      exit: {72_941, {-4.0, -336.2, 11.9}, @invisible_display},
+      inside: {{-1.3, -337.1, 13.0}, -1.972},
+      outside: {{5.2, 0.0, 24.5}, :math.pi() / 2}
+    },
     # The Ominous Cellar: its hatch, and the head of the cellar's stairs; the player arrives at their foot.
     3512 => %{
       door: {75_513, {-0.3, 1.2, 10.9}, @wide_invisible_display},
       exit: {75_514, {-3.0, -324.5, 14.6}, @invisible_display},
       inside: {{-3.0, -330.2, 4.5}, 0.0},
-      outside: {{-1.8, 0.2, 13.2}, :math.pi()}
+      outside: {{-1.8, 0.2, 13.2}, :math.pi()},
+      zone: 6024
     },
     # The Underground Casino: the teleporter in the shed and the one in the casino.
     3516 => %{
       door: {75_294, {-6.2, 1.8, -3.8}, @invisible_display},
       exit: {75_295, {5.9, -334.3, 12.0}, @invisible_display},
       inside: {{2.6, -334.7, 12.0}, :math.pi() / 2},
-      outside: {{-6.2, 1.4, -0.6}, :math.pi()}
+      outside: {{-6.2, 1.4, -0.6}, :math.pi()},
+      zone: 6015
     }
   }
 
@@ -1013,7 +1170,110 @@ defmodule BezgelorWorld.Housing.Plugs do
                  end}
               end)
 
-  @prop_units @prop_units |> Map.merge(@biome_portal_units) |> Map.merge(@room_units)
+  # The Arborian Festival, the Arcterra Refugee Camp and the Dueling Arena
+  # (docs/research/2026-12-25-housing-festival-refugees-duel.md).
+  @festival_units %{
+    # Arborian Festival. The Vittles Cart: a unit before and one behind the cart that the cell draws. The Portal Visual:
+    # the light in the frame of the portal, which the cell leaves empty.
+    3442 => [
+      %{
+        kind: :vittles_cart,
+        creature_id: 72_946,
+        places: [{{-12.5, 1.2, 3.8}, 0.0}, {{-8.6, 1.2, 4.8}, 0.0}],
+        entity_type: 10,
+        display_info: @invisible_display,
+        spawn: %{keep_height: true}
+      },
+      %{
+        kind: :portal_light,
+        creature_id: 72_947,
+        offset: {-5.9, -333.3, 11.1},
+        yaw: -1.972,
+        entity_type: 10,
+        display_info: 0,
+        spawn: %{keep_height: true}
+      }
+    ],
+    # Arcterra Refugee Camp: Survivor Elby and the four in winter clothes about the campfire, the Buried Survivors in
+    # the open snow around the wreck and the Intact Power Cells on the snow nearer to it. All designed.
+    3447 =>
+      for {kind, creature_id, entity_type, places} <- [
+            {:survivor_elby, 73_041, 0, [{{5.2, -0.6, -21.6}, 3.1}]},
+            {:refugee, 73_068, 0, [{{9.7, -0.6, -21.7}, 2.2}, {{1.0, -0.6, -21.2}, -2.5}]},
+            {:refugee, 73_069, 0, [{{5.4, -0.6, -18.9}, -1.0}, {{9.9, -0.6, -18.3}, 0.9}]},
+            {:buried_survivor, 73_042, 0,
+             [
+               {{-12.5, -0.5, -5.0}, 0.4},
+               {{-12.0, -0.6, 3.0}, 2.9},
+               {{-9.0, -0.2, 9.0}, 1.3},
+               {{-11.5, -0.5, 16.0}, -2.0},
+               {{12.0, -0.4, 3.0}, -0.7},
+               {{13.0, 0.3, 9.0}, 2.1},
+               {{13.0, 0.5, 14.0}, -1.5},
+               {{7.0, -0.6, -6.0}, 0.0},
+               {{2.5, -0.6, -11.5}, 1.8},
+               {{-5.5, -0.9, -14.5}, -2.7}
+             ]},
+            {:power_cell, 73_072, 8,
+             [
+               {{6.0, 0.7, 4.0}, 0.5},
+               {{4.0, 0.2, -2.0}, 2.0},
+               {{-9.0, -0.2, 5.0}, -1.1},
+               {{-10.0, 0.4, -3.5}, 2.8},
+               {{-8.5, 0.5, 13.0}, 0.9},
+               {{12.5, 0.1, 6.0}, -2.4},
+               {{-9.0, -0.3, -15.0}, 1.6}
+             ]}
+          ] do
+        %{
+          kind: kind,
+          creature_id: creature_id,
+          places: places,
+          entity_type: entity_type,
+          display_info: 0,
+          spawn: %{keep_height: true}
+        }
+      end,
+    # Dueling Arena. The gates (A on the cell's -z side, B on the other: our choice), Door units bound to the gates that
+    # the cell draws and spawned open; the unseen units, whose places are where a gate takes a player: designed, 4 m from
+    # the gate on either side, clear of its doorway.
+    1985 =>
+      for {kind, creature_id, offset, yaw, prop} <- [
+            {:pit_gate, 42_282, {0.5, 0.1, -18.4}, :math.pi(), 2_542_553},
+            {:pit_gate, 42_359, {0.8, 0.1, 17.9}, 0.0, 2_542_552}
+          ] do
+        %{
+          kind: kind,
+          creature_id: creature_id,
+          offset: offset,
+          yaw: yaw,
+          entity_type: 4,
+          display_info: 27_700,
+          spawn: %{keep_height: true, active_prop_id: prop, door_open: true}
+        }
+      end ++
+        for {creature_id, z, yaw} <- [
+              {42_313, -14.4, :math.pi()},
+              {42_361, -22.9, 0.0},
+              {42_362, 13.9, 0.0},
+              {42_363, 22.4, :math.pi()}
+            ] do
+          %{
+            kind: :pit_marker,
+            creature_id: creature_id,
+            offset: {0.8, 0.1, z},
+            yaw: yaw,
+            entity_type: 10,
+            display_info: @invisible_display,
+            spawn: %{keep_height: true}
+          }
+        end
+  }
+
+  @prop_units @prop_units
+              |> Map.merge(@biome_portal_units)
+              |> Map.merge(@festival_units)
+              |> Map.merge(@room_units, fn _world, units, room -> room ++ units end)
 
   @ring_radius 6.0
   @node_count 4
@@ -1148,14 +1408,15 @@ defmodule BezgelorWorld.Housing.Plugs do
 
   @doc """
   The room under the plot of plug `plug_id` at `facing`: where its door (`inside`) and its way out (`outside`)
-  take a player, each `{offset from the plot's centre and ground, yaw}`. nil for a plug without one.
+  take a player, each `{offset from the plot's centre and ground, yaw}`, and its WorldZone (`zone`), when it has one.
+  nil for a plug without a room.
   """
   @spec room(map() | non_neg_integer() | nil, integer()) :: map() | nil
   def room(plug_id, facing) when is_integer(plug_id), do: room(Data.plug(plug_id), facing)
 
   def room(%{} = plug, facing) when facing in 0..3 do
     with %{} = room <- Map.get(@rooms, Map.get(plug, :"worldIdPlug0#{facing}")),
-         do: Map.take(room, [:inside, :outside])
+         do: Map.take(room, [:inside, :outside, :zone])
   end
 
   def room(_plug, _facing), do: nil

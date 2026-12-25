@@ -38,6 +38,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   alias BezgelorWorld.{Cinematic, CreatureViewers}
   alias BezgelorWorld.Script.{Actions, Context}
   alias BezgelorWorld.Zone.{CreatureCombat, Creatures, Instance, Platforms, QuestFoes, Scripts}
+  alias BezgelorWorld.Zone.PlayerChallenges
 
   @max_depth 8
   # NF WorldEntity.NpcSay / NpcYell ranges; ChatChannelType NPCSay, NPCYell, NPCWhisper
@@ -1516,9 +1517,16 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   # `{:challenge, player, op, challenge_id}`: start, advance or fail the players' challenge
-  # (`Zone.PlayerChallenges.scripted/5`).
+  # (`Zone.PlayerChallenges.scripted/5`). A unit of a housing plot does nothing to a run of another plot.
   defp apply_action(state, key, {:challenge, player, op, id}, effect) when is_integer(id) do
-    for p <- units(state, key, player), reduce: state do
+    plot =
+      with %{spawn_def: %{script_data: %{plot: plot}}} <- creature(state, owner_of(state, key)),
+           do: plot,
+           else: (_ -> nil)
+
+    for p <- units(state, key, player),
+        op == :start or PlayerChallenges.of_plot?(state, p, id, plot),
+        reduce: state do
       state -> effect.(state, {:challenge, p, op, id})
     end
   end

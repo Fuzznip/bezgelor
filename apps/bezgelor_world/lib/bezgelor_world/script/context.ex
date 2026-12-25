@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Script.Context do
   """
 
   alias BezgelorCore.Entity
-  alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, DuelHooks, Duels}
 
   defstruct [:zone, :world_id, :key, :owner, :state, :args, :now, :z, spawned: %{}]
 
@@ -117,6 +117,13 @@ unit the player already used (a taken flag) checks this before acting on the pla
   @doc "Is player `guid` in combat?"
   def in_combat?(%__MODULE__{z: z}, guid), do: MapSet.member?(z.players_in_combat, guid)
 
+  @doc "The duels being fought in the zone (past their countdown): each its id and its two players."
+  @spec duels(t()) :: [%{id: pos_integer(), players: [non_neg_integer()]}]
+  def duels(%__MODULE__{z: z}) do
+    for %{phase: :active} = duel <- Duels.list(DuelHooks.duels(z)),
+        do: %{id: duel.id, players: [duel.challenger, duel.opponent]}
+  end
+
   @doc "Is an aura of Spell4 `spell4_id` on player `guid`?"
   def has_aura?(%__MODULE__{z: z}, guid, spell4_id) do
     z.player_info
@@ -193,6 +200,14 @@ unit the player already used (a taken flag) checks this before acting on the pla
     end
   end
 
+  @doc "The unit id of the world vehicle player `guid` sits in (`BezgelorWorld.Zone.VehicleSeats`), or nil."
+  def seated_in(%__MODULE__{z: z}, guid) do
+    case z.player_info[guid] do
+      %{vehicle: %{guid: vehicle}} -> vehicle
+      _ -> nil
+    end
+  end
+
   @doc "Live players within `range` of `position`."
   # Tested alive, then in range, on the entity and its info before each player's view is built (the
   # view's `alive?` and position are these): the same players, in the same order, as `players/1`
@@ -221,10 +236,13 @@ unit the player already used (a taken flag) checks this before acting on the pla
 
   @doc """
   A player's running challenge `challenge_id`: `%{count, tier, ends_at}` (`ends_at` in system ms), or
-  nil when it does not run.
+  nil when it does not run. For a unit of a housing plot (its `script_data` has the `plot`), nil too when the run
+  began on another plot: a residence can have two plugs of one kind.
   """
-  def challenge(%__MODULE__{z: z}, guid, challenge_id),
-    do: BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id)
+  def challenge(%__MODULE__{z: z} = ctx, guid, challenge_id) do
+    plot = with %{plot: plot} <- spawn_data(ctx), do: plot, else: (_ -> nil)
+    BezgelorWorld.Zone.PlayerChallenges.running(z, guid, challenge_id, plot)
+  end
 
   @doc "The challenges of the housing plugs `position` is on (`BezgelorWorld.Zone.HousingPlugs.challenges_at/2`)."
   def plug_challenges(%__MODULE__{z: z}, position),
