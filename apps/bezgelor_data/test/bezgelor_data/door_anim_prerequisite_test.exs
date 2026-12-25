@@ -38,7 +38,9 @@ defmodule BezgelorData.DoorAnimPrerequisiteTest do
 
   test "every door that opens in a match has no animation prerequisite" do
     doors =
-      for doc <- Instances.all(), %{"opens_on" => _} = d <- doc["doors"] || [], do: {doc["slug"], d}
+      for doc <- Instances.all(),
+          %{"opens_on" => _} = d <- doc["doors"] || [],
+          do: {doc["slug"], d}
 
     assert doors != [], "no instance document has a door that opens in the match"
 

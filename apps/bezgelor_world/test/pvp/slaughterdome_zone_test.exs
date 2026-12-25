@@ -324,8 +324,10 @@ defmodule BezgelorWorld.Pvp.SlaughterdomeZoneTest do
       assert eventually(fn -> Instance.pvp_info(zone).ending == {1, :completed} end, 3_000)
     end
 
-    test "nor does a member who left before the fight: the other's last death ends the match", %{zone: zone, red: red, blue: blue} do
-      Instance.pvp(zone, {:setup, setup_message(%{pool: 0, teams: %{@red_cid => 0, 3 => 0, 4 => 0, @blue_cid => 1}})})
+    test "nor does a member who left before the fight: the other's last death ends the match",
+         %{zone: zone, red: red, blue: blue} do
+      teams = %{@red_cid => 0, 3 => 0, 4 => 0, @blue_cid => 1}
+      Instance.pvp(zone, {:setup, setup_message(%{pool: 0, teams: teams})})
       Instance.pvp(zone, {:left, 3})
       Instance.pvp(zone, {:state, :preparation})
       Instance.pvp(zone, {:left, 4})

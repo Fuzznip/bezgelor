@@ -194,12 +194,15 @@ defmodule BezgelorWorld.Matching.Pvp do
       state = put(state, match)
       cids = Map.keys(match.members)
 
+      ended =
+        if pays?, do: {:finish, winner, reason}, else: {:finish, winner, reason, :unpaid}
+
       # The announcement (state, result, MatchFinished) waits for the zone's report:
       # the scoreboard (PublicEventEnd) must be on the client's screen before
       # MatchPvpFinished, or the client draws no victory banner
       # (PublicEventStats.lua OnPVPMatchFinished returns if the window is closed).
       effects = [
-        zone(match, if(pays?, do: {:finish, winner, reason}, else: {:finish, winner, reason, :unpaid})),
+        zone(match, ended),
         {:log, :info, "match #{match.id} (#{match.map_name}) finished: #{inspect(winner)} (#{reason}); closing in #{div(Rules.close_after_finish_ms(), 1000)} s"},
         {:telemetry, [:bezgelor, :matching, :match_finished], %{count: length(cids), duration_ms: now - (pvp.started_at || now)},
          %{match_type: match.match_type, map_id: match.map_id, result: if(winner == :draw, do: :failure, else: :success), match_id: match.id, characters: cids}},
@@ -378,7 +381,10 @@ defmodule BezgelorWorld.Matching.Pvp do
       end
 
     # An arena counts its living players: the zone is told who is gone for good, before the fight too.
-    gone = if match.pvp.rules == :pool and match.pvp.state != :finished, do: [zone(match, {:left, cid})], else: []
+    gone =
+      if match.pvp.rules == :pool and match.pvp.state != :finished,
+        do: [zone(match, {:left, cid})],
+        else: []
 
     {state, gone ++ penalty ++ forfeit}
   end

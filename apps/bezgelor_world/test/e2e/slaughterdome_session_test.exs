@@ -252,7 +252,11 @@ defmodule BezgelorWorld.E2E.SlaughterdomeSessionTest do
     assert elem(ea.position, 2) < -40.0, "Red starts at the south end: #{inspect(ea.position)}"
     assert elem(eb.position, 2) > 40.0, "Blue starts at the north end: #{inspect(eb.position)}"
 
-    doors = Instance.creatures_in_range(key, @red_door, 120.0, true) |> Enum.filter(&(&1.entity.creature_id == 35_296))
+    doors =
+      key
+      |> Instance.creatures_in_range(@red_door, 120.0, true)
+      |> Enum.filter(&(&1.entity.creature_id == 35_296))
+
     assert length(doors) == 2, "both forcefield doors: #{inspect(Enum.map(doors, & &1.entity.creature_id))}"
 
     # -- the public events: 205 (the arena) and 209 (its 2v2 sub event) took both players
