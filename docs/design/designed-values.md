@@ -9059,6 +9059,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Creature2 rows name the quest. The number of waves and of units, and the ranges, are ours (guess). Where:
   `scripts/buzzbing_onslaught.ex`, `ObjectiveRules.event_stand_in?/1`. Test:
   `test/bezgelor_world/script/buzzbing_onslaught_test.exs`. Status: guess, not checked in a client.
+- **On Record's quiz** (2026-12-25, GitHub #3419). "Complete the Protostar Formbot's security safety quiz" (On Record 7419,
+  Malgrave, Area 77, both factions, QuestObjective 13589, count 4) counted a click on each of four Formbots, three of them
+  designed top-ups. The one captured Formbot (35876) now asks the four questions, one at each talk, in the client's yes/no
+  window, and each answer counts, a yes and a no alike. Reference (a recording of the retail quest,
+  https://www.youtube.com/watch?v=o8PcWYjWyXc from 4870 s, 2015): one Formbot, the window at the talk with no greeting,
+  the remark in a bubble at the Formbot and 25 % with each answer, the call "Your test is complete" (CommunicatorMessages
+  3562) with the last. Derived: Spell4 39700 to 39703 ("Q7419 - On Record- Question 1" to "4", ClientSideInteraction 477 to
+  480); the remarks on a no, which the recording does not show (CommunicatorMessages 3565, 3567, 3569 and 3571, each beside
+  the one for a yes); that each question takes a talk of its own (objective 13590 is a talk to the Formbot, counted 1000
+  times, and the recording's player targets it again as the second window opens). Ours: the remarks are said to everyone in
+  range (NPCSay), a window closed with its X or left for its 60 s counts as a no, because the client sends the same answer,
+  and an answer from farther than 10 m does not count (guess). Not sent: the greeting 3561, which the recording does not
+  have. Where: `scripts/on_record.ex`, `tools/designed_spawns/generate.py` ONE_UNIT_COUNTS. Test:
+  `test/quest/on_record_test.exs`. Status: reference where the recording shows it, designed for the rest.
 - **Logical Security's questions** (2026-12-20, GitHub #2744). "Answer all of the security questions correctly" (Logical
   Security 9282 and 9839, The Defile, QuestObjectives 17753 and 18821) had nothing that asked them. Once the player has
   talked to the Caretaker (57123), the five questions now open one after the other in the client's yes/no window.
@@ -9217,9 +9231,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   not count when killed for an ActivateEntity step of the same quest, and that step makes it no kill target, unless a
   kill step of the quest names the unit too. Ten steps have such units: 7089 (4907), 7452 (5070), 7525 (4766),
   7722 (5257), 8307 (5539), 8872 (5832), 10291 (6619), 10421 (6588), 13589 (7419) and 16170 (6591, whose Pyrius
-  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525 and 8307, the
-  escort's arrival does 10421, and a talk to the unit counts for the other seven. Where a step counts one creature
-  several times there is a unit for each count (8872: three Game Show Hosts; 13589: four Formbots). Basis: a
+  Octavian 51440 is also killed, by 10256: unchanged). None needs the kill: scripts do 7525, 8307 and
+  13589, the escort's arrival does 10421, and a talk to the unit counts for the other six. Where a step counts one creature
+  several times there is a unit for each count (8872: three Game Show Hosts), or the unit counts it itself (13589: the
+  one Formbot's four questions, "On Record's quiz"). Basis: a
   recording of the retail quest shows the groomsmen friendly and answering to a talk (youtube mHBc_VcrU2Q, 26:58 to
   32:35); for the other quests, their texts. Where: `quest/objective_rules.ex` `talked_to?/2`. Test:
   `test/quest/talked_to_units_test.exs`. Status: designed. With it, `Faction.kill_target?/1` tests each step with its id,
