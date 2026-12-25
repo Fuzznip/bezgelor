@@ -907,9 +907,9 @@ Within each area the most gameplay-relevant entries come first.
   72356 "Generic Pull - 10m", the same ForcedMove of kind 3 as Whirlwind's 53596 but for `dataBits05`; it moved no one.
   Ours: it moves a foe as Whirlwind's does, up to 10 m toward the caster, 1.5 m short. The other spells whose Pull
   names 72356 move their targets the same way: Levian Bay's Collapse 77946, creature spells 72527 and 73118, and
-  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisher Bot's Strobe aura). No live
-  caster was found for the last three: no effect row casts 39917 or 56076, and only test and deprecated Engineer spells
-  lead to 42870 (through 41348).
+  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisherbot's Tier 8 Strobe, which
+  casts it by a link of ours, see its entry). No live caster was found for 39917 and 42870: no effect row casts 39917,
+  and only test and deprecated Engineer spells lead to 42870 (through 41348).
   From the fifth tier in the tables (59963) Collapse also has a Root of 1500 ms at 700 ms, and Grapple's Root of
   1200 ms is at 532 ms with its Pull at 266 ms. A timed Root in a spell with an earlier Pull row is put on at its own
   `delayTime`, for its `durationTime`, instead of with the cast (`late_cc/2`, next entry); armor and resistance are
@@ -2623,9 +2623,12 @@ Within each area the most gameplay-relevant entries come first.
   the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
   spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
   client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
-  walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
-  Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
-  designed (the order of the links, and who the field Snares), not checked in a client.
+  walks in later is not Snared and one who leaves keeps it. Tier 8 (text 491783) says "Enemies are now pulled toward the
+  Diminisherbot when Strobe starts": that tier's "Strobe - Base" (56046) also casts 56076, once and before the field. Its
+  one row is a Pull (133812) on 5 foes within 10 m, and no client row casts it. The foes move as Collapse's do, up to
+  10 m toward the bot, 1.5 m short. Where: `spell/designed_links.ex` (`@strobe_chain`, `@tier_links`). Status: derived
+  (the spells and the numbers of the rows), designed (the order of the links, the pull's direction and stop, and who the
+  field Snares), not checked in a client.
 - **The Repairbot's Shield Boost brings it back, and grants the Tier 8 Defense** (#2911). The spell the button has the
   bot cast (Spell4Base 47607), whose proxy is the move (47609), is cast at the Engineer whatever they have targeted.
   Basis: the tooltips of every tier (284889, 490474 to 490481), "Command the" Repairbot "to return to you". Text 491770

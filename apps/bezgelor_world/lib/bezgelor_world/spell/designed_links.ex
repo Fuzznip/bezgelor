@@ -86,8 +86,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the channel "Strobe - Base" (27143: 42958) proxies, 55049 is "Strobe - Aura" (35782), and no row casts
       either base. The bot casts the base when its move has executed (`on_finish/1`), and the field when the
       base has, each in the tier of the spell before it. The field waits for the base because a spell cast as
-      the move executes is still placed where the bot was. Tier 8's pull (text 491783, spell 56076) is not
-      linked here. Collapse uses the same pull (72356), but this chain only adds the Snare field.
+      the move executes is still placed where the bot was. At Tier 8 (text 491783: "Enemies are now pulled
+      toward the Diminisherbot when Strobe starts") the base also casts 56076, before the field: its one
+      row is a Pull (133812) on 5 foes within 10 m by the move Collapse's names (72356), and no row casts it.
 
     * Shield Boost (Spell4Base 21307, the Repairbot's button; issue 2911): its tooltips (284889,
       490474 to 490481) "command the" Repairbot "to return to you". The spell its PetCastSpell has
@@ -253,7 +254,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   }
 
   # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike,
-  # Void Pact and Relentless Strikes:
+  # Void Pact, Relentless Strikes and the Diminisherbot's Strobe:
   # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     20_325 => [{5, 79_822}],
@@ -268,7 +269,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     18_309 => [{9, 77_319}],
     18_310 => [{9, 77_319}],
     18_311 => [{9, 77_319}],
-    55_309 => [{9, 77_319}]
+    55_309 => [{9, 77_319}],
+    # "Strobe - Base", cast by the Diminisherbot (moduledoc): its pull.
+    27_143 => [{9, 56_076}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
