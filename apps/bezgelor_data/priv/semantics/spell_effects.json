@@ -6685,6 +6685,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@unused_tap_links",
+          "ids": [
+            23587,
+            70718
+          ],
+          "issue": "#2911",
+          "reason": "False Retreat (Spell4Base 23587) casts \"False Retreat - T4 Cooldown\" (70718) from displayed Tier 4 up when its second press goes unused, which only the tier's text (515284) says; no client row casts it, so a rule would need the client's link between the two"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@interrupt_links",
           "ids": [
             60313,
