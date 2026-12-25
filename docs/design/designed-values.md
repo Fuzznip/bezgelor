@@ -18704,6 +18704,16 @@ Nexus Survival Kit, had been salvaged into materials).
     ([wiki](https://wildstar.fandom.com/wiki/Medal_of_Glory)). The player's sum
     says 1,000 Glory in 200 days, in which the table hands out six medals, and
     does not settle it.
+- **The Crafting Material Bag (83634) rolls as the challenge Crafter's Bag of
+  the opener's level step.** A Daily Rewards bag on login day 19 and every ten
+  days after. Its tooltip ("Filled with useful crafting materials.") names no
+  item, and no archived page, report or player's list gives its contents. It
+  rolls as the Crafter's Bag (above) that is Novice (84758) below level 20,
+  Apprentice at 20-29, Journeyman at 30-39, Artisan at 40-49 and Expert (84762)
+  from 50: three to five materials. The steps are the materials' own power
+  levels (10, 20, 30, 40, 50). It was refused and kept before (report 3964).
+  Where: `Crafting.LootBags.level_bag/1` and `for_level/2`, `Crafting.Salvage`.
+  Status: designed guess, our choice; retail contents unknown.
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,

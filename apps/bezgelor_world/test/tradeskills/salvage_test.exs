@@ -213,6 +213,43 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert %{by_level: :runecrafting_bag} = LootBags.contents(83_667)
     end
 
+    # The Crafting Material Bag (83634, login day 19 and every ten days): nothing records its contents. It rolls as
+    # the challenge Crafter's Bag (84758-84762, Novice to Expert) of the opener's step (Crafting.LootBags, a
+    # designed guess). Checked at the last level of each step and at the first of the next.
+    test "a Crafting Material Bag rolls the Crafter's Bag of the opener's level step" do
+      assert %{by_level: :material_bag} = LootBags.contents(83_634)
+
+      for {level, bag} <- [
+            {1, 84_758},
+            {19, 84_758},
+            {20, 84_759},
+            {29, 84_759},
+            {30, 84_760},
+            {39, 84_760},
+            {40, 84_761},
+            {49, 84_761},
+            {50, 84_762}
+          ] do
+        rule = BezgelorCore.ChallengeBags.rule(bag)
+        assert rule != nil
+        assert {:challenge, ^rule} = LootBags.for_level(:material_bag, level), "level #{level}"
+      end
+    end
+
+    test "a Crafting Material Bag gives three to five materials and is used up", %{c: c, cid: cid} do
+      for roll <- [0.0, 0.99] do
+        give(cid, 83_634)
+        assert {:ok, _packets, yield} = Salvage.salvage(c, guid(cid, 83_634), rand: fn -> roll end)
+        assert count(cid, 83_634) == 0
+        assert yield |> Enum.map(&elem(&1, 1)) |> Enum.sum() == if(roll == 0.0, do: 3, else: 5)
+
+        for {id, _} <- yield do
+          assert id in 81_821..81_865, "#{id} is a crafting material"
+          assert total(cid, id) > 0
+        end
+      end
+    end
+
     # Every runecrafting bag of the client opens into rune materials: a bag named for a tier (Lesser to Divine,
     # and the Gladiator's Superb) into that tier's fragments, the Runecrafting Starter Bag of the first
     # runecrafting system into the Lesser ones, and the two assortments by the opener's level (designed guesses,
@@ -794,9 +831,9 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
     # one used to roll crafting materials (84949 Hefty Sack of Service Tokens into Galactium Chunk, 83615 Nexus
     # Survival Kit into Iron Chunk) and the bag was gone. Every loot bag the 365 days hand out is one of these.
     # (83632, the Common Dye Bag, opens now: it is a dye box; 83616, the Housing Decor Bag, opens now: it is a decor
-    # chest, test/housing/decor_chests_test.exs; 83615 Nexus Survival Kit, 84942 Plump Purse and 83667 Assorted
-    # Runecrafting Bag open now too, into contents by the opener's level)
-    @daily_bags [83_634, 75_012]
+    # chest, test/housing/decor_chests_test.exs; 83615 Nexus Survival Kit, 84942 Plump Purse, 83634 Crafting
+    # Material Bag and 83667 Assorted Runecrafting Bag open now too, into contents by the opener's level)
+    @daily_bags [75_012]
 
     test "a loot bag with no designed contents is refused and kept, never salvaged into materials", %{c: c, cid: cid} do
       for bag <- @daily_bags do
