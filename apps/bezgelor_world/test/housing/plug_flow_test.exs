@@ -1309,7 +1309,8 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     refute buff?.()
     update.(big_id, big, 0)
     shown.([spell])
-    assert buff?.(), "the small decor's buff did not come back"
+    # (The zone notes the buffs, then puts them on with a message to itself.)
+    assert soon?(buff?, 3_000), "the small decor's buff did not come back"
 
     # Out again: the buffs come off.
     Instance.update_entity_position(key, oguid, {1573.0, -707.0, 1322.0})
@@ -2093,20 +2094,22 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     # Being on the plot does not do the last step, nor does a wrong order.
     controls = for id <- CorruptedLaboratory.controls(), do: hd(all.(id))
     [first, second, third, fourth] = controls
-    said = fn -> for {:whisper, _, ^oguid, {:text_id, text}} <- script_log(key), do: text end
-    press = fn control, n ->
+    # Its answer's text (read at once: the zone's log is of 100 actions, so the first answers are out of it before the last).
+    answers = fn -> for %{action: {:whisper, _, ^oguid, {:text_id, _}}} = entry <- Instance.scripts(key, :log), do: entry end
+    press = fn control ->
+      before = answers.()
       use.(control)
-      wait_until(fn -> length(said.()) == n end, 6_000)
+      wait_until(fn -> answers.() -- before != [] end, 6_000)
+      [%{action: {:whisper, _, _, {:text_id, text}}}] = answers.() -- before
+      text
     end
 
-    press.(first, 1)
-    press.(third, 2)
-    assert said.() |> Enum.sort() == [590_776, 590_777]
+    assert [press.(first), press.(third)] == [590_777, 590_776]
     assert %{state: 1} = quest.()
 
-    for {control, n} <- Enum.zip([first, second, third], 3..5), do: press.(control, n)
+    for control <- [first, second, third], do: press.(control)
     assert %{state: 1} = quest.()
-    press.(fourth, 6)
+    press.(fourth)
     wait_until(fn -> match?(%{state: 2}, quest.()) end, 3_000)
     wait_until(fn -> 63_077 in shown.() and not Enum.any?(last_step, &(&1 in shown.())) end, 3_000)
 

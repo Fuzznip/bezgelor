@@ -465,6 +465,8 @@ defmodule BezgelorWorld.Progress.Engine do
   def probes({:item_acquired, item_id}), do: [{:item_acquired, item_id, 0, 1}]
   # an item used up (ItemConsume, type 80): objectId = Item2
   def probes({:item_consumed, item_id}), do: [{:item_consume, item_id, 0, 1}]
+  # a spell the player cast, once a cast (Zone.Instance sends it for the spells an achievement counts): objectId = Spell4
+  def probes({:spell_cast, spell4_id}), do: [{:spell_cast, spell4_id, 0, 1}]
   # an achievement completed counts for the achievements that list it (type 7)
   def probes({:achievement_completed, id}), do: [{:achievement, id, 0, 1}]
   def probes({:tradeskill_tier, tier_id}), do: [{:tradeskill_tier, tier_id, 0, 1}]

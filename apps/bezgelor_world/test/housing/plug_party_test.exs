@@ -25,7 +25,7 @@ defmodule BezgelorWorld.Housing.PlugPartyTest do
       {536, "Marauder Cove", 32, 0..3, 9},
       {344, "Lopp Party", 32, [2], 34},
       {565, "Autumn Park", 16, 0..3, 2},
-      {521, "Boxing Gym", 32, 0..3, 2},
+      {521, "Boxing Gym", 32, 0..3, 4},
       {522, "Customization Station", 16, 0..3, 2},
       {152, "Festival Tier 1", 16, 0..3, 1}
     ]
