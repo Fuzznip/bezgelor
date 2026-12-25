@@ -2633,10 +2633,13 @@ Within each area the most gameplay-relevant entries come first.
   161 times 0.83 for 4 s, on up to 5 allies within 10 m of its caster (constraints 266, TelegraphDamage 5923), the bot
   itself left out (prerequisite 22151, now checked: `Spell.Prerequisite:@checked_is_creature`). No row casts 55919.
   Ours: the bot casts it once, when the Tier 8 move (70651) is done, and those in the circle then have it for its 4 s.
-  With more than 5 allies there the client's selection is random, so the Engineer may be left out. The shield it
-  restores to allies (35658 and its tiers) is not linked yet. Where: `spell/designed_links.ex` (`@owner_commands`,
-  `@after_move`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`). Status: client (the numbers, the recipients),
-  derived (whom the bot returns to), designed (the link, and when it is cast).
+  With more than 5 allies there the client's selection is random, so the Engineer may be left out.
+  The same tooltips have it "restore ... shield to" 5 "allies within" 10 "m every" 1 "s for" 4 "s": the channel 35658
+  and its tiers (Spell4Base 21308), which no row casts. Ours: the bot casts it in the tier of its move (47609), when the
+  move is done. It pulses 5 times (0 to 4 s, the client's pulse count), on allies chosen by the same rule as the Defense's.
+  The shield of the bot's own swings (70622) goes on beside it, to the Engineer alone. Where: `spell/designed_links.ex`
+  (`@owner_commands`, `@after_move`, `@after_move_channel`), `spell/caster.ex`, `zone/instance.ex` (`:pet_cast`).
+  Status: client (the numbers, the recipients), derived (whom the bot returns to), designed (the link, and when it is cast).
 - **A bot is sent at the player's target only when that is a foe in reach.** A bot's button (PetCastSpell, effect 111)
   takes the selected unit when its owner may hurt it (`Spell.Caster.damageable?/2`: alive, a foe) and it is within the
   button's range, in view and in line of sight (Blitz 25 m, Barrage 30 m, the client's Spell4 rows of the summon's
