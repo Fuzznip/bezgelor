@@ -548,12 +548,11 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     wait_until(fn -> {count.(matriarch), count.(cub)} == {1, 5} end, 8_000)
   end
 
-  test "the Bot Workshop: a reprogrammed construct follows its player, a botched one attacks, one at a time; the disguise",
+  test "the Bot Workshop: a reprogrammed construct follows its player, a botched one attacks, one at a time",
        %{owner: owner, state: state} do
     home = home_with(state, owner, 266, 2, @large_plot)
 
-    %{workbench: workbench, station: station, friendly: friendly, hostile: hostile} =
-      BotWorkshop.units()
+    %{station: station, friendly: friendly, hostile: hostile} = BotWorkshop.units()
 
     count = fn id -> length(units(home, id)) end
 
@@ -585,15 +584,11 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
       4_000
     )
 
-    # The disguise comes last: its crowd-control state (Disguised) keeps its player from the station's spell.
-    use_unit(home, node(home, workbench))
-    wait_until(fn -> has?(home, BotWorkshop.spells().disguise) end, 6_000)
-
     unplug(home)
     wait_until(fn -> count.(hostile) == 0 end, 6_000)
   end
 
-  test "the Spiderbot Disguise, which shows no buff icon, brings a button that takes it off", %{
+  test "the Spiderbot Disguise, which shows no buff icon, brings a button that takes it off, and does not last in a fight", %{
     owner: owner,
     state: state
   } do
@@ -614,5 +609,23 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     assert Instance.bar_button(home.key, home.player, press) == :cast
     wait_until(fn -> not has?(home, disguise) end, 4_000)
     assert bars.() == []
+
+    # Its own row (Spell4Aura 41433, caster persistence 30354: not in combat) takes it off in a fight: the workbench's cast
+    # goes through, and nothing of it stays while the botched construct attacks.
+    %{station: station, hostile: hostile, workbench: workbench} = BotWorkshop.units()
+    health = fn -> :sys.get_state(home.pid).entities[home.player].health end
+    casting? = fn ->
+      pending = :sys.get_state(home.pid).player_info[home.player].caster.pending
+      Enum.any?(pending, fn {_id, cast} -> cast.spell4.id == disguise end)
+    end
+
+    answer(home, node(home, station), 0)
+    wait_until(fn -> length(units(home, hostile)) == 1 end, 4_000)
+    whole = health.()
+    wait_until(fn -> health.() < whole end, 8_000)
+    use_unit(home, node(home, workbench))
+    wait_until(casting?, 3_000)
+    wait_until(fn -> not casting?.() end, 4_000)
+    wait_until(fn -> not has?(home, disguise) and bars.() == [] end, 1_500)
   end
 end
