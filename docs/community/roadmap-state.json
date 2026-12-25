@@ -48,7 +48,8 @@
       "progress": {
         "untested": 1,
         "in progress": 25,
-        "simulated": 3,
+        "simulated": 1,
+        "played through": 2,
         "validated": 43,
         "total": 72
       },
@@ -349,16 +350,16 @@
           "items": [
             {
               "title": "Protogames Academy (dungeon, level 10)",
-              "state": "simulated",
-              "state_label": "Simulated",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
+              "state": "played through",
+              "state_label": "Played through",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "They Came from Fragment Zero! (expedition, level 6)",
-              "state": "simulated",
-              "state_label": "Simulated",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
+              "state": "played through",
+              "state_label": "Played through",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: After the Life-Overseer falls, Captain Hugo cannot always be freed, and the run stops there.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -951,16 +952,16 @@
             {
               "label": "Protogames Academy",
               "title": "Protogames Academy (dungeon, level 10)",
-              "state": "simulated",
+              "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server."
             },
             {
               "label": "They Came from Fragment Zero!",
               "title": "They Came from Fragment Zero! (expedition, level 6)",
-              "state": "simulated",
+              "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: After the Life-Overseer falls, Captain Hugo cannot always be freed, and the run stops there."
             },
             {
               "label": "Outpost M-13",
@@ -1262,7 +1263,8 @@
       "progress": {
         "untested": 0,
         "in progress": 7,
-        "simulated": 5,
+        "simulated": 2,
+        "played through": 3,
         "validated": 21,
         "total": 33
       },
@@ -1455,16 +1457,16 @@
           "items": [
             {
               "title": "Stormtalon's Lair (dungeon, level 20)",
-              "state": "simulated",
-              "state_label": "Simulated",
-              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations.",
+              "state": "played through",
+              "state_label": "Played through",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Players have finished it on the live server.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
-              "state": "simulated",
-              "state_label": "Simulated",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
+              "state": "played through",
+              "state_label": "Played through",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The portal in Auroria can refuse to let a player in; the group finder works.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1488,9 +1490,9 @@
           "items": [
             {
               "title": "Infestation (expedition, level 19)",
-              "state": "simulated",
-              "state_label": "Simulated",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
+              "state": "played through",
+              "state_label": "Played through",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The airlock door can stay shut, and the run stops there.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1726,16 +1728,16 @@
             {
               "label": "Stormtalon's Lair",
               "title": "Stormtalon's Lair (dungeon, level 20)",
-              "state": "simulated",
+              "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations."
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Players have finished it on the live server."
             },
             {
               "label": "Ruins of Kel Voreth",
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
-              "state": "simulated",
+              "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The portal in Auroria can refuse to let a player in; the group finder works."
             },
             {
               "label": "War of the Wilds",
@@ -1760,9 +1762,9 @@
             {
               "label": "Infestation",
               "title": "Infestation (expedition, level 19)",
-              "state": "simulated",
+              "state": "played through",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Players have finished it on the live server. Known fault: The airlock door can stay shut, and the run stops there."
             },
             {
               "label": "Evil from the Ether",
@@ -1823,6 +1825,7 @@
         "untested": 28,
         "in progress": 6,
         "simulated": 4,
+        "played through": 0,
         "validated": 0,
         "total": 38
       },
@@ -2443,6 +2446,7 @@
         "untested": 5,
         "in progress": 0,
         "simulated": 19,
+        "played through": 0,
         "validated": 0,
         "total": 24
       },
@@ -2867,6 +2871,7 @@
         "untested": 2,
         "in progress": 2,
         "simulated": 0,
+        "played through": 0,
         "validated": 1,
         "total": 5
       },
@@ -2994,6 +2999,7 @@
         "untested": 3,
         "in progress": 0,
         "simulated": 0,
+        "played through": 0,
         "validated": 0,
         "total": 3
       },
@@ -3076,6 +3082,7 @@
         "untested": 1,
         "in progress": 0,
         "simulated": 0,
+        "played through": 0,
         "validated": 0,
         "total": 1
       },

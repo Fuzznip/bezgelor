@@ -1,11 +1,16 @@
 {
   "schema": "bezgelor.feature-status.v1",
-  "_comment": "The status badges of the public Features pages (/features and its six sub pages), read by BezgelorPortalWeb.FeatureStatus when the portal is compiled. An item takes its state from, in order: a 'played' record (the only way to 'Played by us'); a 'roadmap' item title or an 'instances' group, read from roadmap-state.json (validated and simulated are 'Playable, still being checked', in progress is 'Partly there'); or a 'state' written here with its 'evidence'. Automated players, headless groups, the encounter simulator and end-to-end tests never count as played. Where two records disagree, the more cautious state is written.",
+  "_comment": "The status badges of the public Features pages (/features and its six sub pages), read by BezgelorPortalWeb.FeatureStatus when the portal is compiled. An item takes its state from, in order: a 'played' record (the only way to 'Played by us'); a 'roadmap' item title or an 'instances' group, read from roadmap-state.json (played through is 'Played through', validated and simulated are 'Playable, still being checked', in progress is 'Partly there'); or a 'state' written here with its 'evidence'. Automated players, headless groups, the encounter simulator and end-to-end tests never count as played. Where two records disagree, the more cautious state is written.",
   "states": [
     {
       "id": "played",
       "label": "Played by us",
       "definition": "We have played it in the real game client and it worked."
+    },
+    {
+      "id": "finished",
+      "label": "Played through",
+      "definition": "Players have finished it on the live server. Some faults may remain."
     },
     {
       "id": "built",
@@ -46,7 +51,7 @@
     "overview.combat": {"roadmap": "Combat rules (every class)", "note": "Some combat rules not built yet"},
     "overview.housing": {"roadmap": "Housing", "note": "Some plot kinds not built"},
     "overview.paths": {"roadmap": "Paths", "note": "Some mission targets are guesses"},
-    "overview.dungeons": {"instances": ["adventures", "dungeons", "raids"], "note": "Run by automated test groups"},
+    "overview.dungeons": {"instances": ["adventures", "dungeons", "raids"], "note": "Some finished by players on the live server"},
     "overview.adventures": {"instances": ["adventures"]},
     "overview.dungeon_list": {"instances": ["dungeons"]},
     "overview.raids": {"instances": ["raids"]},
@@ -93,6 +98,6 @@
     "combat": {"item": "overview.combat", "text": "We have played the basics of combat in the real client: fighting, telegraphs and dodging. Interrupt armor and some other documented combat rules are not built yet, and much of the rest is still being checked by our automated test players."},
     "housing": {"state": "built", "text": "Housing is run by our automated test players and is still being checked. Community plots are not built yet, and some challenge and expedition plugs are missing."},
     "paths": {"state": "built", "text": "Path missions are run by our automated test players and are still being checked. More than a third of the mission targets, among them the waves of every holdout, are our best guesses."},
-    "dungeons": {"state": "built", "text": "Dungeons, adventures, expeditions and raids are run by automated test groups and an encounter simulator, and are still being checked. Raids also need level 50 gear and attunement, which are not tested."}
+    "dungeons": {"state": "built", "text": "Dungeons, adventures, expeditions and raids are run by automated test groups and an encounter simulator, and players have finished some of them on the live server. The others are still being checked. Raids also need level 50 gear and attunement, which are not tested."}
   }
 }

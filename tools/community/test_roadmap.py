@@ -208,7 +208,7 @@ class LayoutChipTests(unittest.TestCase):
         report = layout_report(rp.poster_html(state, rp.HEIGHT))
         self.assertEqual(report['problems'], [], report)
         self.assertGreater(report['rows'], 5, report)
-        self.assertEqual(set(report['states']), {'validated', 'simulated', 'in-progress', 'untested'}, report)
+        self.assertEqual(set(report['states']), {'validated', 'played-through', 'simulated', 'in-progress', 'untested'}, report)
 
     def test_a_misaligned_chip_is_reported(self):
         # The check must fail on a chip that is taller than its row, or the passing result proves nothing.
@@ -329,10 +329,57 @@ class SimulatedTests(unittest.TestCase):
         self.assertEqual(rm.row_state([v, s]), rm.SIMULATED)
         self.assertEqual(rm.row_state([s, s]), rm.SIMULATED)
         self.assertEqual(rm.row_state([v, s, u]), rm.PROGRESS)
+        t = rm.item('d', rm.PLAYED_THROUGH)
+        self.assertEqual(rm.row_state([v, t]), rm.PLAYED_THROUGH)
+        self.assertEqual(rm.row_state([v, t, s]), rm.SIMULATED)
+        self.assertEqual(rm.row_state([t, u]), rm.PROGRESS)
         self.assertEqual(rm.row_state([u]), rm.UNTESTED)
 
 
+class PlayedThroughTests(unittest.TestCase):
+    """Played through: players have finished the instance on the live server, as instance_results.LEVELS records."""
+
+    NAMED = ['stormtalons-lair', 'ruins-of-kel-voreth', 'protogames-academy', 'fragment-zero', 'infestation']
+
+    def test_only_the_named_instances_are_played_through_and_say_who_played(self):
+        d = rm.Derive()
+        got = [slug for slug in d.instances if d.instance(slug)['state'] == rm.PLAYED_THROUGH]
+        self.assertEqual(got, self.NAMED)
+        for slug in got:
+            it = d.instance(slug)
+            self.assertEqual(it['state_label'], 'Played through')
+            self.assertIn('Players have finished it on the live server.', it['note'])
+
+    def test_known_faults_stand_beside_the_state(self):
+        d = rm.Derive()
+        for slug, words in (('ruins-of-kel-voreth', 'portal in Auroria'), ('fragment-zero', 'Captain Hugo'),
+                            ('infestation', 'airlock')):
+            note = d.instance(slug)['note']
+            self.assertRegex(note, r'Known faults?: .*' + words)
+
+    def test_an_instance_players_have_hardly_finished_stays_simulated(self):
+        for slug in ('hycrest-insurrection', 'skullcano', 'ultimate-protogames'):
+            it = rm.Derive().instance(slug)
+            self.assertEqual(it['state'], rm.SIMULATED, slug)
+            self.assertNotIn('live server', it['note'])
+
+    def _entry(self, **over):
+        entry = dict(next(e for e in rm.ir.LEVELS if e['slug'] == 'ruins-of-kel-voreth'))
+        entry.update(over)
+        return entry
+
+    def test_a_level_below_complete_and_a_missing_day_are_refused(self):
+        rm.check_played_through(self._entry(), rm.SIMULATED)
+        with self.assertRaises(rm.RoadmapError):
+            rm.check_played_through(self._entry(level=1), rm.PROGRESS)
+        with self.assertRaises(rm.RoadmapError):
+            rm.check_played_through(self._entry(played_through=True), rm.SIMULATED)
+
+
 class NobodyPlayedTests(unittest.TestCase):
+    def test_no_note_says_that_nobody_played(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            self.assertNotIn('no person has played', f.read())
     def test_no_note_says_that_nobody_played(self):
         with open(rm.OUT, encoding='utf8') as f:
             self.assertNotIn('no person has played', f.read())
