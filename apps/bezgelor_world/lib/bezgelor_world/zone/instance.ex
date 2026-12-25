@@ -7051,17 +7051,27 @@ defmodule BezgelorWorld.Zone.Instance do
       {:resolve_health_heal, target, heal} ->
         with %{} = info <- Map.get(state.player_info, target),
              %Entity{} = entity <- Map.get(state.entities, target) do
+          at = now()
           own = entity.health || 0
-          {health, max_health} = Mounts.health(info[:mount], {own, entity.max_health || own})
 
-          unit = %{
-            guid: entity.guid,
-            health: health,
-            max_health: max_health,
-            personal_damage_modifiers: Auras.personal_damage_modifiers(Map.get(info, :auras, %{}))
-          }
+          # (the shield and the properties for the part of a heal that goes to the shield)
+          {_own, _active_own, _active_auras, properties, shield, max_shield} =
+            player_combat_properties(entity, info, at)
 
-          Caster.resolve_health_heal(unit, heal, now())
+          unit =
+            %{
+              type: :player,
+              guid: entity.guid,
+              health: own,
+              max_health: entity.max_health || own,
+              shield: shield,
+              max_shield: max_shield,
+              properties: Map.merge(properties, Map.get(entity, :properties) || %{}),
+              personal_damage_modifiers: Auras.personal_damage_modifiers(Map.get(info, :auras, %{}))
+            }
+            |> Mounts.as_fighter(info[:mount])
+
+          Caster.resolve_health_heal(unit, heal, at)
         else
           _ -> []
         end
