@@ -3759,6 +3759,13 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
+          "match": "@support_power_rows",
+          "ids": [220114, 129904, 129905],
+          "issue": "#2911",
+          "reason": "The amount is the first parameter (type 13), a share of the caster's Support Power: the tank stance's Strikethrough (tooltip 733241) and Healing Salve Tier 8's Maximum Health (tooltip 508690 prints 129904's input0pct; 129905 is the same row of the surged cast). The other modifier rows with parameter 13 are not checked against their tooltips yet."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
           "match": "@redundant_morale_category_rows",
           "ids": [126428, 126429, 126430, 126438, 126439, 126440, 126448, 126449, 126450, 126462, 126463, 126464, 126472, 126473, 126474, 126482, 126483, 126484],
           "issue": "#618",

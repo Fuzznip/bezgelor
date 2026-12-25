@@ -4605,6 +4605,12 @@ table or NF data has drop rates) and **to tune**.
   from Tier 4 (tier index 5) up, after its cooldown has started. So Overcharge serves one Mortar Strike, and without it
   the cast changes nothing. Where: `Spell.DesignedLinks` `on_finish/1`. Status: client (spells, condition, amount),
   designed (the link and its moment), not checked in a client.
+- **Healing Salve Tier 8 adds the caster's Support Power to Maximum Health** (2026-12-24, issue 2911). Text 508690,
+  "Increases Maximum Health by $(eff=129904.input0pct)", prints the row's first parameter: type 13 (Support Power),
+  value 1.0, so 100% of Support Power. The row's multiplier (dataBits02) is 1.0, no change. Row 129905 of the surged
+  cast is the same. Ours: the amount is taken from the caster when the aura lands and stays for its 12 s, and current
+  health is not raised with the maximum. Where: `spell/property_modifiers.ex` `@support_power_rows`. Status: derived
+  (amount), designed (when it is read, current health), not checked in a client.
 
 - **Class combat rules** (2026-12-12, #1591, #1604, #1681). The amounts come
   from client rows and tooltips; when each applies is our reading of them:
