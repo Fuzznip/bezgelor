@@ -31,7 +31,8 @@ defmodule BezgelorWorld.Housing.HousePlugFlowTest do
   @house_plot_info 165
   @house_plug 293
   @yard 531
-  @inside {-30_465.0, -1221.0, -30_464.0}
+  # The Cozy Cassian House's place inside (`HouseFloorTest`).
+  @inside {1482.4, -811.4, 1444.5}
 
   setup do
     {:ok, account} =

@@ -80,6 +80,8 @@ defmodule BezgelorWorld.Housing.Residence do
       decor: row.decor |> loaded() |> Map.new(&{&1.id, decor_from_db(&1)}) |> Mannequins.number(),
       neighbours: neighbours
     })
+    |> unlink_orphans()
+    |> elem(0)
   end
 
   defp loaded(%Ecto.Association.NotLoaded{}), do: []
@@ -280,7 +282,8 @@ defmodule BezgelorWorld.Housing.Residence do
   Create decor from a ClientHousingDecorUpdate Create (buying it from the
   housing vendor, into the crate or straight into the world): the decor (no id
   yet) and its price, or `{:error, result}`. Decor_InvalidDecor (31) for an
-  unknown decor info, Decor_CannotOwnMore (45) over the owned limit, then the
+  unknown decor info or one the vendor does not sell (`Rules.sold?/1`),
+  Decor_CannotOwnMore (45) over the owned limit, then the
   placement checks when it is placed straight away.
   """
   @spec create_decor(t(), map()) ::
@@ -289,7 +292,7 @@ defmodule BezgelorWorld.Housing.Residence do
     info = Data.decor(update.decor_info_id)
 
     cond do
-      info == nil ->
+      info == nil or not Rules.sold?(info) ->
         {:error, 31}
 
       map_size(r.decor) >= Rules.owned_limit() ->
@@ -425,6 +428,23 @@ defmodule BezgelorWorld.Housing.Residence do
       {:ok, r, crated} = crate_decor(r, d.id)
       {r, [crated | acc]}
     end)
+  end
+
+  @doc """
+  Free the decor linked to one that is no longer placed: `{r, the freed decor}`. The client does this itself for a
+  decor its player crates or destroys, not for one the server takes away (with a plug, by an admin), and it goes on
+  naming a parent that is gone, which `Rules.validate_placement/3` refuses. A linked decor's position is the
+  residence's as any other's (the client sends the same one when it links and unlinks), so it stays where it is.
+  """
+  @spec unlink_orphans(t()) :: {t(), [map()]}
+  def unlink_orphans(r) do
+    freed =
+      for {_id, %{parent_id: parent} = d} <- r.decor,
+          parent != 0,
+          not match?(%{^parent => %{decor_type: type}} when type != 0, r.decor),
+          do: %{d | parent_id: 0}
+
+    {Enum.reduce(freed, r, &put_decor(&2, &1)), freed}
   end
 
   @doc """

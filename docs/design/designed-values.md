@@ -16193,7 +16193,9 @@ are not listed.
   sows its plant on the ground it lands on; the plant shows its Sprouting stage, its **Adolescent stage from half its
   growth time**, then the harvestable Housing plant, which is gathered by the ordinary harvest flow and leaves the
   ground free again. Sowings are stored on the residence (`garden`, "plot:slot" => [plant, sown at]) and shown again
-  after a restart. Plant ids 1..20 to plants: derived, from the seed spells' descriptions (Spell4 32695..32719,
+  after a restart. **What is sown goes with its garden**: removing the plug, or another kind of plug in its place,
+  forgets it; another tier of garden keeps it, on the same ground (`Zone.HousingPlugs.replanted/3`; our choice).
+  Plant ids 1..20 to plants: derived, from the seed spells' descriptions (Spell4 32695..32719,
   "Plant Seeds - Octopod (signal) - Tier 1") and the Creature2 descriptions ("Sprouting Octopod - ... Low-Level Plant",
   "Adolescent Octopod - ... Mid-Level Plant", "Octopod - Harvesting - Farming - Housing"). Three seed spells name plants
   with no housing creatures (Candleflower 6, Clawblossom 10, Scorchweed 19); they grow the three housing plants no seed
@@ -16214,13 +16216,16 @@ are not listed.
   15 spells of one RestedXpDecorBonus effect (109, a float 0.2 / 0.4 / 0.6 by
   size, five categories Comfort, Lighting, Aroma, Ambience, Pride). Designed:
   **all placed decor counts (the tables don't say which is inside); a player
-  inside the house (position x and z below -10,000, the interiors being at
-  about -20,000 to -31,000) has the distinct spells cast on it as lasting
-  passives; per category the best counts, the categories add up (at most
+  inside the house (50 m or more under the plot's ground and above the void: every
+  interior is some hundred metres below its house, `Housing.Doors.in_house?/2`) has the
+  best spell of each category cast on it as a lasting
+  passive, and the categories add up (at most
   3.0); its rested pool grows at the offline rate (5 % of the level's XP span
   per hour) times 1 + bonus, up to 1.5 levels, checked every 30 s and saved with
   the character** (the client sees the pool at its next login: it has no live
-  update). There are no plug buffs: the plug rows' provided and prerequisite
+  update). The spells are kept on the player as buffs, so the client shows them: each
+  has a text of its own for its icon (`localizedTextIdCasterIconSpellText`, "Provides a
+  small decor bonus to your rested XP."). There are no plug buffs: the plug rows' provided and prerequisite
   HousingResource ids are all 0. Where: `Housing.Buffs`, `Zone.HousingBuffs`,
   `BezgelorProtocol.RestedXp.online_gain/3`
   (`config :bezgelor_world, :housing_buff_tick_ms`,

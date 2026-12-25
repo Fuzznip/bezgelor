@@ -140,6 +140,10 @@ defmodule BezgelorWorld.Zone.HousingDoors do
     %{state | zone_creatures: cs, housing: Map.put(state.housing, :doors, kept)}
   end
 
+  @doc "Is a player at `position` in the house of residence `r`?"
+  @spec in_house?(map(), {number(), number(), number()}) :: boolean()
+  def in_house?(r, {_, y, _}), do: Doors.in_house?(y, ground(r))
+
   @doc "The house of residence `r` was replaced: the players inside it go to the residence's entrance."
   @spec put_out(map(), map()) :: :ok
   def put_out(state, r) do
@@ -164,8 +168,7 @@ defmodule BezgelorWorld.Zone.HousingDoors do
   def moved(%{housing: %{residence: r}} = state, guid, {_, y, _} = position) do
     now = System.monotonic_time(:millisecond)
 
-    # (A place in a plug's own world, as `Plugs.interior?/1` has it, is not below anything here.)
-    with true <- Doors.below_houses?(y) and not Plugs.interior?(position),
+    with true <- Doors.below_houses?(y),
          %{connection: connection, character: character} = info <- state.player_info[guid],
          true <- now - Map.get(info, :house_fall_at, now - @fall_again_ms) >= @fall_again_ms do
       Logger.warning(

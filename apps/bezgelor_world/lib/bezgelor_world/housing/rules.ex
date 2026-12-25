@@ -480,6 +480,14 @@ defmodule BezgelorWorld.Housing.Rules do
   end
 
   @doc """
+  Is decor `info` in the housing vendor's catalogue? HousingDecorInfo flag 0x1 keeps a row out of it, as it does
+  in the client's list (`HousingLib.GetDecorCatalogList`): 2,219 of the 3,248 rows, most of them without a price,
+  which come from items, challenges and events.
+  """
+  @spec sold?(map()) :: boolean()
+  def sold?(info), do: band(Map.get(info, :flags) || 0, 0x1) == 0
+
+  @doc """
   The price of decor (HousingDecorInfo `cost` in `costCurrencyTypeId`):
   `{currency_type_id, amount}`, or nil when free.
   """
@@ -672,6 +680,15 @@ defmodule BezgelorWorld.Housing.Rules do
         {:error, 33}
     end
   end
+
+  @doc """
+  May `plug` be bought for `plot`, which holds `plot.plug_item_id` now? Not the plug that already stands there: the
+  client asks for that one only to turn it, and only when its HousingPlugItem row has flag 0x10 (its
+  `CanBeRotated`), which none of the 514 rows has. `:ok` or `{:error, result}` (Plug_InvalidPlug 33).
+  """
+  @spec new_plug?(map(), map()) :: :ok | {:error, non_neg_integer()}
+  def new_plug?(%{plug_item_id: id}, %{id: id}), do: {:error, 33}
+  def new_plug?(_plot, _plug), do: :ok
 
   @doc """
   How long a plug takes to build (HousingBuild.buildPreDelayTimeMS + the

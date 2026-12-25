@@ -669,7 +669,6 @@ defmodule BezgelorWorld.Housing.Plugs do
   # Where plot anchors sit around the residence entrance (designed).
   @anchor_radius 14.0
   @anchor_spread :math.pi() * 2 / 9
-  @interior_limit -10_000.0
 
   @upkeep_decay 1
   @seconds_per_day 86_400
@@ -946,16 +945,6 @@ defmodule BezgelorWorld.Housing.Plugs do
     angle = yaw + (index - 3) * @anchor_spread
     {x + :math.sin(angle) * @anchor_radius, y, z + :math.cos(angle) * @anchor_radius}
   end
-
-  @doc """
-  Is `position` inside a house's interior? The interiors (HousingResidenceInfo's
-  `worldLocation2IdInside..`) are at x and z below -20,000 in the housing world
-  while the plots are within 1,024 m of (1472, 1440); a limit of -10,000 on
-  both separates them (designed).
-  """
-  @spec interior?({number(), number(), number()}) :: boolean()
-  def interior?({x, _y, z}), do: x < @interior_limit and z < @interior_limit
-  def interior?(_), do: false
 
   # -- prices ---------------------------------------------------------------------------
 
