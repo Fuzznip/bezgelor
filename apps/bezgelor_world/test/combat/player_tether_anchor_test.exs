@@ -18,7 +18,7 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
   alias BezgelorWorld.CreatureProperties
   alias BezgelorWorld.Spell.{Caster, Tether, Unit}
   alias BezgelorWorld.Test.SpellPacketDecode
-  alias BezgelorWorld.Zone.{Instance, Pets, PvpHooks, TetherAnchors}
+  alias BezgelorWorld.Zone.{Duels, Instance, Pets, PvpHooks, TetherAnchors}
 
   @tier_1 49_557
   @tier_5 49_787
@@ -88,6 +88,21 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
 
     eventually(fn -> anchors(ctx.zone) == [] end, 3_000, "the anchor outlived its tether")
     assert TetherAnchors.anchors(zone_state(ctx.zone)) == %{}
+  end
+
+  # A duel between the two, past its countdown.
+  defp duel(ctx, a, b) do
+    Instance.set_target(ctx.zone, a, b)
+    Instance.duel(ctx.zone, a, :initiate)
+    Instance.duel(ctx.zone, b, :accept)
+    duel = eventually(fn -> Duels.duel_of(zone_state(ctx.zone).duels, a) end)
+    send(GenServer.whereis(via(ctx.zone)), {:duel_timer, duel.id, :countdown})
+
+    eventually(
+      fn -> zone_state(ctx.zone).player_info[a][:duel_opponent] == b end,
+      3_000,
+      "the duel never started"
+    )
   end
 
   # The loot lying in the zone.
@@ -292,13 +307,14 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
     warrior = warrior(ctx)
 
     rival =
-      enter_player(ctx.zone, 2, position: ahead(@pos, 0.0, 4.0), health: 1_000_000, level: 50)
+      enter_player(ctx.zone, 2,
+        class: 5,
+        position: ahead(@pos, 0.0, 4.0),
+        health: 1_000_000,
+        level: 50
+      )
 
-    :sys.replace_state(via(ctx.zone), fn state ->
-      state
-      |> put_in([Access.key(:player_info), warrior, :duel_opponent], rival)
-      |> put_in([Access.key(:player_info), rival, :duel_opponent], warrior)
-    end)
+    duel(ctx, warrior, rival)
 
     flush_sent()
     cast(ctx.zone, warrior, {:spell4, @tier_1}, rival)
@@ -333,6 +349,21 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
              faction: 166,
              duel_opponent: rival
            })
+
+    # A hit that travels (Stalker, Razor Disk) asks for the duel again as it lands (`Zone.DuelHooks.health_after_hit/4`).
+    # The rival has stepped 3 m away from it, inside its circle, and looks at it.
+    whole = creature(ctx.zone, anchor).entity.health
+    move(ctx.zone, rival, ahead(@pos, 0.0, 1.0))
+    cast(ctx.zone, rival, {:spell4, 39_269}, anchor)
+
+    eventually(
+      fn ->
+        c = creature(ctx.zone, anchor)
+        c == nil or c.entity.health < whole
+      end,
+      3_000,
+      "the rival's travelling hit took nothing from the anchor"
+    )
 
     Instance.damage_creature(ctx.zone, anchor, rival, 100_000_000)
     freed(ctx, rival)
@@ -396,11 +427,7 @@ defmodule BezgelorWorld.Combat.PlayerTetherAnchorTest do
         at = ahead(@pos, 0.0, 4.0)
         rival = enter_player(ctx.zone, 2, position: at, health: 1_000_000, level: 10)
 
-        :sys.replace_state(via(ctx.zone), fn state ->
-          state
-          |> put_in([Access.key(:player_info), warrior, :duel_opponent], rival)
-          |> put_in([Access.key(:player_info), rival, :duel_opponent], warrior)
-        end)
+        duel(ctx, warrior, rival)
 
         cast(ctx.zone, warrior, {:spell4, unquote(spell)}, rival)
 
