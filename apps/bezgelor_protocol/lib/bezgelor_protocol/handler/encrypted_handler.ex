@@ -29,6 +29,11 @@ defmodule BezgelorProtocol.Handler.EncryptedHandler do
 
   @impl true
   def handle(payload, state) do
+    # A wrapper too many wrappers deep is dropped unread (BezgelorProtocol.RateLimit.wrapper/2).
+    BezgelorProtocol.RateLimit.wrapper(state, fn -> open(payload, state) end)
+  end
+
+  defp open(payload, state) do
     case decrypt_and_dispatch(payload, state) do
       {:error, reason} ->
         Logger.warning("EncryptedHandler: failed to process - #{inspect(reason)}")
