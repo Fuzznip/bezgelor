@@ -8329,6 +8329,12 @@
        "price": 1190.0,
        "discount_type": 2,
        "discount": 25.1
+      },
+      {
+       "currency": 6,
+       "price": 595.0,
+       "discount_type": 2,
+       "discount": 25.1
       }
      ],
      "items": [
