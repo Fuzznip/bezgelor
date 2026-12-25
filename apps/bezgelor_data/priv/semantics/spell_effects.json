@@ -6666,16 +6666,6 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
-          "match": "@end_links",
-          "ids": [
-            49493,
-            58814
-          ],
-          "issue": "#2911",
-          "reason": "The Root of Tier 8 Flash Freeze (49493) casts its Snare (58814) at the foe when it ends, which only its tooltip says (506217); no client row casts the Snare, so a rule would need the client's link between the two"
-        },
-        {
-          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@owner_commands",
           "ids": [
             47607
