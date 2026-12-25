@@ -105,7 +105,8 @@ defmodule BezgelorWorld.Spell.SpellLifecycleTest do
       assert [{500, %{cast_id: ^cast_id, disguise: 32_327}}] =
                for({:impact, ms, _, [{:apply_aura, _, aura}], _} <- actions, do: {ms, aura})
 
-      assert {:schedule_finish, 500, ^cast_id} = List.last(actions)
+      # A tenth of a second after the look has landed, so that the Finish finds it on its unit.
+      assert {:schedule_finish, 600, ^cast_id} = List.last(actions)
       assert %{^cast_id => %{aura_targets: targets}} = Caster.finishing(caster)
       assert targets == [unit.guid]
     end
