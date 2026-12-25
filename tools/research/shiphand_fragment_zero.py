@@ -225,6 +225,7 @@ b.definition = definition(
            # The Life-Overseer stands from 4430 on; a group that was never together within 5 m of each marker could kill him and find
            # Hugo (4445) shut (report 2912 fits this). A member in any room of the Creche (4623, the parent of 4632-4635) is there for
            # both, so the steps are done once everybody is inside, whenever the last one comes (designed reading).
+           # (4443 in `counts` above has no effect on that: a gather step without a count in the table asks for the members present.)
            'enter_zones': {'4421': 4625, '4420': 4622, '4430': 4623, '4443': 4623},
            # The prototypes (4423, 4449, 4450) stand from the airlock on and open after 4421; one killed before then used to count
            # for nothing and never came back (reports 1720, 1859). Keep early credit for Project "Matron" (4417) as a fallback,
