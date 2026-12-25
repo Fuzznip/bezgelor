@@ -6778,6 +6778,16 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@unused_tap_links",
+          "ids": [
+            23587,
+            70718
+          ],
+          "issue": "#2911",
+          "reason": "False Retreat (Spell4Base 23587) from displayed Tier 4 up casts its 10 s cooldown (70718) when the window for its second press runs out unused; only its tier text (515284) says so and no client row casts 70718, so a rule would need the client's link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@interrupt_links",
           "ids": [
             60313,
