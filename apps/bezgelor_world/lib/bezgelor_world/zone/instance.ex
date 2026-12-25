@@ -6734,12 +6734,13 @@ defmodule BezgelorWorld.Zone.Instance do
   @view_range 200.0
   defp introduce_creature(state, guid), do: introduce_creature(state, guid, state.player_info)
 
-  defp introduce_creature(state, guid, players) do
+  # (`as`: how the creature is sent this once)
+  defp introduce_creature(state, guid, players, as \\ & &1) do
     with %{entity: %{position: position}} = creature <-
            Creatures.get(state.zone_creatures, guid, now()),
          false <- Map.get(creature, :despawned, false) do
       viewers = BezgelorWorld.CreatureViewers.viewers(guid)
-      packets = BezgelorProtocol.CreatureView.packets_for(creature)
+      packets = creature |> as.() |> BezgelorProtocol.CreatureView.packets_for()
 
       # (Not to a player it is kept from, `unseen_units/1`: an uncovered discovery that respawned
       # came back into the view of the player who uncovered it. Not to another player than the one a
@@ -14032,7 +14033,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # give a quest they could take. A unit the client already shows as done for the player
   # is not hidden either, when its own interaction gate reads the checklist bit set in their
   # progress, so the client draws it done and stops offering it (`PlayerQuests.checklist_shown?/3`
-  # and `interaction_reads_checklist_bit?/1`, the lit Signal Flare of "Lighting the Way"); a
+  # and `interaction_shut_by_bit?/3`, the lit Signal Flare of "Lighting the Way"); a
   # unit whose gate does not read the bit goes (a freed Trapped Scanbot of 5697, #1324). Nor is a door: a unit that still moves the
   # player (`ObjectiveTeleports.exit_unit/2`) is the way back in after they left before the
   # quest was done (the Deadrock trap door of 5387, whose "Enter the Hideout" it credits), and so is
@@ -14078,7 +14079,7 @@ defmodule BezgelorWorld.Zone.Instance do
         not BezgelorWorld.Scripts.EightLeggedHeelTurn.ball?(creature_id) and
         not PortalPads.switch?(Map.get(state, :portal_pads, []), creature_id) and
         not (PlayerQuests.checklist_shown?(info, creature_id, checklist_bit(state, unit_id)) and
-               PlayerQuests.interaction_reads_checklist_bit?(creature_id)) and
+               PlayerQuests.interaction_shut_by_bit?(info, creature_id, checklist_bit(state, unit_id))) and
         ObjectiveTeleports.exit_unit(creature_id, Map.get(info, :quests)) == nil and
         not ObjectiveTeleports.teleport_spell?(creature_id)
     else
@@ -14327,7 +14328,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # The introduction is queued first, so the view sync does not find it again. `info` is the player's
   # record as it stands once the unit is theirs to see.
   defp unhide_for(state, player_guid, %{connection: connection} = info, unit_id) do
-    introduce_creature(state, unit_id, [{player_guid, info}])
+    introduce_creature(state, unit_id, [{player_guid, info}], &VisibilityGates.appearing/1)
     send(connection, {:unhide_creature, unit_id})
   end
 

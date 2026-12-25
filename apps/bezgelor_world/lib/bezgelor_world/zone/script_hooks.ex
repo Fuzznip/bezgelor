@@ -2722,6 +2722,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end)
   end
 
+  defp apply_action(state, key, {:put, who, {_, _, _} = position}, _e) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      %{state | zone_creatures: Creatures.forced_move(state.zone_creatures, guid, position, now(), blend: false)}
+    end)
+  end
+
   # Players get out of the world vehicle they sit in, where it stands (Dump Diving's garbage piles
   # throw their diver out): `{:leave_vehicle, who}`. A player in none is left as it is.
   defp apply_action(state, key, {:leave_vehicle, who}, effect) do

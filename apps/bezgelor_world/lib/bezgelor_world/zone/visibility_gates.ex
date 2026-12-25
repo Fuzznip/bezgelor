@@ -396,6 +396,22 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   @spec shut_prop?(non_neg_integer() | nil) :: boolean()
   def shut_prop?(creature_id), do: creature_id in @shut_props
 
+  # Units that appear with the effect of their own Creature2ActionSet when their gate opens before the player. Gizmo (70252, "All
+  # Broke Up" 9958; set 1641 "Teleport In/Out Yellow - Halon Ring"): a recording (_4jrOVcqjXU 3:06) has the green and
+  # yellow glow as Kaffee has put him together.
+  @appear_with_effect [70_252]
+
+  @doc """
+  The creature as it is sent to a player whose gate for it has just opened: one of `@appear_with_effect` with the create flag that
+  has the client play its birth sequence. A player who comes to it later sees it stand there.
+  """
+  @spec appearing(map()) :: map()
+  def appearing(%{entity: %{creature_id: id}, spawn_def: %{} = spawn_def} = creature)
+      when id in @appear_with_effect,
+      do: %{creature | spawn_def: Map.put(spawn_def, :birth, true)}
+
+  def appearing(creature), do: creature
+
   @doc "Index the quest gates by creature id and Decontamination's caged scene props by unit id."
   @spec index(map()) :: %{
           optional(non_neg_integer()) => non_neg_integer() | tuple(),

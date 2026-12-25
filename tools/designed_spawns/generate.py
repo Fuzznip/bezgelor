@@ -268,6 +268,26 @@ POINTS_OF_DIRECTION = {
     14573: (8054, (40419, 54696), 'a Flank Point and its arrow (#963)'),
     16337: (9062, (52686,), 'a Psi-Pository Deployment Target (#1256)'),
 }
+# The same for an activation objective of count N whose units differ from place to place, or whose places the rules missed: they put
+# all its units on one ring, round the step's wide marker or the direction's first place. For each quest below Jabbithole's
+# users saw the units on the direction's places (https://datacube.nexus, whole metres), so the places are a retail
+# sighting: objective -> (quest, the unit of each entry of the QuestDirection in turn, why).
+# "All Broke Up" (9958; #3491): Gizmo's parts lie on the rocks, 17 to 35 m over the ground, for the Grapply Hook; the
+# sightings also say which part is where. The five Soul Sprouts (5118) have one name in the archive, so which of them stands
+# where is their order (a guess that changes nothing a player sees). Not here: the Defiled Consoles (42552) of "Breaching the Core"
+# (8356, objective 15195). Their six places are in the Techno-Core (world 1982), which the server does not have, so they
+# stay at its door, where the quest can be done.
+SEEN = "where Jabbithole's users saw %s"
+UNITS_OF_DIRECTION = {
+    19003: (9958, (70248, 70248, 70249, 70249, 70247), SEEN % "Gizmo's parts (#3491)"),
+    7341: (5118, (20201, 20203, 20204, 20205, 20206), SEEN % 'the Soul Sprouts'),
+    17863: (9368, (57065,) * 8, SEEN % 'the Illium Tour Holoprojectors'),
+    14025: (7663, (38196,) * 5, SEEN % 'the Drop Spots'),
+    14570: (8053, (40231,) * 5, SEEN % 'the Drop Spots'),
+}
+# Of those, the units that hang above the ground, sent at their own height (`keep_height`): the client lowers any other unit
+# onto what is under it, and Gizmo's parts would lie at the foot of their rocks.
+HUNG_UNITS = {70247, 70248, 70249}
 # The arrow is the client's path indicator (display group 26758, "Path Indicator - Malgrave Adventure"), whose model points
 # level. In a recording of 7664 (nKEc9a2ni2E, 14:44 to 14:47) it points down at the point from the air, a chevron some
 # three times its own width above it: pitched down and 15 m over the point it looks the same (measured in the client).
@@ -3640,13 +3660,20 @@ def main():
                                      ' (reward pane TargetGroup %d)' % o['targetGroupIdRewardPane'])),
                         'provenance': 'derived',
                     })
-    # Units of a checklist at every place its quest's direction lists (POINTS_OF_DIRECTION).
-    for oid, (qid, cids, why) in sorted(POINTS_OF_DIRECTION.items()):
+    # Units of a checklist at every place its quest's direction lists (POINTS_OF_DIRECTION), or one unit for each
+    # place (UNITS_OF_DIRECTION).
+    of_direction = [(oid, qid, lambda _, cids=cids: cids, why, 'derived')
+                    for oid, (qid, cids, why) in POINTS_OF_DIRECTION.items()]
+    of_direction += [(oid, qid, lambda idx, each=each: [each[idx]], why, 'reference')
+                     for oid, (qid, each, why) in UNITS_OF_DIRECTION.items()]
+    for oid, qid, units_at, why, provenance in sorted(of_direction, key=lambda d: d[0]):
         d = directions[objectives[oid]['questDirectionId']]
         entries_of = [d.get('questDirectionEntryId%02d' % i, 0) for i in range(16)]
         locs = [wl[direction_entries[e]['worldLocation2Id']] for e in entries_of if e in direction_entries]
+        if oid in UNITS_OF_DIRECTION and len(locs) != len(UNITS_OF_DIRECTION[oid][1]):
+            sys.exit('UNITS_OF_DIRECTION: objective %d has %d places' % (oid, len(locs)))
         for idx, w in enumerate(locs):
-            for cid in cids:
+            for cid in units_at(idx):
                 c = creatures[cid]
                 on_checklist_units.append({
                     'world_id': w['worldId'], 'creature_id': cid, 'entity_type': entity_type(c),
@@ -3660,8 +3687,10 @@ def main():
                     'quest_id': qid, 'role': 'activate',
                     'basis': 'objective %d QuestDirection %d entry %d of %d (WorldLocation2 %d): %s'
                              % (oid, d['ID'], idx + 1, len(locs), w['ID'], why),
-                    'provenance': 'derived',
+                    'provenance': provenance,
                 })
+                if cid in HUNG_UNITS:
+                    on_checklist_units[-1]['keep_height'] = True
     replaced = {(e['world_id'], e['creature_id']) for e in on_checklist_units}
     out = [e for e in out if (e['world_id'], e['creature_id']) not in replaced] + on_checklist_units
     unplaced = [u for u in unplaced if u.get('creature_id') not in {cid for _, cid in replaced}]
