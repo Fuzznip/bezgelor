@@ -2311,12 +2311,20 @@ Within each area the most gameplay-relevant entries come first.
 - **The Figment AMP's Figment attacks with "Esper - Figment - Auto Attack - Tier 1" (41906) every
   1000 ms:** the AMP's tooltip (text 364188) says the Figment deals that spell's damage row (94422)
   "per second". Before, it swung its model's attack (Shadow Peep's 4495 and 4496) every 2.5 s. The
-  minimum attack interval below stays for every other pet and creature; the Figment's attack
+  minimum attack interval below stays for creatures and for pets not listed there; the Figment's attack
   animation reaches its hit at 334 ms, well inside the second. Its SummonPet row (93950) lasts 12 s
   where the tooltip says 10 s (the duration of 93951), so a Figment with a target all its life
   attacks up to 12 times, not 10; that lifetime is the client's row and is kept. Where:
   `zone/pets.ex` `pet_attack/1`, `@attack_intervals`. Status: designed (link), interval derived
   from the tooltip; not checked in a client.
+- **The Engineer's bots attack as often as their tooltips say** (#2911): the Artillerybot (34521) and the
+  Diminisherbot (34429) every 2 s, the Bruiserbot (35503, one cast is its two hits) every 2 s, the
+  Repairbot (49983) every 3 s, and with it the shield it restores. Before, the creatures' minimum
+  attack interval held all four at 2.5 s. Basis: texts 390382, 390920, 392827 and 390229 and one per
+  tier; the Bruiserbot's names dataBits03 of its SummonPet row (97895: 2000). That column is not read
+  for the others: it is 1500 for the Artillerybot and the Diminisherbot, whose attack has a 0.5 s cast,
+  and 3000 for the Repairbot, whose attack has the same cast. Where: `zone/pets.ex`
+  `@attack_intervals`. Status: derived; not checked in a client.
 - **A pet casts with its owner's power:** its unit for its own casts takes the owner's unit
   properties over its own (`Zone.Pets.with_owner_power/2`), so a pet's hit is what the summoning
   ability's tooltip prints, which the client computes with the player as the caster. Basis: the
@@ -3338,7 +3346,8 @@ Within each area the most gameplay-relevant entries come first.
   `fights?/1`. Status: designed, to tune.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
   "#2" is found by description). Basis: at the auto-attack's 1.5 s global
-  cooldown, swings went missing in the client (2026-10-10 test). Where:
+  cooldown, swings went missing in the client (2026-10-10 test). A pet listed
+  in `Zone.Pets` `@attack_intervals` keeps its tooltip's time instead. Where:
   `@min_attack_interval`. Status: designed.
 - **Fallbacks when a creature has no auto-attack spell data:** reach 5.0
   units, interval 2000 ms, run speed 7.0. Where: `@default_attack_interval`,
