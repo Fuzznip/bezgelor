@@ -299,7 +299,12 @@ class Derive:
         lvl = str(e['level'])
         state = STATE_RULES['instance'][lvl]
         method = {SIMULATED: SIMULATED_METHOD, PROGRESS: PARTLY}.get(state, NOT_TESTED)
-        note = 'Rated %s (%s): %s %s' % (lvl, fs.NAMES.get(lvl, lvl), fs.INSTANCE.get(lvl, ''), method)
+        if '-' in lvl:  # between two levels: the words of the one in between ("1-2" is told as 1+)
+            low, high = lvl.split('-')
+            rated = 'Rated %s to %s (between %s and %s): %s' % (low, high, fs.NAMES[low], fs.NAMES[high], fs.INSTANCE[low + '+'])
+        else:
+            rated = 'Rated %s (%s): %s' % (lvl, fs.NAMES.get(lvl, lvl), fs.INSTANCE.get(lvl, ''))
+        note = '%s %s' % (rated, method)
         return item(e['title'], state, note.strip(), LINKS['instance'])
 
     def system(self, row, fidelity_cell=None):

@@ -174,7 +174,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     # The levelling lanes are listed by class, not by class and faction.
     assert html =~ "Classes"
     # Public events shows its reason in its note, not as a full validation.
-    assert html =~ "18 of the 115 open-world events"
+    assert html =~ "69 of the 115 open-world events"
     assert html =~ "Full playthroughs"
     refute html =~ "Levelling lanes"
     # Plain wording only: no release bar, part numbers, confirming runs or routes.

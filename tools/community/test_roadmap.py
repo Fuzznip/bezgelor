@@ -286,7 +286,7 @@ class NoteTests(unittest.TestCase):
         public = items['Public events']
         self.assertEqual(public['state'], rm.PROGRESS)
         self.assertTrue(public['capped'])
-        self.assertIn('18 of the 115 open-world events', public['note'])
+        self.assertIn('69 of the 115 open-world events', public['note'])
 
     def test_group_finder_and_pets_stay_validated(self):
         # Their gaps are rules audits; mannequins are unbuilt, which the pets note says.

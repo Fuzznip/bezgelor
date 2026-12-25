@@ -46,8 +46,8 @@
         "The Steam Deck client has not been run, and the macOS client has been tested on one Mac only."
       ],
       "progress": {
-        "untested": 2,
-        "in progress": 24,
+        "untested": 1,
+        "in progress": 25,
         "simulated": 3,
         "validated": 43,
         "total": 72
@@ -365,7 +365,7 @@
               "title": "Outpost M-13 (expedition, level 12 and up)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Rated 1-2 (1-2):  Partly tested so far.",
+              "note": "Rated 1 to 2 (between Working and Complete): Level 1, and some of the documented mechanics are in. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -401,7 +401,7 @@
               "title": "Paths",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Most mission target records are guesses, mainly the holdout wave contents. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 235 of the 342 mission target records are guesses (mostly holdout wave contents). Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few).",
+              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few).",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -410,7 +410,7 @@
               "title": "Combat rules (every class)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, interrupt armor per row, apply prerequisites, the 13 behaviours with no evidence.",
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1+",
               "capped": true
@@ -427,7 +427,7 @@
               "title": "Creature AI",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Open-world creatures use only their family's auto-attack; their archived abilities are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. Missing: Archived ability lists for open-world creatures; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -436,7 +436,7 @@
               "title": "Death and resurrection",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: an open issue, see the evidence linked from this item.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -458,7 +458,7 @@
               "title": "Vendors and economy",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: 108 merchants have no archived page, so their stock is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Pages for the 108 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors.",
+              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -504,7 +504,7 @@
               "title": "Social, groups and guilds",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The Report Player window is not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: The Report Player window; a rules audit.",
+              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -529,7 +529,7 @@
               "title": "Achievements",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The tradeskill achievement types are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit.",
+              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -547,7 +547,7 @@
               "title": "Challenges",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The instance challenges are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance).",
+              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance).",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -556,7 +556,7 @@
               "title": "Public events",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: The machinery works over the wire, but the server runs 18 of the 115 open-world events the client places in these zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts.",
+              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -573,7 +573,7 @@
               "title": "Housing",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Community plots and challenge plots are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, challenge and expedition plugs.",
+              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -629,9 +629,9 @@
             },
             {
               "title": "macOS client",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "Not yet run.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Tested on one Mac; more reports wanted.",
               "link": "/community/docs/macos"
             },
             {
@@ -967,7 +967,7 @@
               "title": "Outpost M-13 (expedition, level 12 and up)",
               "state": "in progress",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 1-2 (1-2):  Partly tested so far."
+              "note": "Rated 1 to 2 (between Working and Complete): Level 1, and some of the documented mechanics are in. Partly tested so far."
             },
             {
               "label": "The Hycrest Insurrection",
@@ -1001,14 +1001,14 @@
               "title": "Paths",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Most mission target records are guesses, mainly the holdout wave contents. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 235 of the 342 mission target records are guesses (mostly holdout wave contents). Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few)."
+              "note": "Not complete: Which creatures come in each Soldier holdout wave is a guess, and so are some of the other mission targets. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 188 of the 523 mission target records are guesses, among them the wave contents of all 97 holdouts. Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few)."
             },
             {
               "label": "Combat rules",
               "title": "Combat rules (every class)",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, interrupt armor per row, apply prerequisites, the 13 behaviours with no evidence."
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, apply prerequisites, the 13 behaviours with no evidence."
             },
             {
               "label": "Creature health and level",
@@ -1022,14 +1022,14 @@
               "title": "Creature AI",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Open-world creatures use only their family's auto-attack; their archived abilities are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. Missing: Archived ability lists for open-world creatures; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
             },
             {
               "label": "Death and resurrection",
               "title": "Death and resurrection",
               "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: an open issue, see the evidence linked from this item."
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: A rules audit (costs, cooldowns, durability) against the retail record."
             }
           ]
         },
@@ -1049,7 +1049,7 @@
               "title": "Vendors and economy",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: 108 merchants have no archived page, so their stock is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Pages for the 108 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors."
+              "note": "Not complete: 513 of the 942 merchants have no retail record of their stock, so it is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Records for the 513 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors."
             },
             {
               "label": "Crafting and gathering",
@@ -1090,7 +1090,7 @@
               "title": "Social, groups and guilds",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The Report Player window is not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: The Report Player window; a rules audit."
+              "note": "Not complete: The Report Player window has no staff tools behind it yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: Staff tools behind the Report Player window; a rules audit."
             },
             {
               "label": "Group finder",
@@ -1111,7 +1111,7 @@
               "title": "Achievements",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The tradeskill achievement types are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit."
+              "note": "Not complete: Some tradeskill achievements cannot be earned yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit."
             },
             {
               "label": "Reputation",
@@ -1125,14 +1125,14 @@
               "title": "Challenges",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The instance challenges are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance)."
+              "note": "Not complete: Some challenges inside dungeons and adventures are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance)."
             },
             {
               "label": "Public events",
               "title": "Public events",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: The machinery works over the wire, but the server runs 18 of the 115 open-world events the client places in these zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts."
+              "note": "Not complete: The machinery works over the wire, but the server runs 69 of the 115 open-world events the client places in its zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts."
             },
             {
               "label": "Mail",
@@ -1146,7 +1146,7 @@
               "title": "Housing",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Community plots and challenge plots are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, challenge and expedition plugs."
+              "note": "Not complete: Community plots are not built yet, and some challenge and expedition plugs are missing. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, which are not built, challenge and expedition plugs."
             },
             {
               "label": "Pets and costumes",
@@ -1199,9 +1199,9 @@
             {
               "label": "macOS client",
               "title": "macOS client",
-              "state": "untested",
+              "state": "in progress",
               "link": "/community/docs/macos",
-              "note": "Not yet run."
+              "note": "Tested on one Mac; more reports wanted."
             },
             {
               "label": "Portal and Workshop docs",
@@ -1253,8 +1253,8 @@
       "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
       "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each played through by a group of five characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
       "challenges": [
-        "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied.",
-        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them: Farside and Coralus have no creatures placed for theirs, and no class has head armour at levels 16 to 22.",
+        "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a few AMPs still have no effect.",
+        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them: several in Farside and Coralus have no creatures placed for them, and no class has head armour at levels 16 to 22.",
         "Instance boss abilities are tested by simulation only. Boss loot and credits, wipes and deaths are not yet tested over the wire.",
         "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
         "The zones of the band are not yet rated complete: the levelling runs pass through them, but some quests no run has finished."
@@ -1431,21 +1431,21 @@
               "title": "Galeras",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Auroria",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Whitevale",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -1497,7 +1497,7 @@
               "title": "Evil from the Ether (expedition, level 20 to 26)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Rated 1-2 (1-2):  Partly tested so far.",
+              "note": "Rated 1 to 2 (between Working and Complete): Level 1, and some of the documented mechanics are in. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1516,7 +1516,7 @@
               "title": "Class abilities for levels 16 to 30",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied."
+              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a few AMPs still have no effect."
             },
             {
               "title": "Quest and gear audit, levels 16 to 30",
@@ -1701,21 +1701,21 @@
               "title": "Galeras",
               "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took."
             },
             {
               "label": "Auroria",
               "title": "Auroria",
               "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took."
             },
             {
               "label": "Whitevale",
               "title": "Whitevale",
               "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             }
           ]
         },
@@ -1769,7 +1769,7 @@
               "title": "Evil from the Ether (expedition, level 20 to 26)",
               "state": "in progress",
               "link": "/community/docs/fidelity-map#instances",
-              "note": "Rated 1-2 (1-2):  Partly tested so far."
+              "note": "Rated 1 to 2 (between Working and Complete): Level 1, and some of the documented mechanics are in. Partly tested so far."
             },
             {
               "label": "Rage Logic",
@@ -1789,7 +1789,7 @@
               "title": "Class abilities for levels 16 to 30",
               "state": "in progress",
               "link": null,
-              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied."
+              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a few AMPs still have no effect."
             },
             {
               "label": "Quest and gear audit, levels 16 to 30",
@@ -1816,7 +1816,7 @@
       "how_tested": "The same levelling runs, extended band by band, and headless group tests and simulator reports for each dungeon and adventure.",
       "challenges": [
         "The level bands of Wilderrun, Malgrave, Grimvault and Farside are not yet confirmed from the game data.",
-        "Farside has no spawn data yet.",
+        "Farside has no recorded creature positions. The creatures there so far were placed for its quests by the project.",
         "Class abilities, AMP and tier caps for levels 31 to 50 are still to be done."
       ],
       "progress": {

@@ -69,19 +69,22 @@ ZONES = [
      'The quest the sweep could not try (Complete); quest rewards from the archive (#239); the client tests #109 and #142.',
      [239, 109, 142]),
     ('Algoroc', 'levelling zone', '1+',
-     'The day-one runs levelled through it from 6 to 13 on its quests (52 completed); 12 quests they took still '
-     'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
-     'The stopped quests fixed (#178); then reward lists (#239) and drops (#233) from the archive.',
-     [178, 239, 233]),
+     'The levelling runs went through it from level 6 to 13 and completed 105 of its quests; none stopped in the '
+     'newest runs. The coverage sweep played 105 to the hand-in, 4 failed and 9 could not be tried. Quest facts agree '
+     'with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
+     'The 4 quests that failed in the sweep and the 9 it could not try, with a new sweep to show it; then reward lists'
+     ' (#239) and drops (#233) from the archive.',
+     [239, 233]),
     ('Celestion', 'levelling zone', '1+',
-     'The day-one runs levelled through it from 6 to 13 on its quests (50 completed); 10 quests they took still '
-     'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
-     'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239) '
-     'and drops (#233) from the archive.',
-     [178, 158, 239, 233]),
+     'The levelling runs went through it from level 6 to 13 and completed 117 of its quests; 1 stopped. The coverage '
+     'sweep played 114 to the hand-in, 3 failed and 11 could not be tried. Quest facts agree with the archive, '
+     'creature health with the retail captures, vendors with an archived page sell that list.',
+     'The quest that stopped (#178), the 3 that failed in the sweep and the 11 it could not try, with a new sweep to '
+     'show it; then reward lists (#239) and drops (#233) from the archive.',
+     [178, 239, 233]),
     ('Everstar Grove', 'starting zone', '1+',
      'Aurin Esper runs from level 3 (two hours, strict) took the quest chain of the zone, from Nature\'s Uprising and The Arboretum '
-     'to Elderoot\'s Request and Arwick\'s Revenge, and none of the quests they took in the zone stops. The 2026-10-17 sweep played '
+     'to Elderoot\'s Request and Arwick\'s Revenge; of the quests they took in the zone 20 completed and 1 stopped. The 2026-10-17 sweep played '
      '23 of its quests to the hand-in; Elderoot\'s Request failed there and 6 could not be tried (no place found for the quest, or a '
      'prerequisite still unmet). Quest facts, creature health '
      'and vendors agree with the archive and the retail captures. One class, one race; two NPCs of the chain were placed by us.',
@@ -91,7 +94,7 @@ ZONES = [
     ('Crimson Isle', 'starting zone', '1+',
      'A Draken Stalker played it from level 3 in a 50-minute run: 16 quests completed, none stops. The 2026-10-17 sweep played 28 of its '
      'quests to the hand-in with none failing, but could not try 8 (quest givers or receivers with no spawn, no place found for a '
-     'communicator quest). Quest facts, creature health and vendors '
+     'communicator quest). Quest facts and creature health '
      'agree with the archive and the retail captures. One character, one class.',
      'The 8 quests the sweep could not try (Complete); quest rewards agree with the archive (#239) and a run with the client parser on '
      '(this one had it off); other classes and races.',
@@ -104,44 +107,54 @@ ZONES = [
      'classes; the holdout waves are guesses.',
      [239, 308]),
     ('Deradune', 'levelling zone', '1',
-     'Dominion Mechari characters levelled through it from 3 to 12 in the two-hour runs: 51 quests completed, 8 still stop (events of another kind, '
-     'Exo-Lab sub-zones, Tracking Mistclaw, objectives with nothing to activate, and the [GROUP 2+] kills a solo character cannot make). '
-     'Creature health agrees with the retail captures; no archived quest pages exist for the zone.',
-     'The stopped quests (#342, #343, #344, #345); archived quest pages for the zone.',
-     [342, 343, 344, 345]),
+     'The levelling runs went through it from level 3 to 13 and completed 110 of its quests; 2 stopped. The coverage '
+     'sweep played 118 to the hand-in, 7 failed and 14 could not be tried. Creature health agrees with the retail '
+     'captures; no archived quest pages exist for the zone.',
+     'The stopped quests (#178) and a new sweep; archived quest pages for the zone.',
+     [178]),
     ('Ellevar', 'levelling zone', '1',
-     'The Dominion runs reached it at level 11 to 12: 41 quests completed, 10 still stop (Sobering Up, Baiting the Giant, an event objective, '
-     'the same Exo-Lab and [GROUP 2+] causes as Deradune). Creature health agrees with the retail captures.',
-     'The stopped quests (#353, #354, #343, #342); a run that starts in Ellevar at level 11.',
-     [353, 354, 343, 342]),
-    ('Galeras', 'levelling zone', '0+',
-     'Partly played: the runs that reached level 14 completed 32 of its quests, up to level 18, and 5 stopped. '
-     'Creature health agrees with the retail captures.',
-     'A levelling run through to 21 (#308) and the stopped quests (#178).',
-     [308, 178]),
-    ('Auroria', 'levelling zone', '0+',
-     'Creatures and quests are in; no character has levelled this far in a test.',
-     'A levelling run past 15 (#308).',
-     [308]),
-    ('Whitevale', 'levelling zone', '0+',
-     'Creatures and quests are in; no character has levelled this far in a test.',
-     'A levelling run past 15 (#308).',
-     [308]),
+     'The levelling runs went through it from level 6 to 14 and completed 96 of its quests; 3 stopped. The coverage '
+     'sweep played 97 to the hand-in, 10 failed and 8 could not be tried. Creature health agrees with the retail '
+     'captures; no archived quest pages exist for the zone.',
+     'The stopped quests (#178) and a new sweep; archived quest pages for the zone.',
+     [178]),
+    ('Galeras', 'levelling zone', '1',
+     'The levelling runs from 15 to 20 went through it and completed 90 of its quests, up to level 21; 5 stopped. The '
+     'coverage sweep played 50 to the hand-in, 2 failed and 4 could not be tried. Creature health agrees with the '
+     'retail captures; no archived quest pages exist for the zone.',
+     'The stopped quests (#178) and a new sweep of the whole zone; archived quest pages for the zone.',
+     [178]),
+    ('Auroria', 'levelling zone', '1',
+     'The levelling runs from 15 to 20 went through it and completed 139 of its quests; none stopped. The coverage '
+     'sweep played 41 to the hand-in, 2 failed and 5 could not be tried. Creature health agrees with the retail '
+     'captures; no archived quest pages exist for the zone.',
+     'A new sweep of the whole zone; archived quest pages for the zone.',
+     []),
+    ('Whitevale', 'levelling zone', '1+',
+     'The levelling runs from 20 to 30 went through it and completed 151 of its quests, up to level 28; 12 stopped. '
+     'All 270 archived quest pages agree on the quest facts, creature health agrees with the retail captures, and all '
+     '30 vendors with an archived page sell that list. No coverage sweep has been run here.',
+     'The 12 stopped quests (#178) and a first coverage sweep (Complete).',
+     [178]),
     ('Farside', 'levelling zone', '0',
-     'The client has its 270 quests, but there is no spawn data: only the Mechathorn world boss is placed.',
-     'Spawns for Farside: no retail capture survives, so they would have to be derived from the client tables (#309).',
+     "The client has its 270 quests, but no retail record of its creatures' positions survives. The Mechathorn world "
+     'boss and 133 creatures for quests are placed by the project.',
+     'Creature positions for the whole zone, derived from the client tables (#309).',
      [309]),
     ('Wilderrun', 'levelling zone', '0+',
-     'Creatures and quests are in; no character has levelled this far in a test.',
-     'A levelling run past 15 (#308).',
+     'Creatures and quests are in, and creature health agrees with the retail captures; no test character has levelled'
+     ' this far.',
+     'A levelling run past level 30 (#308).',
      [308]),
     ('Malgrave', 'levelling zone', '0+',
-     'Creatures and quests are in; no character has levelled this far in a test.',
-     'A levelling run past 15 (#308).',
+     'Creatures and quests are in, and creature health agrees with the retail captures; no test character has levelled'
+     ' this far.',
+     'A levelling run past level 30 (#308).',
      [308]),
     ('Grimvault', 'levelling zone: Western and Southern Grimvault, Blighthaven, the Defile', '0+',
-     'Creatures and quests are in; no character has levelled this far in a test.',
-     'A levelling run past 15 (#308).',
+     'Creatures and quests are in, and creature health agrees with the retail captures; no test character has levelled'
+     ' this far.',
+     'A levelling run past level 30 (#308).',
      [308]),
     ('Northern Wastes', 'level 50 zone', '0',
      'The client has its quests (under its own branch of the zone tree); there is no spawn data.',
@@ -160,7 +173,7 @@ ZONES = [
      'Spawns derived from the client tables (#309).',
      [309]),
     ('Thayd', 'Exile capital', '0+',
-     'Captured vendors, trainers and services stand where they did; the runs completed 7 capital quests, most '
+     'Captured vendors, trainers and services stand where they did; the runs completed 10 capital quests, most '
      'were not tried.',
      'A run through the capital quests (#308).',
      [308]),
