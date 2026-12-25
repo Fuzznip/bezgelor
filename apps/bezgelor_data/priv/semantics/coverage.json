@@ -4919,8 +4919,8 @@
       "handled": 152,
       "routes": {
         "event": 1,
-        "public_event": 102,
-        "quest_script": 47,
+        "public_event": 100,
+        "quest_script": 49,
         "spell_effect": 1,
         "undriven": 1
       },
@@ -5292,13 +5292,13 @@
       "routes": {
         "equip": 12,
         "escort": 11,
-        "event": 500,
+        "event": 499,
         "follows_previous": 5,
         "launch": 2,
         "location": 307,
         "purchase": 1,
         "quest_ability": 18,
-        "quest_script": 30,
+        "quest_script": 31,
         "redeem": 1,
         "reputation": 3,
         "ride": 10,
