@@ -90,7 +90,9 @@ defmodule BezgelorWorld.Crafting.LootBags do
     # Crafting Vouchers; the same player's sum is near it: 5000 in 200 days, about 250 a bag
     84_945 => {4, 200},
     # Renown Certificate; no second source
-    84_943 => {2, 2100}
+    84_943 => {2, 2100},
+    # Medal of Glory; the player's sum of Glory (1000 in 200 days, six medals) does not settle it
+    84_944 => {7, 50}
   }
 
   # The Daily Rewards bags whose contents follow the opener's level.

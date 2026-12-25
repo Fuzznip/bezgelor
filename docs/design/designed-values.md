@@ -18700,6 +18700,10 @@ Nexus Survival Kit, had been salvaged into materials).
   - Renown Certificate (84943): 2,100 Renown
     ([wiki](https://wildstar.fandom.com/wiki/Renown_Certificate)). No second
     source names an amount.
+  - Medal of Glory (84944): 50 Glory
+    ([wiki](https://wildstar.fandom.com/wiki/Medal_of_Glory)). The player's sum
+    says 1,000 Glory in 200 days, in which the table hands out six medals, and
+    does not settle it.
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,

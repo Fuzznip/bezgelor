@@ -768,7 +768,9 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       # Crafting Vouchers
       {84_945, 4, :crafting_vouchers, 200},
       # Renown Certificate
-      {84_943, 2, :renown, 2100}
+      {84_943, 2, :renown, 2100},
+      # Medal of Glory
+      {84_944, 7, :glory, 50}
     ]
 
     test "a login voucher pays the amount known from the live game and is used up", %{c: c, cid: cid} do
@@ -794,7 +796,7 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
     # (83632, the Common Dye Bag, opens now: it is a dye box; 83616, the Housing Decor Bag, opens now: it is a decor
     # chest, test/housing/decor_chests_test.exs; 83615 Nexus Survival Kit, 84942 Plump Purse and 83667 Assorted
     # Runecrafting Bag open now too, into contents by the opener's level)
-    @daily_bags [83_634, 84_944, 75_012]
+    @daily_bags [83_634, 75_012]
 
     test "a loot bag with no designed contents is refused and kept, never salvaged into materials", %{c: c, cid: cid} do
       for bag <- @daily_bags do
