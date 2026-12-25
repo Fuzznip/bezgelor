@@ -974,15 +974,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # pressing one unit N times). The unit is recorded in the quest
   # (`QuestLog.objective_update_by_unit/4`, `quest.used_units`) and saved with
   # its progress, so it holds across a relog or a zone change for the life of
-  # the quest. Only objectives that moved record the unit, so sequential steps
+  # the quest. An objective records the unit when it moves, or when the use left
+  # its item as loot (`use_dropped/3`), so sequential steps
   # sharing a unit ("Use Prototype Veggie Cannon 2.0 ... 5.0", quest 2716) still
   # chain on the same unit. `unit_key` nil (a caller without a unit, a test)
   # keeps the every-activation-counts behaviour, and so do kills.
   defp creature_event(info, {kind, creature_id} = event, unit_key, checklist_bit) do
     groups = MapSet.new(Relations.target_groups(creature_id))
 
+    # (A step whose item the use leaves as loot moves at the pickup: `use_drops/3`, `virtual_looted/4`.)
     match? = fn quest_id, o ->
-      ObjectiveRules.matches?(o, event, groups) and imbuement_worn?(info, quest_id)
+      ObjectiveRules.matches?(o, event, groups) and imbuement_worn?(info, quest_id) and
+        not (kind == :activate and KillDrops.use_leaves?(o, creature_id))
     end
 
     {info, out} = credit_unit(info, kind, creature_id, match?, unit_key, checklist_bit)
@@ -1013,8 +1016,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         imbuement_worn?(info, quest_id)
     end
 
-    # A kill carries its creature, so a dynamic kill objective weighs it (`credit_unit/6`).
-    result = QuestLog.objective_update_unless_used(log(info), match?, {:kill, creature_id}, unit_key)
+    # A kill carries its creature, so a dynamic kill objective weighs it (`credit_unit/6`); a primal crystal gives
+    # all its fragments as it breaks (`ObjectiveRules.crystal_item/1`).
+    progress =
+      if ObjectiveRules.crystal_item(creature_id),
+        do: use_progress(creature_id),
+        else: {:kill, creature_id}
+
+    result = QuestLog.objective_update_unless_used(log(info), match?, progress, unit_key)
     {info, out} = run(info, :kill, creature_id, result)
 
     # A step the kill itself opened and that the same kill does too ("Listen to Deathbringer Kala" after
@@ -1576,6 +1585,28 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       ring_server_calls(info, world_id, zone, zones, player, Map.get(ctx, :now))
     else
       _ -> {info, []}
+    end
+  end
+
+  @doc """
+  The player touched a unit that rings server-started call `call_id` (`Zone.SpeedPads`, `call_id`): it is
+  sent when the player meets its conditions (`Communicator.touch_call?/2`: the quest it delivers can be
+  taken and is not Mentioned yet) and no call rang within `call_gap_ms/0`. A call the client did not answer
+  rings again at a later touch.
+  """
+  @spec touch_call(map(), non_neg_integer(), map()) :: {map(), outbound()}
+  def touch_call(info, call_id, ctx \\ %{}) do
+    now = Map.get(ctx, :now) || System.monotonic_time(:millisecond)
+    last = Map.get(info, :last_call_at)
+    player = communicator_player(info, Map.get(ctx, :unit, %{}))
+
+    if (last == nil or now - last >= call_gap_ms()) and Communicator.touch_call?(call_id, player) do
+      Logger.info("[Quest] Character #{Map.get(info.character, :id)} communicator call #{call_id}")
+      emit(info, :communicator_call, %{call_id: call_id, world_zone_id: Map.get(info, :world_zone_id)})
+      call = player(%ServerCommunicatorMessage{communicator_messages_id: call_id, check_conditions: true})
+      {Map.put(info, :last_call_at, now), [call]}
+    else
+      {info, []}
     end
   end
 
@@ -2919,13 +2950,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  # The Eldan Power Controller and the Eldan Fail-Safe of "Terminated!" (5696).
-  @kept_when_used [24_931, 24_934]
+  # The Eldan Power Controller and the Eldan Fail-Safe of "Terminated!" (5696); the Molecular Reconstructor and the
+  # Mutagenic Deconstructor of "Symptoms May Include" (7754).
+  @kept_when_used [24_931, 24_934, 39_272, 39_273]
 
   @doc """
   Does the unit stay in the view of the player who has used it and has nothing left to do with it? The two consoles of
   "Terminated!" (5696) do in the recording of the quest: the client draws each done by a gate of its own (Creature2
   `prerequisiteIdPriority00`: 8346, the first step of 5696; 12091, the quest achieved), and it offers no use of them.
+  So do the two panels of "Symptoms May Include" (7754) in the recording of that quest, until after the hand-in.
   """
   @spec kept_when_used?(non_neg_integer()) :: boolean()
   def kept_when_used?(creature_id), do: creature_id in @kept_when_used
@@ -3019,13 +3052,60 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     for o <- Enum.uniq_by(wanted, & &1.data), pieces <- KillDrops.bags(o, creature_id), do: {o.data, pieces}
   end
 
+  @doc "Does an active step of the player's accepted quests collect virtual item `virtual_id`?"
+  @spec collecting?(map(), non_neg_integer()) :: boolean()
+  def collecting?(info, virtual_id) do
+    log = log(info)
+
+    Enum.any?(accepted_quests(log), fn {quest, info_q} ->
+      info_q.objectives
+      |> Enum.with_index()
+      |> Enum.any?(fn {o, index} ->
+        o.type == 32 and o.data == virtual_id and QuestLog.objective_active?(log, quest.id, index)
+      end)
+    end)
+  end
+
+  @doc """
+  What the use of the unit (`creature_id`, `unit_key`) leaves for the player to pick up, `{virtual item, pieces}` a bag:
+  for each active step of their accepted quests whose item that unit holds (`KillDrops.use_leaves?/2`) and that has not
+  had this unit yet. `use_dropped/3` records the use.
+  """
+  @spec use_drops(map(), non_neg_integer(), term()) :: [{non_neg_integer(), pos_integer()}]
+  def use_drops(info, creature_id, unit_key) do
+    log = log(info)
+
+    wanted =
+      for {quest, info_q} <- accepted_quests(log),
+          {o, index} <- Enum.with_index(info_q.objectives),
+          KillDrops.use_leaves?(o, creature_id),
+          QuestLog.objective_active?(log, quest.id, index),
+          not (unit_key != nil and QuestLog.unit_used?(quest, o.id, unit_key)),
+          do: o
+
+    for o <- Enum.uniq_by(wanted, & &1.data),
+        pieces = KillDrops.use_bag(o, creature_id),
+        pieces > 0,
+        do: {o.data, pieces}
+  end
+
+  @doc "The unit has left its bag (`use_drops/3`): it is used for the steps it did so for, which have not moved yet."
+  @spec use_dropped(map(), non_neg_integer(), term()) :: {map(), outbound()}
+  def use_dropped(info, creature_id, unit_key) do
+    match? = fn _quest_id, o -> KillDrops.use_leaves?(o, creature_id) end
+    run(info, :activate, creature_id, QuestLog.record_use(log(info), match?, unit_key))
+  end
+
   @doc """
   The player picked up `count` of virtual item `virtual_id`: the VirtualCollect (32) steps that collect it progress. What
   a kill left (`source` `:kill`) counts only for the steps that are done this way: a hidden step of the same item (the
   tallies of "Scrolls of Flamedancer Lore", 7380) has counted the kill already. An imbuement's item is worn for the
-  pickup too, and the last one finishes the imbuement ("Waste Not, Want Not", 9281).
+  pickup too, and the last one finishes the imbuement ("Waste Not, Want Not", 9281). A fragment that fell off a primal
+  crystal (`:mined`, `BezgelorWorld.Zone.QuestCrystals`) counts for nothing: the crystal's break does the step.
   """
   @spec virtual_looted(map(), non_neg_integer(), pos_integer(), atom()) :: {map(), outbound()}
+  def virtual_looted(info, _virtual_id, _count, :mined), do: {info, []}
+
   def virtual_looted(info, virtual_id, count, source) do
     match? = fn quest_id, o ->
       o.type == 32 and o.data == virtual_id and (source != :kill or KillDrops.drops?(o)) and

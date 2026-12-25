@@ -183,7 +183,9 @@ for k, a in enumerate(CRECHE[:8]):
 # Phase 6: Hugo, who has a way out (objective 4641); phase 7: the way back (objectives 4447, 4642).
 b.add(6, 68886, wl(49299), facing(wl(49299), wl(48683)), basis='Objective 4641 "See if Captain Hugo has a way out of this mess!" (talk, TargetGroup 12471 = Creature2 68886) at WorldLocation2 49299 (derived)', prov='derived')
 ship = wl(48683)
-b.add(7, 68854, ship, facing(ship, wl(49299)), basis='Objective 4642 "Speak with Captain Hugo before leaving Fragment Zero" (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived)', prov='derived')
+b.add(7, 68854, ship, facing(ship, wl(49299)), basis='Objective 4642 "Speak with Captain Hugo before leaving Fragment Zero" (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived).'
+      ' It replaces 68886, the Hugo who is talked to at the Creche\'s door (4641): he sets off with the group when this phase begins (4447), so none is left standing at the door (derived: the client has one '
+      'Creature2 for each part of Hugo\'s way, and hides 67961, the first, once he is found: visibility prerequisite 36463)', prov='derived')['replaces'] = 68886
 
 # -- the event --------------------------------------------------------------------------------------------------------------
 SEQ = [[4397], [4422], [4425], [4426], [4421], [4423, 4449, 4450, 4424], [4427], [4429], [4420], [4417, 4432], [4418], [4430], [4443], [4444], [4445], [4446], [4641], [4447], [4642]]

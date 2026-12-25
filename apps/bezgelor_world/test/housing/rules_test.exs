@@ -94,15 +94,24 @@ defmodule BezgelorWorld.Housing.RulesTest do
         residence(
           neighbours: %{
             5 => %{character_id: 5, permission: 1},
-            6 => %{character_id: 6, permission: 0}
+            6 => %{character_id: 6, permission: 0},
+            8 => %{character_id: 8, permission: 2}
           }
         )
+        |> Map.put(:owner_account_id, 900)
 
-      assert Rules.relation(r, 100) == :owner
-      assert Rules.relation(r, 5) == :roommate
-      assert Rules.relation(r, 6) == :neighbour
-      assert Rules.relation(r, 7) == :visitor
+      assert Rules.relation(r, %{id: 100, account_id: 900}) == :owner
+      assert Rules.relation(r, %{id: 5, account_id: 901}) == :roommate
+      assert Rules.relation(r, %{id: 6, account_id: 901}) == :neighbour
+      assert Rules.relation(r, %{id: 7, account_id: 901}) == :visitor
+      # The owner's other characters, listed (permission 2) or not.
+      assert Rules.relation(r, %{id: 8, account_id: 900}) == :roommate
+      assert Rules.relation(r, %{id: 9, account_id: 900}) == :roommate
+      # An owner whose account is not known has no other characters.
+      assert Rules.relation(%{r | owner_account_id: nil}, %{id: 7, account_id: nil}) == :visitor
       assert Rules.may_decorate?(:roommate)
+      assert Rules.may_destroy?(:owner)
+      refute Rules.may_destroy?(:roommate)
       refute Rules.may_decorate?(:neighbour)
       assert Rules.may_manage?(:owner)
       refute Rules.may_manage?(:roommate)
@@ -333,6 +342,13 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert Rules.vendor_plug?(cozy)
     end
 
+    test "the plug that stands on a plot is not sold for it again" do
+      plug = Data.plug(25)
+      assert {:error, 33} = Rules.new_plug?(%{plug_item_id: 25}, plug)
+      assert :ok = Rules.new_plug?(%{plug_item_id: 0}, plug)
+      assert :ok = Rules.new_plug?(%{plug_item_id: 8}, plug)
+    end
+
     test "the house plot's own type is no house: the Granok House (125) isn't sold or placed (#2568)" do
       plots = Map.new(Rules.default_plots(35), &{&1.index, &1})
       granok = Data.plug(125)
@@ -384,6 +400,34 @@ defmodule BezgelorWorld.Housing.RulesTest do
       assert {:error, 45} = Residence.create_decor(full, update(decor_type: 0))
     end
 
+    test "only the decor of the vendor's catalogue is bought (HousingDecorInfo flag 0x1 hides a row)" do
+      {hidden, sold} = Enum.split_with(Data.decor_list(), &(Bitwise.band(&1.flags, 1) == 1))
+      assert hidden != [] and sold != []
+      buy = &Residence.create_decor(residence(), update(decor_type: 0, decor_info_id: &1.id))
+
+      bought = for d <- hidden, not match?({:error, 31}, buy.(d)), do: d.id
+      assert bought == [], "#{length(bought)} of #{length(hidden)} rows the vendor hides are bought"
+
+      refused = for d <- sold, not match?({:ok, _, _}, buy.(d)), do: d.id
+      assert refused == [], "#{length(refused)} of #{length(sold)} rows the vendor lists are refused"
+    end
+
+    test "decor linked to one that is gone is on its own, where it was, and can be moved" do
+      place = %{decor_type: 4, scale: 1.0, position: {10.0, -700.0, 20.0}, rotation: {0.0, 0.0, 0.0, 1.0}}
+      linked = crated(2) |> Map.merge(place) |> Map.put(:parent_id, 1)
+      r = residence(decor: %{1 => Map.merge(crated(1), place), 2 => linked})
+      assert {^r, []} = Residence.unlink_orphans(r)
+
+      {:ok, destroyed} = Residence.delete_decor(r, 1)
+      {:ok, crated, _} = Residence.crate_decor(r, 1)
+
+      for gone <- [destroyed, crated] do
+        assert {freed, [%{id: 2, parent_id: 0}]} = Residence.unlink_orphans(gone)
+        assert freed.decor[2] == %{linked | parent_id: 0}
+        assert {:ok, _, _} = Residence.change_decor(freed, update(id: 2, position: {11.0, -700.0, 20.0}))
+      end
+    end
+
     test "change: crate to world, move, back to the crate; unknown decor refused" do
       r = residence(decor: %{7 => crated(7)})
 
@@ -420,13 +464,14 @@ defmodule BezgelorWorld.Housing.RulesTest do
 
       lights = Map.new(1..39, &{&1, %{crated(&1, 85) | decor_type: 4}})
       wall = %{crated(40, 85) | decor_type: 3, hook_index: 1}
-      r = residence(decor: Map.put(lights, 40, wall))
+      # (The vendor does not sell the light: it comes out of the crate.)
+      decor = Map.merge(lights, %{40 => wall, 41 => crated(41, 85)})
 
-      assert {:ok, %{decor_type: 4, decor_info_id: 85}, _} =
-               Residence.create_decor(r, update(decor_info_id: 85))
+      assert {:ok, _, %{decor_type: 4, decor_info_id: 85}} =
+               Residence.change_decor(residence(decor: decor), update(id: 41, decor_info_id: 85))
 
-      full = residence(decor: Map.put(lights, 40, %{wall | decor_type: 4, hook_index: 0}))
-      assert {:error, 22} = Residence.create_decor(full, update(decor_info_id: 85))
+      full = residence(decor: %{decor | 40 => %{wall | decor_type: 4, hook_index: 0}})
+      assert {:error, 22} = Residence.change_decor(full, update(id: 41, decor_info_id: 85))
     end
 
     test "delete, crate all, interior wallpaper slots" do
