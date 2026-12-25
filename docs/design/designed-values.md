@@ -19751,6 +19751,29 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
   the same faction. NexusForever skips both. Where: `Quest.Info.reward_reputations/1`.
   Status: designed (the default formula is by analogy with XP; the columns
   exist in the table).
+- **A quest gives the reputations of the player's own side** (2026-12-25): 385 quests have an amount for a local
+  faction of each side (5588: The Whitevale Frontier 905 and The Whitevale Offensive 919). The player gets
+  the ones under its own root (The Exiles 903, The Dominion 914) and the unaligned ones; before, it got both
+  sides'. Basis: recorded hand-ins of 5588 by a Dominion player (2016: Lopp and The Whitevale Offensive) and of 7419
+  by an Exile (2015: Protostar and The Malgrave Outriders). Seven quests that both sides may take give reputation
+  with an Exile faction alone (1808, 2388, 4004, 4018, 4075, 4548, 8457): a Dominion player still gets it, which is our
+  choice.
+  Where: `Progress.Reputation.own_side/2`, `Quest.QuestLog`. Status: reference for the rule, designed for the seven.
+- **A quest's reputation also reaches the player's main faction** (2026-12-25): The Exiles (903) or The Dominion
+  (914) gets 8 % of the sum of the quest's reputations with factions under it, cut to a whole number, in one amount
+  with what the quest gives it itself (that part earns no share); it comes after the first local one. Basis: nine
+  recorded hand-ins of 2015 and 2016, local amount to main faction: Dominion 6575 376 to 30, 6576 188 to 15,
+  5588 399 to 31, 5727 532 to 574 (532 of its own and 42); Exile 7728 362 to 28, 6385 90 to 7, 7419 147 to 11,
+  8910 362 and 362 to 57, 8914 543 and 543 to 86. Lopp and Protostar (Unaligned) gave no share. The 8 % is
+  measured: no source for it was found in Faction2, Faction2Relationship, Quest2Difficulty, the Quest2 reward columns or
+  the floats of GameFormula. A tenth, 8027 on 31 October 2018, shows `+35 The Dominion Rep!` for 90 local: the client
+  joins amounts of one faction that wait for their line and marks that with the `!`; 7 are this quest's and 28 are
+  Relay Race's (6268, 362 local), handed in just before. No share for kills (one recording: +50 with the Malgrave
+  Research Expedition, 2014, and no line of the main faction).
+  Our choice, without a recording: none for spells and `/c reputation` either; the share counts the quest's full amounts
+  when the local faction is at 32,000, and the main faction stops at 32,000 too; hand-ins from before give
+  nothing afterwards. Where: `Progress.Reputation.with_main_share/2`, `Quest.QuestLog`. Status: reference for the rule
+  and the 8 % (measured), designed for the cases named.
 - **Kill reputation** (2026-12-22, GitHub #2460; owner decision): a kill pays the reputation of the zone
   it happens in and no other. The creature gives `+5` with a window faction F (tracked, not a header, under
   a window tab) when F belongs to the place of the kill, a Faction2Relationship row says the creature's
