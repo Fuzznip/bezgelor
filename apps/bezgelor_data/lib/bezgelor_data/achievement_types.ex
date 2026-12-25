@@ -124,7 +124,11 @@ defmodule BezgelorData.AchievementTypes do
     # 6954; "Necessary Roughness", the Research Projects, the FABkit unlocks, the costume and
     # mount owners). A row is set when its item enters the character's inventory, from any
     # source.
-    9 => %{kind: :item_acquired, style: :checklist, zero: :skip, alt: :equal}
+    9 => %{kind: :item_acquired, style: :checklist, zero: :skip, alt: :equal},
+    # A spell cast N times: objectId = Spell4 id. All five rows of the type name a spell: "Water Dancer" (6214) the
+    # Geyser Gully's leap 82015, and 5294 to 5297 "[SK] e321 Tugga Eat Meat", 36024: Tugga's Flesh of the Fallen in
+    # Skullcano (texts 565152 to 565218), not an ordinary meal.
+    26 => %{kind: :spell_cast, style: :count, zero: :skip, alt: :equal}
   }
 
   # Why each other type cannot advance yet. Counts are in the research doc.
@@ -134,7 +138,6 @@ defmodule BezgelorData.AchievementTypes do
     13 => {:script, "scripted collections: checklist rows have no resolvable ids"},
     14 => {:script, "used an item during an event"},
     22 => {:script, "lit lanterns at night"},
-    26 => {:script, "ate a quest food N times"},
     65 => {:script, "found a hidden spot / jumped a waterfall (trigger volumes)"},
     66 => {:script, "Soldier disguise gun"},
     79 => {:script, "no description; objectId is a script id"},
