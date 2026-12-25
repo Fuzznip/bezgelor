@@ -7443,6 +7443,21 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.QuestHoldouts` (the start),
   `Scripts.PathHoldout` (the run). Status: designed (what the last two points call designed), the rest from the client
   and the recordings.
+- **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
+  its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
+  until then.
+  - From the client: the kind (Defend), the time between waves (30 s), the limit (240 s), the four waves, the defended
+    crate ("stolen supplies - frozen dinners holdout", 34061), the attackers' shouts and their chance of 30 in 100
+    (Creature2ActionText 263): reference. The crates' places and facing are WorldLocation2 26467 to 26469, the
+    attackers' 26464 to 26466, rows round the flare's (26472) that no table names: derived.
+  - From three recordings ([GreenyNeko, 2018](https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174), read at 2 frames a
+    second; [Kaos Sverige, 2015](https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397);
+    [smiley](https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845)): the flare starts it, the crates and the first wave come
+    within half a second; three Rime Hide Scroungers (33997) from three sides in each wave; the next wave 5 s after the
+    last kill, three times; they go for the crates until a player hurts them, and a hit costs a crate 0.023 of its
+    health; the holdout's Vigor: reference.
+  - Designed: the 2 s between two hits on a crate; that each wave has one attacker from each point.
+  Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recordings, designed (as listed).
 - **Quest holdout "Heresy Cubed" (2026-12-20, #2049):** "Survive the attacking Probes" of 8568 (Dominion, step 15258) and of
   its Exile twin 7372 (step 13601), both event 366, runs as the quest holdouts above. Standing at the marker did the step
   until then, with no probe to fight.
@@ -8659,8 +8674,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited for such a run (5724, 6919, 7068, 7069, 7095, 7372, 7426, 7464, 7670, 7753, 8075, 8095, 8568, 9493,
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
-  Generator Epsilon"). Four of them, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a quest holdout
-  ("Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
+  Generator Epsilon"). Six of them, 7068, 7069, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a
+  quest holdout ("Frozen Dinners" and "Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
   the 2015-05-05 patch notes call it an open-world holdout of five, then three, waves, and since 2026-12-22 it runs as
   one ("In Too Deep, Dominion" above). Since 2026-12-20 the same holds for an
   open-world event of another world: Breaking and Entering (5078, Whitevale) names 100, which is Deradune's Bloodfire
@@ -8883,6 +8898,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   The readings of two recordings, for 7205 and "Foot for a Foot" (7163), are those of GitHub #3271.
   Where: `BezgelorWorld.Quest.KillDrops`, `Zone.PlayerQuests.kill_drops/3`, `Zone.Loot.virtual_killed/4`. Status:
   reference (loot, and progress at the pickup), guess (the amounts).
+- **A used object can leave a collecting step's item as loot too** (2026-12-25, GitHub #3334). A crate of Stolen Supplies
+  (34055) of "Frozen Dinners" (7068, 7069) bursts, and the supplies fly to the player; the tracker moves then. Basis
+  (reference): [a recording](https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1501) moves from 12 to 28 % and from 76 to
+  92 % of 25 at a crate with nothing killed, [another](https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1157) from 72 to
+  92 %: four, four and five pieces. **Our choice** (guess): four or five, as likely. The Skeech of the step keep the
+  general draw. A crate is used up for the player who used it, as any quest unit. Where: `used` in
+  `designed_virtual_kill_drops.json`, `BezgelorWorld.Quest.KillDrops.use_bag/3`, `Zone.PlayerQuests.use_drops/3`.
 - **Marauder pieces dropped as loot** (2026-12-05, 10587 and 10592; all four pieces since 2026-12-23, #2962). The
   Pantaloons (VirtualCollect 21444 and 21460, VirtualItem 1227), the Gloves (21457 and 21463, 1226), the Boots (21458
   and 21462, 1228) and the Jacket (21459 and 21461, 1223) are steps with no TargetGroup; the Clothesline (75495,
@@ -9365,7 +9387,15 @@ sightings of both, often one faction's of the other's. A quest's unit that stood
 no quest of the world names the other unit; a giver of one faction, the one among the most units of its faction within
 45 m (the radius is our choice; the camps are 400 to 700 m apart); where the client shows each unit to one faction
 only, both on each spot. 23 units: 8 of the Northern Wastes, 9 of the Crimson Badlands, 4 of Farside, 2 of Star-Comm
-Basin. Not seen in a client.
+Basin. Not seen in a client. Since 2026-12-25 (#3334) a unit gets them back although units of other names do the same
+step: before, the Skeech of "Frozen Dinners" (7068) kept its Stolen Supplies (34055) away, and another zone's (16329)
+stood there. Four more, all of Star-Comm Basin: the Grimvoid Buccaneer (63645), the Signal Flare of "Contain the Strain"
+(9375, 58976) and two entry points of "Bugs in the System" (9619, 63725 and 63726). The archive also saw the crates of
+the Frozen Dinners holdout (34061) under the name; the holdout brings those itself, so they stand nowhere, and the
+quest's stand on the other 20 places (`WRONG_ROWS`, `CLOSE_UNITS`). The same goes for its attackers, the Rime Hide
+Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`): three recordings show that ground
+empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
+(derived; the radius is the ring's, by eye).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
 the world does not spawn stand at every place Jabbithole's users saw one within 300 units of the
 challenge's indicator, one spawn per sighting (sightings within 2 units are one), respawning after 60 s

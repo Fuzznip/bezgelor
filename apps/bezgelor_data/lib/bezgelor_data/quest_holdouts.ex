@@ -93,7 +93,7 @@ defmodule BezgelorData.QuestHoldouts do
       `text_ids`, picked at random, every `every_ms` (`[least, most]`), as a bubble;
     * `defenders` are who its players protect, in an event of a Defend kind (PathSoldierEventType 1 or 3: the window
       shows their health, and their death loses it): one at each of the places `at` (`[x, y, z]`), turned to the unit it
-      starts with (its place where it starts with none), of `creature_id` (the same at every place) or of `creatures`
+      starts with (its place where it starts with none) or, where `yaws` gives one in degrees for each place, that way, of `creature_id` (the same at every place) or of `creatures`
       (one for each place, in order). They appear as it starts. Where `cast` (`spell`, `after_ms`) is given they cast
       that Spell4 at the unit it starts with from `after_ms` on, and again as each cast ends (every 1 s for a spell
       without a cast time). They go as it ends, won or lost: at once, or where `leave` (`after_ms`, a `speed` above 0,
@@ -177,6 +177,7 @@ defmodule BezgelorData.QuestHoldouts do
           vigor?: boolean(),
           defend: [pos_integer()],
           defend_at: [{float(), float(), float()}],
+          defend_yaws: [float()] | nil,
           defend_cast: %{spell: pos_integer(), after_ms: non_neg_integer()} | nil,
           defend_leave:
             %{
@@ -412,6 +413,7 @@ defmodule BezgelorData.QuestHoldouts do
         vigor?: r["vigor"] == true,
         defend: defenders.creatures,
         defend_at: defenders.at,
+        defend_yaws: defenders.yaws,
         defend_cast: defenders.cast,
         defend_leave: defenders.leave,
         auras_off: r["auras_off"] || [],
@@ -562,6 +564,7 @@ defmodule BezgelorData.QuestHoldouts do
     %{
       creatures: creatures,
       at: Enum.map(at, &place/1),
+      yaws: d["yaws"] && yaws(d["yaws"], length(at)),
       cast: d["cast"] && %{spell: d["cast"]["spell"], after_ms: d["cast"]["after_ms"] || 0},
       leave: d["leave"] && leave(d["leave"], length(at)),
       arrive: d["arrive"] && arrive(d["arrive"], length(at)),
@@ -577,6 +580,7 @@ defmodule BezgelorData.QuestHoldouts do
     do: %{
       creatures: [],
       at: [],
+      yaws: nil,
       cast: nil,
       leave: nil,
       arrive: nil,
@@ -586,6 +590,13 @@ defmodule BezgelorData.QuestHoldouts do
       health: nil,
       mends_ms: nil
     }
+
+  # (in degrees, as radians)
+  defp yaws(yaws, places) when is_list(yaws) and length(yaws) == places,
+    do: Enum.map(yaws, &(&1 * :math.pi() / 180))
+
+  defp yaws(yaws, _places),
+    do: raise(ArgumentError, "defenders' yaws: one for each place, #{inspect(yaws)}")
 
   defp health(share, places) when is_number(share),
     do: health(List.duplicate(share, places), places)

@@ -196,7 +196,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
   end
 
   # Who the players protect: a Soldier's beside the beacon; a quest's at their places, turned to the unit it starts with
-  # (where its plan has a cast, the cast turns them to it) or to its place, in the window, and at work on that unit
+  # (where its plan has a cast, the cast turns them to it) or to its place, or as its plan says (`defend_yaws`), in the window, and at work on that unit
   # where its plan says so. One for a follower (`from`, where the quest's followers stood) starts there, and
   # `:to_places` sends it to its place.
   defp defenders(%{defend_at: [_ | _] = places} = plan, _position, look, from) do
@@ -208,8 +208,9 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
       end
 
     spawns =
-      for {c, {at, look}} <- Enum.zip(plan.defend, stand),
-          do: {:spawn, c, at, own_level(%{tag: :defend, yaw: facing(at, look)}, c)}
+      for {{c, {at, look}}, i} <- Enum.with_index(Enum.zip(plan.defend, stand)),
+          yaw = if(yaws = plan.defend_yaws, do: Enum.at(yaws, i), else: facing(at, look)),
+          do: {:spawn, c, at, own_level(%{tag: :defend, yaw: yaw}, c)}
 
     to_places = if from == [], do: [], else: [{:timer, :to_places, 1}]
 
