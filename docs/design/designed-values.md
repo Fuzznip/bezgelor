@@ -7117,7 +7117,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   registers a unit under it, 0x14045ad90). Where: `BezgelorData.UnitNameGroups`,
   `ServerEntityCreate.from_creature/1`. Status: designed (client-derived mechanism; the value is
   a guess).
-- **A type 9 TargetGroup also holds the units an archived page records for its objective.** Basis:
+- **The units an archived page records for its objective take the place of a type 9 TargetGroup's members, where
+  the objective's text names them too.** Basis:
   790 of the 1,223 members being Creature2 ids is about what chance gives (69 % of the ids below the
   largest member are Creature2 rows), and some groups name units unrelated to their objective.
   Group 7090 of "Xenophobia" (8040 objective 14538, 7896 objective 14171: "Collect bio-phage samples
@@ -7131,10 +7132,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Deradune holdout, a Moodie and three deleted creatures; its Jabbithole page (snapshot 2016-04-09) marks
   the Truthbound Sentinel, Evocator, Vindicator and Convert in Whitevale, whose Whitevale Tract 2 rows
   (22456, 23656, 23657, 22458, 23658, 22460, 23660, 23519) are spawned inside the objective's marker; a
-  kill of one counts. Both groups' own members still count
-  (those replaced by their text's units, below, do not). Of the 41 objectives of quests that
+  kill of one counts. The groups' own members do not count: Trooper Spinel 50303 and Trooper Jens 50304 stand at
+  Camp Quick in Western Grimvault, and killing both gave a Dominion player two of the ten samples (GitHub 3493,
+  report 3876). A recording of 8040 (https://www.youtube.com/watch?v=1GdPqRszfOE&t=915) shows all ten samples
+  coming from units in the Corrupted Installation, the client's quest mark on all five kinds, and none on a
+  Spineridge Champion beside them. Of the 41 objectives of quests that
   use a type 9 group, 30 name groups none of whose members spawn in the captured world data. Where:
-  `BezgelorData.UnitNameGroups` (`@recorded_units`), read by `Quest.Relations` and
+  `BezgelorData.UnitNameGroups` (`@stated_units`), read by `Quest.Relations` and
   `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units).
 - **A creature that stands in for the members of a type 9 TargetGroup sends one of the ids the group lists**
   as its unit name id (2026-12-23, GitHub 2893, report 3395). Basis: for a quest step of any type the client
@@ -7179,8 +7183,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   1177): the yetis and Rootbrutes of its type 1 groups 1891 and 6406; the type 9 groups 959, 1113 and 1159
   nested beside them stand for nothing (a Captive Exile Soldier 12537, a hoverbike, a transmitter, deleted
   creatures). No other objective uses these groups. The members dropped this way no longer send their id
-  in the entity-create packet, so the client does not mark them for the quest. Xenophobia keeps its
-  members. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`). Status: reference (the
+  in the entity-create packet, so the client does not mark them for the quest. Since
+  2026-12-25 (GitHub #3493) the same holds for Xenophobia (7896, 14171, and 8040, 14538, group 7090) and Purging the
+  Truth(bound) (5397, 7941, group 2362), which kept their members until then (the entry above). The generator of the
+  designed spawns reads the same list. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`), `tools/designed_spawns/generate.py`
+  (`stated_units`). Status: reference (the
   units), designed (that they replace the members). Checked in the client on 2026-12-23: the marks are on the
   Toxic Fraz, the Toxic Frizlets, the Icemaw Frostclaw and Alpha, and not on Blackfrost Security.
 - **ActivateEntity counts a member of its TargetGroup** whatever `data` names
@@ -9409,8 +9416,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Raucous Razortail 9766 (5 of 8 from 5, at 173 s), Seismic Disruption 13725 (2 of 12 from 2,
     https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1444) and Fragments are Better than Nothing 10386 (one at each of 7
     kills, https://www.youtube.com/watch?v=jcd16h1UZfw&t=130 and https://www.youtube.com/watch?v=dLfSKeKixrU&t=81).
-  - *Rows of their own:* nineteen steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): sixteen after
-    their recordings, 13744, 14277 and 16322 after the other faction's step on the same units. The `basis` of a row gives the
+  - *Rows of their own:* twenty-one steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): seventeen after
+    their recordings, 13744, 14171, 14277 and 16322 after the other faction's step on the same units. "Xenophobia" (14538,
+    one a kill) was read after the fit and is not among its twenty steps. The `basis` of a row gives the
     readings, or names the step it copies.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would
     lie (an instance credits its whole party), or more than the pickup range (30 m) above or below it. Recordings show
