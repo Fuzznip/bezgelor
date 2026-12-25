@@ -19220,8 +19220,10 @@ rules**; everything below is ours.
 **Purchases**
 
 - **The price the client sends must equal the current price** (within 0.5), for one
-  item or for the quantity; otherwise InvalidPrice. Quantity 1 to 10. Where:
-  `Storefront.purchase/2`. Status: designed.
+  item or for the quantity; otherwise InvalidPrice. Quantity 1 to 10. The price is the one
+  the client showed the player, so it decides how many are bought: the total for the
+  quantity buys the quantity, the price of one buys one and charges one. In free mode (price
+  0) the quantity counts. Where: `Storefront.purchase/2`. Status: designed.
 - **A purchase puts the account item in the account inventory** (the character takes
   it, `Account.Items`); a gift goes to the recipient account's pending items, for
   another account's character only, items only (not entitlements or currency).
@@ -19237,6 +19239,27 @@ rules**; everything below is ours.
   and stays pending for the recipient. Where: `Storefront.purchase/2` (the components),
   `BezgelorDb.Storefront.purchase/2` (the credit). Status: derived (the client's skip rule and
   the AccountItem table), designed (the ledger reason and the history's completeness).
+- **Account inventory rows that are pure currency are credited at the character list, at
+  most the 100 oldest at one list.** The client never shows such a row, so nothing else would
+  deliver it. The AccountItem table's row alone decides (a currency and nothing else, no
+  prerequisite; all 41 currency rows of the table are that), not whether an offer sells it.
+  Each row is locked, removed and credited in its own transaction (ledger reason
+  `account_item_login`); a currency at its maximum keeps the row, and a failure is logged, ends
+  the step for that login and never holds back the character list. Where:
+  `Account.Conversion`, `AccountItems.deliver_currency/3`. Status: derived (the client's skip
+  rule and the table), designed (the moment, the limit of 100, the ledger reason).
+- **A pending item that is pure currency becomes that currency when it is claimed** (ledger
+  reason `account_item_claim`), by the same rule; every other pending item moves to the account
+  inventory. Basis: the client would never show the row in the inventory. Where:
+  `Account.Items.claim/2`. Status: derived (the client's skip rule), designed (the ledger reason).
+- **Pending items are sent and can be claimed at the character list, the 100 oldest at one
+  list.** The client draws them at character select and claims them there, before a character is
+  chosen. Where: `Handler.CharacterListHandler`,
+  `AccountItems.pending/2`. Status: derived (the moment, from the client's code), designed (100).
+- **The free store hands out items; account currencies are not part of it.** In `:free` mode an
+  offer that grants an account currency, alone or in a bundle, for oneself or as a gift, answers
+  the generic failed result and changes nothing. Where: `Storefront.purchase/2`,
+  `Storefront.Mode`. Status: designed.
 - **Cosmic Reward Points: 2 per premium coin of the list price** (Omnibit purchases
   count their premium list price). Retail's rate was 2 per NCoin spent (third-party
   report). Where: `Storefront.loyalty_per_premium/0`, config

@@ -203,13 +203,18 @@ defmodule BezgelorDb.AccountItems do
 
   defp delivery_plan(_plan), do: {:error, :invalid_plan}
 
-  @doc "The pending items of an account, oldest first."
-  @spec pending(integer()) :: [AccountPendingItem.t()]
-  def pending(account_id) do
-    AccountPendingItem
-    |> where([i], i.account_id == ^account_id)
-    |> order_by([i], i.id)
-    |> Repo.all()
+  @doc "The pending items of an account, oldest first; `limit: n` reads the n oldest."
+  @spec pending(integer(), keyword()) :: [AccountPendingItem.t()]
+  def pending(account_id, opts \\ []) do
+    query =
+      AccountPendingItem
+      |> where([i], i.account_id == ^account_id)
+      |> order_by([i], i.id)
+
+    case Keyword.get(opts, :limit) do
+      nil -> Repo.all(query)
+      n -> query |> limit(^n) |> Repo.all()
+    end
   end
 
   @doc """

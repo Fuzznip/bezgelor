@@ -37,9 +37,9 @@ prices run 1 to 80 (median 5), Omnibits 100 times that. 997 offers have a previe
 (`ServerStoreOffers.split/1`; see "Why the store showed no offers"), sent at the character list and when the store opens.
 
 **Modes** (`Storefront.Mode`). `:paid` (default): the premium currencies (Protobucks 11 and NCoin 7, offered
-at the same price because the client's C++ decides which is "premium") and service tokens exist only by
-GM grant. `:free`: every price is 0 and purchases are granted; costume dyes paid in service tokens are free
-too. Both record the purchase (with the list price) and pay Cosmic points on the list price.
+at the same price because the client's C++ decides which is "premium") exist only by GM grant; service tokens
+also come from the store's offers. `:free`: every price is 0 and purchases are granted; costume dyes paid in
+service tokens are free too. The free store hands out items; account currencies are not part of it. Both record the purchase (with the list price) and pay Cosmic points on the list price.
 
 **Purchases** (`Storefront.purchase/2`, `BezgelorDb.Storefront.purchase/2`). One Postgres transaction: the
 balance row is locked and charged (never below 0), the account items are added (or the recipient's
@@ -48,8 +48,8 @@ of it back. An AccountItem row that names an account currency is credited instea
 skips such a row in the account inventory (`AccountItemLib.GetAccountItems`), so a pack of service tokens
 or a Character Rename Token has to become its currency itself, in the same transaction and with its own
 ledger reason (`store_purchase_item`). Checks: the offer exists and is on sale; the currency is one it is
-priced in; the price the client sends is the current one (a stale catalog is refused); quantity 1 to 10; a
-gift names a character of another account and is an item. The answer is the account item(s), one grant per
+priced in; the price the client sends is the current one (a stale catalog is refused); quantity 1 to 10, and the
+price says how many: the total for the quantity buys the quantity, the price of one buys one; a gift names a character of another account and is an item. The answer is the account item(s), one grant per
 changed currency (the committed balances), and the success result (the UI waits for both), or just a failed
 result. Works at the character list too (no character, nothing bound).
 
@@ -202,7 +202,8 @@ Read from the client's code, not yet seen in play: the client draws the account'
 and claims one there, before it has a character, so a claim has to work with the account alone and not only inside
 the world; its answer is a `ServerPendingAccountItemRemove`, the credit and a `ServerAccountOperationResult`, in that
 order. A pending row whose AccountItem is pure currency becomes that currency on the claim, because
-`AccountItemLib.GetAccountItems` never shows such a row.
+`AccountItemLib.GetAccountItems` never shows such a row. The AccountItem table's row alone decides which rows those
+are, for the claim as for the account inventory rows credited at the character list (`Account.Conversion`).
 
 ## Admin portal
 

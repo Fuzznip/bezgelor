@@ -325,6 +325,76 @@ defmodule BezgelorWorld.Storefront.BundleGrantTest do
     assert Storefront.purchases(account.id) == []
   end
 
+  # The price the client sends is the one it showed the player: the total for the quantity buys the
+  # quantity, the price of one buys one.
+  for {sent_for, bought} <- [{1, 1}, {7, 7}] do
+    test "quantity 7 at the price of #{sent_for} buys #{bought}", %{ctx: ctx, account: account} do
+      offer = Shop.offer(1748)
+      sent = offer.premium_price * unquote(sent_for)
+
+      assert succeeded?(purchase(ctx, 1748, %{quantity: 7, price: sent / 1}))
+
+      balances = Currencies.balances(account.id)
+      assert balances[@protobucks] == 10_000 - offer.premium_price * unquote(bought)
+      assert balances[@service_token] == 30 * unquote(bought)
+
+      assert [purchase] = Storefront.purchases(account.id)
+      assert purchase.quantity == unquote(bought)
+      assert purchase.price == offer.premium_price * unquote(bought)
+      assert purchase.account_item_ids == List.duplicate(249, unquote(bought))
+    end
+  end
+
+  test "the free store hands out items, not account currencies", %{ctx: ctx, account: account} do
+    other = create_account("freegift")
+    friend = create_character!(other.id, %{name: "Freegift#{System.unique_integer([:positive])}"})
+    Mode.put(:free)
+
+    before = %{
+      balances: Currencies.balances(account.id),
+      ledger: AccountCurrencies.transactions(account.id, limit: 200)
+    }
+
+    # A token pack, a bundle with currencies in it, and the same two as gifts.
+    for offer_id <- [1748, 2140], gift <- ["", friend.name] do
+      packets = purchase(ctx, offer_id, %{price: 0.0, gift_name: gift})
+
+      assert [%World.ServerStorePurchaseOfferResult{success: false, reason: 4}] = packets,
+             "offer #{offer_id} (gift #{inspect(gift)}) was not refused: #{inspect(packets)}"
+    end
+
+    assert Currencies.balances(account.id) == before.balances
+    assert AccountCurrencies.transactions(account.id, limit: 200) == before.ledger
+    assert DbItems.list(account.id) == []
+    assert DbItems.pending(other.id) == []
+    assert Storefront.purchases(account.id) == []
+
+    # An offer of items is handed out as before.
+    assert succeeded?(purchase(ctx, 2158, %{price: 0.0}))
+    assert Enum.map(DbItems.list(account.id), & &1.account_item_id) == [206, 206, 206]
+    assert Currencies.balances(account.id)[@protobucks] == 10_000
+  end
+
+  # The rule reads the AccountItem table alone. Every currency row of the client's table is a
+  # currency and nothing else, without a prerequisite; one that was not would be left alone.
+  test "every currency row of the AccountItem table is pure currency" do
+    table = :ets.tab2list(:bezgelor_data_account_items)
+
+    currency_rows =
+      for {id, entry} <- table, (Map.get(entry, :accountCurrencyEnum) || 0) != 0, do: {id, entry}
+
+    assert length(currency_rows) == 41
+
+    components =
+      Shop.currency_components(for {id, _entry} <- table, do: %{account_item_id: id})
+
+    assert components ==
+             Map.new(currency_rows, fn {id, entry} ->
+               {id,
+                %{currency_id: entry.accountCurrencyEnum, amount: entry.accountCurrencyAmount}}
+             end)
+  end
+
   defp purchase_params(offer, overrides) do
     Map.merge(
       %{

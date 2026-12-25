@@ -2039,6 +2039,174 @@ defmodule BezgelorWorld.E2E.StoreSessionTest do
     end)
   end
 
+  # A failure in one row's delivery costs neither the character list nor what was credited before
+  # it: the ledger refuses the second row's credit for real, by a constraint of this test's
+  # transaction.
+  test "a delivery that raises keeps its row and the character list still arrives", ctx do
+    {:ok, first} = AccountItems.add(ctx.account.id, hd(@service_token_rows))
+    {:ok, second} = AccountItems.add(ctx.account.id, @rename_row)
+    {:ok, third} = AccountItems.add(ctx.account.id, Enum.at(@service_token_rows, 1))
+
+    BezgelorDb.Repo.query!(
+      "ALTER TABLE account_currency_transactions ADD CONSTRAINT test_refuses_rename " <>
+        "CHECK (NOT (currency_id = #{@name_change} AND reason = 'account_item_login')) NOT VALID"
+    )
+
+    # log_in/1 waits for the character list: a login that broke would fail here.
+    {client, log} = ExUnit.CaptureLog.with_log(fn -> log_in(ctx) end)
+
+    hold(client, fn client ->
+      assert first_snapshot(client.inbox) == %{@service_token => 30}
+      assert AccountCurrencies.balances(ctx.account.id) == %{@service_token => 30}
+
+      # The first row is credited; the refused one and the one after it are as they were.
+      assert AccountItems.get(ctx.account.id, first.id) == nil
+
+      assert rows(ctx.account.id) == [
+               {second.id, @rename_row},
+               {third.id, Enum.at(@service_token_rows, 1)}
+             ]
+
+      assert [%{delta: 30, balance: 30, reason: "account_item_login"}] =
+               AccountCurrencies.transactions(ctx.account.id)
+
+      failures = for line <- String.split(log, "\n"), line =~ "login conversion failed", do: line
+      assert [failure] = failures
+      assert failure =~ "row #{second.id} "
+
+      # What refused the credit is gone: the next list delivers both rows, each once.
+      BezgelorDb.Repo.query!(
+        "ALTER TABLE account_currency_transactions DROP CONSTRAINT test_refuses_rename"
+      )
+
+      client = client |> TestClient.clear() |> barrier()
+
+      assert snapshots_in(client.inbox) == [%{@service_token => 170, @name_change => 1}]
+      assert rows(ctx.account.id) == []
+
+      TestClient.clear(client) |> barrier()
+
+      assert AccountCurrencies.balances(ctx.account.id) == %{
+               @service_token => 170,
+               @name_change => 1
+             }
+
+      assert length(AccountCurrencies.transactions(ctx.account.id)) == 3
+    end)
+  end
+
+  # The same for the step before any row: an AccountItem entry the plan cannot read.
+  test "a plan that raises changes nothing and the character list still arrives", ctx do
+    [broken_row, sound_row | _] = @service_token_rows
+    {:ok, broken} = AccountItems.add(ctx.account.id, broken_row)
+    {:ok, sound} = AccountItems.add(ctx.account.id, sound_row)
+
+    on_exit(patch_account_items(%{broken_row => %{}}))
+    :ets.insert(:bezgelor_data_account_items, {broken_row, :malformed})
+
+    {client, log} = ExUnit.CaptureLog.with_log(fn -> log_in(ctx) end)
+
+    hold(client, fn client ->
+      assert first_snapshot(client.inbox) == %{}
+      assert log =~ "login conversion failed at the plan"
+      assert rows(ctx.account.id) == [{broken.id, broken_row}, {sound.id, sound_row}]
+      assert AccountCurrencies.transactions(ctx.account.id) == []
+    end)
+  end
+
+  # Row 2146 (30 service tokens) is in no offer of retail's catalog: the AccountItem table's row
+  # says what it grants, at the list and at a claim.
+  test "a currency row that no offer names is delivered, owned or claimed", ctx do
+    use_retail_catalog()
+    unsold_row = 2146
+
+    refute Enum.any?(Catalog.offers(), fn offer ->
+             Enum.any?(offer.items, &(&1.account_item_id == unsold_row))
+           end),
+           "an offer names row #{unsold_row}, so it does not exercise the rule"
+
+    {:ok, _owned} = AccountItems.add(ctx.account.id, unsold_row)
+    transaction_id = "pending-unsold-#{System.unique_integer([:positive])}"
+
+    {:ok, _pending} =
+      AccountItems.add_pending(ctx.account.id, unsold_row, transaction_id: transaction_id)
+
+    client = log_in(ctx)
+
+    hold(client, fn client ->
+      assert first_snapshot(client.inbox) == %{@service_token => 30}
+      assert rows(ctx.account.id) == []
+
+      client =
+        client
+        |> TestClient.clear()
+        |> TestClient.send_packet(
+          :client_pending_account_item_claim,
+          claim_packet(transaction_id)
+        )
+
+      {client, _result} = TestClient.expect(client, :server_account_operation_result)
+
+      assert [{:server_pending_account_item_remove, _}, {:server_account_currency_grant, _}] =
+               claim_answer(client)
+
+      assert AccountCurrencies.balance(ctx.account.id, @service_token) == 60
+      assert rows(ctx.account.id) == []
+      assert AccountItems.pending(ctx.account.id) == []
+    end)
+  end
+
+  # One list converts at most 100 rows and sends at most 100 pending items, the oldest of each.
+  test "a list converts the 100 oldest rows and sends the 100 oldest pending items", ctx do
+    # One service token.
+    single_row = 161
+
+    ids =
+      for _ <- 1..103 do
+        {:ok, row} = AccountItems.add(ctx.account.id, single_row)
+        row.id
+      end
+
+    pending =
+      for n <- 1..103 do
+        {:ok, row} =
+          AccountItems.add_pending(ctx.account.id, 190,
+            transaction_id: "pending-many-#{n}-#{System.unique_integer([:positive])}"
+          )
+
+        row.transaction_id
+      end
+
+    client = log_in(ctx)
+
+    hold(client, fn client ->
+      assert first_snapshot(client.inbox) == %{@service_token => 100}
+      assert Enum.map(rows(ctx.account.id), &elem(&1, 0)) == Enum.drop(ids, 100)
+
+      assert [sent] =
+               for(
+                 {:server_pending_account_items_add, payload} <- client.inbox,
+                 do: pending_items(payload)
+               )
+
+      assert Enum.map(sent, & &1.transaction_id) == Enum.take(pending, 100)
+
+      # The next list converts the rest, and the one after it nothing.
+      client = client |> TestClient.clear() |> barrier()
+      assert snapshots_in(client.inbox) == [%{@service_token => 103}]
+      assert rows(ctx.account.id) == []
+
+      client = client |> TestClient.clear() |> barrier()
+      assert snapshots_in(client.inbox) == [%{@service_token => 103}]
+
+      converted =
+        for t <- AccountCurrencies.transactions(ctx.account.id, limit: 200),
+            do: t.details["row_id"]
+
+      assert Enum.sort(converted) == ids
+    end)
+  end
+
   test "the account inventory decoder reads every row of a list, none or many" do
     empty = %ServerAccountItems{items: []}
     {:ok, writer} = ServerAccountItems.write(empty, PacketWriter.new())

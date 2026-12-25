@@ -21,9 +21,10 @@ defmodule BezgelorWorld.Storefront do
     * The mode (`BezgelorWorld.Storefront.Mode`, `config :bezgelor_world, :storefront_mode`):
       `:paid` charges the offer's price from the account's premium currency
       (`premium_currencies/0`) or Omnibits (`alternative_currency/0`); `:free` shows prices as
-      0 and charges nothing.
+      0 and charges nothing. The free store hands out items; account currencies are not part
+      of it.
     * The price the client sends must be the current price (a stale catalog is refused as
-      InvalidPrice).
+      InvalidPrice), for one or for the quantity it names; the price of one buys one.
     * A purchase is one Postgres transaction (`BezgelorDb.Storefront.purchase/2`): price,
       the currencies the bought account items grant, account items, Cosmic Reward Points,
       purchase row. Insufficient funds change nothing. The purchase history keeps every
@@ -382,8 +383,9 @@ defmodule BezgelorWorld.Storefront do
   @spec purchase(ctx(), map()) :: {[struct()], [atom()]}
   def purchase(ctx, request) do
     with {:ok, offer} <- fetch_offer(request),
+         :ok <- check_mode(offer),
          {:ok, quantity} <- quantity(request),
-         {:ok, currency, unit_price} <- check_price(offer, request, quantity),
+         {:ok, currency, unit_price, quantity} <- check_price(offer, request, quantity),
          {:ok, gift} <- recipient(ctx, offer, request),
          {:ok, bound} <- bound_character(ctx, request, gift) do
       run_purchase(ctx, request, offer, quantity, currency, unit_price, gift, bound)
@@ -400,6 +402,17 @@ defmodule BezgelorWorld.Storefront do
     end
   end
 
+  # The free store hands out items; account currencies are not part of it.
+  defp check_mode(offer) do
+    if Mode.free?() and grants_currency?(offer),
+      do: {:error, {:generic, "the free store does not hand out account currencies"}},
+      else: :ok
+  end
+
+  defp grants_currency?(offer) do
+    Enum.any?(offer.items, &(currency_component(&1.account_item_id) != {:ok, nil}))
+  end
+
   defp quantity(%{quantity: q}) when q in 1..@max_quantity, do: {:ok, q}
 
   # The client's purchase body carries a quantity for every offer, but only a stack offer means it: for a
@@ -407,19 +420,26 @@ defmodule BezgelorWorld.Storefront do
   # bez-y95j), and such an offer is bought once.
   defp quantity(_request), do: {:ok, 1}
 
-  # The client may pay in either of an offer's currencies; its price must be the current one
-  # (for one item, or the total for the quantity).
+  # The client may pay in either of an offer's currencies; its price must be the current one. The
+  # price it sends is the one it showed the player, so it says how many are bought: the total for
+  # the quantity buys the quantity, the price of one buys one.
   defp check_price(offer, request, quantity) do
     case price(offer, request.currency_id) do
       {:ok, unit} ->
         sent = request.price
 
-        if sent_matches?(sent, unit, quantity),
-          do: {:ok, request.currency_id, unit},
-          else:
+        cond do
+          sent_matches?(sent, unit * quantity) ->
+            {:ok, request.currency_id, unit, quantity}
+
+          sent_matches?(sent, unit) ->
+            {:ok, request.currency_id, unit, 1}
+
+          true ->
             {:error,
              {:invalid_price,
               "the client sent #{sent} for currency #{request.currency_id}, the price is #{unit} (x#{quantity})"}}
+        end
 
       :error ->
         {:error, {:invalid_price, "the offer has no price in currency #{request.currency_id}"}}
@@ -428,11 +448,8 @@ defmodule BezgelorWorld.Storefront do
 
   # The client saw the price as a float32 (`ServerStoreOffers`) and sends one back, so a large
   # price (above 2^24) is compared as the float32 it became.
-  defp sent_matches?(sent, unit, quantity) do
-    Enum.any?([unit, unit * quantity], fn expected ->
-      abs(sent - expected) < 0.5 or abs(sent - float32(expected)) < 0.5
-    end)
-  end
+  defp sent_matches?(sent, expected),
+    do: abs(sent - expected) < 0.5 or abs(sent - float32(expected)) < 0.5
 
   defp float32(n) do
     <<f::float-32>> = <<n / 1::float-32>>
@@ -659,54 +676,31 @@ defmodule BezgelorWorld.Storefront do
   end
 
   @doc """
-  The pure-currency components of the catalog's offers, for the account inventory rows given:
-  `%{account_item_id => %{currency_id, amount}}`, only for the ids those rows hold.
+  The account currency of the account inventory or pending rows given, by AccountItem id:
+  `%{account_item_id => %{currency_id, amount}}`, only for the ids that are pure currency.
 
-  Every offer of the catalog counts, `Catalog.offers/0`: an offer staff switched off, or one no
-  category shows, is still the definition of what its components grant, so a row of an off-sale
-  offer is converted like any other. The check is the shared `currency_component/1`, so a row
-  that also grants an item, an entitlement or an unlock set is left alone, and so is a row the
-  client gates behind a prerequisite (delivering it here would bypass the gate). Nothing here is
-  hard-coded: what is eligible comes from the loaded catalog, wholesale.
-
-  The rows are taken rather than their ids alone so an empty inventory costs no catalog scan.
+  The AccountItem table's row alone decides, by the shared `currency_component/1`: whether an offer
+  sells the item, or ever did, does not matter. A row that also grants an item, an entitlement or an
+  unlock set is left out, and so is a row the client gates behind a prerequisite (delivering it here
+  would bypass the gate).
   """
-  @spec catalog_currency_components([map()]) :: %{
+  @spec currency_components([map()]) :: %{
           integer() => %{currency_id: integer(), amount: pos_integer()}
         }
-  def catalog_currency_components(rows) do
-    wanted = MapSet.new(rows, & &1.account_item_id)
-
-    if MapSet.size(wanted) == 0 do
-      %{}
-    else
-      Catalog.offers()
-      |> Enum.reduce(%{}, fn offer, acc ->
-        Enum.reduce(offer.items, acc, &component_of(&1.account_item_id, wanted, &2))
-      end)
-    end
-  end
-
-  defp component_of(id, wanted, acc) do
-    cond do
-      not MapSet.member?(wanted, id) -> acc
-      Map.has_key?(acc, id) -> acc
-      true -> put_component(id, acc)
-    end
+  def currency_components(rows) do
+    rows
+    |> Enum.map(& &1.account_item_id)
+    |> Enum.uniq()
+    |> Enum.reduce(%{}, &put_component/2)
   end
 
   defp put_component(id, acc) do
-    case Store.get_account_item(id) do
-      {:ok, entry} ->
-        with {:ok, {currency, amount}} <- currency_component(id, entry),
-             false <- prerequisite_gated?(entry) do
-          Map.put(acc, id, %{currency_id: currency, amount: amount})
-        else
-          _ordinary_ambiguous_or_gated -> acc
-        end
-
-      :error ->
-        acc
+    with {:ok, entry} <- Store.get_account_item(id),
+         {:ok, {currency, amount}} <- currency_component(id, entry),
+         false <- prerequisite_gated?(entry) do
+      Map.put(acc, id, %{currency_id: currency, amount: amount})
+    else
+      _ordinary_ambiguous_or_gated -> acc
     end
   end
 

@@ -19,7 +19,8 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   The pending items are sent here because this is where the client can claim them: it
   draws the account's pending list at character select, and names a row by its transaction
   id when it claims one (`ClientPendingAccountItemClaim`). Nothing is claimed, credited or
-  deleted here; the list is read and sent as it is.
+  deleted here; the list is read and sent as it is, the 100 oldest items at most (the next ones
+  follow at a later character list, when some of these are claimed).
 
   This matches NexusForever's CharacterListManager. ServerPremiumRewards
   (ServerRewardPropertySet) is not sent here: NexusForever sends it after the
@@ -58,6 +59,8 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   # (CharacterCreation.tbl entitlementIdRequired: Chua Warrior 61, Aurin Engineer 62). Without
   # the entitlement the client shows the yellow 'must be purchased first' banner on the class.
   @combination_entitlements [61, 62]
+  # The most pending items one character list sends.
+  @pending_items 100
 
   @doc """
   The entitlements a Signature account holds beyond its slots: the race and class combinations
@@ -121,7 +124,7 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
   # The pending items message, or nothing when the account has none.
   defp pending_items_packet(account_id) do
-    case BezgelorDb.AccountItems.pending(account_id) do
+    case BezgelorDb.AccountItems.pending(account_id, limit: @pending_items) do
       [] ->
         []
 

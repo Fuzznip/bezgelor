@@ -177,6 +177,18 @@ defmodule BezgelorDb.AccountLayerTest do
       assert AccountCurrencies.transactions(account.id) == []
     end
 
+    test "pending reads the oldest items first, and only as many as asked", %{account: account} do
+      ids =
+        for n <- 1..3 do
+          {:ok, row} = AccountItems.add_pending(account.id, 300, transaction_id: "t-#{n}")
+          row.id
+        end
+
+      assert Enum.map(AccountItems.pending(account.id), & &1.id) == ids
+      assert Enum.map(AccountItems.pending(account.id, limit: 2), & &1.id) == Enum.take(ids, 2)
+      assert Enum.map(AccountItems.pending(account.id, limit: 9), & &1.id) == ids
+    end
+
     test "get_pending finds one row by its transaction id", %{account: account} do
       {:ok, pending} = AccountItems.add_pending(account.id, 300, transaction_id: "t-1")
 

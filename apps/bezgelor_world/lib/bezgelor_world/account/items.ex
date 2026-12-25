@@ -191,10 +191,11 @@ defmodule BezgelorWorld.Account.Items do
 
   A pending row that is pure currency becomes that currency, not an inventory row: the client
   never shows a row that grants account currency (`AccountItemLib.GetAccountItems` skips it), so
-  an inventory row would be a claim the player cannot see or take. The rule is the catalog's,
-  `BezgelorWorld.Storefront.catalog_currency_components/1`, the same one the login's conversion
-  uses: the row is removed, the currency credited and the client gets the removal, the grant and
-  the result, in one database transaction (`BezgelorDb.AccountItems.claim_pending_currency/3`).
+  an inventory row would be a claim the player cannot see or take. The AccountItem table's row
+  decides (`BezgelorWorld.Storefront.currency_components/1`), as for the login's conversion: the
+  row is removed and the currency credited in one database transaction
+  (`BezgelorDb.AccountItems.claim_pending_currency/3`), and the client gets the removal, the grant
+  and the result.
   A refused credit (a currency at its maximum) keeps the pending row and answers GenericFail.
 
   Every other row - an ordinary item, or one that is also gated by a prerequisite - takes the
@@ -210,7 +211,7 @@ defmodule BezgelorWorld.Account.Items do
         {[result(@op_claim_pending, @already_claimed)], []}
 
       row ->
-        case Map.fetch(Storefront.catalog_currency_components([row]), row.account_item_id) do
+        case Map.fetch(Storefront.currency_components([row]), row.account_item_id) do
           {:ok, %{currency_id: currency_id, amount: amount}} ->
             claim_currency(ctx, transaction_id, currency_id, amount, row.account_item_id)
 
