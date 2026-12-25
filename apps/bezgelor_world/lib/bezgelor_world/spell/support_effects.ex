@@ -23,7 +23,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       listed for a player instead, whose client flies it: when the player casts it on itself, or a
       non-player unit does that is not hostile to the player or whose spell does no damage, one row
       per cast (`lifts_player?/5`). Snow Blast's kind 12 row, a throw away from its caster, is
-      listed the same way.
+      listed the same way. A kind 4 row of `@thrown_away`, a throw away from the caster too, is
+      listed for a player when the caster is not a player.
     * ProxyRandomExclusive (96): casts one of up to five spells (dataBits00,
       02, 04, ...), each with a weight (01, 03, 05, ...): the Spellslinger's
       auto-attack picks Pistol Shot 1 or 2 at 50/50.
@@ -82,6 +83,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_forced_move 0x03
   @snow_blast 83_902
   @land_mine 39_279
+  # Spells whose kind 4 row the player's client flies: Land Mine Proximity, and the Knockback of the Nursery's Crumbling
+  # Floor (`Scripts.CrumblingFloor`).
+  @thrown_away [@land_mine, 70_394]
   # A ForcedMove shorter than this is a hop the client makes itself (`forced_move_action/8`).
   @hop 5.0
   # The damage types of Spell.Caster (@damage_types, @effect_transference, @effect_distributed_damage):
@@ -589,14 +593,17 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
   # The kind 4 row of Land Mine Proximity (the mines of the Volatile Field, `Zone.Hazards`): away from the mine, up an
   # arc of 18 m over 2.25 s. A retail recording shows the player thrown up by it, foe of the mine or not
-  # (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1196); the client flies it. Any other kind 4 row is moved as before.
+  # (https://www.youtube.com/watch?v=hT6By_uK4Sc&t=1196); the client flies it. So it does the
+  # Knockback of the Crumbling Floor above the Nursery, for who stands under the floor (25 m in 0.5 s, read from its row;
+  # no recording shows somebody there). Any other kind 4 row is moved as before.
   defp lifts_player?(
          %{dataBits00: 4},
          %{unit: %{type: :player}},
-         %{id: @land_mine},
+         %{id: id},
          %{type: caster},
          _targets
-       ),
+       )
+       when id in @thrown_away,
        do: caster != :player
 
   defp lifts_player?(_effect, _t, _spell4, _caster_unit, _targets), do: false
@@ -688,7 +695,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       not Faction.friendly_to_all_faction?(Map.get(unit, :faction))
   end
 
-  defp client_flown?(%{entry: %{effectType: @effect_forced_move, spellId: @land_mine}}), do: true
+  defp client_flown?(%{entry: %{effectType: @effect_forced_move, spellId: id}}) when id in @thrown_away, do: true
 
   defp client_flown?(%{entry: %{effectType: @effect_forced_move, dataBits00: kind}}),
     do: kind in @client_flown
