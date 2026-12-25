@@ -6666,10 +6666,15 @@
             25739,
             77128,
             34372,
-            70075
+            70075,
+            18309,
+            18310,
+            18311,
+            55309,
+            77319
           ],
           "issue": "#2911",
-          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. Only tier texts 506206, 491672, 506197, 506198, 491707 and 508353 link the abilities to these spells."
+          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. The four hits of Relentless Strikes (18309, 18310, 18311, 55309) cast the counter (77319) of its Tier 8 Kinetic Boost. Only tier texts 506206, 491672, 506197, 506198, 491707, 508353 and 509188 link the abilities to these spells."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

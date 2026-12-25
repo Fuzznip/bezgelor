@@ -212,6 +212,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       Jolt executes, hit or not (`on_finish_self/1`): Atomic Surge's Threaten (57616) is a caster-aimed
       Proxy of its own, and the Threatens that need a hit say so ("Landing a hit grants", 530912).
 
+    * Tier 8 Relentless Strikes (Spell4Base 18309 and its combo's later hits 18310, 18311 and 55309;
+      Warrior, issue 2911): text 509188 says "Every third use of `$(spell=32078)` grants Kinetic Boost
+      for `$(eff=132539.durationMS)`s", a row of 55534. "Relentless Strikes - Counter - T8" (77319)
+      counts the uses: a mark of 3 s, two stacks at most, whose own Proxy casts 55534 while the caster
+      has two and is in combat (Prerequisite 36077), and 55534 takes the marks off. No row casts 77319.
+      Cast on the caster when a hit of the combo executes.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -240,8 +247,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25538 => [35967]
   }
 
-  # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike and
-  # Void Pact:
+  # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike,
+  # Void Pact and Relentless Strikes:
   # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     20_325 => [{5, 79_822}],
@@ -251,7 +258,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     52_215 => [{9, 70_264}],
     26_010 => [{5, 70_508}],
     25_739 => [{5, 77_128}],
-    34_372 => [{5, 70_075}]
+    34_372 => [{5, 70_075}],
+    # Relentless Strikes' four hits (moduledoc): the counter of its uses.
+    18_309 => [{9, 77_319}],
+    18_310 => [{9, 77_319}],
+    18_311 => [{9, 77_319}],
+    55_309 => [{9, 77_319}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
