@@ -517,7 +517,8 @@ Within each area the most gameplay-relevant entries come first.
   now instant" at 3 Psi Points, Mortar Strike tier 5 "Next Mortar Strike is free" and the Esper AMP
   57747's Empower, each with its On Start or AMP proc row enabled in `spell/procs.ex` and its rank
   gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts 5 s or until
-  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). The Medic's Running on Empty (AMP 654) runs its five rows
+  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). Thresher's Tier 4 cost buff runs too ("Thresher
+  halves the Volatility cost", below). The Medic's Running on Empty (AMP 654) runs its five rows
   (the Actuator costs of Shield Surge, Crisis Wave and Rejuvenator, and the 5 s cooldowns of the first
   two) while Actuators are at 0 (prerequisite 38658); its proc on trigger 103 starts them when a paid
   cost or Recharge takes the last Actuator. Nano Field's and Barrier's rows keep their own handling; Barrier's
@@ -871,6 +872,16 @@ Within each area the most gameplay-relevant entries come first.
   cooldowns that start later run in full. Where: `Spell.DesignedLinks.on_finish/1`. Status: client (the spell, amount,
   groups and text), designed (the link, its tier and its moment; the tier is the one player report 2022 names), not
   checked in a client.
+- **Thresher halves the Volatility cost of the next Threshers from Tier 4** (2026-12-25, issues 990 and 2911). Text
+  491714: "Applies a buff that decreases" Thresher's "Volatility cost by" the share of Spell4 70549 "for" the duration of
+  row 179296, 5 s. 70549 is "Engineer - Thresher - T4 Cost Mod", that one ModifySpell row on its caster:
+  Spell4Modification 433 halves the first innate cost of spell group 495 (Thresher's ranks and their damage spells,
+  which cost nothing), not below 1. No client row casts 70549. The server casts it on the caster each time Thresher
+  executes, whether it hits or not, from tier index 5 (Tier 4) up. So the first Thresher costs 50 and gives the buff, and
+  each one within 5 s of the last costs 25 and renews it; its stack group (1513) holds one. Where:
+  `Spell.DesignedLinks.on_finish/1`, `Spell.SpellModification`. Status: client (the spell, amount, group, duration and
+  text), designed (the link, its moment and that a miss counts; the tier is the one the spell's name gives), not checked
+  in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
