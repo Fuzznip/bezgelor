@@ -1530,7 +1530,8 @@ Within each area the most gameplay-relevant entries come first.
   a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
-  (70634), and the Spellslinger's critical-hit row (69704)**, on world
+  (70634), the Esper's Pyrokinetic Flame row (75261), and the
+  Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
   The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
@@ -1567,8 +1568,15 @@ Within each area the most gameplay-relevant entries come first.
   Other Engineer and Medic startup rows stay disabled.
   Stalker row 179699 checks that Decimate is slotted when the Stalker
   deflects. It resets Decimate's cooldown at most once every three seconds
-  (build 16042 tooltip 451641 and effects 179699 and 231551). Esper 75261
-  is not cast. The Spellslinger's
+  (build 16042 tooltip 451641 and effects 179699 and 231551). The Esper's
+  75261 is cast for its trigger-87 row (205153) only (2026-12-24, GitHub
+  #2911): it gives "Pyrokinetic Flame is now instant" (78231) when a vital
+  changes at 3 or more Psi Points while Pyrokinetic Flame is on the action
+  set (holder condition 36657, which is also the persistence of the buff's
+  ModifySpell row 205149). Its row on trigger 206 (194025, "Incapacitate -
+  Proc Blind") and its two on trigger 11 (200694 and 201501, which take off
+  markers that `spell/standing_still.ex` keeps with the cast) do not fire;
+  its Proxy row casts 29461, whose procs have no listener. The Spellslinger's
   69704 is cast for its trigger-145 row (175756) only (2026-12-08, reports
   1354, 1469, 1588, 1635: "Flame Burst never becomes usable after a crit"): it
   gives Flame Burst's Crit Fluff 69706 (5 s), which the ability's cast
