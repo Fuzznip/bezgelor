@@ -933,6 +933,19 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
     assert [{_, [2, _]}] = Map.to_list(stored_garden(rid))
   end
 
+  test "what a plug's script keeps of the plot stays when a garden goes, and what is sown there does not", %{owner: owner, state: state} do
+    {state, key, pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    state = put_plug(state, key, 8, 6)
+    sow(pid, state.session_data.entity_guid, hd(nodes(key)), 3)
+    :sys.replace_state(pid, &HousingPlugs.keep(&1, "#{@mining_plot}:pumera", [3, 0]))
+    assert map_size(stored_garden(rid)) == 2
+
+    Commands.run(["unplug", "#{@mining_plot}"], state)
+    wait_until(fn -> nodes(key) == [] end, 3_000)
+    assert stored_garden(rid) == %{"#{@mining_plot}:pumera" => [3, 0]}
+  end
+
   test "a garden of another tier keeps what is sown, with one growth timer a plant", %{owner: owner, state: state} do
     {state, key, pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id

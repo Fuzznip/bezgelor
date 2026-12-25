@@ -535,12 +535,17 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     wait_until(fn -> Enum.map([matriarch, cub, ward, lure], count) == [1, 5, 1, 0] end, 5_000)
 
     # All of it goes with the plug.
-    unplug(home)
+    {_, state} = unplug(home)
 
     wait_until(
       fn -> Enum.map([matriarch, cub, meat, ward, lure], count) == [0, 0, 0, 0, 0] end,
       6_000
     )
+
+    # Her meals are kept without the plug, and her cubs are there when it is placed again.
+    assert %{"2:pumera" => [5, 0]} = Db.load(rid).garden
+    Commands.run(["plug", "#{home.plot}", "538", "2"], state)
+    wait_until(fn -> {count.(matriarch), count.(cub)} == {1, 5} end, 8_000)
   end
 
   test "the Bot Workshop: a reprogrammed construct follows its player, a botched one attacks, one at a time; the disguise",
@@ -565,6 +570,15 @@ defmodule BezgelorWorld.Housing.PlugSceneryFlowTest do
     answer(home, node(home, station), 0)
     wait_until(fn -> count.(hostile) == 1 end, 4_000)
     [%{entity: %{guid: foe}}] = units(home, hostile)
+
+    # It is brought out as often as its player likes: its death gives neither loot nor experience.
+    wait_until(
+      fn ->
+        flags = Instance.get_creature(home.key, foe)[:script_flags] || %{}
+        flags[:no_loot] == true and flags[:no_experience] == true
+      end,
+      2_000
+    )
 
     wait_until(
       fn -> Instance.get_creature(home.key, foe).ai.target_guid == home.player end,

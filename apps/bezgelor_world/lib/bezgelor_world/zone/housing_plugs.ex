@@ -111,11 +111,12 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   @doc """
   Plot `index` had the plug `old` and may have another now: what was sown on it goes with a garden that is
   gone. A garden that takes another garden's place (a higher tier) keeps the plants: every tier has the same ground.
+  What a plug's script keeps of the plot (`keep/3`, as the pumera den's meals) is not sown, and stays.
   """
   @spec replanted(map(), non_neg_integer(), non_neg_integer()) :: map()
   def replanted(%{housing: %{residence: r}} = state, index, old) do
     plug = r.plots[index].plug_item_id
-    {sown, kept} = Map.split_with(r.garden || %{}, fn {key, _} -> String.starts_with?(key, "#{index}:") end)
+    {sown, kept} = Map.split_with(r.garden || %{}, fn {key, _} -> sown_on?(key, index) end)
 
     if sown == %{} or plug == old or (garden?(plug) and garden?(old)),
       do: state,
@@ -123,6 +124,9 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   end
 
   defp garden?(plug), do: match?({:garden, _tier}, Plugs.harvest(plug))
+
+  # A sowing's key is "plot:slot" (`garden_key/1`), what a script keeps is "plot:name".
+  defp sown_on?(key, index), do: Regex.match?(~r/\A#{index}:\d+\z/, key)
 
   @doc """
   Bring the zone's nodes in line with the plots: nodes of plugs that are gone,
