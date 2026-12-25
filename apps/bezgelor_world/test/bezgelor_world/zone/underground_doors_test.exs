@@ -14,7 +14,7 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorWorld.ObjectiveTeleports
+  alias BezgelorWorld.{Faction, ObjectiveTeleports}
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.{Instance, PortalPads}
 
@@ -73,6 +73,14 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     })
   end
 
+  # Enemies stand round the canyon's way into Drybore Hollow: a player kills them first, or dies while the door's cast runs.
+  defp clear_the_way(zone, guid, at, faction) do
+    for %{spawn_def: %{faction1: side}, entity: unit} <-
+          Instance.creatures_in_range(zone, at, 40.0, true),
+        is_integer(side) and Faction.disposition(side, faction) == :hostile,
+        do: damage(zone, unit.guid, guid, unit.health * 10)
+  end
+
   # ClientActivateUnitCast, until the player is moved. A ClientSideInteraction prompt, if the door's spell has one, is
   # answered yes; the casts of creatures near the door start with the same packet, and an answer to one of theirs is void.
   defp use_door(zone, guid, unit, creature) do
@@ -125,12 +133,12 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
             id: id,
             position: at,
             character: [level: 50, faction_id: faction],
-            # (enemies stand round the canyon's way into Drybore Hollow)
-            health: 100_000_000
+            health: 100_000
           )
 
         collect_packets(200)
 
+        clear_the_way(zone, guid, at, faction)
         units = creatures_of(zone, creature, at, 3.0)
         assert units != [], "no unit #{creature} at #{inspect(at)}"
 
