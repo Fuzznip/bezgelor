@@ -17371,7 +17371,10 @@ code); only the choices below are designed.
 - **Microchips do not exist in this client** (CraftingLib marks them
   deprecated); the item message's Microchips array carries the five stat
   multipliers as float32 (the client's item construction defaults missing
-  entries to 1.0 and passes the array to its stat calculation). Where:
+  entries to 1.0 and passes the array to its stat calculation). The chosen
+  properties go out as the property id plus one, as the client sends them in
+  its craft request and as its stat calculation reads them, with the top byte
+  of RandomCircuitData at 1: below 1 the client clears the other bytes. Where:
   `Packets.World.NetworkItem.circuit_fields/1`. Status: derived from the
   decompiled item code; client check (the crafted item's tooltip).
 - **No credits are charged for a circuit craft** (the client shows a cost
