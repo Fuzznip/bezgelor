@@ -627,11 +627,21 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     case state.zone_creatures.creatures[guid] do
       %{spawn_def: %{respawn_time_ms: 0}} ->
-        Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &unload(&2, &1, effect))
+        detach_creature(state, guid, effect)
 
       _ ->
         state
     end
+  end
+
+  @doc "Load the scripts of the units added to a running zone, once all the new units are present."
+  def attach_creatures(state, guids, effect) do
+    Enum.reduce(guids, state, fn guid, state ->
+      case state.zone_creatures.creatures[guid] do
+        %{entity: %{creature_id: id}} -> attach_creature(state, guid, id, effect)
+        nil -> state
+      end
+    end)
   end
 
   defp attach_creature(state, guid, creature_id, effect) do
@@ -643,6 +653,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       |> load(key, :creature, module, args, guid, effect)
       |> fire(key, :on_add_to_map, [], effect)
     end)
+  end
+
+  @doc "Unload a departing creature's scripts, including their timers, while its owner is still present."
+  def detach_creature(state, guid, effect) do
+    Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &unload(&2, &1, effect))
   end
 
   # -- quests and spells ---------------------------------------------------------------
@@ -3173,8 +3188,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
       # A player seated in the unit gets down before it goes (Instance `release_riders/2`).
       state = effect.(state, {:release_riders, guid})
 
-      state =
-        Enum.reduce(Scripts.creature_keys(scripts(state), guid), state, &unload(&2, &1, effect))
+      state = detach_creature(state, guid, effect)
 
       state =
         if view, do: fire_type(state, :map, :on_remove_from_map, [view], effect), else: state
