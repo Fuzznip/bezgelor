@@ -26,7 +26,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
   nodes by `sync/1`: the Crafting Kiosk's and the BBQ Pit's crafting stations,
   near which the client offers its crafting windows and the server's craft
   check (`BezgelorWorld.Crafting`) accepts them, the Wishing Well, the Vending
-  Machine's vendor, the Storage Unit's bank and the Training Grounds' dummy.
+  Machine's vendor, the Storage Unit's bank, the Training Grounds' dummy, the Far-Trader
+  and the Datascape portal, which is walked into (`Zone.PortalPads`).
 
   ## Decay
 
@@ -49,7 +50,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   alias BezgelorData.Housing, as: Data
   alias BezgelorWorld.Housing.{PlugChallenges, Plugs, Residence, Rules}
-  alias BezgelorWorld.Zone.{Creatures, Lifts, Platforms, ScriptHooks, VisibilityGates}
+  alias BezgelorWorld.Zone.{Creatures, Lifts, Platforms, PortalPads, ScriptHooks, VisibilityGates}
 
   require Logger
 
@@ -125,7 +126,7 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
     state =
       if removed == [] and added == [],
         do: state,
-        else: state |> Lifts.refresh() |> Platforms.refresh(System.monotonic_time(:millisecond)) |> refresh_gates()
+        else: state |> Lifts.refresh() |> Platforms.refresh(System.monotonic_time(:millisecond)) |> refresh_gates() |> refresh_pads()
 
     sync_challenge_plots(state)
   end
@@ -145,6 +146,9 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
     Map.merge(state, %{visibility_gates: gates, checklist_gates: checklist})
   end
+
+  # The portals that are walked into (the Datascape Raid Portal's): the zone indexed its own before the plug's came.
+  defp refresh_pads(state), do: Map.put(state, :portal_pads, PortalPads.index(state.zone_creatures))
 
   # plot index => plug id of the plots that should have nodes (or a prop unit) now.
   defp wanted(r, now) do

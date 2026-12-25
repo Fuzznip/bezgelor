@@ -16262,6 +16262,14 @@ are not listed.
   eleven without both animations are switched too, which their models may not show. Where:
   `Housing.Props.used_as/1`, `Zone.HousingProps`. Status: designed; a sofa (168), a lamp (67),
   a gate (837) and a cage (1469) used in a client, the others not.
+- **The seven mailbox decor (476 to 480, 809, 1446) are mailboxes.** Their unit is created as a
+  MailBox bound to the decor, as a seat's is, so that mail is read, sent and taken at it as at any
+  mailbox of the world. Basis: derived. Their creatures (Creature2 35185, 35188 to 35191,
+  "... Mailbox - Housing Active Prop") have CreationTypeEnum 12, MailBox, and so are the 101
+  captured mailboxes, nearly all of them bound to a prop of the map. There is no capture of a
+  home's decor. A visitor may use it as the owner does (designed: the world's mailboxes are for
+  everyone, and each player sees their own mail). Where: `Housing.Props.used_as/1`,
+  `Zone.HousingProps`. Status: derived.
 - **The exit teleporter is Creature2 6153 "Exit Teleporter", activated like any
   unit with the Activate spell (Spell4 1817), standing at WorldLocation2 20537**
   in every residence. Basis: the client table names the creature and its
@@ -16376,6 +16384,26 @@ are not listed.
   `Housing.Plugs.prop_units/2`, `prop_unit_spawns/6`, `Zone.HousingPlugs.sync/1`. Status: reference
   (which units, their places to the metre); designed (the rest); used in a client, but for the
   turret's lines.
+- **The Arcterra Far-Trader (plug 550) has its trader**: Far-Trader Nanami (Creature2 72975, "1x2
+  Arcterra Specialties - Housing - Limited Decor Vendor") and Nanami's Kurg (72976, "1x1 - Arcterra
+  Far-Trader - Housing - Flavor NPC"). Their places are those of the client's own pictures of the
+  plug (HousingPlugItem `screenshotSprite00` and `02`), worked out from the props seen around them:
+  Nanami on her counter behind the wares, to about half a metre, and the Kurg on the snow beside the
+  cave, to about a metre. **Chosen:** the way the Kurg faces, which the picture does not tell (toward
+  the stall). Her stock is the general one of `vendor_stock.json` (guess): bags, not the limited
+  decor her row speaks of, which no source lists. Where: `Housing.Plugs.prop_units/2`. Status:
+  reference (the units, their places); designed (the facing); guess (the stock).
+- **The Datascape Raid Portal (plug 118) leads into the raid**: the portal is Creature2 51185
+  ("Housing - Datascape - Entrance"), whose InstancePortal row 83 "Entrance to Datascape" asks for
+  level 50, and the plug's text says it "will teleport you and your buddies directly to Datascape!".
+  The row is of type 0, which the client offers no click for, so it is walked into, as Stormtalon's
+  Lair In is. **Chosen:** its place, the middle of the platform the cell draws; the trigger, 3 m
+  round it, the raised disc there (a player jumps onto the platform's rim, 2.4 m up, so that nobody
+  who walks past it is taken along); straight in without the game mode dialog, as the raid's portal
+  in Western Grimvault; that visitors may use it as the owner does. Leaving the raid brings the player
+  to the place in the open world they went to the home from, as every instance does, not back to the
+  home. Where: `instances/datascape.json`, `Housing.Plugs.prop_units/2`, `Zone.HousingPlugs.sync/1`
+  (`Zone.PortalPads`). Status: derived (the portal, its destination and level); designed (the rest).
 - **The Firework Launcher (plug 159)** (#1020): The Launcher (Creature2 56345) at the lever and its five
   Launchers (56337 to 56340, 56343) on the cell's five groups of flares. **Chosen:** which launcher stands
   on which flares; the show, 25 s (the lever's cooldown and lasting effect, reference): the housing sky's

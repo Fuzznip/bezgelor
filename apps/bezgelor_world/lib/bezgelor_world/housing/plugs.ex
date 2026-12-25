@@ -68,6 +68,13 @@ defmodule BezgelorWorld.Housing.Plugs do
       (`BezgelorWorld.Scripts.Housing.FerrisWheel`) and its twelve cars 41286
       (`Zone.Platforms`).
     * **The Rocket Platform** (548): its elevator 72936 (`Zone.Lifts`).
+    * **The Arcterra Far-Trader** (550): Far-Trader Nanami 72975 on her
+      counter, a vendor with her own stock (`vendor_stock.json`), and
+      Nanami's Kurg 72976 beside the cave.
+    * **The Datascape Raid Portal** (118): the portal 51185 on the middle of
+      the teleporter's platform. It is walked into (`Zone.PortalPads`) and
+      leads into the raid as the portal in Western Grimvault does
+      (`instances/datascape.json`).
     * **The Containment Unit** (525): the unit 66057, its Trapped Spirits 66058
       and the four captured spirits
       (`BezgelorWorld.Scripts.Housing.ContainmentUnit`).
@@ -235,6 +242,42 @@ defmodule BezgelorWorld.Housing.Plugs do
         yaw: 0.0,
         entity_type: 0,
         display_info: 21_555
+      }
+    ],
+    # Arcterra Far-Trader: Nanami behind the wares on her counter (prp_ice_chunk_whitevale_001, 1.89 m up there) and
+    # her saddled Kurg on the snow by the cave, both where the client's own pictures of the plug show them
+    # (Icon_Housing1x1_3443_Arcterra_FarTrader_03 and _01), placed by the props around them to about half a metre
+    # and, for the Kurg, a metre. The pictures do not tell which way the Kurg faces: toward the stall (designed).
+    3443 => [
+      %{
+        kind: :vendor,
+        creature_id: 72_975,
+        offset: {-4.7, 1.89, -5.4},
+        yaw: 0.0,
+        entity_type: 0,
+        display_info: 21_811,
+        spawn: %{keep_height: true}
+      },
+      %{
+        kind: :far_trader_kurg,
+        creature_id: 72_976,
+        offset: {7.5, 0.5, -10.0},
+        yaw: 1.9,
+        entity_type: 10,
+        display_info: 21_763
+      }
+    ],
+    # Datascape Raid Portal: "Housing - Datascape - Entrance" on the middle of prp_floor_pod_teleport_002, 4.1 m up;
+    # its rim is 2.4 m up, a jump. The cell draws the light. Its own display (24312) is the invisible man.
+    1526 => [
+      %{
+        kind: :portal,
+        creature_id: 51_185,
+        offset: {-0.1, 4.1, 0.4},
+        yaw: 0.0,
+        entity_type: 14,
+        display_info: 24_312,
+        spawn: %{keep_height: true}
       }
     ],
     # Storage Unit: the Private Storage at the right edge of the closed round vault's door (recorded at
