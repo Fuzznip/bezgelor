@@ -24,7 +24,8 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
 
   **Designed** (docs/design/designed-values.md, "Wishing Well"): a wish brings one of its three outcomes, the
   first two 40% each and the last 20% (`outcome/2`); one wish a day for each character (`Housing.Wishes`);
-  the bar goes once a wish is made, or with the plug. Love: the Skug follows the player while they stay in the residence, or a
+  the bar goes once a wish is made, or with the plug, and the well says what its buttons are for as it shows it.
+  Love: the Skug follows the player while they stay in the residence, or a
   letter (the Old Flame's is the 20%). Fame: the Fan's letter, a Groupie who follows for three minutes and
   says a line every 20 s, or the Stalker (20%), who comes at the player at their level for two minutes. Riches:
   the Credit Bureau's letter with the 75 copper, a gold pile (1 silver, or 2 silver 50 copper for the large
@@ -88,6 +89,7 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
   @treasure_ms 60_000
   @treasure_distance 1.5
   @refusal "The Wishing Well has granted your wish for today. Come back tomorrow."
+  @invitation "Make a wish: toss a coin for Love, Riches or Fame with the buttons of the bar below."
 
   # Designed: as the Raving Ravenok's trail (`BezgelorWorld.Scripts.RavingRavenok`).
   @follow_ms 500
@@ -122,6 +124,9 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
   @doc "The whisper of a well to a character who has made the day's wish."
   def refusal, do: @refusal
 
+  @doc "The whisper of a well that shows its wish bar."
+  def invitation, do: @invitation
+
   @doc """
   What a wish brings for a roll in [0, 1): the first two of its outcomes below 0.4 and 0.8, the last above.
   Riches' gold pile is the small one below 0.6.
@@ -146,12 +151,20 @@ defmodule BezgelorWorld.Scripts.Housing.WishingWell do
         %{guid: player, character_id: cid},
         %{creature_id: @well, guid: well},
         kind,
-        _ctx
+        ctx
       )
       when kind in [:activate, :plain] do
-    if is_integer(cid) and Wishes.wished?(cid),
-      do: [{:whisper, well, player, @refusal}],
-      else: [{:apply_aura, player, @bar}, PlugUnits.watch_bar(player, @bar, well)]
+    if is_integer(cid) and Wishes.wished?(cid) do
+      [{:whisper, well, player, @refusal}]
+    else
+      # The bar takes the place of the house's own buttons, so the well says that it is there: once, not at each use.
+      told =
+        if Context.has_aura?(ctx, player, @bar),
+          do: [],
+          else: [{:whisper, well, player, @invitation}]
+
+      told ++ [{:apply_aura, player, @bar}, PlugUnits.watch_bar(player, @bar, well)]
+    end
   end
 
   def on_activate(_player, _unit, _kind, _ctx), do: :ok

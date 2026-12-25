@@ -459,20 +459,18 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       {inner, outside} = DuelingArena.gates()[@gate_a]
       {inner, outside} = {node(home, inner).position, node(home, outside).position}
       gate = node(home, @gate_a)
+      stands = fn -> :sys.get_state(home.pid).entities[home.player] end
 
       # Outside there is nothing of the pit.
       go(home, outside)
       look(home)
       assert tracker(home) == %{}
 
-      # In: to the unit in the pit, with the back to the gate.
+      # In: to the unit in the pit, with the back to the gate; moved there, not sent through the loading screen.
       Instance.activate_unit(home.key, home.player, gate.guid)
-
-      assert_receive {:teleport_to, %{world_id: 1229, position: ^inner, rotation: {yaw, _, _}}},
-                     5_000
-
+      assert_receive {:server_carried, ^inner, [yaw: yaw]}, 5_000
       assert_in_delta abs(yaw), :math.pi(), 0.2
-      go(home, inner)
+      assert %{position: ^inner} = stands.()
       look(home)
       assert %{@enter => 1, @start => 0, @duel => 0} = tracker(home)
       assert waiting(home) == {1, 2}
@@ -488,14 +486,34 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       assert tracker(home, friend) == %{}
 
       # Out again.
-      flush_teleports()
-      Process.sleep(1_100)
-      Instance.activate_unit(home.key, home.player, gate.guid)
-      assert_receive {:teleport_to, %{position: ^outside, rotation: {yaw, _, _}}}, 5_000
+      gate_use = fn ->
+        Process.sleep(1_100)
+        Instance.activate_unit(home.key, home.player, gate.guid)
+        assert_receive {:server_carried, to, [yaw: yaw]}, 5_000
+        assert %{position: ^to} = stands.()
+        look(home)
+        {to, yaw}
+      end
+
+      {to, yaw} = gate_use.()
+      assert to == outside
       assert_in_delta yaw, 0.0, 0.2
-      go(home, outside)
-      look(home)
       assert tracker(home) == %{}
+
+      # In the open doorway, which can be walked through, the side the player came from counts, on either side of the
+      # gate's line (a client was put back into the pit from there, 2026-12-25).
+      {{x, y, z}, {gx, _, gz}} = {inner, gate.position}
+
+      for step <- [-0.2, 0.4], {from, other} <- [{inner, outside}, {outside, inner}] do
+        go(home, from)
+        look(home)
+        go(home, {gx + (gx - x) * step, y, gz + (gz - z) * step})
+        look(home)
+        {to, _} = gate_use.()
+        assert to == other, "in the doorway at #{step}, from #{inspect(from)}: to #{inspect(to)}"
+      end
+
+      refute_received {:teleport_to, _}
 
       # The plug goes: so does its event.
       go(home, inner)
@@ -555,9 +573,8 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
       assert tracker(home, friend) == tracker(home)
 
       # Nobody leaves it by a gate.
-      flush_teleports()
       Instance.activate_unit(home.key, home.player, node(home, @gate_b).guid)
-      refute_receive {:teleport_to, _}, 1_500
+      refute_receive {:server_carried, _, _}, 1_500
       assert [_] = duels(home)
       assert fighters.() == [false, false]
 
@@ -643,13 +660,5 @@ defmodule BezgelorWorld.Housing.FestivalCampDuelTest do
     :sys.replace_state(home.pid, fn zone ->
       update_in(zone.scripts.instances[key].state, &%{&1 | rest_until: nil})
     end)
-  end
-
-  defp flush_teleports do
-    receive do
-      {:teleport_to, _} -> flush_teleports()
-    after
-      0 -> :ok
-    end
   end
 end

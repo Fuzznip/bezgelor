@@ -16632,16 +16632,18 @@ are not listed.
   s**. Where: `Scripts.Housing.RefugeeCamp`, `Housing.Plugs` (`@festival_units`). Status: reference (the units, the quest,
   who sees which unit in which step, the lines, the snow that bursts about the freed); guess (the rest); not yet tried in a
   client.
-- **Dueling Arena (plug 356)** (#1020): its gates (Creature2 42282, 42359), the unseen units before and behind them (42313,
-  42361 to 42363), the "Dueling Pit" on the tracker (PublicEvents 379 and 375) and the achievement "Pit Fighter" (4993).
-  **Chosen:** a gate's use takes a player to the unseen unit on its other side, 4 m from the gate, and not one who is in a
-  duel; the pit is the ground between the gates up to the palisade, looked at once a **second**; the gates shut for
-  everybody while two in the pit fight, not in their countdown; both have the achievement, however the duel ended; a time on
-  the tracker that runs out starts again, and the duel goes on; the pause after a duel lasts the 60 s of its text; no reward,
-  no scoreboard and nothing in the event history; of two arenas in one residence the one that somebody is in first has the
-  tracker. Where: `Scripts.Housing.DuelingArena`, `Housing.Plugs` (`@festival_units`), `public_event_definitions.json` (375,
-  379; `scope` "script"). Status: reference (the units, the texts and times, their order, the gates open but for a duel, the
-  achievement at a duel's end: recordings of 2014); guess (the rest); not yet tried in a client.
+- **Dueling Arena (plug 356)** (#1020): its gates (Creature2 42282, 42359), the unseen units before and behind them
+  (42313, 42361 to 42363), the "Dueling Pit" on the tracker (PublicEvents 379 and 375) and the achievement "Pit Fighter"
+  (4993). **Chosen:** a gate's use takes a player to the unseen unit on its other side, 4 m from the gate, without a
+  loading screen, and not one who is in a duel (in the doorway, **17** to **20.5 m** from the middle of the pit, the
+  side they came from counts); the pit is the ground between the gates up to the palisade, looked at once a **second**;
+  the gates shut for everybody while two in the pit fight, not in their countdown; both have the achievement, however
+  the duel ended; a time on the tracker that runs out starts again, and the duel goes on; the pause after a duel lasts
+  the 60 s of its text; no reward, no scoreboard and nothing in the event history; of two arenas in one residence the
+  one that somebody is in first has the tracker. Where: `Scripts.Housing.DuelingArena`, `Housing.Plugs`
+  (`@festival_units`), `public_event_definitions.json` (375, 379; `scope` "script"). Status: reference (the units, the
+  texts and times, their order, the gates open but for a duel, the achievement at a duel's end: recordings of 2014);
+  guess (the rest). The gates and their doorways seen in a client (2026-12-25), the use as it is now and a duel not yet.
 - **The Wishing Well (plug 213) grants a character one wish a day, and each wish brings one of
   three things** (#1020). The client has the well (Creature2 39042, Activate 116, 10 m), its bar
   (Spell4 41219, an ActionBarSet of ActionBarShortcutSet 369: Wish for Love 41210, Riches 41214
@@ -16661,7 +16663,9 @@ are not listed.
   with his threat, a dying line and his line for when he kills the player; the letters use the
   later copies of the client's texts (414915 to 414932). One wish a day for each character at any
   well (the quest day, from the 10:00 UTC reset, kept in memory: a restart allows another); the bar goes once a wish is made, or
-  with the plug;
+  with the plug; as it shows the bar the well says "Make a wish: toss a coin for Love, Riches or Fame with the buttons of
+  the bar below." (once while the bar is up; the bar stands in the place of the house's own buttons and was missed in a
+  client on 2026-12-25);
   a character who has wished is told "The Wishing Well has granted your wish for today. Come back
   tomorrow." by the well and gets no bar; a wish costs nothing. The well unit, a NonPlayer unit
   drawn as the invisible man (21780), stands at eight places around the fountain's centre (its

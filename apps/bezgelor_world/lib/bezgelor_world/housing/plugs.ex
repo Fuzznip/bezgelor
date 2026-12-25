@@ -1236,7 +1236,7 @@ defmodule BezgelorWorld.Housing.Plugs do
       end,
     # Dueling Arena. The gates (A on the cell's -z side, B on the other: our choice), Door units bound to the gates that
     # the cell draws and spawned open; the unseen units, whose places are where a gate takes a player: designed, 4 m from
-    # the gate on either side, clear of the invisible wall in the doorway.
+    # the gate on either side, clear of its doorway.
     1985 =>
       for {kind, creature_id, offset, yaw, prop} <- [
             {:pit_gate, 42_282, {0.5, 0.1, -18.4}, :math.pi(), 2_542_553},

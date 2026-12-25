@@ -1914,6 +1914,37 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
   end
 
   @tag :wishing_well
+  test "the well says what its bar is for, once; the bar stays up when the well is used again before a wish is made", %{
+    owner: owner,
+    state: state
+  } do
+    {_state, key, pid, guid, well} = at_the_well(state, owner)
+    _ = floating_bars(key)
+
+    Instance.activate_unit(key, guid, well, :plain)
+    wait_until(fn -> WishingWell.bar() in auras(pid, guid) end, 3_000)
+    assert floating_bars(key) == [{369, guid}]
+
+    told = fn ->
+      Enum.count(script_log(key), &match?({:whisper, _, ^guid, _}, &1))
+    end
+
+    assert {:whisper, well, guid, WishingWell.invitation()} in script_log(key)
+    assert told.() == 1
+
+    # Again, at the well itself and at another of its places.
+    other = Enum.find(wells(key), &(&1.guid != well)).guid
+
+    for unit <- [well, other] do
+      Instance.activate_unit(key, guid, unit, :plain)
+      Process.sleep(1_000)
+      assert WishingWell.bar() in auras(pid, guid)
+      assert {369, guid} == List.last([{369, guid} | floating_bars(key)])
+      assert told.() == 1
+    end
+  end
+
+  @tag :wishing_well
   test "a wish made elsewhere that day is refused at the bar; Cancel puts the bar away", %{
     owner: owner,
     state: state
