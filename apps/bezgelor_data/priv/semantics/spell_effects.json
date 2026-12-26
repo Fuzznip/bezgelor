@@ -3797,6 +3797,13 @@
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
+          "match": "@base_value_rows",
+          "ids": [86849, 142959, 142961, 142963, 142965, 142967, 142969, 142971, 142973],
+          "issue": "#2911",
+          "reason": "Stim Drone's Boost, Tier 0 to 8: the amount is the row's base value (Assault Power, Support Power and level parameters). Tooltips 324048 and 511251 to 511258 print it for the Maximum Health and for the heal beside it, whose row has the same parameters. The other modifier rows with these parameters are not checked against their tooltips yet."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/property_modifiers.ex",
           "match": "@redundant_morale_category_rows",
           "ids": [126428, 126429, 126430, 126438, 126439, 126440, 126448, 126449, 126450, 126462, 126463, 126464, 126472, 126473, 126474, 126482, 126483, 126484],
           "issue": "#618",

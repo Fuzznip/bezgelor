@@ -4854,6 +4854,15 @@ table or NF data has drop rates) and **to tune**.
   cast is the same. Ours: the amount is taken from the caster when the aura lands and stays for its 12 s, and current
   health is not raised with the maximum. Where: `spell/property_modifiers.ex` `@support_power_rows`. Status: derived
   (amount), designed (when it is read, current health), not checked in a client.
+- **Stim Drone's Boost adds its row's base value to Maximum Health** (2026-12-25, issue 2911). Texts 324048 and 511251
+  to 511258 (Tier 0 to 8) print the row's parameters as the amount ("Increases your Maximum Health by
+  $(eff=86849.input0pct)"), and the same amount for the heal beside it, whose row has the same parameters: 0.19 of
+  Assault Power and of Support Power at Tier 0, 0.03 more a tier up to 0.43, and 16.59 a level. The row's multiplier
+  (dataBits02) is 1.0, no change. Ours: the amount is the client's effect value formula
+  (`DamageCalculator.base_value/3`), as for the heal but without its variance and critical hits, taken when the aura
+  lands and kept for its 10 s. The Boost itself does not raise current health; the heal, 10 ms later, fills up to the
+  raised maximum. When the Boost ends, health above the maximum comes down to it. Where: `spell/property_modifiers.ex`
+  `@base_value_rows`. Status: derived (amount), designed (when it is read, current health), not checked in a client.
 - **Tier 8 Relentless Strikes counts its uses for Kinetic Boost** (2026-12-25, issue 2911). Text 509188 promises
   the boost on the third use of the ability: row 132539 of Spell4 55534 (10 Kinetic Energy every 250 ms for 3 s).
   "Relentless Strikes - Counter - T8" (77319) is a mark of 3 s with two stacks at most (Spell4StackGroup
