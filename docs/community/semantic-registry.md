@@ -115,7 +115,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:107` | id list attribute `@designed_casts` | 19_003, 79_640, 10_594, 34_887, 10_595, 35_581, 10_596, 35_582 ... | #1725 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:127` | id list attribute `@costume_lines` | 10_587, 21_481, 21_445, 10_592, 21_482, 21_464 | #2962 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/abilities.ex:412` | function head with a literal id `defp objective_spell(%{id: 8388})` | 8388 | #1779 |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/checklist_index.ex:313` | function head with a literal id `defp scan_group(709, creature)` | 709 | #3309 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/checklist_index.ex:310` | function head with a literal id `defp scan_group(709, creature)` | 709 | #3309 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:42` | id list attribute `@holiday_expeditions` | 597, 679 | #2734 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:44` | id list attribute `@first_halves` | 213 | #2734 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/content_steps.ex:47` | id list attribute `@expeditions` | 21_216, 21_368, 21_521, 21_522 | #2734 |
@@ -1371,10 +1371,10 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/stormtalons_lair.ex:63` | event objective id in a content script `@obj_lightning_reflexes 2382` | 2382 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/stormtalons_lair.ex:64` | event objective id in a content script `@obj_timer_bonus 3201` | 3201 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/stormtalons_lair.ex:65` | event objective id in a content script `@obj_kill_enemies 5343` | 5343 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:34` | event objective id in a content script `@objective %{0 => 739, 1 => 740}` | 739, 740 | #243 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:37` | event objective id in a content script `2 => %{event: 209, prepare: 766, fight: 767},` | 766, 767 | #243 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:38` | event objective id in a content script `3 => %{event: 210, prepare: 768, fight: 769},` | 768, 769 | #243 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:39` | event objective id in a content script `5 => %{event: 211, prepare: 770, fight: 771}` | 770, 771 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:39` | event objective id in a content script `@objective %{0 => 739, 1 => 740}` | 739, 740 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:42` | event objective id in a content script `2 => %{event: 209, prepare: 766, fight: 767},` | 766, 767 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:43` | event objective id in a content script `3 => %{event: 210, prepare: 768, fight: 769},` | 768, 769 | #243 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/the_slaughterdome.ex:44` | event objective id in a content script `5 => %{event: 211, prepare: 770, fight: 771}` | 770, 771 | #243 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:36` | event objective id in a content script `@start_objective 3250` | 3250 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:545` | event objective id in a content script `extra = if enc == "", do: [{:public_event, :advance, @event, 4669, 1}], else: []` | 4669 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ultimate_protogames.ex:790` | event objective id in a content script `counted_done and room.kills <= done_kills[""] -> for(m <- cfg[""] \|\| [], m != 4669, do: {:public_event, :advance, @event, m, 1})` | 4669 | #242 |

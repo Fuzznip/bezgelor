@@ -325,6 +325,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   defp passed_over?(_objective_id, _event), do: false
 
+  @doc """
+  Whether `creature_id` is a unit of the step's TargetGroup that is fought with the step though its own death does not
+  count for it: Beastlord Renkel's pets (`@sole_kill_units`) and Purifier Mark I (`@last_kill_only`). `matches?/3` is
+  false for their kill, so `BezgelorWorld.Faction.kill_target?/1`, which reads the steps for the units a player fights,
+  asks this too.
+  """
+  @spec fought_without_credit?(map(), non_neg_integer(), [non_neg_integer()] | MapSet.t()) :: boolean()
+  def fought_without_credit?(%{id: id} = objective, creature_id, groups)
+      when is_map_key(@sole_kill_units, id) or is_map_key(@last_kill_only, id) do
+    credited = Map.get(@sole_kill_units, id) || Map.get(@last_kill_only, id)
+    creature_id != credited and Enum.any?([objective.data, objective.target_group], &(&1 in groups))
+  end
+
+  def fought_without_credit?(_objective, _creature_id, _groups), do: false
+
   # -- units used in a set order ------------------------------------------------------
 
   # "Recalibrate the Electric Defense Perimeter Stations in Mistymurk Camp in this order: 4, 2, 5, 1, 3"
