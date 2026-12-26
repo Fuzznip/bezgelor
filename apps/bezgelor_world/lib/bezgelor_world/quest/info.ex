@@ -616,9 +616,10 @@ defmodule BezgelorWorld.Quest.Info do
   end
 
   @doc """
-  Reputation rewarded on completion: `[{faction_id, amount}]`.
+  The reputation amounts in a quest's tables, those of 0 left out: `[{faction_id, amount}]`. A hand-in
+  asks for what `BezgelorWorld.Progress.Reputation.own_side/2` and `with_main_share/2` make of them.
 
-  NexusForever has none (it skips Quest2Reward type 2). The client tables
+  NexusForever gives none (it skips Quest2Reward type 2). The client tables
   give two sources, both used here (designed; docs/design/designed-values.md):
 
     * the quest's own columns `faction2IdRewardReputation00/01`, each worth
@@ -629,6 +630,8 @@ defmodule BezgelorWorld.Quest.Info do
     * Quest2Reward rows of type 2 (Reputation): objectId = faction,
       objectAmount = amount. Where a row and a column name the same faction
       the row's explicit amount wins, so nothing is counted twice.
+
+  Last come the amounts retail gave that no table has (`unlisted_reputations/1`).
   """
   @spec reward_reputations(t()) :: [{non_neg_integer(), non_neg_integer()}]
   def reward_reputations(info) do
@@ -652,7 +655,24 @@ defmodule BezgelorWorld.Quest.Info do
     (Enum.reject(from_columns, fn {faction, _} -> Map.has_key?(rows, faction) end) ++
        Enum.sort(from_rows))
     |> Enum.reject(fn {_faction, amount} -> amount <= 0 end)
+    |> Kernel.++(unlisted_reputations(Map.get(info, :id)))
   end
+
+  # "The Deathbringer's Sword" (6424, GitHub #3312): its hand-in showed "+32000 Wilderrun - Torine Sisterhood
+  # Aggressive Rep" (Faction2 1240) after the quest's other lines, in a 2016 recording. The reward pane does not name it.
+  @unlisted_reputations %{6424 => [{1240, 32_000}]}
+
+  @doc """
+  The reputations a hand-in of `quest_id` gave on the retail servers that neither the client's tables nor its reward
+  pane have, `[{faction_id, amount}]`; seen in a recording (docs/design/designed-values.md, "The Torine after The
+  Deathbringer's Sword").
+  """
+  @spec unlisted_reputations(non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
+  def unlisted_reputations(quest_id), do: Map.get(@unlisted_reputations, quest_id, [])
+
+  @doc "Every quest with such a reputation (`unlisted_reputations/1`), `%{quest id => [{faction_id, amount}]}`."
+  @spec unlisted_reputations() :: %{non_neg_integer() => [{non_neg_integer(), pos_integer()}]}
+  def unlisted_reputations, do: @unlisted_reputations
 
   defp default_reputation(_info, override) when is_number(override) and override > 0,
     do: trunc(override)
