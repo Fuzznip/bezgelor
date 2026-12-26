@@ -157,12 +157,14 @@ defmodule BezgelorWorld.Quest.OpeningDoorsTest do
         end
 
         {x, y, z} = position(marker)
-        assert check.({x + 80.0, y, z})[objective].status == :active
+        assert check.({x + 130.0, y, z})[objective].status == :active
         assert check.({x, y - 40.0, z})[objective].status == :active
         assert check.(position(marker))[next].status == :active
         # Running past on the floor beside the walkway, and where the last fight before it ends.
         assert check.({x + 8.0, y - 3.0, z})[next].status == :active
         assert check.({x + 45.0, y - 1.7, z + 19.0})[next].status == :active
+        # As far as the pad that the second cube lights is from it.
+        assert check.({x + 111.0, y - 3.0, z})[next].status == :active
       end
 
       assert PlayerCache.datacubes(id) == found

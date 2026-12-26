@@ -123,8 +123,8 @@ defmodule BezgelorWorld.Scripts.OpeningDoors do
   @talk_range 6.0
   @cube_range 6.0
   # A cube the character has read already: anywhere in its room. The second one's step opens with
-  # the last elemental boss, 49 m from it.
-  @known_cube_range 60.0
+  # the last elemental boss, whose fight counts up to 68 m from it, and the pad it lights is 111 m away.
+  @known_cube_range 115.0
   @known_cube_height 15.0
 
   @definition %{

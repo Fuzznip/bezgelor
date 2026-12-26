@@ -13265,8 +13265,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   The Security Avatar stays at 38796. The 6 m approach, talk and cube ranges and 5 m console range allow
   for the distance between the direction markers and the placed props. Guide and avatar placements are inferred.
   A datacube the character has read before (the client offers no click on it) counts once its step is active and
-  the player is in its room: within 60 m across and 15 m in height. Our choice; the last elemental boss before the
-  second cube falls 49 m from it. Status: designed (#3608).
+  the player is in its room: within 115 m across and 15 m in height. Our choice; the last elemental boss before the
+  second cube falls 49 m from its marker, that fight counts up to 68 m from it, and the pad it lights is 111 m away. Status: designed (#3608).
   At the [Core Control entrance](https://youtu.be/MSWLPg2AsX8?t=482) Drusera rises into view. The script
   requests her default birth sequence within an estimated 15 m of 38772, before the 6 m conversation trigger.
   The three recorded Drusera interactions use voiced lines 505657, 505467 and 505692. The avatar taunts
@@ -13317,8 +13317,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   aisle during combat while keeping both side room centers outside the encounter. The Primal Lab cube
   (1754) enables the chamber pad for this player. Each discovery replaces its undiscovered model for the
   reader only (datacubes 573–575). The client no longer offers the datacube action after discovery.
-  On a repeat run, reaching the matching cube within 6 m while its step is active counts as reading
-  it again. The [first](https://youtu.be/MSWLPg2AsX8?t=735) and
+  On a repeat run, being in the matching cube's room (115 m across, see above) while its step is active
+  counts as reading it again. The [first](https://youtu.be/MSWLPg2AsX8?t=735) and
   [second](https://youtu.be/MSWLPg2AsX8?t=1289) cubes float above matching pedestals. Both variants use
   the top of model 5337 or 5336 as the origin, 2.996 m above its base. The cube model adds the hover gap.
   The discover step (15939 for Dominion 8870, 15936 for Exiles 8869) waits for escape because the 300 m marker already
