@@ -19062,6 +19062,11 @@ schematics (their cost in credits is not charged).
   set debuffs may land on the wearer. Where: `item_properties.ex`
   `set_bonuses/1`, `equipment_refresh.ex` `sync_set_spells/3`. Status: designed
   (how bonuses combine; the tables are the client's).
+- **While the step "make a Lesser Life Rune: Health" of Basic Rune Crafting
+  (9097 in Thayd, 9101 in Illium) is open, another rune craft is refused when
+  it would leave fewer of that rune's materials than the step needs.** What the
+  original server did is not known. Where: `Crafting.QuestMaterials`. Status:
+  designed, our choice.
 
 ### Work orders: tradeskill quests (#115)
 
