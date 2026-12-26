@@ -1204,6 +1204,18 @@ Within each area the most gameplay-relevant entries come first.
   Swiftness (70838) the same press sets off. Where: `BezgelorWorld.Spell.DesignedLinks` `on_finish/1`.
   Status: client (spell, amount, duration, text), designed (the link and its moment), not checked in a client.
 
+- **Tier 8 Frenzy gives its Defense while it channels** (2026-12-25, issue 2911). Text 514857: "Landing a hit on a foe
+  grants a Defense: Increases Deflect Chance by $(eff=97831.data03pct) while channeling". 97831 is the one row of
+  "Stalker - Frenzy - Deflect Buff" (Spell4 42872: 12%, on its caster, until removed). The one row that casts 42872
+  belongs to "Frenzy - Deflect Buff Proxy" (39657), and no row casts that. Ours: when the damage of a Tier 8 pulse
+  (59840) lands on a foe, 42872 is cast on the Stalker; a pulse that strikes nothing or is deflected gives none. It
+  goes when the channel (59832) ends: at its last pulse (2500 ms), or at once when the player stops it, another ability,
+  crowd control or death ends it, or the Suit Power runs out. Moving ends neither (59832 has no propertyFlags 0x200). A
+  hit that lands after the channel, as the last pulse's does, gives nothing. Where:
+  `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `while_channeling/1`, `Spell.Caster` `channel_passives_gone/2`
+  (as for Meditate and Quantum Cascade) and `channel_over?/3`. Status: client (spells, amount, "while channeling"),
+  designed (the link, and that late hits give nothing), not checked in a client.
+
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
   tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its
@@ -2770,13 +2782,14 @@ Within each area the most gameplay-relevant entries come first.
 - **The creatures a bot's Taunt holds attack the bot.** For the Taunt's 4 s the bot is their target; it is on no threat
   list, so they then go back to their highest threat, and its damage stays its owner's threat. Basis: the Taunt's
   caster is the bot (its row reduces damage to everyone else); a player's account of retail. The 4 s are the row's.
-  Where: `zone/creatures.ex` `with_taunting_pet/4`. Status: guess (that the bot is attacked, and that it is on no threat
+  Where: `zone/creatures.ex` `with_fought_pets/4`. Status: guess (that the bot is attacked, and that it is on no threat
   list).
 - **An Engineer's bot can be attacked, and takes 10% of area damage.** A damage row that does not aim at the cast's
   primary target (targetFlags without 0x2) counts as area damage; a creature's auto-attack aims at it and does its full
   damage. Basis: a player's account of retail: bots were quite tanky to area attacks, so that one lagging behind its
   owner was not killed in one hit, and less so, but serviceable, against auto-attacks. No client row or patch note
-  found gives a share. The other class pets take no attack. Where: `spell/damage_calculator.ex` `area_multiplier/2`,
+  found gives a share. The Esper's Geist follows the same rule for creatures (below); the other class pets take no
+  attack. Where: `spell/damage_calculator.ex` `area_multiplier/3`,
   `spell/unit.ex` `attackable?/1`. Status: guess (the 10%, what counts as area damage, that creatures can
   attack a bot at any time).
 - **A pet counts as its owner between players.** Another player, or another player's pet, can hurt or control it only
@@ -2937,6 +2950,44 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **A Tier 8 Geist takes 75% of the Esper's threat as it appears** (#2911). The client's: the text (508581, "On
+  summon, Geist takes $(eff=85699.data01pct) of your current Threat"), its row (85699, ThreatTransfer mode 1, 0.75, no
+  duration, at the primary target) and that the row's spell, "Esper - Pet - Geist - Enrage" (36737), is for "yourself or
+  an ally" (Spell4TargetMechanic 4). No row casts that spell. Ours: the new Geist of 55895 casts it at its owner; the
+  share is taken on every creature that fights the owner; the owner keeps at least 1; the Geist stays on those lists
+  until it goes, and what it took goes with it. A creature whose highest threat it is turns to it and can kill it (next
+  entry), and the Geist's own damage is still its owner's threat. A boss script that picks or spares the tank takes the
+  player with the highest threat while the boss fights a Geist; one that aims at what the boss fights (a pool, a line, a
+  leap) aims at the Geist. The adds that join a creature's fight (a
+  script's `aggro: true` spawns, the creatures it summons, Kel Voreth's linked pairs) attack that same player, not the
+  Geist: with only the Geist on their lists they would give up the fight when it goes. That holds for any pet the
+  creature fights, a bot whose Taunt holds it too. Where: `spell/designed_links.ex` `pet_opener/1`,
+  `zone/creatures.ex` `take_threat/5`, `with_fought_pets/4`, `tank/3`, `script/context.ex` `player_threat/1`,
+  `unit/2`. Status: designed.
+- **An Esper's Geist can be hurt and killed** (every tier: Creature2 32944 and 52845 to 52852). Its health is its
+  owner's maximum health at the summon. What may attack a bot may attack it (creatures, and between players whoever may
+  fight its owner). A creature's area hit does it a tenth of its damage, as a bot; one of a player or of a player's pet
+  does it all, unlike a bot, which takes a tenth from everybody. At 0 it is gone like a dismissed pet: the
+  15% less damage its owner takes "while Geist is alive" (Spell4 70277) ends, the threat it took is lost with it, so a
+  creature turns to the next on its list, and the cooldown of its button (25 s) runs on. It does not recover out of
+  combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
+  before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM) of one Esper: four
+  stills show the Geist with its owner's maximum, and a fifth (1:00, the Geist at 98 %) gives the same by calculation.
+  Being hurt is read from the patch notes of 2014-07-31, by which an attack stopped hurting pets to the joy of "classes
+  that start with the letter 'E'" (next entry): the Engineer and the Esper. They do not name the Geist; players of 2014
+  to 2017 write of it taking hits and dying. The end of the buff is its text's (570350, "While your Geist is alive").
+  That players' area hits do it all rests on a player's guide of June 2014, which calls it "somewhat squishy" between
+  players (https://taugrim.com/2014/06/15/guide-to-the-esper-melee-mage-pvp-build-in-wildstar/). No source gives a share
+  of area hits for it, or says what became of its threat in a group.
+  Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
+  `spell/damage_calculator.ex` `area_multiplier/3`. Status: reference (its health, for one character), derived (that it
+  can be hurt), client (the buff's end), guess (the tenth of a creature's area hit, the whole of a player's), designed
+  (its threat goes with it, no recovery).
+- **Experiment X-89's Shattering Shockwave (47271) does no pet damage**: neither an Engineer's bot nor an Esper's Geist,
+  the class pets that can be hurt. It still aims at one that he fights, and breaks the platform on that line. The pet is
+  not listed as hit. His other attacks hurt pets. Basis: the patch notes of 2014-07-31, "Shattering Shockwave no longer
+  damages pets". Ours: how the cast is shown for a pet it reaches. Where: `spell/caster.ex` `@pet_sparing_spells`,
+  `spares_pet?/2`. Status: reference (no damage), designed (not listed as hit).
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself
@@ -3897,10 +3948,12 @@ Within each area the most gameplay-relevant entries come first.
 - **Between a player (or a player's pet) and a creature, hostility is the
   player's view of the creature's faction, in both directions** (who may hurt
   whom); between creatures, and for a creature's own aggression, NexusForever's
-  rule stays. The player's view is the client's own rule, read from the
-  decompiled client: `CFactionTable::GetFactionLevel` (0x140787760) counts only
-  rows of the unit's own faction or its ancestors towards the other faction or
-  its ancestors, else Beloved for its own faction and Neutral for any other;
+  rule stays. The player's view is read from the
+  decompiled client: `CFactionTable::GetFactionLevel` (0x140787760) counts the
+  rows between the unit's own faction or its ancestors and the other faction or
+  its ancestors, else Beloved for its own faction and Neutral for any other. The client
+  files a row under both of its factions (0x1407171f0, found 2026-12-25); the server counts
+  only rows of the unit's own faction here, so it calls some units neutral that the client shows as hostile;
   the Lua `Unit:GetDispositionTo` (0x140654830) always answers from the
   player's side. Players' factions have rows towards few factions, so "Friendly
   To All" (219) units are neutral to players and can be fought (those no content
@@ -7233,7 +7286,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   registers a unit under it, 0x14045ad90). Where: `BezgelorData.UnitNameGroups`,
   `ServerEntityCreate.from_creature/1`. Status: designed (client-derived mechanism; the value is
   a guess).
-- **A type 9 TargetGroup also holds the units an archived page records for its objective.** Basis:
+- **The units an archived page records for its objective take the place of a type 9 TargetGroup's members, where
+  the objective's text names them too.** Basis:
   790 of the 1,223 members being Creature2 ids is about what chance gives (69 % of the ids below the
   largest member are Creature2 rows), and some groups name units unrelated to their objective.
   Group 7090 of "Xenophobia" (8040 objective 14538, 7896 objective 14171: "Collect bio-phage samples
@@ -7241,16 +7295,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Turbine Engine and three Grimvault troopers of another quest, so no kill counted (GitHub 1262). The
   Jabbithole pages of both quests (snapshots 2016-04-11) list five units with the target frame's
   active-quest icon: Ridgepaw Sniffer 56489, Spineridge Agent 38079, Spineridge Operative 38083,
-  Ridgepaw Hunter 56490 and Spineridge Watcher 38082, all spawned in the Corrupted Installation; a
-  kill of one can leave samples. Group 2362 of "Purging the Truth(bound)" (5397 objective 7941,
+  Ridgepaw Hunter 56490 and Spineridge Watcher 38082, all spawned in the Corrupted Installation and
+  Spineridge Nest; a kill of one leaves a sample. Group 2362 of "Purging the Truth(bound)" (5397 objective 7941,
   GitHub 1034) lists a Settler Depot, a Gallow Miner, a
   Deradune holdout, a Moodie and three deleted creatures; its Jabbithole page (snapshot 2016-04-09) marks
   the Truthbound Sentinel, Evocator, Vindicator and Convert in Whitevale, whose Whitevale Tract 2 rows
-  (22456, 23656, 23657, 22458, 23658, 22460, 23660, 23519) are spawned inside the objective's marker; a
-  kill of one counts. Both groups' own members still count
-  (those replaced by their text's units, below, do not). Of the 41 objectives of quests that
+  (22456, 23656, 23657, 22458, 23658, 22460, 23660, 23519) are spawned in and around the Truthbound Encampment; a
+  kill of one counts. The groups' own members do not count: Trooper Spinel 50303 and Trooper Jens 50304 stand at
+  Camp Quick in Western Grimvault, and killing both gave a Dominion player two of the ten samples (GitHub 3493,
+  report 3876). A recording of 8040 (https://www.youtube.com/watch?v=1GdPqRszfOE&t=915) shows all ten samples
+  coming from units in the Corrupted Installation, the client's quest mark on all five kinds, and none on a
+  Spineridge Champion beside them. Of the 41 objectives of quests that
   use a type 9 group, 30 name groups none of whose members spawn in the captured world data. Where:
-  `BezgelorData.UnitNameGroups` (`@recorded_units`), read by `Quest.Relations` and
+  `BezgelorData.UnitNameGroups` (`@stated_units`), read by `Quest.Relations` and
   `BezgelorData.Paths.target_group_creatures/1`. Status: reference (the units).
 - **A creature that stands in for the members of a type 9 TargetGroup sends one of the ids the group lists**
   as its unit name id (2026-12-23, GitHub 2893, report 3395). Basis: for a quest step of any type the client
@@ -7286,8 +7343,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **Where the text and the archived page of an objective both name its units, they take the place of
   the members of its type 9 TargetGroup** (2026-12-14, GitHub 1021; decided by Kaihanga). Reading the
   members as creature ids is our own choice, so it gives way to the two sources that name the units; a
-  type 1 group (a creature list in the client too) that disagrees with a text is kept. It changes four
-  objectives. Toxin Feeders (5347, 7898, group 2351) and Neurotoxin Samples (5348, 7911, group 6209):
+  type 1 group (a creature list in the client too) that disagrees with a text is kept. It changed four
+  objectives at first. Toxin Feeders (5347, 7898, group 2351) and Neurotoxin Samples (5348, 7911, group 6209):
   Toxic Fraz 23301 and Toxic Frizlet 23302, spawned 5 m and 9 m from the markers, not Blackfrost
   Security 22680 and Blackfrost Analyst 22681, whose nearest spawn is 698 m away (group 2351's own label
   is "q5345 - Toxic Fraz"). Yeti Extermination (4536, 6176, group 1584): Icemaw Alpha 16630, Mauler 16631
@@ -7295,8 +7352,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   1177): the yetis and Rootbrutes of its type 1 groups 1891 and 6406; the type 9 groups 959, 1113 and 1159
   nested beside them stand for nothing (a Captive Exile Soldier 12537, a hoverbike, a transmitter, deleted
   creatures). No other objective uses these groups. The members dropped this way no longer send their id
-  in the entity-create packet, so the client does not mark them for the quest. Xenophobia keeps its
-  members. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`). Status: reference (the
+  in the entity-create packet, so the client does not mark them for the quest. Since
+  2026-12-25 (GitHub #3493) the same holds for Xenophobia (7896, 14171, and 8040, 14538, group 7090) and Purging the
+  Truth(bound) (5397, 7941, group 2362). The decision of 2026-12-14 had kept Xenophobia's members; this reverses it
+  for that quest, after report 3876 and a recording of 8040 ("The units an archived page records for its objective",
+  above). The generator of the
+  designed spawns reads the same list. Where: `BezgelorData.UnitNameGroups` (`@stated_units`, `units/1`), `tools/designed_spawns/generate.py`
+  (`stated_units`). Status: reference (the
   units), designed (that they replace the members). Checked in the client on 2026-12-23: the marks are on the
   Toxic Fraz, the Toxic Frizlets, the Icemaw Frostclaw and Alpha, and not on Blackfrost Security.
 - **ActivateEntity counts a member of its TargetGroup** whatever `data` names
@@ -9397,7 +9459,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **A "Defeat" step on its own unit counts that unit's kill** (2026-12-04, reports 358, 536, 919). An
   ActivateEntity step whose `data` is the unit it names, and whose short text begins with "Defeat" or "Challenge
   and Defeat", is done by killing that unit: "The Root of Treachery" (6047) step 9252, Mercenary Arkos 33767 (data
-  and TargetGroup 7021, a fighter with no activate spell); also Deathbringer Kala (9618, 9774), Augmented Kevo
+  and TargetGroup 7021, a fighter with no activate spell); also Augmented Kevo
   (13670, 13899) and Elder Gorganoth (17908). Other ActivateEntity steps on their own unit (a ride, a scan, a
   conversation) still do not count its kill. Basis: the step's text; no client field marks the step as a fight.
   Where: `quest/objective_rules.ex` `defeat_step?/1`. Status: designed.
@@ -9525,9 +9587,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     Raucous Razortail 9766 (5 of 8 from 5, at 173 s), Seismic Disruption 13725 (2 of 12 from 2,
     https://www.youtube.com/watch?v=J6nSoJ-Dwog&t=1444) and Fragments are Better than Nothing 10386 (one at each of 7
     kills, https://www.youtube.com/watch?v=jcd16h1UZfw&t=130 and https://www.youtube.com/watch?v=dLfSKeKixrU&t=81).
-  - *Rows of their own:* nineteen steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): sixteen after
-    their recordings, 13744, 14277 and 16322 after the other faction's step on the same units. The `basis` of a row gives the
+  - *Rows of their own:* twenty-one steps have amounts per kill of their own (`designed_virtual_kill_drops.json`): seventeen after
+    their recordings, 13744, 14171, 14277 and 16322 after the other faction's step on the same units. "Xenophobia" (14538,
+    one a kill) was read after the fit and is not among its twenty steps. The `basis` of a row gives the
     readings, or names the step it copies.
+  - *One vacuum, one step forward* (2026-12-25, GitHub #3493): the pieces of an item from all the bags taken at once are
+    counted together, so the client gets one progress update. It shows a line for each update, three seconds each: three
+    samples of "Xenophobia" (8040) came as "(10%)", "(20%)", "(30%)" one after another, where the recording shows "(30%)"
+    at once (https://www.youtube.com/watch?v=1GdPqRszfOE&t=932). Where: `Zone.Loot` (`vacuumed_progress/2`). Status:
+    reference.
   - *A player who could not take the bag* gets the pieces at once: one who is dead, more than 100 m from where it would
     lie (an instance credits its whole party), or more than the pickup range (30 m) above or below it. Recordings show
     solo play only.
@@ -9854,28 +9922,46 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   holds; the other faction sees both. The units of the later camp come back **60 s** after a death, so that the quest can be
   handed in. Where: `BezgelorWorld.Scripts.Swallowed`, `RESPAWNING_NPCS` in `tools/designed_spawns/generate.py`. Status:
   derived, designed (the 60 s).
-- **The listening after Deathbringer Kala's defeat counts with the defeat** (2026-12-14, GitHub #2104). "Enemy at the
-  Gates" (6373, Dominion) and its Exile twin (6175), Wilderrun: "Challenge and Defeat Deathbringer Kala" (9774 / 9618)
-  is followed by "Listen to Deathbringer Kala at the Everpool Sanctum" (17957 / 17953, ActivateEntity, TargetGroup 8820
-  = Kala 28167 alone). In retail she yielded and spoke; here the defeat is her death, so there was no one to listen to
-  and the quest stopped. The kill that defeats her counts for the listening too: it is offered once more to the step
-  the defeat opened (`ObjectiveRules.follow_on_kill?/1`, `PlayerQuests` kill event). Basis: our reading of the two
-  steps, not a client row. Where: `quest/objective_rules.ex` `@follow_on_kills`; `zone/player_quests.ex`. Test:
-  `test/quest/enemy_at_the_gates_test.exs`. Status: designed, not checked in a client.
-- **The Banner of Trials calls Deathbringer Kala** (2026-12-22, GitHub #2366). "Challenge and Defeat Deathbringer Kala"
-  (6175 Exile, 6373 Dominion, Wilderrun): her flag 58529 did nothing, and a player who came after her defeat waited 5
-  minutes for her. From the client's tables (derived): the flag's activate spell 68534 "Q6175 & Q6373 Custom Activate" is
-  offered while the step is open (Prerequisite 28184); Kala 28167 is neutral; her lines are Creature2ActionText 498 (372285,
-  372286 on entering combat, 372287, 372288 on her defeat). Reference: the patch notes of 20 June 2014 ("She can now be attacked at
-  any time except right after her defeat. She will despawn after she exits combat, after she is defeated, or in a few minutes
-  if she is left alone in the middle of her vignette. Her flag should reset in all cases."). Designed here: using the flag
-  makes the Kala who stands there attack the player; with none alive, one comes to her captured place and attacks, and
-  goes when she leaves combat or after 3 minutes without a fight; while she fights, the flag does nothing. It answers only
-  a player whose own quest is at that step (the server checks what the client offers it by). The Kala it calls gives quest credit
-  but no experience and no loot. No pause after her defeat is kept. The captured Kala stays where she stands and can be attacked without the flag; she can come back
-  (after her 5 minutes) beside a called one. What she says on killing a player (372289, 372290) and her speech after the
-  defeat are not built. Where: `scripts/deathbringer_kala.ex`. Test:
-  `test/bezgelor_world/scripts/deathbringer_kala_test.exs`. Status: designed, not checked in a client.
+- **The Banner of Trials calls Deathbringer Kala** (2026-12-22, GitHub #2366; as recorded since 2026-12-25, #3312).
+  "Enemy at the Gates" (6175 Exile, 6373 Dominion, Wilderrun), from two recordings of the retail quest (Dominion, 2016:
+  <https://www.youtube.com/watch?v=WH2byMbirFI&t=1539>; 2018: <https://www.youtube.com/watch?v=KmENzJVhUa0&t=1330>).
+  Reference: using the banner 58529 (spell 68534, offered while the step is open, Prerequisite 28184) sets it on fire 0.8 s
+  later (State0 to State1 of its model, which leaves the pole) and takes its mark and prompt away; Kala 28167 says 438283,
+  438284 and 438285, 6 s apart, her hands moving (VisualEffect 131, Default_Talk; so too as she gives the sword), walks down
+  the stairs with the last and waits, neutral, for the player to attack; she can
+  be attacked on her platform too. She does not die: the hit that would kill her ends the fight, she is whole and neutral,
+  "Challenge and Defeat" (9618 / 9774) is done, she says 376701 and gives no experience. 6 s later she walks to the foot of
+  the stairs (WorldLocation2 44625); 1 s after she is there she says 376808 and "Listen to Deathbringer Kala" (17953 /
+  17957) is done, which shows the sword 28662 (Prerequisite 9951); 8 s later she walks off towards the banner and is gone
+  within 2 s. Her pace is her model's walk, 3 m/s (Creature2DisplayInfo 25705). Her cries as a fight starts are
+  Creature2ActionText 498, said by the client. Reference too: the patch notes of 20 June 2014 ("She can now be attacked at any
+  time except right after her defeat. She will despawn after she exits combat, after she is defeated, or in a few minutes if
+  she is left alone in the middle of her vignette. Her flag should reset in all cases.").
+  Designed: 3 minutes left alone; she is back 5 minutes after she has gone (the captured respawn), or at once on the banner; no
+  loot; who gets the credit (as for a kill, group members included); a player who left before she gave the sword fights her
+  again. Her shield (3,813, Stat 20) is not there, as with every creature. Before, the banner made her attack at once and she
+  died, which did both steps (GitHub #2104). Where: `scripts/deathbringer_kala.ex`. Test:
+  `test/bezgelor_world/scripts/deathbringer_kala_test.exs`. Status: reference, designed for the values named; checked in the
+  client.
+- **The Torine after The Deathbringer's Sword** (2026-12-25, GitHub #3312). Handing the sword (6424, both sides) in to
+  Vesta the Tamer gives 32,000 with "Wilderrun - Torine Sisterhood Aggressive" (Faction2 1240), the faction of the wild
+  Torine of Wilderrun, for good. Reference: a 2016 recording shows "+32000 Wilderrun - Torine Sisterhood Aggressive Rep" after
+  the hand-in's other lines (<https://www.youtube.com/watch?v=WH2byMbirFI&t=1662>), and yellow names of that faction from then
+  on, none of which starts a fight (<https://www.youtube.com/watch?v=_JDAID1mIcA&t=1004>); while the sword is still carried
+  the names are red and they attack (<https://www.youtube.com/watch?v=KmENzJVhUa0&t=2070>). No client table and no reward
+  pane has the amount. The result is Neutral, not Beloved, as the client starts an entry at the amount of the level its
+  relationship rows give (0x140787690, amounts at 0x1407a2950), here Reviled, -32,000, and files each row under both of its
+  factions (0x140716f5f, 0x140716f74, 0x140717365). The server now starts there too, for a hostile faction
+  outside the reputation window; every other still starts at 0 (our choice). They can still be attacked. A
+  character who handed the quest in before gets it at the next zone change; retail had a condition for the same, Prerequisites
+  28614 (reputation with 1240 below 0 and 6424 completed), which no table names. It is given without a share for the main
+  faction. A second hand-in gives nothing more. Other quests with such a condition are not built: The
+  Hybrid Synthesis (7763, faction 1304; 28859), Everything You Ever Wanted to Know (8784, faction 1105; 19657), Servants of the
+  Torine (6236) and Ask the Pell (6241), both with faction 1135 (40289, 40290), and A Captain's Parley (6274, 6486, faction 966;
+  35564, 35565). Where:
+  `Quest.Info.unlisted_reputations/1`, `Progress.Reputation.starting_amount/2`, `Progress.ReputationOverrides.peaceful?/2`,
+  `Zone.PlayerQuests`. Test: `test/quest/deathbringers_sword_test.exs`, `test/progress/reputation_test.exs`.
+  Status: reference; checked in the client (red names before the hand-in, yellow after it).
 - **Friendly To All units a quest asks you to free or use are not kill targets** (2026-12-01, reports 84, 168). A
   Faction2 219 creature with an activate spell that an ActivateEntity (5) objective names is left out of the quest
   kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
@@ -20218,8 +20304,9 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
   client does not track** (Faction2 flag bit 0, or no name) is not stored or
   sent: the client ignores those updates. Where: `Progress.Engine`. Status:
   client rule.
-- **Reputation does not yet change what creatures do** (dispositions, vendor
-  discounts). `BezgelorWorld.Faction` still ignores it. Status: open.
+- **Reputation does not yet change vendor prices, and seldom which creatures start a fight.** Two standings keep theirs from it: the Coldburrow
+  Skeech's and the Torine's of Wilderrun (`Progress.ReputationOverrides`). Whom a player can hurt does follow the
+  player's reputation (`BezgelorWorld.Faction`). Status: open.
 
 ## Abilities: action sets, tiers, AMPs, stance
 
