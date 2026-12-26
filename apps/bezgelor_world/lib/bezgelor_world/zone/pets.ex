@@ -38,8 +38,8 @@ defmodule BezgelorWorld.Zone.Pets do
     * **Blitz** (the Bruiser Bot's Taunt): the creatures it holds attack the bot
       until it ends.
     * **Health** (the bots and the Esper's Geist, `hurtable?/1`): such a pet can be attacked and has its owner's
-      maximum health at the summon; area attacks do it a tenth of their damage (`Spell.DamageCalculator`),
-      an attack aimed at it all. Other players and their pets can hurt it only where they can hurt its
+      maximum health at the summon; a creature's area attacks do it a tenth of their damage, an attack aimed at it
+      all (`Spell.DamageCalculator`). Between players a bot takes a tenth of an area attack too, a Geist all. Other players and their pets can hurt it only where they can hurt its
       owner, in a duel or a running match (`with_owner_side/2`). At 0 it is gone like a dismissed one (`died/3`),
       with what it gave its owner (the Geist's 15% less damage taken, Spell4 70277) and what it took of
       their threat, and is summoned again with its button, whose cooldown its death does not change. Out of combat a

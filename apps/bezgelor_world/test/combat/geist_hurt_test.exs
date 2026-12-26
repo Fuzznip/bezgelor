@@ -158,7 +158,7 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
     assert Enum.sort(told) == for(p <- @damage_taken, do: {p, 1.0})
   end
 
-  test "a hit that is not aimed at it does it a tenth, as a bot", ctx do
+  test "a creature's hit that is not aimed at it does it a tenth, as a bot", ctx do
     %{zone: zone, esper: esper} = ctx
     geist = unit(zone, summon(zone, esper, @geist_t8))
     npc = unit(zone, foe(ctx))
@@ -340,6 +340,8 @@ defmodule BezgelorWorld.Combat.GeistHurtTest do
       late = spawn_creature(world_id, ahead(@pos, 0.0, 3.0), level: 50, health: 1_000_000_000)
       {:ok, :damaged, _} = Instance.damage_creature(zone, late, esper, 1_000)
       set_player_health(zone, esper, 1)
+      # (its 15 s are not over: what follows is the Esper's death)
+      assert pets(zone, esper) == [ctx.geist]
       eventually(fn -> player(zone, esper).health == 0 end, 10_000, "nothing kills the Esper")
 
       assert pets(zone, esper) == []
