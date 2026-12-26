@@ -513,7 +513,11 @@ defmodule BezgelorWorld.Housing.RulesTest do
     end
 
     test "placing from the crate counts against the placed limit" do
-      decor = Map.new(1..500, &{&1, %{crated(&1) | decor_type: 4}}) |> Map.put(501, crated(501))
+      # 500 inside (the default update below is 700 under the plot's ground).
+      decor =
+        Map.new(1..500, &{&1, %{crated(&1) | decor_type: 4, position: {0.0, -700.0, 0.0}}})
+        |> Map.put(501, crated(501))
+
       r = residence(decor: decor)
       assert {:error, 22} = Residence.change_decor(r, update(id: 501))
       # Moving an already placed one is fine.

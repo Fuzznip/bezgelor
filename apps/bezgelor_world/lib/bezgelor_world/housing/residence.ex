@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Housing.Residence do
 
   alias BezgelorData.Housing, as: Data
   alias BezgelorData.Store
-  alias BezgelorWorld.Housing.{Exterior, Mannequins, Rules}
+  alias BezgelorWorld.Housing.{Exterior, Mannequins, Plugs, Rules}
 
   # The HousingWallpaperInfo flags of interior wallpaper (`set_wallpaper/4`).
   @interior_wallpaper 0x1 ||| 0x4 ||| 0x8 ||| 0x10 ||| 0x20 ||| 0x80
@@ -184,6 +184,38 @@ defmodule BezgelorWorld.Housing.Residence do
         do: info
   end
 
+  # The least height of a piece over the plot's ground that still counts outside (GameFormula 1099 datafloat0)
+  @interior_height -60.0
+
+  @doc """
+  Which side of the house a placed decor counts for, as the client sorts them (0x1404c19c0): the interior lies far
+  below the plot, so a piece more than 60 under its ground is inside, a landscape piece (DecorType 6) is always
+  outside, and hooks and interior options (1 to 3) are on neither list (nil).
+  """
+  @spec side(t(), map()) :: :interior | :exterior | nil
+  def side(_r, %{decor_type: type}) when type in 1..3, do: nil
+  def side(_r, %{decor_type: 6}), do: :exterior
+
+  def side(r, %{position: position, rotation: rotation, plot_index: plot}) do
+    {{_x, y, _z}, _yaw} = Rules.world_place(position, rotation, Rules.decor_axes(r, plot))
+    {_, ground, _} = Plugs.anchor(r.property_info_id, 0)
+    if y - ground < @interior_height, do: :interior, else: :exterior
+  end
+
+  # Is the side the update puts a decor on full?
+  defp side_full?(r, update) do
+    case side(r, update) do
+      nil ->
+        false
+
+      side ->
+        placed = placed(r)
+
+        length(placed) >= Rules.placed_limit(side) and
+          Rules.placed_full?(r, side, Enum.count(placed, &(side(r, &1) == side)))
+    end
+  end
+
   # -- packets ------------------------------------------------------------------------
 
   @doc """
@@ -302,14 +334,15 @@ defmodule BezgelorWorld.Housing.Residence do
       info == nil or not Rules.sold?(info) ->
         {:error, 31}
 
-      map_size(r.decor) >= Rules.owned_limit() ->
+      Rules.over_owned?(r, map_size(r.decor) + 1) ->
         {:error, 45}
 
       update.decor_type == Rules.crate() ->
         {:ok, %{new_crated(info.id) | colour_shift: colour(update)}, Rules.decor_price(info)}
 
       true ->
-        with :ok <- Rules.placement_limits(r, info, placed_infos(r)),
+        with :ok <-
+               Rules.placement_limits(r, info, placed_infos(r), side_full?(r, update)),
              {:ok, u} <- Rules.validate_placement(r, info, Map.put(update, :id, nil)) do
           new = new_crated(info.id)
 
@@ -369,7 +402,7 @@ defmodule BezgelorWorld.Housing.Residence do
 
     limits =
       if decor.decor_type == Rules.crate(),
-        do: Rules.placement_limits(r, info, placed_infos(r)),
+        do: Rules.placement_limits(r, info, placed_infos(r), side_full?(r, update)),
         else: :ok
 
     with :ok <- limits,
