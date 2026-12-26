@@ -13845,7 +13845,7 @@ stated.
   after 3.4 s. A fall is a speed of 5 to 90 m/s downwards (our choice) with the flag 0x04, which the client
   sets in the air in Walk mode; on the ground it has 0x100 in its place, also on a slope ridden down at 17 m/s
   downwards. The flags of a mount that swims or slides were not recorded; the client's default states for them
-  have no 0x04. The speed can come with ClientVehicleDisembark, which the client also sends as it enters a
+  have no 0x04, and its code never sets 0x04 together with 0x100 or with 0x80, swimming. The speed can come with ClientVehicleDisembark, which the client also sends as it enters a
   zone without mounts, and with the mount key, but a pilot who is put back where they boarded (a
   projectionbot, a drone) gets none; a dismount the server makes itself (a cast, a hit, death, a taxi, a
   wreck) is unchanged, and so is the rule for fall damage. The stop in the air could end the fall being

@@ -2259,6 +2259,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_cast({:dismount, guid}, state), do: handle_cast({:dismount, guid, nil}, state)
+
   def handle_cast({:dismount, guid, falling}, state) do
     if Mounts.can_disembark?(get_in(state.player_info, [guid, :mount])),
       do: handle_cast({:take_off_ride, guid, falling}, state),

@@ -79,7 +79,7 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommandTest do
 
     assert read.([velocity.({0.5, -26.5, -1.0}), state.(0x16)]) == {{0.5, -26.5, -1.0}, 0x16}
     assert read.([velocity.({0.0, -26.5, 0.0}), velocity.({0.0, -27.0, 0.0})]) == {{0.0, -27.0, 0.0}, nil}
-    assert read.([velocity.({0.0, -26.5, 0.0}), default.(10), default.(26)]) == {{0.0, 0.0, 0.0}, :default}
+    assert read.([velocity.({0.0, -26.5, 0.0}), default.(10), default.(26)]) == {{0.0, 0.0, 0.0}, 0}
     assert read.([no_number, state.(0x101)]) == {nil, 0x101}
   end
 

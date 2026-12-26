@@ -56,7 +56,7 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
           | {:set_platform, non_neg_integer()}
           | {:set_mode, non_neg_integer()}
           | {:set_velocity, {float(), float(), float()} | nil}
-          | {:set_state, non_neg_integer() | :default}
+          | {:set_state, non_neg_integer()}
           | {:other, non_neg_integer()}
 
   @type t :: %__MODULE__{
@@ -104,8 +104,8 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
   @spec velocity(t()) :: {float(), float(), float()} | nil
   def velocity(%__MODULE__{commands: commands}), do: last(commands, :set_velocity)
 
-  @doc "The packet's last state command: the StateFlags of SetState, `:default` of SetStateDefault, or nil without one."
-  @spec state(t()) :: non_neg_integer() | :default | nil
+  @doc "The packet's last state command: the StateFlags of SetState, 0 of SetStateDefault, or nil without one."
+  @spec state(t()) :: non_neg_integer() | nil
   def state(%__MODULE__{commands: commands}), do: last(commands, :set_state)
 
   @doc "Last rotation in the packet, if any."
@@ -213,9 +213,9 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
     with {:ok, flags, r} <- PacketReader.read_bits(r, 32), do: {:ok, {:set_state, flags}, r}
   end
 
-  # SetStateDefault: one bit.
+  # SetStateDefault: one bit; the default state has no flag.
   defp read_model(@set_state_default, r) do
-    with {:ok, _, r} <- PacketReader.read_bits(r, 1), do: {:ok, {:set_state, :default}, r}
+    with {:ok, _, r} <- PacketReader.read_bits(r, 1), do: {:ok, {:set_state, 0}, r}
   end
 
   # Fixed-size models: {id, bits}

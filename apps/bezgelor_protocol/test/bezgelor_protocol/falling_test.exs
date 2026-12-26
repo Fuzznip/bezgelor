@@ -55,7 +55,7 @@ defmodule BezgelorProtocol.FallingTest do
             Falling.speed(after_packets([[set_velocity: {0.0, y, 0.0}, set_state: 0x04]])) == nil
           )
 
-    assert Falling.speed(after_packets([[set_velocity: {0.0, -20.0, 0.0}, set_state: :default]])) ==
+    assert Falling.speed(after_packets([[set_velocity: {0.0, -20.0, 0.0}, set_state: 0]])) ==
              nil
 
     assert Falling.speed(after_packets([])) == nil
