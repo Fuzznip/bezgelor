@@ -69,8 +69,13 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   Eldan Generator Controllers (56563, 64849) of the Scientist's "Power of the Resonator" (3242) are
   there once its four towers are scanned (31856). Such a gate is applied when it reads nothing else
   (`path_index/1`, `path_hidden/2`); for a player whose client does not have the mission no bit is
-  set. Gates on a mission's state (54, 67, 155) or on the unit's own bit in it (107) stay unapplied:
-  most hide a unit whose copy for the next state the zone does not have.
+  set. So is the gate of a Scientist's scan target, which can also ask that the active path is the
+  Scientist (52), that the unit's own bit in a scan mission is clear (107) or that such a mission is
+  not complete (67): the Hoogle Statues of 3184 (2966) are for Scientists only, and each Sparking Wire
+  of 3156 (23245) is gone once scanned. Gates on the state of any other mission (54, 67, 155) or on
+  the unit's own bit in it (107) stay unapplied, and so do those of a unit that is no target of the
+  scan mission they read (the merchants of Wigwalli Village, 8411): most hide a unit whose copy for
+  the next state the zone does not have. So do gates on another path (52).
 
   The zone indexes its creatures' gates when it loads (`index/1`, the creature ids that
   have one; `checklist_index/1`, those with a gate on a checklist bit) and works out, for a
@@ -241,9 +246,10 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   gate per unit: the event put the unit there, whatever else stands by that creature id.
   """
 
-  alias BezgelorData.Store
+  alias BezgelorData.{Paths, Store}
   alias BezgelorWorld.LiveEvents
   alias BezgelorWorld.Lore.Datacubes
+  alias BezgelorWorld.Path.Scientist
   alias BezgelorWorld.Progress.PlayerCache
 
   alias BezgelorWorld.Quest.{
@@ -978,47 +984,64 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   end
 
   @mission_bit 220
+  # PrerequisiteType Path, the unit's own bit in a path mission, PathMissionComplete; comparison Equal.
+  @path 52
+  @unit_bit 107
+  @mission_complete 67
+  @equal 1
 
   @doc """
-  The units of `zone_creatures` whose client gate reads only bits of path missions,
-  `%{unit_id => prerequisite}`. The zone indexes them when it loads.
+  The units of `zone_creatures` whose client gate reads only bits of path missions or is one of a
+  Scientist's scan targets (see the moduledoc), `%{unit_id => {prerequisite, checklist index}}`. The
+  zone indexes them when it loads.
   """
-  @spec path_index(map()) :: %{non_neg_integer() => non_neg_integer()}
+  @spec path_index(map()) :: %{
+          non_neg_integer() => {non_neg_integer(), non_neg_integer() | nil}
+        }
   def path_index(%{creatures: creatures}) do
     gates =
       for id <- creatures |> Enum.map(fn {_, c} -> creature_id(c) end) |> Enum.uniq(),
           id != nil,
           {:ok, row} <- [Store.get_creature_full(id)],
           gate = Map.get(row, :prerequisiteIdVisibility, 0),
-          is_integer(gate) and gate > 0 and mission_bits_only?(gate, @max_depth),
+          is_integer(gate) and gate > 0 and path_only?(gate, id, @max_depth),
           into: %{},
           do: {id, gate}
 
     for {unit_id, creature} <- creatures,
         gate = gates[creature_id(creature)],
         into: %{},
-        do: {unit_id, gate}
+        do: {unit_id, {gate, get_in(creature, [:spawn_def, :quest_checklist_idx])}}
   end
 
   def path_index(_zone_creatures), do: %{}
 
   @doc """
   The units of `gates` (`path_index/1`) a player does not see; `view` is what the player's path holds
-  (`BezgelorWorld.Zone.PlayerPaths.unit_view/1`).
+  (`BezgelorWorld.Zone.PlayerPaths.unit_view/1`) and, as `:path`, the active path.
   """
   @spec path_hidden(map(), map()) :: MapSet.t()
   def path_hidden(gates, view) do
-    view = Map.put_new(view, :path_missions, %{})
+    view =
+      view
+      |> Map.put_new(:path_missions, %{})
+      |> Map.put_new(:path, nil)
+      |> Map.put(:type, :player)
 
-    for {unit_id, gate} <- gates,
+    for {unit_id, {gate, bit}} <- gates,
+        view = Map.put(view, :prerequisite_other_unit, %{quest_checklist_idx: bit}),
         not Prerequisite.met?(gate, view),
         into: MapSet.new(),
         do: unit_id
   end
 
-  defp mission_bits_only?(_id, 0), do: false
+  # PathEnum Scientist, and PathMission.pathMissionTypeEnum of the scan missions.
+  @scientist_path 2
+  @scan_missions [2, 14, 20, 23]
 
-  defp mission_bits_only?(id, depth) do
+  defp path_only?(_id, _creature_id, 0), do: false
+
+  defp path_only?(id, creature_id, depth) do
     case Store.get_prerequisite(id) do
       {:ok, entry} ->
         conditions = conditions(entry)
@@ -1026,9 +1049,23 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
         conditions != [] and
           Enum.all?(conditions, fn
             {@mission_bit, _comparison, _mission, _bit} -> true
-            {@nested, _comparison, nested, _value} -> mission_bits_only?(nested, depth - 1)
+            {@path, @equal, _object, @scientist_path} -> true
+            {@unit_bit, _comparison, mission, _value} -> scans?(mission, creature_id)
+            {@mission_complete, _comparison, _object, mission} -> scans?(mission, creature_id)
+            {@nested, _comparison, nested, _value} -> path_only?(nested, creature_id, depth - 1)
             _ -> false
           end)
+
+      _ ->
+        false
+    end
+  end
+
+  # Is `creature_id` a target of scan mission `mission_id`?
+  defp scans?(mission_id, creature_id) do
+    case Paths.mission(mission_id) do
+      %{pathMissionTypeEnum: type} = row when type in @scan_missions ->
+        creature_id in Scientist.targets(row)
 
       _ ->
         false
