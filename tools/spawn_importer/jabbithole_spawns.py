@@ -749,6 +749,12 @@ WRONG_ROWS = [
                    (54518, (2894.0, -714.7, -2053.0)), (54519, (2898.0, -714.6, -2057.0))], None,
      "Bio-Dome Expedition Gear: the three units quest 8791 counts and the three of 8792, on the three places the "
      "archive saw in each camp; which of the three stands on which place is a guess"),
+    (2997, 36353, None, None, "\"Q7464 Target - Holdout\": an attacker of the wave defence of 7464, which brings it"),
+    (2997, 36360, None, None, "\"Q7464 Target - Holdout\": the same"),
+    (2997, 36361, None, None, "\"Q7464 Target - Holdout\": the same"),
+    (2997, 36363, None, None, "\"Q7468 Target - Holdout\": an attacker of the wave defence of 7468, which brings it"),
+    (2997, 36364, None, None, "\"Q7468 Target - Holdout\": the same"),
+    (2997, 36365, None, None, "\"Q7468 Target - Holdout\": the same"),
     (1658, 34061, None, None, "\"stolen supplies - frozen dinners holdout\": the crates the wave defence of 7068 and "
                               "7069 brings; the archive saw the quest's own (34055) under the same name"),
     (1658, 33997, None, None, "the Rime Hide Scroungers are the attackers of the same defence: all four places lie within "
@@ -762,6 +768,10 @@ WRONG_ROWS = [
 
 # Step 8: the places where nobody stands: (world, x, z, radius, the creatures that do stand there, why).
 EMPTY_PLACES = [
+    (2997, -22085.5, -28384.0, 20.0, {36313}, "the ground from the Perimeter Alarm of 7464 to the drills its scouts come out "
+     "of: a recording (see designed_quest_holdouts.json) shows it empty before the alarm is used"),
+    (2997, -22477.0, -27716.0, 17.0, {36003, 36314}, "the same ground at the alarm of its Dominion twin 7468: what players "
+     "had set up there goes, the skitters stay"),
     (1658, -28123.3, -29281.5, 17.0, {34062}, "the ring of the wave defence of 7068 and 7069: three recordings (see "
      "designed_quest_holdouts.json) show the ground round the signal flare empty before it is used"),
     (2997, -22782.0, -28485.0, 24.0, {31934, 36382}, "the stairs before the World Destroyer Control Panel, its platform and "

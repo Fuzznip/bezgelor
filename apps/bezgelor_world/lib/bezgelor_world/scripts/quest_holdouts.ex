@@ -11,6 +11,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   and "Walking into a Trap" when the lost datachron is used, "Recognition of Faith" when the Provisions are collected,
   the three of "Sanctuary Enshrined" when their stone is used, "Dark Moodie Magic" when the Altar Focus is used,
   "In Too Deep" when the Locked Cryo Pod is unlocked, "Blademother's Refuge" when the Torine Trialstone is used,
+  "Stop the Scouts" when the Perimeter Alarm is investigated, which also brings what the scouts come out of (`props`),
   "Come Out and Play" when the Luring Flare aboard the crashed ship is ignited, "Welcoming Committee" when the
   Platform Control Panel is activated, which also sends the constructs out of the pod (`deliveries`),
   "Frozen Dinners" when the Signal Flare is used, "Electrical Disturbance" after the World Destroyer Control Panel is
@@ -34,7 +35,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   investigated the corpse), and where it starts with a step, that one ("Darkspur Karaoke": sang). No recording shows
   such a start: that is designed, as is the range. Where using the unit does no other step of the quest ("Gallow's
   Departed", "Striking Morale", "Treacherous Territory", "Trial of Strength", "Yatish's Ultimatum", the two datachrons,
-  "Sanctuary Enshrined", "Blademother's Refuge", "Frozen Dinners"), using it again starts one.
+  "Sanctuary Enshrined", "Blademother's Refuge", "Frozen Dinners", "Stop the Scouts"), using it again starts one.
 
   It is bound to worlds 22, 51, 1061, 1658 and 2997; in a world with no record it does nothing.
 
@@ -87,7 +88,8 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   @follower_speed 9.0
   # (one left farther behind, by a teleport or a mount, is put 3 m from there at the next look)
   @follow_far_m 40.0
-  # The machine of `deliveries`: an entity of type Simple, as the captured pod is; its StandStates State0 and State1.
+  # The machine of `deliveries` and the `props`: an entity of type Simple, as the captured Spawner Pods are (43013,
+  # 51907); the machine's StandStates State0 and State1.
   @simple 10
   @closed 3
   @open 4
@@ -438,6 +440,14 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   def on_timer({:machine, _objective_id} = tag, :open, _ctx), do: [{:keep_stand_state, {:spawned, tag}, @open}]
   def on_timer({:machine, _objective_id} = tag, :gone, _ctx), do: [{:despawn, {:spawned, tag}}]
 
+  def on_timer({:prop, _objective_id, _number} = tag, {:open, state}, _ctx),
+    do: [{:keep_stand_state, {:spawned, tag}, state}]
+
+  def on_timer({:prop, _objective_id, _number} = tag, {:shut, state, gone_ms}, _ctx),
+    do: [{:keep_stand_state, {:spawned, tag}, state}, {:timer, tag, max(gone_ms, 1), :gone}]
+
+  def on_timer({:prop, _objective_id, _number} = tag, :gone, _ctx), do: [{:despawn, {:spawned, tag}}]
+
   # (at the end of a walk)
   def on_timer({:gait_over, {:leaver, _objective_id, _creature_id, player}}, handles, _ctx),
     do: [{:packet, player, %ServerSpellVisualEffectRemoveList{effect_ids: handles}}]
@@ -483,7 +493,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
     # (who followed a player who came in later)
     gone = if result == :success, do: Enum.flat_map(players, &dismiss(ctx, h, &1)), else: []
 
-    {machine_leaves(h) ++ leave ++ off ++ gone ++ lines ++ rise ++ back,
+    {machine_leaves(h) ++ props_leave(h) ++ leave ++ off ++ gone ++ lines ++ rise ++ back,
      %{state | ended: Map.put(state.ended, objective_id, now(ctx))}}
   end
 
@@ -669,6 +679,42 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
 
   defp machine_leaves(_h), do: []
 
+  # What stands there only while it runs (one still there after the last run goes first).
+  defp props_come(h) do
+    for {tag, %{at: at, turn: {yaw, pitch, roll}}, props} <- props(h),
+        action <-
+          [
+            {:cancel_timer, tag},
+            {:despawn, {:spawned, tag}},
+            {:spawn, props.creature_id, at,
+             %{
+               tag: tag,
+               entity_type: @simple,
+               yaw: yaw,
+               pitch: pitch,
+               roll: roll,
+               keep_height: true,
+               stand_state: props.stand
+             }},
+            {:set_flags, {:spawned, tag}, %{passive: true, invulnerable: true}}
+          ] ++ if(ms = props.opens_ms, do: [{:timer, tag, Holdout.scale(ms), {:open, props.open}}], else: []),
+        do: action
+  end
+
+  # (its timer is the opening's too: a run that ends before it opens nothing)
+  defp props_leave(h) do
+    for {tag, _place, %{shuts_ms: shuts, gone_ms: gone, stand: stand}} <- props(h) do
+      if shuts,
+        do: {:timer, tag, Holdout.scale(shuts), {:shut, stand, Holdout.scale(gone - shuts)}},
+        else: {:timer, tag, Holdout.scale(gone), :gone}
+    end
+  end
+
+  defp props(%{props: nil}), do: []
+
+  defp props(%{props: props, objective_id: objective_id}),
+    do: for({place, i} <- Enum.with_index(props.places), do: {{:prop, objective_id, i}, place, props})
+
   # How long a way takes at a speed, in ms.
   defp way_ms(points, speed) do
     metres = points |> Enum.zip(tl(points)) |> Enum.map(fn {a, b} -> Context.distance(a, b) end) |> Enum.sum()
@@ -759,7 +805,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
       for(unit <- followers, do: {:despawn, unit}) ++
         [
           {:start_script, {:quest_holdout, h.objective_id}, PathHoldout, args}
-          | appear(h) ++ deliver(h) ++ cutscene(h, players)
+          | appear(h) ++ deliver(h) ++ props_come(h) ++ cutscene(h, players)
         ]
     else
       []
