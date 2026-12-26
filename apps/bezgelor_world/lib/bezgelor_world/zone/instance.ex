@@ -6299,6 +6299,7 @@ defmodule BezgelorWorld.Zone.Instance do
     # now, for its casts still waiting for their finish. Casts not gone off yet were interrupted at death.)
     state = %{state | creature_casters: Map.delete(state.creature_casters, guid)}
     state = QuestFoes.respawned(state, guid)
+    state = ScriptHooks.creature_respawned(state, guid)
 
     # Its next life: a player who had used it up sees it again unless it is still spent for them
     # (`unit_done?/4`: an uncovered discovery); one it is kept from by a gate or a script does not

@@ -324,11 +324,15 @@ defmodule BezgelorWorld.Cinematic do
 
   @doc """
   The shots of a newer cinematic, `[{camera_id, at_ms}]` (the first at 0): one camera on `rig`, an added actor whose
-  model has a camera for each shot, cut hard from one to the next.
+  model has a camera for each shot, cut hard from one to the next. The first comes in with a cut, or out of black in
+  `fade_in_ms` (for a scene that a black screen comes before, `{:fade, player}`).
   """
-  def add_rig_shots(c, rig, [{first, 0} | cuts]) do
+  def add_rig_shots(c, rig, [{first, 0} | cuts], fade_in_ms \\ 0) do
+    opening = actor_camera(rig, first, 0, true, 0)
+    opening = if fade_in_ms > 0, do: camera_transition(opening, 0, 2, 0, 0, fade_in_ms), else: opening
+
     camera =
-      Enum.reduce(cuts, actor_camera(rig, first, 0, true, 0), fn {id, at}, camera ->
+      Enum.reduce(cuts, opening, fn {id, at}, camera ->
         camera |> camera_attach(rig, at, id) |> camera_transition(at, 0, 0, 0, 0)
       end)
 

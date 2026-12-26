@@ -62436,10 +62436,10 @@
    "faction1": 978,
    "faction2": 978,
    "level": 50,
-   "respawn_time_ms": 60000,
+   "respawn_time_ms": 120000,
    "quest_id": 9017,
    "role": "kill",
-   "basis": "objective 16285 has no marker: QuestDirection 854 entry 1721, WorldLocation2 41267 (kill of 1)",
+   "basis": "objective 16285 has no marker: QuestDirection 854 entry 1721, WorldLocation2 41267 (kill of 1); back after 120 s, a guess (designed-values.md)",
    "provenance": "derived"
   },
   {
