@@ -3350,6 +3350,20 @@ Within each area the most gameplay-relevant entries come first.
   `spell/prerequisite.ex`, `spell/forced_action.ex` `group_crits/2`,
   `spell/caster.ex`, `spell/damage_calculator.ex` `heal/4`. Status: derived,
   designed.
+- **Fusion Probe puts its marker on the Medic, and at Tier 8 Crisis Wave and Flash crit under it** (2026-12-25,
+  issue 2911). From the client: every rank launches a probe while the Medic is not under "Active Probe Fluff"
+  (Spell4 88570) and detonates one while they are (prerequisites 44533 and 44532); the marker's rows 231975 and 231980
+  name the spell groups 780 (Crisis Wave) and 781 (Flash), last 5 s and want the ability on the bar at its last rank
+  (prerequisite 44547); text 769874 promises a 100% chance to critically heal "while you have an active" probe; "Remove
+  Fluff" (88590) removes the marker. No client row casts 88570 or 88590. Ours: the launch (Spell4Base 63021) casts the
+  marker and the detonation (63022) the removal, on the Medic, as each executes; no cast uses the marker up (dataBits01
+  999 is read as no limit). The marker lasts 4 s and its two rows 5 s, so without a detonation the critical heals go on
+  for the fifth second. Not done yet: under the marker a second press casts the detector (Spell4Base 63411), which
+  finds no probe, so it neither detonates one nor launches another, and the detonation after 4 s does not come either.
+  Nor is the marker's row 231994 (ModifySpell on the ranks of Fusion Probe itself, group 784) read.
+  Where: `spell/designed_links.ex` `@links`, `spell/forced_action.ex` `group_crits/2`,
+  `spell/prerequisite.ex`. Status: client (the spells, groups, chance, durations and conditions), designed (the links
+  and their moment), not checked in a client.
 - **A target of shared damage takes no more than its row's cap** (2026-12-25, issue 2911). The units a DistributedDamage
   row hits share its damage evenly, each up to dataBits03, a share of the total: Tier 8 Rive (row 230673, 0.7; text
   767235) and row 221158 (0.2; text 569619). So a lone foe takes 70% of a Tier 8 Rive, and two or

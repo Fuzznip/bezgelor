@@ -522,6 +522,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # 36072 is Target Acquisition's tier 9 (54788: "hits up to N foes", the marker's Proxy row 201945 to 69513)
   # and 37033 Atomic Spear's tier 5 (50162: "Each Glance increases damage dealt by the next Atomic Spear", the
   # Proxy row 228532 to its counter 58556), each the ability on the bar and its rank.
+  # 44547 is Fusion Probe's tier 9 (88578: Crisis Wave and Flash crit under an active probe, the ForcedAction
+  # rows 231975 and 231980 of its marker 88570), the same.
   @type_spell_rank 233
   @checked_spell_rank [
     36_465,
@@ -535,7 +537,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     35_940,
     44_288,
     36_072,
-    37_033
+    37_033,
+    44_547
   ]
 
   # Spell191 (191, "Spell requirement not met"): the Spell4 the unit is casting right now (a cast time or a

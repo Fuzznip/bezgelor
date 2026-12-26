@@ -6261,9 +6261,17 @@
         "apps/bezgelor_world/test/combat/sentinel_deflect_test.exs",
         "apps/bezgelor_world/test/combat/rive_guaranteed_crit_test.exs",
         "apps/bezgelor_world/test/combat/amp_surgical_test.exs",
+        "apps/bezgelor_world/test/combat/fusion_probe_marker_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
+          "match": "@fusion_probe_rows",
+          "ids": [231975, 231980],
+          "issue": "#2911",
+          "reason": "Build 16042 text 769874: Crisis Wave and Flash have a 100% chance to critically heal while the Medic has an active Fusion Probe. dataBits04 2 and dataBits05 name the spell groups 780 and 781. No cast uses the marker up (dataBits01 is 999)."
+        },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/forced_action.ex",
           "match": "@surgical_rows",
@@ -6681,10 +6689,14 @@
             26468,
             25951,
             16336,
-            42568
+            42568,
+            63021,
+            88570,
+            63022,
+            88590
           ],
           "issue": "#238",
-          "reason": "Pulse Blast, Volatile Injection and Triage cast spells only their tooltips name (42148, 78061, 42568); a rule casting a tooltip's unreachable effects would replace the list"
+          "reason": "Pulse Blast, Volatile Injection and Triage cast spells only their tooltips name (42148, 78061, 42568); a rule casting a tooltip's unreachable effects would replace the list. Fusion Probe's launch (63021) casts its marker (88570) and its detonation (63022) the marker's removal (88590), which its rows' prerequisites (44532, 44533) ask for and no client row casts (#2911); a rule would need the client's link between them"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

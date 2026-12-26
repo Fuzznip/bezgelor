@@ -248,6 +248,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       767524 promises half of Magnum's cooldown back, and with Spell Surge 20% damage for 7.5 s, to
       who catches it. That is "Magnum - Recharge" (88041, surged 88308), which no row casts: `casing/1`.
 
+    * Fusion Probe (Spell4Base 63410, Medic, issue 2911): each rank launches the probe (63021) while its
+      Medic is not under "Active Probe Fluff" (88570, Prerequisite 44533) and looks for one to detonate
+      while they are (44532). 88570 also has the rows that make Crisis Wave and Flash crit at Tier 8
+      (231975, 231980; text 769874, "while you have an active" probe; `Spell.ForcedAction`). "Remove
+      Fluff" (88590) takes 88570 off. No row casts either. Cast on the Medic: the marker when the launch
+      executes, the removal when a detonation (63022) does.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -263,7 +270,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     # Triage's Actuator (moduledoc).
     16336 => [42568],
     # Neutralize's Suit Power cost debuff (moduledoc).
-    23218 => [58664]
+    23218 => [58664],
+    # Fusion Probe's launch and detonation: its marker goes on and comes off (moduledoc).
+    63021 => [88570],
+    63022 => [88590]
   }
 
   # Pulse Blast's damage spell (Spell4Base) => `{tier index, bonus}`: cast from that tier index up
