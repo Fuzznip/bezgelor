@@ -20525,9 +20525,14 @@ rules**; everything below is ours.
   free mode).
 - **The Cute & Cuddly Pack (offer 2630) costs 1,350 Omnibits, or 2,700 Protobucks.** Basis: the Omnibit price is the one
   of an old private server's price list (NexusForever's store SQL of 2019-05-21), whose own source is not known to us.
-  The retail captures the catalog was read from have the offer for Protobucks only, as 20 others, which stay so.
+  The retail captures the catalog was read from have the offer for Protobucks only, as 20 others; one of those is the next
+  entry, the other 19 stay so.
   It is half of the Protobuck price, as for 450 of the 459 offers that retail sold in both. Where: `store_catalog.json`,
   offer 2630. Status: guess (the Omnibit price), user decision (2026-12-22), reference (the Protobuck price).
+- **The Housewarming Party Bundle (offer 2572) costs 595 Omnibits, or 1,190 Protobucks.** Basis: the Omnibit price and its
+  discount label (25.1 %) come from a contributor (LaughingWS, GitHub #3510), out of the store list proposed to
+  NexusForever; the captures have the offer for Protobucks only. Where: `store_catalog.json`, offer 2572. Status: user
+  decision (2026-12-25, the Omnibit price as proposed), reference (the Protobuck price).
 - **A failed purchase sends only the failed result**; a free purchase still sends
   the currency grant (balance unchanged), because the UI waits for it. Status: designed.
 - **Purchases work at the character list** (no character: nothing is bound).
