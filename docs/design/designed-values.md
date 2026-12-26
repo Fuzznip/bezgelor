@@ -6415,7 +6415,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   any one of three quests (Quest2 `preq_flags` 1: 5260, 5162, 5054), one for each place; its text (185280) speaks of one
   agent who "asked you to meet him", and sends the player to "the designated location", and the giver says "Meet me
   there" (191964); an agent's only use is "Go to Avra's Lair?" (Spell4 40565), so the first one already takes the player
-  to Avra. No recording or table states the rule itself.
+  to Avra. No recording or table states the rule itself. The quest also has a hidden objective (7699, count 4, "DATA STORAGE
+  FOR QUEST"); what it counts is not known, and three agents and Avra would make four.
   The player arrives at WorldLocation2 15903, not on the exit marker (15954, the same spot as 20731): 15903 faces into
   the lair, 15954 is 7.8 m in front of it and faces it. Special Agent Boyd "Inside Avra's Lair" (21971), whom no capture has,
   stands on 15954, the first marker of "Leave Black Hoods Secret Hideout" (15610), and his "Leave Avra's Lair?" (Spell4
