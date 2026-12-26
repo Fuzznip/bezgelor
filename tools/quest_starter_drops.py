@@ -191,6 +191,15 @@ KNOWN_UNPLACED = {
 }
 
 
+# Items whose archived item page maps only to an "Invisible Loot Unit", which stands for the loot of another creature and is
+# never killed, where the archive names that creature as well: item -> ([Creature2 ids], basis). (61397, the dropper of the
+# Eldan Leadership Talismans 41239 and 41240, stays: the archive names no other for them.)
+NAMED_DROPPERS = {
+    42284: ([52295], 'Datacube https://datacube.nexus/#/creatures/22134 (the Jabbithole archive), Elyona the Mad: 6,355 of '
+                     'them from her; its item page heart-of-elyona-the-mad-42284 maps only to the Invisible Loot Unit 42806'),
+}
+
+
 QUEST_NPC_DESCRIPTION = re.compile(r'Quest (Giver|Receiver)')
 
 
@@ -231,6 +240,12 @@ def build(texts=None, spawned=None):
 
     entries, unplaced = [], []
     for quest_id, item_id in starters:
+        if item_id in NAMED_DROPPERS:
+            creature_ids, basis = NAMED_DROPPERS[item_id]
+            entries.append({'quest_id': quest_id, 'item_id': item_id, 'creature_ids': creature_ids,
+                            'basis': basis, 'provenance': 'reference'})
+            continue
+
         pages = by_item.get(item_id, [])
         if pages:
             creature_ids = sorted({cid for cid, _slug, _snap in pages})
