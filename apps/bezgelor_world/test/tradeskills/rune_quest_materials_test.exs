@@ -9,9 +9,9 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
   alias BezgelorData.{Store, Tradeskills}
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorProtocol.Packets.World.Tradeskills, as: P
-  alias BezgelorWorld.{Inventory, SupplySatchel}
+  alias BezgelorWorld.{GroupRun, Inventory, SupplySatchel}
   alias BezgelorWorld.Handler.TradeskillHandler
-  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Quest.{DbStore, MemoryStore}
   alias BezgelorWorld.Tradeskills, as: TS
 
   @quests [9_097, 9_101]
@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
   @quest_rune 3526
   @same_cost 3527
   @fragment_only 3516
-  @message "These materials are needed for Basic Rune Crafting. Make the Lesser Life Rune: Health first."
+  @message "These materials are needed for the Lesser Life Rune: Health of Basic Rune Crafting. Make that rune before others."
 
   @accepted 1
   @achieved 2
@@ -137,6 +137,24 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
     end
   end
 
+  test "with a live server's quest store: a step just accepted counts at once, and is over once its rune is made" do
+    GroupRun.db_store!()
+
+    for quest <- @quests do
+      {cid, character} = fresh(nil)
+      set(cid)
+      saved = %{id: quest, state: @accepted, flags: 2, objectives: [0], reset: nil}
+
+      DbStore.save_quest(cid, saved)
+      refused?(craft(ctx(character), @same_cost, 1), @same_cost)
+      passed?(craft(ctx(character), @quest_rune, 1))
+
+      DbStore.save_quest(cid, %{saved | state: @achieved, objectives: [1]})
+      set(cid)
+      passed?(craft(ctx(character), @same_cost, 1))
+    end
+  end
+
   test "the set split between bags and satchel counts as one" do
     for quest <- @quests do
       {cid, character} = fresh(quest)
@@ -150,6 +168,7 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
     end
   end
 
+  # The character has no fragment here: an incomplete set is kept too
   test "a rune that uses the sign but not the fragment is refused with 1 sign to spare and goes with 2" do
     rc = Tradeskills.id(:runecrafting)
 

@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
   needs is refused (designed; what the original server did is not known).
   """
 
-  alias BezgelorData.{Names, Store}
+  alias BezgelorData.Names
   alias BezgelorData.Tradeskills, as: Data
   alias BezgelorWorld.Crafting.Materials
   alias BezgelorWorld.{Inventory, SupplySatchel}
@@ -25,11 +25,12 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
   """
   @spec check(integer(), map(), pos_integer()) :: :ok | {:error, :quest_materials}
   def check(character_id, schematic, count) do
-    spent = schematic |> Data.materials() |> Materials.needs(count) |> Map.new()
+    spent = schematic.id |> materials(count) |> Map.new()
 
     with [_ | _] = steps <- steps(schematic.id, spent),
          log = QuestLog.new(QuestStore.impl().load(character_id)),
-         [_ | _] = open <- Enum.filter(steps, &QuestLog.objective_active?(log, &1.quest, &1.index)) do
+         [_ | _] = open <-
+           Enum.filter(steps, &QuestLog.objective_active?(log, &1.quest, &1.index)) do
       held = held(character_id, [spent | Enum.map(open, & &1.needs)])
 
       if enough?(held, spent) and Enum.any?(open, &short?(&1.needs, held, spent)),
@@ -40,7 +41,10 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
     end
   rescue
     error ->
-      Logger.warning("[Crafting] the quest log could not be read for a rune craft: #{inspect(error)}", character_id: character_id)
+      Logger.warning("[Crafting] the check of a quest's rune materials failed: #{inspect(error)}",
+        character_id: character_id
+      )
+
       :ok
   end
 
@@ -48,8 +52,9 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
   @spec message() :: String.t()
   def message do
     [%{schematic: asked} | _] = all_steps()
-    {:ok, item} = Store.get(:items, Data.schematic(asked).item2IdOutput)
-    "These materials are needed for Basic Rune Crafting. Make the #{Names.text(item.name_text_id)} first."
+    rune = Names.name(:item, Data.schematic(asked).item2IdOutput)
+
+    "These materials are needed for the #{rune} of Basic Rune Crafting. Make that rune before others."
   end
 
   # The steps whose rune shares a material with this craft; the step's own rune is always free
@@ -64,8 +69,16 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
     for quest <- @quests,
         {:ok, info} <- [Info.get(quest)],
         {%{type: @craft_schematic, data: asked}, index} <- Enum.with_index(info.objectives),
-        do: %{quest: quest, index: index, schematic: asked, needs: Map.new(Data.materials(Data.schematic(asked)))}
+        do: %{
+          quest: quest,
+          index: index,
+          schematic: asked,
+          needs: asked |> materials(1) |> Map.new()
+        }
   end
+
+  defp materials(schematic_id, count),
+    do: schematic_id |> Data.schematic() |> Data.materials() |> Materials.needs(count)
 
   # What a craft can spend: the bags and the supply satchel, not the bank
   defp held(character_id, needs) do
@@ -80,5 +93,8 @@ defmodule BezgelorWorld.Crafting.QuestMaterials do
   defp enough?(held, spent), do: Enum.all?(spent, fn {item, n} -> held[item] >= n end)
 
   defp short?(needs, held, spent),
-    do: Enum.any?(needs, fn {item, n} -> is_map_key(spent, item) and held[item] - spent[item] < n end)
+    do:
+      Enum.any?(needs, fn {item, n} ->
+        is_map_key(spent, item) and held[item] - spent[item] < n
+      end)
 end
