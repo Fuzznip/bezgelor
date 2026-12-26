@@ -1762,7 +1762,7 @@ Within each area the most gameplay-relevant entries come first.
   a deflected attack counts is designed.
 - **Class On Start passives: the Warrior's (46707), selected rows of the
   Engineer's (58450) and Medic's (52081), the Stalker's deflect row
-  (70634), the Esper's Pyrokinetic Flame row (75261), and the
+  (70634), the Esper's Pyrokinetic Flame and Incapacitate rows (75261), and the
   Spellslinger's critical-hit row (69704)**, on world
   entry with the AMP and stance passives. Their activation counts reset
   per window.
@@ -1801,13 +1801,27 @@ Within each area the most gameplay-relevant entries come first.
   Stalker row 179699 checks that Decimate is slotted when the Stalker
   deflects. It resets Decimate's cooldown at most once every three seconds
   (build 16042 tooltip 451641 and effects 179699 and 231551). The Esper's
-  75261 is cast for its trigger-87 row (205153) only (2026-12-24, GitHub
-  #2911): it gives "Pyrokinetic Flame is now instant" (78231) when a vital
+  75261 is cast for two rows. Its trigger-87 row (205153; 2026-12-24, GitHub
+  #2911) gives "Pyrokinetic Flame is now instant" (78231) when a vital
   changes at 3 or more Psi Points while Pyrokinetic Flame is on the action
   set (holder condition 36657, which is also the persistence of the buff's
-  ModifySpell row 205149). Its row on trigger 206 (194025, "Incapacitate -
-  Proc Blind") and its two on trigger 11 (200694 and 201501, which take off
-  markers that `spell/standing_still.ex` keeps with the cast) do not fire;
+  ModifySpell row 205149). Its trigger-206 row (194025; 2026-12-25, GitHub
+  #2911) casts Incapacitate's Blind (57712, 1.75 s) at a foe whose cast the
+  Esper interrupts while that foe is under displayed Tier 8 Incapacitate
+  (55085, target condition 33697): "If foes are casting, apply a Blind"
+  (text 508511). The row fires once in 1000 ms for the Esper, not for each
+  foe (dataBits04 1000, dataBits05 1, "How often a proc fires" above), so a
+  cast that interrupts several foes Blinds one of them. The text says "foes"
+  and names no limit; the row is followed, because the client's tooltips take
+  a limit "per foe" from another effect's duration (texts 531648, 526986),
+  not from dataBits04. No recording has been checked for this. The Blind
+  lands as an interrupting crowd-control state (CC state 15): interrupt armor
+  stops it and gives up a point for it. No Blind lowers its holder's Hit Chance
+  on this server yet, so a Blinded foe's attacks land as before (the deflect
+  roll reads Blunder's chance, `Spell.ForcedAction.deflected_chance/1`, and no CC state).
+  The passive's two rows on trigger 11 (200694 and
+  201501, which take off markers that `spell/standing_still.ex` keeps with
+  the cast) do not fire;
   its Proxy row casts 29461, whose procs have no listener. The Spellslinger's
   69704 is cast for its trigger-145 row (175756) only (2026-12-08, reports
   1354, 1469, 1588, 1635: "Flame Burst never becomes usable after a crit"): it
