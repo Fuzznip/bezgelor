@@ -75,6 +75,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     DamageCalculator,
     PersonalSpellModifiers,
     PropertyModifiers,
+    SpellModification,
     Unit
   }
 
@@ -388,8 +389,14 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     if resource_healable?(target, caster_unit) do
       d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
       # The formula's part (the client's formula reads no dataBits for
-      # Absorption) plus the flat dataBits01 amount (DamageCalculator.absorb_flat/1).
-      amount = d.adjusted_damage + DamageCalculator.absorb_flat(effect)
+      # Absorption) plus the flat dataBits01 amount (DamageCalculator.absorb_flat/1),
+      # as the caster's ModifySpellEffect auras scale it (Shock Pulse's tier 8).
+      amount =
+        trunc(
+          (d.adjusted_damage + DamageCalculator.absorb_flat(effect)) *
+            SpellModification.absorb_multiplier(effect)
+        )
+
       duration = Map.get(effect, :durationTime, 0) || 0
 
       # The zone grants the pool only when the player-cast aura lands.

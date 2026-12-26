@@ -553,9 +553,13 @@ Within each area the most gameplay-relevant entries come first.
   further stack folds after the ones before it, so a row's bound holds for the stacks together
   (our choice). Verified rows: Void Touch's buff, Combat Tactics, Can't Stop, Won't Stop and
   Smackdown's tier 8 Kinetic Energy drain cut, the Engineer's Hardened Armor, Provocation Boost
-  and Empowered Eradication, the Electro-Drill, Atomic Slash and Mind Burst Empowers. Where:
-  `spell/spell_modification.ex`, `spell/vital.ex`, `spell/caster.ex`. Status: designed (the
-  formula is the client's; the row list and the rounding are ours).
+  and Empowered Eradication, the Electro-Drill, Atomic Slash and Mind Burst Empowers, and Shock Pulse's
+  tier 8 (row 178836: +0.1 a stack to dataBits00 of the Absorption rows of spell group 750, which all hold
+  1.0). The client's effect value reads no dataBits for Absorption, so an absorb is scaled by the modified
+  dataBits00 over the table's (our choice). The tooltip prints that tier's percentage from Spell4 column
+  lasData02, which the client's Spell4 table does not have, so the 10% is the modification row's and is not compared with it. Where:
+  `spell/spell_modification.ex`, `spell/support_effects.ex`, `spell/vital.ex`, `spell/caster.ex`. Status:
+  designed (the formula is the client's; the row list, the rounding and the absorb's scale are ours).
 - **A Proxy's chance is rolled where its spell modifies a cooldown** (2026-12-23, GitHub #2911, #236). `dataBits03`
   of a Proxy row is a float32 fraction there, and one roll of 10,000 decides each cast, after the row's prerequisites
   and cap. Basis: the tooltips print the column as the chance, "There is a $(eff=143767.data03pct) chance that the
