@@ -19214,6 +19214,48 @@ Nexus Survival Kit, had been salvaged into materials).
   Assorted Runecrafting Bag, by the opener's rune tier. Where:
   `BezgelorCore.ChallengeBags`, `Crafting.LootBags.level_bag/1`. Status:
   designed guess (the recipe costs and tiers derived); retail contents unknown.
+- **The Daily Rewards vouchers pay the amounts of a player wiki of the live
+  game.** Their tooltips name a currency and no amount ("Redeemable for Elder
+  Gems."), so they were refused and kept before (report 3964). The WildStar Wiki
+  has a page for each, all by one editor on 4 November 2017, while the servers
+  were running; its amounts did not change in later revisions. No source says
+  whether an amount depends on the opener's level or on a roll: that each is
+  fixed is our reading. Where: `Crafting.LootBags.currency_bag/1`,
+  `Crafting.Salvage`. Status: amounts reference, "fixed" designed.
+  - Elder Gem Voucher (83618): 15 Elder Gems
+    ([wiki](https://wildstar.fandom.com/wiki/Elder_Gem_Voucher)). A player's sum
+    of 200 login days fits: 300 Elder Gems, with 19 vouchers in that time
+    ([Reddit](https://www.reddit.com/r/WildStar/comments/453aro/_/czv1bj5/), 10
+    February 2016).
+  - Crafting Vouchers (84945): 200 Crafting Vouchers
+    ([wiki](https://wildstar.fandom.com/wiki/Crafting_Vouchers)). The same
+    player's rounded sum is higher: 5,000 in 200 days, with 19 bags in that time
+    (3,800 at 200 each).
+  - Renown Certificate (84943): 2,100 Renown
+    ([wiki](https://wildstar.fandom.com/wiki/Renown_Certificate)). No second
+    source names an amount.
+  - Medal of Glory (84944): 50 Glory
+    ([wiki](https://wildstar.fandom.com/wiki/Medal_of_Glory)). The player's sum
+    says 1,000 Glory in 200 days, in which the table hands out six medals, and
+    does not settle it.
+- **A loot bag whose currency does not fit in the wallet is refused and kept.**
+  The amount must fit whole, or nothing of the bag is paid. The client's
+  CurrencyType gives Renown,
+  Elder Gems, Crafting Vouchers and Glory no cap; for a currency without one the
+  most is what the wallet stores (2,147,483,647). Prestige has a cap of 12,000 in
+  that table, which the server does not apply yet; the check uses the wallet's
+  limit for it too. A chat line says that the item is still in the inventory. Where: `Crafting.Salvage` (`:currency_full`).
+  Status: designed, our choice.
+- **The Crafting Material Bag (83634) rolls as the challenge Crafter's Bag of
+  the opener's level step.** A Daily Rewards bag on login day 19 and every ten
+  days after. Its tooltip ("Filled with useful crafting materials.") names no
+  item, and no archived page, report or player's list gives its contents. It
+  rolls as the Crafter's Bag (above) that is Novice (84758) below level 20,
+  Apprentice at 20-29, Journeyman at 30-39, Artisan at 40-49 and Expert (84762)
+  from 50: three to five materials. The steps are the materials' own power
+  levels (10, 20, 30, 40, 50). It was refused and kept before (report 3964).
+  Where: `Crafting.LootBags.level_bag/1` and `for_level/2`, `Crafting.Salvage`.
+  Status: designed guess, our choice; retail contents unknown.
 - **The path Upgrade Kits (49993-50000) give their path's upgrade and a second
   item.** They are the PathReward items of path levels 15 (49993-49996) and 30
   (49997-50000), one per path in PathType order (Soldier, Settler, Scientist,
@@ -19236,15 +19278,9 @@ Nexus Survival Kit, had been salvaged into materials).
   with The Mayor's Briefcase (19275). They were refused and kept before (report
   3374). Where: `Crafting.LootBags.path_kit/1`, `Crafting.Salvage`. Status:
   reference (archived Jabbithole pages); the Settler's kits derived.
-- **Not designed, so refused:** the other loot bags of the login days
-  (Crafting Vouchers, Elder Gem
-  Voucher, Renown Certificate, Medal of Glory, Common Dye Bag, Crafting
-  Material Bag, Phageform Mount Customization; the Housing Decor Bag now opens, below; the Plump
-  Purse, the Nexus Survival Kit and the Assorted Runecrafting Bag now open,
-  above).
-  Their tooltips name what they hold, but
-  no amount or item list is in the client. Owner's call. (Two exceptions now
-  open, below: a box whose tooltip states an amount, and a dye box.)
+- **Not designed, so refused:** of the loot bags of the login days, only the
+  Phageform Mount Customization (75012). No amount or item list for it is in the
+  client. Owner's call. The other login bags open (above and below).
 
 - **Items that are not gear are refused, except the containers the client
   lists as salvageable.** Salvaging rolled crafting materials for anything
