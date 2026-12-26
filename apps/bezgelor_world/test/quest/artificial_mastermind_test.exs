@@ -117,7 +117,7 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
     # Who comes up in the 15 s after a line starts no second one.
     player(zone, [{@quest, :accepted, [1, 0, 0, 0]}], by_beta)
     refute_line(beta)
-    assert_action(zone, {:timer, :spoken, 15_000, _})
+    assert_action(zone, {:timer, :spoken, 15_000})
     speaks_again(zone)
     player(zone, [{@quest, :accepted, [1, 0, 0, 0]}], by_beta)
     assert await_line(beta) == 389_761
