@@ -51,6 +51,12 @@ defmodule BezgelorWorld.Crafting.LootBags do
   client gives no contents, so that is a designed guess. The Runecrafting Bag (85262, "an assortment of
   Runecrafting components", a loot bag no reward hands out) rolls the same way.
 
+  Listed: the Crafting Material Bag (83634, "Filled with useful crafting materials."). It rolls as the
+  challenge Crafter's Bag of the opener's level step; nothing records its contents, so that is a designed guess.
+
+  Listed: Daily Rewards bags that pay one character currency (`currency_bag/1`), in the amount a player wiki of
+  the live game gives. Their tooltips name the currency and no amount.
+
   Listed: the eight path Upgrade Kits (49993-50000), the PathReward items of path levels 15 and 30 (`path_kit/1`).
   Each gives two items on every open: at 15 its path's AMP Power Upgrade and a Festival Tier 3 FABkit, at 30 its
   path's Ability Tier Point Unlock and its 14-slot bag. Reference: the Contains tabs of the archived Jabbithole
@@ -78,10 +84,25 @@ defmodule BezgelorWorld.Crafting.LootBags do
   @omnibit 6
   @omnibit_bags %{84_948 => 25, 84_947 => 50, 84_623 => 20}
 
+  # The Daily Rewards bags that pay a character currency: {CurrencyType, amount}. The amounts are those of the
+  # WildStar Wiki (wildstar.fandom.com), whose pages were written on 4 November 2017 while the game was live.
+  # The pages name one amount and no level; that it is the same for everyone is our reading.
+  @currency_bags %{
+    # Elder Gem Voucher; a player's sum of 200 login days (Reddit, 10 February 2016) fits: 300 Elder Gems
+    83_618 => {3, 15},
+    # Crafting Vouchers; the same player's sum is higher: 5000 in 200 days, about 250 a bag
+    84_945 => {4, 200},
+    # Renown Certificate; no second source
+    84_943 => {2, 2100},
+    # Medal of Glory; the player's sum of Glory (1000 in 200 days, six medals) does not settle it
+    84_944 => {7, 50}
+  }
+
   # The Daily Rewards bags whose contents follow the opener's level.
   @level_bags %{
     84_942 => :plump_purse,
     83_615 => :survival_kit,
+    83_634 => :material_bag,
     83_667 => :runecrafting_bag,
     85_262 => :runecrafting_bag
   }
@@ -129,6 +150,11 @@ defmodule BezgelorWorld.Crafting.LootBags do
   @rune_tier_levels [0, 10, 20, 30, 40, 50]
   @rune_bags 83_755..83_760
 
+  # The Crafting Material Bag rolls as the challenge Crafter's Bag (84758-84762, Novice to Expert) of the step
+  # these levels give: our guess. Novice serves every level below the second step.
+  @material_levels [0, 20, 30, 40, 50]
+  @material_bags 84_758..84_762
+
   # The path Upgrade Kits, the PathReward items of path levels 15 and 30, in PathType order (Soldier, Settler,
   # Scientist, Explorer). Each open gives both items: the archived Jabbithole pages (snapshots of 2015-03-17)
   # record each of a kit's two items in half of its recorded openings. The Settler's kits (49994, 49998) have
@@ -166,7 +192,7 @@ defmodule BezgelorWorld.Crafting.LootBags do
 
   @type gear :: {pos_integer() | :crate, pos_integer(), pos_integer()}
   @type level_bag ::
-          :plump_purse | :survival_kit | :runecrafting_bag | {:bit_of_money, pos_integer()}
+          :plump_purse | :survival_kit | :runecrafting_bag | :material_bag | {:bit_of_money, pos_integer()}
   @type contents :: %{
           optional(:pick) => [{pos_integer(), :hat | [{pos_integer(), pos_integer()}]}],
           optional(:challenge) => ChallengeBags.rule(),
@@ -243,7 +269,7 @@ defmodule BezgelorWorld.Crafting.LootBags do
           omnibits_of(item_id)} do
       {nil, nil, nil} ->
         challenge_bag(item_id) || decor_chest(item_id) || level_bag(item_id) || path_kit(item_id) ||
-          voucher(item_id) ||
+          currency_bag(item_id) || voucher(item_id) ||
           dye_bag(item_id) || dye_collection(item_id)
 
       {nil, nil, omnibits} ->
@@ -287,8 +313,8 @@ defmodule BezgelorWorld.Crafting.LootBags do
   end
 
   @doc """
-  A bag whose contents follow the opener's level (the Daily Rewards' Plump Purse, Nexus Survival Kit and
-  Assorted Runecrafting Bag, and the Runecrafting Bag 85262), or nil: `by_level` names it, and `for_level/2`
+  A bag whose contents follow the opener's level (the Daily Rewards' Plump Purse, Nexus Survival Kit, Crafting
+  Material Bag and Assorted Runecrafting Bag, and the Runecrafting Bag 85262), or nil: `by_level` names it, and `for_level/2`
   gives its contents once the level is known.
   """
   @spec level_bag(non_neg_integer()) :: contents() | nil
@@ -305,6 +331,8 @@ defmodule BezgelorWorld.Crafting.LootBags do
   levels 1-4 up to Mk. X and Cold Pasta from 45, and five Go Juice); `{:challenge, rule}` for the Assorted
   Runecrafting Bag and the Runecrafting Bag, the roll of the challenge Runecrafting Bag of the opener's rune
   tier (Lesser below level 10, Normal from 10, Greater from 20, Refined from 30, High from 40, Superb from 50);
+  the same for the Crafting Material Bag, the roll of the challenge Crafter's Bag of the opener's step (Novice
+  below level 20, Apprentice from 20, Journeyman from 30, Artisan from 40, Expert from 50);
   `{[], amount x level}` copper for "a bit of money" (`voucher/1`, the Expedition Merits).
   """
   @spec for_level(level_bag(), non_neg_integer()) ::
@@ -313,6 +341,11 @@ defmodule BezgelorWorld.Crafting.LootBags do
   def for_level(:runecrafting_bag, level) do
     tier = max(Enum.count(@rune_tier_levels, &(&1 <= level)) - 1, 0)
     {:challenge, ChallengeBags.rule(Enum.at(@rune_bags, tier))}
+  end
+
+  def for_level(:material_bag, level) do
+    step = max(Enum.count(@material_levels, &(&1 <= level)) - 1, 0)
+    {:challenge, ChallengeBags.rule(Enum.at(@material_bags, step))}
   end
 
   def for_level(:plump_purse, level),
@@ -481,6 +514,15 @@ defmodule BezgelorWorld.Crafting.LootBags do
       end)
 
     item_id || elem(List.last(contents), 0)
+  end
+
+  @doc "A Daily Rewards bag that pays one character currency in an amount known from the live game, or nil."
+  @spec currency_bag(non_neg_integer()) :: contents() | nil
+  def currency_bag(item_id) do
+    case Map.get(@currency_bags, item_id) do
+      nil -> nil
+      pay -> %{items: [], credits: 0, tokens: 0, currencies: [pay], dye: nil}
+    end
   end
 
   @doc """

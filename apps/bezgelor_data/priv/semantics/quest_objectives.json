@@ -824,6 +824,17 @@
      "reason": "Designed, not retail evidence (docs/design/designed-values.md, Quests): the reunion step of An All-Consuming Passion 8806 and 8818 completes with the lure 15812 / 15825 before it (GitHub 969)."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@alternative_steps",
+     "ids": [
+      7652,
+      7653,
+      7654
+     ],
+     "issue": "#2880",
+     "reason": "Derived, not retail evidence (docs/design/designed-values.md, Quests): 'Speak with the Black Hoods Secret Agent' stands three times in The Emissary 5263, once for each of the three quests that open it (preq_flags 1), and each agent takes the player to Avra; speaking with one does the other two."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/info.ex",
      "match": "@unlisted_reputations",
      "ids": [

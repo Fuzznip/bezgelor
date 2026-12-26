@@ -55,6 +55,8 @@ where the quest says they are, from the client's own tables:
     worldLocation2Id00-03);
   * units of a quest where the archive saw them, when no capture has any (SIGHTED_QUEST_UNITS: the holes of Components
     for Life 8994 and Perfect Blemishes 9002, the wisps of 9009), provenance reference;
+  * the same inside buildings, with the height of the client's floor (SIGHTED_ROOM_UNITS: the elementals of 9016), and
+    units with a WorldLocation2 of their own that no objective names (OWN_POINTS);
   * path mission targets the capture has too few of, where the Jabbithole archive saw the others
     (SIGHTED_MISSION_UNITS: Lopp Burrows of 2303, the album of 1851, data panels of 3162), provenance reference;
   * the scan targets of the Scientist missions the capture has too few of, some of them shown to Scientists only, where
@@ -395,10 +397,12 @@ CORRECTED_PLACES = {
     (51, 42664, 8241, (723.317, 2554.509)): ((724.82, -957.06, 2555.01),
                                              "the ring's unit stood inside a dead branch; the placement check's nearest "
                                              "standing spot"),
-    # "Q9014", objective 16300: a Holographic Recording Panel stood inside a control panel and a floor-circuit cap.
-    (1061, 52589, 9014, (2525.668, -6843.823)): ((2525.67, -1248.36, -6843.82),
-                                                 "the ring's unit stood inside two props; the placement check's "
-                                                 "nearest standing spot, 0.37 m up on the floor"),
+    # "Q9014", objective 16300: the fifth Holographic Recording Panel. The other four are captured, each on its marker and
+    # bound to the map's own panel there (ACTIVE_PROPS); the map has one on this marker too. Jabbithole's users saw it there.
+    (1061, 52589, 9014, (2525.668, -6843.823)): ((2525.668, -1248.725, -6843.823),
+                                                 "on its marker, bound to the map's own panel there, as the captured "
+                                                 "four are; Jabbithole's users saw it there (Datacube creature 21622)",
+                                                 1.587),
     # "Striking Morale" (4805): Sergeant Kara gives it and Trooper Rowe takes it in; both stand on their WorldLocation2 rows
     # and face as those say (#1741).
     (51, 21779, 4803): ((5074.04, -875.505, -3239.532),
@@ -702,6 +706,7 @@ KEEP_HEIGHT = {(51, 35249, 5261), (51, 16838, 5500), (1061, 70247, 9958), (1061,
 # unit in place of that prop (BezgelorWorld.PropBindings). The correction gives the prop's own place and turn, so the unit
 # is sent at its height too (`keep_height`: a tilted unit is lowered and set upright without it).
 ACTIVE_PROPS = {
+    (1061, 52589, 9014): 7090994534983,
     (1061, 56101, 9183): 6066913,
     (1061, 56102, 9183): 6066973,
     (1061, 56099, 9177): 6067010,
@@ -918,6 +923,184 @@ SIGHTED_QUEST_UNITS = {
         (1801, -5334),
     ]),
 }
+# Units of a quest inside buildings, where the terrain is no floor: quest -> (world, [(creature, role, area id, how the archive is
+# cited, places)]), each with the height of the client's floor there (its collision geometry, tools/placement_check).
+SIGHTED_ROOM_UNITS = {
+    # Misery Loves Company (9015): the corrupted Pell of the Nursery. The captures have them in the Checkpoint, some of the
+    # Observation Rooms and a few chambers, and none in the Transfusion Chamber and nine of the twelve rooms at the ends of the
+    # element chambers, where the archive's users saw them about 600 times. The same recording's minimap shows three to six in
+    # each room at the ends, mostly in threes: as many stand here, where the most sightings lie. It does not show how many the
+    # Transfusion Chamber and the Observation Rooms had: those counts are ours (COUNTED_ROOMS).
+    # The Corrupted Eyebit (51945) is on no recording and in no sighting: left out.
+    9015: (1061, [
+        (51944, 'kill', 2859, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Observation Rooms
+            (2502.5, -1251.67, -6804.5), (2500.5, -1251.67, -6837.5),
+        ]),
+        (51944, 'kill', 2860, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Transfusion Chamber
+            (2524.5, -1257.41, -7370.5), (2500.5, -1260.29, -7418.5), (2510.5, -1260.29, -7451.5),
+        ]),
+        (51944, 'kill', 2862, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Air
+            (1932.5, -1260.29, -7171.5),
+        ]),
+        (51944, 'kill', 2863, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Logic
+            (2245.5, -1159.93, -7468.5), (2222.5, -1159.93, -7700.5),
+        ]),
+        (51944, 'kill', 2864, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Life
+            (2771.5, -1258.38, -7452.5), (2776.5, -1258.38, -7713.5), (2775.5, -1258.38, -7707.5),
+        ]),
+        (51944, 'kill', 2865, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Earth
+            (3005.5, -1260.29, -7168.5),
+        ]),
+        (51944, 'kill', 2866, 'Datacube creatures 21618 and nine more of the name', [  # Corrupted Thought-Blaster, Water
+            (2777.5, -1259.39, -7115.5), (2772.5, -1259.39, -7112.5), (2789.5, -1259.39, -7152.5),
+        ]),
+        (51946, 'kill', 2859, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Observation Rooms
+            (2503.5, -1251.67, -6799.5),
+        ]),
+        (51946, 'kill', 2860, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Transfusion Chamber
+            (2523.5, -1257.41, -7375.5),
+        ]),
+        (51946, 'kill', 2861, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Fire
+            (2196.5, -1258.28, -6864.5), (2219.5, -1260.29, -7142.5),
+        ]),
+        (51946, 'kill', 2862, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Air
+            (1925.5, -1260.29, -7175.5), (1917.5, -1260.29, -7159.5), (1926.5, -1260.29, -7434.5),
+            (1960.5, -1260.29, -7428.5), (1934.5, -1260.29, -7440.5),
+        ]),
+        (51946, 'kill', 2863, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Logic
+            (2239.5, -1159.93, -7468.5), (2241.5, -1159.93, -7463.5), (2242.5, -1160.08, -7484.5),
+            (2230.5, -1159.93, -7696.5), (2229.5, -1159.93, -7703.5),
+        ]),
+        (51946, 'kill', 2864, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Life
+            (2776.5, -1258.38, -7454.5), (2791.5, -1258.38, -7429.5), (2768.5, -1258.38, -7714.5),
+        ]),
+        (51946, 'kill', 2865, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Earth
+            (3013.5, -1260.29, -7168.5), (2996.5, -1260.29, -7149.5), (3012.5, -1255.10, -7235.5),
+            (3009.5, -1260.29, -7417.5), (3006.5, -1260.29, -7422.5),
+        ]),
+        (51946, 'kill', 2866, 'Datacube creatures 21684 and eleven more of the name', [  # Corrupted Eyebyte, Water
+            (2770.5, -1259.39, -7118.5), (2784.5, -1257.39, -7118.5),
+        ]),
+        (51960, 'kill', 2859, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Observation Rooms
+            (2493.5, -1251.67, -6834.5),
+        ]),
+        (51960, 'kill', 2860, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Transfusion Chamber
+            (2529.5, -1257.41, -7371.5), (2495.5, -1260.29, -7417.5),
+        ]),
+        (51960, 'kill', 2861, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Fire
+            (2228.5, -1260.29, -6890.5), (2224.5, -1260.29, -7141.5),
+        ]),
+        (51960, 'kill', 2862, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Air
+            (1930.5, -1260.29, -7179.5), (1965.5, -1260.29, -7423.5),
+        ]),
+        (51960, 'kill', 2864, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Life
+            (2771.5, -1258.38, -7445.5),
+        ]),
+        (51960, 'kill', 2865, 'Datacube creatures 22132 and nine more of the name', [  # Corrupted Mind-Seizer, Earth
+            (3017.5, -1260.29, -7173.5), (3009.5, -1260.29, -7411.5),
+        ]),
+        (51961, 'kill', 2859, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Observation Rooms
+            (2503.5, -1251.67, -6809.5),
+        ]),
+        (51961, 'kill', 2860, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Transfusion Chamber
+            (2504.5, -1260.29, -7414.5), (2509.5, -1260.29, -7446.5),
+        ]),
+        (51961, 'kill', 2862, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Air
+            (1960.5, -1260.29, -7416.5), (1936.5, -1260.29, -7435.5),
+        ]),
+        (51961, 'kill', 2864, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Life
+            (2797.5, -1258.38, -7424.5),
+        ]),
+        (51961, 'kill', 2865, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Earth
+            (3011.5, -1260.29, -7173.5),
+        ]),
+        (51961, 'kill', 2866, 'Datacube creatures 21619 and ten more of the name', [  # Corrupted Thought-Mender, Water
+            (2763.5, -1259.39, -7114.5),
+        ]),
+    ]),
+    # Braving the Elements (9016): the six Primal Element Chambers of the Nursery (Blighthaven). The captures hold one to nine
+    # units of some kinds and none of the others; the archive's users saw all of them, a creature 82 to 174 times, walking
+    # and fighting, so the places are thinned out. How many stand where is read off a recording of the live game
+    # (youtube.com/watch?v=pELeR-F4CAE, 2019, 41:57 to 47:18), whose minimap shows a dot for each: the small elementals stand in
+    # threes, the beasts beside them or alone. Its dots lie within 1 to 3 m of the captured units, where there are any. Each
+    # place here is the square metre near such a group where the most sightings lie. The essences do not move: one place
+    # for each square metre with a sighting. Paradox and Grove stand on their own points (WorldLocation2 46060
+    # and 46059); the four captured elementals stand on theirs (46057, 46058, 46061, 46062).
+    # Not here: the Excavated Primal Geode (67434), which the "Dig" ability brings up (BezgelorWorld.Scripts.PrimalElements).
+    9016: (1061, [
+        (51967, 'kill', 2861, 'Datacube creatures 22147 and 27575', [  # Lavaflow Magma
+            (2197.5, -1259.41, -6979.5), (2246.5, -1259.49, -6969.5),
+        ]),
+        (51966, 'kill', 2862, 'Datacube creatures 22232 and 27384', [  # Galeforce Gribbon
+            (1905.5, -1259.15, -7308.5), (1913.5, -1259.36, -7323.5), (1926.5, -1259.17, -7322.5),
+            (1994.5, -1259.85, -7286.5), (2001.5, -1259.48, -7277.5), (1914.5, -1259.41, -7281.5),
+            (1932.5, -1260.76, -7264.5), (1913.5, -1255.81, -7253.5),
+        ]),
+        (51977, 'kill', 2862, 'Datacube creatures 22133 and 27200', [  # Primal Vortex
+            (1960.5, -1258.62, -7337.5), (1956.5, -1259.34, -7342.5), (1959.5, -1259.13, -7329.5),
+            (1996.5, -1258.97, -7309.5), (1996.5, -1259.09, -7316.5), (1991.5, -1258.99, -7311.5),
+            (1924.5, -1259.41, -7294.5), (1917.5, -1259.28, -7296.5), (1907.5, -1259.20, -7288.5),
+            (1968.5, -1259.50, -7250.5), (1974.5, -1259.62, -7250.5), (1970.5, -1259.49, -7256.5),
+        ]),
+        (51971, 'kill', 2863, 'Datacube creatures 22148 and 27223', [  # Recompiled Skeledroid
+            (2209.5, -1162.74, -7606.5), (2272.5, -1162.74, -7605.5), (2302.5, -1162.74, -7573.5),
+            (2215.5, -1162.74, -7540.5), (2267.5, -1162.49, -7536.5),
+        ]),
+        (51978, 'kill', 2863, 'Datacube creatures 22122 and 27221', [  # Primal Byte
+            (2212.5, -1162.49, -7598.5), (2210.5, -1162.74, -7603.5), (2270.5, -1162.74, -7599.5),
+            (2275.5, -1162.74, -7600.5), (2306.5, -1162.49, -7570.5), (2308.5, -1162.48, -7577.5),
+            (2215.5, -1162.74, -7538.5), (2220.5, -1162.74, -7542.5), (2263.5, -1162.74, -7534.5),
+            (2267.5, -1162.49, -7538.5), (2171.5, -1161.82, -7563.5), (2175.5, -1162.74, -7574.5),
+            (2174.5, -1161.82, -7568.5),
+        ]),
+        (53515, 'activate', 2863, 'Datacube creatures 22113 and 27211', [  # Essence of Primal Logic
+            (2171.5, -1161.82, -7589.5), (2197.5, -1162.74, -7550.5), (2198.5, -1162.74, -7578.5),
+            (2223.5, -1162.74, -7596.5), (2232.5, -1162.74, -7553.5), (2266.5, -1162.49, -7536.5),
+            (2273.5, -1162.74, -7590.5), (2288.5, -1162.74, -7567.5),
+        ]),
+        (51969, 'kill', 2864, 'Datacube creatures 22129 and 27206', [  # Spiritbound Rootbrute
+            (2799.5, -1256.96, -7584.5), (2740.5, -1257.24, -7559.5),
+        ]),
+        (51979, 'kill', 2864, 'Datacube creatures 22130 and 27215', [  # Primal Spirit
+            (2797.5, -1256.98, -7585.5), (2801.5, -1256.91, -7589.5), (2749.5, -1257.31, -7555.5),
+            (2755.5, -1257.38, -7558.5), (2753.5, -1257.19, -7602.5), (2757.5, -1257.37, -7611.5),
+            (2752.5, -1257.42, -7609.5), (2824.5, -1256.64, -7549.5), (2819.5, -1256.59, -7542.5),
+            (2819.5, -1257.76, -7552.5),
+        ]),
+        (51976, 'kill', 2865, 'Datacube creatures 22123 and 27629', [  # Primal Geode
+            (3018.5, -1259.41, -7340.5), (3013.5, -1259.31, -7333.5), (3016.5, -1259.44, -7321.5),
+            (3040.5, -1259.08, -7300.5), (3039.5, -1259.08, -7306.5), (3034.5, -1259.17, -7303.5),
+            (3079.5, -1259.12, -7310.5), (3073.5, -1259.00, -7306.5), (3067.5, -1258.97, -7308.5),
+        ]),
+        (51965, 'kill', 2865, 'Datacube creatures 22136 and 27207', [  # Rockslide Boulderback
+            (3006.5, -1259.26, -7342.5),
+        ]),
+        (51968, 'kill', 2866, 'Datacube creatures 22114 and 27209', [  # Frostburn Gronyx
+            (2785.5, -1258.64, -6958.5), (2768.5, -1258.45, -7005.5), (2711.5, -1258.87, -6995.5),
+            (2779.5, -1258.51, -7051.5), (2789.5, -1258.44, -7045.5),
+        ]),
+        (51975, 'kill', 2866, 'Datacube creatures 22119 and 27197', [  # Primal Torrent
+            (2786.5, -1258.55, -7057.5), (2787.5, -1256.60, -7065.5), (2780.5, -1258.55, -7050.5),
+            (2777.5, -1258.33, -7009.5), (2773.5, -1258.34, -7014.5), (2776.5, -1258.38, -7004.5),
+            (2728.5, -1258.73, -6994.5),
+        ]),
+        (53479, 'activate', 2866, 'Datacube creatures 22146 and 27576', [  # Essence of Primal Water
+            (2733.5, -1258.58, -7012.5), (2752.5, -1257.23, -7057.5), (2768.5, -1259.37, -6975.5),
+            (2782.5, -1258.53, -7032.5), (2785.5, -1256.60, -7065.5), (2804.5, -1255.81, -7045.5),
+            (2814.5, -1258.76, -6946.5),
+        ]),
+    ]),
+}
+# Rooms of SIGHTED_ROOM_UNITS whose number of units is our count: (quest, area id) -> why, and what would settle it.
+COUNTED_ROOMS = {
+    (9015, 2860): 'as many for each sighting as in the Nursery Checkpoint, where the captures are fullest',
+    (9015, 2859): 'five beside the captured eight, for the sightings that lie apart from those',
+}
+# Quest units with a WorldLocation2 of their own that no objective names: (quest, creature, role, area id, WorldLocation2).
+OWN_POINTS = [
+    (9016, 51956, 'kill', 2863, 46060),   # Paradox, in the middle of the Chamber of Primal Logic
+    (9016, 51955, 'kill', 2864, 46059),   # Grove, Chamber of Primal Life
+]
 # Quest units the capture has none of, each a prop of the client's map where the Jabbithole archive saw the unit:
 # objective -> (quest, creature, area id, how the archive is cited, places). A place is (the prop's position, facing, prop
 # id (ActivePropId)). The objective's other target creatures get no places of their own.
@@ -2380,6 +2563,23 @@ def main():
                          "Jabbithole's database (%s): one of %d places where its users saw this unit; the height is the "
                          "terrain's" % (cited, len(spots)), RESPAWN_MS, repeat=True, provenance='reference'):
                 sys.exit('SIGHTED_QUEST_UNITS: creature %d at %s stands on another unit' % (cid, (x, z)))
+    for qid, (world, units) in sorted(SIGHTED_ROOM_UNITS.items()):
+        for cid, role, area, cited, spots in units:
+            for pos in spots:
+                label = ("Jabbithole's database (%s): where its users saw this unit; the height is the floor's of the "
+                         "client's map" % cited)
+                counted = COUNTED_ROOMS.get((qid, area))
+                if counted:
+                    label += ('; how many stand in this room is our count (%s): a recording of its minimap would settle it'
+                              % counted)
+                if not place(world, cid, pos, area, qid, role, label, RESPAWN_MS, repeat=True,
+                             provenance='guess' if counted else 'reference'):
+                    sys.exit('SIGHTED_ROOM_UNITS: creature %d at %s stands on another unit' % (cid, (pos,)))
+    for qid, cid, role, area, mark in OWN_POINTS:
+        m = wl[mark]
+        if not place(m['worldId'], cid, (m['position0'], m['position1'], m['position2']), area, qid, role,
+                     'WorldLocation2 %d, a point of the client for this unit' % mark, RESPAWN_MS, repeat=True):
+            sys.exit('OWN_POINTS: creature %d at WorldLocation2 %d stands on another unit' % (cid, mark))
     # Before the rules, so that they find these units standing.
     for oid, (qid, cid, area, cited, spots) in sorted(SIGHTED_QUEST_PROPS.items()):
         world = wl[objectives[oid]['worldLocationsIdIndicator00']]['worldId']

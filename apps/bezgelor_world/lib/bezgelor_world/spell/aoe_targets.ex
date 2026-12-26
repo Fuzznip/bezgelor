@@ -55,7 +55,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       unit, then the lower guid; distances are from the cast's point, else the caster;
     * at most `targetCount` different units; a unit in two hit areas keeps both entries;
     * per execution: a channel's pulse or a multiphase step chooses again, while a heal or damage
-      over time stays on the units its cast chose (an aura on each).
+      over time stays on the units its cast chose (an aura on each). Projected Spirit's line counts its
+      allies over the whole cast (`:reached`, `Spell.Caster`).
 
   A spell with no row, or a count of 0, takes every unit as before.
 
@@ -218,7 +219,17 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   def limit(%{spell4: spell4} = cast, caster, units, can_hurt) do
     case Store.spell4_aoe_target_constraints(spell4.id) do
       %{targetCount: count} = constraints when is_integer(count) and count > 0 ->
-        chosen = units |> Enum.uniq_by(& &1.guid) |> choose(cast, caster, can_hurt, constraints)
+        # (less the allies an earlier phase took, for a line that counts them over the whole cast)
+        left = count - Enum.count(Map.get(cast, :reached, []), &(&1 != caster.guid))
+
+        chosen =
+          if left > 0,
+            do:
+              units
+              |> Enum.uniq_by(& &1.guid)
+              |> choose(cast, caster, can_hurt, %{constraints | targetCount: left}),
+            else: []
+
         guids = MapSet.new(chosen, & &1.guid)
         Enum.filter(units, &MapSet.member?(guids, &1.guid))
 

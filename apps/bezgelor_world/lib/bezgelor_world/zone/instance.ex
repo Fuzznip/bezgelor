@@ -4512,6 +4512,9 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:live_event_auras, guid}, state),
     do: {:noreply, state |> live_event_auras(guid) |> zone_auras(guid)}
 
+  def handle_info({:player_woke, guid}, state),
+    do: {:noreply, ScriptHooks.player_woke(state, guid, &script_effect/2)}
+
   # The persistent buffs a player came with through a change of world, for the time each has left.
   def handle_info({:carried_buffs, guid, visit, carried}, state) do
     case state.player_info[guid] do
@@ -5398,6 +5401,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:recent_event, _, _}), do: true
   defp state_action?({:dealt_heal, _, _, _}), do: true
   defp state_action?({:heal_landed, _, _, _}), do: true
+  defp state_action?({:purge_landed, _, _, _}), do: true
   defp state_action?({:heal_crit, _, _, _}), do: true
   defp state_action?({:damage, _, _, _}), do: true
   defp state_action?({:on_hit, _, _}), do: true
@@ -6049,6 +6053,13 @@ defmodule BezgelorWorld.Zone.Instance do
     if hit_from_proc?(state, healer, source),
       do: state,
       else: fire_unit_procs(state, healer, :heal_landed, target, source: source)
+  end
+
+  # A player's purge took a buff off a unit: the player's procs on that spell landing (Spell.Procs trigger 27).
+  defp apply_state_action(state, _guid, {:purge_landed, caster, target, source}) do
+    if hit_from_proc?(state, caster, source),
+      do: state,
+      else: fire_unit_procs(state, caster, :purge_landed, target, source: source)
   end
 
   # A critical direct heal: the healer's procs on a critical heal (Spell.Procs trigger 147).
@@ -10313,8 +10324,9 @@ defmodule BezgelorWorld.Zone.Instance do
       # What the worn items give and a change while dead did not (an imbuement finished by the party's kill).
       state = BezgelorWorld.EquipmentRefresh.sync_set_spells(put_in(state.player_info[guid].ghost, nil), guid)
 
-      # The auras of the event and of the place: a dead player who changed zone could cast none.
+      # The auras of the event and of the place, and the scripts': a dead player who changed zone could cast none.
       send(self(), {:live_event_auras, guid})
+      send(self(), {:player_woke, guid})
 
       # Out of combat, the movement mode's sprint comes back (Zone.Mobility): a player who died in a fight lost it when
       # the fight began, and the fight's end, while dead, gave none (GitHub #2169).
@@ -12615,14 +12627,16 @@ defmodule BezgelorWorld.Zone.Instance do
   # An exit unit (the Portal to Celestion) used while its quest is in the log (`quests`: the log
   # before the use).
   defp exit_unit_activated(state, guid, unit_id, quests) do
-    with %{} = _info <- state.player_info[guid],
+    with %{} = info <- state.player_info[guid],
          creature when not is_nil(creature) <- Creatures.get(state.zone_creatures, unit_id, now()),
          creature_id when is_integer(creature_id) <- creature_id_of(creature),
          %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, quests),
          false <- BezgelorWorld.Zone.PlayerChallenges.active?(state, guid, entry.challenge) do
+      faction = Map.get(info[:character] || %{}, :faction_id)
+
       state
       |> BezgelorWorld.Zone.PlayerChallenges.by_door(guid, entry.challenge)
-      |> carry_to(guid, entry)
+      |> carry_to(guid, ObjectiveTeleports.for_faction(entry, faction))
     else
       _ -> state
     end
@@ -14284,6 +14298,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # trip home, after the quest step it counts for too.
   # Nor is the Sticky Ball that swings the player up to the Queen's Den (`Scripts.EightLeggedHeelTurn.ball?/1`,
   # 9188 and 9191).
+  # Nor is the Eldan Terminal of the Water Temple
+  # (`Scripts.SunkenTemple.terminal?/1`, 6794), the way to the circuits after a first try.
   # A unit counted for a public event objective is used as one a quest recorded
   # (`event_unit_objectives/3`), and a running event objective it has not counted for keeps
   # it, as a quest objective does: a Cargo Crate of They Came from Fragment Zero!, counted
@@ -14317,6 +14333,7 @@ defmodule BezgelorWorld.Zone.Instance do
         not BezgelorWorld.Scripts.ExplorerDoor.lever?(creature_id) and
         not BezgelorWorld.Scripts.HousingModel.unit?(creature_id) and
         not BezgelorWorld.Scripts.EightLeggedHeelTurn.ball?(creature_id) and
+        not BezgelorWorld.Scripts.SunkenTemple.terminal?(creature_id) and
         not PortalPads.switch?(Map.get(state, :portal_pads, []), creature_id) and
         not (PlayerQuests.checklist_shown?(info, creature_id, checklist_bit(state, unit_id)) and
                PlayerQuests.interaction_shut_by_bit?(info, creature_id, checklist_bit(state, unit_id))) and

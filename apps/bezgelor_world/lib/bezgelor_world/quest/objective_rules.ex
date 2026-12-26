@@ -1011,6 +1011,24 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
                            8_538 => [{[:kill], @squirg_egg}]
                          })
 
+  # "Leave Black Hoods Secret Hideout" (The Emissary 5263, 15610): the three pads at the far end of Avra's Lair do it
+  # with their own spells (43997-43999). Special Agent Boyd inside the lair (21971), whose "Leave Avra's Lair?" is a
+  # Yes/No with no other effect, stands on the step's first marker (WorldLocation2 15954): leaving with him counts too
+  # (GitHub #2880; docs/design/designed-values.md, Quests).
+  @designed_credit_units Map.put(@designed_credit_units, 15_610, [{[:activate], 21_971}])
+
+  # Steps that stand for each other: doing one does the others. "Speak with the Black Hoods Secret Agent" of The Emissary
+  # (5263; GitHub #2880), three times: near the Chronicle House (7652), Locus Dawn (7653) and Snowfade Grounds
+  # (7654), one for each of the three episodes that lead to the quest. Quest2 `preq_flags` 1 opens it after any one
+  # of them (5260, 5162, 5054), its text sends the player to meet one agent ("him") at "the designated location", and
+  # each agent's only use is "Go to Avra's Lair?" (Spell4 40565) (docs/design/designed-values.md, Quests).
+  @alternative_steps [[7_652, 7_653, 7_654]]
+  @alternatives for steps <- @alternative_steps, id <- steps, into: %{}, do: {id, steps -- [id]}
+
+  @doc "The objectives that stand for QuestObjective `objective_id`: when one of them is done, so is it."
+  @spec alternatives(non_neg_integer()) :: [non_neg_integer()]
+  def alternatives(objective_id), do: Map.get(@alternatives, objective_id, [])
+
   @doc """
   Is QuestObjective `objective_id` a step that the kill which opened it does as well: the kill after a "Check on" step
   (`fight_steps/0`)?
@@ -2952,8 +2970,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   #     task at a marker of the quest's world: Dark Moodie Magic (level 8, Deradune) names the Skullcano dungeon and
   #     Recognition of Faith (level 6) a step of the Crimelords of Whitevale adventure. 13 quests had waited for such
   #     a run (5724, 6919, 7068, 7069, 7095, 7426, 7464, 7670, 7753, 8075, 8095, 9493, 9494); one of them, In Too Deep
-  #     (7670, level 46, Grimvault), is a holdout the server runs now (`BezgelorData.QuestHoldouts`), as are Come Out and Play (8095)
-  #     and Frozen Dinners (7068, 7069). 7670 names Leveling
+  #     (7670, level 46, Grimvault), is a holdout the server runs now (`BezgelorData.QuestHoldouts`), as are Come Out and Play (8095),
+  #     Frozen Dinners (7068, 7069) and Stop the Scouts (7464). 7670 names Leveling
   #     the Field (422), a step of the Hycrest Insurrection (world 1149), and the 2015-05-05 patch notes call it an
   #     open-world holdout ("the number of holdout waves for the quest 'In Too Deep' in Southern Grimvault has been
   #     reduced from five to three");

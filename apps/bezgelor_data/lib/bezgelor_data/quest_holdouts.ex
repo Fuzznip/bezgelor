@@ -135,6 +135,12 @@ defmodule BezgelorData.QuestHoldouts do
       machine itself, where it is only there while the holdout runs: the unit `creature_id`, shown as `display_info` and turned by `yaw` (radians, 0 without it),
       comes in at the holdout's place as it starts, with the VisualEffect `comes`, opens (StandState State1)
       `opens_ms` later, and at the end plays the VisualEffect `leaves` and is gone `gone_ms` after it;
+    * `props` are what stands there only while it runs (the two drills the scouts of "Stop the Scouts" come out of): one
+      unit `creature_id` at each of the places `at` (`[x, y, z]`), turned as `turns` gives in degrees for each:
+      a yaw, or `[yaw, pitch, roll]` for one that leans. They appear as it starts, in the StandState `stand` (3, State0, without it), and nobody can hurt them. With `opens_ms`
+      they open (the StandState `open`) that long after the start, and with `shuts_ms` they shut (`stand` again) that
+      long after the end; `gone_ms` after the end they are gone. (A Chua Drill is in the ground in State0, stands in
+      State1 and has its hatches open in State2; a drop pod is in the air in State0, and falls and opens on Stand, 0.);
     * `yields` lists the attackers who give up instead of dying, `{"creature_id", "below_pct", "lines"}`: at the hit that
       leaves one below that share of its health it kneels and says one of the lines (the first to give up after a wave has
       come the first of them, the others any other), then it turns to the record's
@@ -319,6 +325,17 @@ defmodule BezgelorData.QuestHoldouts do
                 | nil
             }
             | nil,
+          props:
+            %{
+              creature_id: pos_integer(),
+              places: [%{at: {float(), float(), float()}, turn: {float(), float(), float()}}],
+              stand: non_neg_integer(),
+              open: non_neg_integer() | nil,
+              opens_ms: pos_integer() | nil,
+              shuts_ms: non_neg_integer() | nil,
+              gone_ms: non_neg_integer()
+            }
+            | nil,
           look:
             %{idle: non_neg_integer(), running: non_neg_integer(), ms: pos_integer() | nil} | nil,
           arrival: %{pos_integer() => pos_integer()},
@@ -475,6 +492,7 @@ defmodule BezgelorData.QuestHoldouts do
         walks: Enum.map(r["walks"] || [], &walk/1),
         leavers: Enum.map(r["leavers"] || [], &leaver/1),
         deliveries: deliveries(r["deliveries"]),
+        props: props(r["props"]),
         look: look(r["look"]),
         arrival: Map.new(r["arrival"] || [], fn [creature, spell] -> {creature, spell} end),
         hidden: r["hidden"] || [],
@@ -614,6 +632,28 @@ defmodule BezgelorData.QuestHoldouts do
       gone_ms: Map.fetch!(m, "gone_ms")
     }
   end
+
+  defp props(nil), do: nil
+
+  defp props(%{"creature_id" => creature_id, "at" => [_ | _] = at, "turns" => turns, "gone_ms" => gone} = p)
+       when length(at) == length(turns) do
+    shuts = p["shuts_ms"]
+    if shuts != nil and shuts > gone, do: raise(ArgumentError, "props: they shut before they are gone, #{inspect(p)}")
+    if (p["open"] == nil) != (p["opens_ms"] == nil), do: raise(ArgumentError, "props: open with opens_ms, #{inspect(p)}")
+
+    %{
+      creature_id: creature_id,
+      places: for({place, turn} <- Enum.zip(at, turns), do: %{at: place(place), turn: turn(turn)}),
+      stand: p["stand"] || 3,
+      open: p["open"],
+      opens_ms: p["opens_ms"],
+      shuts_ms: shuts,
+      gone_ms: gone
+    }
+  end
+
+  defp turn([_yaw, _pitch, _roll] = turn), do: turn |> Enum.map(&(&1 * :math.pi() / 180)) |> List.to_tuple()
+  defp turn(yaw) when is_number(yaw), do: turn([yaw, 0, 0])
 
   # A Spline2 row's nodes up to the one with event 100, near the end of each row used here: we take the unit away there
   # (our reading; what the event means is not known).

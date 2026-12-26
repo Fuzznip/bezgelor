@@ -4478,6 +4478,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@heal_landed_amps",
          "ids": [41593, 57073, 58910, 58946, 58965, 60677], "issue": "#2590",
          "reason": "Proc trigger 27 is read on a direct heal or shield heal for the AMPs whose rows name heals only."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@purge_landed_procs",
+         "ids": [79746], "issue": "#2911",
+         "reason": "Proc trigger 27 is read on a purge that took a buff for Dematerialize's Tier 4 proc, \"Purging a buff builds 1 Actuator\" (text 512951), whose row names the purge (79747)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@damage_type_amps",
          "ids": [57178, 43211, 56609, 58962, 59148], "issue": "#2590",
          "reason": "Proc triggers 229 to 234 (dealt or took physical, technology or magic damage) are read for the five AMPs whose tooltips name the type."},
@@ -4512,8 +4515,11 @@
          "ids": [98635, 98755, 136686, 137100, 222259, 222261, 222263, 222265, 222267], "issue": "#2590",
          "reason": "The Engineer's AMPs that act between 30 and 70 Volatility and Volatile Injection's Empower from tier 4 (#2911), on trigger 87, each under prerequisite 38897; a buff already on is not cast again."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@self_proxy_bases",
-         "ids": [28614, 22861, 179953, 70663], "issue": "#2588",
-         "reason": "Personal Defense Unit and Restrictor (Tier 8 row 179953 casting 70663) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
+         "ids": [28614, 22861, 179953, 70663, 21812], "issue": "#2588",
+         "reason": "Personal Defense Unit, Restrictor (Tier 8 row 179953 casting 70663) and Projected Spirit (21812, #2911) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@once_per_cast_lines",
+         "ids": [22180], "issue": "#2911",
+         "reason": "Projected Spirit's line heal (36696 and its tiers) stays where the dash began, and one cast takes the Esper and each ally once, at most its 5 allies in all (text 292646, \"restoring ... health to yourself and\" its AoE target count of allies); no other live player spell has a Multiphase line on its caster cast with a dash."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@laid_fields",
          "ids": [22866], "issue": "#2911",
          "reason": "Restrictor's field (38287 and its ranks) is laid where the Medic stood before the blink, and its periodic Proxy row casts the Snare at the foes in it at each tick (text 306769, \"leave behind a field\"); other spells with a periodic Proxy are not shown to be fields laid this way."},
@@ -6619,11 +6625,13 @@
           41385,
           47793,
           79737,
+          25735,
+          79746,
           26061,
           79268
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider and Quantum Cascade put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider, Dematerialize and Quantum Cascade put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

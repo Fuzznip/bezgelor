@@ -4919,8 +4919,8 @@
       "handled": 152,
       "routes": {
         "event": 1,
-        "public_event": 96,
-        "quest_script": 53,
+        "public_event": 94,
+        "quest_script": 55,
         "spell_effect": 1,
         "undriven": 1
       },
@@ -7064,14 +7064,14 @@
     },
     "56": {
       "errors": [],
-      "handled": 22,
+      "handled": 21,
       "routes": {
-        "action": 18,
+        "action": 17,
         "gated": 4
       },
       "rows": 82,
-      "static_handled": 22,
-      "unhandled_count": 60,
+      "static_handled": 21,
+      "unhandled_count": 61,
       "unhandled_sample": [
         12545,
         14939,

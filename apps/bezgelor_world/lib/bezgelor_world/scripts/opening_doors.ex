@@ -122,6 +122,10 @@ defmodule BezgelorWorld.Scripts.OpeningDoors do
   @cinematic_grace_ms 15_000
   @talk_range 6.0
   @cube_range 6.0
+  # A cube the character has read already: anywhere in its room. The second one's step opens with
+  # the last elemental boss, whose fight counts up to 68 m from it, and the pad it lights is 111 m away.
+  @known_cube_range 115.0
+  @known_cube_height 15.0
 
   @definition %{
     sequence: @sequence,
@@ -448,13 +452,14 @@ defmodule BezgelorWorld.Scripts.OpeningDoors do
     end
   end
 
-  # The client offers no activation for a cube already in the player's collection.
-  # On a repeat visit require the same live unit and reach as an ordinary read.
+  # The client offers no activation for a cube already in the player's collection, so on a repeat
+  # visit nothing tells the player to stop at it. It counts once its step is active and the player
+  # is in its room; the pad behind it would stay dark for someone who ran past.
   defp collected_cube(ctx, player, event) do
     Enum.find_value(@cubes, fn {objective, known, _, id} ->
       if active?(event, objective) and
            Datacubes.has?(PlayerCache.datacubes(player.character_id), :datacube, id) and
-           Enum.any?(Context.creatures(ctx, known), &near_unit?(player, &1, @cube_range)),
+           Enum.any?(Context.creatures(ctx, known), &in_cube_room?(player, &1)),
          do: objective
     end)
   end
@@ -1273,6 +1278,13 @@ defmodule BezgelorWorld.Scripts.OpeningDoors do
     do: Context.distance(player.position, unit.position) <= range
 
   defp near_unit?(_player, _unit, _range), do: false
+
+  defp in_cube_room?(%{position: {x, y, z}}, %{alive?: true, position: {cx, cy, cz}}),
+    do:
+      abs(y - cy) <= @known_cube_height and
+        Context.distance({x, cy, z}, {cx, cy, cz}) <= @known_cube_range
+
+  defp in_cube_room?(_player, _unit), do: false
 
   defp reveal, do: for(id <- 442_871..442_873, do: {:text, id, @drusera})
 end
