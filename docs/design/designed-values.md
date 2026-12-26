@@ -1772,10 +1772,10 @@ Within each area the most gameplay-relevant entries come first.
   and names no limit; the row is followed, because the client's tooltips take
   a limit "per foe" from another effect's duration (texts 531648, 526986),
   not from dataBits04. No recording has been checked for this. The Blind
-  lands as a crowd-control
-  aura (CC state 15) only: no Blind lowers its holder's Hit Chance on this
-  server yet, so a Blinded foe's attacks land as before (the deflect roll reads
-  Blunder's chance, `Spell.ForcedAction.deflected_chance/1`, and no CC state).
+  lands as an interrupting crowd-control state (CC state 15): interrupt armor
+  stops it and gives up a point for it. No Blind lowers its holder's Hit Chance
+  on this server yet, so a Blinded foe's attacks land as before (the deflect
+  roll reads Blunder's chance, `Spell.ForcedAction.deflected_chance/1`, and no CC state).
   The passive's two rows on trigger 11 (200694 and
   201501, which take off markers that `spell/standing_still.ex` keeps with
   the cast) do not fire;
