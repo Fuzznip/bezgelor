@@ -416,6 +416,48 @@
    "retire": true
   },
   {
+   "world_id": 2997,
+   "creature_id": 36313,
+   "from": [
+    -22089.0,
+    -965.5,
+    -28368.0
+   ],
+   "to": [
+    -22089.086,
+    -965.036,
+    -28368.623
+   ],
+   "rotation": [
+    -0.1735,
+    0.0,
+    0.0
+   ],
+   "label": "Perimeter Alarm, east of Megatech Station (quest 7464 Stop the Scouts)",
+   "basis": "derived: the archive's sighting is cut to whole metres; the quest's step 13498 marks the alarm's place, WorldLocation2 28545, and turns it as that row does."
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 36314,
+   "from": [
+    -22467.0,
+    -937.5,
+    -27720.0
+   ],
+   "to": [
+    -22467.598,
+    -938.004,
+    -27720.904
+   ],
+   "rotation": [
+    2.3922,
+    0.0,
+    0.0
+   ],
+   "label": "Perimeter Alarm, Bloodstone Canyon (quest 7468 Stop the Scouts)",
+   "basis": "derived: the archive's sighting is cut to whole metres; the quest's step 13506 marks the alarm's place, WorldLocation2 28551, and turns it as that row does."
+  },
+  {
    "world_id": 22,
    "creature_id": 40266,
    "from": [

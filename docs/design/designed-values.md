@@ -8020,6 +8020,31 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     use to the first wave (the recordings: within half a second); that a lost run starts again when the flare is used,
     not by standing there.
   Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recordings, designed (as listed).
+- **Quest holdout "Stop the Scouts" (2026-12-26):** "Investigate the activated Perimeter Alarm" of 7464 (Exile, step
+  13498, event 369) and of its Dominion twin 7468 (step 13506, event 370), Crimson Badlands, runs as the quest holdouts
+  above. Standing at the alarm did the step until then.
+  - From the client: the kind (Kill), the first wave's delay (5 s), the time between waves (35 s, the twin 40 s), the limit
+    (400 s), the five waves (the twin's ten rows number them 0 to 4, twice), the attackers' rows ("Q7464 Target -
+    Holdout", "Q7468 Target - Holdout"), the story panel's texts (329999, 330000): reference.
+  - From a recording ([Kaos Sverige, 2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=24), 0:24 to 1:42, read at 2 to 10
+    frames a second): the Perimeter Alarm (36313) starts it; two Crimson Infiltrators (36353), then a Commando (36360) and
+    an Infiltrator, then three Infiltrators, then an Infiltrator and a Commando, then the Crimson Lieutenant (36361) as
+    the boss; no Vigor: reference. The next wave comes 9.5 s, 10.1 s, 10.0 s and 9.7 s after the last kill: 9.8 s here.
+  - The same recording: two Chua Drills (36393) stand north of the alarm from the start, open their hatches 3 s after it,
+    shut 1 s after the end and are gone 0.6 s later (the record's `props`): reference.
+  - The attackers' places are WorldLocation2 28546, 28548, 28549 and 28550, rows that no table names, matched to where the
+    recording shows each name plate (within 0.3 m, with the camera set by the plants of the client's map): derived. The
+    drills stand on no row: their places (to about 2 m), turn and lean are worked out from the picture and compared in
+    the game client: derived.
+  - The Dominion's has no recording and mirrors the Exile's, each attacker by its difficulty: guess. The
+    text says "incoming Exile drop pods", so three drop pods stand where the drills would, at the three places west of
+    the alarm that the client marks twice each (28552 to 28556 and 28593). That they are Creature2 13747, the Granok NPC
+    Drop Pod, which falls and opens in the game client (the Megatech Drop Pod of Crimson Isle, 31860, has a model the
+    client does not draw there), and that they start to fall 3 s after the start, as the drills open: guess.
+  - Its attackers stand nowhere else (`WRONG_ROWS` of `tools/spawn_importer/jabbithole_spawns.py`), and the ground from
+    each alarm to the drills or pods is empty before the use (`EMPTY_PLACES`: 20 m and 17 m, by eye): the recording for
+    the Exile's, by the mirror for the Dominion's, whose Venomous Skitters stay. Derived.
+  Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recording, the twin a guess.
 - **Quest holdout "Heresy Cubed" (2026-12-20, #2049):** "Survive the attacking Probes" of 8568 (Dominion, step 15258) and of
   its Exile twin 7372 (step 13601), both event 366, runs as the quest holdouts above. Standing at the marker did the step
   until then, with no probe to fight.
@@ -9294,8 +9319,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited for such a run (5724, 6919, 7068, 7069, 7095, 7372, 7426, 7464, 7670, 7753, 8075, 8095, 8568, 9493,
   9494) all have a marker in the open world and an objective text that describes an open-world task ("Defend
   the Locked Cryo Pod", "Survive the attacking Probes", "Destroy the Eldan Defense Constructs guarding Stealth
-  Generator Epsilon"). Six of them, 7068, 7069, 7372, 7670, 8095 and 8568, are not done by their marker: their step is a
-  quest holdout ("Frozen Dinners" and "Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
+  Generator Epsilon"). Seven of them, 7068, 7069, 7372, 7464, 7670, 8095 and 8568, are not done by their marker: their step is a
+  quest holdout ("Frozen Dinners", "Stop the Scouts" and "Heresy Cubed", above). In Too Deep (7670) names Leveling the Field (422), a step of the Hycrest Insurrection;
   the 2015-05-05 patch notes call it an open-world holdout of five, then three, waves, and since 2026-12-22 it runs as
   one ("In Too Deep, Dominion" above). Since 2026-12-20 the same holds for an
   open-world event of another world: Breaking and Entering (5078, Whitevale) names 100, which is Deradune's Bloodfire
@@ -25581,8 +25606,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   retail's. The capture's copies of these units at the Landing Site (four mercenaries, two pods, two decals, all within
   65 m of the camp's own pod, which stays) are removed once at load, so the landing is the only source of them. Not
   done: the pods' falling visual effect (no creature visual effects on main) and the pod doors (map props whose door
-  units the zone does not spawn). Status: guess for the timings and StandStates; that the pod is closed in State0 and
-  open in Stand is not tried in a client.
+  units the zone does not spawn). Status: guess for the timings and StandStates; that the pod falls
+  and opens on going from State0 to Stand was seen in the game client with the same unit ("Stop the Scouts", 7468).
 
 - **Grimveil cage doors** (2026-12-01, player reports on Information Extraction 6660). The two Cage Doors of the
   Moodie pen in Grimveil Enclave (Creature2 31974, CreationTypeEnum 4 Door, activate spell 116 with one Activate effect,
