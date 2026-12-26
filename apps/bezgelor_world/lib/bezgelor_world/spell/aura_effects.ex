@@ -115,7 +115,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Path.Settler
   alias BezgelorWorld.Spell.{CCResilience, InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
   alias BezgelorWorld.Spell.{DesignedLinks, ForcedAction, PersonalSpellModifiers, SpellModification}
-  alias BezgelorWorld.Spell.{Auras, ThreatControl, Transfusion}
+  alias BezgelorWorld.Spell.{Auras, Blind, ThreatControl, Transfusion}
 
   # Scene states a script puts on its players until it takes them off: the client's own flavor
   # spells for a scripted scene. Hycrest's intro: "Transimulator Synchronization" (57750, the
@@ -465,6 +465,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
               cc
               |> snare_share(effect)
               |> Map.merge(ThreatControl.aura_fields(cc, effect))
+              |> Map.merge(Blind.aura_fields(cc, effect))
               |> Map.put(:cc_state, cc)
 
         extra = if held?, do: Map.put(extra, :client_holds, true), else: extra

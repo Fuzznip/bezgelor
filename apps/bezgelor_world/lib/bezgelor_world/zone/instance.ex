@@ -135,6 +135,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Spell.{
     AuraPackets,
     Auras,
+    Blind,
     CarriedBuffs,
     Caster,
     CooldownModifier,
@@ -7750,6 +7751,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     [
       threat_control: ThreatControl.damage_auras(auras),
+      blinds: Blind.auras(auras),
       attacker_personal_modifiers: Auras.personal_damage_modifiers(auras)
     ]
   end
@@ -10624,6 +10626,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:aura_caster_stacks, caster_stacks)
     |> Map.put(:cc_states, Auras.cc_states(Map.get(info, :auras, %{}), at))
     |> Map.put(:threat_control, ThreatControl.damage_auras(Map.get(info, :auras, %{})))
+    # The Blinds that lower its Hit Chance (Spell.DamageCalculator).
+    |> Map.put(:blinds, Blind.auras(own_auras))
     # The spells its ride's summoning spell casts on it (Mounts.ride_spells/1, Spell.AuraEffects).
     |> Map.put(:ride_spells, Mounts.ride_spells(info[:mount]))
     # The spell that summoned its ride: it is under it until the ride ends (UnderSpell, Spell.Prerequisite).

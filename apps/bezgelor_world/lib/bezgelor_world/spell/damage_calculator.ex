@@ -41,6 +41,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     * A victim under Vulnerability (CCState 9, Moment of Opportunity) takes
       50% more damage (the MoO spells' tooltip: "takes 50% extra damage"),
       and the combat log says so (`target_vulnerable`).
+    * An attacker under a Blind (CCState 15) is deflected that much more often, by
+      the amount of the Blind's own row (`BezgelorWorld.Spell.Blind`).
     * An effect that is a share of the target's health (parameter type 7, 19 or
       21, `health_share?/1`) pierces as much armor as its row's own armor pierce
       (`dataBits04`, a float: `row_pierce/1`). Retail footage of Protogames
@@ -52,7 +54,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.{Auras, PersonalSpellModifiers, ThreatControl}
+  alias BezgelorWorld.Spell.{Auras, Blind, PersonalSpellModifiers, ThreatControl}
 
   # SpellEffectType
   @transference 0x05
@@ -340,9 +342,11 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
 
     # (Blunder, on the attacker: `Spell.ForcedAction`)
     blunder = Map.get(attacker, :deflected_chance, 0.0)
+    # (`opts[:blinds]`: the attacker's Blinds at a tick, whose attacker is as it was at the cast)
+    blind = opts |> Keyword.get(:blinds, Map.get(attacker, :blinds, [])) |> Blind.hit_chance_lost(hit_time(opts))
 
     if not Keyword.get(opts, :no_deflect, false) and
-         (success?(max(deflect - strikethrough, 0.0) + blunder, random) or extra_roll?(victim, :deflect, random)) do
+         (success?(max(deflect - strikethrough, 0.0) + blunder + blind, random) or extra_roll?(victim, :deflect, random)) do
       :deflect
     else
       base =

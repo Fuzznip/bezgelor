@@ -1831,9 +1831,8 @@ Within each area the most gameplay-relevant entries come first.
   a limit "per foe" from another effect's duration (texts 531648, 526986),
   not from dataBits04. No recording has been checked for this. The Blind
   lands as an interrupting crowd-control state (CC state 15): interrupt armor
-  stops it and gives up a point for it. No Blind lowers its holder's Hit Chance
-  on this server yet, so a Blinded foe's attacks land as before (the deflect
-  roll reads Blunder's chance, `Spell.ForcedAction.deflected_chance/1`, and no CC state).
+  stops it and gives up a point for it. What it takes from the foe's Hit Chance
+  is under "A Blind adds its row's amount" below.
   The passive's two rows on trigger 11 (200694 and
   201501, which take off markers that `spell/standing_still.ex` keeps with
   the cast) do not fire;
@@ -2389,6 +2388,16 @@ Within each area the most gameplay-relevant entries come first.
 - **Blunder (Dirty Tricks) adds its 15% to the deflect roll of its holder's attacks,** after Strikethrough has reduced
   the victim's own deflect, so Strikethrough does not reduce it. Basis: the tooltip ("Adds 15% chance to be Deflected");
   the order is ours. Where: `spell/forced_action.ex`, `spell/damage_calculator.ex`. Status: designed.
+- **A Blind adds its row's amount to the deflect roll of its holder's attacks** (GitHub #2911), for players and
+  creatures alike, while it lasts. The amount is `dataFloat00` of the CCStateAdditionalData row of state 15 that the
+  CCStateSet names in `dataBits07`: 20% (rows 19, 91, 123), 50% (178) or 100% (136). Basis: the tooltips print that
+  value as "reduces Hit Chance by" (text 508511, row 138084) and "increases chance to be Deflected by" (text 444374).
+  The 108 Blind rows that name none take no Hit Chance: the tables give them no amount. Ours: it is added after
+  Strikethrough, as Blunder is, and to Blunder's (some texts, 444379 among them, say "reduces Strikethrough Chance by",
+  which would differ only for an attacker with more Strikethrough than its victim has Deflect); of several Blinds the
+  strongest counts; a tick of damage over time asks whether its caster is Blinded at the tick, and a hit on its way
+  keeps the roll of its launch. No recording has been checked for these. Where: `spell/blind.ex`,
+  `spell/damage_calculator.ex`. Status: from the tables (each amount), designed (the order, the overlap and the ticks).
 - **Sentinel's Guard deflects a number of attacks, one deflect for each.** From its fifth rank the Guard carries a
   ForcedAction row (205420-205424) with a deflect (dataBits02 1) at a chance of 1.0 for dataBits01 attacks: 1, and 2 at
   the ninth rank. Basis: the tooltips ("automatically Deflect the next incoming attack", text 518317; "the amount of
