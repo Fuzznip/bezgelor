@@ -1200,9 +1200,9 @@ Within each area the most gameplay-relevant entries come first.
   goes when the channel (59832) ends: at its last pulse (2500 ms), or at once when the player stops it, another ability,
   crowd control or death ends it, or the Suit Power runs out. Moving ends neither (59832 has no propertyFlags 0x200). A
   hit that lands after the channel, as the last pulse's does, gives nothing. Where:
-  `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `hit_channel_buff/1`, `Spell.Caster` `hit_channel_buff_gone/1`
-  and `hit_channel_over?/3`. Status: client (spells, amount, "while channeling"), designed (the link, and that late
-  hits give nothing), not checked in a client.
+  `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `while_channeling/1`, `Spell.Caster` `channel_passives_gone/2`
+  (as for Meditate and Quantum Cascade) and `channel_over?/3`. Status: client (spells, amount, "while channeling"),
+  designed (the link, and that late hits give nothing), not checked in a client.
 
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one

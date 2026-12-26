@@ -1773,10 +1773,11 @@ defmodule BezgelorWorld.Spell.Caster do
       )
 
     {caster, passives} = channel_passives_gone(caster, cast)
-    {caster, actions ++ release ++ field_unit_gone(cast) ++ passives ++ hit_channel_buff_gone(cast)}
+    {caster, actions ++ release ++ field_unit_gone(cast) ++ passives}
   end
 
-  # Only a player's own press puts them on (`tier_passives/5`, `launch_passives/4`).
+  # Only a player's own press puts them on (`tier_passives/5`, `launch_passives/4`), or its hits
+  # (`hit_links/4`).
   defp channel_passives(spell4, request, unit) do
     if user_initiated?(request) and Map.get(unit, :type) == :player,
       do: DesignedLinks.while_channeling(spell4),
@@ -1797,27 +1798,24 @@ defmodule BezgelorWorld.Spell.Caster do
         not cast.user_initiated and cast.spell4.id in passives
       end)
 
-    {%{caster | pending: pending},
-     Enum.flat_map(waiting, fn {id, _cast} ->
-       ended_early(id, @cast_result_spell_cancelled, guid)
-     end) ++
-       for(id <- passives, do: {:remove_auras, guid, {:spell4, id}, :removed, []})}
+    ended =
+      Enum.flat_map(waiting, fn {id, _cast} ->
+        ended_early(id, @cast_result_spell_cancelled, guid)
+      end)
+
+    # The hit that gave a dropped one (Frenzy's Tier 8 pulse) no longer waits for it with its Finish.
+    {caster, actions} = release_parents(%{caster | pending: pending}, Map.values(waiting), ended)
+    {caster, actions ++ for(id <- passives, do: {:remove_auras, guid, {:spell4, id}, :removed, []})}
   end
 
   defp channel_passives_gone(caster, _cast), do: {caster, []}
 
-  # The buff a channel gives for as long as it runs goes when it ends, in whatever way
-  # (`DesignedLinks.hit_channel_buff/1`: Tier 8 Frenzy's Defense).
-  defp hit_channel_buff_gone(%{hit_channel_buff: {guid, spell4_id}}),
-    do: [{:remove_auras, guid, {:spell4, spell4_id}, :removed, []}]
-
-  defp hit_channel_buff_gone(_cast), do: []
-
-  # Has the channel that would give this buff ended (`root`: its cast id)? A pulse's hit can land, and
-  # the buff's own cast go off, after it.
-  defp hit_channel_over?(caster, spell4_id, root),
+  # Would a hit give a buff that lasts only while its channel runs after that channel (`root`: its cast
+  # id) has ended? The damage of a channel's last pulse lands after it, and nothing would take the buff
+  # off again.
+  defp channel_over?(caster, spell4_id, root),
     do:
-      is_integer(root) and DesignedLinks.hit_channel_buff?(spell4_id) and
+      is_integer(root) and DesignedLinks.while_channeling?(spell4_id) and
         not is_map_key(caster.pending, root)
 
   # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
@@ -2087,9 +2085,6 @@ defmodule BezgelorWorld.Spell.Caster do
       # A cast that lives on stacks its caster holds ends when they are spent: each phase of Blow Snow uses one Snow
       # Storage (`stacks_spent?/2`).
       index > 0 and stacks_spent?(spell4, unit) ->
-        drop(caster, cast_id, cast, [finish_packet(cast_id)])
-
-      hit_channel_over?(caster, spell4.id, Map.get(cast, :activate_root)) ->
         drop(caster, cast_id, cast, [finish_packet(cast_id)])
 
       true ->
@@ -2588,7 +2583,7 @@ defmodule BezgelorWorld.Spell.Caster do
         {designed, effect_actions} =
           spell4
           |> DesignedLinks.on_hit()
-          |> Enum.reject(&hit_channel_over?(caster, &1, params.cast_root))
+          |> Enum.reject(&channel_over?(caster, &1, params.cast_root))
           |> hit_links(designed, effect_actions, cast_id)
 
         # ... and once its move is done (Shield Boost's Defense). The zone moves the caster after this
@@ -2783,7 +2778,6 @@ defmodule BezgelorWorld.Spell.Caster do
            ravel_signal_action(unit, spell4, targets) ++
            recent_events(unit, infos) ++
            completed_action(last?, unit, spell4, hit) ++
-           if(last?, do: hit_channel_buff_gone(cast), else: []) ++
            teleports ++ proxy_actions ++ shield_heals ++ next}
     end
   end
@@ -3220,7 +3214,7 @@ defmodule BezgelorWorld.Spell.Caster do
       %{on_hit: requests} = entry ->
         requests =
           Enum.reject(requests, fn request ->
-            hit_channel_over?(caster, request.spell4_id, Map.get(request, :activate_root))
+            channel_over?(caster, request.spell4_id, Map.get(request, :activate_root))
           end)
 
         entry = Map.delete(entry, :on_hit)
@@ -3754,7 +3748,7 @@ defmodule BezgelorWorld.Spell.Caster do
     Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
       {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
       {caster, passives} = channel_passives_gone(caster, cast)
-      {caster, acc ++ release ++ field_unit_gone(cast) ++ passives ++ hit_channel_buff_gone(cast)}
+      {caster, acc ++ release ++ field_unit_gone(cast) ++ passives}
     end)
   end
 
@@ -4737,13 +4731,6 @@ defmodule BezgelorWorld.Spell.Caster do
       # it proxies hold.
       paces_channel: if(paces_builder?(spell4, request), do: @gcd_own)
     }
-
-    # The buff that goes with this channel, and who holds it (`hit_channel_buff_gone/1`).
-    cast =
-      case DesignedLinks.hit_channel_buff(spell4) do
-        nil -> cast
-        buff -> Map.put(cast, :hit_channel_buff, {unit.guid, buff})
-      end
 
     channel = starting_channel(spell4)
 
