@@ -3033,6 +3033,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/auras.ex", "match": "@per_caster_groups",
          "ids": [707], "issue": "#2936",
          "reason": "Stack groups kept per caster: Fatal Wounds (707, WildStar Logs show four Stalkers' copies ticking together) and Bolster (2410, whose cast prerequisite limits only its own caster)."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/auras.ex", "match": "@per_caster_spells",
+         "ids": [77045], "issue": "#2911",
+         "reason": "Annihilation's Tier 8 mark (77045, group 1267) is kept per caster: its condition 40089 asks for the Medic's own mark (tooltip 514800, your Annihilation), so another Medic's field must not replace it. The other spells of the group are unchanged."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/auras.ex", "match": "@tick_on_landing",
          "ids": [40935], "issue": "#2936",
          "reason": "Fatal Wounds' proxy 40935 deals its first tick as it lands (WildStar Logs; its row's delayTime is 0)."},
@@ -7014,6 +7017,13 @@
           "match": "@area_rows",
           "issue": "#2911",
           "reason": "Mental Boon's 45 area rows (76609, 76778 to 76781, 133538 to 133577) have no tickTime and their spell in dataBits01 alone; the tooltip and the spells' labels settle what they cast. 136 other rows have that shape, and a rule for all of them would need evidence for theirs."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/annihilation.ex",
+          "match": "@mark_row",
+          "ids": [228840],
+          "issue": "#2911",
+          "reason": "Annihilation's Tier 8 field (60071) marks the foes it hits with 77045, named in dataBits01 alone of a Proxy row without a tickTime. The Tier 8 damage asks for that mark (prerequisite 40089) and no other row casts it, which settles this row; the other rows of the shape have no such evidence yet."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/transfusion.ex",

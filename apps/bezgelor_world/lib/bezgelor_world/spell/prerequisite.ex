@@ -535,6 +535,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_spell_effect_by_other 103
   @checked_spell_effect_by_other [37_296]
 
+  # Unknown50 with the caster compared, as the client's type 50 does (0x1404699f0, aura +0x154, the field
+  # type 130 reads as the caster): the unit is under Spell4 `value` cast by the other unit. Only for the
+  # prerequisites listed here; the other type 50 rows keep the reading below, which ignores the caster:
+  #   * 40089 (under 77045), the foe of Annihilation's Tier 8 procs (221408, 221414 of 83745). Its tooltip
+  #     (514800) says "foes affected by your" Annihilation, so another Medic's mark does not count.
+  @checked_under_spell_by_other [40_089]
+
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
   @handled_types Enum.sort([
@@ -1120,6 +1127,19 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         spell4_id,
         Map.get(unit, :auras, []) ++ Map.get(unit, :amps, [])
       )
+
+  # Unknown50 of `@checked_under_spell_by_other`: Spell4 `value` on the unit that the other unit cast. With no
+  # other unit Equal fails and NotEqual holds, as in the client.
+  defp condition_met?({:under_spell_by_other, comparison, _object_id, spell4_id}, unit) do
+    other = Map.get(unit, :prerequisite_other)
+    cast_by_other? = other != nil and {spell4_id, other} in (Map.get(unit, :aura_casters) || [])
+
+    case comparison do
+      @equal -> cast_by_other?
+      @not_equal -> not cast_by_other?
+      _ -> :unhandled
+    end
+  end
 
   # EldanAugmentation227: the AMP `objectId` (an EldanAugmentation id) is among the unit's
   # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
@@ -2139,6 +2159,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp checked_type(id, @type_spell_effect_by_other) when id in @checked_spell_effect_by_other,
     do: :spell_effect_by_other
+
+  defp checked_type(id, @type_unknown50) when id in @checked_under_spell_by_other,
+    do: :under_spell_by_other
 
   defp checked_type(_id, type), do: type
 

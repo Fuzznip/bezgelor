@@ -135,6 +135,20 @@ defmodule BezgelorWorld.Spell.AurasTest do
       assert [{:removed, _, :replaced}, {:added, _}] = events
     end
 
+    # Annihilation's Tier 8 mark 77045 and the old wave spells' counter 60067 share group 1267 (cap 1, type 1).
+    test "Annihilation's mark is kept per caster, and the counter of its group is not" do
+      for {spell, kept} <- [{77_045, [1, 2]}, {60_067, [2]}] do
+        {auras, _} = add(%{}, aura(spell, id: 1, cast: 1, duration: 1_000))
+        {auras, _} = add(auras, aura(spell, id: 2, cast: 7, caster: @other, duration: 1_000))
+        assert Enum.sort(Map.keys(auras)) == kept, "#{spell}"
+      end
+
+      # The same Medic's next pulse still replaces their mark.
+      {auras, _} = add(%{}, aura(77_045, id: 1, cast: 1, duration: 1_000))
+      {auras, _} = add(auras, aura(77_045, id: 2, cast: 2, duration: 1_000), 500)
+      assert Map.keys(auras) == [2]
+    end
+
     test "effects of one cast are one application" do
       {auras, _} = add(%{}, aura(@power_charge, id: 1, cast: 1))
       {auras, events} = add(auras, aura(@power_charge, id: 2, cast: 1))
