@@ -1129,6 +1129,9 @@ Within each area the most gameplay-relevant entries come first.
   once every dataBits04 ms for each Wounded foe. Ours: it fires on a direct heal and on a tick of a heal over time, a
   heal that restores nothing included, and not for a heal one of the healer's own procs cast. Boosted Armor also listens.
   For it, a creature's direct heal sets off the procs of a heal (triggers 20 and 21), as its ticks already did.
+  Field Probes from Tier 4 (GitHub #2911; text 516049, "foes that get healed while affected") listens the same way:
+  rows 208607 (79299) and 208608 (79300, Tier 8) cast 60443 at the foe healed, at most once in 500 ms. They name spell
+  group 248, whose heals are the player classes' own, so a creature's own heal outside it does no damage.
   Where: `BezgelorWorld.Spell.Procs`, `Zone.Instance`. Status: designed (the reading), client (the effect and its window).
 
 - **Affinity acts on a heal taken by either player** (2026-12-23, GitHub #2911). The tooltip (text 316675): "When one
