@@ -4478,6 +4478,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@heal_landed_amps",
          "ids": [41593, 57073, 58910, 58946, 58965, 60677], "issue": "#2590",
          "reason": "Proc trigger 27 is read on a direct heal or shield heal for the AMPs whose rows name heals only."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@purge_landed_procs",
+         "ids": [79746], "issue": "#2911",
+         "reason": "Proc trigger 27 is read on a purge that took a buff for Dematerialize's Tier 4 proc, \"Purging a buff builds 1 Actuator\" (text 512951), whose row names the purge (79747)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@damage_type_amps",
          "ids": [57178, 43211, 56609, 58962, 59148], "issue": "#2590",
          "reason": "Proc triggers 229 to 234 (dealt or took physical, technology or magic damage) are read for the five AMPs whose tooltips name the type."},
@@ -6622,11 +6625,13 @@
           41385,
           47793,
           79737,
+          25735,
+          79746,
           26061,
           79268
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider and Quantum Cascade put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider, Dematerialize and Quantum Cascade put on the Tier 4 and Tier 8 passives that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
