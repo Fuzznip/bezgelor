@@ -13,7 +13,7 @@ Of the **31,174** pieces of generated data on this page, **5,847** (18.8%) come 
 | **derived** | Worked out from client data by a rule we wrote | 14,984 | 48.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 10,343 | 33.2% |
 
-Besides the data, 3,313 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 836 of them are guesses or still to be tuned.
+Besides the data, 3,317 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 837 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -125,7 +125,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,302 | 7 | 37 | 1.6% | 60 / 473 |
+| [Combat and classes](#combat-and-classes) | 2,302 | 7 | 37 | 1.6% | 61 / 477 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 318 | 441 | 323 | 29.9% | 74 / 416 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 24 |
 | [Open world and spawns](#open-world-and-spawns) | 735 | 3,403 | 1,306 | 24.0% | 64 / 331 |
@@ -136,7 +136,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 85 | 453 | 18 | 3.2% | 69 / 137 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 111 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 423 / 1,135 |
-| **All** | 5,847 | 14,984 | 10,343 | 33.2% | 836 / 3,313 |
+| **All** | 5,847 | 14,984 | 10,343 | 33.2% | 837 / 3,317 |
 
 ## Combat and classes
 
@@ -179,7 +179,7 @@ The guesses, from `creature_pre_fight_look.json`:
 
 ### Combat and classes: chosen in code
 
-473 entries in the [designed-values register](../design/designed-values.md): 60 guess or to tune, 257 designed with a stated basis, 17 deviations from NexusForever, 139 taken from the client.
+477 entries in the [designed-values register](../design/designed-values.md): 61 guess or to tune, 258 designed with a stated basis, 17 deviations from NexusForever, 141 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -192,7 +192,7 @@ The guesses, from `creature_pre_fight_look.json`:
 | Movement: position save | 6 | 4 | 2 | 0 | 0 |
 | Movement: search squares | 4 | 1 | 3 | 0 | 0 |
 | Movement: sprint and dash | 16 | 3 | 11 | 0 | 2 |
-| Spells: auras and effects | 221 | 23 | 114 | 2 | 82 |
+| Spells: auras and effects | 225 | 24 | 115 | 2 | 84 |
 
 The guesses and the values still to tune:
 
@@ -256,6 +256,7 @@ The guesses and the values still to tune:
 | Spells: auras and effects | A bot's health is its owner's maximum health at the summon, | guess (all of the owner's health, the refill out of combat) |
 | Spells: auras and effects | A bot at 0 health is gone and can be summoned again at once | guess (no wait after a bot's death) |
 | Spells: auras and effects | Class pets | designed, to tune |
+| Spells: auras and effects | An Esper's Geist can be hurt and killed | reference (its health, for one character), derived (that it can be hurt), client (the buff's end), guess (the tenth... |
 | Spells: auras and effects | Each pet has its own place beside its owner | designed, to tune |
 | Spells: auras and effects | Player shields | designed, to tune |
 | Spells: auras and effects | Effect base value: the client's formula, truncated. | guess (rounding) |
