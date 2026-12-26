@@ -105,11 +105,20 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
     [%{entity: %{guid: beta}}] = units(zone, @beta)
     [%{entity: %{position: by_alpha}}] = units(zone, 34_786)
     [%{entity: %{position: by_beta}}] = units(zone, 34_787)
+    speaks_again(zone)
 
     player(zone, [{@before, :accepted, [0]}], by_alpha)
     refute_line(alpha)
     player(zone, [{@quest, :accepted, [0, 0, 0, 0]}], by_alpha)
     assert await_line(alpha) == 389_760
+    player(zone, [{@quest, :accepted, [1, 0, 0, 0]}], by_beta)
+    assert await_line(beta) == 389_761
+
+    # Who comes up in the 15 s after a line starts no second one.
+    player(zone, [{@quest, :accepted, [1, 0, 0, 0]}], by_beta)
+    refute_line(beta)
+    assert_action(zone, {:timer, :spoken, 15_000, _})
+    speaks_again(zone)
     player(zone, [{@quest, :accepted, [1, 0, 0, 0]}], by_beta)
     assert await_line(beta) == 389_761
   end
@@ -164,6 +173,12 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
     # CommunicatorMessages 4319: quest 7212, state 7. The client rings it by itself.
     refute Communicator.quest_condition?(log.([1, 1, 0, 0]), @quest, 7)
     assert Communicator.quest_condition?(log.([1, 1, 1, 0]), @quest, 7)
+  end
+
+  # The pause after a line is over at both terminals.
+  defp speaks_again(zone) do
+    for %{module: Script, id: id} <- script_list(zone),
+        do: :ok = Instance.scripts(zone, {:trigger, id, :on_timer, [:spoken, nil]})
   end
 
   defp units(zone, creature_id),

@@ -8,7 +8,8 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
   and 34774 (839) by itself. The others are bubbles without a chat line, as recordings of the retail quest show them
   (docs/design/designed-values.md, Quests):
 
-    * by Security Terminals Alpha and Beta one line, as the player comes up to the terminal (this module);
+    * by Security Terminals Alpha and Beta one line, as the player comes up to the terminal, and no other for the next
+      15 s (this module; the cooldown of the client's own GossipSet for 42366);
     * in sector 5 three lines, 4.4 s apart, from the moment the player has come in (`Delta`);
     * RIX's last words, as the player has downloaded the backup (`End`).
   """
@@ -18,6 +19,7 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
   alias BezgelorWorld.Script.Context
 
   @quest 7212
+  @quiet_ms 15_000
   # Terminal => the index of its step, the hologram beside it, and the LocalizedText it says.
   @terminals %{34_786 => {0, 42_366, 389_760}, 34_787 => {1, 42_367, 389_761}}
 
@@ -25,10 +27,14 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
   def on_enter_range(%{guid: player}, ctx) do
     {step, hologram, line} = Map.fetch!(@terminals, Context.owner(ctx).creature_id)
 
-    if step?(ctx, player, step),
-      do: [{:say, {:creature_id, hologram}, {:line, line}}],
+    if Context.state(ctx) != :quiet and step?(ctx, player, step),
+      do: {[{:say, {:creature_id, hologram}, {:line, line}}, {:timer, :spoken, @quiet_ms}], :quiet},
       else: :ok
   end
+
+  @impl true
+  def on_timer(:spoken, _data, _ctx), do: {[], nil}
+  def on_timer(_name, _data, _ctx), do: :ok
 
   @doc "Is the quest's step `index` the player's current one, as the holograms' gates read it?"
   def step?(ctx, player, index) do
