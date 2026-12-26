@@ -25732,6 +25732,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   does, so that a player who took the uniform off or left the zone (which ends it) can put it on again at once. Basis:
   the quest's step "Outfit yourself" (18733, 18730) for a uniform that came off. Where: `zone/player_quests.ex`
   `ride_kept?/4`. Status: designed.
+  **The player is told what to do** (2026-12-25, GitHub #3393, #2937). Putting the uniform on while the deliveries are
+  still to be made says "Target a package recipient, then press the gift that suits their race on your bar.", once
+  each time it is put on and only to the player who is delivering; a player who comes back into the city (WorldZone
+  122 or 2191 with every zone inside it) with the uniform's step done, the deliveries open and no uniform on is told
+  "Put the Delivery Worker's Uniform on again in Shindig Hollow to go on delivering." in Thayd, or "... in the Parade
+  Grounds ..." in Illium, once each time they come in, and only while Winterfest is on. Both lines, and when they are
+  said, are our choice, since no client row carries either: the uniform's spell says nothing and the quest's texts say
+  only "Just toss a generic package type to each recipient - you should be able to figure it out by race". Where:
+  `Scripts.DiceyDeliveries`, `Scripts.DiceyDeliveriesArrival`. Status: designed (the wording and the trigger); client
+  check pending. A gift that finds no taker with no recipient selected says the first line again (designed): a gift
+  pressed with nobody selected hits what its 4 m splash reaches beside the player, and counts when the first unit it
+  hits is its recipient, as before. A gift aimed at a recipient who was served within the last 30 s says and counts
+  nothing. A gift aimed at one of the city's other recipients says "That's not the right recipient!", the failure text
+  of the prerequisite on the gift's own SetBusy row (texts 744657 and 744659 to 744665), so the text is the client's,
+  and that a gift shows it is derived from that row's `localizedTextIdFailure`. Where: `Scripts.DiceyDeliveries`.
+  Status: derived (the text and its source), designed (that the gift says it).
 - **Snowblower Stoppage's Snowblowers hang over the street, and one stands on the ground at each marker** (2026-12-22,
   GitHub #3171). The second step of 10034 and 10035 asks for six jumpstarts of the Winterfest Snowblower 70903. The 25
   captured places of PR #408 (Quantica; 15 in Illium, 10 in Thayd) are in the file with their height kept
