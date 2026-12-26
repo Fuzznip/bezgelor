@@ -55,7 +55,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       unit, then the lower guid; distances are from the cast's point, else the caster;
     * at most `targetCount` different units; a unit in two hit areas keeps both entries;
     * per execution: a channel's pulse or a multiphase step chooses again, while a heal or damage
-      over time stays on the units its cast chose (an aura on each).
+      over time stays on the units its cast chose (an aura on each). Projected Spirit's line counts its
+      allies over the whole cast (`:reached`, `Spell.Caster`).
 
   A spell with no row, or a count of 0, takes every unit as before.
 
@@ -76,7 +77,6 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
-
   alias BezgelorWorld.Spell.{
     DesignedLinks,
     FieldUnit,

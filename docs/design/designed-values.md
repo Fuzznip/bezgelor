@@ -312,21 +312,25 @@ Within each area the most gameplay-relevant entries come first.
   inferred.
 - **Projected Spirit's line heal stays where the dash began and takes each unit
   once per cast.** The dash (36233 and its tiers) casts the Multiphase line 36696
-  at the Esper and moves them 25 m at once. The line's rows are on the caster
-  (0x1): hidden segments 1-6, 6-11, 11-16 and 16-25 m ahead in phases 0 to 3, and
-  the drawn lane, 1-25 m, alone in phase 4. Placed again at the Esper they lay past
-  the landing point, and a unit in a segment was taken again by the lane. The rows
-  now keep the place and facing of the cast's start, a unit an earlier phase took is
-  not taken again, and the AoE target count (5) is of allies over the whole cast. The
-  Esper is the line's primary target and is healed once, beside the 5. From
-  displayed tier 4 each heal, the Esper's own included, takes 2.5 s off the cooldown
-  (row 228433). Basis: the segments cover the length of the dash; the tooltip,
-  "restoring ... health to yourself and $(spell=36696.aoeTc) allies"; the tier text,
-  "for each target healed". Where: `spell/caster.ex` `@once_per_cast_lines` and
+  at the Esper and moves them 25 m in 750 ms (ForcedMove row 77240; our server puts
+  them at the end at once). The line's rows are on the caster (0x1): hidden segments
+  1-6, 6-11, 11-16 and 16-25 m ahead in phases 0 to 3, 200 ms apart, and the drawn
+  lane, 1-25 m, alone in phase 4. Placed again at the Esper they lay past the landing
+  point, and a unit in a segment was taken again by the lane. The rows now keep the
+  place and facing of the cast's start, for the drawn lane too (the Go's
+  InitialPosition), a unit an earlier phase took is not taken again, and the AoE
+  target count (5) is of allies over the whole cast. The Esper is the line's primary
+  target and is healed once, beside the 5. From displayed tier 4 each heal, the
+  Esper's own included, takes 2.5 s off the cooldown (row 228433). Basis: the segments
+  cover the length of the dash, and at 25 m in 750 ms the Esper is about 7, 13 and
+  20 m along as phases 1 to 3 go off, inside each one's segment as measured from the
+  start; the tooltip (text 292646), "restoring ... health to yourself and
+  $(spell=36696.aoeTc) allies"; the tier text (508500), "for each target healed".
+  Where: `spell/caster.ex` `@once_per_cast_lines`, `line_start/3` and
   `@self_proxy_bases`, `spell/aoe_targets.ex` `limit/4`; tests
-  `test/spell/projected_spirit_test.exs`. Status: derived (the place, the count, the
-  Esper's heal); that retail counted a unit once over all phases, and the Esper's own
-  heal for the cooldown, is inferred.
+  `test/spell/projected_spirit_test.exs`. Status: derived (the number 5, the Esper's
+  own heal); inferred (the place, that a unit counts once and the 5 over all phases,
+  the Esper's own heal for the cooldown). No retail recording was compared.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision

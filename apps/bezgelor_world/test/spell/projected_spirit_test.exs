@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Spell.ProjectedSpiritTest do
   @moduledoc """
-  Projected Spirit (Spell4Base 21812), "Dash forward, restoring health to yourself and 5 allies", with the
+  Projected Spirit (Spell4Base 21812), "Dash forward, restoring ... health to yourself and" 5 allies, with the
   client's tables (GitHub #2911, #1096).
 
   The dash (36233, displayed tier 4 55162) casts its line heal (36696, 55171) at the Esper and moves them 25 m. The
@@ -16,6 +16,7 @@ defmodule BezgelorWorld.Spell.ProjectedSpiritTest do
   alias BezgelorData.Store
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Spell.{Caster, PlayerProperties, Vital}
+  alias BezgelorWorld.Test.SpellPacketDecode
 
   @dash 36_233
   @dash_t4 55_162
@@ -66,25 +67,37 @@ defmodule BezgelorWorld.Spell.ProjectedSpiritTest do
   end
 
   # Casts `spell4_id` and everything it proxies in time order, moving the Esper as its ForcedMove does, with 30 s
-  # left on the ability's cooldown at the start. `%{heals, cooldown, moved}`: the guid of each heal, sorted, when the
-  # cooldown ends, and how far the Esper went.
-  defp run(spell4_id, others) do
+  # left on the ability's cooldown at the start. `%{heals, cooldown, moved, line_gos}`: the guid of each heal, sorted, when the
+  # cooldown ends, how far the Esper went, and the Go packets of the line. `turn`: how far (radians) the Esper has
+  # turned round from the first phase on.
+  defp run(spell4_id, others, turn \\ 0.0) do
     esper = player_unit(@esper, @pos)
     request = %{spell4_id: spell4_id, user_initiated: false}
     {state, actions} = Caster.cast(Caster.new(), request, esper, 0)
     state = %{state | cooldowns: %{spell4_id => 30_000}}
-    {done, state, esper} = loop(state, queue([], actions, 0), others, esper, [])
+    {done, state, esper} = loop(state, queue([], actions, 0), others, esper, [], turn)
 
     %{
       heals: Enum.sort(for {:heal, guid, n} when n > 0 <- done, do: guid),
       cooldown: state.cooldowns[spell4_id],
-      moved: Telegraph.distance(@pos, esper.position)
+      moved: Telegraph.distance(@pos, esper.position),
+      line_gos: line_gos(done)
     }
   end
 
-  defp loop(state, [], _others, esper, done), do: {done, state, esper}
+  defp line_gos(done) do
+    lines =
+      for {_whom, :server_spell_start, bin} <- done,
+          start = SpellPacketDecode.start(bin),
+          start.spell4_id == @line,
+          do: start.server_unique_id
 
-  defp loop(state, [{now, work} | rest], others, esper, done) do
+    for {:to_all, :server_spell_go, bin} <- done, go = SpellPacketDecode.go(bin), go.server_unique_id in lines, do: go
+  end
+
+  defp loop(state, [], _others, esper, done, _turn), do: {done, state, esper}
+
+  defp loop(state, [{now, work} | rest], others, esper, done, turn) do
     units = [esper | others]
 
     world = %{
@@ -105,8 +118,10 @@ defmodule BezgelorWorld.Spell.ProjectedSpiritTest do
       end
 
     moved = for {:forced_move, @esper, to} <- actions, do: to
-    esper = %{esper | position: List.last(moved) || esper.position}
-    loop(state, queue(rest, actions, now), others, esper, done ++ actions)
+    # (the dash is made with the facing it began with; the Esper turns once it is under way)
+    yaw = if moved == [], do: elem(esper.rotation, 0), else: turn
+    esper = %{esper | position: List.last(moved) || esper.position, rotation: {yaw, 0.0, 0.0}}
+    loop(state, queue(rest, actions, now), others, esper, done ++ actions, turn)
   end
 
   defp queue(queue, actions, now) do
@@ -155,6 +170,25 @@ defmodule BezgelorWorld.Spell.ProjectedSpiritTest do
         for {along, n} <- Enum.with_index([3.0, 6.0, 8.0, 13.5, 24.0], 1), do: ally(n, along)
 
       assert run(unquote(dash), allies).heals == Enum.sort([@esper | guids(allies)])
+    end
+  end
+
+  test "the path is the one the dash began on, for an Esper who turns round once under way" do
+    allies = for {along, n} <- Enum.with_index([3.0, 8.0, 13.5, 24.0], 1), do: ally(n, along)
+    behind = for {along, n} <- Enum.with_index([-8.0, -13.5, -24.0], 11), do: ally(n, along)
+
+    assert run(@dash, allies ++ behind, :math.pi()).heals == Enum.sort([@esper | guids(allies)])
+  end
+
+  test "the client draws the lane from where the dash began: every Go of the line names that place, not the landing point" do
+    %{line_gos: gos, moved: moved} = run(@dash, [ally(1, 8.0)], :math.pi())
+
+    assert_in_delta moved, 25.0, 0.1
+    assert length(gos) == 5
+
+    for go <- gos do
+      assert [%{unit_id: @esper, flags: 0x3, position: place}] = go.initial_positions
+      assert Telegraph.distance(place, @pos) < 0.01
     end
   end
 

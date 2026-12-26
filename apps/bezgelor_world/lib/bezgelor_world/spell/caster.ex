@@ -2723,7 +2723,7 @@ defmodule BezgelorWorld.Spell.Caster do
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos: infos,
-            initial_positions: go_initial_positions(unit, cast, aim),
+            initial_positions: go_initial_positions(line_start(unit, spell4, cast), cast, aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
           } |> as_shown(unit, spell4.id))
@@ -9782,7 +9782,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster in the first of them: placed at the caster again, the other three lay past the landing point.
   # Rows on the caster (0x1) or on a target (0x2) are placed at each execution, as before.
   defp field_rows_at_origin(telegraphs, spell4, %{kind: :multiphase, field_origin: %{} = origin}, unit, placement) do
-    began = Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+    began = placed_at(unit, origin)
 
     telegraphs
     |> Enum.zip(telegraphs(spell4, began, placement))
@@ -9795,6 +9795,16 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp field_rows_at_origin(telegraphs, _spell4, _cast, _unit, _placement), do: telegraphs
 
+  defp placed_at(unit, origin), do: Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+
+  # The caster as a Go's InitialPositions name it. The client draws the lane of a line that stays where the dash
+  # began (`@once_per_cast_lines`) at that position: its drawn row 1304 has telegraphDamageFlags 0x1000 without
+  # 0x4000 (see `initial_position/1`), and by the first Go the dash has put the unit at its landing point.
+  defp line_start(unit, spell4, %{field_origin: %{} = origin}),
+    do: if(once_per_cast_line?(spell4), do: placed_at(unit, origin), else: unit)
+
+  defp line_start(unit, _spell4, _cast), do: unit
+
   # Projected Spirit's line heal (Spell4Base 22180: 36696 and its tiers), "Dash forward, restoring ... health to
   # yourself and $(spell=36696.aoeTc) allies" (GitHub #2911). The ability casts it as it moves the Esper 25 m, and it
   # runs along the dash: phases 0 to 3 have the hidden segments 1-6, 6-11, 11-16 and 16-25 m ahead, 200 ms apart, and
@@ -9802,7 +9812,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster (targetTypeFlags 0x1) are, they lay past the landing point and nobody on the way was healed; and a unit in
   # a segment was healed again by the lane. So its rows stay where the dash began, and one cast takes a unit once and
   # at most its AoE target count of allies in all (`:reached`, `AoeTargets.limit/4`). No other live player spell has
-  # a Multiphase line on its caster that is cast with a dash.
+  # a Multiphase line on its caster that is cast with a dash. (Its Proxy row casts at three units a phase, `proxy_limit/1`;
+  # who is left over in a segment is taken by the lane.)
   @once_per_cast_lines [22_180]
 
   defp once_per_cast_line?(%{base_spell_id: base}), do: base in @once_per_cast_lines
