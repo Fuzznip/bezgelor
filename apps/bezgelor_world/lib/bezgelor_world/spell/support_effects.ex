@@ -799,6 +799,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @move_ahead 3
   @ahead_pulls [53_596, 72_356]
 
+  # Portable Black Hole's Large Pull (text 767162): every tier's hole casts it at the foe it opened on. The hole is at
+  # the cast's primary target, where the 6 m circle of its damage lies too (88034, TelegraphDamage 16382, at the
+  # target), not at the Engineer.
+  @pulls_to_primary [88_035]
+
   # `aimed_at`: where a creature's cast was aimed when it started (nil for a player's).
   defp move_unit(effect, effect_id, t, index, caster_unit, aimed_at, acc) do
     {targets, actions, proxies} = acc
@@ -835,9 +840,16 @@ defmodule BezgelorWorld.Spell.SupportEffects do
             (BezgelorWorld.Zone.Duels.hostile?(t.unit, caster_unit) or
                BezgelorWorld.Pvp.Combat.hostile?(t.unit, caster_unit) or
                Faction.units_hostile?(caster_unit, t.unit)) ->
-          if mode == @move_ahead and Map.get(effect, :spellId) in @ahead_pulls,
-            do: pull(t.unit, caster_unit, distance),
-            else: target_move(mode, t.unit, caster_unit, distance)
+          cond do
+            Map.get(effect, :spellId) in @pulls_to_primary ->
+              pull_to_primary(t.unit, primary_target(targets, caster_unit))
+
+            mode == @move_ahead and Map.get(effect, :spellId) in @ahead_pulls ->
+              pull(t.unit, caster_unit, distance)
+
+            true ->
+              target_move(mode, t.unit, caster_unit, distance)
+          end
 
         true ->
           nil
@@ -1022,6 +1034,11 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     apart = :math.sqrt((cx - x) * (cx - x) + (cz - z) * (cz - z))
     toward(from, to, max(@stop_short, apart - distance))
   end
+
+  # To the unit the cast was aimed at, short of it as the other pulls are; that unit stays where it is.
+  defp pull_to_primary(_unit, nil), do: nil
+  defp pull_to_primary(%{guid: guid}, %{guid: guid}), do: nil
+  defp pull_to_primary(unit, primary), do: toward(unit.position, primary.position, @stop_short)
 
   # A point `stop` short of `to`, coming from `from` (height of `to`).
   defp toward({fx, _fy, fz}, {tx, ty, tz}, stop) do

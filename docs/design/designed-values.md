@@ -902,6 +902,18 @@ Within each area the most gameplay-relevant entries come first.
   tooltip (that they swap, and when). Where: `Spell.AuraEffects` `position_switch/5`, `Spell.Caster` `swap_at_delay/2`,
   `Zone.Instance` `{:swap_positions, ...}`. Status: derived (the swap and its time), designed (the instant move, both or
   neither, the live places), not checked in a client.
+- **Portable Black Hole pulls foes to the hole, not to the Engineer** (2026-12-25, issue 2911). Text 767162 says that the
+  hole does the pulling, and gives the count of foes and the 15 m. The hole of every tier (88034, 88143 to 88150) casts
+  the Large Pull 88035, a ForcedMove of kind 9, at the foe it opened on, where the hole's own 6 m damage circle lies too
+  (TelegraphDamage 16382, at the target). The other pulls of kind 9 bring a unit to the caster; this one brings it 1.5 m
+  short of that foe, which stays where it is. Its reach is Spell4AoeTargetConstraints 431's 15 m from that foe plus the
+  whole hit radius of the unit pulled, as for every circle without a telegraph (`Spell.AoeTargets` `within?/4`): a
+  creature with a hit radius of 2 m is taken 17 m away. Not applied: the pull's row (230486) has a condition on its
+  target, prerequisite 44550 (type 129, no spell of Spell4Group 292 on the unit, and type 295, which has no reading
+  yet), and the server reads no target condition for a ForcedMove, so it also pulls a unit the condition would leave
+  out. Where: `Spell.SupportEffects` `@pulls_to_primary`. Status: the count, the 15 m and what the pull goes to are
+  derived (text and tables); the 1.5 m stop, the foe that stays and the hit radius at the edge are designed, not
+  checked in a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
