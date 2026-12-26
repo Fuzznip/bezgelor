@@ -2563,6 +2563,15 @@ defmodule BezgelorWorld.Spell.Caster do
             caster
           end
 
+        # A line that takes each unit once keeps whom it has cast its spell at (`@once_per_cast_lines`).
+        caster =
+          if once_per_cast_line?(spell4) and not last? do
+            hit = for p <- proxies, do: Map.get(p, :target_id, unit.guid)
+            update_in(caster.pending[cast_id], &Map.update(&1, :reached, hit, fn before -> before ++ hit end))
+          else
+            caster
+          end
+
         effect_actions =
           map_landed(effect_actions, fn
             {:apply_aura, target, aura} ->
@@ -2793,7 +2802,7 @@ defmodule BezgelorWorld.Spell.Caster do
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos: infos,
-            initial_positions: go_initial_positions(unit, cast, aim),
+            initial_positions: go_initial_positions(line_start(unit, spell4, cast), cast, aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
           } |> as_shown(unit, spell4.id))
@@ -5606,6 +5615,7 @@ defmodule BezgelorWorld.Spell.Caster do
               fn candidate ->
                 candidate.guid != unit.guid and not FieldUnit.field_unit?(candidate) and
                   candidate.guid not in Map.get(cast, :spared, []) and
+                  candidate.guid not in Map.get(cast, :reached, []) and
                   within_height?(cast, t, candidate) and
                   Telegraph.inside?(
                     t,
@@ -5771,6 +5781,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # spell's hit reactions on the caster (`target_info_flags/3`).
     caster_target =
       if Map.get(cast, :target_id) == unit.guid and
+           unit.guid not in Map.get(cast, :reached, []) and
            Bitwise.band(caster_flags, @target_primary) == 0,
          do: Map.put(target(Bitwise.bor(caster_flags, @target_primary), unit), :self_named, true),
          else: target(caster_flags, unit)
@@ -7981,7 +7992,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster-aimed row 179953 casts "Restrictor - T8" (70663), whose one row (179829, aimed at the
   # primary target) is the Deflect the tier text grants the Medic ("Grants a Defense for 4s.
   # Defense: Increases Deflect Chance by ...", Spell4 60010's LAS tier text).
-  @self_proxy_bases [28_614, 22_861]
+  # And Projected Spirit's (21812, GitHub #2911): its row casts the line heal (`@once_per_cast_lines`) at the
+  # Esper, and the line's own row, aimed at its primary target and its area, is the heal "to yourself".
+  @self_proxy_bases [28_614, 22_861, 21_812]
 
   defp self_proxy?(%{targetFlags: @target_caster}, _target, %{type: :player}, %{
          base_spell_id: base
@@ -9903,16 +9916,42 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster in the first of them: placed at the caster again, the other three lay past the landing point.
   # Rows on the caster (0x1) or on a target (0x2) are placed at each execution, as before.
   defp field_rows_at_origin(telegraphs, spell4, %{kind: :multiphase, field_origin: %{} = origin}, unit, placement) do
-    began = Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+    began = placed_at(unit, origin)
 
     telegraphs
     |> Enum.zip(telegraphs(spell4, began, placement))
     |> Enum.map(fn {now, at_origin} ->
-      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field, do: at_origin, else: now
+      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field or once_per_cast_line?(spell4),
+        do: at_origin,
+        else: now
     end)
   end
 
   defp field_rows_at_origin(telegraphs, _spell4, _cast, _unit, _placement), do: telegraphs
+
+  defp placed_at(unit, origin), do: Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+
+  # The caster as a Go's InitialPositions name it. The client draws the lane of a line that stays where the dash
+  # began (`@once_per_cast_lines`) at that position: its drawn row 1304 has telegraphDamageFlags 0x1000 without
+  # 0x4000 (see `initial_position/1`), and by the first Go the dash has put the unit at its landing point.
+  defp line_start(unit, spell4, %{field_origin: %{} = origin}),
+    do: if(once_per_cast_line?(spell4), do: placed_at(unit, origin), else: unit)
+
+  defp line_start(unit, _spell4, _cast), do: unit
+
+  # Projected Spirit's line heal (Spell4Base 22180: 36696 and its tiers), "Dash forward, restoring ... health to
+  # yourself and $(spell=36696.aoeTc) allies" (GitHub #2911). The ability casts it as it moves the Esper 25 m, and it
+  # runs along the dash: phases 0 to 3 have the hidden segments 1-6, 6-11, 11-16 and 16-25 m ahead, 200 ms apart, and
+  # phase 4 has only the drawn lane, 1-25 m, over all of them. Placed at the Esper again in each phase, as rows on the
+  # caster (targetTypeFlags 0x1) are, they lay past the landing point and nobody on the way was healed; and a unit in
+  # a segment was healed again by the lane. So its rows stay where the dash began, and one cast takes a unit once and
+  # at most its AoE target count of allies in all (`:reached`, `AoeTargets.limit/4`). No other live player spell has
+  # a Multiphase line on its caster that is cast with a dash. (Its Proxy row casts at three units a phase, `proxy_limit/1`;
+  # who is left over in a segment is taken by the lane.)
+  @once_per_cast_lines [22_180]
+
+  defp once_per_cast_line?(%{base_spell_id: base}), do: base in @once_per_cast_lines
+  defp once_per_cast_line?(_spell4), do: false
 
   # A Subdue (CCState 24) keeps the point its cast chose for the dropped weapon (Zone.SubdueHooks).
   defp with_subdue_at(%{cc_state: 24} = aura, {_, _, _} = at), do: Map.put(aura, :subdue_at, at)
