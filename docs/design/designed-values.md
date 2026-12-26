@@ -6569,11 +6569,29 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   10). Her activation prompt text 185728 is a blank string; `prompt?/1` still counts it as a prompt, so the unit is not
   an `inert_step?/1` by that rule, and she is listed the same way as the three above. It is the fourth entry of the
   list. Coming up to her (the approach reach,
-  4 m past her hit radius) does the step. Not settled: how a player reaches her. Her marker (WorldLocation2 15949) is in
-  WorldZone 1117 (Avra's Lair, `zones.json`, parent 138) about 265 m below the ground at (4401, -1067, -1184), and no
-  objective, teleporter or designed spawn in the data takes a player into that zone; the nearest surface WorldLocation2
-  rows (15669 and 44920, 30 m, at (4371, -802, -1156)) are used by no objective. Status: designed, not checked in a
-  client, and not a walkable route as far as the data shows.
+  4 m past her hit radius) does the step. Her marker (WorldLocation2 15949) is in WorldZone 1117 (Avra's Lair,
+  `zones.json`, parent 138), about 265 m below the ground; the special agents take the player there (next entry).
+  Status: designed, not checked in a client.
+- **The Emissary: one of the three special agents, and the way out of Avra's Lair** (2026-12-22, GitHub #2880, reports
+  3378, 3396, 3433, 3456): "Speak with the Black Hoods Secret Agent" stands three times in 5263, near the Chronicle House
+  (7652), Locus Dawn (7653) and Snowfade Grounds (7654). Speaking with one does the other two
+  (`ObjectiveRules.alternatives/1`), and a quest saved with one of them done goes on to Avra. Basis: the quest opens after
+  any one of three quests (Quest2 `preq_flags` 1: 5260, 5162, 5054), one for each place; its text (185280) speaks of one
+  agent who "asked you to meet him", and sends the player to "the designated location", and the giver says "Meet me
+  there" (191964); an agent's only use is "Go to Avra's Lair?" (Spell4 40565), so the first one already takes the player
+  to Avra. No recording or table states the rule itself. The quest also has a hidden objective (7699, count 4, "DATA STORAGE
+  FOR QUEST"); what it counts is not known, and three agents and Avra would make four.
+  The player arrives at WorldLocation2 15903, not on the exit marker (15954, the same spot as 20731): 15903 faces into
+  the lair, 15954 is 7.8 m in front of it and faces it. Special Agent Boyd "Inside Avra's Lair" (21971), whom no capture has,
+  stands on 15954, the first marker of "Leave Black Hoods Secret Hideout" (15610), and his "Leave Avra's Lair?" (Spell4
+  32349, a client Yes/No with no teleport) takes anyone to Thermock Hold (WorldLocation2 15882, a guess: his text says
+  only "Returning to Whitevale", and 15882 is where pad 44594 leads, the one pad that asks for Avra's step alone,
+  Prerequisite 17823; the two others ask for the state of 5054 or 5162 as well). Leaving with him after the
+  debriefing does 15610, as the pads' spells do. The Boyd of Escape from Junction Snowshadow (5112, unit 21969) has the
+  same prompt, and takes a player on that quest to the same arrival: it is handed in to Avra in the lair. Where:
+  `Quest.ObjectiveRules`, `Quest.QuestLog`, `objective_teleports.json`, `designed_scenery.json`. Status: derived (that one
+  agent is enough, the arrival, where Boyd stands), guess (where he takes the player), designed (that leaving with him
+  counts); not checked in a client.
 - **Agent Lazilo and the priests of the Litany of Korol listed** (2026-12-22, GitHub #2466): "Meet Agent Lazilo by the
   docks" (The Black Hoods 5070, level 23, QuestObjective 7460: Agent Lazilo 19924, faction 171) and "Listen to the
   priests recite the Litany of Korol" (Trial of Devotion 6342, level 35, 15974: the Vigilant Priests 49414 and 49415,
@@ -13025,6 +13043,25 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `eldan_teleporters.json` (rule designed, kept by `tools/teleporters/generate.py`), `zone/creatures.ex`,
   `test/bezgelor_world/zone/sunken_temple_test.exs`. Status: derived (both ends) / designed (the open door) / guess
   (the triggers' positions and sizes).
+- **The Water Temple's terminal takes the player to the circuits and back** (2026-12-22, GitHub #2697 and #2699, "The
+  Sunken Temple" 6794). The Circuit Controllers (31416, 31558) of "Route the circuitry to power the Generator" (11491)
+  stand in a room of their own (WorldZone 2562, WorldLocation2 26770) shut off from the main room, and the texts say
+  so (285048 "they are quarantined", 302328 "control a maintenance probe from this console ... to power a generator in
+  the other room"). The client ties the trip together with a Probe Generator (47824) in that room, WorldLocation2 24289
+  on it, Spell4 35271 "Maintenance Bot" and its button 38190 "Destroy the probe and return to the console". Using the
+  Eldan Terminal (31372) while 11491 is the open step moves the player to 24289; the generator powered, they are back at
+  the console (24391) 2 s later; after 120 s (11491's own maxTimeAllowedMS) they are back there without it, and the
+  terminal, never hidden as a used unit, takes them again. The circuit room has no way out, so whoever enters a
+  zone in it (a login there) without 11491 as the open step, the quest abandoned included, is back at the console 2 s
+  later too, and one with the step open gets the 120 s again. The way back is tried again every 5 s until the player is
+  out (a dead player is not moved). The player's position tells the room, not their zone, which the server learns from
+  the client's report: four boxes and the two doorways up to their shut doors, which hold all of the room's floor in the
+  client's collision mesh and none of the main room's or the hall's behind the second door. Temple Consolation Prize (challenge 532) has its consoles in the same
+  room and starts by itself on the way in: a player who has debugged one stays until it ends (5 minutes at most), and
+  the terminal takes a player whose challenge runs there also with the quest already done. The player goes as themselves: 35271 lasts
+  while its caster is neither in a vehicle nor mounted (Prerequisite 15591, types 83 and 84, which the server does not
+  read), so it would end at once. Where: `scripts/sunken_temple.ex`, `test/bezgelor_world/zone/sunken_temple_test.exs`. Status: derived (the
+  two places, the limit) / designed (moving the player themselves, the 2 s, the way back when the time is up).
 - **The Elder Vault's hub pad leads up to Star-Comm Station; the Surfskitter Cave door only leads in**
   (2026-12-05, player reports 403, 984, 1158, 1196, 1211 on Levian Bay; the pairing is pull request 432 by
   quanticascience, from retail packet captures). The quest directions pair the hub pad (WorldLocation2 20473) with
@@ -13218,6 +13255,30 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   ledge of the Door Cutter Controls inside the hull, and players stayed shut in. Measured against the client's own floors
   and walls, a player walks from 22616 out into the crash site. Status: guess (the marker), derived (that it lies outside),
   client check pending.
+- **Objective teleports: doors into quest places under the ground** (2026-12-23, player report 3608, #3166: "Enter
+  Drybore Hollow" did nothing). A look at every standing unit whose name or prompt says enter, exit, door, ladder and the
+  like, whose activate spells only say Activate and that no table moves, found the way in of six quests, and two doors no
+  quest needs. Each way in has its way back:
+  - *Drybore Hollow* (Crimson Badlands; Unexpected Discovery 7591, 7592): entrances 36899, 36900, 36901, exits 36904,
+    36906, 36907. The client's descriptions pair them: "entrance from bloodstone canyon" (36900) and "Exit to Bloodstone
+    Canyon" (36906), "entrance from venombite pass" (36901) and "Exit to Venombite Pass" (36907), the Megatech Gun
+    Emplacement's 36899 and 36904. QuestDirection 2011 (from Venombite Pass to 36901) and the six markers, 29199 to 29201
+    outside and 29202 to 29204 inside, agree. Rotter the Undying (37025, level 50) stood in five places, two of them 3 and
+    5 m from an arrival: sightings of one boss that players dragged. It stands once now, at the busiest sighting inside
+    the client's marker 43850 (`ONE_PLACE` in the importer; the choice of the place is derived).
+  - *Keyuri Catacomb* (Farside; Buried Shinies 8778): 45568 in, 45725 out. The giver stands inside.
+  - *The Dustrunner* (Farside; Element of Surprise 6179, 6471): the Hull Door 29385 leads each faction's quest to its own
+    Main Hold (WorldZones 1506 and 1521), 29389 out. A player with neither quest comes to their own faction's hold, where
+    a group member with the quest is (`to_faction`; guess).
+  - *Grimbone Tomb* (Algoroc; Corrupted Reconnaissance 7616): the Sinkhole 37377 in, the Climbing Rope 37392 out. The Sinkhole
+    is a captured door unit, which the server leaves out unless something uses it (`@scripted_doors`); it stands now.
+  - *Lightreach Cellar* (Ellevar): 51438 in, 51442 out; the client offers no press for them, so they are walked into.
+
+  A door lands on the marker beside its other end. Provenance derived. The Jabbithole archive keys a unit by its name, so
+  the second and third entrance of Drybore Hollow, Keyuri's ladder and the inside doors of the Dustrunner stood as other
+  units of the same name (the ladder as an Explorer door of Whitevale, which would have led there); they have their own
+  Creature2 now, by the client's marker at each (`NAMED_DOORS` in `tools/spawn_importer/jabbithole_spawns.py`). Where:
+  `objective_teleports.json` (hand-written entries), `Zone.UndergroundDoorsTest`. Status: derived, client check pending.
 - **Objective teleports: the move waits for the client** (2026-12-03, retest r11 F9 and the test server's log): a
   teleport that lands inside a walk-in step's area completes the step on arrival; the step's move followed 30 ms
   later, while the client was still behind the first teleport's loading screen, and its position came back from the

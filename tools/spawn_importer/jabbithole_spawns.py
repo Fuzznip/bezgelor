@@ -72,7 +72,11 @@ units per captured spawn there):
           step with the unit's own name count as its stand-ins: the Skeech of "Frozen Dinners" (7068) do not make up
           for its Stolen Supplies;
        c. a quest giver or receiver of one faction, when the other unit serves the other faction: the sighting with
-          the most units of its faction (and the fewest of the other) round it, its camp.
+          the most units of its faction (and the fewest of the other) round it, its camp;
+       d. doors: one Creature2 for each entrance or exit of a cave, all of one name (`NAMED_DOORS`, by hand): the
+          sighting at the client's marker for that door;
+       e. a lone boss seen in several places (`ONE_PLACE`, by hand): only its busiest place inside the client's marker
+          for it stays, the others are where players dragged it.
 
   6. Step 2 takes one place for all sightings within 25 m (collectables: 35 m), so objects that stand closer together
      lost some of theirs: a Soldier's mission that needs eight cages had five. `CLOSE_UNITS` lists lost places of
@@ -371,6 +375,25 @@ QUEST_FACTION = {0: EXILE, 1: DOMINION}               # questPlayerFactionEnum (
 SEEN_BY = {18: DOMINION, 19: EXILE}                   # Prerequisite: the player is of that faction, nothing else
 
 
+# Rule d: {world: [(the door's own Creature2, the one of the same name that got its sighting, the WorldLocation2 at the
+# door)]}. A door leads where its Creature2 says (objective_teleports.json), so a wrong one leads nowhere or astray.
+NAMED_DOORS = {
+    # "Ladder to Surface": Keyuri Catacomb's exit (quest 8778). It stood there as an Explorer door of Whitevale.
+    # "Dustrunner Hull Door": the door inside each of the two Main Holds ("ExitFromMicro"), not the one outside.
+    1421: [(45725, 24926, 37393), (29389, 29385, 22949), (29389, 29385, 22950)],
+    # "Enter Drybore Hollow": the second and third entrance. The markers are those of QuestDirection 2011.
+    2997: [(36900, 36899, 43860), (36901, 36899, 43851)],
+}
+
+
+# Rule e: {world: [(the boss, the WorldLocation2 of its place)]}. Step 2 keeps every place 25 m from the others.
+ONE_PLACE = {
+    # Rotter the Undying ("drybore hollow boss"): 43850 is the last marker of QuestDirection 2011. Two of its other
+    # places were 3 and 5 m from where the ways into Drybore Hollow end.
+    2997: [(37025, 43850)],
+}
+
+
 def members(groups, gid, seen=()):
     g = groups.get(gid)
     if not g or gid in seen:
@@ -488,6 +511,21 @@ def share_sightings(zone, tables, designed=frozenset()):
     def others(unit):
         return [c for c in names.get(tables["name"](unit), []) if c != unit and spawns[c]]
 
+    for unit, other, location in NAMED_DOORS.get(zone["world_id"], ()):
+        m = tables["locations"].get(location)
+        if m and unit in creatures:
+            spot = [(m["position0"], m["position2"], MARKER_REACH)]
+            move(unit, other, [s for s in spawns[other] if inside(s["position"], spot)], "d")
+    for unit, location in ONE_PLACE.get(zone["world_id"], ()):
+        m = tables["locations"].get(location)
+        # The file has a unit's places busiest first (step 2).
+        stays = [s for s in spawns[unit] if m and inside(s["position"], [(m["position0"], m["position2"], m["radius"])])]
+        gone = [s for s in spawns[unit] if stays and s is not stays[0]]
+        if gone:
+            for s in gone:
+                spawns[unit].remove(s)
+                zone["creature_spawns"].remove(s)
+            done.append((unit, unit, "e, left out", len(gone)))
     for units, spots in roles.steps:
         there = {tables["name"](c) for c in units if spawns.get(c) or c in designed}
         for unit, other in [(unit, other) for unit in units for other in others(unit)]:
