@@ -289,11 +289,12 @@ class NoteTests(unittest.TestCase):
         self.assertIn('69 of the 115 open-world events', public['note'])
 
     def test_group_finder_and_pets_stay_validated(self):
-        # Their gaps are rules audits; mannequins are unbuilt, which the pets note says.
+        # Their gaps are rules audits. Mannequins are built, so the pets note no longer names them.
         items = {it['title']: it for _, it in self._items()}
         self.assertEqual(items['Group finder']['state'], rm.VALIDATED)
         self.assertEqual(items['Pets and costumes']['state'], rm.VALIDATED)
-        self.assertIn('mannequins', items['Pets and costumes']['note'])
+        self.assertIn('Missing: A rules audit', items['Pets and costumes']['note'])
+        self.assertNotIn('mannequins', items['Pets and costumes']['note'])
 
     def test_a_gap_that_is_only_issue_references_falls_back(self):
         self.assertEqual(rm.first_sentence('[#100](x).', 'fallback.'), 'fallback.')
@@ -319,7 +320,7 @@ class SimulatedTests(unittest.TestCase):
         self.assertEqual(rm.STATE_RULES['zone']['2'], rm.VALIDATED)
 
     def test_a_real_instance_row_comes_out_simulated(self):
-        it = rm.Derive().instance('stormtalons-lair')
+        it = rm.Derive().instance('skullcano')
         self.assertEqual(it['state'], rm.SIMULATED)
         self.assertEqual(it['state_label'], 'Simulated')
 
@@ -376,9 +377,6 @@ class PlayedThroughTests(unittest.TestCase):
 
 
 class NobodyPlayedTests(unittest.TestCase):
-    def test_no_note_says_that_nobody_played(self):
-        with open(rm.OUT, encoding='utf8') as f:
-            self.assertNotIn('no person has played', f.read())
     def test_no_note_says_that_nobody_played(self):
         with open(rm.OUT, encoding='utf8') as f:
             self.assertNotIn('no person has played', f.read())
