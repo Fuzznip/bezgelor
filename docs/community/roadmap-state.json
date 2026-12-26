@@ -1255,7 +1255,7 @@
       "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each run by a group of five test characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
       "challenges": [
         "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a few AMPs still have no effect.",
-        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them, and no class has head armour at levels 16 to 22.",
+        "The quest and gear audits for levels 16 to 30 are done. Some quests still fail them: several in Coralus have no creatures placed for them. No class has head armour at levels 16 to 22.",
         "Instance boss abilities are tested by simulation only. Boss loot and credits, wipes and deaths are not yet tested over the wire.",
         "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
         "The zones of the band are not yet rated complete: the levelling runs pass through them, but some quests no run has finished."

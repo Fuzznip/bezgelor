@@ -15,8 +15,9 @@ in the hand-written page; nothing outside them is touched (the systems tables ar
 
 Reads, with no network and no timestamps (the same inputs give the same bytes):
   * apps/bezgelor_data/priv/data: Quest2 (quests.json), WorldZone (zones.json), texts, the retail spawn
-    captures of the NexusForever world database (creature_spawns.json), designed_spawns.json,
-    PublicEvent (public_events.json) and the events the server runs (public_event_definitions.json);
+    captures of the NexusForever world database (creature_spawns.json), the places where players recorded
+    creatures in worlds without a capture (creature_spawns_jabbithole.json), designed_spawns.json, PublicEvent
+    (public_events.json) and the events the server runs (public_event_definitions.json);
   * docs/community/ground-truth-reconciliation.json (tools/ground_truth/reconcile.py): quest facts and
     vendor stock against the archived pages (creature health against the retail captures is computed here,
     with reconcile.py's rule, for every zone rather than its scope zones);
@@ -561,8 +562,9 @@ def render(m, date, runs):
     L.append('### Zone measurements')
     L.append('')
     L.append('* **Quests**: rows of the client\'s Quest2 table in the zone (every faction and type).')
-    L.append('* **Creatures**: spawns from the retail captures of the NexusForever world database, plus the creatures '
-             'we place ourselves for quests whose targets were never captured (designed).')
+    L.append('* **Creatures**: spawns from the retail captures of the NexusForever world database (in Farside, Northern '
+             'Wastes, Crimson Badlands and Star-Comm Basin, which have no capture: from the places where players recorded '
+             'them in retail, in the Jabbithole archive), plus the creatures we place ourselves for quests whose targets were never captured (designed).')
     L.append('* **Day one**: quests the newest headless runs completed, quests they took and could not finish, '
              'and the level of the highest quest completed (the zone\'s level range is in the first table: '
              'the 10th to 90th percentile of its quest levels).')

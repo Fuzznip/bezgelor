@@ -145,7 +145,7 @@ Day-one runs used (2026-11-05): [engineer](test-reports/day-one-engineer-strict-
 ### Zone measurements
 
 * **Quests**: rows of the client's Quest2 table in the zone (every faction and type).
-* **Creatures**: spawns from the retail captures of the NexusForever world database, plus the creatures we place ourselves for quests whose targets were never captured (designed).
+* **Creatures**: spawns from the retail captures of the NexusForever world database (in Farside, Northern Wastes, Crimson Badlands and Star-Comm Basin, which have no capture: from the places where players recorded them in retail, in the Jabbithole archive), plus the creatures we place ourselves for quests whose targets were never captured (designed).
 * **Day one**: quests the newest headless runs completed, quests they took and could not finish, and the level of the highest quest completed (the zone's level range is in the first table: the 10th to 90th percentile of its quest levels).
 * **Sweep**: the zone's newest coverage sweep, which plays each quest on its own to the hand-in: quests that passed, failed, and were not tried (left out: quests the game itself no longer offers at these levels). See [test-reports](test-reports/README.md).
 * **Quest facts**: quests whose level, minimum level, giver, experience and credits agree with the archived quest page, of those with a page; **rewards** is the same for the reward items.

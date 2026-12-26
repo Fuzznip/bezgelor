@@ -49,7 +49,7 @@ No zone is rated Complete yet. Known gaps, from the [roadmap](https://bezgelor.c
 [fidelity map](docs/community/fidelity-map.md):
 
 * Farside and three of the level 50 zones are built from the places where players recorded creatures in retail, and no
-  test character has played them yet. Arcterra has no recorded creature positions.
+  test character has levelled through them yet. Arcterra has no recorded creature positions.
 * Instance boss abilities are tested by simulation only. Boss loot, wipes and deaths are not yet tested over the wire.
 * Many open-world creatures cast abilities in a fight, on timing we chose. Abilities that would hit with no warning
   are not cast yet, and this has not been tested in the game client.

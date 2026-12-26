@@ -75,7 +75,7 @@
     "combat.telegraphs": {"played": "combat-basics"},
     "combat.dodging": {"played": "combat-basics"},
     "combat.las": {"state": "built", "evidence": "designed-values.md 'Abilities: action sets, tiers, AMPs, stance'; roadmap-state.json: class abilities tested over the wire, levels 16 to 30"},
-    "combat.interrupt_armor": {"roadmap": "Combat rules (every class)", "evidence": "interrupt armor per effect row (#234) and for instance and designed quest enemies; other open-world creatures have the captures' amount only"},
+    "combat.interrupt_armor": {"roadmap": "Combat rules (every class)", "evidence": "interrupt armor per effect row (#234); a creature has its captured amount, or the client table's if it was not captured"},
 
     "housing.sky_plot": {"state": "built", "evidence": "fidelity-map.md Housing: a house placed over the wire (housing_session_test.exs)"},
     "housing.decor": {"state": "built", "evidence": "fidelity-map.md Housing: decor moved over the wire"},
