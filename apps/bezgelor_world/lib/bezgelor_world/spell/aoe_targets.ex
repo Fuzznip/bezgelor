@@ -76,6 +76,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
+
   alias BezgelorWorld.Spell.{
     DesignedLinks,
     FieldUnit,
@@ -218,7 +219,17 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   def limit(%{spell4: spell4} = cast, caster, units, can_hurt) do
     case Store.spell4_aoe_target_constraints(spell4.id) do
       %{targetCount: count} = constraints when is_integer(count) and count > 0 ->
-        chosen = units |> Enum.uniq_by(& &1.guid) |> choose(cast, caster, can_hurt, constraints)
+        # (less the allies an earlier phase took, for a line that counts them over the whole cast)
+        left = count - Enum.count(Map.get(cast, :reached, []), &(&1 != caster.guid))
+
+        chosen =
+          if left > 0,
+            do:
+              units
+              |> Enum.uniq_by(& &1.guid)
+              |> choose(cast, caster, can_hurt, %{constraints | targetCount: left}),
+            else: []
+
         guids = MapSet.new(chosen, & &1.guid)
         Enum.filter(units, &MapSet.member?(guids, &1.guid))
 
