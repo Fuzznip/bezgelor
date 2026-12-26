@@ -654,7 +654,7 @@ defmodule BezgelorWorld.Housing do
           Data.decor(decor_info_id) == nil ->
             {:error, :unknown_decor}
 
-          over_owned?(residence_id, Db.decor_counts(residence_id), count) ->
+          over_owned?(residence_id, count) ->
             {:error, :crate_full}
 
           true ->
@@ -672,12 +672,19 @@ defmodule BezgelorWorld.Housing do
     end
   end
 
-  # The owner is looked up only past the limit every home has.
-  defp over_owned?(residence_id, %{placed: placed, crated: crated}, count) do
-    total = placed + crated + count
+  # The owner is looked up only past the limit every home has. A home the database does not give counts as full: the
+  # caller may have taken an item for this, and gives it back on a refusal.
+  defp over_owned?(residence_id, count) do
+    over =
+      safe(fn ->
+        %{placed: placed, crated: crated} = Db.decor_counts(residence_id)
+        total = placed + crated + count
 
-    total > Rules.owned_limit() and
-      Rules.over_owned?(residence_id |> Db.load() |> Residence.from_db(), total)
+        total > Rules.owned_limit() and
+          Rules.over_owned?(residence_id |> Db.load() |> Residence.from_db(), total)
+      end)
+
+    over != false
   end
 
   @doc """

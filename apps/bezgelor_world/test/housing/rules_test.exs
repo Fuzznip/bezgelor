@@ -186,21 +186,18 @@ defmodule BezgelorWorld.Housing.RulesTest do
     end
 
     test "limits: placed (GameFormula 1178: 500), owned (GameFormula 1035: 1000), per category" do
-      assert Rules.placed_limit(residence()) == 500
+      assert Rules.placed_limit(:interior) == 500
+      assert Rules.placed_limit(:exterior) == 500
       assert Rules.owned_limit() == 1000
 
       light = Enum.find(Data.decor_list(), &(&1.housingDecorLimitCategoryId == 2))
       assert Data.category_limit(2) == 40
       placed = List.duplicate(light, 40)
-      assert {:error, 22} = Rules.placement_limits(residence(), light, placed)
-      assert :ok = Rules.placement_limits(residence(), light, Enum.take(placed, 39))
+      assert {:error, 22} = Rules.placement_limits(light, placed)
+      assert :ok = Rules.placement_limits(light, Enum.take(placed, 39))
 
-      assert {:error, 22} =
-               Rules.placement_limits(
-                 residence(),
-                 Data.decor(4),
-                 List.duplicate(Data.decor(4), 500)
-               )
+      refute Rules.placed_full?(residence(), :interior, 499)
+      assert Rules.placed_full?(residence(), :interior, 500)
     end
 
     test "price: HousingDecorInfo cost and currency" do

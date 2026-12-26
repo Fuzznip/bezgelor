@@ -193,27 +193,43 @@ defmodule BezgelorWorld.Housing.Residence do
   outside, and hooks and interior options (1 to 3) are on neither list (nil).
   """
   @spec side(t(), map()) :: :interior | :exterior | nil
-  def side(_r, %{decor_type: type}) when type in 1..3, do: nil
-  def side(_r, %{decor_type: 6}), do: :exterior
+  def side(r, piece), do: side_of(r).(piece)
 
-  def side(r, %{position: position, rotation: rotation, plot_index: plot}) do
-    {{_x, y, _z}, _yaw} = Rules.world_place(position, rotation, Rules.decor_axes(r, plot))
+  # `side/2` for many pieces of one residence: its ground and its axes are read once.
+  defp side_of(r) do
     {_, ground, _} = Plugs.anchor(r.property_info_id, 0)
-    if y - ground < @interior_height, do: :interior, else: :exterior
+    house = Rules.decor_axes(r, 0)
+    other = Rules.decor_axes(r, nil)
+
+    fn
+      %{decor_type: type} when type in 1..3 ->
+        nil
+
+      %{decor_type: 6} ->
+        :exterior
+
+      %{position: {_, y, _}, plot_index: plot} ->
+        %{origin: {_, height, _}, scale: scale} = if plot == 0, do: house, else: other
+        if height + scale * y - ground < @interior_height, do: :interior, else: :exterior
+    end
   end
 
-  # Is the side the update puts a decor on full?
-  defp side_full?(r, update) do
-    case side(r, update) do
-      nil ->
-        false
+  # May a piece go where `new` puts it: is there room on that side of the house? One that stays on its side (`old`, nil
+  # from the crate) may always move, so a home over its limit is not stuck.
+  defp side_free(r, old, new) do
+    side_of = side_of(r)
+    side = side_of.(new)
 
-      side ->
-        placed = placed(r)
+    if side == nil or (old != nil and side_of.(old) == side) or not side_full?(r, side, side_of),
+      do: :ok,
+      else: {:error, 22}
+  end
 
-        length(placed) >= Rules.placed_limit(side) and
-          Rules.placed_full?(r, side, Enum.count(placed, &(side(r, &1) == side)))
-    end
+  defp side_full?(r, side, side_of) do
+    placed = placed(r)
+
+    length(placed) >= Rules.placed_limit(side) and
+      Rules.placed_full?(r, side, Enum.count(placed, &(side_of.(&1) == side)))
   end
 
   # -- packets ------------------------------------------------------------------------
@@ -341,9 +357,9 @@ defmodule BezgelorWorld.Housing.Residence do
         {:ok, %{new_crated(info.id) | colour_shift: colour(update)}, Rules.decor_price(info)}
 
       true ->
-        with :ok <-
-               Rules.placement_limits(r, info, placed_infos(r), side_full?(r, update)),
-             {:ok, u} <- Rules.validate_placement(r, info, Map.put(update, :id, nil)) do
+        with :ok <- Rules.placement_limits(info, placed_infos(r)),
+             {:ok, u} <- Rules.validate_placement(r, info, Map.put(update, :id, nil)),
+             :ok <- side_free(r, nil, u) do
           new = new_crated(info.id)
 
           decor = %{
@@ -400,13 +416,12 @@ defmodule BezgelorWorld.Housing.Residence do
   defp place(r, decor, update) do
     info = Data.decor(decor.decor_info_id) || %{}
 
-    limits =
-      if decor.decor_type == Rules.crate(),
-        do: Rules.placement_limits(r, info, placed_infos(r), side_full?(r, update)),
-        else: :ok
+    crated? = decor.decor_type == Rules.crate()
+    limits = if crated?, do: Rules.placement_limits(info, placed_infos(r)), else: :ok
 
     with :ok <- limits,
-         {:ok, u} <- Rules.validate_placement(r, info, update) do
+         {:ok, u} <- Rules.validate_placement(r, info, update),
+         :ok <- side_free(r, if(crated?, do: nil, else: decor), u) do
       moved = %{
         decor
         | decor_type: u.decor_type,

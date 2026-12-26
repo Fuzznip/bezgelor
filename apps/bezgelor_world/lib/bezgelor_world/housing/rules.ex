@@ -16,6 +16,8 @@ defmodule BezgelorWorld.Housing.Rules do
   alias BezgelorWorld.Housing.Exterior
   alias BezgelorWorld.Spell.Prerequisite
 
+  require Logger
+
   # ResidencePrivacyLevel (NexusForever): the value stored and the value of
   # ClientHousingResidencePrivacyLevel.
   @public 0
@@ -254,7 +256,7 @@ defmodule BezgelorWorld.Housing.Rules do
   `GetCurrentMaxPlacedDecorInterior` (0x1406a9e20) and `...Exterior` (0x1406a9f10) count.
   `config :bezgelor_world, :housing_placed_decor_limit` overrides it.
   """
-  @spec placed_limit(:interior | :exterior | map(), non_neg_integer()) :: pos_integer()
+  @spec placed_limit(:interior | :exterior, non_neg_integer()) :: pos_integer()
   def placed_limit(side, extra \\ 0) do
     Application.get_env(:bezgelor_world, :housing_placed_decor_limit) ||
       formula(if(side == :exterior, do: 1097, else: 1178), :dataint0, 500) + extra
@@ -296,6 +298,21 @@ defmodule BezgelorWorld.Housing.Rules do
     |> trunc()
     |> max(0)
     |> min(most)
+  rescue
+    error ->
+      # Read in the home's zone: a database that does not answer must not end it. The home has the base limits then.
+      Logger.warning(
+        "[Housing] Extra decor slots of account #{account_id} not read: #{Exception.message(error)}"
+      )
+
+      0
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "[Housing] Extra decor slots of account #{account_id} not read: #{inspect(reason, limit: 5)}"
+      )
+
+      0
   end
 
   def extra_decor(_residence), do: 0
@@ -311,29 +328,21 @@ defmodule BezgelorWorld.Housing.Rules do
 
   @doc """
   Can decor with `info` be placed in a residence that has `placed` (a list of
-  decor infos already placed)? `full?` says whether the side it goes to is full;
-  without it `placed` is taken as one side. `:ok`, or the ServerHousingResult:
-  Decor_ExceedsDecorLimit (22) over the residence's limit, Decor_MustBeUnique
-  (42) / Decor_ExceedsDecorLimit over its HousingDecorLimitCategory's limit.
+  decor infos already placed)? `:ok`, or the ServerHousingResult:
+  Decor_MustBeUnique (42) / Decor_ExceedsDecorLimit (22) over its
+  HousingDecorLimitCategory's limit. (The residence's own limit counts each side
+  of the house for itself: `placed_full?/3`.)
   """
-  @spec placement_limits(map(), map(), [map()], boolean() | nil) ::
-          :ok | {:error, non_neg_integer()}
-  def placement_limits(residence, info, placed, full? \\ nil) do
+  @spec placement_limits(map(), [map()]) :: :ok | {:error, non_neg_integer()}
+  def placement_limits(info, placed) do
     category = Map.get(info, :housingDecorLimitCategoryId, 0) || 0
     category_limit = Data.category_limit(category)
 
-    cond do
-      if(full? == nil, do: placed_full?(residence, :interior, length(placed)), else: full?) ->
-        {:error, 22}
-
-      category_limit != nil and
-          Enum.count(placed, &((Map.get(&1, :housingDecorLimitCategoryId, 0) || 0) == category)) >=
-            category_limit ->
-        {:error, if(category_limit == 1, do: 42, else: 22)}
-
-      true ->
-        :ok
-    end
+    if category_limit != nil and
+         Enum.count(placed, &((Map.get(&1, :housingDecorLimitCategoryId, 0) || 0) == category)) >=
+           category_limit,
+       do: {:error, if(category_limit == 1, do: 42, else: 22)},
+       else: :ok
   end
 
   # Designed bounds for a placed decor's position, in the residence's own axes (`world_place/3`).
