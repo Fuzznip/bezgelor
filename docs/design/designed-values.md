@@ -11513,10 +11513,10 @@ Illium moved nobody, and nothing stood in the Enigma Chamber.
   places them), the glowing pattern itself (59856, 59871), and Avra Darkos (59986) and Axis Pheydra (59987), who wait by
   the teleporters. Status: not done.
 
-## The Nursery of Blighthaven (quests 9014 and 9016)
+## The Nursery of Blighthaven (quests 9014, 9015 and 9016)
 
 Sources: the client's tables, the sightings of the Jabbithole archive (Datacube), and a recording of the live game
-(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and held neither any more.
+(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and held none of the three.
 
 - **Who stands in the element chambers** (Braving the Elements 9016). The archive's users saw every kind the six steps count
   in its chamber. How many stand where is read off the recording's minimap, which has a dot for each unit; the place is the
@@ -11525,6 +11525,11 @@ Sources: the client's tables, the sightings of the Jabbithole archive (Datacube)
   square metre with a sighting. Checked on the captured units: the minimap's dots lie 1 to 3 m from them.
   Where: `SIGHTED_ROOM_UNITS` and `OWN_POINTS` of `tools/designed_spawns/generate.py`. Status: reference (the two points:
   derived).
+- **The corrupted Pell** (Misery Loves Company 9015) stand by the same rule in the Transfusion Chamber (8, as many for each
+  sighting as in the Checkpoint, where the captures are fullest) and in the rooms at the ends of the chambers (3 to 6, as the
+  minimap shows), and five more in the Observation Rooms (our count). The Corrupted Eyebit (51945) is on no recording and in
+  no sighting, and is left out. Status: reference; the 13 units of the two
+  counts named here: guess.
 - **One With the Elements** (58628) is worn inside the Nursery (WorldZone 4310) by who has achieved or completed 9016, whenever
   they did. Basis: the recording, the spell's own persistence (Prerequisite 30651) and Prerequisite 23844. Status: reference.
 - **One With Fire, Water, Earth, Air, Life and Logic** (72079 to 72084) come with the fiftieth essence of the element, while the
