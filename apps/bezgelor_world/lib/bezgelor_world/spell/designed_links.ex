@@ -86,8 +86,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       the channel "Strobe - Base" (27143: 42958) proxies, 55049 is "Strobe - Aura" (35782), and no row casts
       either base. The bot casts the base when its move has executed (`on_finish/1`), and the field when the
       base has, each in the tier of the spell before it. The field waits for the base because a spell cast as
-      the move executes is still placed where the bot was. Tier 8's pull (text 491783, spell 56076) is not
-      linked here. Collapse uses the same pull (72356), but this chain only adds the Snare field.
+      the move executes is still placed where the bot was. At Tier 8 (text 491783: foes are "pulled
+      toward" the bot) the base also casts 56076, before the field: its one
+      row is a Pull (133812) on 5 foes within 10 m by the move Collapse's names (72356), and no row casts it.
 
     * Shield Boost (Spell4Base 21307, the Repairbot's button; issue 2911): its tooltips (284889,
       490474 to 490481) "command the" Repairbot "to return to you". The spell its PetCastSpell has
@@ -152,6 +153,13 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       `$(eff=177231.data03pctSub)`", a row of "Void Pact - CDR" (Spell4 70075: ModifySpellCooldown
       x 0.5 on spell groups 559 and 560, on its caster), which no row casts. Cast on the caster
       when the ability executes. Void Pact is in neither group, so its own cooldown stays whole.
+
+    * Thresher (Spell4Base 34347, Engineer, issues 990 and 2911) from displayed Tier 4 up: text
+      491714, "Applies a buff that decreases $(spell=52133)'s Volatility cost by
+      `$(spell=70549.lasData00pct)` for `$(eff=179296.durationMS)`s", the one row of "Engineer -
+      Thresher - T4 Cost Mod" (Spell4 70549: ModifySpell on spell group 495, on its caster;
+      `Spell.SpellModification`), which no row casts. Cast on the caster when the ability executes,
+      after its own cost is paid.
 
     * Obstruct Vision (Spell4Base 34176, Engineer, issue 2911) from displayed Tier 4 up: text
       491787 grants Interrupt Armor "to yourself and `$(spell=70543.aoeTc)` allies within
@@ -257,7 +265,7 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   }
 
   # Gate, Regenerative Pulse, Quick Draw (these two normal and surged), Disruptive Module, Mortar Strike,
-  # Void Pact and Relentless Strikes:
+  # Void Pact, Thresher, Relentless Strikes and the Diminisherbot's Strobe:
   # `{tier index, spell}`, cast from that tier index up (5 is the displayed Tier 4, 9 is Tier 8).
   @tier_links %{
     20_325 => [{5, 79_822}],
@@ -268,11 +276,14 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     26_010 => [{5, 70_508}],
     25_739 => [{5, 77_128}],
     34_372 => [{5, 70_075}],
+    34_347 => [{5, 70_549}],
     # Relentless Strikes' four hits (moduledoc): the counter of its uses.
     18_309 => [{9, 77_319}],
     18_310 => [{9, 77_319}],
     18_311 => [{9, 77_319}],
-    55_309 => [{9, 77_319}]
+    55_309 => [{9, 77_319}],
+    # "Strobe - Base", cast by the Diminisherbot (moduledoc): its pull.
+    27_143 => [{9, 56_076}]
   }
 
   # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.

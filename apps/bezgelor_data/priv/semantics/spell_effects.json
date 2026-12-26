@@ -4483,6 +4483,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@laid_fields",
          "ids": [22866], "issue": "#2911",
          "reason": "Restrictor's field (38287 and its ranks) is laid where the Medic stood before the blink, and its periodic Proxy row casts the Snare at the foes in it at each tick (text 306769, \"leave behind a field\"); other spells with a periodic Proxy are not shown to be fields laid this way."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@ally_fields",
+         "ids": [25601], "issue": "#2911",
+         "reason": "Field Probes' field for allies (41404 and its tiers) casts Beacon at the allies in it at each tick of its periodic Proxy row for its 10 s (its tooltip, \"Create a field\"); other fields with a periodic Proxy still tick on the units they took at the cast."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex", "match": "@self_links",
          "ids": [60002, 70662], "issue": "#2588",
          "reason": "Triage Tier 8 (60002) grants the Efficiency of 70662 per its tier text; no live row casts 70662 (only the deprecated 76734 does), so it is cast with the caster as its target (designed)."},
@@ -6687,14 +6690,18 @@
             77128,
             34372,
             70075,
+            34347,
+            70549,
             18309,
             18310,
             18311,
             55309,
-            77319
+            77319,
+            27143,
+            56076
           ],
           "issue": "#2911",
-          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. The four hits of Relentless Strikes (18309, 18310, 18311, 55309) cast the counter (77319) of its Tier 8 Kinetic Boost. Only tier texts 506206, 491672, 506197, 506198, 491707, 508353 and 509188 link the abilities to these spells."
+          "reason": "Gate (20325) grants Swiftness (79822) from Tier 4. Mortar Strike (25739) casts 77128 from Tier 4. Regenerative Pulse (23959, surged 31034) opens its cooldown window (83946) from Tier 4 and grants Spell Power (78232) at Tier 8. Disruptive Module (26010) grants Shield Mitigation (70508) from Tier 4. Void Pact (34372) halves Assault and Support cooldowns (70075) from Tier 4. Thresher (34347) halves its own next Volatility costs (70549) from Tier 4. The four hits of Relentless Strikes (18309, 18310, 18311, 55309) cast the counter (77319) of its Tier 8 Kinetic Boost. The Diminisherbot's Strobe - Base (27143) casts its pull (56076) at Tier 8. Only tier texts 506206, 491672, 506197, 506198, 491707, 508353, 491714, 509188 and 491783 link the abilities to these spells."
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
