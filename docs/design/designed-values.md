@@ -12601,10 +12601,10 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   zone in it (a login there) without 11491 as the open step, the quest abandoned included, is back at the console 2 s
   later too, and one with the step open gets the 120 s again. The way back is tried again every 5 s until the player is
   out (a dead player is not moved). The player's position tells the room, not their zone, which the server learns from
-  the client's report: four boxes that hold all of the room's floor in the client's collision mesh and none of the main
-  room's or the hall's behind the second door. Temple Consolation Prize (challenge 532) has its consoles in the same
+  the client's report: four boxes and the two doorways up to their shut doors, which hold all of the room's floor in the
+  client's collision mesh and none of the main room's or the hall's behind the second door. Temple Consolation Prize (challenge 532) has its consoles in the same
   room and starts by itself on the way in: a player who has debugged one stays until it ends (5 minutes at most), and
-  the terminal takes a player whose challenge runs there without the quest. The player goes as themselves: 35271 lasts
+  the terminal takes a player whose challenge runs there also with the quest already done. The player goes as themselves: 35271 lasts
   while its caster is neither in a vehicle nor mounted (Prerequisite 15591, types 83 and 84, which the server does not
   read), so it would end at once. Where: `scripts/sunken_temple.ex`, `test/bezgelor_world/zone/sunken_temple_test.exs`. Status: derived (the
   two places, the limit) / designed (moving the player themselves, the 2 s, the way back when the time is up).

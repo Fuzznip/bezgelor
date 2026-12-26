@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Scripts.SunkenTemple do
 
   **Temple Consolation Prize** (challenge 532, "Debug the Temple Consoles") has its consoles (34191) in the same room.
   It starts by itself on the way in. A player who has debugged one stays until the challenge ends, and the terminal takes
-  a player whose challenge runs to the room, quest or not.
+  a player whose challenge runs to the room, also with the quest already done.
 
   The probe's look and its button are not given: 35271 lasts while its caster is not in
   a vehicle and not mounted (Prerequisite 15591), two conditions the server has no rule for, so it would end at once.
@@ -49,13 +49,18 @@ defmodule BezgelorWorld.Scripts.SunkenTemple do
   # WorldLocation2: on the Probe Generator; the console the step's text links.
   @probe_generator 24_289
   @console 24_391
-  # The circuit room (WorldZone 2562) as boxes {x, z}, and its height: by the client's collision mesh they hold all of
-  # its floor and none of the main room's or of the hall's behind the second door.
+  # The circuit room (WorldZone 2562) as boxes {x, z}, and its height: with the two doorways below they hold all of
+  # its floor in the client's collision mesh and none of the main room's or of the hall's behind the second door.
   @circuit_room [
     {{-2480.0, -2442.0}, {-2900.0, -2890.0}},
     {{-2500.0, -2440.0}, {-2890.0, -2877.0}},
     {{-2537.0, -2445.0}, {-2877.0, -2857.0}},
     {{-2537.0, -2431.0}, {-2857.0, -2782.0}}
+  ]
+  # Its two doorways, each up to its shut door: a box, a point of the door and the door's normal into the room {x, z}.
+  @circuit_doorways [
+    {{-2523.0, -2499.0}, {-2890.0, -2877.0}, {-2508.03, -2883.55}, {0.242, 0.970}},
+    {{-2445.0, -2432.0}, {-2880.0, -2855.0}, {-2438.34, -2870.85}, {-0.970, 0.242}}
   ]
   @circuit_room_height {-870.0, -840.0}
   # "Temple Consolation Prize".
@@ -87,8 +92,12 @@ defmodule BezgelorWorld.Scripts.SunkenTemple do
   @spec in_circuit_room?({number(), number(), number()}) :: boolean()
   def in_circuit_room?({x, y, z}) do
     within?(y, @circuit_room_height) and
-      Enum.any?(@circuit_room, fn {xs, zs} -> within?(x, xs) and within?(z, zs) end)
+      (Enum.any?(@circuit_room, fn {xs, zs} -> within?(x, xs) and within?(z, zs) end) or
+         Enum.any?(@circuit_doorways, &in_doorway?(&1, x, z)))
   end
+
+  defp in_doorway?({xs, zs, {door_x, door_z}, {nx, nz}}, x, z),
+    do: within?(x, xs) and within?(z, zs) and (x - door_x) * nx + (z - door_z) * nz > 0
 
   defp within?(n, {low, high}), do: n >= low and n <= high
 

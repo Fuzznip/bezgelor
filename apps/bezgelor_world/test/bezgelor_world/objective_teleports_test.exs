@@ -284,6 +284,8 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     units = Enum.uniq_by(unit_rows, &{&1["creature"], &1["quest"]})
     assert units == Enum.uniq_by(unit_rows, &{&1["creature"], &1["quest"], &1["to"]})
     assert length(entries) == length(step_rows) + length(units)
+    # No row is lost: the table had 122 before the doors under the ground came in.
+    assert length(entries) > 122
     assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))

@@ -160,6 +160,49 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     end
   end
 
+  # Each arrival lies within the other door's trigger: the player walks clear of it before it takes them back.
+  test "a player walks into Lightreach's cellar and out again" do
+    zone = start_zone(world_id: 22, instance_id: 830_000 + System.unique_integer([:positive]))
+    id = 74_000 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+
+    # {the door, the marker on its side, the marker it leads to}
+    church = {{-2458.135, -761.2303, -3396.701}, marker(40_834), marker(40_835)}
+    cellar = {{-2482.523, -807.5568, -3420.433}, marker(40_835), marker(40_834)}
+
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: clear_of(church),
+        character: [level: 10, faction_id: @dominion],
+        health: 10_000
+      )
+
+    collect_packets(200)
+
+    for {door, _here, there} = way <- [church, cellar] do
+      Instance.player_moved(zone, guid, clear_of(way), nil)
+      _ = Instance.info(zone)
+      refute_received {:teleport_to, _}
+
+      Instance.player_moved(zone, guid, door, nil)
+      assert_receive {:teleport_to, location}, 3_000
+      assert distance(location.position, there) < 0.5
+
+      # the arrival itself takes nobody back
+      Instance.player_relocated(zone, guid, location.position, nil)
+      _ = Instance.info(zone)
+      refute_receive {:teleport_to, _}, 500
+    end
+  end
+
+  # 12 m from the door, past the marker on its side
+  defp clear_of({{dx, dy, dz}, {x, _, z}, _to}) do
+    d = :math.sqrt((x - dx) ** 2 + (z - dz) ** 2)
+    {dx + (x - dx) / d * 12.0, dy, dz + (z - dz) / d * 12.0}
+  end
+
   test "Rotter the Undying stands once in Drybore Hollow, away from where the ways in end" do
     {:ok, %{creature_spawns: spawns}} = BezgelorData.Store.get_creature_spawns(2997)
     assert [%{position: [x, y, z]}] = Enum.filter(spawns, &(&1.creature_id == 37_025))

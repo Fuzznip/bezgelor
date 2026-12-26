@@ -270,7 +270,15 @@ defmodule BezgelorWorld.Zone.SunkenTempleTest do
     end
 
     test "the circuit room holds its units and markers, and nothing of the rooms beside it" do
-      inside = [@controller_at, @challenge_console, marker_position(@probe_generator)]
+      # The last two: at the room's two shut doors, where a player waiting for the way back may stand.
+      inside = [
+        @controller_at,
+        @challenge_console,
+        marker_position(@probe_generator),
+        {-2508.0, -858.0, -2879.0},
+        {-2442.0, -858.0, -2868.0}
+      ]
+
       assert Enum.all?(inside, &SunkenTemple.in_circuit_room?/1)
 
       # The terminal, the console, the main room beside the wall, the hall, and the lake bed's hill above.
@@ -279,6 +287,9 @@ defmodule BezgelorWorld.Zone.SunkenTempleTest do
         marker_position(@console),
         {-2490.0, -860.2, -2892.0},
         {-2422.0, -860.7, -2866.0},
+        # behind each of the two doors
+        {-2509.0, -860.2, -2888.0},
+        {-2434.0, -858.0, -2872.0},
         {-2470.0, -760.0, -2843.0}
       ]
 
