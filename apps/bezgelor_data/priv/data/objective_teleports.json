@@ -506,6 +506,7 @@
     }
    },
    "provenance": "guess",
+   "basis": "The two holds, whose they are and the arrivals are the client's (see derived). That a player with neither quest comes to the hold of their own faction is our choice: no recording shows one at this door.",
    "derived": "The wreck has a Main Hold for each faction, WorldZone 1506 (the Exiles', 6179) and 1521 (the Dominion's, 6471): the QuestDirections of the two quests (6179's step 9907 at WorldLocation2 22645 in 1506, 6471's 9987 at 23106 in 1521) say whose is whose. A player with neither quest comes to the hold of their own faction (our choice), beside a group member who has it: 22665 for the Dominion (166), 22644 for everyone else. Its activate spell (Spell4 33758) is Activate only, so nothing in the client data moves the player."
   },
   {
