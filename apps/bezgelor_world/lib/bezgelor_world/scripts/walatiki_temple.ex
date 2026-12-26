@@ -138,8 +138,7 @@ defmodule BezgelorWorld.Scripts.WalatikiTemple do
        {:door, {:spawned, :doors}, :open},
        {:public_event, :complete, @sub_event, result},
        {:public_event, :complete, @event, result}
-     ],
-     %{s | done: true, result: {winner, reason}, refused: MapSet.new()}}
+     ], Map.merge(s, %{done: true, result: {winner, reason}, refused: MapSet.new()})}
   end
 
   @impl true
@@ -228,7 +227,10 @@ defmodule BezgelorWorld.Scripts.WalatikiTemple do
   # A press on a mask or a totem that did nothing: a line in the server's log says why, so that a match in which nobody scored
   # can be explained. One line a player and match, the first refusal, so that clicking cannot fill the log; no name in it.
   defp refused(s, player, creature_id, reason, ctx) do
-    if player.guid in s.refused do
+    # (a match that was running when the scripts were loaded again has a state without the set)
+    seen = Map.get(s, :refused, MapSet.new())
+
+    if player.guid in seen do
       :ok
     else
       {_world, instance} = Context.zone(ctx)
@@ -236,7 +238,7 @@ defmodule BezgelorWorld.Scripts.WalatikiTemple do
       line =
         "instance #{instance}, team #{player.team}: press on creature #{creature_id} refused, #{reason}"
 
-      {[{:log, :info, line}], %{s | refused: MapSet.put(s.refused, player.guid)}}
+      {[{:log, :info, line}], Map.put(s, :refused, MapSet.put(seen, player.guid))}
     end
   end
 

@@ -480,6 +480,19 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       assert script_errors(next) == []
     end
 
+    test "a state without the set of refused players (a match older than the script) takes a press and the finish" do
+      old = %{mask: BezgelorWorld.Pvp.Mask.new([@mask_pos]), done: false, result: nil}
+      ctx = %BezgelorWorld.Script.Context{zone: {797, 1}, state: old, now: 0}
+      player = %{guid: 5, team: 0, position: @far_pos}
+      unit = %{creature_id: @neutral, position: @mask_pos}
+
+      assert {[{:log, :info, line}], state} = WalatikiTemple.on_activate(player, unit, :activate, ctx)
+      assert line =~ "refused, too far"
+      assert MapSet.member?(state.refused, 5)
+
+      assert {_actions, %{done: true, result: {0, :completed}}} = WalatikiTemple.on_pvp_match_finish(0, :completed, ctx)
+    end
+
     test "the enemy totem's mask is stolen, carried home and placed; the owner's mask comes back", %{zone: zone, blue: blue} do
       begin_match(zone)
       move(zone, blue, @red_totem_pos)
