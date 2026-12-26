@@ -2927,21 +2927,26 @@ Within each area the most gameplay-relevant entries come first.
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself
-  and Repairbot increased Shield Mitigation", 55852: +15%). The spells are named "Engineer - <Bot> - Tier 4", last
-  until removed and have one row, on their own caster; no row of a summon casts them. Ours: when the bot appears, its
-  owner and the bot each cast the buff on themselves, from displayed Tier 4 (Spell4 tier index 5) up. The owner's ends
-  when the bot goes, for whatever reason, and a new summon starts it again with one stack (stack group 1220, two per
+  and Repairbot increased Shield Mitigation", 55852: +15%), Diminisherbot (491785, "Grant yourself and Diminisherbot a
+  Boost: Increases Maximum Health", 56022: row 133729, BaseHealth x1.05). The spells are named "Engineer - <Bot> -
+  Tier 4", last until removed and have one row, on their own caster; no row of a summon casts them. Ours: when the bot
+  appears, its owner and the bot each cast the buff on themselves, from displayed Tier 4 (Spell4 tier index 5) up. The
+  owner's ends when the bot goes, for whatever reason, and a new summon starts it again with one stack (stack group 1220, two per
   caster: one for each of two bots). That it ends has a basis in the client: each bot has a spell "Engineer - <Bot> -
-  Remove T4 Buff" (56266, 56309, 56016) whose SpellForceRemove row names the buff's Spell4Base (36079, 36082, 35999);
-  no effect row casts those either, so when it ends is ours. The two casts are the server's own, not presses, and like
-  every triggered cast they skip the cast prerequisites (`Spell.Caster` `check_cast_prerequisites/6`). That changes
-  nothing here: the caster prerequisite of all three buffs is 15375, "not under Spell4 34428 and not under 35655", the
-  "[DEPRECATED]" summons of the Disruptor Bot and the old Repair Bot. No effect row casts those two (the rows that name
-  them are PetCastSpell, orders to their pets), so no Engineer or bot is under one. The Diminisherbot's
-  Tier 4 (56022) has the same kind of text and spell and is not linked yet. Where:
-  `BezgelorWorld.Spell.DesignedLinks.bot_buff/1`, `zone/pets.ex` `drop_bot_buffs/3`, `zone/instance.ex`
-  (`:summon_pet`). Status: client (spells, amounts, recipients, the cast prerequisite), designed (the link, and when it
-  ends), not checked in a client.
+  Remove T4 Buff" (56266, 56309, 56016, 56023) whose SpellForceRemove row names the buff's Spell4Base (36079, 36082,
+  35999, 36030); no effect row casts those either, so when it ends is ours. The two casts are the server's own, not
+  presses, and like every triggered cast they skip the cast prerequisites (`Spell.Caster`
+  `check_cast_prerequisites/6`). That changes nothing here: the caster prerequisite of all four buffs is 15375,
+  "not under Spell4 34428 and not under 35655", the "[DEPRECATED]" summons of the Disruptor Bot and the old Repair Bot. No effect row casts those two (the rows that name
+  them are PetCastSpell, orders to their pets), so no Engineer or bot is under one. The Boost's
+  5% raises the maximum, not the health: both fill up to it as they recover, and health above the maximum comes down
+  to it when the Boost ends. The bot's 5% is on its owner's maximum without that bot's Boost, so a bot summoned over
+  the old one does not add to it. Any other aura on a bot or a Geist that modifies BaseHealth now moves its maximum
+  the same way. Where:
+  `BezgelorWorld.Spell.DesignedLinks.bot_buff/1`, `zone/pets.ex` `drop_bot_buffs/3`, `zone/creatures.ex`
+  `put_auras/2`, `zone/instance.ex` (`:summon_pet`, `:pet_buff_ended`). Status: client (spells, amounts, recipients,
+  the cast prerequisite), designed (the link, when it ends, and that the health is not filled at once), not checked in
+  a client.
 - **Each pet has its own place beside its owner:** the first place none of the owner's other pets
   holds, of any summoning spell (the Artillerybot and the Bruiser Bot are two spells, so each was
   the first of its own and both stood, followed and went to Go To on one point: owner's report,

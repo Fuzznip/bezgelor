@@ -38,7 +38,8 @@ defmodule BezgelorWorld.Zone.Pets do
     * **Blitz** (the Bruiser Bot's Taunt): the creatures it holds attack the bot
       until it ends.
     * **Health** (the bots and the Esper's Geist, `hurtable?/1`): such a pet can be attacked and has its owner's
-      maximum health at the summon; a creature's area attacks do it a tenth of their damage, an attack aimed at it
+      maximum health at the summon, as its own auras then modify it (the Diminisherbot's Boost);
+      a creature's area attacks do it a tenth of their damage, an attack aimed at it
       all (`Spell.DamageCalculator`). Between players a bot takes a tenth of an area attack too, a Geist all. Other players and their pets can hurt it only where they can hurt its
       owner, in a duel or a running match (`with_owner_side/2`). At 0 it is gone like a dismissed one (`died/3`),
       with what it gave its owner (the Geist's 15% less damage taken, Spell4 70277) and what it took of
@@ -103,7 +104,8 @@ defmodule BezgelorWorld.Zone.Pets do
   }
 
   alias BezgelorWorld.CreatureViewers
-  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, PlayerAuras}
+  alias BezgelorWorld.Spell.PlayerProperties
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures, PlayerAuras, PlayerResources}
 
   @view_range 200.0
   # The ActionBarShortcutSets of the bots' bars (see the moduledoc): the commands in the pet
@@ -134,6 +136,8 @@ defmodule BezgelorWorld.Zone.Pets do
   # bigger and may be two of different spells, further.
   @spread 1.5
   @bot_spread 2.5
+  # Property 7 (BaseHealth).
+  @base_health 7
   @bot_limiter 56_487
   @bot_count_prerequisite 23_199
   @bot_limit 2
@@ -211,7 +215,7 @@ defmodule BezgelorWorld.Zone.Pets do
     # Cast admission can precede another spawn. Check the current roster,
     # excluding the bot this spell would replace, before changing it.
     with %{} <- Map.get(state.player_info, owner),
-         %Entity{} = entity <- Map.get(state.entities, owner),
+         %Entity{} <- Map.get(state.entities, owner),
          counts_as_bot? = bot_summon?(spell4_id),
          family = if(counts_as_bot?, do: bot_family(spell4_id)),
          false <- counts_as_bot? and bot_limit_reached?(live_bot_families(state, owner), family) do
@@ -227,8 +231,10 @@ defmodule BezgelorWorld.Zone.Pets do
           sync_limiter: not counts_as_bot?
         )
 
-      # Read after the dismissal: the pets it left are the ones to keep.
+      # Read after the dismissal: the pets it left are the ones to keep, and the owner's maximum health is without
+      # the old bot's Boost.
       info = Map.get(state.player_info, owner)
+      entity = Map.fetch!(state.entities, owner)
       siblings = Enum.count(Map.get(info, :pets, %{}), fn {_guid, pet} -> pet.spell4_id == spell4_id end)
       creature_id = Map.get(effect, :dataBits00, 0)
       duration = Map.get(effect, :durationTime) || 0
@@ -954,9 +960,10 @@ defmodule BezgelorWorld.Zone.Pets do
     %{state | zone_creatures: zone_creatures}
   end
 
-  # The health of a pet that can be hurt (`hurtable?/1`) is its owner's maximum health.
+  # The health of a pet that can be hurt (`hurtable?/1`) is its owner's maximum health. Its own auras modify that
+  # (`Creatures`, `:pet_base_health`: the Diminisherbot's Boost).
   defp with_owner_health(%{entity: pet} = c, %{max_health: max}) when is_integer(max) and max > 0,
-    do: %{c | entity: %{pet | health: max, max_health: max}}
+    do: c |> Map.put(:pet_base_health, max) |> Map.put(:entity, %{pet | health: max, max_health: max})
 
   defp with_owner_health(c, _owner), do: c
 
@@ -1054,7 +1061,22 @@ defmodule BezgelorWorld.Zone.Pets do
       properties = Map.get(changes, :properties, [])
       # The zone works out a player's properties (Zone.Instance).
       if properties != [], do: send(self(), {:pet_buff_ended, owner, properties})
-      put_in(state.player_info[owner], info)
+      state = put_in(state.player_info[owner], info)
+      if @base_health in properties, do: lower_owner_maximum(state, owner), else: state
+    end
+  end
+
+  # The Diminisherbot's Boost ended: the owner's maximum is the one without it at once, because a bot summoned in
+  # its place takes the owner's maximum in this same step. The zone then brings the owner's health down to it and
+  # tells the clients (`{:pet_buff_ended, ...}`).
+  defp lower_owner_maximum(state, owner) do
+    case state.entities[owner] do
+      %Entity{max_health: max} = entity when is_integer(max) ->
+        properties = PlayerResources.effective_properties(state.player_info[owner])
+        put_in(state.entities[owner], %{entity | max_health: PlayerProperties.max_health(properties, max)})
+
+      _ ->
+        state
     end
   end
 

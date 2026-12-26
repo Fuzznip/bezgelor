@@ -26,7 +26,9 @@ defmodule BezgelorWorld.Zone.Creatures do
     Auras,
     DesignedLinks,
     DiminishingReturns,
-    InterruptArmor
+    InterruptArmor,
+    PlayerProperties,
+    PropertyModifiers
   }
 
   alias BezgelorWorld.Zone.{
@@ -1918,7 +1920,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     announce(c, events, auras)
 
     # (Held with its new auras: an incapacitating state also stops it turning.)
-    c = Map.put(c, :auras, auras)
+    c = put_auras(c, auras)
 
     c =
       if Enum.any?(events, &match?({:added, %{cc_state: cc}} when is_integer(cc), &1)) and
@@ -1931,6 +1933,38 @@ defmodule BezgelorWorld.Zone.Creatures do
     c = Enum.reduce(events, c, &taunt_aggro(&1, &2, now, eligible_threat?))
     %{put(cs, c) | aura_holders: MapSet.put(cs.aura_holders, guid)}
   end
+
+  # A creature with its auras after a change. A pet whose health is its owner's (`Zone.Pets`, `:pet_base_health`) has
+  # the maximum its auras make of it (property 7: the Diminisherbot's Boost, 56022), as a player has: a higher one is
+  # not filled at once, health above a lower one comes down to it, and its viewers are told. Other creatures keep
+  # the maximum of their table row or script.
+  @property_base_health 7
+  defp put_auras(%{pet_base_health: base, entity: %{health: health, max_health: old} = entity} = c, auras) do
+    c = Map.put(c, :auras, auras)
+
+    max =
+      %{@property_base_health => base / 1}
+      |> PropertyModifiers.apply(Map.values(auras), entity.level || 1)
+      |> PlayerProperties.max_health(base)
+
+    if max == old do
+      c
+    else
+      broadcast_to_viewers(
+        entity.guid,
+        {:server_entity_properties_update,
+         encode_packet(%BezgelorProtocol.Packets.World.ServerEntityPropertiesUpdate{
+           unit_id: entity.guid,
+           properties: [{@property_base_health, base / 1, max / 1}]
+         })}
+      )
+
+      if health > max, do: broadcast_to_viewers(entity.guid, health_update(entity.guid, max))
+      %{c | entity: %{entity | max_health: max, health: min(health, max)}}
+    end
+  end
+
+  defp put_auras(c, auras), do: Map.put(c, :auras, auras)
 
   # A creature that never fights (`script_flags`) has no chase to plan its way again after a Snare lands: it goes on
   # along its script's path, whose script sets its pace (Scripts.Housing.Osun). Stopped by each pulse of a Frost Tower,
@@ -2006,7 +2040,7 @@ defmodule BezgelorWorld.Zone.Creatures do
         {auras, events} = Auras.remove(auras, selector, reason, opts)
         announce(c, events, auras)
 
-        put(cs, Map.put(c, :auras, auras))
+        put(cs, put_auras(c, auras))
         |> recharge_armor_after_cc(guid, events)
         |> note_ended(guid, events)
 
@@ -2081,7 +2115,7 @@ defmodule BezgelorWorld.Zone.Creatures do
               announce(c, events, auras)
 
               cs
-              |> put(Map.put(c, :auras, auras))
+              |> put(put_auras(c, auras))
               |> recharge_armor_after_cc(guid, events)
               |> note_ended(guid, events)
             end

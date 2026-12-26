@@ -4635,7 +4635,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # A pet's buff left its owner (Zone.Pets): the owner's client is told what the properties are now.
   def handle_info({:pet_buff_ended, guid, properties}, state) do
     Enum.each(properties, &send_modified_property(state, guid, &1))
-    {:noreply, state}
+    # The Diminisherbot's Boost: health above the lowered maximum comes down to it.
+    {:noreply, if(7 in properties, do: aura_max_health(state, guid), else: state)}
   end
 
   # A unit of a kill cluster comes back with the others of it (Zone.KillClusters).

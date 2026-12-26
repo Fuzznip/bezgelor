@@ -855,14 +855,17 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     27_082 => 56_308,
     # Repairbot, text 491774: "Grant yourself and Repairbot increased Shield Mitigation by
     # $(eff=133304.data03pct)", the row of 55852.
-    26_998 => 55_852
+    26_998 => 55_852,
+    # Diminisherbot, text 491785: "Grant yourself and Diminisherbot a Boost: Increases Maximum
+    # Health by $(eff=133729.data02pctAdd)", the row of 56022.
+    27_021 => 56_022
   }
   # The displayed Tier 4 is Spell4 tier index 5 (index 1 is the untiered ability).
   @bot_buff_tier_index 5
 
   @doc """
   The Spell4 that the Engineer and the new bot each cast on themselves when `summon_spell4_id`
-  summons a bot, or nil. The client names the three spells "Engineer - <Bot> - Tier 4"; each has
+  summons a bot, or nil. The client names the four spells "Engineer - <Bot> - Tier 4"; each has
   one row, a property modifier on its own caster until removed, and no row of a summon casts it.
   Higher tiers keep it, as they keep every tier's bonus. Designed (docs/design/designed-values.md):
   the link, and that the Engineer's buff ends with the bot (`Zone.Pets`).
