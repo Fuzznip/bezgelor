@@ -2562,6 +2562,18 @@ Within each area the most gameplay-relevant entries come first.
   tier's ability tooltip names that spell's damage row (tier 2: 132866 of 55682). Before, the
   Phantoms swung with their model's attack, Shadow Peep's 4495 (Moxie and Assault Power only),
   and hit for 0. Where: `zone/pets.ex` `pet_attack/1`. Status: designed (link).
+- **The Geist attacks with "Esper - Pet - Geist - Auto Attack #1 - Tier N"** (#2911; 36174, 55896 to
+  55903), N the tier of its summon ("Esper - Geist - Summon Pet - Tier N"): the tier's tooltip names that
+  spell's damage row (tier 1: 74583 of 36174). Before, it swung its model's attack at every tier. Where:
+  `zone/pets.ex` `pet_attack/1`. Status: designed (link).
+- **The lifesteal of the Geist and the Phantoms heals their owner** (#2911). From the ability's Tier 4
+  each strike proxies a heal at the pet itself (55912 to 55916, 55707 to 55711): no telegraph, a 30 m
+  circle of one unit, the closest (constraints 370). With no point it healed nobody. The circle is now
+  round the pet and takes the owner alone, not the closest ally: the tooltips say "that health is
+  transferred to you" (texts 508580, 507877). The amount is the heal row's, for the Geist 60% of its
+  strike row's coefficients; it does not follow what the strike took off. An owner more than 30 m from
+  the pet gets none. Where: `spell/aoe_targets.ex` `owner_heal?/2`, `spell/caster.ex` `round_caster/2`.
+  Status: derived (the rows and the tooltips); not checked in a client.
 - **The Stalker's Clone has a rotation:** it casts its own tier's Slash - Base every 1.25 s (three
   slashes, at the Proxy rows' 133, 433 and 733 ms), Precision Strike every 5 s, and Pounce w/ Snare
   at a target out of the slash's reach and within Pounce's 25 m, once in its 15 s cooldown. Basis: each

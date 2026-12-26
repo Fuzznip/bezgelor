@@ -464,6 +464,9 @@ defmodule BezgelorWorld.Zone.Pets do
       its second swing, `CreatureCombat`): the Spectral Swarm tooltip of tier N
       names that spell's damage row (tier 2, 55666: "each deal
       $(eff=132866.input0pct) magic damage", 132866 the row of 55682).
+    * The Geist's own attacks are named "Esper - Pet - Geist - Auto Attack #1 - Tier N" (36174,
+      55896 to 55903), its summons "Esper - Geist - Summon Pet - Tier N": the tooltip of tier N names
+      that spell's damage row (tier 1, 36155: 74583, the row of 36174).
     * The Figment AMP's Figment (Creature2 40202) has the same model. "Esper - Damage -
       Inlaid - C7 T3 - Summon Figment Proc - Tier 1" (41775) attacks with "Esper - Figment -
       Auto Attack - Tier 1" (41906, 30 m): the AMP's tooltip names its damage row (94422).
@@ -497,8 +500,9 @@ defmodule BezgelorWorld.Zone.Pets do
 
         match = Regex.run(~r/^Esper - (.+) - Summon Pet - Tier (\d+)$/, spaced(description)) ->
           [_, name, tier] = match
-          wanted = "Esper - #{name} - Auto Attack #1 - Tier #{tier}"
-          find_attack(fn _description, spaced -> spaced == wanted end)
+          attack = "#{name} - Auto Attack #1 - Tier #{tier}"
+          wanted = ["Esper - " <> attack, "Esper - Pet - " <> attack]
+          find_attack(fn _description, spaced -> spaced in wanted end)
 
         match = Regex.run(~r/^Esper - .+ - Summon (.+) Proc - Tier (\d+)$/, spaced(description)) ->
           [_, name, tier] = match

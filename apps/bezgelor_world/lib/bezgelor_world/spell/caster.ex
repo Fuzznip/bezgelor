@@ -5260,6 +5260,18 @@ defmodule BezgelorWorld.Spell.Caster do
       else: cast
   end
 
+  # A class pet's heal for its owner, which its strike proxies at the pet itself (the Geist's and the Phantoms'
+  # lifesteal, `AoeTargets.owner_heal?/2`): the circle is round the pet and takes its owner alone.
+  defp round_caster(
+         %{ground_position: nil, target_id: id, spell4: spell4} = cast,
+         %{type: :creature, heals_as: %{guid: _}, guid: guid, position: {_, _, _} = at} = pet
+       )
+       when id in [0, nil, guid] do
+    if not Map.get(cast, :user_initiated, true) and AoeTargets.owner_heal?(spell4, pet),
+      do: circle_of_constraints(cast, at) || cast,
+      else: cast
+  end
+
   # A player's cast aimed at no unit, whose effects are all threat rows (ThreatModification 46,
   # ThreatTransfer 47) aimed at the spell's telegraph targets (0x4), and which places no telegraph but
   # has an AoE target constraints circle: the circle is round the caster. Tactical Retreat's 34298

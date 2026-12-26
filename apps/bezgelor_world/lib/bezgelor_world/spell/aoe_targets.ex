@@ -102,7 +102,8 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   # Effect types that harm (Damage, DistanceDependentDamage, Transference) and that heal (Heal,
   # Absorption, HealShields); Proxy rows are followed into the spell they cast.
   @harm_effects [0x08, 0x0C, 0x05]
-  @heal_effects [0x0A, 0x1D, 0x76]
+  @effect_heal 0x0A
+  @heal_effects [@effect_heal, 0x1D, 0x76]
   @effect_proxy 0x1A
   # UnitPropertyModifier and Proc, the rows of a buff (`ally_buff?/1`).
   @effect_property_modifier 0x0B
@@ -240,6 +241,7 @@ defmodule BezgelorWorld.Spell.AoeTargets do
       cond do
         spell4.id == 34_573 -> :horn
         telegraph_effect?(spell4, [@effect_threat_transfer]) -> :threat_givers
+        owner_heal?(spell4, caster) -> :owner
         true -> disposition(spell4)
       end
 
@@ -292,6 +294,10 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   # give. The Engineer's own bots stand nearest and would take both places.
   defp for?(:threat_givers, unit, caster, _can_hurt),
     do: Map.get(unit, :type) == :player and SupportEffects.healable?(unit, caster)
+
+  # A class pet's lifesteal is its owner's, whoever stands nearer (`owner_heal?/2`).
+  defp for?(:owner, unit, %{heals_as: %{guid: owner}} = caster, _can_hurt),
+    do: unit.guid == owner and SupportEffects.healable?(unit, caster)
 
   defp for?(:allies, unit, caster, _can_hurt), do: SupportEffects.healable?(unit, caster)
 
@@ -399,6 +405,27 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   end
 
   def starts_at_caster?(_spell4), do: false
+
+  @doc """
+  Is the spell a class pet's heal for its owner? The Geist's from its Tier 4 (55912 to 55916, "gains ... Lifesteal
+  and that health is transferred to you") and the Phantoms' (55707 to 55711), which each strike proxies at the pet:
+  an area that starts at the pet (`starts_at_caster?/1`), whose telegraph rows are all Heal and whose constraints
+  take one unit. The constraints say the closest; the tooltips say whose it is. Only for a pet that heals as its
+  owner (`:heals_as`, `Zone.Pets.with_owner_power/2`). The Repairbot's shield (HealShields 70622) has the same
+  shape and is cast at the owner already (`Zone.Pets.pet_owner_heal/1`).
+  """
+  @spec owner_heal?(map(), map()) :: boolean()
+  def owner_heal?(%{id: id} = spell4, %{type: :creature, heals_as: %{guid: _}}) do
+    match?(%{targetCount: 1}, Store.spell4_aoe_target_constraints(id)) and
+      starts_at_caster?(spell4) and
+      Enum.all?(
+        Store.get_spell4_effects(id),
+        &(band(Map.get(&1, :targetFlags, 0) || 0, @target_telegraph) == 0 or
+            Map.get(&1, :effectType) == @effect_heal)
+      )
+  end
+
+  def owner_heal?(_spell4, _caster), do: false
 
   @doc """
   Is the spell one hit of a chain that "bounces between foes"? A Proxy row of its own casts a second spell at a
