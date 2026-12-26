@@ -160,24 +160,21 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
           not Enum.any?(Tradeskills.materials(s), fn {item, _} -> item == @fragment end)
       end)
 
-    if recipe do
-      need = Map.new(Tradeskills.materials(recipe))
+    assert recipe
+    need = Map.new(Tradeskills.materials(recipe))
 
-      for {spare, refused} <- [{1, true}, {2, false}], quest <- @quests do
-        {cid, character} = fresh(quest)
+    for {spare, refused} <- [{1, true}, {2, false}], quest <- @quests do
+      {cid, character} = fresh(quest)
 
-        for {item, n} <- Map.to_list(need) do
-          give(cid, item, if(item == @sign, do: n + spare, else: n))
-        end
-
-        packets = craft(ctx(character), recipe.id, 1)
-
-        if refused,
-          do: refused?(packets, recipe.id),
-          else: passed?(packets)
+      for {item, n} <- Map.to_list(need) do
+        give(cid, item, if(item == @sign, do: n + spare, else: n))
       end
-    else
-      IO.puts("no runecrafting schematic uses #{@sign} without #{@fragment}")
+
+      packets = craft(ctx(character), recipe.id, 1)
+
+      if refused,
+        do: refused?(packets, recipe.id),
+        else: passed?(packets)
     end
   end
 
@@ -190,17 +187,15 @@ defmodule BezgelorWorld.Tradeskills.RuneQuestMaterialsTest do
           not Enum.any?(Tradeskills.materials(s), fn {item, _} -> item in [@sign, @fragment] end)
       end)
 
-    if recipe do
-      for quest <- @quests do
-        {cid, character} = fresh(quest)
-        set(cid)
+    assert recipe
 
-        for {item, n} <- Tradeskills.materials(recipe), do: give(cid, item, n)
+    for quest <- @quests do
+      {cid, character} = fresh(quest)
+      set(cid)
 
-        passed?(craft(ctx(character), recipe.id, 1))
-      end
-    else
-      IO.puts("no runecrafting schematic shares neither #{@sign} nor #{@fragment}")
+      for {item, n} <- Tradeskills.materials(recipe), do: give(cid, item, n)
+
+      passed?(craft(ctx(character), recipe.id, 1))
     end
   end
 
