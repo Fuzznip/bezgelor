@@ -7807,12 +7807,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   [a Stalker](https://www.youtube.com/watch?v=GaL-XsH934c&t=915) and
   [a Medic](https://www.youtube.com/watch?v=VFYgmq99D4Y&t=570). Where: `designed_scenery.json`, `Zone.VisibilityGates`
   `@designed`, `Scripts.ArtificialMastermind`.
-  - *The map has no marker for the four steps, and retail's minimap had none*: the Stalker's minimap shows none in any
-    step, the quest in the tracker, at each terminal. The steps have no marker of their own in the client's table, only a
-    QuestDirection (269 to 272), which leads the arrow. No recording opens the big map in the wreck. The server adds nothing.
+  - *No marker is added for the four steps*: the Stalker's minimap shows none in any step, the quest in the tracker, at
+    each terminal. The steps have no marker of their own in the client's table, only a
+    QuestDirection (269 to 272), which leads the arrow. None of the three recordings opens the big map in the wreck, so what it showed there is not known.
   - *Which hologram where (reference)*: one by Alpha (Creature2 42366), one by Beta (42367), one on the plate of sector 5
-    (42368) and one in sector 4 (34774), told apart by their names in the client's table and by the lines of their
-    GossipSets, which the client says by itself. The places are read off the pictures, within 1 m, in sector 4 within 2 m;
+    (42368) and one in sector 4 (34774), told apart by their descriptions in the client's table, 42366 and
+    34774 also by the lines of their GossipSets (840 and 839), which the client says by itself. The places are read off the pictures, within 1 m, in sector 4 within 2 m;
     the heights are the floor of the client's geometry.
   - *Who sees which*: the client's table has conditions on this quest that no client table names. Alpha: 16560 (7211 begun,
     the terminal not done). Beta and Delta: 13626 and 13627 (their step is the current one). Sector 4: 29855 (7212
@@ -7822,8 +7822,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     the projector in the oasis is empty before the quest. The dead RIX (42100, captured) lies there before the quest too and
     has no gate.
   - *Lines (reference: words and order)*: 389760 by Alpha and 389761 by Beta, within 4 m of the terminal (measured, within
-    1 m); 389763, 389767 and 390476 in sector 5, 4.4 s apart (measured, within 0.5 s), from 17 m of the hologram, about where the
-    player has come through the door. That a second approach has it speak again is our choice. Bubbles without a chat
+    1 m); 389763, 389767 and 390476 in sector 5, 4.4 s apart (measured, within 0.5 s), from 17 m of the hologram
+    (designed: about where the player has come through the door). That a second approach has it speak again is our choice. Bubbles without a chat
     line: no chat is in the pictures (designed, as with other lines of this kind). Three more of its texts (390483, 390487,
     390488) are in no recording and are not said.
   - *Its end (reference)*: 42369 appears as the last step is done, says 440708, falls over by its own action set and is gone

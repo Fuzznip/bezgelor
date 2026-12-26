@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
   @moduledoc """
-  "Artificial Mastermind" (Quest2 7212, Exile, Malgrave, the Wreck of the Novus; GitHub #3586, report 3949): RIX, the
+  "Artificial Mastermind" (Quest2 7212, Malgrave, the Wreck of the Novus; GitHub #3586, report 3949): RIX, the
   AI the quest is about, was nowhere in the wreck, and its reformed copy stood in Shinysand Oasis before the quest.
 
   What three recordings of the retail quest show (https://www.youtube.com/watch?v=PsMPumgQ570&t=525 and two more, see
@@ -114,16 +114,36 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
     assert await_line(beta) == 389_761
   end
 
-  test "three lines, one after another, as the player comes into sector 5", %{zone: zone} do
+  test "three lines, one after another, as a player comes into sector 5", %{zone: zone} do
     [%{entity: %{guid: delta, position: {x, y, z}}}] = units(zone, @delta)
-    player(zone, [{@quest, :accepted, [1, 1, 0, 0]}], {x, y, z - 10.0})
 
-    assert await_line(delta) == 389_763
-    started = System.monotonic_time(:millisecond)
-    assert await_line(delta, 7_000) == 389_767
-    assert_in_delta System.monotonic_time(:millisecond) - started, 4_400, 1_500
-    assert await_line(delta, 7_000) == 390_476
+    comes_in = fn conn ->
+      enter_at(zone, conn, [{@quest, :accepted, [1, 1, 0, 0]}], {x, y, z - 10.0})
+    end
+
+    since = System.monotonic_time(:millisecond)
+
+    comes_in.(connection())
+    assert await_line(delta, 15_000) == 389_763
+    # Who comes in while it speaks hears the rest: it does not start again.
+    comes_in.(silent())
+    assert await_line(delta, 15_000) == 389_767
+    assert await_line(delta, 15_000) == 390_476
+    # And who comes in after its last line hears all three.
+    comes_in.(silent())
+    assert for(_ <- 1..3, do: await_line(delta, 15_000)) == Script.Delta.lines()
     refute_line(delta, 6_000)
+
+    # (The pause as the zone kept it: a packet can reach the test late.)
+    said =
+      for %{at: at, action: {:say, :self, {:line, _}}} <-
+            Enum.reverse(Instance.scripts(zone, :log)),
+          at >= since,
+          do: at
+
+    assert [first, second, third | _] = said
+    assert second - first >= 4_300 and third - second >= 4_300
+    assert_action(zone, {:timer, :line, 4_400, _})
   end
 
   test "all its lines are the client's" do
@@ -161,8 +181,13 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
         do: id
   end
 
-  defp player(zone, quests, at),
-    do: enter(zone, connection(), id: character(quests), position: at, character: [level: 41])
+  defp player(zone, quests, at), do: enter_at(zone, connection(), quests, at)
+
+  defp enter_at(zone, conn, quests, at),
+    do: enter(zone, conn, id: character(quests), position: at, character: [level: 41])
+
+  # A connection that tells the test nothing.
+  defp silent, do: spawn_link(fn -> Process.sleep(:infinity) end)
 
   defp character(quests) do
     id = 93_800 + System.unique_integer([:positive])

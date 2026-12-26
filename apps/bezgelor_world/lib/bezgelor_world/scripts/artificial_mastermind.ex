@@ -1,12 +1,12 @@
 defmodule BezgelorWorld.Scripts.ArtificialMastermind do
   @moduledoc """
-  "Artificial Mastermind" (Quest2 7212, Exile, Malgrave, the Wreck of the Novus; GitHub #3586): what RIX, the ship's
+  "Artificial Mastermind" (Quest2 7212, Malgrave, the Wreck of the Novus; GitHub #3586): what RIX, the ship's
   rogue AI, says to a player who comes for its terminals, and its end.
 
-  Its holograms stand by the terminals and in sector 4 (`designed_scenery.json`), each for the players at its step
-  (`BezgelorWorld.Zone.VisibilityGates`). The client says the lines of their GossipSets (839, 840) by itself. The
-  others are bubbles without a chat line, as recordings of the retail quest show them (docs/design/designed-values.md,
-  Quests):
+  Its holograms stand by Security Terminals Alpha and Beta and in sectors 4 and 5 (`designed_scenery.json`);
+  `BezgelorWorld.Zone.VisibilityGates` says who sees each. The client says the lines of the GossipSets of 42366 (840)
+  and 34774 (839) by itself. The others are bubbles without a chat line, as recordings of the retail quest show them
+  (docs/design/designed-values.md, Quests):
 
     * by Security Terminals Alpha and Beta one line, as the player comes up to the terminal (this module);
     * in sector 5 three lines, 4.4 s apart, from the moment the player has come in (`Delta`);
@@ -14,10 +14,10 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
   """
   use BezgelorWorld.Script, creature: [34_786, 34_787], range: 4.0
 
+  alias BezgelorWorld.Quest.QuestLog
   alias BezgelorWorld.Script.Context
 
   @quest 7212
-  @accepted 1
   # Terminal => the index of its step, the hologram beside it, and the LocalizedText it says.
   @terminals %{34_786 => {0, 42_366, 389_760}, 34_787 => {1, 42_367, 389_761}}
 
@@ -30,10 +30,12 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
       else: :ok
   end
 
-  @doc "Is the quest's step `index` the player's current one? (The four steps come one after another, a count of 1 each.)"
+  @doc "Is the quest's step `index` the player's current one, as the holograms' gates read it?"
   def step?(ctx, player, index) do
-    Context.quest_state(ctx, player, @quest) == @accepted and
-      Enum.find_index(Context.quest_objectives(ctx, player, @quest) || [], &(&1 == 0)) == index
+    case Context.quest_log(ctx, player) do
+      %QuestLog{} = log -> QuestLog.objective_active?(log, @quest, index)
+      nil -> false
+    end
   end
 
   defmodule Delta do
@@ -63,7 +65,7 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
     def on_timer(:line, lines, _ctx), do: speak(lines)
     def on_timer(_name, _data, _ctx), do: :ok
 
-    defp speak([]), do: {[], nil}
+    defp speak([line]), do: {[{:say, :self, {:line, line}}], nil}
 
     defp speak([line | rest]),
       do: {[{:say, :self, {:line, line}}, {:timer, :line, @between_ms, rest}], :speaking}
@@ -71,7 +73,7 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
 
   defmodule End do
     @moduledoc """
-    RIX's end: as the last step is done, the hologram named "Unpluged" in the client's table (42369) appears beside the
+    RIX's end: as the last step is done, the hologram described as "Unpluged" in the client's table (42369) appears beside the
     backup terminal for that player, says its last words, falls over (its Creature2ActionSet 2281, "Q7212 - Death") and
     is gone 9.5 s later. It stands on WorldLocation2 27833, 2.9 m from the terminal, which no client table names and
     where the recordings show it.
