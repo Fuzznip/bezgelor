@@ -7247,15 +7247,37 @@ defmodule BezgelorWorld.Spell.Caster do
   # the caster put on itself, with the one this execution adds, as `with_own_stack/4` does on a target.
   # Two rows ask so: Collider's Residual Energy (79729, row 210176: at least 2 stacks -> 79730, the
   # Actuator; GitHub #1874) and a deprecated Quantum Cascade counter (60094, row 208408). Any other is
-  # checked with `other` as the other unit.
+  # checked with `other` as the other unit, the caster under the auras this execution puts on it
+  # (`with_own_aura/3`).
   defp proxy_caster_holds?(effect, spell4, caster_unit, other) do
     id = Map.get(effect, :dataBits06, 0)
 
     if counts_own_stacks?(id, Map.get(spell4, :id)) do
       Prerequisite.met?(id, with_own_stack(id, caster_unit, spell4, caster_unit), caster_unit)
     else
-      Prerequisite.met?(id, caster_unit, other)
+      Prerequisite.met?(id, with_own_aura(id, caster_unit, spell4), other)
     end
+  end
+
+  # A Proxy row whose caster prerequisite asks that the caster is under the row's own spell (type 15) counts
+  # the aura this execution puts on it, as `with_own_stack/4` counts the stack. One row asks so:
+  # the Warrior's "Atomic Spear - Fluff" (50150, row 228532), cast by each Glance. It puts itself on for 5 s
+  # (row 119199, orderIndex 0) and then (orderIndex 2) proxies the counter 58556 under 37033, which asks for
+  # 50150; read before that aura, the first Glance gave no stack ("Each Glance increases damage dealt by the
+  # next Atomic Spear", text 517878; GitHub #2911).
+  defp with_own_aura(id, caster_unit, %{id: spell4_id}) do
+    if Prerequisite.asks_under_spell?(id, spell4_id) and puts_on_caster?(spell4_id),
+      do: Map.update(caster_unit, :auras, [spell4_id], &[spell4_id | &1 || []]),
+      else: caster_unit
+  end
+
+  defp with_own_aura(_id, caster_unit, _spell4), do: caster_unit
+
+  defp puts_on_caster?(spell4_id) do
+    Enum.any?(Store.get_spell4_effects(spell4_id), fn row ->
+      (Map.get(row, :durationTime) || 0) > 0 and (Map.get(row, :delayTime) || 0) == 0 and
+        Bitwise.band(Map.get(row, :targetFlags) || 0, @target_caster) != 0
+    end)
   end
 
   defp counts_own_stacks?(id, spell4_id) when is_integer(id) and id > 0 do
