@@ -517,7 +517,8 @@ Within each area the most gameplay-relevant entries come first.
   now instant" at 3 Psi Points, Mortar Strike tier 5 "Next Mortar Strike is free" and the Esper AMP
   57747's Empower, each with its On Start or AMP proc row enabled in `spell/procs.ex` and its rank
   gate read in `spell/prerequisite.ex`). "Next Mortar Strike is free" lasts 5 s or until
-  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). The Medic's Running on Empty (AMP 654) runs its five rows
+  Mortar Strike is cast ("Mortar Strike spends Overcharge", below). Thresher's Tier 4 cost buff runs too ("Thresher
+  halves the Volatility cost", below). The Medic's Running on Empty (AMP 654) runs its five rows
   (the Actuator costs of Shield Surge, Crisis Wave and Rejuvenator, and the 5 s cooldowns of the first
   two) while Actuators are at 0 (prerequisite 38658); its proc on trigger 103 starts them when a paid
   cost or Recharge takes the last Actuator. Nano Field's and Barrier's rows keep their own handling; Barrier's
@@ -871,6 +872,16 @@ Within each area the most gameplay-relevant entries come first.
   cooldowns that start later run in full. Where: `Spell.DesignedLinks.on_finish/1`. Status: client (the spell, amount,
   groups and text), designed (the link, its tier and its moment; the tier is the one player report 2022 names), not
   checked in a client.
+- **Thresher halves the Volatility cost of the next Threshers from Tier 4** (2026-12-25, issues 990 and 2911). Text
+  491714: "Applies a buff that decreases" Thresher's "Volatility cost by" the share of Spell4 70549 "for" the duration of
+  row 179296, 5 s. 70549 is "Engineer - Thresher - T4 Cost Mod", that one ModifySpell row on its caster:
+  Spell4Modification 433 halves the first innate cost of spell group 495 (Thresher's ranks and their damage spells,
+  which cost nothing), not below 1. No client row casts 70549. The server casts it on the caster each time Thresher
+  executes, whether it hits or not, from tier index 5 (Tier 4) up. So the first Thresher costs 50 and gives the buff, and
+  each one within 5 s of the last costs 25 and renews it; its stack group (1513) holds one. Where:
+  `Spell.DesignedLinks.on_finish/1`, `Spell.SpellModification`. Status: client (the spell, amount, group, duration and
+  text; Spell4's `localizedTextIdLASTier` of rank 54861, tier index 5, is 491714, so the tier is the client's too),
+  designed (the link, its moment and that a miss counts), not checked in a client.
 - **Personal Defense Unit gives its Absorb when its Defense runs out** (2026-12-24, issue 2911). Texts 419979 and
   490219-490226, one per tier: "Gain a Defense for 5s and on expiration gain ... Absorb for 5s ... Removed if Knocked Down
   or Stunned". They name a row of the Defense (Spell4Base 28664; 102711 at the lowest tier) and the one row of the Absorb
@@ -907,9 +918,9 @@ Within each area the most gameplay-relevant entries come first.
   72356 "Generic Pull - 10m", the same ForcedMove of kind 3 as Whirlwind's 53596 but for `dataBits05`; it moved no one.
   Ours: it moves a foe as Whirlwind's does, up to 10 m toward the caster, 1.5 m short. The other spells whose Pull
   names 72356 move their targets the same way: Levian Bay's Collapse 77946, creature spells 72527 and 73118, and
-  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisher Bot's Strobe aura). No live
-  caster was found for the last three: no effect row casts 39917 or 56076, and only test and deprecated Engineer spells
-  lead to 42870 (through 41348).
+  39917 (a gadget holder spell), 42870 (a test Containment Field) and 56076 (the Diminisherbot's Tier 8 Strobe, which
+  casts it by a link of ours, see its entry). No live caster was found for 39917 and 42870: no effect row casts 39917,
+  and only test and deprecated Engineer spells lead to 42870 (through 41348).
   From the fifth tier in the tables (59963) Collapse also has a Root of 1500 ms at 700 ms, and Grapple's Root of
   1200 ms is at 532 ms with its Pull at 266 ms. A timed Root in a spell with an earlier Pull row is put on at its own
   `delayTime`, for its `durationTime`, instead of with the cast (`late_cc/2`, next entry); armor and resistance are
@@ -1790,6 +1801,20 @@ Within each area the most gameplay-relevant entries come first.
   Status: derived (duration, tick, area, Snare and target limit from the client's
   tables, "Blink backward and leave behind a field" from its text); designed
   (the first tick at once, what ends it, and the quiet ticks).
+- **Field Probes' field for allies (Spell4Base 25601, every tier) takes who
+  stands in it at each tick** (2026-12-25, GitHub #2911): its Proxy row casts
+  Beacon (4 s) every 0.5 s for the field's 10 s. The ticks were put on the allies
+  in it at the cast, so one who walked in later got no Beacon and one who left
+  was given it to the field's end. Now an ally who walks in gets it at the next
+  tick, and one who walks out keeps the last one for the rest of its 4 s. The
+  field stays where it was cast. As with Restrictor's, crowd control on the Medic
+  leaves it standing, and death or leaving the zone ends it. The ability's field
+  for foes (base 35779) still ticks on the foes it took at the cast. Where:
+  `spell/caster.ex` `@ally_fields`, `field_step/2`. Status: derived (the Aura cast
+  method, positional unit, duration, tick and area, the same as Restrictor's
+  field, and tooltip 361255, whose duration is the spell's); designed (the first
+  tick at once, that Beacon runs out rather than goes at once on leaving, and
+  what ends the field).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
   Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
   PositionSwitch, Interrupt, Subdue) uses interrupt armor and is blocked while
@@ -2098,6 +2123,26 @@ Within each area the most gameplay-relevant entries come first.
   flags, the one-per-player cap and the ends are guesses; how retail placed and ended it is not
   known, and the client's drawing of the leash to it is untested. Where: `zone/tether_anchors.ex`,
   `spell/tether.ex` `anchor_creature/1` and `to_place/2`, `zone/creature_ability_rotation.ex`.
+  Status: designed.
+- **A player's Tether places its anchor too, and only the caster's foes can break it** (the Warrior's
+  Tether Bolt, Spell4Base 32720). Reference: tiers 5 to 9 (49787 to 49791) name row 127, Creature2 50698
+  "Warrior - Tether Anchor - Tier 4", 5 m (text 235170, "leashed to the anchor", names 10 m; the row is
+  used). Derived: tiers 1 to 4 (49557, 49784 to 49786) name row 79, which has no unit, so theirs
+  is GameFormula 646's Creature2 33916 "Tether Anchor" (Invulnotron's Tether names row 79 too); the
+  health is each unit's own, difficulty 5 against 3, 1.485 times as much at Tier 4 (text 518465, "Tether
+  health increased"; the number that text shows was not read). Ours, all guesses: the anchor stands **where
+  the target is when the Tether lands**, at **the caster's level**, one per held unit (Tier 8 has two; a
+  later Tether on the same unit, whoever's, takes the earlier one's place); **between players it counts as
+  its caster's**, as a pet does, so the caster and players at peace with them can't hurt it, a duel or
+  match opponent and creatures not friendly to its faction can, a match's PvP ratings scale a hit on it (a missile's too), and
+  a truce or the end of a duel stops one on its way; **destroying it credits nobody**, as with a class
+  pet (no experience, loot, loot tag, quest, challenge or achievement credit, no damage counted, nothing that
+  goes off on killing a foe, and no `combat.kill` event); a bolt that lands ends
+  an earlier Tether on that unit even when its own is then refused; it lasts as long as the Tether even when its caster dies or
+  stops fighting, and goes when the caster leaves the zone or the held unit dies. A held creature does not
+  turn on the anchor, and no line is drawn to it. A creature's Tether that names no unit, and Tether
+  Mine's, stay as they were. Where: `zone/tether_anchors.ex`, `spell/tether.ex` `to_place/2` and
+  `default_anchor_creature/0`, `spell/unit.ex` `owner_guid/1`, `zone/instance.ex` `place_tether_anchor/4`.
   Status: designed.
 - **A tether's anchor casts the line at the player it holds** (Tether line): with the player held to
   a spawned anchor (a creature's placed anchor, Invulnotron's Tether Anchor; not a trap), the anchor
@@ -2623,9 +2668,12 @@ Within each area the most gameplay-relevant entries come first.
   the channel, its damage row (123310) and the Snare's row (131273 of 55049). The field comes after the base because a
   spell cast as the move executes is placed where the bot was before it. The channel pulses 5 times (0 to 4 s, the
   client's pulse count). As with other class fields, the Snare is put on the foes in the field when it is laid: one who
-  walks in later is not Snared and one who leaves keeps it. Tier 8's pull (text 491783, spell 56076) is not linked.
-  Where: `spell/designed_links.ex` (`@strobe_chain`). Status: derived (the spells and the numbers of the rows),
-  designed (the order of the links, and who the field Snares), not checked in a client.
+  walks in later is not Snared and one who leaves keeps it. At Tier 8 (text 491783) foes are "pulled toward" the
+  bot: that tier's "Strobe - Base" (56046) also casts 56076, once and before the field. Its
+  one row is a Pull (133812) on 5 foes within 10 m, and no client row casts it. The foes move as Collapse's do, up to
+  10 m toward the bot, 1.5 m short; the Pull also takes a point of interrupt armor and interrupts a cast, as its row says. Where: `spell/designed_links.ex` (`@strobe_chain`, `@tier_links`). Status: derived
+  (the spells and the numbers of the rows), designed (the order of the links, the pull's direction and stop, and who the
+  field Snares), not checked in a client.
 - **The Repairbot's Shield Boost brings it back, and grants the Tier 8 Defense** (#2911). The spell the button has the
   bot cast (Spell4Base 47607), whose proxy is the move (47609), is cast at the Engineer whatever they have targeted.
   Basis: the tooltips of every tier (284889, 490474 to 490481), "Command the" Repairbot "to return to you". Text 491770
@@ -6837,12 +6885,16 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   three Primal Manifestations 73500 of the New Player Experience), the zone numbers them 0, 1, 2, ... in spawn id
   order (255, "none", past 32; a unit that only Scientist scan checklists count shares a bit instead, "Scan markers
   and bits"). Where some carry a captured index, a spawn without one (a designed spawn: the designed file gives none)
-  takes the lowest bit no other unit of any of its objectives holds (the two designed Potential Recruits 18876 of 4944
-  get 3 and 4 beside the captured 0, 1 and 2); captured units that share an index keep it. Which unit had which bit in
+  takes the lowest bit no other unit of any of its objectives holds; captured units that share an index keep it. Which unit had which bit in
   retail is unknown; any distinct numbering behaves the same. Since 2026-12-08 the soldier-activate checklists (types
   27 and 28) are numbered too, by their TargetGroup: of those, only the four designed Cage Panels 35249 of Caged
   Science (5261, report 1791) change. Where: `quest/checklist_index.ex`, `zone/creatures.ex` `world_spawn_defs/1`;
   checked for levels 1-15 by `test/quest/checklist_indices_data_test.exs`. Status: derived.
+- **No copies for a hidden step another step counts** (report 3965): Unlikely Heroes (4944) counts three different
+  recruits (7149, all captured). Its step 6989, hidden and optional (flags 0x08 and 0x20), counts one of them, Kit Brinny
+  (18876), three times, and the top-up to count stood two copies beside her. A hidden, optional step whose unit another
+  step of the quest counts among others gets no top-up. Where: `tools/designed_spawns/generate.py` `place_top_ups`.
+  Status: derived.
 - **Defense Breach (4753), the Groundswell Drills in Tempest Refuge.** Creature2 20414 names the
   quest and town. Its animation prerequisite 26533 reads the bit of the Chua Tunnel Entrance
   (17549, objective 6596). Both use visibility prerequisite 26535, which reads the same bit of
@@ -9529,7 +9581,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (<https://www.youtube.com/watch?v=5OqyEEUaorU>, July 2014) both pets die at 0:30 and the quest stays open; it completes
   at 1:29 with Renkel's death. The pets were dead by then, so the recording does not show whether Renkel's death is
   enough while they live. Our reading is that it is: the count is 1, and the quest's text and completed summary name only
-  him. Where: `quest/objective_rules.ex` (`@sole_kill_units`). Status: the quest staying open after
+  him. The pets stay units the player fights (`Faction.kill_target?/1`). Where: `quest/objective_rules.ex`
+  (`@sole_kill_units`, `fought_without_credit?/3`), `faction.ex`. Status: the quest staying open after
   the pets' deaths is reference; Renkel alone being enough is a guess.
 - **Hunter and Gatherer (5067): a successful Frozen Plant pull counts as one Tundra Tuber.** Objective 7250
   asks for tubers from Frozen Plants, but its TargetGroup 7549 holds only Tundra Tuber 20192. Frozen Plant
@@ -14152,7 +14205,9 @@ stated.
   (`Faction.units_hostile?/2`, tested in both directions), so a player cannot hurt it; respawn 0 means a killed unit is not put back, and none of
   these is a kill target (`Faction.kill_target?/1`). Where: `designed_live_event_spawns.json`, `events.winterfest.spawns`,
   24 rows, so the set comes and goes with the event. Basis: our own placement; retail decorated the capitals, positions unknown (the Illium rows add the far side and
-  the 1.5 m walk-line clearance). Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
+  the 1.5 m walk-line clearance). On 2026-12-25 one of the Illium Tour Holoprojectors (57065, quest 9368) went to its sourced place, 58 m behind
+  Papa Phineas, and two trees and a present stood within 1.5 m of the line to it. They moved to the nearest free places by the same rules: 1.0 m and 14.4 m
+  (trees), 10.7 m (present). The row of Illium's plug 2293 (`designed_live_event_plugs.json`) names units by their places, so it has the new ones too. A unit that a quest step has a player use counts as a unit for these lines, not as a quest giver. Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
   client; the four presents (72725 to 72728) are "Store Bundle Image" rows with model info 0; 16544 is named "Test". The server
   reads no activationFlags bit of these units (0x80 on 68477, 68538, 68623 and 68643 is read by no service or chair check in
   `bezgelor_world`). Status: guess, trial; the owner judges it in the next vm1 look; drop the commit if not wanted.
@@ -25375,6 +25430,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   10 minutes (`open_ms/0`), renewed by every use, then shuts, and opens again the same way. Status: designed; that the
   door's own activation opens it is read from its Creature2 row, and that State1 lets the client through is derived
   from NexusForever's door entity, not tried in a client.
+- **Garden Gate** (2026-12-25, player report 3967: it should let players through). The gate of Thayd's Arborian Gardens
+  (Creature2 47494, CreationTypeEnum 4 Door, activate spell 4534 "Generic Spell - Opening Door - Activate", a 2 s cast
+  within 10 m with one Activate effect) is in the captured data as a door on the map prop 2966615, and the zone left it
+  unspawned, so the client kept the shut prop. `Zone.Creatures` now spawns it shut (`@scripted_doors`) and
+  `Scripts.GardenGate` opens it when its own activation succeeds (StandState State1). Our choice: it stays open
+  10 minutes (`open_ms/0`), renewed by every use, then shuts, as the Grimveil cage doors. The report asks that it opens
+  for whoever comes near; the gate's own spell says that a player uses it. Status: designed; that its activation opens
+  it is read from its Creature2 row, and that State1 lets a player through is not tried in a client.
 - **Kel Ulgar Osun Door** (2026-12-13, player report: the door does not open). Creature2 59905 "Raid Key - Osun
   Door - MBC" in Wilderrun's Kel Ulgar, on the way to Guardian Pyralos (raid attunement quest 9478), is a Simple unit
   (entity type 10) on map prop 5668806 with the generic Activate spell 1817 ("Unlocking", 1 s, 1 m) and nothing else:
@@ -25681,6 +25744,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   does, so that a player who took the uniform off or left the zone (which ends it) can put it on again at once. Basis:
   the quest's step "Outfit yourself" (18733, 18730) for a uniform that came off. Where: `zone/player_quests.ex`
   `ride_kept?/4`. Status: designed.
+  **The player is told what to do** (2026-12-25, GitHub #3393, #2937). Putting the uniform on while the deliveries are
+  still to be made says "Target a package recipient, then press the gift that suits their race on your bar.", once
+  each time it is put on and only to the player who is delivering; a player who comes back into the city (WorldZone
+  122 or 2191 with every zone inside it) with the uniform's step done, the deliveries open and no uniform on is told
+  "Put the Delivery Worker's Uniform on again in Shindig Hollow to go on delivering." in Thayd, or "... in the Parade
+  Grounds ..." in Illium, once each time they come in, and only while Winterfest is on. Both lines, and when they are
+  said, are our choice, since no client row carries either: the uniform's spell says nothing and the quest's texts say
+  only "Just toss a generic package type to each recipient - you should be able to figure it out by race". Where:
+  `Scripts.DiceyDeliveries`, `Scripts.DiceyDeliveriesArrival`. Status: designed (the wording and the trigger); client
+  check pending. A gift that finds no taker with no recipient selected says the first line again (designed): a gift
+  pressed with nobody selected hits what its 4 m splash reaches beside the player, and counts when the first unit it
+  hits is its recipient, as before. A gift aimed at a recipient who was served within the last 30 s says and counts
+  nothing. A gift aimed at one of the city's other recipients says "That's not the right recipient!", the failure text
+  of the prerequisite on the gift's own SetBusy row (texts 744657 and 744659 to 744665), so the text is the client's,
+  and that a gift shows it is derived from that row's `localizedTextIdFailure`. Where: `Scripts.DiceyDeliveries`.
+  Status: derived (the text and its source), designed (that the gift says it).
 - **Snowblower Stoppage's Snowblowers hang over the street, and one stands on the ground at each marker** (2026-12-22,
   GitHub #3171). The second step of 10034 and 10035 asks for six jumpstarts of the Winterfest Snowblower 70903. The 25
   captured places of PR #408 (Quantica; 15 in Illium, 10 in Thayd) are in the file with their height kept
