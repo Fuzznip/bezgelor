@@ -13835,6 +13835,23 @@ stated.
   that slot, and only the right side uses itemDisplayId01. A change made while riding shows at once
   (ServerEntityVisualUpdate). The client names the mount by its Spell4 id. Where:
   `zone/mounts.ex` `mount_visuals/1`, `pilot_visuals/1`. Status: derived.
+- **Who leaves the mount in the middle of a fall goes on falling** (2026-12-26). The command that puts the
+  pilot down carried a position and no speed, so the pilot stood still in the air and began the fall again. A
+  [recording of the live game](https://www.youtube.com/watch?v=pELeR-F4CAE&t=1576s) shows a rider break the
+  Crumbling Floor above the Nursery, lose the hoverboard in the air as the zone changes, and land 3.2 s after
+  riding onto that floor; ours landed after 4.1 s. The command now ends with SetVelocityKeys and the speed the
+  client itself says it falls at: its movement packets carry the velocity and the StateFlags of the unit it
+  moves, and the connection keeps the last of each (`BezgelorProtocol.Falling`). In the client the rider lands
+  after 3.4 s. A fall is a speed of 5 to 90 m/s downwards (our choice) with the flag 0x04, which the client
+  sets in the air in Walk mode; on the ground it has 0x100 in its place, also on a slope ridden down at 17 m/s
+  downwards. The flags of a mount that swims or slides were not recorded; the client's default states for them
+  have no 0x04. The speed can come with ClientVehicleDisembark, which the client also sends as it enters a
+  zone without mounts, and with the mount key, but a pilot who is put back where they boarded (a
+  projectionbot, a drone) gets none; a dismount the server makes itself (a cast, a hit, death, a taxi, a
+  wreck) is unchanged, and so is the rule for fall damage. The stop in the air could end the fall being
+  counted; without it the fall, and so the damage, can be counted from before the dismount. Where:
+  `Mounts.dismount/2` (`falling:`), `handler/vehicle_disembark_handler.ex`, `handler/cast_spell_handler.ex`.
+  Status: reference (it goes on falling) / derived (the flag) / designed (the bounds).
 - **Dismount when hit by a creature** (stands in for retail's Daze CC; creature
   abilities aren't in any table), with a CombatLogMount "dismounted" entry.
   Where: `zone/instance.ex` `damage_player/5` (`dismount_player(..., dismounted_by_damage: true)`),
