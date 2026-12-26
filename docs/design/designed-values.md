@@ -902,6 +902,18 @@ Within each area the most gameplay-relevant entries come first.
   tooltip (that they swap, and when). Where: `Spell.AuraEffects` `position_switch/5`, `Spell.Caster` `swap_at_delay/2`,
   `Zone.Instance` `{:swap_positions, ...}`. Status: derived (the swap and its time), designed (the instant move, both or
   neither, the live places), not checked in a client.
+- **Portable Black Hole pulls foes to the hole, not to the Engineer** (2026-12-25, issue 2911). Text 767162 says that the
+  hole does the pulling, and gives the count of foes and the 15 m. The hole of every tier (88034, 88143 to 88150) casts
+  the Large Pull 88035, a ForcedMove of kind 9, at the foe it opened on, where the hole's own 6 m damage circle lies too
+  (TelegraphDamage 16382, at the target). The other pulls of kind 9 bring a unit to the caster; this one brings it 1.5 m
+  short of that foe, which stays where it is. Its reach is Spell4AoeTargetConstraints 431's 15 m from that foe plus the
+  whole hit radius of the unit pulled, as for every circle without a telegraph (`Spell.AoeTargets` `within?/4`): a
+  creature with a hit radius of 2 m is taken 17 m away. Not applied: the pull's row (230486) has a condition on its
+  target, prerequisite 44550 (type 129, no spell of Spell4Group 292 on the unit, and type 295, which has no reading
+  yet), and the server reads no target condition for a ForcedMove, so it also pulls a unit the condition would leave
+  out. Where: `Spell.SupportEffects` `@pulls_to_primary`. Status: the count, the 15 m and what the pull goes to are
+  derived (text and tables); the 1.5 m stop, the foe that stays and the hit radius at the edge are designed, not
+  checked in a client.
 - **Tier 8 Whirlwind opens with a hit and a pull** (2026-12-22, issue 2911). Text 516891 links damage row 127215 and
   the pull to Spell4 53597. No client row casts it. Spell4Telegraph 42182 uses the 7 m circle
   in TelegraphDamage 174, the same shape as the pulses. The server adds half the target's hit radius at
@@ -1793,8 +1805,8 @@ Within each area the most gameplay-relevant entries come first.
   caster backwards; 4, 12 away (the caster backwards, others away from the
   caster); 9, 10 to the primary target (the caster) or pulled to the caster
   (others); 8, 13 pulled; 6, 7, 11, 14, 15 are left to a player's own client
-  (Trampolines lift any player they land on), and so is a player's flight by the kind 4 row of
-  Land Mine Proximity (39279) and the kind 12 row of Snow Blast (83902); others nothing.
+  (Trampolines lift any player they land on), and so is a player's flight by the kind 4 rows of
+  Land Mine Proximity (39279) and the Crumbling Floor's Knockback (70394) and the kind 12 row of Snow Blast (83902); others nothing.
   Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
   designed (from how the tables use the kinds); kind 1 derived: the client's
@@ -2053,7 +2065,8 @@ Within each area the most gameplay-relevant entries come first.
 - **A SummonTrap whose spell is for allies waits for an ally**: whom a trap waits for is its
   spell's Spell4TargetMechanics flags (0x8 without 0x10: allies). Mirage, Rejuvenator, the
   Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
-  owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
+  owner included and traps left out, that meets dataBits05, and are spent as a mine is. While its owner is
+  dead such a trap waits, since a dead player casts nothing, and goes off or runs out later (designed). The Health
   Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
   up. A critical hit taken puts the probe where the Medic stands: Proxy row 147738 casts it at the
   Medic, and its SummonTrap row names no other place (`spell/caster.ex` `@self_proxy_rows`). A Medic
@@ -2065,6 +2078,26 @@ Within each area the most gameplay-relevant entries come first.
   alone and its failure text is "Your target is not in your party"; the tooltips say "party
   member"); the client's function for it has not been read. Where: `spell/traps.ex`,
   `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
+- **Rejuvenator's activator lies on the ground 15 m ahead of the Medic** (2026-12-25, #2280, #2911). The 15 m are the
+  client's: TelegraphDamage 2825 lies on the caster with `zPositionOffset` 15, 2826 for 60 s at the cast's field position,
+  and Spell4Base 24867's `parameterAEDistance` is 15 (the 2.5 m of the rows is the activator's radius). The tooltip (text
+  348687) takes its number of metres from a column that is not extracted. The spell is of target
+  type 7, for which the client sends no point, so the server works it out from where the Medic stands and faces at the
+  press. Ours is the height, from the highest surface under the Medic (terrain up to 0.75 m over the feet, a building's
+  floor up to 0.6 m), so that a press in a jump does not leave it in the air. From there the height follows the terrain and
+  the floors to the point, metre by metre, to the highest surface at most 1.5 m up or down (a ramp or stairs of up to 56
+  degrees), and stays as it was where there is none. At the point it goes down to the surface below when that is at most
+  10 m lower (past the edge of a floor), and for a Medic over the terrain up to terrain at most 10 m higher (a bank); else
+  it keeps the height it has. From a floor to a point whose floors are not known it does not go down. A floor more than
+  1.5 m over the ground with no way up to it is not climbed: the activator lies on the ground under it. Where the floors
+  under the Medic are not known (`BezgelorData.Floors`), a Medic counts as over the
+  terrain in mid-air (`FallDamage.airborne?/2`) or at most a jump above it (UnitProperty2 129 JumpHeight, 2.5 m), and keeps
+  their own height otherwise, as on a lift. So there the top of a double jump still keeps the Medic's height, and a jump
+  on a floor can put the activator on the terrain below. A Medic who swims (`Zone.Breath.mode/4`) keeps their own height
+  too, whatever the depth of the water, or that of the terrain ahead where it is up to 10 m higher (a shore); one who
+  stands on a shore and faces the water has it on the bed. Walls between are not looked at. A Medic who walks into it sets
+  it off as a party member does. Where: `spell/traps.ex` `point_ahead/4`, `spell/caster.ex` `with_point_ahead/4`,
+  `zone/fall_damage.ex` `footing/2`. Status: client (distance, direction), designed (height).
 - **An area that names its heal only by its ticks takes allies**: a Proxy row with a tickTime, a
   spell to cast each tick (dataBits01) and no dataBits00 is read by the ticked spell when that spell
   only heals; before, it was read as Spell4 0, whose rows harm, and the area took foes. A general
@@ -2443,6 +2476,37 @@ Within each area the most gameplay-relevant entries come first.
   end. Where: `spell/caster.ex` `stand_field/8`, `check_field/6`,
   `@field_check_ms`. Status: derived (the tooltips and rows); the interval, the
   loss on leaving and the second restore are designed.
+- **The Engineer's Electro-Drill sends a drill 30 m ahead that hits each foe
+  it reaches once** (2026-12-25, GitHub #2911). The ability (87977) proxies
+  "Electro-Drill - Aura" (87970, base 63032) at the caster, and that spell ran
+  once, round the Engineer, with an Ellipsoid that hit nothing, so no tier
+  dealt damage. Its rows describe a unit that moves: a positional unit
+  (Creature2 67771, "Very Fast Move Updates"), a ForcedMove of that unit of
+  kind 3, 30 m in 4000 ms (230309), an area on it for the same 4000 ms
+  (TelegraphDamage 16373) and a Proxy row with no tick for the units in the
+  area (230300, the damage 87979). The ability's own telegraph (16374) is the
+  lane, to 30 m ahead. The drill sets off from the Engineer, the way they
+  face as the 1 s cast ends, and later moves of the Engineer do not turn it.
+  Our choices: the zone looks every 250 ms, at all of the way since the last
+  look (every 0.5 m); a foe is hit once a cast; the 6 units of
+  Spell4AoeTargetConstraints 771 are for the whole cast; the drill follows the
+  terrain when the Engineer stands within 2 m of it, else it keeps their
+  height; walls and ridges do not stop it. From the end of a bridge it follows the
+  ground under the bridge, and misses the foes on it (not solved yet; the ability is not granted). Its damage is another matter: 87979
+  (range 999 m) is cast by the Engineer at each foe reached, so it is a targeted
+  hit under the line of sight rule ("A creature fights only a player whose
+  client is shown it, and it can see"), measured from where the Engineer stands
+  then, not from the drill. With the terrain between the two the foe takes
+  nothing, the Engineer is told `Caster_Needs_LoS`, and the foe counts as
+  reached: it is not tried again and keeps its place among the six. No client
+  row exempts the spell, so it has no exception; buildings and props are not
+  looked at. 16373 reads as Exanite Shards' 7403 does
+  (half sizes: 1.5 m to each side, 2 m along, 1.5 m up and down). An Engineer
+  who dies ends the looks. Where: `spell/travelling_field.ex`,
+  `spell/caster.ex` `send_field/9` and `check_travelling/6`,
+  `bezgelor_core` `telegraph.ex` `@ellipsoids`. Status: derived (the rows, and
+  the tooltip, text 767075, which has the ability damage foes in the plural);
+  the choices above are designed.
 - **The on-death spell of a player who is not held goes off before the death**
   (2026-12-21, GitHub #2911). Final Salvo's DelayDeath (56710, mode 2) has no
   hold time, so its spell started and the death that followed at once ended it
@@ -7810,6 +7874,36 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   marker, and its QuestDirection 110 names two places on the same floor: the west wing (WorldLocation2 25459), which
   the server took, and the east wing (25993), with the same monitors and creatures. Both count now.
   `designed_quest_areas.json`. Status: derived, not checked in a client.
+- **Artificial Mastermind (7212): RIX in the Wreck of the Novus** (2026-12-26, #3586, report 3949). The rogue AI of the
+  quest is a hologram that the captures do not have. References, all 2015 and all by one uploader:
+  [a Spellslinger](https://www.youtube.com/watch?v=PsMPumgQ570&t=525),
+  [a Stalker](https://www.youtube.com/watch?v=GaL-XsH934c&t=915) and
+  [a Medic](https://www.youtube.com/watch?v=VFYgmq99D4Y&t=570). Where: `designed_scenery.json`, `Zone.VisibilityGates`
+  `@designed`, `Scripts.ArtificialMastermind`.
+  - *No marker is added for the four steps*: the Stalker's minimap shows none in any step, the quest in the tracker, at
+    each terminal. The steps have no marker of their own in the client's table, only a QuestDirection (269 to 272): in the
+    client (build 16042) neither the minimap nor the wreck's own big map draws one, and a click on the quest in the tracker
+    brings the arrow with the distance. None of the three recordings opens the big map in the wreck.
+  - *Which hologram where (reference)*: one by Alpha (Creature2 42366), one by Beta (42367), one on the plate of sector 5
+    (42368) and one in sector 4 (34774), told apart by their descriptions in the client's table, 42366 and 34774 also by the
+    lines of their GossipSets (840 and 839), which the client says by itself. The places are read off the pictures and
+    compared with the same views in the client, within 1 m; the heights are the floor of the client's geometry.
+  - *Who sees which*: the client's table has conditions on this quest that no client table names. Alpha: 16560 (7211 begun,
+    the terminal not done). Beta and Delta: 13626 and 13627 (their step is the current one). Sector 4: 29855 (7212
+    neither achieved nor completed). The Benevolent Servant RIX in Shinysand Oasis (34791, captured): 28860 (achieved or
+    completed). That each belongs to its unit is our reading; the recordings agree: without 7211 the Stalker meets the
+    one in sector 4 and none by Alpha, the Medic on 7211 meets the one by Alpha, sector 5 is empty at Alpha's step, and
+    the projector in the oasis is empty before the quest. The dead RIX (42100, captured) lies there before the quest too and
+    has no gate.
+  - *Lines (reference: words and order)*: 389760 by Alpha and 389761 by Beta, within 4 m of the terminal (measured, within
+    1 m); 389763, 389767 and 390476 in sector 5, 4.4 s apart (measured, within 0.5 s), from 17 m of the hologram
+    (designed: about where the player has come through the door). That a second approach has it speak again is our
+    choice; by Alpha and Beta no sooner than 15 s after the last line, the cooldown of the GossipSet of 42366 (840). Bubbles without a chat line: no chat is in the pictures (designed, as with other lines of this kind). Three
+    more of its texts (390483, 390487, 390488) are in no recording and are not said.
+  - *Its end (reference)*: 42369 appears as the last step is done, says 440708, falls over by its own action set and is gone
+    10 s later (measured, within 0.3 s). It stands on WorldLocation2 27833, which no client table names and which is where the
+    pictures show it. That only the player who did the step sees it is our choice. Status: reference; the readings and
+    choices named here are derived or designed.
 - **Pell Interrogation (5500): the captive in the cage** (2026-12-25, #3443, report 3812). The quest's giver is a cage
   (Creature2 16838, "Holds Captive Pell"), and the captive in it a unit of its own, 16600, the Thundercall Wind-Runner.
   Reference: [a recording of the retail quest](https://www.youtube.com/watch?v=zleXBuwP5eE&t=343) (2014) and
@@ -12053,20 +12147,48 @@ messages; everything below is ours.
   mission before it offers the scan: a ScanChecklist's unit its own (QuestChecklistIdx, 0x140573dc0), a survey's
   creature its objective's (0x140574160). The server set the lowest free bit, which showed another unit done and left
   the scanned one open; it now sets the bit the client asks for, except for a ScanChecklist's unit whose index is not
-  0 to 31 (as the four units of "Exanite Extraction", 3227, which read 33 and 34), which still takes the lowest free
-  bit. Units of a ScanChecklist the capture does not number get distinct bits (`Quest.ChecklistIndex`; in worlds 22
-  and 1421 all read 0); where more than 32 stand they share, and a datacube or journal object keeps its captured
-  index, as a pickup unlocks the entry of that bit. A Field Study still takes the lowest free bit: what the subject
-  does while it is scanned is not looked at. Texts that are empty are not counted (0x14056d4eb, 0x1405726f0,
-  0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client. Which creature belongs to which
-  objective is in no table: `specimen_survey_objectives.json` lists it per mission, read from the objectives' texts
-  and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168, guess). Designed: in some
-  missions only some of the objectives or bits have a unit in the mission's own episode (surveys 2085, 2341, 3071,
-  3168; checklists 1738, 1854, 2007, 3122, 3156, 3218, 3225); such a mission is complete once every bit that a unit
-  there holds is set. "The Starblight Spreads" (3118, 3119) has no target in its episode and cannot be completed.
-  Where: `path/scientist.ex`, `path/missions.ex`, `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived
-  from the client; designed (missions with too few units in their episode); guess (the creatures of "The Elements of
-  Creation").
+  0 to 31, which still takes the lowest free bit. Units of a ScanChecklist the capture does not number get distinct
+  bits (`Quest.ChecklistIndex`; in worlds 22 and 1421 all read 0); where more than 32 stand they share, and a datacube
+  or journal object keeps its captured index, as a pickup unlocks the entry of that bit. A Field Study still takes the
+  lowest free bit: what the subject does while it is scanned is not looked at. Texts that are empty are not counted
+  (0x14056d4eb, 0x1405726f0, 0x14056d538): Elemental Life (2218, 2219) needs six scans, not eight. Basis: client.
+  Which creature belongs to which objective is in no table: `specimen_survey_objectives.json` lists it per mission,
+  read from the objectives' texts and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168,
+  guess). Designed: in some missions only some of the objectives or bits have a unit in the mission's own episode
+  (surveys 3119 and 3168, checklist 3122; until "Scan targets the capture lacks" below, nine more); such a mission is
+  complete once every bit that a unit there holds is set. Where: `path/scientist.ex`, `path/missions.ex`,
+  `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived from the client; designed (missions with too few
+  units in their episode); guess (the creatures of "The Elements of Creation").
+- **Scan targets the capture lacks** (2026-12-25, GitHub #3400, player report 3774): the client shows some of these
+  scan targets to Scientists only (Creature2 prerequisiteIdVisibility 2966; 19584 and 23245 also ask that the mission
+  is not complete), and the world capture lacks them; it also lacks others that every path sees. Of the 245 scan
+  missions, these got units, as worlds 22, 51 and 1061 had none for some of what they count, or another unit in its
+  place: Forgotten Filtration (1693), Ikthian Technology (1738), Eldan Communications (1854), Eldan Circuitry (2007),
+  Malgrave Anthropology (2085), Torine Culture (2341), Spider Sampling (3071), Power Outage (3156), Exanite Extraction
+  (3178, 3227), Hoogle Stones (3184), The X-Periment (3218) and Big Baby (3225). 159 units now stand where
+  Jabbithole's users saw a unit of the same name, but for the fourth generator of Eldan Circuitry (47674, derived):
+  they saw an Energy Switch (31382) there. 64 units have the place, facing and id of a prop of the client's map (every
+  Hoogle Stone is a Hoogle statue of the map; the Medic Scanners and the Cryo Pods are monitors beside their markers).
+  The Sparking Wires and the clues of the two ships have the index of their QuestDirection entry, the marker the
+  client draws. Not covered: other units behind these conditions, among them some that a scan mission counts (31382 of
+  2007, 50179 of 2341). Basis: reference (the places, but for the generator 47674); derived (heights but the valves',
+  from the client's floors and markers; targets, from the creatures' own descriptions, where the name guess had taken
+  a Power Switch or the Transmorphing Speed Hoogle Totem). Designed: the height of the three valves, and the facing of
+  a unit without a prop (0, but for the valves); a unit whose square metre lies in a rock takes the nearest free spot,
+  at most 2 m away; the door controls stand on the edge of the gallery, 5 m from their marker. Guess: of the thirty
+  Exanite Eruptions seen in each cavern the fifteen in or beside the crystal walls are the units to scan and the
+  others the visual. Left out, with two possible floors: an Ikthian Scanning Device at (-542, -3519) and a Sacred
+  Sword Shrine at (1160, -2768); with no sighting: the Floating Hoogle Statue (53582). The server applies the
+  visibility conditions (`Zone.VisibilityGates.path_index/1`): other paths do not get the 75 units whose condition
+  asks for the Scientist (2966, 19584, 23245), and a Sparking Wire goes for the player who scanned it. The nine
+  captured Pumera Training Pens (39795), Platforms that the server did not spawn, are spawned. Where:
+  `tools/designed_spawns/scan_units.py`, `SCAN_TARGETS` in `tools/tbl_extractor/path_mission_targets.py`. Status:
+  reference, derived, designed or guess as said.
+- **A Scan mission is complete after as many scans as its episode has units, when it has one to four** (2026-12-25): a
+  Scan (type 2) needs five scans of 20 percent. Forgotten Filtration (1693) has four units, the captured frame and
+  three valves on the sides of the pipes in Lake Larallen: the archive has no fifth, and a recording of 2014
+  (youtube.com/watch?v=gfuqSdXShMw, 0:48 to 2:32) shows these four as the targets of the finished mission. It is
+  complete after four. What a scan gave in retail is not known. Where: `Path.Scientist.all_held?/3`. Status: designed.
 - **Power of the Resonator** (3242, the Defile; 2026-12-23, GitHub #3081, player report 3545): the client's conditions
   give the chain: four Resonator Tower Controllers (bits 0 to 3), then two Eldan Generator Controllers (56563 west,
   64849 east; visibility 31856; bits 5 and 4), then the Power Infuser Control Panel (56579, interaction 32902: both).
@@ -12446,19 +12568,24 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
 - **A teleport within the open world the player is in moves the player in place, behind a
   loading screen, without a world change:** ServerMovementControlRemove, a ServerEntityCommand
   for the player's own unit (state default, move defaults, the facing, the position, none
-  blended), ServerLoadingScreen, ServerMovementControl. The player stays in its zone instance;
-  the zone is told it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it
-  lands on starts disarmed), the other players get the same entity command, the destination is
-  saved. Why: ServerChangeWorld (0x1403b6de0) tears down the world-bound state (the unit,
-  Ability items, pets, action bar shortcuts) and needs a full map entry and ClientEnteredWorld;
-  the Welcome window no longer depends on it (ServerPlayerCreate is sent at login only, below).
-  ServerLoadingScreen (handler 0x14043e580) shows the
-  loading screen for the current world, at least 1000 ms, without that teardown; NexusForever
-  has the message and never sends it, and re-adds the player instead. That retail used it for
-  in-world teleports is our reading of the client (nothing else would need it). Applies to
-  Recall, `!teleport` in the same world, `!stuck`, the Holo-Crypt, the Eldan Teleporters, the
-  taxi's teleport fallback and spell teleports. Where: `BezgelorProtocol.Teleport.in_world?/2`,
-  `relocate/2`. Status: designed (client behaviour read from the binary; to confirm in the client).
+  blended), ServerLoadingScreen (unless the location says `loading_screen: false`),
+  ServerMovementControl and, after that screen, when the location has a rotation (a
+  WorldLocation2 row with the default facing has yaw 0), ServerGameCameraRotation: the camera
+  then looks the way the player faces, as after the loading screens inside the Nursery in a
+  recording (https://www.youtube.com/watch?v=pELeR-F4CAE&t=1594s), 0.2 rad down (our choice).
+  Before, it kept the way it had looked. The player stays in its zone instance; the zone is told
+  it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it lands on starts
+  disarmed), the other players get the same entity command, the destination is saved. Why:
+  ServerChangeWorld (0x1403b6de0) tears down the world-bound state (the unit, Ability items,
+  pets, action bar shortcuts) and needs a full map entry and ClientEnteredWorld; the Welcome
+  window no longer depends on it (ServerPlayerCreate is sent at login only, below).
+  ServerLoadingScreen (handler 0x14043e580) shows the loading screen for the current world, at
+  least 1000 ms, without that teardown; NexusForever has the message and never sends it, and
+  re-adds the player instead. That retail used it for in-world teleports is our reading of the
+  client (nothing else would need it). Applies to Recall, `!teleport` in the same world,
+  `!stuck`, the Eldan Teleporters, the taxi's teleport fallback and spell teleports. Where:
+  `BezgelorProtocol.Teleport.in_world?/2`, `relocate/2`. Status: designed (client behaviour read
+  from the binary; to confirm in the client).
 - **After an in-world teleport the client's movement is ignored until it acknowledges the
   control, at most 5 s.** The client answers ServerMovementControl with 0x0635 carrying its
   ticket (its handler 0x14057a630, the message switch's case at 0x1403ec7c9; NexusForever names it
@@ -12723,6 +12850,31 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   unchanged. Where: `eldan_teleporters.json` (`nursery-tower:in`, `:out`, rule designed), `scripts/nursery_tower_door.ex`,
   `test/bezgelor_world/zone/nursery_tower_test.exs`. Status: reference (the arrival and the walk) / derived (the pods, the
   door, the way back) / designed (the door's 10 minutes). Not tried in a client.
+- **The Crumbling Floor (Blighthaven): it breaks under who steps on it, and the pads of the Nursery join its rooms**
+  (2026-12-25, issue 3265, "The Never-Ending Corruption" 9013). The floor (Creature2 52496, a captured Door on prop
+  3766416) has no activate spell and was never spawned, so the client kept the map's whole floor. A [recording of the
+  live game](https://www.youtube.com/watch?v=pELeR-F4CAE&t=1570s) shows a player without the quest reach the step's
+  marker (WorldLocation2 40798): 0.7 s later the floor breaks up and falls, the player with it; a red telegraph lies
+  on the floor of the hall below and ends 2 s after the arrival, with the player still high above it, who is neither
+  thrown nor knocked down and lands at full health. The telegraph is that of Spell4 70394 "Knockback - Nursery
+  Crumbling Floor" (2 s cast, 30 m, ForcedMove kind 4 of 25 m, knockdown), which the captured Crumbling Floor
+  Knockback Target (59946) casts at who stands under the falling floor. `Scripts.CrumblingFloor` has the target cast
+  it as a player comes, taking nobody more than 30 m above it (the circle's radius: the falling player is some 45 m up
+  as it ends), and opens the floor `break_ms/0` (0.7 s) later. The client flies the throw (`Spell.SupportEffects`,
+  `@thrown_away`), read from its row; no recording shows it. Our choices: the reach of 3 m round the floor's middle
+  (`reach/0`); the cast's height limit of 30 m; that who comes to the open floor falls through with no other cast; and
+  that the floor is whole again 30 s after the last player came (`open_ms/0`, as the Unstable Ground) unless one still
+  stands there: no recording shows it. The step counts in WorldZone 4310, the level below the hall. Its quests name no
+  teleporter and its rooms' exit markers have the default radius, so the generator's rule `quest_direction` left its
+  pads out; the rule `zone_chain` reads them from the directions of 9014 to 9017, which list the rooms from the target
+  outwards, each with the pad to the room before it, and from the rooms' exit markers: ten pairs, from the entrance
+  hall (41219) to the Genesis Chamber (41266). The recording goes through every pad both ways (28:06 to 51:24); which
+  of the six chamber pads leads to which chamber is the directions' reading. Drusera, a designed spawn on the marker,
+  no longer stands on the floor: her calls offer the quest and take it in. The hall's Surface Portal (54034) leads to
+  WorldLocation2 41221, the slab before the Nursery Tower, as recorded (t=3111 s). Where:
+  `scripts/crumbling_floor.ex`, `eldan_teleporters.json`, `objective_teleports.json`,
+  `test/quest/never_ending_corruption_test.exs`. Status: reference (the break, its 0.7 s, the cast, the pads, the way
+  out) / derived (which chamber pad leads where, the throw) / designed (the reach, the cast's height limit, the 30 s).
 - **The Squirg Cave pit in Outbreak Fen (Whitevale) leads into the Squirg Cave; its landing leads out to the rim**
   (2026-12-08, production reports 476, 663, 1850 on "If You Can't Beat Them, Blow Them Up" 5719 and 1853 on "Walking
   on Eggshells" 5723; 5532 and 5536 are the Exile twins). The cave (WorldZone 1283) is a pocket of world 51 600 m from
