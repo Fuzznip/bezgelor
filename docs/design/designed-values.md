@@ -330,7 +330,8 @@ Within each area the most gameplay-relevant entries come first.
   `@self_proxy_bases`, `spell/aoe_targets.ex` `limit/4`; tests
   `test/spell/projected_spirit_test.exs`. Status: derived (the number 5, the Esper's
   own heal); inferred (the place, that a unit counts once and the 5 over all phases,
-  the Esper's own heal for the cooldown). No retail recording was compared.
+  the Esper's own heal for the cooldown). No retail recording was compared. Open (GitHub
+  #3639): a dash stopped by a wall keeps the whole 25 m, so an ally behind the wall can be healed.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision
