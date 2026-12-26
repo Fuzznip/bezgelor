@@ -59017,31 +59017,6 @@
   },
   {
    "world_id": 1061,
-   "creature_id": 52445,
-   "entity_type": 0,
-   "position": [
-    2427.165,
-    -931.677,
-    -6323.195
-   ],
-   "rotation": [
-    -2.061261,
-    0.0,
-    0.0
-   ],
-   "area_id": 2857,
-   "display_info": 29337,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 9013,
-   "role": "giver",
-   "basis": "quest 9013 giver at the first objective marker (WorldLocation2 40798)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
    "creature_id": 52589,
    "entity_type": 10,
    "position": [
@@ -69689,6 +69664,12 @@
    "creature_id": 52017,
    "role": "receiver",
    "quest_id": 7973,
+   "reason": "no receiver location in Quest2, and no other source row"
+  },
+  {
+   "creature_id": 52445,
+   "role": "receiver",
+   "quest_id": 9013,
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {

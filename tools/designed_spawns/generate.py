@@ -667,6 +667,9 @@ PLACED_ELSEWHERE |= {(1061, creature, quest) for quest, creatures in {
 }.items() for creature in creatures}
 # Ashella Sunfell "COMM ONLY" calls to offer Cryoship Down (8094; CommunicatorMessages 5017 delivers it): nobody stands there.
 PLACED_ELSEWHERE |= {(1061, 59879, 8094)}
+# Drusera (52445) offers "The Never-Ending Corruption" (9013) and takes it in by her calls (CommunicatorMessages 5134; "Report
+# to Drusera via your Datachron"). Its first marker is the floor that breaks, where a recording shows nobody (GitHub #3265).
+PLACED_ELSEWHERE |= {(1061, 52445, 9013)}
 # The same for one of several units a quest's rules placed: (world, creature, quest, (x, z)). "An Ooze Ate My Lover!"
 # (8044): Vessa Farwander 40081 was captured at (1720.9, -649.6), where Jabbithole's users saw her too (Datacube
 # creatures/12894); its alternate receiver location 32167 is 78 m from there, and nobody saw her on it.

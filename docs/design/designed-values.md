@@ -1793,8 +1793,8 @@ Within each area the most gameplay-relevant entries come first.
   caster backwards; 4, 12 away (the caster backwards, others away from the
   caster); 9, 10 to the primary target (the caster) or pulled to the caster
   (others); 8, 13 pulled; 6, 7, 11, 14, 15 are left to a player's own client
-  (Trampolines lift any player they land on), and so is a player's flight by the kind 4 row of
-  Land Mine Proximity (39279) and the kind 12 row of Snow Blast (83902); others nothing.
+  (Trampolines lift any player they land on), and so is a player's flight by the kind 4 rows of
+  Land Mine Proximity (39279) and the Crumbling Floor's Knockback (70394) and the kind 12 row of Snow Blast (83902); others nothing.
   Only hostile creatures are pushed or pulled. Where:
   `spell/support_effects.ex` `self_move/4`, `target_move/4`. Status:
   designed (from how the tables use the kinds); kind 1 derived: the client's
@@ -12400,19 +12400,24 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
 - **A teleport within the open world the player is in moves the player in place, behind a
   loading screen, without a world change:** ServerMovementControlRemove, a ServerEntityCommand
   for the player's own unit (state default, move defaults, the facing, the position, none
-  blended), ServerLoadingScreen, ServerMovementControl. The player stays in its zone instance;
-  the zone is told it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it
-  lands on starts disarmed), the other players get the same entity command, the destination is
-  saved. Why: ServerChangeWorld (0x1403b6de0) tears down the world-bound state (the unit,
-  Ability items, pets, action bar shortcuts) and needs a full map entry and ClientEnteredWorld;
-  the Welcome window no longer depends on it (ServerPlayerCreate is sent at login only, below).
-  ServerLoadingScreen (handler 0x14043e580) shows the
-  loading screen for the current world, at least 1000 ms, without that teardown; NexusForever
-  has the message and never sends it, and re-adds the player instead. That retail used it for
-  in-world teleports is our reading of the client (nothing else would need it). Applies to
-  Recall, `!teleport` in the same world, `!stuck`, the Holo-Crypt, the Eldan Teleporters, the
-  taxi's teleport fallback and spell teleports. Where: `BezgelorProtocol.Teleport.in_world?/2`,
-  `relocate/2`. Status: designed (client behaviour read from the binary; to confirm in the client).
+  blended), ServerLoadingScreen (unless the location says `loading_screen: false`),
+  ServerMovementControl and, after that screen, when the location has a rotation (a
+  WorldLocation2 row with the default facing has yaw 0), ServerGameCameraRotation: the camera
+  then looks the way the player faces, as after the loading screens inside the Nursery in a
+  recording (https://www.youtube.com/watch?v=pELeR-F4CAE&t=1594s), 0.2 rad down (our choice).
+  Before, it kept the way it had looked. The player stays in its zone instance; the zone is told
+  it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it lands on starts
+  disarmed), the other players get the same entity command, the destination is saved. Why:
+  ServerChangeWorld (0x1403b6de0) tears down the world-bound state (the unit, Ability items,
+  pets, action bar shortcuts) and needs a full map entry and ClientEnteredWorld; the Welcome
+  window no longer depends on it (ServerPlayerCreate is sent at login only, below).
+  ServerLoadingScreen (handler 0x14043e580) shows the loading screen for the current world, at
+  least 1000 ms, without that teardown; NexusForever has the message and never sends it, and
+  re-adds the player instead. That retail used it for in-world teleports is our reading of the
+  client (nothing else would need it). Applies to Recall, `!teleport` in the same world,
+  `!stuck`, the Eldan Teleporters, the taxi's teleport fallback and spell teleports. Where:
+  `BezgelorProtocol.Teleport.in_world?/2`, `relocate/2`. Status: designed (client behaviour read
+  from the binary; to confirm in the client).
 - **After an in-world teleport the client's movement is ignored until it acknowledges the
   control, at most 5 s.** The client answers ServerMovementControl with 0x0635 carrying its
   ticket (its handler 0x14057a630, the message switch's case at 0x1403ec7c9; NexusForever names it
@@ -12677,6 +12682,31 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   unchanged. Where: `eldan_teleporters.json` (`nursery-tower:in`, `:out`, rule designed), `scripts/nursery_tower_door.ex`,
   `test/bezgelor_world/zone/nursery_tower_test.exs`. Status: reference (the arrival and the walk) / derived (the pods, the
   door, the way back) / designed (the door's 10 minutes). Not tried in a client.
+- **The Crumbling Floor (Blighthaven): it breaks under who steps on it, and the pads of the Nursery join its rooms**
+  (2026-12-25, issue 3265, "The Never-Ending Corruption" 9013). The floor (Creature2 52496, a captured Door on prop
+  3766416) has no activate spell and was never spawned, so the client kept the map's whole floor. A [recording of the
+  live game](https://www.youtube.com/watch?v=pELeR-F4CAE&t=1570s) shows a player without the quest reach the step's
+  marker (WorldLocation2 40798): 0.7 s later the floor breaks up and falls, the player with it; a red telegraph lies
+  on the floor of the hall below and ends 2 s after the arrival, with the player still high above it, who is neither
+  thrown nor knocked down and lands at full health. The telegraph is that of Spell4 70394 "Knockback - Nursery
+  Crumbling Floor" (2 s cast, 30 m, ForcedMove kind 4 of 25 m, knockdown), which the captured Crumbling Floor
+  Knockback Target (59946) casts at who stands under the falling floor. `Scripts.CrumblingFloor` has the target cast
+  it as a player comes, taking nobody more than 30 m above it (the circle's radius: the falling player is some 45 m up
+  as it ends), and opens the floor `break_ms/0` (0.7 s) later. The client flies the throw (`Spell.SupportEffects`,
+  `@thrown_away`), read from its row; no recording shows it. Our choices: the reach of 3 m round the floor's middle
+  (`reach/0`); the cast's height limit of 30 m; that who comes to the open floor falls through with no other cast; and
+  that the floor is whole again 30 s after the last player came (`open_ms/0`, as the Unstable Ground) unless one still
+  stands there: no recording shows it. The step counts in WorldZone 4310, the level below the hall. Its quests name no
+  teleporter and its rooms' exit markers have the default radius, so the generator's rule `quest_direction` left its
+  pads out; the rule `zone_chain` reads them from the directions of 9014 to 9017, which list the rooms from the target
+  outwards, each with the pad to the room before it, and from the rooms' exit markers: ten pairs, from the entrance
+  hall (41219) to the Genesis Chamber (41266). The recording goes through every pad both ways (28:06 to 51:24); which
+  of the six chamber pads leads to which chamber is the directions' reading. Drusera, a designed spawn on the marker,
+  no longer stands on the floor: her calls offer the quest and take it in. The hall's Surface Portal (54034) leads to
+  WorldLocation2 41221, the slab before the Nursery Tower, as recorded (t=3111 s). Where:
+  `scripts/crumbling_floor.ex`, `eldan_teleporters.json`, `objective_teleports.json`,
+  `test/quest/never_ending_corruption_test.exs`. Status: reference (the break, its 0.7 s, the cast, the pads, the way
+  out) / derived (which chamber pad leads where, the throw) / designed (the reach, the cast's height limit, the 30 s).
 - **The Squirg Cave pit in Outbreak Fen (Whitevale) leads into the Squirg Cave; its landing leads out to the rim**
   (2026-12-08, production reports 476, 663, 1850 on "If You Can't Beat Them, Blow Them Up" 5719 and 1853 on "Walking
   on Eggshells" 5723; 5532 and 5536 are the Exile twins). The cave (WorldZone 1283) is a pocket of world 51 600 m from
