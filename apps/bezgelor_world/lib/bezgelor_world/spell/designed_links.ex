@@ -185,6 +185,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
       casts it. Cast on the caster when Bolster executes, if the caster meets that prerequisite
       (`on_finish_if_met/2`: a linked cast's own cast prerequisites are not checked by `Spell.Caster`).
 
+    * Epiphany (Spell4Base 63408, Esper, every tier; issue 2911): its tooltips (769823-769831) say that
+      after 5 s "the thought seed manifests healing the target and up to `$(spell=87963.aoeTc)` allies ...
+      and generating `$(eff=229002.data01rawint)` Psi Point": 229002 is the row of the same 87530, which
+      no row of Epiphany casts. Cast on the caster, as Bolster's, when the seed's heal (63025, one cast for
+      each press) executes; Tier 8's lesser seeds heal with another base (63178) and give none.
+
     * Tier 8 Blade Dance (Spell4 54369, Esper, issue 2911): text 507899 says "On channel end, deal
       an additional tick of damage". "Esper - Blade Dance - T8 Damage" (54385) has the channel's five
       damage rows, its AoE constraints and a cast time of one pulse (500 ms), and no row casts it.
@@ -275,8 +281,9 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     55_309 => [{9, 77_319}]
   }
 
-  # Bolster's Psi Point, by Spell4Base: cast only when the linked spell's own prerequisite holds.
-  @conditional_links %{19_031 => [87_530]}
+  # The Psi Point of Bolster and of Epiphany's heal, by Spell4Base: cast only when the linked spell's own
+  # prerequisite holds.
+  @conditional_links %{19_031 => [87_530], 63_025 => [87_530]}
 
   # Tier 8 Whirlwind's opening hit and pull, by Spell4.
   @cast_links %{48_302 => [53_597]}
