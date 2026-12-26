@@ -158,6 +158,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
           |> then(&(&1 ++ List.duplicate(0, count - length(&1))))
           |> reopen_checklist_followers(quest.state, info.objectives)
           |> reopen_rescue(id, quest.state)
+          |> fill_alternatives(info.objectives)
 
         normalised = %{
           id: id,
@@ -1139,6 +1140,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         end
       end)
 
+    {quest, events} = complete_alternatives(quest, info, events)
     {quest, events} = complete_optional_objectives(quest, info, events)
     {quest, events} = complete_paired_events(quest, info, events)
 
@@ -1187,6 +1189,32 @@ defmodule BezgelorWorld.Quest.QuestLog do
       end)
     else
       true
+    end
+  end
+
+  # One of several steps that stand for each other is done: the others are done with it.
+  defp complete_alternatives(quest, info, events) do
+    filled = fill_alternatives(quest.objectives, info.objectives)
+    done = %{quest | objectives: filled}
+
+    updates =
+      for {o, i} <- Enum.with_index(info.objectives),
+          Enum.at(filled, i) != Enum.at(quest.objectives, i),
+          do: objective_packet(done, o, i)
+
+    {done, events ++ updates}
+  end
+
+  # The progress with every step done that one of its alternatives has done
+  # (`ObjectiveRules.alternatives/1`). Asked on loading a log too: one saved with one agent of
+  # The Emissary (5263) spoken with goes on to Avra, and its tracker shows no open agent.
+  defp fill_alternatives(progress, objectives) do
+    done = for {o, value} <- Enum.zip(objectives, progress), complete?(o, value), do: o.id
+
+    for {o, value} <- Enum.zip(objectives, progress) do
+      if not complete?(o, value) and Enum.any?(ObjectiveRules.alternatives(o.id), &(&1 in done)),
+        do: Info.max_progress(o),
+        else: value
     end
   end
 

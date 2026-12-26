@@ -100,7 +100,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       partial reading: dataBits02-05 are not read, and a row naming a spell that
       is only an aura removes nothing.
     * SpellDispel (53): up to dataBits01 applications of Spell4Base.spellClass
-      dataBits03 (36 BuffDispellable, 38 DebuffDispellable).
+      dataBits03 (36 BuffDispellable, 38 DebuffDispellable). A player's that takes a
+      buff off another unit also gives `{:purge_landed, caster, guid, source}`.
     * CCStateBreak (27): the CC states in the dataBits00 mask.
     * SpellCounter (2): the target's cast stops (`{:interrupt_cast, guid}`).
     * RemoveStealth (84): stealth auras.
@@ -114,7 +115,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   alias BezgelorWorld.Path.Settler
   alias BezgelorWorld.Spell.{CCResilience, InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
   alias BezgelorWorld.Spell.{DesignedLinks, ForcedAction, PersonalSpellModifiers, SpellModification}
-  alias BezgelorWorld.Spell.{ThreatControl, Transfusion}
+  alias BezgelorWorld.Spell.{Auras, ThreatControl, Transfusion}
 
   # Scene states a script puts on its players until it takes them off: the client's own flavor
   # spells for a scripted scene. Hycrest's intro: "Transimulator Synchronization" (57750, the
@@ -167,6 +168,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_action_bar_set 0x17
   @effect_forced_action 0x18
   @effect_threat_transfer 0x2F
+  # The one row of "Esper - Pet - Geist - Enrage" (36737): mode 1, 0.75, no duration. The Geist's text prints it.
+  @geist_enrage 85_699
   @effect_aggro_immune 0x4D
   @effect_delay_death 0x79
   @effect_unit_property_conversion 0x91
@@ -267,6 +270,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       when (id in [147_229, 176_991, 179_393] or id in 193_409..193_413 or id in 210_212..210_216) and
              is_integer(duration),
       do: duration > 0 and duration < @endless_duration
+
+  # The Geist's Enrage (36737): the one instant ThreatTransfer row a pet casts at its owner (`run/8`).
+  def handles?(%{effectType: @effect_threat_transfer, id: @geist_enrage, dataBits00: 1}), do: true
 
   def handles?(%{effectType: @effect_forced_action} = effect),
     do: lasting?(effect) and ForcedAction.rule(effect) != nil
@@ -613,6 +619,18 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     end
   end
 
+  # The Geist's Enrage: dataBits01 (a float) of its owner's current threat goes to the pet that casts it, on every
+  # creature (`Creatures.take_threat/5`). Nothing when the caster is not a pet of the target's.
+  defp run(@effect_threat_transfer, %{id: @geist_enrage} = effect, effect_id, t, index, _spell4, caster, acc) do
+    if Map.get(caster, :owner_guid) == t.unit.guid do
+      acc
+      |> listed(t, index, effect, effect_id)
+      |> add_action({:threat, :all, caster.guid, {:take, t.unit.guid, float(effect.dataBits01, 0.0)}})
+    else
+      acc
+    end
+  end
+
   # ThreatTransfer (47) mode 0 (dataBits00): while it lasts, dataBits01 (a float) of the threat
   # its holder generates goes to the aura's caster instead (Engineer Code Red: 25% of the allies'
   # threat to the Engineer). The other modes are creature and pet ones.
@@ -810,13 +828,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     end
   end
 
-  defp run(@effect_spell_dispel, effect, effect_id, t, index, _spell4, _caster, acc) do
+  defp run(@effect_spell_dispel, effect, effect_id, t, index, spell4, caster, acc) do
     class = Map.get(effect, :dataBits03, 0)
     limit = max(Map.get(effect, :dataBits01, 1), 1)
 
     acc
     |> listed(t, index, effect, effect_id)
     |> add_action({:remove_auras, t.unit.guid, {:spell_class, class}, :dispelled, [limit: limit]})
+    |> purge_landed(t.unit, class, spell4, caster)
   end
 
   defp run(@effect_cc_state_break, effect, effect_id, t, index, _spell4, _caster, acc) do
@@ -1141,6 +1160,21 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp add_action({targets, actions, proxies}, action), do: {targets, actions ++ [action], proxies}
+
+  # A player's purge (a dispel of buffs, class 36) of another unit that is under one: its procs on that
+  # spell landing are due (`Spell.Procs` `:purge_landed`). With nothing to take, none are.
+  @buff_dispellable 36
+  defp purge_landed(acc, %{guid: guid} = unit, @buff_dispellable, spell4, %{type: :player, guid: caster})
+       when guid != caster do
+    if Enum.any?(Map.get(unit, :auras) || [], &(Auras.spell_class(&1) == @buff_dispellable)) do
+      source = %{spell4_id: spell4.id, root_spell4_id: spell4.id}
+      add_action(acc, {:purge_landed, caster, guid, source})
+    else
+      acc
+    end
+  end
+
+  defp purge_landed(acc, _unit, _class, _spell4, _caster), do: acc
 
   # The move of a Knockback (16), Pushback (17) or Pull (18) that lands on a creature: the caster
   # casts the spell its CCStateAdditionalData row (`dataBits07`, of the same state) names in

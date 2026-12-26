@@ -3241,6 +3241,99 @@
    "basis": "A recording of the released game, read at 1 to 8 frames a second: Kirsti, Let's Play WildStar [Part 91] - Running to Wilderrun (2015), https://www.youtube.com/watch?v=ARysIPJ9RPw&t=1516 (25:16 to 27:23). Inspecting the Animal Carcass (49616, a cast of 2 s) starts it: \"Holdout starting!\", and the first wave 1.5 s later. The attackers are the creatures of the step's TargetGroup 7141, described \"Q8914\", by their name plates and models. First wave: two Lab Slank Specimens (49610), two more 15 s and two more 30 s after it; second: two Chemically Infused Embryos (49611), one Slank after 15 s and one after 30 s; third, \"BOSS!\": the Failed Experiment (49612), two Slanks about 12 s after it. A wave comes 8.1 and 8.0 s after the last death of the one before. The Failed Experiment's death is the victory: the two Slanks, at 6 and 5.5 thousand of their 8.7 thousand health, are gone with it. The client's PathSoldierEventWave has three rows for each of the three waves, which fits the three groups; a third group of the last wave had not come when it was won, 25.4 s after it began, and is not in this record. The points are the three unnamed WorldLocation2 rows 39484 (north), 39485 (west) and 39486 (east), 18 to 25 m round the marker (39476); who comes from which is read from where they come into view: seen for most, and for the first pair, the Slank of the second wave's second group and the Failed Experiment from where they first stand near the player. The spells are \"Q8914 - Modify Unit Size and Stats 1\" and \"2\" (47658, 47662: 1.3 times the size within 1.2 s, and more); the Failed Experiment grows twice, first between 16.0 and 15.4 thousand of its 22.3 thousand health and then between 7.7 and 7.1 thousand: 70 and 33 % are taken. The ring is Creature2 16585, \"Soldier Holdout Ring - Global Soldier Holdout Unit\"."
   },
   {
+   "objective_id": 13498,
+   "quest_id": 7464,
+   "name": "Stop the Scouts",
+   "start": {
+    "on": "use",
+    "creature_id": 36313
+   },
+   "ring": 16585,
+   "clear_pause_ms": 9800,
+   "points": {
+    "28546": [-22076.73, -964.78, -28394.61],
+    "28548": [-22082.66, -963.53, -28399.52],
+    "28549": [-22071.53, -965.2, -28393.6],
+    "28550": [-22084.27, -964.55, -28395.48]
+   },
+   "waves": [
+    [[36353, 1, "28550"], [36353, 1, "28546"]],
+    [[36360, 1, "28550"], [36353, 1, "28546"]],
+    [[36353, 1, "28550"], [36353, 1, "28546"], [36353, 1, "28548"]],
+    [[36353, 1, "28548"], [36360, 1, "28546"]],
+    {"boss": 36361, "spawns": [[36361, 1, "28549"]]}
+   ],
+   "props": {
+    "creature_id": 36393,
+    "at": [[-22086.9, -964.6, -28394.2], [-22075.4, -965.0, -28393.3]],
+    "turns": [[225, 0, 4], [132, 0, -20]],
+    "stand": 4,
+    "open": 5,
+    "opens_ms": 3000,
+    "shuts_ms": 1000,
+    "gone_ms": 1600
+   },
+   "lines": [
+    {"on": "start", "panel": 329999, "at_ms": 0}
+   ],
+   "field_provenance": {
+    "start": "reference",
+    "waves": "reference",
+    "points": "derived",
+    "clear_pause_ms": "reference",
+    "ring": "derived",
+    "props": "derived",
+    "lines": "reference"
+   },
+   "provenance": "derived",
+   "basis": "A recording of the live game, read at 2 to 10 frames a second: Kaos Sverige, https://www.youtube.com/watch?v=vJ6zW65HGVA&t=24 (2015-01-21, an Exile; 0:24 to 1:42). Before that (0:21 to 0:24) nobody stands on the ground between the alarm and the cliff. Using the Perimeter Alarm (36313, a cast of 1 s) starts it: \"Holdout starting!\" stands in the window within 0.2 s, the story panel says that the alarm reports incoming Dominion scouts (text 329999), and two Chua Drills (36393, \"Q7464 Flavor\") stand north of the alarm within 0.3 s; they open their hatches 3 s after the start. The first wave comes 5.0 s after the start (the event's own time). By their name plates: two Crimson Infiltrators (36353); a Commando (36360) and an Infiltrator; three Infiltrators; an Infiltrator and a Commando; the Crimson Lieutenant (36361) alone, with \"BOSS!\" in the window. The next wave comes 9.5 s, 10.1 s, 10.0 s and 9.7 s after the last kill, the victory with the Lieutenant's death. The drills shut 1 s after that and are gone 0.6 s later. The player's buffs show no Vigor. The attackers appear at four places, WorldLocation2 28546, 28548, 28549 and 28550, rows that no table names: with the recording's camera worked out from the palms and shrubs of the client's map behind them, each name plate lies within 0.3 m of its row. The two drills stand on no row; their places (to about 2 m) and how they are turned and lean are worked out from the same picture and laid beside it in the game client. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
+  },
+  {
+   "objective_id": 13506,
+   "quest_id": 7468,
+   "name": "Stop the Scouts, Dominion",
+   "start": {
+    "on": "use",
+    "creature_id": 36314
+   },
+   "ring": 16585,
+   "clear_pause_ms": 9800,
+   "points": {
+    "28552": [-22491.33, -941.22, -27712.21],
+    "28553": [-22488.27, -941.47, -27724.28],
+    "28554": [-22485.37, -940.97, -27701.98]
+   },
+   "waves": [
+    [[36363, 1, "28552"], [36363, 1, "28553"]],
+    [[36364, 1, "28552"], [36363, 1, "28553"]],
+    [[36363, 1, "28552"], [36363, 1, "28553"], [36363, 1, "28554"]],
+    [[36363, 1, "28554"], [36364, 1, "28553"]],
+    {"boss": 36365, "spawns": [[36365, 1, "28553"]]}
+   ],
+   "props": {
+    "creature_id": 13747,
+    "at": [[-22491.05, -941.28, -27712.31], [-22488.2, -941.47, -27724.19], [-22485.42, -940.96, -27701.93]],
+    "turns": [-72, 237, -36],
+    "open": 0,
+    "opens_ms": 3000,
+    "gone_ms": 1600
+   },
+   "lines": [
+    {"on": "start", "panel": 330000, "at_ms": 0}
+   ],
+   "field_provenance": {
+    "start": "derived",
+    "waves": "guess",
+    "points": "derived",
+    "clear_pause_ms": "guess",
+    "ring": "guess",
+    "props": "guess",
+    "lines": "derived"
+   },
+   "provenance": "guess",
+   "basis": "No recording of it is known: it mirrors its Exile twin (7464, step 13498), whose recording is Kaos Sverige, https://www.youtube.com/watch?v=vJ6zW65HGVA&t=24 (2015-01-21). From the client: the Perimeter Alarm of this side (36314), the first wave's time (5 s) and the most between two (40 s), five waves (its ten PathSoldierEventWave rows number them 0 to 4, twice), its attackers' rows (36363, 36364 and 36365, \"Q7468 Target - Holdout\") and the story panel's text 330000, which has Exile drop pods coming in. Each attacker takes the place of the one of the twin with the same difficulty: a Skirmisher an Infiltrator's, an Infiltrator a Commando's, the Officer the Lieutenant's. Where the twin has two drills there are the drop pods the text names: which unit that was is not known, so it is the Granok NPC Drop Pod (13747), which in the game client falls, opens and stands open as the attackers come; the Megatech Drop Pod of Crimson Isle (31860) has a model the client does not draw there. That they start to fall 3 s after the start, when the twin's drills open, is a guess. They stand at three places west of the alarm that the client marks twice each and no table names, WorldLocation2 28555, 28556 and 28593; the attackers come from 28552, 28553 and 28554, the same three. Who comes from which is a guess, and so are the pause and the ring, taken from the twin."
+  },
+  {
    "objective_id": 12996,
    "quest_id": 7068,
    "name": "Frozen Dinners, Dominion",
@@ -3337,6 +3430,56 @@
    },
    "provenance": "guess",
    "basis": "Three recordings of the live game: GreenyNeko, https://www.youtube.com/watch?v=zbDXfX1LDOo&t=1174 (2018, an Exile), Kaos Sverige, https://www.youtube.com/watch?v=ZkX6_zUPNNc&t=1397 (2015, an Exile) and smiley, https://www.youtube.com/watch?v=cBKy5jQSTUQ&t=1845. The first was read at 2 frames a second. Using the Signal Flare starts it: within half a second the three crates fade in round the flare, \"Incoming!\" stands there with 0:29 on the clock, and three Rime Hide Scroungers (33997, by their name plates) come from three sides; three more in each of the four waves, the next 5 s after the last kill, three times. The third recording's window shows four waves too. The victory comes with the last kill. The Scroungers go for the crates (the first hits a crate 2 to 3 s after it came) until the player hurts them; a hit takes a crate from 32.7k to 31.9k and to 31.2k, a share of 0.023; the 2 s between two hits are a guess, as in the other holdouts. The crates are Creature2 34061, \"stolen supplies - frozen dinners holdout\", at the three WorldLocation2 rows round the flare that no table names (26467, 26468, 26469), where the archive saw them, turned as those rows say. The Scroungers' points are the rows before them, 26464, 26465 and 26466, 21 to 37 m from the flare. The player's buffs show the holdout's Vigor (Spell4 33794) from the use to the victory. The ring is Creature2 16585, as in \"Ravenous Dusk\"."
+  },
+  {
+   "objective_id": 13690,
+   "quest_id": 7488,
+   "name": "Electrical Disturbance",
+   "start": {
+    "on": "use",
+    "creature_id": 36382,
+    "after_ms": 2750
+   },
+   "clear_pause_ms": 10000,
+   "vigor": true,
+   "points": {
+    "28615": [-22770.23, -941.15, -28483.25],
+    "28616": [-22766.07, -941.22, -28483.46],
+    "28617": [-22765.25, -941.22, -28479.19],
+    "28618": [-22769.14, -941.22, -28480.08],
+    "28619": [-22774.15, -941.22, -28480.99],
+    "28620": [-22779.07, -941.22, -28483.8],
+    "28621": [-22777.65, -941.19, -28487.39],
+    "28622": [-22774.64, -941.09, -28484.63]
+   },
+   "waves": [
+    [
+     [36146, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]],
+     [36147, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]]
+    ],
+    [
+     [36146, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]],
+     [36222, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]],
+     [36142, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]]
+    ],
+    [
+     [36148, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]],
+     [36147, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]]
+    ],
+    [
+     [36143, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]],
+     [36147, 1, ["28615", "28616", "28617", "28618", "28619", "28620", "28621", "28622"]]
+    ]
+   ],
+   "field_provenance": {
+    "start": "reference",
+    "waves": "reference",
+    "points": "derived",
+    "clear_pause_ms": "reference",
+    "vigor": "reference"
+   },
+   "provenance": "guess",
+   "basis": "A recording of the live game, read at 2 to 10 frames a second: Kaos Sverige, https://www.youtube.com/watch?v=vJ6zW65HGVA&t=276 (2015-01-21, an Exile; 4:36 to 5:46). Using the World Destroyer Control Panel (36382) does its own step; \"Holdout starting!\" stands in the window 2.75 s later, and the first wave comes 2.8 s after that (the event's 3 s). By their name plates: a Scalper (36146) and a Butcher (36147); a Scalper, a Tank (36222) and a Tick (36142); a Deadshot (36148) and a Butcher; an Exorcist (36143) and a Butcher. They are the station's own Scarhide, with the mark of \"Scarhide Extermination\" (7484), for which each counts. The next wave comes 9.95 s, 10.0 s and 10.1 s after the last kill, the victory with the last kill. The player's buffs show the holdout's Vigor (Spell4 33794) from \"Holdout starting!\" to the victory. No ring shows on the ground, so the record has none; a second recording (illpoet13, https://www.youtube.com/watch?v=XrEiFKCtpe0&t=425, 2014-12-02) shows none either. They come in within 10 m of a player at the foot of the stairs. The points are the eight WorldLocation2 rows there that no table names (28615 to 28622); the Jabbithole archive saw an Exorcist at 28615, a Deadshot at 28618 and a Tank at 28619. Who comes from which is not read from the recording: each comes from any of them."
   }
  ]
 }

@@ -825,22 +825,23 @@
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
-     "match": "@follow_on_kills",
+     "match": "@alternative_steps",
      "ids": [
-      17957,
-      17953
+      7652,
+      7653,
+      7654
      ],
-     "issue": "#2104",
-     "reason": "Designed, not retail evidence (docs/design/designed-values.md, Quests): 'Listen to Deathbringer Kala' of Enemy at the Gates 6373 and 6175 completes with the kill that defeats her (9774 / 9618); here the defeat is her death."
+     "issue": "#2880",
+     "reason": "Derived, not retail evidence (docs/design/designed-values.md, Quests): 'Speak with the Black Hoods Secret Agent' stands three times in The Emissary 5263, once for each of the three quests that open it (preq_flags 1), and each agent takes the player to Avra; speaking with one does the other two."
     },
     {
-     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
-     "match": "@follow_on_units",
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/info.ex",
+     "match": "@unlisted_reputations",
      "ids": [
-      28167
+      6424
      ],
-     "issue": "#2104",
-     "reason": "Designed (docs/design/designed-values.md, Quests): Deathbringer Kala 28167, whose kill is offered once more to the listening step it opens (`@follow_on_kills`)."
+     "issue": "#3312",
+     "reason": "Reference, not a client row (docs/design/designed-values.md, 'The Torine after The Deathbringer's Sword'): the hand-in of The Deathbringer's Sword 6424 gives 32,000 with Faction2 1240, as a recording shows; no table and no reward pane has it."
     },
     {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",

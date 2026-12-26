@@ -111,7 +111,7 @@ defmodule BezgelorWorld.Quest.OpeningDoorsTest do
     assert script_errors(zone) == []
   end
 
-  test "a new run credits a previously collected cube only at its active step and pedestal", %{
+  test "a new run credits a previously collected cube in its room, at its active step", %{
     zone: zone
   } do
     seed(@player, @quest)
@@ -156,8 +156,15 @@ defmodule BezgelorWorld.Quest.OpeningDoorsTest do
           runs[player].objectives
         end
 
-        assert check.(offset(position(marker), 10.0))[objective].status == :active
+        {x, y, z} = position(marker)
+        assert check.({x + 130.0, y, z})[objective].status == :active
+        assert check.({x, y - 40.0, z})[objective].status == :active
         assert check.(position(marker))[next].status == :active
+        # Running past on the floor beside the walkway, and where the last fight before it ends.
+        assert check.({x + 8.0, y - 3.0, z})[next].status == :active
+        assert check.({x + 45.0, y - 1.7, z + 19.0})[next].status == :active
+        # As far as the pad that the second cube lights is from it.
+        assert check.({x + 111.0, y - 3.0, z})[next].status == :active
       end
 
       assert PlayerCache.datacubes(id) == found
