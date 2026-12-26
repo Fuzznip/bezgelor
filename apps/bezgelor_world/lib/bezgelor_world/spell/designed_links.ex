@@ -539,6 +539,8 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25_579 => [{5, 41_385}],
     # The Medic's Collider: 79737 (a hit casts 79729, a stack of Residual Energy; two build an Actuator).
     47_793 => [{5, 79_737}],
+    # The Medic's Dematerialize: 79746 (its purge, 79747, casts 52498, +1 Actuator).
+    25_735 => [{5, 79_746}],
     # The Medic's Quantum Cascade: 79268 (+3% damage dealt while it channels, `while_channeling/1`).
     26_061 => [{9, 79_268}]
   }
@@ -587,6 +589,10 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   prints row 220599 of 83461, which "Crisis Wave - T4" (41385) casts on a Multi-Heal of group 497, the
   wave's own ranks from Tier 4 up. Only a deprecated proxy (79430) casts 41385. It lasts 2 s and the
   wave takes 1.25 s, so it goes on with the press, before the heal it listens for.
+
+  The Medic's Dematerialize from Tier 4 up (issue 2911): "Purging a buff builds 1 Actuator" (text 512951)
+  prints row 124105 of 52498, which "Dematerialize - T4 Proc" (79746) casts when the purge 79747 lands. It
+  lasts 500 ms and answers once in 500 ms, so a press builds one Actuator however many buffs it takes.
 
   The Medic's Quantum Cascade at Tier 8 (issue 2911), text 514901: "grants an Empower while channeling.
   $(spell=79268.cTooltip)". 79268, "Medic - Quantum Cascade - T8 Buff", is three rows on its caster (+3%
