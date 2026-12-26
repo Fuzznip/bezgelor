@@ -151,6 +151,17 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
   with the cage is our reading: the one who takes 4508 in gives 4510 in the same talk (5:49), as only 16814 does
   (GitHub #3443).
 
+  The holograms of RIX in the Wreck of the Novus ("Artificial Mastermind", 7212, Malgrave) have no gate of their own; the
+  client's table keeps conditions on that quest which no client table names, and three recordings of the retail quest
+  (docs/design/designed-values.md, Quests) agree with these readings:
+
+    * 42366, by Security Terminal Alpha: 16560, from "Automated Security" (7211) on until the terminal is shut down. A
+      player on 7211 sees it, one who has neither quest does not.
+    * 42367 and 42368, by Beta and in sector 5: 13626 and 13627, while Beta, or Delta, is the player's current step.
+    * 34774, in sector 4: 29855, until 7212 is achieved. A player with neither quest sees it.
+    * 34791, the Benevolent Servant RIX beside Sheriff Steambolt: 28860, once 7212 is achieved. Before the quest his
+      projector stands there empty (GitHub #3586).
+
   A copy spawned for one player (`only_for`) is not gated: it is shown to that player whatever its creature's gate.
 
   At Thayd's Blue Horizon Museum, each filled Skull or Lens display uses its client gate:
@@ -313,7 +324,13 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
     16_600 => 6956,
     16_814 => 6956,
     16_853 => {:not, 6956},
-    16_594 => {:not, 6956}
+    16_594 => {:not, 6956},
+    # RIX of Artificial Mastermind (7212): his holograms in the wreck, and the reformed one in Shinysand Oasis.
+    42_366 => 16_560,
+    42_367 => 13_626,
+    42_368 => 13_627,
+    34_774 => 29_855,
+    34_791 => 28_860
   }
   # The Primal Life Anomalies of Sylvan Test of Heart (#2396): while the collection (index 1) is the step, or the
   # delivery (index 2) is open after the talk with Yaenna (index 0; the delivery has no sequential flag, so it is

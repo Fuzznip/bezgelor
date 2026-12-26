@@ -310,6 +310,28 @@ Within each area the most gameplay-relevant entries come first.
   `field_rows_at_origin/5`; tests `test/spell/field_position_telegraphs_test.exs`.
   Status: derived (the client's placement); that the server hit there too is
   inferred.
+- **Projected Spirit's line heal stays where the dash began and takes each unit
+  once per cast.** The dash (36233 and its tiers) casts the Multiphase line 36696
+  at the Esper and moves them 25 m in 750 ms (ForcedMove row 77240; our server puts
+  them at the end at once). The line's rows are on the caster (0x1): hidden segments
+  1-6, 6-11, 11-16 and 16-25 m ahead in phases 0 to 3, 200 ms apart, and the drawn
+  lane, 1-25 m, alone in phase 4. Placed again at the Esper they lay past the landing
+  point, and a unit in a segment was taken again by the lane. The rows now keep the
+  place and facing of the cast's start, for the drawn lane too (the Go's
+  InitialPosition), a unit an earlier phase took is not taken again, and the AoE
+  target count (5) is of allies over the whole cast. The Esper is the line's primary
+  target and is healed once, beside the 5. From displayed tier 4 each heal, the
+  Esper's own included, takes 2.5 s off the cooldown (row 228433). Basis: the segments
+  cover the length of the dash, and at 25 m in 750 ms the Esper is about 7, 13 and
+  20 m along as phases 1 to 3 go off, inside each one's segment as measured from the
+  start; the tooltip (text 292646), "restoring ... health to yourself and
+  $(spell=36696.aoeTc) allies"; the tier text (508500), "for each target healed".
+  Where: `spell/caster.ex` `@once_per_cast_lines`, `line_start/3` and
+  `@self_proxy_bases`, `spell/aoe_targets.ex` `limit/4`; tests
+  `test/spell/projected_spirit_test.exs`. Status: derived (the number 5, the Esper's
+  own heal); inferred (the place, that a unit counts once and the 5 over all phases,
+  the Esper's own heal for the cooldown). No retail recording was compared. Open (GitHub
+  #3639): a dash stopped by a wall keeps the whole 25 m, so an ally behind the wall can be healed.
 - **Without a hidden row, rows of identical geometry are one target** (shape,
   parameters, placement and facing): two preview decals (displayFlags 1 and
   2), a placement reticle (0x100) and its decal, duplicated data (Precision
@@ -733,6 +755,17 @@ Within each area the most gameplay-relevant entries come first.
   2026-12-24): Collider's Residual Energy (79729, cap 2) builds its Actuator with the second stack (37343: type 60, at
   least 2; text 575288, "Build 1 Actuator at 2 stacks"), not with a third hit. A deprecated Quantum Cascade counter
   (60094) is the only other such row. Status: designed, not checked in a client.
+- **A Proxy that asks for its own spell's buff counts the one its own cast puts on** (2026-12-25, GitHub #2911: Atomic
+  Spear's fourth tier gained nothing from the first Glance, so five stacks took six). Each Glance casts "Atomic Spear -
+  Fluff" (50150): a 5 s Fluff on the Warrior, and Proxy row 228532, which casts the counter 58556 (cap 5) while its caster
+  prerequisite 37033 holds: Atomic Spear on the bar at that tier, and the Warrior under 50150 (its second slot names 42908
+  with type 0, which asks nothing). Ours: the check counts the 50150 this cast puts on (`Spell.Caster`, `with_own_aura/3`). Basis: text 517878, "Each Glance increases
+  damage dealt by the next Atomic Spear. Stacks 5 times"; the spell's own rows, the Fluff (119199, orderIndex 0) before
+  the Proxy (orderIndex 2); and Discharge's counter (59980), whose Proxy comes before its
+  Fluff (orderIndex 0 and 1) and asks for exactly 3 stacks, so its bonus for "all ticks" needs the same reading. It is the
+  only Proxy row whose caster prerequisite asks for its own spell by id (type 15). Rows that ask not to be under their own
+  spell do so in prerequisiteIdCasterApply or prerequisiteIdTargetApply, whose reading is unchanged. No capture or client
+  function shows the order. Status: derived, not checked in a client.
 - **Each tick of Tier 8 Fissure adds a stack, though the ticks are one cast** (2026-12-24, GitHub #2588: no extra hit).
   Its proxy (60111) runs three phases 250 ms apart. Each puts a 500 ms Fluff on the foe (row 148311, stack group 1363,
   cap 3), and the third deals the extra hit (row 145014) to a foe with at least 2 stacks of 60111 from the Medic
@@ -1196,6 +1229,16 @@ Within each area the most gameplay-relevant entries come first.
   hits land builds one Actuator. Where: `BezgelorWorld.Spell.DesignedLinks` `on_start/1`, as for the Spellslinger's
   passives above. Status: client (spells, proc, amounts, durations), designed (the link and its moment), not checked in a
   client.
+
+- **Dematerialize puts its Tier 4 proc on with each press** (2026-12-25, issue 2911). Text 512951: "Purging a buff builds
+  $(eff=124105.data02rawInt) Actuator", the one row of Spell4 52498 (+1 Actuator on its caster). "Medic - Dematerialize -
+  T4 Proc" (79746, row 210233) casts it on proc trigger 27 of the purge (79747), once in 500 ms, and lasts 500 ms; no
+  Spell4Effects row casts 79746. Ours: a player's own press of Dematerialize casts it on the player, from tier index 5
+  (Tier 4) up, and the trigger is read as "the purge took a buff that can be dispelled (spell class 36) off another
+  unit". So a press builds one Actuator however many buffs it takes from however many foes, and none when there was
+  nothing to purge. No other proc on trigger 27 answers a purge. Where: `BezgelorWorld.Spell.DesignedLinks`
+  `on_start/1`, `Spell.AuraEffects` `purge_landed/5`, `Spell.Procs` `@purge_landed_procs`. Status: client (spells, proc,
+  amount, durations), designed (the link, its moment and the event), not checked in a client.
 
 - **Gate's Tier 4 Swiftness** (2026-12-24, issue 2911). Text 506206: "In addition, grants a Swiftness for
   $(eff=210600.durationMS)s", the one row of "Spellslinger - Gate - Swiftness" (Spell4 79822: 30% movement speed for
@@ -7883,6 +7926,36 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   marker, and its QuestDirection 110 names two places on the same floor: the west wing (WorldLocation2 25459), which
   the server took, and the east wing (25993), with the same monitors and creatures. Both count now.
   `designed_quest_areas.json`. Status: derived, not checked in a client.
+- **Artificial Mastermind (7212): RIX in the Wreck of the Novus** (2026-12-26, #3586, report 3949). The rogue AI of the
+  quest is a hologram that the captures do not have. References, all 2015 and all by one uploader:
+  [a Spellslinger](https://www.youtube.com/watch?v=PsMPumgQ570&t=525),
+  [a Stalker](https://www.youtube.com/watch?v=GaL-XsH934c&t=915) and
+  [a Medic](https://www.youtube.com/watch?v=VFYgmq99D4Y&t=570). Where: `designed_scenery.json`, `Zone.VisibilityGates`
+  `@designed`, `Scripts.ArtificialMastermind`.
+  - *No marker is added for the four steps*: the Stalker's minimap shows none in any step, the quest in the tracker, at
+    each terminal. The steps have no marker of their own in the client's table, only a QuestDirection (269 to 272): in the
+    client (build 16042) neither the minimap nor the wreck's own big map draws one, and a click on the quest in the tracker
+    brings the arrow with the distance. None of the three recordings opens the big map in the wreck.
+  - *Which hologram where (reference)*: one by Alpha (Creature2 42366), one by Beta (42367), one on the plate of sector 5
+    (42368) and one in sector 4 (34774), told apart by their descriptions in the client's table, 42366 and 34774 also by the
+    lines of their GossipSets (840 and 839), which the client says by itself. The places are read off the pictures and
+    compared with the same views in the client, within 1 m; the heights are the floor of the client's geometry.
+  - *Who sees which*: the client's table has conditions on this quest that no client table names. Alpha: 16560 (7211 begun,
+    the terminal not done). Beta and Delta: 13626 and 13627 (their step is the current one). Sector 4: 29855 (7212
+    neither achieved nor completed). The Benevolent Servant RIX in Shinysand Oasis (34791, captured): 28860 (achieved or
+    completed). That each belongs to its unit is our reading; the recordings agree: without 7211 the Stalker meets the
+    one in sector 4 and none by Alpha, the Medic on 7211 meets the one by Alpha, sector 5 is empty at Alpha's step, and
+    the projector in the oasis is empty before the quest. The dead RIX (42100, captured) lies there before the quest too and
+    has no gate.
+  - *Lines (reference: words and order)*: 389760 by Alpha and 389761 by Beta, within 4 m of the terminal (measured, within
+    1 m); 389763, 389767 and 390476 in sector 5, 4.4 s apart (measured, within 0.5 s), from 17 m of the hologram
+    (designed: about where the player has come through the door). That a second approach has it speak again is our
+    choice; by Alpha and Beta no sooner than 15 s after the last line, the cooldown of the GossipSet of 42366 (840). Bubbles without a chat line: no chat is in the pictures (designed, as with other lines of this kind). Three
+    more of its texts (390483, 390487, 390488) are in no recording and are not said.
+  - *Its end (reference)*: 42369 appears as the last step is done, says 440708, falls over by its own action set and is gone
+    10 s later (measured, within 0.3 s). It stands on WorldLocation2 27833, which no client table names and which is where the
+    pictures show it. That only the player who did the step sees it is our choice. Status: reference; the readings and
+    choices named here are derived or designed.
 - **Pell Interrogation (5500): the captive in the cage** (2026-12-25, #3443, report 3812). The quest's giver is a cage
   (Creature2 16838, "Holds Captive Pell"), and the captive in it a unit of its own, 16600, the Thundercall Wind-Runner.
   Reference: [a recording of the retail quest](https://www.youtube.com/watch?v=zleXBuwP5eE&t=343) (2014) and
