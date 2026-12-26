@@ -438,7 +438,13 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
       assert report["problems"] == [], inspect(report)
       assert report["rows"] > 5, inspect(report)
 
-      assert Enum.sort(report["states"]) == ["in-progress", "played-through", "simulated", "untested", "validated"],
+      assert Enum.sort(report["states"]) == [
+               "in-progress",
+               "played-through",
+               "simulated",
+               "untested",
+               "validated"
+             ],
              inspect(report)
     end
   end

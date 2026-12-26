@@ -162,7 +162,9 @@ defmodule BezgelorPortalWeb.DocsHTML do
   def level_chip?(%{label: label}), do: String.match?(label, ~r/\A\d+\z/)
 
   @doc "The state of a milestone's progress in words, for the progress bar's accessible name (no counts)."
-  def status_words(%{progress: %{total: t, validated: v, "played through": pt, simulated: s, "in progress": p}}) do
+  def status_words(%{
+        progress: %{total: t, validated: v, "played through": pt, simulated: s, "in progress": p}
+      }) do
     cond do
       t > 0 and v == t -> "validated"
       t > 0 and v + pt == t -> "played through"
