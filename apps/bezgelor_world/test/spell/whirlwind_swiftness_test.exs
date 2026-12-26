@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Spell.WhirlwindSwiftnessTest do
   end
 
   describe "the channel" do
-    test "every tier puts it on once, with the first pulse, and takes it off with the last" do
+    test "every tier puts it on once, with the press, and takes it off with the last" do
       for tier <- @tiers do
         timed = run(tier)
         assert on(timed) == [0], "Spell4 #{tier}"
@@ -243,17 +243,18 @@ defmodule BezgelorWorld.Spell.WhirlwindSwiftnessTest do
 
   # The channel and everything it schedules, in time order: [{time, action}]. `stop` is `{at, fun}`:
   # what happens to the caster at `at` ms, or (`:launched`) right after the first pulse, before
-  # anything that pulse cast has executed.
+  # the Swiftness its press cast, or anything that pulse cast, has executed.
   defp run(spell4_id, stop \\ nil, unit \\ warrior()) do
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: spell4_id}, unit, 0)
-    [channel] = Map.keys(caster.pending)
+    [channel] = for {id, %{spell4: %{id: ^spell4_id}}} <- caster.pending, do: id
 
     {caster, queue} =
       case stop do
         {:launched, fun} ->
           {caster, pulse} = Caster.execute(caster, channel, unit, 0, world())
           {caster, ended} = fun.(caster, channel, unit, 0)
-          {caster, pulse ++ ended}
+          # (the press's own actions too: they schedule the waiting Swiftness)
+          {caster, actions ++ pulse ++ ended}
 
         {at, fun} ->
           {caster, actions ++ [{:stop, at, fun, channel}]}
