@@ -659,6 +659,17 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  @doc """
+  A creature came back after its death: what was recorded of its last life (`seen`: dead) is dropped, so a fight that
+  starts before the zone has looked at it once alive still fires its `on_enter_combat`.
+  """
+  def creature_respawned(state, guid) do
+    case scripts(state) do
+      %{seen: seen} = s when is_map_key(seen, guid) -> put(state, %{s | seen: Map.delete(seen, guid)})
+      _ -> state
+    end
+  end
+
   @doc "Load the scripts of the units added to a running zone, once all the new units are present."
   def attach_creatures(state, guids, effect) do
     Enum.reduce(guids, state, fn guid, state ->
