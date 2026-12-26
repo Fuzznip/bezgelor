@@ -106,7 +106,8 @@ defmodule BezgelorWorld.Spell.Caster do
       invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
       cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
       cast ends; `{:despawn_field_unit, guid, ms}` removes it after a delay (a proxied cast
-      still to come, or a circle still drawn there)
+      still to come, or a circle still drawn there); `{:move_field_unit, guid, points, speed}` sends it
+      along `points` at `speed` m/s (`BezgelorWorld.Spell.TravellingField`)
     * `{:summon_trap, owner_guid, trap}` - a SummonTrap effect (`BezgelorWorld.Spell.Traps`):
       the zone places the trap unit and casts its spell for the owner when a foe comes near
     * `{:summon_creature, owner_guid, summon}` - a SummonCreature effect (`BezgelorWorld.Spell.Summons`):
@@ -199,6 +200,7 @@ defmodule BezgelorWorld.Spell.Caster do
     Tether,
     Transfusion,
     Traps,
+    TravellingField,
     Unit,
     UnitEffects,
     Vital
@@ -446,6 +448,7 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:single_press) => boolean(),
           optional(:ground_position) => {number(), number(), number()},
           optional(:place_field_unit) => boolean(),
+          optional(:point_ahead) => {float(), float(), float()},
           optional(:origin_unit) => %{
             guid: non_neg_integer(),
             position: {number(), number(), number()}
@@ -517,6 +520,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:spawn_field_unit, FieldUnit.t()}
           | {:despawn_field_unit, non_neg_integer()}
           | {:despawn_field_unit, non_neg_integer(), pos_integer()}
+          | {:move_field_unit, non_neg_integer(), [tuple()], float()}
           | {:summon_trap, non_neg_integer(), map()}
           | {:summon_creature, non_neg_integer(), map()}
           | {:item_used, map()}
@@ -535,6 +539,7 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:units_near_where) => (tuple(), float(), (map() -> boolean()) -> [map()]),
           optional(:nearest_where) => (tuple(), float(), (map() -> boolean()) -> map() | nil),
           optional(:unit) => (non_neg_integer() -> map() | nil),
+          optional(:footing) => (non_neg_integer() -> :ground | :air | :carried | :swimming),
           optional(:random) => (integer(), integer() -> integer()),
           optional(:effect_id) => (-> non_neg_integer())
         }
@@ -632,7 +637,9 @@ defmodule BezgelorWorld.Spell.Caster do
          :ok <- triggered_target_limit(caster, spell4, cast_request, unit, world),
          :ok <- check_cast(caster, spell4, cast_request, unit, now, world) do
       cast_request =
-        Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
+        cast_request
+        |> Map.put(:confirm_cast, confirm_cast?(cast_request, pressed, spell4))
+        |> with_point_ahead(spell4, unit, world)
 
       {caster, cancel_actions} =
         if not user_initiated?(cast_request) and is_integer(Map.get(cast_request, :activate_unit)),
@@ -1591,6 +1598,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # Cancelled or already executed; a field that stands looks at who is in it (`stand_field/8`).
       nil ->
         case Map.get(caster.finishing, cast_id) do
+          %{standing: %{path: _} = field} ->
+            check_travelling(caster, cast_id, field, unit, now, world)
+
           %{standing: %{until: until} = field} when now < until ->
             check_field(caster, cast_id, field, unit, now, world)
 
@@ -1761,6 +1771,75 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {caster, actions ++ [{:to_all, :server_spell_go, go}] ++ proxied}
   end
+
+  # A field that moves (`Spell.TravellingField`, Electro-Drill's drill): its unit sets off along its path and, every
+  # `@field_check_ms`, the units its area has passed over since the last look take its rows, each once. The first
+  # look, where it starts, was the execution's own. Like a standing field it is kept with the `finishing` entry, so
+  # neither the caster's moves nor an interrupt stop it. Its Spell4AoeTargetConstraints count is for the whole cast
+  # (designed, docs/design/designed-values.md).
+  defp send_field(caster, next, cast_id, %{owns_field_unit: true} = cast, targets, telegraphs, params, now, world) do
+    with {distance, ms} = travel <- TravellingField.travel(cast.spell4),
+         [%{yaw: yaw} | _] <- telegraphs,
+         true <- is_map_key(caster.finishing, cast_id) do
+      path = TravellingField.path(travel, cast.ground_position, yaw, Map.get(world, :world_id))
+
+      field = %{
+        cast: cast,
+        telegraphs: telegraphs,
+        params: params,
+        started_at: now,
+        until: now + max(Map.get(cast.spell4, :duration) || 0, ms),
+        path: path,
+        inside: for(t <- targets, in_field?(t), do: t.unit.guid)
+      }
+
+      move = {:move_field_unit, cast.field_unit.guid, Enum.map(path, &elem(&1, 1)), distance / ms * 1000}
+
+      {put_in(caster.finishing[cast_id][:standing], field), [move | next] ++ [{:schedule, @field_check_ms, cast_id}]}
+    else
+      _ -> {caster, next}
+    end
+  end
+
+  defp send_field(caster, next, _cast_id, _cast, _targets, _telegraphs, _params, _now, _world), do: {caster, next}
+
+  defp check_travelling(caster, cast_id, %{cast: cast, inside: struck} = field, unit, now, world) do
+    elapsed = now - field.started_at
+    {passed, ahead} = Enum.split_while(field.path, fn {at, _position} -> at <= elapsed end)
+
+    areas =
+      for {_at, position} <- passed, t <- field.telegraphs, do: moved_area(t, cast.ground_position, position)
+
+    # (no way made since a late look: with no area at all, the spell would take the units round where it set off)
+    {targets, _missed} =
+      if areas == [],
+        do: {[], nil},
+        else: select_targets(Map.put(cast, :spared, struck), unit, areas, world, field.params.phase)
+
+    reached =
+      targets
+      |> Enum.filter(&(in_field?(&1) and &1.unit.guid not in struck))
+      |> Enum.take(field_places(cast.spell4, struck))
+
+    {caster, on} = enter_field(caster, cast_id, field, reached, unit, now, world)
+
+    field = %{field | path: ahead, inside: struck ++ Enum.map(reached, & &1.unit.guid)}
+    caster = put_in(caster.finishing[cast_id][:standing], field)
+
+    {caster, on ++ next_look(ahead, elapsed, cast_id)}
+  end
+
+  # The looks keep to the drill's own time (a late one is not added to the next), and the last is where it stops.
+  defp next_look([], _elapsed, _cast_id), do: []
+
+  defp next_look(ahead, elapsed, cast_id) do
+    {last, _position} = List.last(ahead)
+    at = min((div(elapsed, @field_check_ms) + 1) * @field_check_ms, last)
+    [{:schedule, at - elapsed, cast_id}]
+  end
+
+  defp moved_area(%Telegraph{position: {x, y, z}} = t, {fx, fy, fz}, {tx, ty, tz}),
+    do: %{t | position: {x + tx - fx, y + ty - fy, z + tz - fz}}
 
   # A cast that ends without running to its end (failed, cancelled, interrupted, its
   # creature gone): out of the pending casts, and no longer keeping the cast that
@@ -2484,6 +2563,15 @@ defmodule BezgelorWorld.Spell.Caster do
             caster
           end
 
+        # A line that takes each unit once keeps whom it has cast its spell at (`@once_per_cast_lines`).
+        caster =
+          if once_per_cast_line?(spell4) and not last? do
+            hit = for p <- proxies, do: Map.get(p, :target_id, unit.guid)
+            update_in(caster.pending[cast_id], &Map.update(&1, :reached, hit, fn before -> before ++ hit end))
+          else
+            caster
+          end
+
         effect_actions =
           map_landed(effect_actions, fn
             {:apply_aura, target, aura} ->
@@ -2714,7 +2802,7 @@ defmodule BezgelorWorld.Spell.Caster do
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos: infos,
-            initial_positions: go_initial_positions(unit, cast, aim),
+            initial_positions: go_initial_positions(line_start(unit, spell4, cast), cast, aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
           } |> as_shown(unit, spell4.id))
@@ -2753,6 +2841,11 @@ defmodule BezgelorWorld.Spell.Caster do
         {caster, next} =
           if last?,
             do: stand_field(caster, next, cast_id, cast, targets, telegraphs, params, now),
+            else: {caster, next}
+
+        {caster, next} =
+          if last?,
+            do: send_field(caster, next, cast_id, cast, targets, telegraphs, params, now, world),
             else: {caster, next}
 
         # Queue the capacity proxy before arming the heal that depends on it.
@@ -4864,7 +4957,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp field_unit(spell4, request, {_, _, _} = ground, unit) do
     with true <-
            user_initiated?(request) or Map.get(request, :place_field_unit, false) or
-             laid_field?(spell4, request, unit),
+             laid_field?(spell4, request, unit) or TravellingField.travels?(spell4),
          %{} = field <- FieldUnit.new(spell4, ground, unit) do
       {Map.merge(request, %{target_id: field.guid, field_unit: field}), field, true}
     else
@@ -4889,8 +4982,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # The point a cast is aimed at on the ground: a user-initiated cast's client-given point when its
   # spell is ground-targeted (pulled back within reach), the point a ground cast passed to the
-  # casts it proxies at its caster, and the caster's own position for a field laid there
+  # casts it proxies at its caster, the point ahead of the caster that a trap's spell names
+  # (`with_point_ahead/4`), and the caster's own position for a field laid there
   # (`@fields_at_caster`). nil for every other cast (the caster's position stands).
+  defp ground_position(_spell4, %{point_ahead: {_, _, _} = point}, _unit), do: point
+
   defp ground_position(spell4, %{ground_position: {_, _, _} = point} = request, unit) do
     cond do
       not user_initiated?(request) -> point
@@ -4910,8 +5006,30 @@ defmodule BezgelorWorld.Spell.Caster do
     if user_initiated?(request), do: position, else: nil
   end
 
-  defp ground_position(spell4, request, unit),
-    do: if(laid_field?(spell4, request, unit), do: unit.position, else: nil)
+  # A field that moves sets off from its caster, whether pressed or proxied by its ability; one laid by a proxy
+  # (`laid_field?/3`) stays where the player stands.
+  defp ground_position(spell4, request, %{position: {_, _, _} = position} = unit) do
+    if TravellingField.travels?(spell4) or laid_field?(spell4, request, unit), do: position, else: nil
+  end
+
+  defp ground_position(_spell4, _request, _unit), do: nil
+
+  # A player's press of a spell that places its trap ahead of the caster (Rejuvenator, `Traps.point_ahead/4`): the
+  # client sends no point for it, so the server takes the one the spell's rows give.
+  defp with_point_ahead(request, spell4, %{type: :player} = unit, world) do
+    world = world || %{}
+    footing = Map.get(world, :footing, fn _guid -> :ground end)
+
+    with true <- user_initiated?(request),
+         true <- Traps.placed_ahead?(spell4),
+         {_, _, _} = point <- Traps.point_ahead(spell4, unit, Map.get(world, :world_id), footing.(unit.guid)) do
+      Map.put(request, :point_ahead, point)
+    else
+      _ -> request
+    end
+  end
+
+  defp with_point_ahead(request, _spell4, _unit, _world), do: request
 
   # The field a player's ability proxies and leaves behind where the player stands at that moment: "Medic -
   # Restrictor - Field" (Spell4Base 22866, positional unit 16623, its telegraph 1659 at the field's position), which
@@ -5497,6 +5615,7 @@ defmodule BezgelorWorld.Spell.Caster do
               fn candidate ->
                 candidate.guid != unit.guid and not FieldUnit.field_unit?(candidate) and
                   candidate.guid not in Map.get(cast, :spared, []) and
+                  candidate.guid not in Map.get(cast, :reached, []) and
                   within_height?(cast, t, candidate) and
                   Telegraph.inside?(
                     t,
@@ -5662,6 +5781,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # spell's hit reactions on the caster (`target_info_flags/3`).
     caster_target =
       if Map.get(cast, :target_id) == unit.guid and
+           unit.guid not in Map.get(cast, :reached, []) and
            Bitwise.band(caster_flags, @target_primary) == 0,
          do: Map.put(target(Bitwise.bor(caster_flags, @target_primary), unit), :self_named, true),
          else: target(caster_flags, unit)
@@ -7294,15 +7414,37 @@ defmodule BezgelorWorld.Spell.Caster do
   # the caster put on itself, with the one this execution adds, as `with_own_stack/4` does on a target.
   # Two rows ask so: Collider's Residual Energy (79729, row 210176: at least 2 stacks -> 79730, the
   # Actuator; GitHub #1874) and a deprecated Quantum Cascade counter (60094, row 208408). Any other is
-  # checked with `other` as the other unit.
+  # checked with `other` as the other unit, the caster under the auras this execution puts on it
+  # (`with_own_aura/3`).
   defp proxy_caster_holds?(effect, spell4, caster_unit, other) do
     id = Map.get(effect, :dataBits06, 0)
 
     if counts_own_stacks?(id, Map.get(spell4, :id)) do
       Prerequisite.met?(id, with_own_stack(id, caster_unit, spell4, caster_unit), caster_unit)
     else
-      Prerequisite.met?(id, caster_unit, other)
+      Prerequisite.met?(id, with_own_aura(id, caster_unit, spell4), other)
     end
+  end
+
+  # A Proxy row whose caster prerequisite asks that the caster is under the row's own spell (type 15) counts
+  # the aura this execution puts on it, as `with_own_stack/4` counts the stack. One row asks so:
+  # the Warrior's "Atomic Spear - Fluff" (50150, row 228532), cast by each Glance. It puts itself on for 5 s
+  # (row 119199, orderIndex 0) and then (orderIndex 2) proxies the counter 58556 under 37033, which asks for
+  # 50150; read before that aura, the first Glance gave no stack ("Each Glance increases damage dealt by the
+  # next Atomic Spear", text 517878; GitHub #2911).
+  defp with_own_aura(id, caster_unit, %{id: spell4_id}) do
+    if Prerequisite.asks_under_spell?(id, spell4_id) and puts_on_caster?(spell4_id),
+      do: Map.update(caster_unit, :auras, [spell4_id], &[spell4_id | &1 || []]),
+      else: caster_unit
+  end
+
+  defp with_own_aura(_id, caster_unit, _spell4), do: caster_unit
+
+  defp puts_on_caster?(spell4_id) do
+    Enum.any?(Store.get_spell4_effects(spell4_id), fn row ->
+      (Map.get(row, :durationTime) || 0) > 0 and (Map.get(row, :delayTime) || 0) == 0 and
+        Bitwise.band(Map.get(row, :targetFlags) || 0, @target_caster) != 0
+    end)
   end
 
   defp counts_own_stacks?(id, spell4_id) when is_integer(id) and id > 0 do
@@ -7850,7 +7992,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster-aimed row 179953 casts "Restrictor - T8" (70663), whose one row (179829, aimed at the
   # primary target) is the Deflect the tier text grants the Medic ("Grants a Defense for 4s.
   # Defense: Increases Deflect Chance by ...", Spell4 60010's LAS tier text).
-  @self_proxy_bases [28_614, 22_861]
+  # And Projected Spirit's (21812, GitHub #2911): its row casts the line heal (`@once_per_cast_lines`) at the
+  # Esper, and the line's own row, aimed at its primary target and its area, is the heal "to yourself".
+  @self_proxy_bases [28_614, 22_861, 21_812]
 
   defp self_proxy?(%{targetFlags: @target_caster}, _target, %{type: :player}, %{
          base_spell_id: base
@@ -9627,7 +9771,10 @@ defmodule BezgelorWorld.Spell.Caster do
     # The caster's own hit radius comes off a cone's start and goes onto its radius
     # (NexusForever Telegraph.casterHitRadius): a unit against the caster's body is in the cone.
     opts = [caster_hit_radius: Map.get(unit, :hit_radius) || 0.0]
-    at_point? = target_position != nil and Store.spell4_target_type(spell4) == @target_type_ground_spell
+    # (and the field row of a trap placed ahead of its caster: `Traps.placed_ahead?/1`)
+    at_point? =
+      target_position != nil and
+        (Store.spell4_target_type(spell4) == @target_type_ground_spell or Traps.placed_ahead?(spell4))
 
     spell4.id
     |> Store.get_spell4_telegraphs()
@@ -9769,16 +9916,42 @@ defmodule BezgelorWorld.Spell.Caster do
   # caster in the first of them: placed at the caster again, the other three lay past the landing point.
   # Rows on the caster (0x1) or on a target (0x2) are placed at each execution, as before.
   defp field_rows_at_origin(telegraphs, spell4, %{kind: :multiphase, field_origin: %{} = origin}, unit, placement) do
-    began = Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+    began = placed_at(unit, origin)
 
     telegraphs
     |> Enum.zip(telegraphs(spell4, began, placement))
     |> Enum.map(fn {now, at_origin} ->
-      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field, do: at_origin, else: now
+      if Map.get(now.telegraph_damage, :targetTypeFlags) == @telegraph_at_field or once_per_cast_line?(spell4),
+        do: at_origin,
+        else: now
     end)
   end
 
   defp field_rows_at_origin(telegraphs, _spell4, _cast, _unit, _placement), do: telegraphs
+
+  defp placed_at(unit, origin), do: Map.merge(unit, %{position: origin.position, rotation: {origin.yaw, 0.0, 0.0}})
+
+  # The caster as a Go's InitialPositions name it. The client draws the lane of a line that stays where the dash
+  # began (`@once_per_cast_lines`) at that position: its drawn row 1304 has telegraphDamageFlags 0x1000 without
+  # 0x4000 (see `initial_position/1`), and by the first Go the dash has put the unit at its landing point.
+  defp line_start(unit, spell4, %{field_origin: %{} = origin}),
+    do: if(once_per_cast_line?(spell4), do: placed_at(unit, origin), else: unit)
+
+  defp line_start(unit, _spell4, _cast), do: unit
+
+  # Projected Spirit's line heal (Spell4Base 22180: 36696 and its tiers), "Dash forward, restoring ... health to
+  # yourself and $(spell=36696.aoeTc) allies" (GitHub #2911). The ability casts it as it moves the Esper 25 m, and it
+  # runs along the dash: phases 0 to 3 have the hidden segments 1-6, 6-11, 11-16 and 16-25 m ahead, 200 ms apart, and
+  # phase 4 has only the drawn lane, 1-25 m, over all of them. Placed at the Esper again in each phase, as rows on the
+  # caster (targetTypeFlags 0x1) are, they lay past the landing point and nobody on the way was healed; and a unit in
+  # a segment was healed again by the lane. So its rows stay where the dash began, and one cast takes a unit once and
+  # at most its AoE target count of allies in all (`:reached`, `AoeTargets.limit/4`). No other live player spell has
+  # a Multiphase line on its caster that is cast with a dash. (Its Proxy row casts at three units a phase, `proxy_limit/1`;
+  # who is left over in a segment is taken by the lane.)
+  @once_per_cast_lines [22_180]
+
+  defp once_per_cast_line?(%{base_spell_id: base}), do: base in @once_per_cast_lines
+  defp once_per_cast_line?(_spell4), do: false
 
   # A Subdue (CCState 24) keeps the point its cast chose for the dropped weapon (Zone.SubdueHooks).
   defp with_subdue_at(%{cc_state: 24} = aura, {_, _, _} = at), do: Map.put(aura, :subdue_at, at)

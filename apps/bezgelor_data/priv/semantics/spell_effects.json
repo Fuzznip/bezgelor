@@ -1985,16 +1985,29 @@
         }
       ],
       "consumers": [
-        "BezgelorWorld.Spell.SupportEffects (ForcedMove)"
+        "BezgelorWorld.Spell.SupportEffects (ForcedMove)",
+        "BezgelorWorld.Spell.TravellingField"
       ],
       "tests": [
+        "apps/bezgelor_world/test/spell/electro_drill_zone_test.exs",
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs",
         "apps/bezgelor_world/test/spell/forced_move_blink_test.exs",
         "apps/bezgelor_world/test/spell/whirlwind_pull_test.exs",
-        "apps/bezgelor_world/test/spell/late_root_pull_test.exs"
+        "apps/bezgelor_world/test/spell/late_root_pull_test.exs",
+        "apps/bezgelor_world/test/spell/portable_black_hole_test.exs"
       ],
       "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@thrown_away",
+          "ids": [
+            39279,
+            70394
+          ],
+          "issue": "#3265",
+          "reason": "The kind 4 rows of Land Mine Proximity (39279) and the Crumbling Floor's Knockback (70394) are flown by the player's client; a recording shows the first, the second is read from its name and row. No column read so far tells them from the other kind 4 rows"
+        },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
           "match": "@ahead_pulls",
@@ -2004,6 +2017,15 @@
           ],
           "issue": "#2911",
           "reason": "Tier 8 Whirlwind's pull (53596) and Collapse's (72356) are kind 3 rows on their target. Texts 516891 and 320951 give the direction toward the caster. The other kind 3 pulls (the Generic Pulls) have no reading yet; a rule for kind 3 on a target would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
+          "match": "@pulls_to_primary",
+          "ids": [
+            88035
+          ],
+          "issue": "#2911",
+          "reason": "Portable Black Hole's Large Pull is a kind 9 row, and kind 9 brings a unit to the caster. Text 767162 says the hole pulls, and the hole is at the foe the pull is cast at. No column read so far tells a pull to the cast's primary target from one to the caster; a rule that does would replace the list"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex",
@@ -2024,6 +2046,15 @@
           ],
           "issue": "#3491",
           "reason": "Gizmo's Torso, Leg and Arm, the units the Grapply Hook brings; its cast group names none, and nothing else it is cast at may move"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/travelling_field.ex",
+          "match": "@bases",
+          "ids": [
+            63032
+          ],
+          "issue": "#2911",
+          "reason": "Electro-Drill - Aura (Spell4Base 63032) moves its own positional unit: a kind 3 row aimed at the primary target, 30 m in 4000 ms (230309), with the damage area on that unit. Other Aura spells with a positional unit are not shown to travel; a rule for kind 3 on a spell's own positional unit would replace the list"
         }
       ],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
@@ -4447,6 +4478,9 @@
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@heal_landed_amps",
          "ids": [41593, 57073, 58910, 58946, 58965, 60677], "issue": "#2590",
          "reason": "Proc trigger 27 is read on a direct heal or shield heal for the AMPs whose rows name heals only."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@purge_landed_procs",
+         "ids": [79746], "issue": "#2911",
+         "reason": "Proc trigger 27 is read on a purge that took a buff for Dematerialize's Tier 4 proc, \"Purging a buff builds 1 Actuator\" (text 512951), whose row names the purge (79747)."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@damage_type_amps",
          "ids": [57178, 43211, 56609, 58962, 59148], "issue": "#2590",
          "reason": "Proc triggers 229 to 234 (dealt or took physical, technology or magic damage) are read for the five AMPs whose tooltips name the type."},
@@ -4481,8 +4515,11 @@
          "ids": [98635, 98755, 136686, 137100, 222259, 222261, 222263, 222265, 222267], "issue": "#2590",
          "reason": "The Engineer's AMPs that act between 30 and 70 Volatility and Volatile Injection's Empower from tier 4 (#2911), on trigger 87, each under prerequisite 38897; a buff already on is not cast again."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@self_proxy_bases",
-         "ids": [28614, 22861, 179953, 70663], "issue": "#2588",
-         "reason": "Personal Defense Unit and Restrictor (Tier 8 row 179953 casting 70663) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
+         "ids": [28614, 22861, 179953, 70663, 21812], "issue": "#2588",
+         "reason": "Personal Defense Unit, Restrictor (Tier 8 row 179953 casting 70663) and Projected Spirit (21812, #2911) have caster-aimed proxies whose children aim at the primary target; for these bases the caster is passed on as that target."},
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@once_per_cast_lines",
+         "ids": [22180], "issue": "#2911",
+         "reason": "Projected Spirit's line heal (36696 and its tiers) stays where the dash began, and one cast takes the Esper and each ally once, at most its 5 allies in all (text 292646, \"restoring ... health to yourself and\" its AoE target count of allies); no other live player spell has a Multiphase line on its caster cast with a dash."},
         {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@laid_fields",
          "ids": [22866], "issue": "#2911",
          "reason": "Restrictor's field (38287 and its ranks) is laid where the Medic stood before the blink, and its periodic Proxy row casts the Snare at the foes in it at each tick (text 306769, \"leave behind a field\"); other spells with a periodic Proxy are not shown to be fields laid this way."},
@@ -6588,13 +6625,15 @@
           41385,
           47793,
           79737,
+          25735,
+          79746,
           26061,
           79268,
           19778,
           79695
          ],
           "issue": "#2911",
-          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider and Quantum Cascade put on the Tier 4 and Tier 8 passives, and Whirlwind at every tier the Swiftness, that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
+          "reason": "Arcane Missiles, Rapid Fire, True Shot, Meditate, Crisis Wave, Collider, Dematerialize and Quantum Cascade put on the Tier 4 and Tier 8 passives, and Whirlwind at every tier the Swiftness, that no client row of theirs casts; a rule would need the client's link from an ability's tier to its passive"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
@@ -19320,6 +19359,7 @@
       "apps/bezgelor_world/lib/bezgelor_world/spell/interrupt_armor.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/effect_coverage.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+      "apps/bezgelor_world/lib/bezgelor_world/spell/travelling_field.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/cast_method.ex",
       "apps/bezgelor_world/lib/bezgelor_world/zone/pets.ex",
