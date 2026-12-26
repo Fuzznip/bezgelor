@@ -4317,7 +4317,7 @@ Within each area the most gameplay-relevant entries come first.
   directions and taken only where the terrain is there and not steep (at most 0.85 m up or down per metre, 3 m in
   all); without terrain data it does not walk. It stands 2 s, then digs in: Stand, `/sleep` (StandState 2, Emotes 32,
   whose way in from Default_Stand is Special_Burrow_Down, 6.7 s), then the pose again. A Whimthorn (`walk_m` [0, 0],
-  no way down) lies until disturbed. A fight brings it up (the combat stance is Stand); after a fight or a respawn it
+  no way down) lies until disturbed, and so do the Rockslide Boulderbacks and Frostburn Gronyx of the Nursery. A fight brings it up (the combat stance is Stand); after a fight or a respawn it
   stands `settle_ms` (2-3 s) and lies down where it is. Not a scripted unit without the `ambient_emotes` flag, a busy unit, one under incapacitating crowd
   control, a patrolling spawn, a world object or a quest scene's. Basis: retail recordings (the pose; that Shoveljaws
   walk a few metres now and then); the Emotes, ModelSequenceTransition and model tables (which pose and clips); the
@@ -11827,6 +11827,60 @@ Illium moved nobody, and nothing stood in the Enigma Chamber.
   places them), the glowing pattern itself (59856, 59871), and Avra Darkos (59986) and Axis Pheydra (59987), who wait by
   the teleporters. Status: not done.
 
+## The Nursery of Blighthaven (quests 9014, 9015 and 9016)
+
+Sources: the client's tables, the sightings of the Jabbithole archive (Datacube), and a recording of the live game
+(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and held none of the three.
+
+- **Who stands in the element chambers** (Braving the Elements 9016). The archive's users saw every kind the six steps count
+  in its chamber. How many stand where is read off the recording's minimap, which has a dot for each unit; the place is the
+  square metre with the most sightings in that spot, the height the client's floor. Paradox and Grove stand on points of
+  their own (WorldLocation2 46060 and 46059). The Essences of Primal Logic and Water do not move: one stands on each
+  square metre with a sighting. Checked on the captured units: the minimap's dots lie 1 to 3 m from them.
+  Where: `SIGHTED_ROOM_UNITS` and `OWN_POINTS` of `tools/designed_spawns/generate.py`. Status: reference (the two points:
+  derived).
+- **The corrupted Pell** (Misery Loves Company 9015) stand by the same rule in the Transfusion Chamber (8, as many for each
+  sighting as in the Checkpoint, where the captures are fullest) and in the rooms at the ends of the chambers (3 to 6, as the
+  minimap shows), and five more in the Observation Rooms (our count). The Corrupted Eyebit (51945) is on no recording and in
+  no sighting, and is left out. Status: reference; the 13 units of the two
+  counts named here: guess.
+- **One With the Elements** (58628) is worn inside the Nursery (WorldZone 4310) by who has achieved or completed 9016, whenever
+  they did. Basis: the recording, the spell's own persistence (Prerequisite 30651) and Prerequisite 23844. Status: reference.
+- **One With Fire, Water, Earth, Air, Life and Logic** (72079 to 72084) come with the fiftieth essence of the element, while the
+  quest is under way. Basis: their description ("Q9016/Q9017 Elemental Buff"); no recording shows it. Status: derived.
+- **The Rockslide Boulderbacks and Frostburn Gronyx lie dug in** until somebody comes near (`creature_rest_cycles.json`): the
+  recording at 45:38 and 46:35, seen the same in the client. Status: reference.
+- **What a kill and an essence give.** A kill leaves the general draw (`Quest.KillDrops`: 1 to 5 of the 50, 3.25 on average), an Essence of Primal
+  Fire, Logic or Water gives 1. No recording and no page names the amounts. Status: guess.
+- **Life Drain** (57668) and **Dig** (57670) stand on an action bar (ActionBarShortcutSet 487 and 488, shown by 57667 and 57669) in
+  the Chamber of Primal Life and of Primal Earth while its step is open. Basis: the spells' tags and tooltips. Life Drain
+  gives the essences of one kill of its target. A dig brings up one Excavated Primal Geode (67434) 2 m away, which attacks
+  the digger, leaves essences as any kill does, and goes after a minute if nobody fights it: the archive has that
+  creature all over the chamber, where the others stand in groups. Status: the bars derived; what the two give is a guess.
+- **The lava burns.** The captured Fire Burn units (62372, 62374) cast their burn (72134) every 500 ms at the players within 8 or
+  15 m of them and 3 m of their height, as their auras (72103, 72113) say. Who has One With Fire or One With the Elements is
+  spared (Prerequisite 30688); where circles overlap one unit burns. It is meant to hurt: 5 times the unit's Assault Power,
+  about 4,400 before mitigation (the row of 72134; 3,970 for a level 50 character without gear). The same units lie in the lava of the Terrorformer of Depravity, and burn there too, among them where
+  some targets of Fragmentation (9914) stand. A player who is still arriving does not burn yet, as with the other
+  hazards. Status: derived.
+- **A protection is looked at again 1.5 s after it was given**, so that a change of zone meanwhile does not leave it on. Our
+  choice.
+- **The protection in the Chamber of Primal Fire goes by the quest as well as by the buff.** The terrain map has a zone outside
+  the Nursery (4152) over the chamber's north, 430 m higher, and the server may put the player there while they are in the chamber: the
+  buffs then go off until the zone is the chamber's again. The lava of this chamber (the units within 88 m of its middle,
+  the radius of WorldLocation2 41257) therefore spares who has done 9016 or holds the fifty essences of fire, with the buff or
+  without. Where: `PrimalElements.fireproof?/2`. Status: derived.
+- **The holographic recordings** (From Genesis to Revelations 9014). Each panel shows one of the client's texts (LocalizedText
+  499801, 499818, 499819, 499836, 499837). Four play a scene as the recording has it: the first line 5 s after the use, the
+  next ones 6 s apart, the figures gone 10 s after the last, all to half a second. Meanwhile the panel is in use for the
+  players within 150 m of it at the start (the rooms); who uses it all the same gets its text and starts no second scene. **Our choice**: the text goes to
+  the player who used the panel, and stays 5 s. Where: `scripts/holographic_recordings.ex`. Status: reference.
+- **The fifth panel** stands on its marker (WorldLocation2 41455), bound to the map's own panel there, as the captured four are.
+  Status: derived.
+- **The damaged recording** (#16) is the cinematic GC105, rebuilt from its two models: takes at 0, 5.933 and 6.167 s of 11.667 s.
+  The fades are the recording's. Its origin, WorldLocation2 47192, is derived. Where: `cinematic/drusera_recording.ex`.
+  Status: designed after a recording.
+
 ## Drusera and the Genesis Key (quests 10498 and 10499)
 
 Drusera calls every level 50 player to five quests that end with the Genesis Key worn and a Prime dungeon done (Just the
@@ -12189,7 +12243,8 @@ messages; everything below is ours.
   Which creature belongs to which objective is in no table: `specimen_survey_objectives.json` lists it per mission,
   read from the objectives' texts and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168,
   guess). Designed: in some missions only some of the objectives or bits have a unit in the mission's own episode
-  (surveys 3119 and 3168, checklist 3122; until "Scan targets the capture lacks" below, nine more); such a mission is
+  (survey 3119, checklist 3122; until "Scan targets the capture lacks" below, nine more, and the survey 3168 until the
+  Nursery's Air creatures stood); such a mission is
   complete once every bit that a unit there holds is set. Where: `path/scientist.ex`, `path/missions.ex`,
   `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived from the client; designed (missions with too few
   units in their episode); guess (the creatures of "The Elements of Creation").

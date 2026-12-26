@@ -77,7 +77,8 @@ defmodule BezgelorWorld.Script do
   Map (NF IMapScript, IInstancedMapScript, IContentMapScript, IContentPvpMapScript):
   `on_add_to_map(entity, ctx)` (players, and creatures spawned by scripts),
   `on_remove_from_map(entity, ctx)`, `on_enter_zone(player, world_zone_id, ctx)`
-  (NF IWorldEntityScript.OnEnterZone), `on_cinematic_end(player_guid, cinematic, ctx)` (the
+  (NF IWorldEntityScript.OnEnterZone), `on_wake(player, ctx)` (a dead player is alive again: what a script gave them
+  while they were dead did not land; not in NF), `on_cinematic_end(player_guid, cinematic, ctx)` (the
   client reported the player's cinematic `cinematic` Ended; not in NF),
   `on_exit_portal(player_guid, creature_id, ctx)` (the player uses an exit portal of the instance; a script that
   answers with actions keeps them in and lets them out itself with `{:leave_instance, player}`, after a cinematic
@@ -210,6 +211,7 @@ defmodule BezgelorWorld.Script do
   @callback on_creature_spell(entity(), non_neg_integer(), [non_neg_integer()], Context.t()) ::
               result()
 
+  @callback on_wake(entity(), Context.t()) :: result()
   @callback on_login(entity(), Context.t()) :: result()
   @callback on_logout(entity(), Context.t()) :: result()
   @callback on_death(entity(), non_neg_integer() | nil, Context.t()) :: result()
@@ -286,6 +288,7 @@ defmodule BezgelorWorld.Script do
                       on_cast_completed: 3,
                       on_interrupted: 2,
                       on_creature_spell: 4,
+                      on_wake: 2,
                       on_login: 2,
                       on_logout: 2,
                       on_death: 3,
