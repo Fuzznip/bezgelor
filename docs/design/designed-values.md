@@ -7952,6 +7952,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     the eight: guess.
   - If who used the panel is dead, gone or off the quest when the 2.75 s are over, it starts by the rule above for the next
     player on the step: designed.
+  - Where: `designed_quest_holdouts.json`, `Scripts.QuestHoldouts`. Status: guess (which of the points each attacker comes
+    from), designed (who starts it when the user is gone), the rest from the client and the recording.
 - **The Surge Beacons of Electrical Disturbance (2026-12-26, #3592).** On each overlook stands a mound of earth, the unit
   that is used (36371, 36373), at the step's marker. The beacon (36379) comes down as it is used, with its impact and
   the effects of its Creature2ActionSet 3428: the same recording, 3:02 and 3:30 (reference). Designed: a beacon is seen by its player
@@ -7959,7 +7961,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   comes back to the zone. Where: `Scripts.SurgeBeacons`. The control panel (36382) sits on its stand (36580) at WorldLocation2
   28612, turned as that row says (derived); the archive has the panel's height and not the stand.
   The way up to both overlooks is the rock itself: two recordings show players ride up it, and the client has no lift among
-  the quest's units and no spline that climbs to either overlook.
+  the quest's units and no spline that climbs to either overlook. Status: designed (who sees a beacon and how
+  long it stands), the rest from the client and the recordings.
 - **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
   its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
   until then.
