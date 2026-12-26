@@ -293,6 +293,13 @@ defmodule BezgelorWorld.Zone.Pets do
                     |> Map.put(:pet_attack_interval, attack_interval(attack))
                 end
 
+              # A pace that is the summon's, whichever attack the pet swings.
+              c =
+                case summon_interval(spell4_id) do
+                  nil -> c
+                  interval -> Map.put(c, :pet_attack_interval, interval)
+                end
+
               # A bot whose swing also restores its owner's shield (`pet_owner_heal/1`).
               c =
                 case pet_owner_heal(spell4_id) do
@@ -536,10 +543,23 @@ defmodule BezgelorWorld.Zone.Pets do
   @doc """
   The time (ms) between two of a pet's attacks with `attack`, read from a tooltip
   (`@attack_intervals`); nil for the pets not listed there, which keep the creatures' pace
-  (`CreatureCombat`, at least 2.5 s).
+  (`CreatureCombat`, at least 2.5 s) unless their summon has one (`summon_interval/1`).
   """
   @spec attack_interval(non_neg_integer()) :: pos_integer() | nil
   def attack_interval(attack), do: Map.get(@attack_intervals, attack)
+
+  # The Geist, by the tooltips of all its tiers (texts 291623, 490557 to 490564): "every 2.25s".
+  @geist_attack_ms 2_250
+
+  @doc """
+  The time (ms) between two attacks of the pet of a summoning spell, where the tooltip gives it for the
+  summon: the Esper's Geist, of any tier. nil for the others, whose attack may have a time of its own
+  (`attack_interval/1`).
+  """
+  @spec summon_interval(non_neg_integer()) :: pos_integer() | nil
+  def summon_interval(summon_spell4_id) do
+    if AbilityPackets.spell4_base(summon_spell4_id) == @geist_base, do: @geist_attack_ms
+  end
 
   # Spell4Base ids of the Stalker's Clone (23337) and of its pet's own spells: "Stalker - Clone Pet -
   # Slash - Base", "Stalker Clone Pet - Precision Strike" and "Stalker Clone Pet - Pounce w/ Snare".

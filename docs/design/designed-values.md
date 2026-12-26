@@ -2806,6 +2806,11 @@ Within each area the most gameplay-relevant entries come first.
   for the others: it is 1500 for the Artillerybot and the Diminisherbot, whose attack has a 0.5 s cast,
   and 3000 for the Repairbot, whose attack has the same cast. Where: `zone/pets.ex`
   `@attack_intervals`. Status: derived; not checked in a client.
+- **The Esper's Geist attacks every 2.25 s** (#2911), at every tier: its tooltips (texts 291623 and 490557 to
+  490564) say "magic damage every 2.25s". Before, the creatures' minimum attack interval held it at 2.5 s. The time
+  goes with its summon (Spell4Base 21743), not with the spell it swings, and the first strike comes as soon as it
+  reaches its target, so a Geist with a target in reach all its 15 s strikes 7 times. Where: `zone/pets.ex`
+  `summon_interval/1`. Status: derived; not checked in a client.
 - **A pet casts with its owner's power:** its unit for its own casts takes the owner's unit
   properties over its own (`Zone.Pets.with_owner_power/2`), so a pet's hit is what the summoning
   ability's tooltip prints, which the client computes with the player as the caster. Basis: the
@@ -3919,7 +3924,7 @@ Within each area the most gameplay-relevant entries come first.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
   "#2" is found by description). Basis: at the auto-attack's 1.5 s global
   cooldown, swings went missing in the client (2026-10-10 test). A pet listed
-  in `Zone.Pets` `@attack_intervals` keeps its tooltip's time instead. Where:
+  in `Zone.Pets` `@attack_intervals`, and the Esper's Geist, keep their tooltip's time instead. Where:
   `@min_attack_interval`. Status: designed.
 - **Fallbacks when a creature has no auto-attack spell data:** reach 5.0
   units, interval 2000 ms, run speed 7.0. Where: `@default_attack_interval`,
