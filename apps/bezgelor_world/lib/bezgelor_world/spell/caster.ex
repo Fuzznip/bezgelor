@@ -1625,7 +1625,8 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # A field a player laid at their feet (`@fields_at_caster`, Defense Grid) stands for its spell's duration: "granting
+  # A field a player laid at their feet (`@fields_at_caster`, Defense Grid; `@proxied_fields_at_caster`, Locus of
+  # Power, whose only taker is its Esper) stands for its spell's duration: "granting
   # a Defense to allies inside the field" and, at tier 8, "Restore 31.75% shield to yourself and party members when they
   # enter the field". Its press took the units inside it then; every `@field_check_ms` after that the units that came in
   # take its rows, for the time the field has left, and those that went out lose what it put on them. Coming back in is
@@ -1655,13 +1656,35 @@ defmodule BezgelorWorld.Spell.Caster do
           action -> action
         end)
 
-      {put_in(caster.finishing[cast_id][:standing], field), next ++ [{:schedule, @field_check_ms, cast_id}]}
+      {caster, replaced} = end_earlier_fields(caster, cast_id, cast.spell4)
+
+      {put_in(caster.finishing[cast_id][:standing], field),
+       replaced ++ next ++ [{:schedule, @field_check_ms, cast_id}]}
     else
       {caster, next}
     end
   end
 
   defp stand_field(caster, next, _cast_id, _cast, _targets, _telegraphs, _params, _now), do: {caster, next}
+
+  # A new Locus of Power (40 s, a cooldown of 5 s below tier 4) ends the one its Esper laid before: each has a
+  # SpellForceRemoveChanneled row that names their base (231500 to 231502), and a field that stands is not among the
+  # pending casts that row stops. Its unit goes with it.
+  defp end_earlier_fields(caster, cast_id, %{base_spell_id: base} = spell4) do
+    earlier =
+      for {id, %{standing: %{cast: %{spell4: %{base_spell_id: ^base}}}} = entry} <-
+            caster.finishing,
+          id != cast_id and proxied_field_spell?(spell4),
+          do: {id, entry}
+
+    Enum.reduce(earlier, {caster, []}, fn {id, entry}, {caster, acc} ->
+      off =
+        for guid <- entry.standing.inside, do: {:remove_auras, guid, {:cast_id, id}, :removed, []}
+
+      {caster, finish} = finish_if_released(caster, id, %{entry | due: true, field_circle_ms: 0})
+      {caster, acc ++ off ++ finish}
+    end)
+  end
 
   # A unit the field's area took (the field unit itself is only its primary target).
   defp in_field?(%{flags: flags, unit: unit}),
@@ -2611,8 +2634,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
         # A single cast's last execution keeps its ServerSpellFinish until the casts it
         # proxies have finished (`schedule_finish/6`): they carry its cast id.
-        # (Not a laid field's: it ends with its duration, not with the last spell it cast.)
-        laid? = Map.get(cast, :laid_field) == true
+        # (Not a laid field's: it ends with its duration, not with the last spell it cast. Nor Locus of Power's, whose
+        # collapse leaves a debuff of 10 s.)
+        proxied_field? = Map.get(cast, :owns_field_unit) == true and proxied_field_spell?(spell4)
+        laid? = Map.get(cast, :laid_field) == true or proxied_field?
         tracked? = last? and Map.get(cast, :kind, :single) == :single and not laid?
         parent = if tracked?, do: %{parent_cast_id: cast_id}, else: %{}
 
@@ -2729,7 +2754,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
         go_actions = go_packet(cast, hit, go)
 
-        ended = Map.put(cast, :field_circle_ms, field_circle_ms(cast, proxies))
+        # (from now, and such a field's unit goes only as the field ends: what is left of it then)
+        stands = if proxied_field?, do: Map.get(spell4, :duration) || 0, else: 0
+        ended = Map.put(cast, :field_circle_ms, max(field_circle_ms(cast, proxies) - stands, 0))
 
         {caster, next} =
           cond do
@@ -4864,7 +4891,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp field_unit(spell4, request, {_, _, _} = ground, unit) do
     with true <-
            user_initiated?(request) or Map.get(request, :place_field_unit, false) or
-             laid_field?(spell4, request, unit),
+             laid_field?(spell4, request, unit) or proxied_field?(spell4, request, unit),
          %{} = field <- FieldUnit.new(spell4, ground, unit) do
       {Map.merge(request, %{target_id: field.guid, field_unit: field}), field, true}
     else
@@ -4910,6 +4937,17 @@ defmodule BezgelorWorld.Spell.Caster do
     if user_initiated?(request), do: position, else: nil
   end
 
+  # The same kind of field, which the player's ability proxies at them: the Esper's Locus of Power (87948, 88378 and
+  # 88379 of Spell4Base 63010, castMethod Aura, positional unit 12045, the telegraph at the field's position), cast by
+  # a Proxy row of the pressed 63009: a place to stand in (text 766988, GitHub #2911). It ran at the
+  # Esper with no point and no unit, so it was no place to stand in, and the collapse of tier 8 (88382), which that
+  # unit is to be the target of, had none.
+  @proxied_fields_at_caster [63_010]
+
+  defp ground_position(%{base_spell_id: base} = spell4, request, unit)
+       when base in @proxied_fields_at_caster,
+       do: if(proxied_field?(spell4, request, unit), do: unit.position, else: nil)
+
   defp ground_position(spell4, request, unit),
     do: if(laid_field?(spell4, request, unit), do: unit.position, else: nil)
 
@@ -4940,7 +4978,17 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp ally_field?(_spell4, _request, _unit), do: false
 
-  defp field_at_caster?(%{base_spell_id: base}), do: base in @fields_at_caster
+  defp proxied_field?(%{base_spell_id: base}, request, %{type: :player, position: {_, _, _}})
+       when base in @proxied_fields_at_caster,
+       do: not user_initiated?(request)
+
+  defp proxied_field?(_spell4, _request, _unit), do: false
+
+  defp proxied_field_spell?(spell4),
+    do: Map.get(spell4, :base_spell_id) in @proxied_fields_at_caster
+
+  defp field_at_caster?(%{base_spell_id: base} = spell4),
+    do: base in @fields_at_caster or proxied_field_spell?(spell4)
 
   defp within_reach({x, y, z} = point, %{position: {cx, _cy, cz}}, spell4) do
     range = Map.get(spell4, :max_range) || 0.0
