@@ -1192,6 +1192,18 @@ Within each area the most gameplay-relevant entries come first.
   Swiftness (70838) the same press sets off. Where: `BezgelorWorld.Spell.DesignedLinks` `on_finish/1`.
   Status: client (spell, amount, duration, text), designed (the link and its moment), not checked in a client.
 
+- **Tier 8 Frenzy gives its Defense while it channels** (2026-12-25, issue 2911). Text 514857: "Landing a hit on a foe
+  grants a Defense: Increases Deflect Chance by $(eff=97831.data03pct) while channeling". 97831 is the one row of
+  "Stalker - Frenzy - Deflect Buff" (Spell4 42872: 12%, on its caster, until removed). The one row that casts 42872
+  belongs to "Frenzy - Deflect Buff Proxy" (39657), and no row casts that. Ours: when the damage of a Tier 8 pulse
+  (59840) lands on a foe, 42872 is cast on the Stalker; a pulse that strikes nothing or is deflected gives none. It
+  goes when the channel (59832) ends: at its last pulse (2500 ms), or at once when the player stops it, another ability,
+  crowd control or death ends it, or the Suit Power runs out. Moving ends neither (59832 has no propertyFlags 0x200). A
+  hit that lands after the channel, as the last pulse's does, gives nothing. Where:
+  `BezgelorWorld.Spell.DesignedLinks` `on_hit/1` and `while_channeling/1`, `Spell.Caster` `channel_passives_gone/2`
+  (as for Meditate and Quantum Cascade) and `channel_over?/3`. Status: client (spells, amount, "while channeling"),
+  designed (the link, and that late hits give nothing), not checked in a client.
+
 - **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
   the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
   tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its
@@ -2706,13 +2718,14 @@ Within each area the most gameplay-relevant entries come first.
 - **The creatures a bot's Taunt holds attack the bot.** For the Taunt's 4 s the bot is their target; it is on no threat
   list, so they then go back to their highest threat, and its damage stays its owner's threat. Basis: the Taunt's
   caster is the bot (its row reduces damage to everyone else); a player's account of retail. The 4 s are the row's.
-  Where: `zone/creatures.ex` `with_taunting_pet/4`. Status: guess (that the bot is attacked, and that it is on no threat
+  Where: `zone/creatures.ex` `with_fought_pets/4`. Status: guess (that the bot is attacked, and that it is on no threat
   list).
 - **An Engineer's bot can be attacked, and takes 10% of area damage.** A damage row that does not aim at the cast's
   primary target (targetFlags without 0x2) counts as area damage; a creature's auto-attack aims at it and does its full
   damage. Basis: a player's account of retail: bots were quite tanky to area attacks, so that one lagging behind its
   owner was not killed in one hit, and less so, but serviceable, against auto-attacks. No client row or patch note
-  found gives a share. The other class pets take no attack. Where: `spell/damage_calculator.ex` `area_multiplier/2`,
+  found gives a share. The Esper's Geist follows the same rule for creatures (below); the other class pets take no
+  attack. Where: `spell/damage_calculator.ex` `area_multiplier/3`,
   `spell/unit.ex` `attackable?/1`. Status: guess (the 10%, what counts as area damage, that creatures can
   attack a bot at any time).
 - **A pet counts as its owner between players.** Another player, or another player's pet, can hurt or control it only
@@ -2873,6 +2886,44 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **A Tier 8 Geist takes 75% of the Esper's threat as it appears** (#2911). The client's: the text (508581, "On
+  summon, Geist takes $(eff=85699.data01pct) of your current Threat"), its row (85699, ThreatTransfer mode 1, 0.75, no
+  duration, at the primary target) and that the row's spell, "Esper - Pet - Geist - Enrage" (36737), is for "yourself or
+  an ally" (Spell4TargetMechanic 4). No row casts that spell. Ours: the new Geist of 55895 casts it at its owner; the
+  share is taken on every creature that fights the owner; the owner keeps at least 1; the Geist stays on those lists
+  until it goes, and what it took goes with it. A creature whose highest threat it is turns to it and can kill it (next
+  entry), and the Geist's own damage is still its owner's threat. A boss script that picks or spares the tank takes the
+  player with the highest threat while the boss fights a Geist; one that aims at what the boss fights (a pool, a line, a
+  leap) aims at the Geist. The adds that join a creature's fight (a
+  script's `aggro: true` spawns, the creatures it summons, Kel Voreth's linked pairs) attack that same player, not the
+  Geist: with only the Geist on their lists they would give up the fight when it goes. That holds for any pet the
+  creature fights, a bot whose Taunt holds it too. Where: `spell/designed_links.ex` `pet_opener/1`,
+  `zone/creatures.ex` `take_threat/5`, `with_fought_pets/4`, `tank/3`, `script/context.ex` `player_threat/1`,
+  `unit/2`. Status: designed.
+- **An Esper's Geist can be hurt and killed** (every tier: Creature2 32944 and 52845 to 52852). Its health is its
+  owner's maximum health at the summon. What may attack a bot may attack it (creatures, and between players whoever may
+  fight its owner). A creature's area hit does it a tenth of its damage, as a bot; one of a player or of a player's pet
+  does it all, unlike a bot, which takes a tenth from everybody. At 0 it is gone like a dismissed pet: the
+  15% less damage its owner takes "while Geist is alive" (Spell4 70277) ends, the threat it took is lost with it, so a
+  creature turns to the next on its list, and the cooldown of its button (25 s) runs on. It does not recover out of
+  combat, and has none of a bot's bars, stances and orders. The Phantoms, the Figment and the Clone take no attack, as
+  before. Basis: health, a retail film of 2014-08-18 (https://www.youtube.com/watch?v=-cKX71VbyvM) of one Esper: four
+  stills show the Geist with its owner's maximum, and a fifth (1:00, the Geist at 98 %) gives the same by calculation.
+  Being hurt is read from the patch notes of 2014-07-31, by which an attack stopped hurting pets to the joy of "classes
+  that start with the letter 'E'" (next entry): the Engineer and the Esper. They do not name the Geist; players of 2014
+  to 2017 write of it taking hits and dying. The end of the buff is its text's (570350, "While your Geist is alive").
+  That players' area hits do it all rests on a player's guide of June 2014, which calls it "somewhat squishy" between
+  players (https://taugrim.com/2014/06/15/guide-to-the-esper-melee-mage-pvp-build-in-wildstar/). No source gives a share
+  of area hits for it, or says what became of its threat in a group.
+  Where: `zone/pets.ex` `hurtable?/1`, `with_owner_health/2`, `died/3`, `spell/unit.ex` `attackable?/1`,
+  `spell/damage_calculator.ex` `area_multiplier/3`. Status: reference (its health, for one character), derived (that it
+  can be hurt), client (the buff's end), guess (the tenth of a creature's area hit, the whole of a player's), designed
+  (its threat goes with it, no recovery).
+- **Experiment X-89's Shattering Shockwave (47271) does no pet damage**: neither an Engineer's bot nor an Esper's Geist,
+  the class pets that can be hurt. It still aims at one that he fights, and breaks the platform on that line. The pet is
+  not listed as hit. His other attacks hurt pets. Basis: the patch notes of 2014-07-31, "Shattering Shockwave no longer
+  damages pets". Ours: how the cast is shown for a pet it reaches. Where: `spell/caster.ex` `@pet_sparing_spells`,
+  `spares_pet?/2`. Status: reference (no damage), designed (not listed as hit).
 - **A Tier 4 bot's summon buffs the Engineer and the bot** (#2911). The tiers' texts name the buffs: Artillerybot
   (491666, "Grant yourself and your Artillerybot an Empower", Spell4 56265: Multi-Hit Severity +5%), Bruiserbot
   (491706, "Grant yourself and" the bot "a Defense", 56308: Glance Mitigation +5%), Repairbot (491774, "Grant yourself
