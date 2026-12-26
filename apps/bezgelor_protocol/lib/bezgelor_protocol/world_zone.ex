@@ -23,8 +23,10 @@ defmodule BezgelorProtocol.WorldZone do
   the player, or when the player stands inside the radius of such a marker (one of
   88 m covers the Chamber of Primal Fire). A direct child of the interior the session
   already has the player in (a room of it: the Prototype Recombination Wing inside
-  Bio-Mech Complex AH47 Level Two) is taken when a marker of the child stands within 20 m. Any other report that
-  disagrees with the map is logged and ignored.
+  Bio-Mech Complex AH47 Level Two) is taken when a marker of the child stands within
+  20 m. Any other report that disagrees with the map is logged and ignored there: the
+  client does not repeat it, so the server looks at its last report again as the player
+  walks on, and takes it where it fits.
   While the player is in a reported subzone, moving within its parent zone keeps it,
   whatever interior the markers would guess there (the client reports every change of
   its zone; the guess is for when no report came: world entry, a teleport); a reported
@@ -85,7 +87,7 @@ defmodule BezgelorProtocol.WorldZone do
       state = put_in(state.session_data[:zone_probe], {world_id, position})
 
       case ZoneMap.zone_at(world_id, position) do
-        {:ok, zone_id} -> follow(state, zone_id, position)
+        {:ok, zone_id} -> state |> again(zone_id, position) |> follow(zone_id, position)
         _none_or_unknown -> state
       end
     else
@@ -97,6 +99,39 @@ defmodule BezgelorProtocol.WorldZone do
     do: (x - px) * (x - px) + (z - pz) * (z - pz) >= @probe_distance * @probe_distance
 
   defp probe?(_probe, _world_id, _position), do: true
+
+  # The client's last report, when the server has the player elsewhere: refused where it was made (a door further
+  # from the interior's marker than the rules reach), it is taken as soon as it fits. The client reports a zone
+  # once, so its last word stands until the next one. Its reports of the map's zone and of that zone's parents are
+  # `follow/3`'s.
+  defp again(state, map_zone, position) do
+    session = state.session_data
+
+    with {world_id, word} <- session[:zone_word],
+         true <- world_id == session[:world_id] and word != session[:zone_id],
+         false <- word == map_zone or word in ancestors(map_zone),
+         source when source != nil <- fits(session, word, map_zone, position) do
+      Logger.info("[ZoneChange] #{who(session)}: the client's last report, zone #{word}, fits here")
+      take(state, word, source)
+    else
+      _ -> state
+    end
+  end
+
+  # Why a report of `zone_id` is taken at `position`, or nil: the rules of `compare/2`.
+  defp fits(session, zone_id, map_zone, position) do
+    cond do
+      map_zone in ancestors(zone_id) or room_here?(session, zone_id, position) ->
+        :client_subzone
+
+      marker_here?(session[:world_id], zone_id, position) or
+          marked_area?(session[:world_id], zone_id, position, 0.0) ->
+        :client_marker
+
+      true ->
+        nil
+    end
+  end
 
   defp follow(state, zone_id, position) do
     session = state.session_data
@@ -119,8 +154,13 @@ defmodule BezgelorProtocol.WorldZone do
       # deeper chamber (2399) 8 m from its own, among the graves of "Grave Robbery" (6662), and the guess
       # moved a player the client had in 1606 into 2399, so "Enter Darkloam Hole" never counted.
       session[:zone_reported] == true and is_integer(current) and current > 0 and
-          (zone_id in ancestors(current) or marker_here?(session[:world_id], current, position) or
-             marked_area?(session[:world_id], current, position, @nearest_marker_reach)) ->
+          (zone_id in ancestors(current) or marker_here?(session[:world_id], current, position)) ->
+        state
+
+      # The same in and about a marker that gives a whole room, for as long as this zone is the client's last word:
+      # a client that has named another zone since, taken or not, has left this one.
+      session[:zone_word] == {session[:world_id], current} and
+          marked_area?(session[:world_id], current, position, @nearest_marker_reach) ->
         state
 
       interior != nil and current == interior ->
@@ -175,6 +215,11 @@ defmodule BezgelorProtocol.WorldZone do
 
   # Where the server works the zone out: the report is checked against the map.
   defp compare(state, new) do
+    state =
+      if new == 0,
+        do: state,
+        else: put_in(state.session_data[:zone_word], {state.session_data[:world_id], new})
+
     session = state.session_data
     position = get_in(session, [:entity, Access.key(:position)])
 

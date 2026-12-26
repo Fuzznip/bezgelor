@@ -11663,10 +11663,13 @@ Sources: the client's tables, the sightings of the Jabbithole archive (Datacube)
   hazards. Status: derived.
 - **A protection is looked at again 1.5 s after it was given**, so that a change of zone meanwhile does not leave it on. Our
   choice.
-- **The zone inside a chamber.** The client reports it once, at the door. The server keeps that word while the player is inside
-  the radius of one of the zone's markers (WorldLocation2: 88 m for each chamber) or up to 40 m outside it, and about level
-  with it (15 m). The 40 m and the 15 m are the reach and the height the server uses for the other interiors. Where:
-  `BezgelorProtocol.WorldZone.marked_area?/4`. Status: the radius reference, the rest designed.
+- **The zone inside a chamber.** The Chamber of Primal Fire lies under the edge of a map zone that is no parent of it. As far as
+  we know the client names its zone once, on the way in. This rule holds for every interior the map cannot show, in every
+  world: the server takes the client's report inside the radius of one of the zone's markers (WorldLocation2: 88 m for each
+  chamber) and about level with it (15 m), and keeps it up to 40 m outside that radius, until the client names another zone. A
+  report that does not fit where it is made is looked at again as the player walks on. Where:
+  `BezgelorProtocol.WorldZone.marked_area?/4` and `again/3`. Status: the radius reference; the 40 m, the 15 m and the second
+  look designed.
 - **The holographic recordings** (From Genesis to Revelations 9014). Each panel shows one of the client's texts (LocalizedText
   499801, 499818, 499819, 499836, 499837). Four play a scene as the recording has it: the first line 5 s after the use, the
   next ones 6 s apart, the figures gone 10 s after the last, all to half a second. Meanwhile the panel is in use for the

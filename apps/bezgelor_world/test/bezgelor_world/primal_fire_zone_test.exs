@@ -109,11 +109,68 @@ defmodule BezgelorWorld.PrimalFireZoneTest do
   end
 
   @tag :terrain
+  test "the zone comes back by itself after a stay beyond the reach of the markers" do
+    if map?() do
+      inside = WorldZone.reported(state(@south_room, 2_857), 2_857, @fire)
+      # Where a captured unit stands in the east of the south room, 43 m from the pad's marker.
+      east = {2231.0, -1260.0, -6872.0}
+      {_, inside} = walk(inside, @south_room, east)
+      {zones, _} = walk(inside, east, {2234.0, -1259.5, -6966.0})
+      assert List.last(zones) == @fire
+      # From the edge of the 88 m circle, 47 m before the end, it is the chamber's at every step (2 m each).
+      assert zones |> Enum.reverse() |> Enum.take_while(&(&1 == @fire)) |> length() >= 20
+    end
+  end
+
+  @tag :terrain
+  test "a report made between the markers is taken as soon as it fits" do
+    if map?() do
+      gap = {2225.0, -1260.0, -6901.0}
+      refused = WorldZone.reported(state(gap, @above), 0, @fire)
+      assert refused.session_data.zone_id == @above
+
+      {zones, _} = walk(refused, gap, {2234.0, -1259.5, -6966.0})
+      assert List.last(zones) == @fire
+    end
+  end
+
+  @tag :terrain
+  test "a report of the next interior, made before its door, wins over the last one" do
+    # "A Taste of Augmentation" (6971): Essential Reactor Entrance (1780) and Room (380), markers 23 m apart.
+    if ZoneMap.available?(51) do
+      # WorldLocation2 26554 and 26553
+      entrance = {2545.522, -1205.981, -1664.326}
+      room = {2545.636, -1205.77, -1641.227}
+      start = state(entrance, 0)
+      inside = WorldZone.reported(put_in(start.session_data.world_id, 51), 0, 1_780)
+      assert inside.session_data.zone_id == 1_780
+
+      {x, y, z} = entrance
+      {rx, ry, rz} = room
+      # 15 m before the room's marker.
+      at = 1.0 - 15.0 / :math.sqrt((rx - x) ** 2 + (ry - y) ** 2 + (rz - z) ** 2)
+      door = {x + (rx - x) * at, y + (ry - y) * at, z + (rz - z) * at}
+
+      {_, inside} = walk(inside, entrance, door)
+      inside = WorldZone.reported(inside, 1_780, 380)
+      {zones, _} = walk(inside, door, room)
+      assert List.last(zones) == 380
+    end
+  end
+
+  @tag :terrain
   test "a wide marker on open ground takes nothing from the map" do
     if map?() do
-      # A marker of 4748 with a radius of 14.7 m, where the map gives 4748 itself.
-      refute WorldZone.marked_area?(@world, 4_748, {2780.5, -1006.1, -6422.4}, 0.0) and
-               match?({:ok, 4_748}, ZoneMap.zone_at(@world, {2780.5, -1006.1, -6422.4}))
+      # A marker of 1848 with a radius of 18.4 m, and a place 16.5 m from it over the border to 1847.
+      marker = {1873.2, -955.8, 3892.1}
+      over = {1861.5, -955.8, 3903.8}
+      assert {:ok, 1_848} = ZoneMap.zone_at(@world, marker)
+      assert {:ok, 1_847} = ZoneMap.zone_at(@world, over)
+      refute WorldZone.marker_here?(@world, 1_848, over)
+      refute WorldZone.marked_area?(@world, 1_848, over, 0.0)
+
+      kept = WorldZone.reported(state(over, 1_847), 1_847, 1_848)
+      assert kept.session_data.zone_id == 1_847
     end
   end
 end
