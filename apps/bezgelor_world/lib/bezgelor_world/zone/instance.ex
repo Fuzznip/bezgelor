@@ -5443,6 +5443,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:despawn_unit, _, _}), do: true
   defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
   defp state_action?({:despawn_field_unit, _}), do: true
+  defp state_action?({:move_field_unit, _, _, _}), do: true
   defp state_action?({:summon_trap, _, _}), do: true
   defp state_action?({:summon_creature, _, _}), do: true
   defp state_action?({:housing_plant, _, _, _}), do: true
@@ -5883,6 +5884,12 @@ defmodule BezgelorWorld.Zone.Instance do
   # The cast that placed a field unit ended (Spell.FieldUnit).
   defp apply_state_action(state, _guid, {:despawn_field_unit, unit_id}),
     do: despawn_field_unit(state, unit_id)
+
+  # A field that moves (Spell.TravellingField): its unit goes along its path, for everyone in view.
+  defp apply_state_action(state, _guid, {:move_field_unit, unit_id, points, speed}) do
+    move = &BezgelorWorld.Zone.CreatureCombat.script_path(&1, points, speed, now())
+    %{state | zone_creatures: Creatures.update(state.zone_creatures, unit_id, move)}
+  end
 
   # A SummonTrap effect (Spell.Traps): the trap appears for every player in view.
   defp apply_state_action(state, _guid, {:summon_trap, owner, trap}) do
@@ -6948,11 +6955,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The nearest unit within `radius` of a trap at `position` that its owner may heal, the owner included,
   # and that meets the trap's prerequisite with the owner as the other unit (Zone.Traps). Never a trap: it is
-  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off.
+  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off. A dead owner
+  # casts nothing, so the trap waits for its owner to live again (or to run out).
   defp trap_ally(state, owner, position, radius, prerequisite) do
     traps = Traps.traps(state)
 
-    with %{} = info <- Map.get(state.player_info, owner),
+    with true <- living_player?(state, owner),
+         %{} = info <- Map.get(state.player_info, owner),
          %Entity{} = entity <- Map.get(state.entities, owner),
          [_ | _] = reached <-
            spell_world(state).units_near_where.(position, radius + 2.0, fn u ->
@@ -11428,6 +11437,8 @@ defmodule BezgelorWorld.Zone.Instance do
     %{
       # (Line of sight over its terrain: BezgelorWorld.Sight.)
       world_id: state.zone_id,
+      # Is a player in mid-air, swimming, or carried by a unit (Spell.Traps.point_ahead/4)?
+      footing: &BezgelorWorld.Zone.FallDamage.footing(state, &1),
       # Every player in the instance (a script's `all_players` cast).
       players: fn ->
         for {guid, info} <- state.player_info, %Entity{} = entity <- [Map.get(state.entities, guid)], do: combat_unit(entity, info)
@@ -14463,8 +14474,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp path_hidden(state, info) do
     case Map.get(state, :path_gates, %{}) do
-      gates when map_size(gates) == 0 -> MapSet.new()
-      gates -> VisibilityGates.path_hidden(gates, PlayerPaths.unit_view(info))
+      gates when map_size(gates) == 0 ->
+        MapSet.new()
+
+      gates ->
+        view = Map.put(PlayerPaths.unit_view(info), :path, get_in(info, [:path, :active]))
+        VisibilityGates.path_hidden(gates, view)
     end
   end
 
