@@ -18709,8 +18709,9 @@ Nexus Survival Kit, had been salvaged into materials).
   The amount must fit whole, or nothing of the bag is paid. The client's
   CurrencyType gives Renown,
   Elder Gems, Crafting Vouchers and Glory no cap; for a currency without one the
-  most is what the wallet stores (2,147,483,647). A chat line says that the item
-  is still in the inventory. Where: `Crafting.Salvage` (`:currency_full`).
+  most is what the wallet stores (2,147,483,647). Prestige has a cap of 12,000 in
+  that table, which the server does not apply yet; the check uses the wallet's
+  limit for it too. A chat line says that the item is still in the inventory. Where: `Crafting.Salvage` (`:currency_full`).
   Status: designed, our choice.
 - **The Crafting Material Bag (83634) rolls as the challenge Crafter's Bag of
   the opener's level step.** A Daily Rewards bag on login day 19 and every ten
