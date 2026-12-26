@@ -105,6 +105,28 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
     assert Prerequisite.met?(43_686, mine)
   end
 
+  # 40089 (Annihilation's Tier 8 procs, tooltip 514800 "your"): type 50, Equal, Spell4 77045.
+  test "type 50 of 40089 is a spell on the unit that the other unit (the caster) cast" do
+    medic = %{guid: 7}
+    mine = %{auras: [77_045], aura_casters: [{77_045, 7}]}
+    another_medics = %{auras: [77_045], aura_casters: [{77_045, 8}]}
+    both = %{auras: [77_045, 77_045], aura_casters: [{77_045, 8}, {77_045, 7}]}
+
+    assert Prerequisite.met?(40_089, mine, medic)
+    assert Prerequisite.met?(40_089, both, medic)
+    refute Prerequisite.met?(40_089, another_medics, medic)
+    refute Prerequisite.met?(40_089, %{auras: [], aura_casters: [{77_046, 7}]}, medic)
+    refute Prerequisite.met?(40_089, mine)
+  end
+
+  # 20118 (Spell Surge): type 50, NotEqual, 47439. Every other type 50 row ignores the caster, as before.
+  test "type 50 of any other prerequisite does not ask who cast the spell" do
+    surge = %{auras: [47_439], aura_casters: [{47_439, 8}]}
+
+    refute Prerequisite.met?(20_118, surge, %{guid: 7})
+    assert Prerequisite.met?(20_118, %{auras: [], aura_casters: []}, %{guid: 7})
+  end
+
   test "unknown prerequisites and unhandled types fail, as in NexusForever" do
     refute Prerequisite.met?(999_999_999, %{action_set: []})
 

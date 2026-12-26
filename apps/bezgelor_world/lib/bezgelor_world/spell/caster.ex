@@ -172,6 +172,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorWorld.Zone.{ClientSideInteractions, Pets}
 
   alias BezgelorWorld.Spell.{
+    Annihilation,
     AoeTargets,
     AuraEffects,
     CarriedBuffs,
@@ -8338,7 +8339,7 @@ defmodule BezgelorWorld.Spell.Caster do
     spell =
       case Map.get(effect, :dataBits08, 0) do
         1 -> %{spell4_base_id: Map.get(effect, :dataBits00, 0), tier: 1}
-        _ -> %{spell4_id: MentalBoon.proxied_spell4_id(effect) || Map.get(effect, :dataBits00, 0)}
+        _ -> %{spell4_id: from_data_bits01(effect) || Map.get(effect, :dataBits00, 0)}
       end
 
     # dataBits09: the stacks the spell lands with (`of_cast/3`). Steadfast's row 229951 casts Evasion 87860 with 3, as
@@ -8348,6 +8349,10 @@ defmodule BezgelorWorld.Spell.Caster do
       _ -> spell
     end
   end
+
+  # The rows known to hold the spell they cast once in dataBits01; nil for any other.
+  defp from_data_bits01(effect),
+    do: MentalBoon.proxied_spell4_id(effect) || Annihilation.proxied_spell4_id(effect)
 
   # NexusForever HandleEffectDamage: target.CanAttack(caster); between a player
   # and a creature, the player's view of the creature's faction (the client's

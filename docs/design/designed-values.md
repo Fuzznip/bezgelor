@@ -2565,6 +2565,24 @@ Within each area the most gameplay-relevant entries come first.
   and is read so for these 45 rows only (GitHub #2911). Where:
   `spell/mental_boon.ex`, `spell/caster.ex` `round_caster/2` and
   `proxied_spell/1`. Status: derived (the client tables and the tooltip).
+- **Annihilation's Tier 8 field marks the foes it hits** (2026-12-25, GitHub
+  #2911). The field's Proxy row 228840 (Spell4 60071) names the mark, 77045, in
+  dataBits01 and nothing in dataBits00, and is read so for this row only. The
+  Tier 8 procs on Gamma Rays and Quantum Cascade ask for a foe under 77045
+  (prerequisite 40089), and no other row casts it. The mark must be the
+  Medic's own: the tooltip says "your" Annihilation, and the client's type 50
+  compares the aura's caster. That is checked for 40089 only; the other type 50
+  prerequisites still ignore who cast the spell. For the same reason each Medic
+  keeps a mark of their own on a foe, although stack group 1267 (cap 1, type 1)
+  would share one across casters: two overlapping fields would otherwise take
+  each other's mark off with every pulse. The group's other spells are
+  unchanged. The Gamma Rays proc (221414) takes the client's spell group 689,
+  which leaves out the middle beam of the tier indexes 5 to 8 (52423 to 52426,
+  Tiers 4 to 7): there the two side beams alone deal the extra damage. Where:
+  `spell/annihilation.ex`, `spell/caster.ex` `proxied_spell/1`,
+  `spell/prerequisite.ex` `@checked_under_spell_by_other`, `spell/auras.ex`
+  `@per_caster_spells`. Status: derived (the client tables and tooltip 514800);
+  the mark per Medic is designed, with no recording of two Medics.
 - **Transfusion's one place goes to a hurt party member round the Medic, and
   its cost is a loss of health, not a hit** (2026-12-24, GitHub #2911). The
   area spell the AMP's tick casts (77769) places no telegraph and its

@@ -67,6 +67,10 @@ defmodule BezgelorWorld.Spell.Auras do
   # in a WildStar Logs raid report with four Stalkers, their copies tick on the boss in the same second.
   # Tier 8 Fissure (group 1363, its proxy 60111 alone): like Bolster's, its type-60 condition counts this caster's stacks.
   @per_caster_groups [@bolster_stack_group, 707, 1_363]
+  # A spell kept per caster in a type-1 group whose other spells are not. Annihilation's Tier 8 mark 77045 (group
+  # 1267, cap 1, with the wave spells' counter 60067): its condition, prerequisite 40089, asks for the Medic's own
+  # mark, so two Medics' overlapping fields must not take each other's off with every pulse.
+  @per_caster_spells [77_045]
   # Periodic auras whose first tick lands with them. Fatal Wounds' proxy 40935 (its row's delayTime
   # is 0): in a solo WildStar Logs report every application deals a tick at once, then one a second.
   @tick_on_landing [40_935]
@@ -359,7 +363,8 @@ defmodule BezgelorWorld.Spell.Auras do
       type: type,
       priority: Map.get(row, :stackPriority, 100),
       grouped: group != @default_group and type not in @ungrouped_types,
-      shared: type in [1, 3] and group not in @per_caster_groups
+      shared:
+        type in [1, 3] and group not in @per_caster_groups and spell4_id not in @per_caster_spells
     }
   end
 
