@@ -109,8 +109,14 @@ defmodule BezgelorWorld.Quest.ElectricalDisturbanceTest do
     # (the stand's model is 1.81 m high)
     assert_in_delta top - floor, 1.8, 0.05
 
-    for creature <- @scarhide,
-        do: assert(creatures_of(zone, creature, {-22_782.0, -938.0, -28_485.0}, 17.0) == [])
+    # (nobody, and nothing players had set up: the archive saw campfires, a lantern and a supply drop)
+    stay = [31_934, @panel, @stand, @first, @second]
+    around = [{{-22_782.0, -938.0, -28_485.0}, 24.0}, {places[0], 8.0}, {places[1], 8.0}]
+
+    for {at, radius} <- around, c <- Instance.creatures_in_range(zone, at, radius, true) do
+      assert c.entity.creature_id in stay,
+             "#{c.entity.creature_id} at #{inspect(c.entity.position)}"
+    end
   end
 
   test "each beacon comes down as it is placed, for its player alone, and goes with the quest", %{

@@ -9971,11 +9971,13 @@ quest's stand on the other 20 places (`WRONG_ROWS`, `CLOSE_UNITS`). The same goe
 Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`): three recordings show that ground
 empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
 (derived; the radius is the ring's, by eye).
-In Megatech Station (2997) the same goes for the stairs before the World Destroyer Control Panel and the ground below
-them, 17 m round -22782 -28485: a recording ([Kaos Sverige, 2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=251),
-4:11, 4:20 and 4:29 to 4:41) shows it empty before the panel of "Electrical Disturbance" (7488) is used,
-and the archive's eleven spawns there are the attackers of its wave defence and what players had set up; the electrified
-puddle stays (derived; the radius is by eye). The Surge Beacons (36379) stand nowhere until they are placed (#3592).
+In Megatech Station (2997) the same goes for the stairs before the World Destroyer Control Panel, its platform and the
+ground below them, 24 m round -22782 -28485: a recording ([Kaos Sverige,
+2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=251), 4:11, 4:20 and 4:29 to 4:41) shows it empty before the panel of
+"Electrical Disturbance" (7488) is used, and the archive's spawns there are the attackers of its wave defence and what
+players had set up (campfires, a lantern, a supply drop); the electrified puddle stays. On the quest's two overlooks, 8 m
+round their mounds, nothing else stands either (2:58 and 3:26). All derived; the radii are by eye. The Surge Beacons
+(36379) stand nowhere until they are placed (#3592).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
 the world does not spawn stand at every place Jabbithole's users saw one within 300 units of the
 challenge's indicator, one spawn per sighting (sightings within 2 units are one), respawning after 60 s

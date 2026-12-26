@@ -764,9 +764,11 @@ WRONG_ROWS = [
 EMPTY_PLACES = [
     (1658, -28123.3, -29281.5, 17.0, {34062}, "the ring of the wave defence of 7068 and 7069: three recordings (see "
      "designed_quest_holdouts.json) show the ground round the signal flare empty before it is used"),
-    (2997, -22782.0, -28485.0, 17.0, {31934}, "the stairs before the World Destroyer Control Panel and the ground below them, "
-     "where the wave defence of 7488 comes in: a recording (see docs/design/designed-values.md) shows nobody there before the "
-     "panel is used"),
+    (2997, -22782.0, -28485.0, 24.0, {31934, 36382}, "the stairs before the World Destroyer Control Panel, its platform and "
+     "the ground below them, where the wave defence of 7488 comes in: a recording (see docs/design/designed-values.md) shows "
+     "nobody there before the panel is used, and nothing of what players had set up"),
+    (2997, -22165.0, -28302.3, 8.0, {36371}, "the first rock overlook of 7488: the same recording shows only its mound"),
+    (2997, -22446.4, -28440.2, 8.0, {36373}, "the second rock overlook of 7488: the same"),
 ]
 
 
