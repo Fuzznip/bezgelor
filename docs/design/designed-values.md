@@ -2451,6 +2451,36 @@ Within each area the most gameplay-relevant entries come first.
   end. Where: `spell/caster.ex` `stand_field/8`, `check_field/6`,
   `@field_check_ms`. Status: derived (the tooltips and rows); the interval, the
   loss on leaving and the second restore are designed.
+- **The Engineer's Electro-Drill sends a drill 30 m ahead that hits each foe
+  it reaches once** (2026-12-25, GitHub #2911). The ability (87977) proxies
+  "Electro-Drill - Aura" (87970, base 63032) at the caster, and that spell ran
+  once, round the Engineer, with an Ellipsoid that hit nothing, so no tier
+  dealt damage. Its rows describe a unit that moves: a positional unit
+  (Creature2 67771, "Very Fast Move Updates"), a ForcedMove of that unit of
+  kind 3, 30 m in 4000 ms (230309), an area on it for the same 4000 ms
+  (TelegraphDamage 16373) and a Proxy row with no tick for the units in the
+  area (230300, the damage 87979). The ability's own telegraph (16374) is the
+  lane, to 30 m ahead. The drill sets off from the Engineer, the way they
+  face as the 1 s cast ends, and later moves of the Engineer do not turn it.
+  Our choices: the zone looks every 250 ms, at all of the way since the last
+  look (every 0.5 m); a foe is hit once a cast; the 6 units of
+  Spell4AoeTargetConstraints 771 are for the whole cast; the drill follows the
+  terrain when the Engineer stands within 2 m of it, else it keeps their
+  height; walls and ridges do not stop it. Its damage is another matter: 87979
+  (range 999 m) is cast by the Engineer at each foe reached, so it is a targeted
+  hit under the line of sight rule ("A creature fights only a player whose
+  client is shown it, and it can see"), measured from where the Engineer stands
+  then, not from the drill. With the terrain between the two the foe takes
+  nothing, the Engineer is told `Caster_Needs_LoS`, and the foe counts as
+  reached: it is not tried again and keeps its place among the six. No client
+  row exempts the spell, so it has no exception; buildings and props are not
+  looked at. 16373 reads as Exanite Shards' 7403 does
+  (half sizes: 1.5 m to each side, 2 m along, 1.5 m up and down). An Engineer
+  who dies ends the looks. Where: `spell/travelling_field.ex`,
+  `spell/caster.ex` `send_field/9` and `check_travelling/6`,
+  `bezgelor_core` `telegraph.ex` `@ellipsoids`. Status: derived (the rows, and
+  the tooltip, text 767075, which has the ability damage foes in the plural);
+  the choices above are designed.
 - **The on-death spell of a player who is not held goes off before the death**
   (2026-12-21, GitHub #2911). Final Salvo's DelayDeath (56710, mode 2) has no
   hold time, so its spell started and the death that followed at once ended it

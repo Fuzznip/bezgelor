@@ -1985,9 +1985,11 @@
         }
       ],
       "consumers": [
-        "BezgelorWorld.Spell.SupportEffects (ForcedMove)"
+        "BezgelorWorld.Spell.SupportEffects (ForcedMove)",
+        "BezgelorWorld.Spell.TravellingField"
       ],
       "tests": [
+        "apps/bezgelor_world/test/spell/electro_drill_zone_test.exs",
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs",
         "apps/bezgelor_world/test/spell/forced_move_blink_test.exs",
@@ -2024,6 +2026,15 @@
           ],
           "issue": "#3491",
           "reason": "Gizmo's Torso, Leg and Arm, the units the Grapply Hook brings; its cast group names none, and nothing else it is cast at may move"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/travelling_field.ex",
+          "match": "@bases",
+          "ids": [
+            63032
+          ],
+          "issue": "#2911",
+          "reason": "Electro-Drill - Aura (Spell4Base 63032) moves its own positional unit: a kind 3 row aimed at the primary target, 30 m in 4000 ms (230309), with the damage area on that unit. Other Aura spells with a positional unit are not shown to travel; a rule for kind 3 on a spell's own positional unit would replace the list"
         }
       ],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
@@ -19276,6 +19287,7 @@
       "apps/bezgelor_world/lib/bezgelor_world/spell/interrupt_armor.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/effect_coverage.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+      "apps/bezgelor_world/lib/bezgelor_world/spell/travelling_field.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
       "apps/bezgelor_world/lib/bezgelor_world/spell/cast_method.ex",
       "apps/bezgelor_world/lib/bezgelor_world/zone/pets.ex",
