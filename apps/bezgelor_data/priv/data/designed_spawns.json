@@ -54828,12 +54828,12 @@
    "creature_id": 52589,
    "entity_type": 10,
    "position": [
-    2525.67,
-    -1248.36,
-    -6843.82
+    2525.668,
+    -1248.725,
+    -6843.823
    ],
    "rotation": [
-    0.0,
+    1.587,
     0.0,
     0.0
    ],
@@ -54845,8 +54845,10 @@
    "respawn_time_ms": 60000,
    "quest_id": 9014,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 16300 on a point of QuestDirection 861 (WorldLocation2 41455), one of which a captured unit stands on; corrected by hand: the ring's unit stood inside two props; the placement check's nearest standing spot, 0.37 m up on the floor",
-   "provenance": "derived"
+   "basis": "top-up to count 5 for objective 16300 on a point of QuestDirection 861 (WorldLocation2 41455), one of which a captured unit stands on; corrected by hand: on its marker, bound to the map's own panel there, as the captured four are; Jabbithole's users saw it there (Datacube creature 21622)",
+   "provenance": "derived",
+   "active_prop_id": 7090994534983,
+   "keep_height": true
   },
   {
    "world_id": 1061,

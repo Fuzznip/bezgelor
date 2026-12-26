@@ -392,10 +392,12 @@ CORRECTED_PLACES = {
     (51, 42664, 8241, (723.317, 2554.509)): ((724.82, -957.06, 2555.01),
                                              "the ring's unit stood inside a dead branch; the placement check's nearest "
                                              "standing spot"),
-    # "Q9014", objective 16300: a Holographic Recording Panel stood inside a control panel and a floor-circuit cap.
-    (1061, 52589, 9014, (2525.668, -6843.823)): ((2525.67, -1248.36, -6843.82),
-                                                 "the ring's unit stood inside two props; the placement check's "
-                                                 "nearest standing spot, 0.37 m up on the floor"),
+    # "Q9014", objective 16300: the fifth Holographic Recording Panel. The other four are captured, each on its marker and
+    # bound to the map's own panel there (ACTIVE_PROPS); the map has one on this marker too. Jabbithole's users saw it there.
+    (1061, 52589, 9014, (2525.668, -6843.823)): ((2525.668, -1248.725, -6843.823),
+                                                 "on its marker, bound to the map's own panel there, as the captured "
+                                                 "four are; Jabbithole's users saw it there (Datacube creature 21622)",
+                                                 1.587),
     # "Striking Morale" (4805): Sergeant Kara gives it and Trooper Rowe takes it in; both stand on their WorldLocation2 rows
     # and face as those say (#1741).
     (51, 21779, 4803): ((5074.04, -875.505, -3239.532),
@@ -696,6 +698,7 @@ KEEP_HEIGHT = {(51, 35249, 5261), (51, 16838, 5500), (1061, 70247, 9958), (1061,
 # unit in place of that prop (BezgelorWorld.PropBindings). The correction gives the prop's own place and turn, so the unit
 # is sent at its height too (`keep_height`: a tilted unit is lowered and set upright without it).
 ACTIVE_PROPS = {
+    (1061, 52589, 9014): 7090994534983,
     (1061, 56101, 9183): 6066913,
     (1061, 56102, 9183): 6066973,
     (1061, 56099, 9177): 6067010,

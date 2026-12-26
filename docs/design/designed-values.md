@@ -11513,10 +11513,10 @@ Illium moved nobody, and nothing stood in the Enigma Chamber.
   places them), the glowing pattern itself (59856, 59871), and Avra Darkos (59986) and Axis Pheydra (59987), who wait by
   the teleporters. Status: not done.
 
-## The Nursery of Blighthaven (quest 9016)
+## The Nursery of Blighthaven (quests 9014 and 9016)
 
 Sources: the client's tables, the sightings of the Jabbithole archive (Datacube), and a recording of the live game
-(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and did not hold it any more.
+(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and held neither any more.
 
 - **Who stands in the element chambers** (Braving the Elements 9016). The archive's users saw every kind the six steps count
   in its chamber. How many stand where is read off the recording's minimap, which has a dot for each unit; the place is the
@@ -11543,6 +11543,16 @@ Sources: the client's tables, the sightings of the Jabbithole archive (Datacube)
   spared (Prerequisite 30688); where circles overlap one unit burns. It is meant to hurt: 5 times the unit's Assault Power,
   about 4,400 before mitigation (the row of 72134; 3,970 for a level 50 character without gear). The same units lie in the lava of the Terrorformer of Depravity, and burn there too, among them where
   some targets of Fragmentation (9914) stand. Status: derived.
+- **The holographic recordings** (From Genesis to Revelations 9014). Each panel shows one of the client's texts (LocalizedText
+  499801, 499818, 499819, 499836, 499837). Four play a scene as the recording has it: the first line 5 s after the use, the
+  next ones 6 s apart, the figures gone 10 s after the last, all to half a second. Meanwhile the panel is in use for the
+  players in the rooms; who uses it all the same gets its text and starts no second scene. **Our choice**: the text goes to
+  the player who used the panel, and stays 5 s. Where: `scripts/holographic_recordings.ex`. Status: reference.
+- **The fifth panel** stands on its marker (WorldLocation2 41455), bound to the map's own panel there, as the captured four are.
+  Status: derived.
+- **The damaged recording** (#16) is the cinematic GC105, rebuilt from its two models: takes at 0, 5.933 and 6.167 s of 11.667 s.
+  The fades are the recording's. Its origin, WorldLocation2 47192, is derived. Where: `cinematic/drusera_recording.ex`.
+  Status: designed after a recording.
 
 ## Drusera and the Genesis Key (quests 10498 and 10499)
 
