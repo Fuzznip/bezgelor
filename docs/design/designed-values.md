@@ -2619,6 +2619,12 @@ Within each area the most gameplay-relevant entries come first.
   tier's ability tooltip names that spell's damage row (tier 2: 132866 of 55682). Before, the
   Phantoms swung with their model's attack, Shadow Peep's 4495 (Moxie and Assault Power only),
   and hit for 0. Where: `zone/pets.ex` `pet_attack/1`. Status: designed (link).
+- **A pet's summon is an active spell of its owner while the pet lives** (#2911), for conditions of type 129
+  (SpellObj), as a ride's is. Basis: the SummonPet row lasts as long as the pet, and "Geist Buff" (70277, 15%
+  less damage taken "while Geist is alive") stays only under Spell4Group 487 (Prerequisite 29516), which holds
+  the Geist's nine summons and nothing else. Before, the buff went on the next zone tick. One other condition of
+  the type names a group with a pet's summon (29344, the Stalker's Clone); it gates only a row of 38974, which nothing
+  casts. UnderSpell (15) does not read it. Where: `spell/prerequisite.ex` (`:pet_spells`). Status: derived.
 - **The Stalker's Clone has a rotation:** it casts its own tier's Slash - Base every 1.25 s (three
   slashes, at the Proxy rows' 133, 433 and 733 ms), Precision Strike every 5 s, and Pounce w/ Snare
   at a target out of the slash's reach and within Pounce's 25 m, once in its 15 s cooldown. Basis: each

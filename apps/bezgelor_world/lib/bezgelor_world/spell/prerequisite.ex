@@ -42,7 +42,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     * 129 SpellObj - the unit has an active spell (aura) of Spell4Group
       `objectId` (Equal) or none (NotEqual), as the client's check walks the
       unit's spells. A rider also has the spell that summoned its ride (`:ride_summon`): group 638
-      holds the hoverboards' summon spells. NexusForever names the type but has no check. Sprint's
+      holds the hoverboards' summon spells. An owner has the spells that summoned its live pets
+      (`:pet_spells`): group 487 holds the Geist's. NexusForever names the type but has no check. Sprint's
       speed modifiers depend on it (group 539, the Sprinter item special).
     * 93 (NexusForever "SpellCondition93", "Spell conditions not met") - the unit has an active
       spell whose Spell4Base.spellClass is `objectId` (Equal) or none (NotEqual). Read from the
@@ -951,6 +952,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :aura_caster_stacks,
         :personal_damage_modifiers,
         :ride_summon,
+        :pet_spells,
         :prerequisite_other_unit,
         :position,
         :rotation,
@@ -1089,9 +1091,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # 22421 / 22422 test group 539, which holds only "Item Special - Sprinter"
   # 52950 (list 1317): +50% without it, +65% with it. A ride's summon spell leaves no aura here, so it is
   # asked as well, as for UnderSpell above: group 638 holds only hoverboard summons, and the rows of Firefly
-  # Flourish (35740) ask for a player who is on none (38811, not 38579).
+  # Flourish (35740) ask for a player who is on none (38811, not 38579). Nor does a pet's: its SummonPet row lasts
+  # as long as the pet. The Esper's "Geist Buff" (70277) stays under group 487 (29516), the Geist's summons.
   defp condition_met?({@type_spell_obj, comparison, group, _value}, unit) do
-    spells = List.wrap(Map.get(unit, :ride_summon)) ++ Map.get(unit, :auras, [])
+    spells =
+      List.wrap(Map.get(unit, :ride_summon)) ++
+        Map.get(unit, :pet_spells, []) ++ Map.get(unit, :auras, [])
+
     in_group? = Enum.any?(spells, &(group in Store.get_spell4_groups(&1)))
 
     case comparison do
