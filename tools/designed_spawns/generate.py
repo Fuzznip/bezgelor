@@ -679,6 +679,10 @@ PLACED_ELSEWHERE |= {(1061, 52445, 9013)}
 # creatures/12894); its alternate receiver location 32167 is 78 m from there, and nobody saw her on it.
 PLACED_ELSEWHERE_AT = {(1061, 40081, 8044, (1660.714, -698.906))}
 
+# Elyona the Mad (9017): dead at 2:08 and back at 3:21 of a recording that shows her alive at 0:31
+# (https://www.youtube.com/watch?v=4hUPQHcs774), so 73 to 170 s after her death. Two minutes is a guess in between.
+KILL_RESPAWN_MS = {52295: 120_000}
+
 # People to speak with who come back when they are killed (NPCs do not otherwise): the six who may lead the band of "Fallen
 # Stars" (9618, 9621), and the camps of the ooze quests (7964, 8044), where Furlo Gre and Vessa take the quest in,
 # and the later Lead Scientist Armin (16814), whose earlier copy is out of view of those who need him. A player of the other faction's quest sees them too, and can kill them.
@@ -3938,6 +3942,9 @@ def main():
     for e in out:
         if e['creature_id'] in RESPAWNING_NPCS:
             e['respawn_time_ms'] = RESPAWN_MS
+        if e['creature_id'] in KILL_RESPAWN_MS and e['role'] == 'kill':
+            e['respawn_time_ms'] = KILL_RESPAWN_MS[e['creature_id']]
+            e['basis'] += '; back after %d s, a guess (designed-values.md)' % (e['respawn_time_ms'] // 1000)
 
     def set_patrols():
         for key, (spline, mode, speed, why) in sorted(PATROLS.items()):
