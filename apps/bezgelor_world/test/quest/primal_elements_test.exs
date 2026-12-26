@@ -237,11 +237,10 @@ defmodule BezgelorWorld.Quest.PrimalElementsTest do
       hold(ctx.id, 3, [50, 50, 50, 50, 50, 50])
       guid = come(ctx, @entrance, @fire_chamber, health: 10_000_000)
       assert has(ctx, guid, @all_elements)
-      whole = health(ctx, guid)
       Instance.player_moved(ctx.zone, guid, @lava, nil)
       Process.sleep(1_500)
-      refute aura?(ctx, guid, @burn)
-      assert health(ctx, guid) == whole
+      # (by the burns asked for, not by the health: a Primal Blaze stands 17 m away and may come over)
+      refute Enum.any?(actions(ctx.zone), &match?({_, {:apply_aura, ^guid, @burn, :self}}, &1))
     end
 
     test "burns who has no protection, with no step of the quest", ctx do
