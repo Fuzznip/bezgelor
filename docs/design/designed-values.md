@@ -407,10 +407,21 @@ Within each area the most gameplay-relevant entries come first.
   share the shield takes (ShieldMitigationMax, property 175) is multiplied by
   `1 - pierce`, as armor pierce does with mitigation, and health takes the
   rest: 25% to the shield and 75% to health where the shield takes 50%. The
-  size of the hit does not change. Other rows keep `dataBits05` unread, since
-  no tooltip prints it for them. This formula has not been verified against
+  size of the hit does not change. Rows that no tooltip calls a shield pierce
+  keep `dataBits05` unread. This formula has not been verified against
   retail damage. Where: `spell/damage_calculator.ex` `apply_shield/2`,
   `@shield_pierce_effects`. Status: client (row and amount), designed
+  (formula).
+- **Charged Shot pierces the shield from Tier 4 on, by the same formula.**
+  Tooltip 506145 says that C1, C2 and C3 each pierce the shield. The damage
+  rows of those stages, normal and surged, hold 1.0, 0.75 and 0.5 in
+  `dataBits05` from that rank on, and nothing below it, so the shield takes
+  none, a quarter and half of its share. The tooltip prints its amounts from
+  Spell4 34718's `lasData`, which is not in the extracted tables, so the rows'
+  amounts have not been compared with it. The Tier 8 burn (200707) also holds
+  0.5, but its tooltip (506146) names no pierce, and it is left unread. Where:
+  `spell/damage_calculator.ex` `@shield_pierce_bases`. Status: client (rows
+  and the tooltip's pierce), derived (`dataBits05` as the amount), designed
   (formula).
 - **Vigor scales rolled damage by `1 + health_fraction × vigor_bonus`.**
   Build 16042's `GetVigor` (`0x14064b820`) gets a multiplier from GameFormula

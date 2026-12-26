@@ -3101,7 +3101,14 @@
           "match": "@shield_pierce_effects",
           "ids": [179055],
           "issue": "#2911",
-          "reason": "Bolt Caster's Tier 8 row for 30 to 70 Volatility is the only Damage row whose tooltip (489703) prints dataBits05, as the percentage of shields pierced. The other 768 nonzero rows, 706 of them 1.0, are not classified as pierce."
+          "reason": "Bolt Caster's Tier 8 row for 30 to 70 Volatility is the only Damage row whose tooltip (489703) prints dataBits05, as the percentage of shields pierced."
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/damage_calculator.ex",
+          "match": "@shield_pierce_bases",
+          "ids": [20686, 20688, 22175, 55352, 20728, 20729],
+          "issue": "#2911",
+          "reason": "Charged Shot's Tier 4 tooltip (506145) says that C1, C2 and C3 pierce the shield. The Damage rows of those stages, normal and surged (Spell4Thresholds), hold 1.0, 0.75 and 0.5 in dataBits05 from Tier 4 on (30 rows) and nothing below it. The other 738 nonzero rows, 696 of them 1.0, are not classified as pierce."
         }
       ],
       "next_experiment": "Compare per-row armor pierce (dataBits04) and its interaction with rating-based pierce against verified retail damage. Check final rounding separately.",
@@ -3267,7 +3274,7 @@
         },
         "dataBits05": {
           "name": "shield pierce",
-          "meaning": "A float share of the target's shields pierced, read for the one tooltip-confirmed Damage row (179055). The field's use in the other rows (1.0 in 706 of 769) and the retail formula are not established.",
+          "meaning": "A float share of the target's shields pierced, read for the tooltip-confirmed Damage rows: Bolt Caster's 179055 and Charged Shot's stages from Tier 4 on. The field's use in the other rows (1.0 in 696 of 738) and the retail formula are not established.",
           "status": "hypothesis",
           "hypotheses": [
             {
@@ -3275,10 +3282,11 @@
               "confidence": "medium",
               "evidence": [
                 "Tooltip 489703 prints it as the percentage of shields pierced",
+                "Tooltip 506145 says that Charged Shot's three stages pierce the shield from Tier 4 on; their rows hold the field from that rank on and not below it",
                 "Its neighbour dataBits04 is the armor pierce"
               ],
               "counter_evidence": [
-                "706 of 769 nonzero rows hold 1.0, and no tooltip prints the field for them."
+                "706 of 769 nonzero rows hold 1.0, and no tooltip prints the field for them (tooltip 506145 prints its amounts from the spell, not from this field)."
               ]
             }
           ],
@@ -3299,7 +3307,8 @@
             "BezgelorWorld.Spell.DamageCalculator.apply_shield/2"
           ],
           "tests": [
-            "apps/bezgelor_world/test/spell/bolt_caster_shield_pierce_test.exs"
+            "apps/bezgelor_world/test/spell/bolt_caster_shield_pierce_test.exs",
+            "apps/bezgelor_world/test/spell/charged_shot_shield_pierce_test.exs"
           ],
           "special_cases": [],
           "next_experiment": "Compare the shield and health parts of a retail Bolt Caster hit in the band with one outside it, then identify the meaning of the remaining fractional and 1.0 rows."
