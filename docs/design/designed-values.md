@@ -1827,6 +1827,28 @@ Within each area the most gameplay-relevant entries come first.
   field, and tooltip 361255, whose duration is the spell's); designed (the first
   tick at once, that Beacon runs out rather than goes at once on leaving, and
   what ends the field).
+- **The Medic's Fusion Probe flies, and detonates once (Spell4Base 63021, every
+  rank)** (2026-12-25, GitHub #2911): the launch sets the probe (creature 75688)
+  where the Medic stands; it flies 30 m forward in 4 s and heals up to its
+  target limit within 6 m of where it is every 0.5 s. It detonates (base 63022,
+  15 m) when the 4 s are over, or at the second press, whose detector (base
+  63411) finds the Medic's own probe within 100 m. The launch ends with the
+  detonation, and a detonation whose probe is gone casts nothing. The Medic pays
+  for the launch once, not at each tick. As with Restrictor's field, crowd control
+  on the Medic leaves the probe flying; death or leaving the zone ends it with no
+  detonation. Each tick that heals someone sends a ServerSpellGo with the heals.
+  A spell that `Spell.DesignedLinks` links to the launch (the marker 88570) is cast
+  as the launch goes off, not with its last tick. The first press cuts the ability's
+  cooldown to 1 s (row 231891); "Remove Fluff" (88590) starts it in full at the
+  Medic's rank (row 231973, ActivateSpellCooldown).
+  Where: `spell/fusion_probe.ex`, `spell/caster.ex` `field_step/2`, `end_probe/2`,
+  `activate_cooldowns/5`, `spell/support_effects.ex`.
+  Status: derived (distance, times, areas, the detector's reach and the one
+  detonation from the client's tables and text 769840; ActivateSpellCooldown from its
+  name and its one row, its dataBits02 not read); designed (the first tick
+  at once and none at the end, a level flight at an even speed that no wall or
+  slope stops, the 250 ms the launch waits for its detonation, the ticks' Go, and
+  what ends a probe besides its detonation).
 - **Interrupting crowd control** (Stun, Sleep, Silence, Polymorph, Fear,
   Hold, Knockdown, Disorient, Disable, Blind, Knockback, Pushback, Pull,
   PositionSwitch, Interrupt, Subdue) uses interrupt armor and is blocked while
