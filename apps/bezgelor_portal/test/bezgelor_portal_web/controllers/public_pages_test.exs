@@ -441,11 +441,11 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
                "When you write on our Discord, Kaihanga can ask our helper Caretaker to draft an answer. " <>
                  "Your message, up to 14 messages before and after it in the same channel, with the Discord " <>
                  "names of their writers, and game log lines that help to answer it then go to LunaRoute, " <>
-                 "where a language model writes the draft. The log lines can hold character names; email " <>
-                 "addresses and IP addresses in them are masked first, by pattern, which can miss unusual " <>
-                 "forms. A person reads every such answer before it is posted. Caretaker keeps its notes for " <>
-                 "30 days. The drafts also stay in a private staff channel on Discord, and answers we corrected " <>
-                 "are kept as examples for later drafts, both with no fixed limit. LunaRoute handles what it " <>
+                 "where a language model writes the draft. The log lines can hold character names and " <>
+                 "account ids; email addresses and IP addresses in them are masked first, by pattern, which can " <>
+                 "miss unusual forms. A person reads every such answer before it is posted. Caretaker keeps " <>
+                 "its notes for 30 days. The drafts also stay in a private staff channel on Discord, and answers " <>
+                 "we corrected are kept as examples for later drafts, both with no fixed limit. LunaRoute handles what it " <>
                  "receives under its own rules."
 
       [_, sharing] = String.split(text, "Who else gets data", parts: 2)
@@ -454,6 +454,8 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       assert sharing =~ "our hosting provider, which runs our servers;"
 
       # the rest of the page agrees with it
+      assert text =~ "Why: to run the server, find faults, defend it and help answer questions on Discord."
+      assert text =~ "Basis: legitimate interest in security and a working service, and in answering you."
       assert text =~ "our hosting provider; LunaRoute, for log lines that help to answer a question on Discord."
 
       assert text =~
