@@ -75,7 +75,7 @@
     "combat.telegraphs": {"played": "combat-basics"},
     "combat.dodging": {"played": "combat-basics"},
     "combat.las": {"state": "built", "evidence": "designed-values.md 'Abilities: action sets, tiers, AMPs, stance'; roadmap-state.json: class abilities tested over the wire, levels 16 to 30"},
-    "combat.interrupt_armor": {"roadmap": "Combat rules (every class)", "evidence": "fidelity-map.md: interrupt armor per row is a missing rule"},
+    "combat.interrupt_armor": {"roadmap": "Combat rules (every class)", "evidence": "interrupt armor per effect row (#234) and for instance and designed quest enemies; other open-world creatures have the captures' amount only"},
 
     "housing.sky_plot": {"state": "built", "evidence": "fidelity-map.md Housing: a house placed over the wire (housing_session_test.exs)"},
     "housing.decor": {"state": "built", "evidence": "fidelity-map.md Housing: decor moved over the wire"},
@@ -95,7 +95,7 @@
   "banners": {
     "races": {"item": "overview.races", "text": "Both faction starts have been played in the real client. Which races were used is not recorded, so each race below says what our testing records show."},
     "classes": {"state": "built", "text": "Every class has been levelled from 1 to 30 by our automated test players in both factions. Levels 31 to 50 are not tested yet, and some combat rules are not built."},
-    "combat": {"item": "overview.combat", "text": "We have played the basics of combat in the real client: fighting, telegraphs and dodging. Interrupt armor and some other documented combat rules are not built yet, and much of the rest is still being checked by our automated test players."},
+    "combat": {"item": "overview.combat", "text": "We have played the basics of combat in the real client: fighting, telegraphs and dodging. Interrupt armor is built. Some other documented combat rules are not, and much of the rest is still being checked by our automated test players."},
     "housing": {"state": "built", "text": "Housing is run by our automated test players and is still being checked. Community plots are not built yet, and some challenge and expedition plugs are missing."},
     "paths": {"state": "built", "text": "Path missions are run by our automated test players and are still being checked. More than a third of the mission targets, among them the waves of every holdout, are our best guesses."},
     "dungeons": {"state": "built", "text": "Dungeons, adventures, expeditions and raids are run by automated test groups and an encounter simulator, and players have finished some of them on the live server. The others are still being checked. Raids also need level 50 gear and attunement, which are not tested."}

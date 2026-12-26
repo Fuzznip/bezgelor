@@ -136,10 +136,11 @@ ZONES = [
      '30 vendors with an archived page sell that list. No coverage sweep has been run here.',
      'The 12 stopped quests (#178) and a first coverage sweep (Complete).',
      [178]),
-    ('Farside', 'levelling zone', '0',
-     "The client has its 270 quests, but no retail record of its creatures' positions survives. The Mechathorn world "
-     'boss and 133 characters, creatures and objects for quests are placed by the project.',
-     'Creature positions for the whole zone, derived from the client tables (#309).',
+    ('Farside', 'levelling zone', '0+',
+     'Its 270 quests are in. Creatures and objects stand where players recorded them in retail from 2014 to 2016; the '
+     'Mechathorn world boss and 133 characters, creatures and objects for quests are placed by the project. No test '
+     'character has levelled through it.',
+     'A levelling run through it (#309).',
      [309]),
     ('Wilderrun', 'levelling zone', '0+',
      'Creatures and quests are in, and creature health agrees with the retail captures; no test character has levelled'
@@ -156,17 +157,20 @@ ZONES = [
      ' this far.',
      'A levelling run past level 30 (#308).',
      [308]),
-    ('Northern Wastes', 'level 50 zone', '0',
-     'The client has its quests (under its own branch of the zone tree); there is no spawn data.',
-     'Spawns derived from the client tables (#309).',
+    ('Northern Wastes', 'level 50 zone', '0+',
+     'Creatures and objects stand where players recorded them in retail from 2014 to 2016. No test character has '
+     'played its quests.',
+     'A test run of its quests at level 50 (#309).',
      [309]),
-    ('Crimson Badlands', 'level 50 zone', '0',
-     'The client has its quests (under its own branch of the zone tree); there is no spawn data.',
-     'Spawns derived from the client tables (#309).',
+    ('Crimson Badlands', 'level 50 zone', '0+',
+     'Creatures and objects stand where players recorded them in retail from 2014 to 2016. No test character has '
+     'played its quests.',
+     'A test run of its quests at level 50 (#309).',
      [309]),
-    ('Star-Comm Basin', 'level 50 zone', '0',
-     'The client has its quests; there is no spawn data.',
-     'Spawns derived from the client tables (#309).',
+    ('Star-Comm Basin', 'level 50 zone', '0+',
+     'Creatures and objects stand where players recorded them in retail from 2014 to 2016. No test character has '
+     'played its quests.',
+     'A test run of its quests at level 50 (#309).',
      [309]),
     ('Arcterra', 'level 50 zone', '0',
      'The client has its quests and public events; there is no spawn data.',
@@ -244,20 +248,34 @@ def running_events():
     return run
 
 
-def world_zone_map(zone, names):
-    """World id -> the zones of ours that the world's captured spawns lie in."""
-    world_zones = collections.defaultdict(set)
-    for zs in g.jload('creature_spawns.json')['zone_spawns']:
+def zone_creatures(zone, names):
+    """(world id, zone name, creature id) of every creature the server spawns in our zones: the retail captures, and in
+    a world with no capture the places where players recorded it in retail (creature_spawns_jabbithole.json, as
+    BezgelorData.Store reads it). Those carry no area id, and each such world is one zone, which the file names."""
+    captured = g.jload('creature_spawns.json')['zone_spawns']
+    for zs in captured:
         for sp in zs['creature_spawns']:
             zn = zone(sp['area_id'])
             if zn in names:
-                world_zones[zs['world_id']].add(zn)
+                yield zs['world_id'], zn, sp['creature_id']
+    held = {zs['world_id'] for zs in captured}
+    for zs in g.jload('creature_spawns_jabbithole.json')['zone_spawns']:
+        if zs['world_id'] not in held and zs['zone_name'] in names:
+            for sp in zs['creature_spawns']:
+                yield zs['world_id'], zs['zone_name'], sp['creature_id']
+
+
+def world_zone_map(zone, names):
+    """World id -> the zones of ours that the world's creatures stand in."""
+    world_zones = collections.defaultdict(set)
+    for world_id, zn, _cid in zone_creatures(zone, names):
+        world_zones[world_id].add(zn)
     return world_zones
 
 
 def open_world_events(zone, names, world_zones, wls):
     """The client's open-world public events (PublicEvent rows of type 0) in our zones: (zone name, row, WorldLocation2).
-    A world whose captured spawns all lie in one of our zones decides first (Camp Icefury's event row names a
+    A world whose creatures all stand in one of our zones decides first (Camp Icefury's event row names a
     Northern Wastes zone, but it runs on the Northern Wilds map)."""
     for pe in g.jload('public_events.json')['publicevent']:
         if pe['publicEventTypeEnum'] != 0:
@@ -290,16 +308,14 @@ def measure():
             if q.get('conLevel'):
                 levels[zn].append(q['conLevel'])
 
-    # creatures: retail captures (NexusForever world database) and designed spawns
+    # creatures: retail captures (NexusForever world database) or, in a world without one, recorded places; and designed
+    # spawns
     creature_zone = collections.defaultdict(set)
     world_zones = collections.defaultdict(set)
-    for zs in g.jload('creature_spawns.json')['zone_spawns']:
-        for sp in zs['creature_spawns']:
-            zn = zone(sp['area_id'])
-            if zn in m:
-                m[zn]['spawns'] += 1
-                creature_zone[sp['creature_id']].add(zn)
-                world_zones[zs['world_id']].add(zn)
+    for world_id, zn, cid in zone_creatures(zone, m):
+        m[zn]['spawns'] += 1
+        creature_zone[cid].add(zn)
+        world_zones[world_id].add(zn)
     wls = {w['ID']: w for w in g.jload('world_locations.json')['worldlocation2']}
     for sp in g.jload('designed_spawns.json')['spawns']:
         q = ours.quests.get(sp.get('quest_id'))

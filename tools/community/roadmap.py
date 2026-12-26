@@ -235,7 +235,7 @@ class Derive:
         elif ok:
             note = 'Reached by some classes and factions, not yet by every one.'
         else:
-            note = 'No class has reached this level yet.'
+            note = 'No test character has reached this level yet.'
         method = {VALIDATED: PLAYED, PROGRESS: PARTLY}.get(state, NOT_TESTED)
         return item('Level %d' % level, state, note + ' ' + method, LINKS['level'])
 

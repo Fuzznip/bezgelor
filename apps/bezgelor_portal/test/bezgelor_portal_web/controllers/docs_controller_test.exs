@@ -169,7 +169,6 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "simulated"
     assert html =~ "Played through: players have finished it on the live server"
     refute html =~ "no person has played it"
-    refute html =~ "no person has played it"
     # The poster header carries only the title and that line: no release badge, marker or banner.
     refute html =~ "Validated through"
     refute html =~ state.working_on

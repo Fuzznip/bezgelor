@@ -428,7 +428,7 @@
               "title": "Creature AI",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,301 creatures have the abilities retail captures or archived pages record for them, and 42 more a list that is derived or a labelled guess; a creature with no list fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1",
               "capped": true
@@ -1023,7 +1023,7 @@
               "title": "Creature AI",
               "state": "in progress",
               "link": "/community/docs/fidelity-map",
-              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,337 creatures have the abilities retail captures or archived pages record for them; a creature with no record fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
+              "note": "Not complete: Creatures with no recorded ability list fight with basic attacks only, and creatures do not notice a player before they attack. Tested by an automated client over the real protocol. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. 2,301 creatures have the abilities retail captures or archived pages record for them, and 42 more a list that is derived or a labelled guess; a creature with no list fights with basic attacks only. Missing: Ability lists for the creatures with no record; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
             },
             {
               "label": "Death and resurrection",
@@ -1252,10 +1252,10 @@
       "reached_on": null,
       "summary": "The next milestone. Each level is checked off as the six classes validate it in both factions, and each zone, dungeon and expedition of the band as it is tested.",
       "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
-      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each played through by a group of five characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
+      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each run by a group of five test characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
       "challenges": [
         "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The effects of AMPs are applied, among them those that change another ability and those that act during a fight; a few AMPs still have no effect.",
-        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them: several in Farside and Coralus have no creatures placed for them, and no class has head armour at levels 16 to 22.",
+        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them, and no class has head armour at levels 16 to 22.",
         "Instance boss abilities are tested by simulation only. Boss loot and credits, wipes and deaths are not yet tested over the wire.",
         "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
         "The zones of the band are not yet rated complete: the levelling runs pass through them, but some quests no run has finished."
@@ -1818,12 +1818,12 @@
       "how_tested": "The same levelling runs, extended band by band, and headless group tests and simulator reports for each dungeon and adventure.",
       "challenges": [
         "The level bands of Wilderrun, Malgrave, Grimvault and Farside are not yet confirmed from the game data.",
-        "Farside has no recorded creature positions. The creatures there so far were placed for its quests by the project.",
+        "Farside is built from the places where players recorded its creatures and objects in retail, to about a metre, and no test character has levelled through it yet.",
         "Class abilities, AMP and tier caps for levels 31 to 50 are still to be done."
       ],
       "progress": {
-        "untested": 28,
-        "in progress": 6,
+        "untested": 27,
+        "in progress": 7,
         "simulated": 4,
         "played through": 0,
         "validated": 0,
@@ -1837,140 +1837,140 @@
               "title": "Level 31",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 32",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 33",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 34",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 35",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 36",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 37",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 38",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 39",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 40",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 41",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 42",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 43",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 44",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 45",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 46",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 47",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 48",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 49",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 50",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "note": "No test character has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             }
           ]
@@ -2048,9 +2048,9 @@
             },
             {
               "title": "Farside",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "Rated 0 (Unbuilt): No creature spawns.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -2136,140 +2136,140 @@
               "title": "Level 31",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "32",
               "title": "Level 32",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "33",
               "title": "Level 33",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "34",
               "title": "Level 34",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "35",
               "title": "Level 35",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "36",
               "title": "Level 36",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "37",
               "title": "Level 37",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "38",
               "title": "Level 38",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "39",
               "title": "Level 39",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "40",
               "title": "Level 40",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "41",
               "title": "Level 41",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "42",
               "title": "Level 42",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "43",
               "title": "Level 43",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "44",
               "title": "Level 44",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "45",
               "title": "Level 45",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "46",
               "title": "Level 46",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "47",
               "title": "Level 47",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "48",
               "title": "Level 48",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "49",
               "title": "Level 49",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             },
             {
               "label": "50",
               "title": "Level 50",
               "state": "untested",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "No test character has reached this level yet. Not tested yet."
             }
           ]
         },
@@ -2349,9 +2349,9 @@
             {
               "label": "Farside",
               "title": "Farside",
-              "state": "untested",
+              "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0 (Unbuilt): No creature spawns."
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             }
           ]
         },
@@ -2439,12 +2439,12 @@
       "how_tested": "Encounter simulator reports with mixed classes at raid sizes, headless group tests with smaller groups, and no balance claim beyond kills in a sane range.",
       "challenges": [
         "Level 50 characters, gear and attunement are not validated.",
-        "The level 50 zones have no spawn data in the game data.",
+        "Arcterra has no recorded creature positions. Northern Wastes, Crimson Badlands and Star-Comm Basin are built from the places where players recorded their creatures in retail, and no test character has played them yet.",
         "No retail timing footage is available to the project, so encounter timings are not compared with retail."
       ],
       "progress": {
-        "untested": 5,
-        "in progress": 0,
+        "untested": 2,
+        "in progress": 3,
         "simulated": 19,
         "played through": 0,
         "validated": 0,
@@ -2456,23 +2456,23 @@
           "items": [
             {
               "title": "Northern Wastes",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "Rated 0 (Unbuilt): No creature spawns.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Crimson Badlands",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "Rated 0 (Unbuilt): No creature spawns.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Star-Comm Basin",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "Rated 0 (Unbuilt): No creature spawns.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
@@ -2652,28 +2652,28 @@
       "poster": [
         {
           "name": "Zones",
-          "state": "untested",
+          "state": "in progress",
           "items": [
             {
               "label": "Northern Wastes",
               "title": "Northern Wastes",
-              "state": "untested",
+              "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0 (Unbuilt): No creature spawns."
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Crimson Badlands",
               "title": "Crimson Badlands",
-              "state": "untested",
+              "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0 (Unbuilt): No creature spawns."
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Star-Comm Basin",
               "title": "Star-Comm Basin",
-              "state": "untested",
+              "state": "in progress",
               "link": "/community/docs/fidelity-map#zone-ratings",
-              "note": "Rated 0 (Unbuilt): No creature spawns."
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Arcterra",

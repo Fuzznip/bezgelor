@@ -357,7 +357,7 @@ class PlayedThroughTests(unittest.TestCase):
             self.assertRegex(d.instance(slug)['note'], r'Still open: .*' + words)
         self.assertNotIn('Still open', d.instance('ruins-of-kel-voreth')['note'])
 
-    def test_an_instance_players_have_hardly_finished_stays_simulated(self):
+    def test_an_instance_without_the_mark_stays_simulated(self):
         for slug in ('hycrest-insurrection', 'skullcano', 'ultimate-protogames'):
             it = rm.Derive().instance(slug)
             self.assertEqual(it['state'], rm.SIMULATED, slug)
@@ -374,6 +374,11 @@ class PlayedThroughTests(unittest.TestCase):
             rm.check_played_through(self._entry(level=1), rm.PROGRESS)
         with self.assertRaises(rm.RoadmapError):
             rm.check_played_through(self._entry(played_through=True), rm.SIMULATED)
+        # and the check runs where a row is made
+        d = rm.Derive()
+        d.instances = dict(d.instances, **{'ruins-of-kel-voreth': self._entry(level=1)})
+        with self.assertRaises(rm.RoadmapError):
+            d.instance('ruins-of-kel-voreth')
 
 
 class NobodyPlayedTests(unittest.TestCase):
