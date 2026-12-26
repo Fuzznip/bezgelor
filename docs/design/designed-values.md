@@ -27669,7 +27669,7 @@ https://www.youtube.com/watch?v=pELeR-F4CAE (uploaded in 2019). Where: `Bezgelor
 | The Portal to Surface | 3.5 s after her death, until she is back | `reference` | A 13:02.5 to 13:06, C 5:06.5 to 5:09.5 and 3:21.3 |
 | Where the portal leads | WorldLocation2 41221, before the Nursery Tower's door | `derived` | `objective_teleports.json`; no recording shows the arrival |
 | The scene's times | the chamber in view, black 2.0 s after the arrival, the scene 1.2 s later; in 1.0 s out of the black, at the end 1.5 s into it; cuts at the sequences' own starts | `reference` for the fades, `derived` for the cuts, `guess` for the 2.0 s, which hold our client's loading screen | D at 0:00.4 to 0:15.4 |
-| Who sees the scene | each player once until a restart, nobody who has completed 9017 | `guess` | It plays in B, D and https://www.youtube.com/watch?v=m7l_oweHbGU; in E a player who had been there before arrives without it. Against it: B's player writes "I can solo" in the chat before the scene, so may have killed her before |
+| Who sees the scene | each player once until a restart, nobody who has completed 9017, nor who logs in within 100 m of her | `guess`; the 100 m are ours, since the scene cannot be left while a fight may be on | It plays in B, D and https://www.youtube.com/watch?v=m7l_oweHbGU; in E a player who had been there before arrives without it. Against it: B's player writes "I can solo" in the chat before the scene, so may have killed her before |
 
 - **The heart (42284) drops from her**, not from the Invisible Loot Unit 42806 (`quest_starter_drops.json`, `reference`: the archive
   counts 6,355 of them from her). Until this it dropped only from that unit, and none stands in the Nursery, so killing her did not start "Mad Heart" (9476).

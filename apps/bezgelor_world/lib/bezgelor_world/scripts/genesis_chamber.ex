@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Scripts.GenesisChamber do
       (https://www.youtube.com/watch?v=s_dsM-5JwJQ). In a fourth, of 2019, a player who had been there before arrives
       without it. So it plays once for each player until the server starts again, and not to one who has completed
       "Descent Into Madness" (9017). A guess: no recording shows which of the two decides. The scene has an Elyona of its
-      own, so the real one is out of that player's view while it plays;
+      own, so the real one is out of that player's view while it plays. Who logs in beside her gets no scene (ours);
     * when she dies a "Portal to Surface" (Creature2 59947) opens where she stood, 3.5 s later, and stays until she is back
       (reference: https://www.youtube.com/watch?v=4hUPQHcs774 at 5:09 and at 3:21). It takes whoever uses it to the
       Nursery's door (`objective_teleports.json`).
@@ -28,6 +28,8 @@ defmodule BezgelorWorld.Scripts.GenesisChamber do
   # WorldLocation2 41267, her place.
   @centre {2539.015, -1194.991, -8822.056}
   @place {2539.015, -8822.056}
+  # Who logs in this near to her gets no scene: a fight may be on, and the scene cannot be left. The way in is 248 m off.
+  @fight_m 100.0
   @opens_ms 3_500
   @look_ms 1_000
   # Arriving: the client's loading screen and a moment of the chamber, then black for the change to the scene.
@@ -89,10 +91,15 @@ defmodule BezgelorWorld.Scripts.GenesisChamber do
 
   # The chamber was in view for a moment: the screen goes black, and the scene comes out of it.
   def on_timer({:arrived, guid}, guid, ctx) do
-    s = state(ctx)
+    if arriving?(guid, ctx) do
+      s = state(ctx)
 
-    {[{:fade, guid}, {:timer, {:black, guid}, @black_ms, guid}],
-     %{s | coming: Map.put(s.coming, guid, :black)}}
+      {[{:fade, guid}, {:timer, {:black, guid}, @black_ms, guid}],
+       %{s | coming: Map.put(s.coming, guid, :black)}}
+    else
+      {_step, s} = arrived(guid, ctx)
+      {[], s}
+    end
   end
 
   # (the scene ends the black by itself; without the scene, for who died meanwhile, it has to be ended)
@@ -112,9 +119,20 @@ defmodule BezgelorWorld.Scripts.GenesisChamber do
     end
   end
 
-  # (the client never said that the scene ended)
-  def on_timer({:scene, guid}, guid, ctx), do: show(guid, ctx)
+  # (the client never said that the scene ended, or the scene never began and the black still stands)
+  def on_timer({:scene, guid}, guid, ctx), do: [{:fade_end, guid} | show(guid, ctx)]
   def on_timer(_name, _data, _ctx), do: :ok
+
+  # Still in the chamber (not back through the pad), and not beside her.
+  defp arriving?(guid, ctx) do
+    case player(ctx, guid) do
+      %{position: at} ->
+        Context.world_zone(ctx, guid) == @zone and Context.distance(at, @centre) > @fight_m
+
+      _ ->
+        false
+    end
+  end
 
   # How far the player was on the way to the scene (nil: not waiting for it), and the state without them.
   defp arrived(guid, ctx) do

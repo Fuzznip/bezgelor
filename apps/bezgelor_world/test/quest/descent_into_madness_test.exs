@@ -16,6 +16,8 @@ defmodule BezgelorWorld.Quest.DescentIntoMadnessTest do
   @portal 59_947
   @centre {2539.015, -1194.991, -8822.056}
   @near {2539.015, -1194.991, -8812.056}
+  # WorldLocation2 41266, where the pad from the Transfusion Chamber arrives.
+  @arrival {2539.044, -1177.847, -8573.819}
   @chamber 2867
   @sturdy 100_000_000
 
@@ -273,7 +275,7 @@ defmodule BezgelorWorld.Quest.DescentIntoMadnessTest do
 
   describe "arriving" do
     setup do
-      {zone, player, boss} = chamber()
+      {zone, player, boss} = chamber(player: [position: @arrival])
       %{zone: zone, player: player, boss: boss}
     end
 
@@ -316,7 +318,7 @@ defmodule BezgelorWorld.Quest.DescentIntoMadnessTest do
       Instance.zone_entered(zone, player, @chamber)
       Instance.remove_entity(zone, player)
 
-      other = join(zone, id: 77_904)
+      other = join(zone, id: 77_904, position: @arrival)
       Instance.zone_entered(zone, other, @chamber)
       assert eventually(fn -> scenes(zone) == 1 end, 5_000)
       Instance.remove_entity(zone, other)
@@ -333,11 +335,45 @@ defmodule BezgelorWorld.Quest.DescentIntoMadnessTest do
       assert scenes(zone) == 0
     end
 
+    test "plays no scene for who logs in beside her, where a fight may be on", %{zone: zone} do
+      near = join(zone, id: 77_905)
+      Instance.zone_entered(zone, near, @chamber)
+      assert %{^near => :arrived} = script_state(zone, "GenesisChamber").coming
+
+      assert eventually(fn -> script_state(zone, "GenesisChamber").coming == %{} end, 4_000)
+      refute Enum.any?(actions(zone), &match?({_, {:fade, _}}, &1))
+      assert scenes(zone) == 0
+    end
+
+    test "who goes back through the pad before the black gets no scene there",
+         %{zone: zone, player: player} do
+      for zone_id <- [@chamber, 2860], do: Instance.zone_entered(zone, player, zone_id)
+      assert %{^player => :arrived} = script_state(zone, "GenesisChamber").coming
+
+      assert eventually(fn -> script_state(zone, "GenesisChamber").coming == %{} end, 4_000)
+      refute Enum.any?(actions(zone), &match?({_, {:fade, _}}, &1))
+      refute MapSet.member?(script_state(zone, "GenesisChamber").seen, player)
+    end
+
+    test "a scene whose end the client never reports gives back her and the picture",
+         %{zone: zone, player: player, boss: boss} do
+      Instance.zone_entered(zone, player, @chamber)
+      assert eventually(fn -> MapSet.member?(hidden(zone, player), boss) end, 5_000)
+
+      Instance.scripts(
+        zone,
+        {:trigger, chamber_id(zone), :on_timer, [{:scene, player}, player]}
+      )
+
+      assert eventually(fn -> not MapSet.member?(hidden(zone, player), boss) end, 2_000)
+      assert_action(zone, {:fade_end, ^player})
+    end
+
     test "plays no scene for who has completed the quest", %{zone: zone} do
       MemoryStore.reset(77_903)
       on_exit(fn -> MemoryStore.reset(77_903) end)
       MemoryStore.save_quest(77_903, %{id: 9017, state: 3, flags: 0, objectives: [1], reset: nil})
-      Instance.zone_entered(zone, join(zone, id: 77_903), @chamber)
+      Instance.zone_entered(zone, join(zone, id: 77_903, position: @arrival), @chamber)
       _ = Instance.info(zone)
       assert script_state(zone, "GenesisChamber").coming == %{}
     end
