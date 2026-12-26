@@ -10,6 +10,8 @@ defmodule BezgelorWorld.Spell.StimDroneMaxHealthTest do
   import BezgelorWorld.{CombatCase, DefensiveEffectsCase}
 
   alias BezgelorData.Store
+  alias BezgelorDb.Schema.Character
+  alias BezgelorProtocol.ServerMessages
   alias BezgelorWorld.Spell.PropertyModifiers
   alias BezgelorWorld.Zone.Instance
 
@@ -85,6 +87,127 @@ defmodule BezgelorWorld.Spell.StimDroneMaxHealthTest do
     assert_in_delta gain(142_978, 4_000.0, 2_000.0, 50), 1_200.0, 0.01
   end
 
+  # However the Boost ends, neither the raised maximum nor health above the Stalker's own maximum stays.
+  describe "the end of Tier 8's Boost" do
+    test "after its 10 s everyone is told the maximum, then the health" do
+      {zone, _world} = start_zone()
+      {id, stalker} = stalker(zone)
+      watcher = id + 1
+      enter_player(zone, watcher, level: 50)
+      before = boosted(zone, stalker)
+      flush_sent()
+
+      eventually(fn -> boosts(zone, stalker) == [] end, 12_000, "the Boost never ended")
+      assert %{max_health: ^before, health: ^before} = player(zone, stalker)
+
+      for {who, opcode} <- [
+            {id, :server_player_health_update},
+            {watcher, :server_entity_health_update}
+          ] do
+        told = for {op, data} <- collect(300, who), do: {op, ServerMessages.decode(op, data)}
+
+        maximum =
+          Enum.find_index(told, fn
+            {:server_entity_properties_update, %{unit_id: ^stalker, properties: p}} ->
+              is_map_key(p, @max_health)
+
+            _ ->
+              false
+          end)
+
+        assert maximum, "#{who} was not told the maximum: #{inspect(told)}"
+        {_, %{properties: %{@max_health => value}}} = Enum.at(told, maximum)
+        assert trunc(value) == before
+
+        assert Enum.any?(
+                 Enum.drop(told, maximum),
+                 &match?({^opcode, %{unit_id: ^stalker, health: ^before}}, &1)
+               ),
+               "#{who} was not told the health: #{inspect(told)}"
+      end
+    end
+
+    test "a second drone during the first's 10 s takes its place, with its own amount" do
+      {zone, _world} = start_zone()
+      {_id, stalker} = stalker(zone)
+      before = boosted(zone, stalker)
+      [%{expires_at: first}] = boosts(zone, stalker)
+
+      # Without power the second's amount is that of the level alone, less than the first's.
+      put_player(zone, stalker, fn info ->
+        caster = %{info.caster | cooldowns: %{}, shared_cooldowns: %{}, global_cooldowns: %{}}
+        powerless = Map.merge(info.properties, %{@assault_rating => 0.0, @support_rating => 0.0})
+        %{info | caster: caster, properties: powerless}
+      end)
+
+      Process.sleep(500)
+      cast(zone, stalker, {:spell4, 59_609}, 0, 2)
+
+      assert eventually(fn ->
+               match?([%{expires_at: at}] when at > first, boosts(zone, stalker))
+             end)
+
+      assert %{max_health: max, health: health} = player(zone, stalker)
+      assert_in_delta max - before, 829.5, 1.0
+      assert health <= max
+
+      expire_spell_auras(zone, stalker, 59_617)
+      assert %{max_health: ^before, health: ^before} = player(zone, stalker)
+    end
+
+    test "death ends it, and the Stalker is revived with their own maximum" do
+      {zone, _world} = start_zone()
+      {_id, stalker} = stalker(zone)
+      before = boosted(zone, stalker)
+
+      assert {:ok, :killed} = Instance.death_admin(zone, stalker, :kill)
+      assert boosts(zone, stalker) == []
+      assert %{max_health: ^before, health: 0} = player(zone, stalker)
+
+      assert {:ok, :revived} = Instance.death_admin(zone, stalker, :revive)
+      assert %{max_health: ^before, health: ^before} = player(zone, stalker)
+    end
+
+    test "it does not go along to another zone, nor the health above the maximum" do
+      {from, _world} = start_zone()
+      {to, _world} = start_zone()
+      {id, stalker} = stalker(from)
+      before = boosted(from, stalker)
+      character = zone_state(from).player_info[stalker].character
+
+      assert {:ok, entity, spell_state, _spec} = Instance.transfer_out(from, stalker, :with_spec)
+      # (The unit that leaves is the raised one; the next zone works its health out again.)
+      assert entity.max_health > before
+      assert spell_state.carried_buffs == []
+
+      :ok = Instance.enter(to, entity, character, connection(id), %{}, nil, spell_state)
+      assert_own_health(to, stalker, before)
+    end
+
+    test "nor is any of it there after a logout and a login" do
+      {zone, _world} = start_zone()
+      {id, stalker} = stalker(zone)
+      before = boosted(zone, stalker)
+
+      assert {:ok, _entity} = Instance.leave(zone, stalker)
+      assert enter_player(zone, id, class: 5, level: 50) == stalker
+      assert_own_health(zone, stalker, before)
+    end
+
+    test "nor after a login while the zone still holds the Stalker" do
+      {zone, _world} = start_zone()
+      {id, stalker} = stalker(zone)
+      before = boosted(zone, stalker)
+
+      assert enter_player(zone, id, class: 5, level: 50) == stalker
+      assert_own_health(zone, stalker, before)
+    end
+
+    test "a character is stored without health, so no raised one can be" do
+      assert [] = for(f <- Character.__schema__(:fields), Atom.to_string(f) =~ "health", do: f)
+    end
+  end
+
   # What the modifier of a row adds to a property of 10,000.
   defp gain(id, assault, support, level) when is_integer(id) do
     {:ok, row} = Store.get(:spell4_effects, id)
@@ -115,4 +238,35 @@ defmodule BezgelorWorld.Spell.StimDroneMaxHealthTest do
   end
 
   defp auras(zone, guid), do: Map.values(zone_state(zone).player_info[guid][:auras] || %{})
+  defp boosts(zone, guid), do: Enum.filter(auras(zone, guid), &(&1.effect_id == 142_973))
+
+  defp stalker(zone) do
+    id = 6_300_000 + 2 * System.unique_integer([:positive])
+    {id, enter_player(zone, id, class: 5, level: 50)}
+  end
+
+  # Under Tier 8's Boost and healed above their own maximum, which it returns.
+  defp boosted(zone, stalker) do
+    set_ratings(zone, stalker, 4_000.0, 2_000.0)
+    before = player(zone, stalker).max_health
+    cast(zone, stalker, {:spell4, 59_609})
+    assert eventually(fn -> player(zone, stalker).health > before end)
+    assert_in_delta player(zone, stalker).max_health - before, 1_474.5, 1.0
+    before
+  end
+
+  # Two zone ticks later too, when anything put on again would be there.
+  defp assert_own_health(zone, stalker, own) do
+    for wait <- [0, 500] do
+      Process.sleep(wait)
+      assert boosts(zone, stalker) == []
+      assert %{max_health: ^own, health: ^own} = player(zone, stalker)
+    end
+  end
+
+  defp put_player({world, instance}, guid, fun) do
+    :sys.replace_state(Instance.via_tuple(world, instance), fn state ->
+      update_in(state.player_info[guid], fun)
+    end)
+  end
 end
