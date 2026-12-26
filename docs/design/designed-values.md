@@ -11659,11 +11659,18 @@ Sources: the client's tables, the sightings of the Jabbithole archive (Datacube)
   15 m of them and 3 m of their height, as their auras (72103, 72113) say. Who has One With Fire or One With the Elements is
   spared (Prerequisite 30688); where circles overlap one unit burns. It is meant to hurt: 5 times the unit's Assault Power,
   about 4,400 before mitigation (the row of 72134; 3,970 for a level 50 character without gear). The same units lie in the lava of the Terrorformer of Depravity, and burn there too, among them where
-  some targets of Fragmentation (9914) stand. Status: derived.
+  some targets of Fragmentation (9914) stand. A player who is still arriving does not burn yet, as with the other
+  hazards. Status: derived.
+- **A protection is looked at again 1.5 s after it was given**, so that a change of zone meanwhile does not leave it on. Our
+  choice.
+- **The zone inside a chamber.** The client reports it once, at the door. The server keeps that word while the player is inside
+  the radius of one of the zone's markers (WorldLocation2: 88 m for each chamber) or up to 40 m outside it, and about level
+  with it (15 m). The 40 m and the 15 m are the reach and the height the server uses for the other interiors. Where:
+  `BezgelorProtocol.WorldZone.marked_area?/4`. Status: the radius reference, the rest designed.
 - **The holographic recordings** (From Genesis to Revelations 9014). Each panel shows one of the client's texts (LocalizedText
   499801, 499818, 499819, 499836, 499837). Four play a scene as the recording has it: the first line 5 s after the use, the
   next ones 6 s apart, the figures gone 10 s after the last, all to half a second. Meanwhile the panel is in use for the
-  players in the rooms; who uses it all the same gets its text and starts no second scene. **Our choice**: the text goes to
+  players within 150 m of it at the start (the rooms); who uses it all the same gets its text and starts no second scene. **Our choice**: the text goes to
   the player who used the panel, and stays 5 s. Where: `scripts/holographic_recordings.ex`. Status: reference.
 - **The fifth panel** stands on its marker (WorldLocation2 41455), bound to the map's own panel there, as the captured four are.
   Status: derived.

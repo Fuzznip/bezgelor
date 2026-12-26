@@ -309,6 +309,23 @@ defmodule BezgelorWorld.Quest.PrimalElementsTest do
       assert eventually(burnt?, 2_000)
     end
 
+    test "who is still on the loading screen does not burn before they have arrived", ctx do
+      guid = come(ctx, @entrance, @fire_chamber)
+      arriving(ctx, guid, 60_000)
+      Instance.player_moved(ctx.zone, guid, @lava, nil)
+      arriving(ctx, guid, 60_000)
+      Process.sleep(1_600)
+
+      burnt? = fn ->
+        Enum.any?(actions(ctx.zone), &match?({_, {:apply_aura, ^guid, @burn, :self}}, &1))
+      end
+
+      refute burnt?.()
+      # The player has not moved since: the lava still finds them once they are there.
+      arriving(ctx, guid, 0)
+      assert eventually(burnt?, 2_000)
+    end
+
     test "a burn that is over does not hold up the next one", ctx do
       guid = come(ctx, @entrance, @fire_chamber)
       [unit] = creatures_of(ctx.zone, 62_374, {2214.2, -1259.6, -6976.0}, 1.0)
@@ -431,6 +448,16 @@ defmodule BezgelorWorld.Quest.PrimalElementsTest do
                15_000
              )
     end
+  end
+
+  # The player's arrival (`Zone.Arrival`) ends in `ms`.
+  defp arriving(ctx, guid, ms) do
+    :sys.replace_state(ctx.pid, fn state ->
+      put_in(
+        state.player_info[guid][:arriving_until],
+        System.monotonic_time(:millisecond) + ms
+      )
+    end)
   end
 
   defp drain(ctx, guid) do

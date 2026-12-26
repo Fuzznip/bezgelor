@@ -4,8 +4,7 @@ defmodule BezgelorWorld.Scripts.PrimalElements do
   which protect their collector from the elements and from Elyona the Mad.
 
   **The protection.** The client has a buff for each element, "One With Fire" to "One With Logic" (Spell4 72079 to
-  72084, "Q9016/Q9017 Elemental Buff"), and "One With the Elements" (58628: "You have become resistant to the elements
-  and the attacks of Elyona the Mad"). All seven last only inside the Nursery (their target persistence, Prerequisite
+  72084, "Q9016/Q9017 Elemental Buff"), and "One With the Elements" (58628: resistance to the elements and to Elyona). All seven last only inside the Nursery (their target persistence, Prerequisite
   30651: InSubZone 4310). A recording of the live game (youtube.com/watch?v=pELeR-F4CAE, 2019) shows 58628 on a player
   who had done the quest: it comes with the teleporter into the Nursery (26:40), stays in every chamber, with the six
   elements circling her (45:00), and goes with the way out (51:52). Prerequisite 23844, right after the one that asks
@@ -251,8 +250,10 @@ defmodule BezgelorWorld.Scripts.PrimalElements.FireBurn do
     do: Context.players_in_range(ctx, at, @radius[id])
 
   defp burns(players, %{guid: own, position: {_, y, _}}, ctx) do
-    for %{guid: guid, position: {_, py, _} = at} <- players,
+    for %{guid: guid, position: {_, py, _} = at} = player <- players,
         abs(py - y) <= @height,
+        # (who is still on the loading screen does not burn yet, as with the other hazards)
+        not player.arriving?,
         not Enum.any?(@spared, &Context.has_aura?(ctx, guid, &1)),
         # (a burn that is over but not yet taken off does not count)
         Context.stacks(ctx, guid, @burn) == 0,
