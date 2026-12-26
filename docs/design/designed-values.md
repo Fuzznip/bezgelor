@@ -1185,6 +1185,16 @@ Within each area the most gameplay-relevant entries come first.
   passives above. Status: client (spells, proc, amounts, durations), designed (the link and its moment), not checked in a
   client.
 
+- **Dematerialize puts its Tier 4 proc on with each press** (2026-12-25, issue 2911). Text 512951: "Purging a buff builds
+  $(eff=124105.data02rawInt) Actuator", the one row of Spell4 52498 (+1 Actuator on its caster). "Medic - Dematerialize -
+  T4 Proc" (79746, row 210233) casts it on proc trigger 27 of the purge (79747), once in 500 ms, and lasts 500 ms; no
+  Spell4Effects row casts 79746. Ours: a player's own press of Dematerialize casts it on the player, from tier index 5
+  (Tier 4) up, and the trigger is read as "the purge took a buff that can be dispelled (spell class 36) off another
+  unit". So a press builds one Actuator however many buffs it takes from however many foes, and none when there was
+  nothing to purge. No other proc on trigger 27 answers a purge. Where: `BezgelorWorld.Spell.DesignedLinks`
+  `on_start/1`, `Spell.AuraEffects` `purge_landed/5`, `Spell.Procs` `@purge_landed_procs`. Status: client (spells, proc,
+  amount, durations), designed (the link, its moment and the event), not checked in a client.
+
 - **Gate's Tier 4 Swiftness** (2026-12-24, issue 2911). Text 506206: "In addition, grants a Swiftness for
   $(eff=210600.durationMS)s", the one row of "Spellslinger - Gate - Swiftness" (Spell4 79822: 30% movement speed for
   2 s). No client row casts it. Ours: from tier index 5 (Tier 4) up, the Spellslinger casts it on themselves as Gate

@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 57 | the holder entered combat (`Zone.Instance` `update_players_in_combat/1`) | the item special "Ardor - Chance on entering combat to gain a buff to AP" (22826 -> 22827); the AMPs' tooltips: "Upon entering combat, and every ?s thereafter while in combat, grant an Empower" (Locked and Loaded), "Restores 100% health every ?s while in combat" (Regenerator), "While remaining in combat for ?s you restore 20 focus ..." (Attrition), "While in combat and Spell Surge is inactive, restore an additional 3 Spell Power every ?s" (Readiness); each AMP's spell lasts while its holder is in combat (Prerequisite 903, type 28). Only the seven AMPs listen (`@combat_amps`); Ardor, the Shield Modulator item specials and an unnamed test row stay off |
   | 146 | the holder took a critical hit (a direct hit, `Spell.Caster`; the other unit is the attacker) | the item specials "Restore Hope" and "Head Strong", the rune specials "Bulwark" and "Shrug it off"; the AMPs' tooltips: "Taking damage from a Critical Hit, you have a 25% chance to restore 100% health" (Bounce Back), "Taking critical damage grants you a 100% absorb for 5s" (Survival Instincts), "While above ? Volatility, taking critical damage causes you to deal technology damage to ? foes" (Blast Back), "Taking a Critical Hit grants a 20% chance to create a Health Probe" (Health Probes), "Taking a Critical Hit reduces the cooldown of Barrier, Flash, Urgency, and Calm" (Defense Mechanism). Only the six AMPs listen (`@took_crit_amps`); the item and rune specials, item sets and deprecated rows stay off |
   | 52 | the holder's attack was deflected (a direct hit the other unit avoided, `Zone.Instance`; the other unit is the one that deflected) | the AMPs' tooltips: "When your attack is Deflected gain an Empower. If your attack is Deflected while under Riposte you will gain 10 Suit Power" (Riposte, two rows: the Empower 61031 and, under it, "Riposte Regen" 79258), "Whenever a Finisher is Deflected, gain 3 Psi Points" (Refund, group 252), "Atomize also becomes usable when a foe Deflects one of your attacks" (Weakness into Strength, the Atomize Fluff 54913). Only these three AMPs listen (`@deflected_amps`); the shared Engineer row 137156 (no tooltip), the Warrior item sets, adventure copies and deprecated rows stay off |
-  | 27 | the holder's spell landed: a hit (`Zone.Instance`, the Esper's Psi Charge stack too) or, for the AMPs that name heals, a direct heal or shield heal (`Spell.SupportEffects`, `:heal_landed`; not a tick of a heal over time). The other unit is the one hit or healed | the AMPs' tooltips: "Landing an Assault Finisher grants an Empower" (Follow Through), "Landing a Finisher grants an Empower" (Inspirational Charge), "Landing a hit with an Assault Finisher ..." (Duelist), "Landing a hit will deal an additional 100% damage ..." (Shrapnel Rounds), "Healing an ally with a Builder grants ? stack of Build Up to the ally" (Build Up), "your Support Finishers generate 40 Focus" (Focus Mastery), "Landing a direct Shield Heal grants a Defense to the target" (Invigorating Shields), "Landing a direct Shield heal on an ally with shields below ? restores ..." (Reboot), "your direct Shield heals grant an immunity to Overload" (Hypercharge), "Upon detonating Devastator Probes or Mending Probes, reset the respective ability's cooldown" (Renewable Probes). Only these AMPs and the Psi Charge row listen (`@landed_amps`, `@heal_landed_amps`); the item specials and rune sets stay off |
+  | 27 | the holder's spell landed: a hit (`Zone.Instance`, the Esper's Psi Charge stack too) or, for the AMPs that name heals, a direct heal or shield heal (`Spell.SupportEffects`, `:heal_landed`; not a tick of a heal over time), or, for Dematerialize's fourth tier, its purge that took a buff (`:purge_landed`). The other unit is the one hit, healed or purged | the AMPs' tooltips: "Landing an Assault Finisher grants an Empower" (Follow Through), "Landing a Finisher grants an Empower" (Inspirational Charge), "Landing a hit with an Assault Finisher ..." (Duelist), "Landing a hit will deal an additional 100% damage ..." (Shrapnel Rounds), "Healing an ally with a Builder grants ? stack of Build Up to the ally" (Build Up), "your Support Finishers generate 40 Focus" (Focus Mastery), "Landing a direct Shield Heal grants a Defense to the target" (Invigorating Shields), "Landing a direct Shield heal on an ally with shields below ? restores ..." (Reboot), "your direct Shield heals grant an immunity to Overload" (Hypercharge), "Upon detonating Devastator Probes or Mending Probes, reset the respective ability's cooldown" (Renewable Probes); the tier's, "Purging a buff builds 1 Actuator" (79746). Only these AMPs, that proc and the Psi Charge row listen (`@landed_amps`, `@heal_landed_amps`, `@purge_landed_procs`); the item specials and rune sets stay off |
   | 51 | the holder avoided (deflected) an attack | Nano Skin: Evasive's "Deflect Addition" (87860) |
   | 145 | the holder landed a critical hit or heal | the item specials that act "on critical" (Probing Strike, Pyropulse, Staggering, Vampirism; their tooltips count critical heals); the Warrior's "On Start" 46707 gives Breaching Strikes' Fluff 54378, which its cast needs. Direct hits and heals, with a separate periodic listener for The Power! (row 208461, Telekinetic Storm group 607) |
   | 49 | the holder landed a critical hit (`Zone.Instance`; a critical tick of a damage over time is `:periodic_crit_landed`) | the Esper rows already open (41579, 61006); the AMPs' tooltips: "Landing a direct Critical Hit grants an Empower" (Overwhelming Presence), "Critical Hits deal 100% damage every ?s for 8s" (Fatal Wounds), "Your Critical Hits deal 100% physical damage to foes below ? health" (Devastate), "Landing a Critical Hit has a 100% chance to grant a Swiftness" (Keep Up). Their rows name direct hits (group 333), so they listen to direct critical hits only (`@crit_landed_amps`) |
@@ -527,6 +527,10 @@ defmodule BezgelorWorld.Spell.Procs do
     # 100% shield" (row 146763, the target's shield below 30%: prerequisite 35678)
     60_677
   ]
+  # A player's purge that takes a buff off a unit fires it as well (`:purge_landed`), for this proc alone.
+  # Medic, "Dematerialize - T4 Proc": "Purging a buff builds 1 Actuator" (row 210233, the purge 79747 -> 52498,
+  # once in its 500 ms; `Spell.DesignedLinks.on_start/1`) (GitHub #2911).
+  @purge_landed_procs [79_746]
   # Triggers 229-231 (the holder's direct hit dealt physical, technology or magic damage) and 232-234
   # (the holder took damage of that type), by the hit's damage type (`Zone.Instance`).
   @damage_type_amps [
@@ -844,7 +848,8 @@ defmodule BezgelorWorld.Spell.Procs do
       focus_spent: @focus_spent,
       aura_gained: @aura_gained,
       aura_ended: @aura_ended,
-      heal_landed: @spell_landed
+      heal_landed: @spell_landed,
+      purge_landed: @spell_landed
     }
 
   @doc """
@@ -1045,6 +1050,10 @@ defmodule BezgelorWorld.Spell.Procs do
   # A heal landing sets off only the AMPs whose rows name heals (`@heal_landed_amps`).
   defp event_allowed?(:heal_landed, @spell_landed, aura),
     do: enabled?(aura, @spell_landed) and Map.get(aura, :spell4_id) in @heal_landed_amps
+
+  # A purge sets off only the proc that asks for one (`@purge_landed_procs`).
+  defp event_allowed?(:purge_landed, @spell_landed, aura),
+    do: Map.get(aura, :spell4_id) in @purge_landed_procs
 
   # A critical tick of a damage over time sets off the Esper's listeners on trigger 49, not the class
   # AMPs whose rows name direct hits (`@crit_landed_amps`).

@@ -5389,6 +5389,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:recent_event, _, _}), do: true
   defp state_action?({:dealt_heal, _, _, _}), do: true
   defp state_action?({:heal_landed, _, _, _}), do: true
+  defp state_action?({:purge_landed, _, _, _}), do: true
   defp state_action?({:heal_crit, _, _, _}), do: true
   defp state_action?({:damage, _, _, _}), do: true
   defp state_action?({:on_hit, _, _}), do: true
@@ -6033,6 +6034,13 @@ defmodule BezgelorWorld.Zone.Instance do
     if hit_from_proc?(state, healer, source),
       do: state,
       else: fire_unit_procs(state, healer, :heal_landed, target, source: source)
+  end
+
+  # A player's purge took a buff off a unit: the player's procs on that spell landing (Spell.Procs trigger 27).
+  defp apply_state_action(state, _guid, {:purge_landed, caster, target, source}) do
+    if hit_from_proc?(state, caster, source),
+      do: state,
+      else: fire_unit_procs(state, caster, :purge_landed, target, source: source)
   end
 
   # A critical direct heal: the healer's procs on a critical heal (Spell.Procs trigger 147).
