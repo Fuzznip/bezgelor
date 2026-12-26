@@ -7808,12 +7808,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   [a Medic](https://www.youtube.com/watch?v=VFYgmq99D4Y&t=570). Where: `designed_scenery.json`, `Zone.VisibilityGates`
   `@designed`, `Scripts.ArtificialMastermind`.
   - *No marker is added for the four steps*: the Stalker's minimap shows none in any step, the quest in the tracker, at
-    each terminal. The steps have no marker of their own in the client's table, only a
-    QuestDirection (269 to 272), which leads the arrow. None of the three recordings opens the big map in the wreck, so what it showed there is not known.
+    each terminal. The steps have no marker of their own in the client's table, only a QuestDirection (269 to 272): in the
+    client (build 16042) neither the minimap nor the wreck's own big map draws one, and a click on the quest in the tracker
+    brings the arrow with the distance. None of the three recordings opens the big map in the wreck.
   - *Which hologram where (reference)*: one by Alpha (Creature2 42366), one by Beta (42367), one on the plate of sector 5
-    (42368) and one in sector 4 (34774), told apart by their descriptions in the client's table, 42366 and
-    34774 also by the lines of their GossipSets (840 and 839), which the client says by itself. The places are read off the pictures, within 1 m, in sector 4 within 2 m;
-    the heights are the floor of the client's geometry.
+    (42368) and one in sector 4 (34774), told apart by their descriptions in the client's table, 42366 and 34774 also by the
+    lines of their GossipSets (840 and 839), which the client says by itself. The places are read off the pictures and
+    compared with the same views in the client, within 1 m; the heights are the floor of the client's geometry.
   - *Who sees which*: the client's table has conditions on this quest that no client table names. Alpha: 16560 (7211 begun,
     the terminal not done). Beta and Delta: 13626 and 13627 (their step is the current one). Sector 4: 29855 (7212
     neither achieved nor completed). The Benevolent Servant RIX in Shinysand Oasis (34791, captured): 28860 (achieved or
@@ -7823,11 +7824,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     has no gate.
   - *Lines (reference: words and order)*: 389760 by Alpha and 389761 by Beta, within 4 m of the terminal (measured, within
     1 m); 389763, 389767 and 390476 in sector 5, 4.4 s apart (measured, within 0.5 s), from 17 m of the hologram
-    (designed: about where the player has come through the door). That a second approach has it speak again is our choice. Bubbles without a chat
-    line: no chat is in the pictures (designed, as with other lines of this kind). Three more of its texts (390483, 390487,
-    390488) are in no recording and are not said.
+    (designed: about where the player has come through the door). That a second approach has it speak again is our
+    choice. Bubbles without a chat line: no chat is in the pictures (designed, as with other lines of this kind). Three
+    more of its texts (390483, 390487, 390488) are in no recording and are not said.
   - *Its end (reference)*: 42369 appears as the last step is done, says 440708, falls over by its own action set and is gone
-    9.5 s later (measured, within 0.5 s). It stands on WorldLocation2 27833, which no client table names and which is where the
+    10 s later (measured, within 0.3 s). It stands on WorldLocation2 27833, which no client table names and which is where the
     pictures show it. That only the player who did the step sees it is our choice.
 - **Pell Interrogation (5500): the captive in the cage** (2026-12-25, #3443, report 3812). The quest's giver is a cage
   (Creature2 16838, "Holds Captive Pell"), and the captive in it a unit of its own, 16600, the Thundercall Wind-Runner.

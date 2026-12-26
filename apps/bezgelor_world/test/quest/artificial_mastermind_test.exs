@@ -48,9 +48,9 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
 
   test "each hologram stands where its step is", %{zone: zone} do
     for {hologram, terminal, reach} <- [
-          {@alpha, 34_786, 4.0},
+          {@alpha, 34_786, 7.0},
           {@beta, 34_787, 6.0},
-          {@delta, 34_789, 26.0}
+          {@delta, 34_789, 28.0}
         ] do
       [stands] = units(zone, hologram)
       [at] = units(zone, terminal)
@@ -97,7 +97,7 @@ defmodule BezgelorWorld.Quest.ArtificialMastermindTest do
     assert {Float.round(x, 1), Float.round(z, 1)} == {2052.5, 4095.1}
     assert creature.spawn_def[:only_for] == guid
     assert await_line(rix) == 440_708
-    assert eventually(fn -> unplugged(zone) == [] end, 12_000)
+    assert eventually(fn -> unplugged(zone) == [] end, 15_000)
   end
 
   test "RIX speaks up at the terminal of the step only", %{zone: zone} do

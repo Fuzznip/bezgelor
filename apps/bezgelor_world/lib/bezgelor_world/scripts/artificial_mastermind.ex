@@ -75,7 +75,7 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
     @moduledoc """
     RIX's end: as the last step is done, the hologram described as "Unpluged" in the client's table (42369) appears beside the
     backup terminal for that player, says its last words, falls over (its Creature2ActionSet 2281, "Q7212 - Death") and
-    is gone 9.5 s later. It stands on WorldLocation2 27833, 2.9 m from the terminal, which no client table names and
+    is gone 10 s later. It stands on WorldLocation2 27833, 2.9 m from the terminal, which no client table names and
     where the recordings show it.
     """
     use BezgelorWorld.Script, quest: 7212
@@ -85,7 +85,7 @@ defmodule BezgelorWorld.Scripts.ArtificialMastermind do
     @at {2052.46, -1052.379, 4095.136}
     @yaw -0.69682
     @last_words 440_708
-    @gone_ms 9_500
+    @gone_ms 10_000
 
     @impl true
     def on_quest_state_change(%{guid: player}, _quest, @achieved, _old, _ctx) do
