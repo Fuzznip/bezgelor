@@ -535,7 +535,7 @@ Within each area the most gameplay-relevant entries come first.
   tier 8 (row 178836: +0.1 a stack to dataBits00 of the Absorption rows of spell group 750, which all hold
   1.0). The client's effect value reads no dataBits for Absorption, so an absorb is scaled by the modified
   dataBits00 over the table's (our choice). The tooltip prints that tier's percentage from Spell4 column
-  lasData02, which is not extracted, so the 10% is the modification row's and is not compared with it. Where:
+  lasData02, which the client's Spell4 table does not have, so the 10% is the modification row's and is not compared with it. Where:
   `spell/spell_modification.ex`, `spell/support_effects.ex`, `spell/vital.ex`, `spell/caster.ex`. Status:
   designed (the formula is the client's; the row list, the rounding and the absorb's scale are ours).
 - **A Proxy's chance is rolled where its spell modifies a cooldown** (2026-12-23, GitHub #2911, #236). `dataBits03`
