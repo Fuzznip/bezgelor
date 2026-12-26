@@ -2469,7 +2469,9 @@ Within each area the most gameplay-relevant entries come first.
   keeps a mark of their own on a foe, although stack group 1267 (cap 1, type 1)
   would share one across casters: two overlapping fields would otherwise take
   each other's mark off with every pulse. The group's other spells are
-  unchanged. Where:
+  unchanged. The Gamma Rays proc (221414) takes the client's spell group 689,
+  which leaves out the middle beam of the tier indexes 5 to 8 (52423 to 52426,
+  Tiers 4 to 7): there the two side beams alone deal the extra damage. Where:
   `spell/annihilation.ex`, `spell/caster.ex` `proxied_spell/1`,
   `spell/prerequisite.ex` `@checked_under_spell_by_other`, `spell/auras.ex`
   `@per_caster_spells`. Status: derived (the client tables and tooltip 514800);

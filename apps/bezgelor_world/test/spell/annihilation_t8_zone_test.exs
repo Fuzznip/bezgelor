@@ -35,6 +35,8 @@ defmodule BezgelorWorld.Spell.AnnihilationT8ZoneTest do
 
   @gamma_rays 29_874
   @gamma_rays_t8 52_427
+  # Tier index 6. The proc's spell group 689 leaves out the middle beam of the indexes 5 to 8 (52423 to 52426).
+  @gamma_rays_middle 52_424
   @quantum_cascade 41_866
   @discharge_base 38_201
 
@@ -83,6 +85,16 @@ defmodule BezgelorWorld.Spell.AnnihilationT8ZoneTest do
       own = Enum.reject(run.hits, fn {_foe, id, _damage} -> id in [@field_t8, @t8_damage] end)
       assert length(extra) == length(own), inspect(run.hits)
     end
+  end
+
+  test "Gamma Rays at its middle ranks deals it with the two side beams alone, as the client's group has it",
+       ctx do
+    run = annihilate_then(ctx, @annihilation_t8, {:spell4, @gamma_rays_middle})
+    own = Enum.reject(run.hits, fn {_foe, id, _damage} -> id in [@field_t8, @t8_damage] end)
+
+    assert Enum.count(own, &(elem(&1, 1) == @gamma_rays_middle)) == 1, inspect(run.hits)
+    assert length(own) == 3, inspect(run.hits)
+    assert length(extra_hits(run)) == 2, inspect(run.hits)
   end
 
   test "Tier 4 has the field, and neither the mark, rank two nor the extra damage", ctx do
