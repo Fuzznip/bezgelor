@@ -5052,6 +5052,12 @@ table or NF data has drop rates) and **to tune**.
   Support Power greater than Assault Power, in combat. The tooltips give the Psi Point and the
   comparison; the combat condition is the prerequisite's alone, and no table links the two spells.
   Where: `spell/designed_links.ex` `@conditional_links`. Status: designed.
+- **Epiphany's heal (Spell4Base 63025) casts the same Spell4 87530** on the Esper when the thought seed
+  manifests, 5 s after the press, at every tier, under the same prerequisite 43986. The tooltips
+  (769823-769831) give the Psi Point by that spell's effect, 229002, and its moment; they do not name the
+  condition, which is the prerequisite's alone, and no table links the two spells. A press that plants no
+  seed gives no point, and Tier 8's lesser seeds give none. Where: `spell/designed_links.ex`
+  `@conditional_links`. Status: client (spell, amount, prerequisite), designed (the link).
 - **Prerequisite type 115 compares two of the unit's properties** (UnitProperty2 `objectId` with
   UnitProperty2 `value`), read from the 18 rows that use it and the name of Spell4 28339, "Unit
   Property Compare Prereq test"; the client's own code for it is not read. A property the unit
@@ -8011,6 +8017,31 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `designed_quest_holdouts.json`, `BezgelorData.QuestHoldouts`, `Scripts.QuestHoldouts` (the start),
   `Scripts.PathHoldout` (the run). Status: designed (what the last two points call designed), the rest from the client
   and the recordings.
+- **Quest holdout "Electrical Disturbance" (2026-12-26, #3592):** "Use the World Destroyer Control Panel" of 7488 (Exile
+  daily, Crimson Badlands) starts step 13690, event 373, as the quest holdouts above. Before, standing at the panel did it.
+  - From the client: the kind (Kill), the first wave's delay (3 s), the time between waves (45 s), the limit (300 s), the
+    four waves: reference.
+  - From a recording ([Kaos Sverige, 2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=276), 4:36 to 5:46, read at 2 to
+    10 frames a second): the panel starts it; a Scarhide Scalper (36146) and a Butcher (36147), then a Scalper, a Tank
+    (36222) and a Tick (36142), then a Deadshot (36148) and a Butcher, then an Exorcist (36143) and a Butcher; the next
+    wave 10 s after the last kill (9.95, 10.0 and 10.1 s); the holdout's Vigor; no ring on the ground: reference.
+  - The holdout begins 2.75 s after the use (4:41.2 to 4:43.95; the record's `after_ms`): reference, seen once.
+  - The attackers' points are WorldLocation2 28615 to 28622, eight rows below the stairs that no table names; the
+    Jabbithole archive saw three of the attackers' kinds at three of them: derived. That each attacker comes from any of
+    the eight: guess.
+  - If who used the panel is dead, gone or off the quest when the 2.75 s are over, it starts by the rule above for the next
+    player on the step: designed.
+  - Where: `designed_quest_holdouts.json`, `Scripts.QuestHoldouts`. Status: guess (which of the points each attacker comes
+    from), designed (who starts it when the user is gone), the rest from the client and the recording.
+- **The Surge Beacons of Electrical Disturbance (2026-12-26, #3592).** On each overlook stands a mound of earth, the unit
+  that is used (36371, 36373), at the step's marker. The beacon (36379) comes down as it is used, with its impact and
+  the effects of its Creature2ActionSet 3428: the same recording, 3:02 and 3:30 (reference). Designed: a beacon is seen by its player
+  alone; it stands until the quest is handed in or dropped, and stands there again, without its impact, for a player who
+  comes back to the zone. Where: `Scripts.SurgeBeacons`. The control panel (36382) sits on its stand (36580) at WorldLocation2
+  28612, turned as that row says (derived); the archive has the panel's height and not the stand.
+  The way up to both overlooks is the rock itself: two recordings show players ride up it, and the client has no lift among
+  the quest's units and no spline that climbs to either overlook. Status: designed (who sees a beacon and how
+  long it stands), the rest from the client and the recordings.
 - **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
   its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
   until then.
@@ -10101,6 +10132,13 @@ quest's stand on the other 20 places (`WRONG_ROWS`, `CLOSE_UNITS`). The same goe
 Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`): three recordings show that ground
 empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
 (derived; the radius is the ring's, by eye).
+In Megatech Station (2997) the same goes for the stairs before the World Destroyer Control Panel, its platform and the
+ground below them, 24 m round -22782 -28485: a recording ([Kaos Sverige,
+2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=251), 4:11, 4:20 and 4:29 to 4:41) shows it empty before the panel of
+"Electrical Disturbance" (7488) is used, and the archive's spawns there are the attackers of its wave defence and what
+players had set up (campfires, a lantern, a supply drop); the electrified puddle stays. On the quest's two overlooks, 8 m
+round their mounds, nothing else stands either (2:58 and 3:26). All derived; the radii are by eye. The Surge Beacons
+(36379) stand nowhere until they are placed (#3592).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
 the world does not spawn stand at every place Jabbithole's users saw one within 300 units of the
 challenge's indicator, one spawn per sighting (sightings within 2 units are one), respawning after 60 s
@@ -13928,6 +13966,23 @@ stated.
   that slot, and only the right side uses itemDisplayId01. A change made while riding shows at once
   (ServerEntityVisualUpdate). The client names the mount by its Spell4 id. Where:
   `zone/mounts.ex` `mount_visuals/1`, `pilot_visuals/1`. Status: derived.
+- **Who leaves the mount in the middle of a fall goes on falling** (2026-12-26). The command that puts the
+  pilot down carried a position and no speed, so the pilot stood still in the air and began the fall again. A
+  [recording of the live game](https://www.youtube.com/watch?v=pELeR-F4CAE&t=1576s) shows a rider break the
+  Crumbling Floor above the Nursery, lose the hoverboard in the air as the zone changes, and land 3.2 s after
+  riding onto that floor; ours landed after 4.1 s. The command now ends with SetVelocityKeys and the speed the
+  client itself says it falls at: its movement packets carry the velocity and the StateFlags of the unit it
+  moves, and the connection keeps the last of each (`BezgelorProtocol.Falling`). In the client the rider lands
+  after 3.4 s. A fall is a speed of 5 to 90 m/s downwards (our choice) with the flag 0x04, which the client
+  sets in the air in Walk mode; on the ground it has 0x100 in its place, also on a slope ridden down at 17 m/s
+  downwards. The flags of a mount that swims or slides were not recorded; the client's default states for them
+  have no 0x04, and its code never sets 0x04 together with 0x100 or with 0x80, swimming. The speed can come with ClientVehicleDisembark, which the client also sends as it enters a
+  zone without mounts, and with the mount key, but a pilot who is put back where they boarded (a
+  projectionbot, a drone) gets none; a dismount the server makes itself (a cast, a hit, death, a taxi, a
+  wreck) is unchanged, and so is the rule for fall damage. The stop in the air could end the fall being
+  counted; without it the fall, and so the damage, can be counted from before the dismount. Where:
+  `Mounts.dismount/2` (`falling:`), `handler/vehicle_disembark_handler.ex`, `handler/cast_spell_handler.ex`.
+  Status: reference (it goes on falling) / derived (the flag) / designed (the bounds).
 - **Dismount when hit by a creature** (stands in for retail's Daze CC; creature
   abilities aren't in any table), with a CombatLogMount "dismounted" entry.
   Where: `zone/instance.ex` `damage_player/5` (`dismount_player(..., dismounted_by_damage: true)`),
@@ -20538,9 +20593,14 @@ rules**; everything below is ours.
   free mode).
 - **The Cute & Cuddly Pack (offer 2630) costs 1,350 Omnibits, or 2,700 Protobucks.** Basis: the Omnibit price is the one
   of an old private server's price list (NexusForever's store SQL of 2019-05-21), whose own source is not known to us.
-  The retail captures the catalog was read from have the offer for Protobucks only, as 20 others, which stay so.
+  The retail captures the catalog was read from have the offer for Protobucks only, as 20 others; one of those is the next
+  entry, the other 19 stay so.
   It is half of the Protobuck price, as for 450 of the 459 offers that retail sold in both. Where: `store_catalog.json`,
   offer 2630. Status: guess (the Omnibit price), user decision (2026-12-22), reference (the Protobuck price).
+- **The Housewarming Party Bundle (offer 2572) costs 595 Omnibits, or 1,190 Protobucks.** Basis: the Omnibit price and its
+  discount label (25.1 %) come from a contributor (LaughingWS, GitHub #3510), out of the store list proposed to
+  NexusForever; the captures have the offer for Protobucks only. Where: `store_catalog.json`, offer 2572. Status: user
+  decision (2026-12-25, the Omnibit price as proposed), reference (the Protobuck price).
 - **A failed purchase sends only the failed result**; a free purchase still sends
   the currency grant (balance unchanged), because the UI waits for it. Status: designed.
 - **Purchases work at the character list** (no character: nothing is bound).
@@ -23817,14 +23877,15 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
 
 ### The match
 
-- **Preparation: nobody can hurt anybody (no gate; the players can walk where
-  they like). Its length, the match length and the respawn wave come from the
+- **Preparation: nobody can hurt anybody (the Halls have no gate and the players
+  can walk where they like; Walatiki's gates are shut, see "The team starts have
+  four door units"). Its length, the match length and the respawn wave come from the
   game type** (Walatiki 90 s, 30 min, 30 s; the Halls 60 s, 10 min, 20 s).
   Basis: derived (`MatchingGameType` `preparationTimeMS`, `matchTimeMS`,
   `matchingRulesData00` of rules WaveRespawn). Where: `Pvp.Rules.prep_ms/1`,
   `match_ms/1`, `wave_ms/1` (config `:pvp_prep_ms`, `:pvp_match_ms`,
   `:pvp_wave_ms` override), `Zone.PvpHooks.hit_allowed?/3`. Status: derived;
-  the missing gate is a guess.
+  the Halls' missing gate is a guess.
 - **The match waits 10 s for everyone to arrive before the preparation
   (earlier if all are in).** Basis: NF `PvpMatch.SetState`. Where:
   `Pvp.Rules.entry_wait_ms/0`. Status: NF-default.
@@ -23938,6 +23999,34 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   `priv/data/instances/walatiki-temple.json`. Status: guess (client test).
 - **Totems and masks are invulnerable, passive and stationary objects.** Basis:
   designed. Where: `Scripts.WalatikiTemple`. Status: designed.
+- **The team starts have four door units, one bound to each of the map's four
+  door props by the prop's id (`active_prop_id`), shut from the load until the
+  match is in progress and sent open from then on, to everyone who has the unit;
+  a new match's instance starts with them shut again.** Basis: derived (the
+  map's PROp records place the four PRP_Door_Moodie_000 props, and Creature2
+  66081 is a door that takes such a prop's model). The client has gate rows of
+  Walatiki's own: 34333 "PvP Overload - Fence Door - Quarry - Exile" (prerequisite
+  35969: faction 392 and event objective 1383 active) and 68122 "... - Dominion"
+  (35970: faction 391 and 1383 active), drawn open for their own team only, while
+  1383 "Participate in the Smash and Grab" is active. They back the time the gates
+  open; that ours open for both teams is our choice, and the client's own rows
+  have not been tried. The start each prop is nearest to is
+  derived; which start is whose is a guess (as the `entrances` say). That the gates open when the battle starts is a reference: a
+  pre-release account of Walatiki (Gareth Harmer, "PvP - Chaotic & Strategic",
+  MMORPG.com, 12 December 2013,
+  https://www.mmorpg.com/general-articles/pvp-chaotic-and-strategic-2000095151)
+  describes a player waiting at Walatiki's gated spawn in the Winter test until
+  the gates opened with the battle horn; the public record in
+  `docs/research/2026-10-12-battlegrounds.md` also has a mask appear "when the
+  gates open". Opening them at the match's `:in_progress` is our implementation,
+  as is Creature2 66081 as the substitute unit; no retail timing is asserted. A
+  match that ends before the battle opens them too (designed). Where: `priv/data/instances/walatiki-temple.json`,
+  `Scripts.WalatikiTemple.on_load/1`, `on_pvp_match_state/2`. Status: derived
+  (the bindings), reference (that they open as the battle starts), designed
+  (the creature that stands in, the state they open in, and that they open for
+  both teams). The test reads the units' creation and StandState
+  packets (`DoorWire`), not what a client draws; Walatiki only, no other map's
+  props were read for this, and collision is not tested.
 - **Stats: Masks Placed (custom stat 0) and Masks Stolen (custom stat 1) for
   the scoreboard; the kill streak stat is the best streak of the match.** Basis:
   derived (`PublicEventCustomStat` texts); the streak rule is a guess. Where:
@@ -27208,3 +27297,25 @@ Spell4 83708 (Thayd) and 83709 (Illium) are the auras that give the two cities t
   which suggests that Farside and the Halon Ring did not protect at first. Open.
 - **Not used:** 33664 Farside Low Gravity Immunity. Nothing in the client says who had it.
 - Code: `BezgelorWorld.Zone.ZoneAuras`. Tests: `test/bezgelor_world/zone/zone_auras_test.exs`.
+
+## Attacks with a damage row for one kind of creature (2026-12-25)
+
+- **Five creatures' attacks no longer land on players with the damage row meant for certain creatures** (#2595). A damage
+  row can name the creatures it is for, by IsCreature (type 38) in its `prerequisiteIdTargetApply`. The server checks
+  that condition only for the prerequisites it lists, and six more are listed now:
+
+| Prerequisite | Holds for | Attack and row |
+|---|---|---|
+| 23680 | 53457 | Gorge 57676 (138596), the Strain Maulers in Grimvault |
+| 7233 | 21642, 22062 | Battering Ram Bomb 29248 (50976) and Time Bomb 29218 (50922), Siege of Tempest Refuge |
+| 18225 | any unit but 21642 | Time Bomb 29218 (50921) |
+| 28033 | 21633, 30746 | Time Bomb 29218 (163630), which takes nothing from anyone |
+| 38311 | 71213, 68101 | Kinetic Lance 82212 (216258), Super-Invulnotron in veteran Protogames Academy |
+| 14046 | 23176, 34264, 34312 | Agitated Fungal Poison 45194 (104979), Everstar Grove |
+
+  Basis: the conditions and rows of the client tables. The rows for players are unchanged. A player's pet no longer takes
+  the other rows either. The creatures named are friends of who casts the attack in the world, so they take none of it,
+  as before; whether they should is open. Two more rows name these conditions: 216259 (a signal of the Kinetic Lance no
+  script listens for) and 87505 (38371, which nothing casts).
+  Where: `Spell.Prerequisite:@checked_is_creature`. Test: `test/spell/creature_only_rows_test.exs`. Status: derived (the
+  conditions), designed (which prerequisites are checked).
