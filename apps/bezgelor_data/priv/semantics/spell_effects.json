@@ -6659,10 +6659,11 @@
           "match": "@conditional_links",
           "ids": [
             19031,
+            63025,
             87530
           ],
           "issue": "#2911",
-          "reason": "Bolster (19031) casts the Psi Point (87530) its tooltips promise with the greater Support Power, when 87530's own cast prerequisite (43986) holds; no client row casts it, so a rule would need the client's link"
+          "reason": "Bolster (19031) and Epiphany's heal (63025) cast the Psi Point (87530) their tooltips promise, when 87530's own cast prerequisite (43986: the greater Support Power, in combat) holds; no client row casts it, so a rule would need the client's link"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",

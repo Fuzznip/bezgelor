@@ -4986,6 +4986,12 @@ table or NF data has drop rates) and **to tune**.
   Support Power greater than Assault Power, in combat. The tooltips give the Psi Point and the
   comparison; the combat condition is the prerequisite's alone, and no table links the two spells.
   Where: `spell/designed_links.ex` `@conditional_links`. Status: designed.
+- **Epiphany's heal (Spell4Base 63025) casts the same Spell4 87530** on the Esper when the thought seed
+  manifests, 5 s after the press, at every tier, under the same prerequisite 43986. The tooltips
+  (769823-769831) give the Psi Point by that spell's effect, 229002, and its moment; they do not name the
+  condition, which is the prerequisite's alone, and no table links the two spells. A press that plants no
+  seed gives no point, and Tier 8's lesser seeds give none. Where: `spell/designed_links.ex`
+  `@conditional_links`. Status: client (spell, amount, prerequisite), designed (the link).
 - **Prerequisite type 115 compares two of the unit's properties** (UnitProperty2 `objectId` with
   UnitProperty2 `value`), read from the 18 rows that use it and the name of Spell4 28339, "Unit
   Property Compare Prereq test"; the client's own code for it is not read. A property the unit
