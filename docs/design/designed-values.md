@@ -8066,9 +8066,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     the alarm that the client marks twice each (28552 to 28556 and 28593). That they are Creature2 13747, the Granok NPC
     Drop Pod, which falls and opens in the game client (the Megatech Drop Pod of Crimson Isle, 31860, has a model the
     client does not draw there), and that they start to fall 3 s after the start, as the drills open: guess.
+  - Designed: that a lost run starts again when the alarm is used, not by standing there, and at once.
   - Its attackers stand nowhere else (`WRONG_ROWS` of `tools/spawn_importer/jabbithole_spawns.py`), and the ground from
     each alarm to the drills or pods is empty before the use (`EMPTY_PLACES`: 20 m and 17 m, by eye): the recording for
-    the Exile's, by the mirror for the Dominion's, whose Venomous Skitters stay. Derived.
+    the Exile's: derived; by the mirror for the Dominion's, whose Venomous Skitters stay: guess.
   Where: `designed_quest_holdouts.json`, the rest as above. Status: the client and the recording, the twin a guess.
 - **Quest holdout "Heresy Cubed" (2026-12-20, #2049):** "Survive the attacking Probes" of 8568 (Dominion, step 15258) and of
   its Exile twin 7372 (step 13601), both event 366, runs as the quest holdouts above. Standing at the marker did the step
