@@ -13264,6 +13264,9 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   Drusera moves between 38772, 38773, 38782 and 38783.
   The Security Avatar stays at 38796. The 6 m approach, talk and cube ranges and 5 m console range allow
   for the distance between the direction markers and the placed props. Guide and avatar placements are inferred.
+  A datacube the character has read before (the client offers no click on it) counts once its step is active and
+  the player is in its room: within 60 m across and 15 m in height. Our choice; the last elemental boss before the
+  second cube falls 49 m from it. Status: designed (#3608).
   At the [Core Control entrance](https://youtu.be/MSWLPg2AsX8?t=482) Drusera rises into view. The script
   requests her default birth sequence within an estimated 15 m of 38772, before the 6 m conversation trigger.
   The three recorded Drusera interactions use voiced lines 505657, 505467 and 505692. The avatar taunts
