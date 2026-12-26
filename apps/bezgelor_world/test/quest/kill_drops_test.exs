@@ -302,6 +302,35 @@ defmodule BezgelorWorld.Quest.KillDropsTest do
       assert GenServer.whereis(Instance.via_tuple(elem(zone, 0), elem(zone, 1))) == pid
     end
 
+    # 60 legs are wanted: the two bags hold 11.
+    for before <- [49, 55] do
+      test "a vacuum of 11 pieces with #{before} of 60 done ends at 60 with one update", %{id: id, zone: zone} do
+        done = unquote(before)
+        MemoryStore.save_quest(id, %{id: @deep_fry, state: 1, flags: 0, objectives: [done, 0], reset: nil})
+        {guid, _pid} = beside_bags(id, zone, [[{@legs, 5}], [{@legs, 6}]])
+
+        Instance.loot(zone, guid, :vacuum)
+        assert objective_updates() == [{@deep_fry, 0, 60}]
+        assert bags(zone) == []
+        assert quest(id).objectives == [60, 0]
+      end
+    end
+
+    test "a vacuum moves each of two quests that want the same item, once and by all its pieces", %{
+      id: id,
+      zone: zone
+    } do
+      # Both quests named Xenophobia collect virtual item 1073.
+      for quest <- [7896, 8040],
+          do: MemoryStore.save_quest(id, %{id: quest, state: 1, flags: 0, objectives: [0], reset: nil})
+
+      {guid, _pid} = beside_bags(id, zone, [[{1073, 1}], [{1073, 1}], [{1073, 1}]])
+
+      Instance.loot(zone, guid, :vacuum)
+      assert Enum.sort(objective_updates()) == [{7896, 0, 3}, {8040, 0, 3}]
+      assert bags(zone) == []
+    end
+
     test "a pickup followed immediately by leaving the zone saves the pieces", %{id: id, zone: zone} do
       accept(id)
       [spider | _] = creatures_of(zone, @crawler, {0.0, 0.0, 0.0}, 100_000.0)

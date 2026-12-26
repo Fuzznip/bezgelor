@@ -49,6 +49,9 @@ defmodule BezgelorWorld.Quest.Type9KillTargetTest do
 
     for id <- @replaced_members, do: refute(id in units, "#{id}")
     refute Faction.kill_target?(@beacon)
+    # Nothing else asks for a kill of one of them, or of the Turbine Engine that Xenophobia's group (7090) lists: no other
+    # quest, challenge, event, path mission or holdout.
+    for id <- [22_890, 50_302], do: refute(Faction.kill_target?(id), "#{id} is a kill target")
     refute hostile?(@dominion, @beacon)
     refute hostile?(@exile, @beacon)
   end
