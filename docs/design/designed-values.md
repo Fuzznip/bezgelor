@@ -12132,7 +12132,8 @@ messages; everything below is ours.
   Which creature belongs to which objective is in no table: `specimen_survey_objectives.json` lists it per mission,
   read from the objectives' texts and the Creature2 rows (derived; 3247 reference; "The Elements of Creation", 3168,
   guess). Designed: in some missions only some of the objectives or bits have a unit in the mission's own episode
-  (surveys 3119 and 3168, checklist 3122; until "Scan targets the capture lacks" below, nine more); such a mission is
+  (survey 3119, checklist 3122; until "Scan targets the capture lacks" below, nine more, and the survey 3168 until the
+  Nursery's Air creatures stood); such a mission is
   complete once every bit that a unit there holds is set. Where: `path/scientist.ex`, `path/missions.ex`,
   `zone/path_hooks.ex`, `quest/checklist_index.ex`. Status: derived from the client; designed (missions with too few
   units in their episode); guess (the creatures of "The Elements of Creation").
