@@ -4109,7 +4109,7 @@ Within each area the most gameplay-relevant entries come first.
   directions and taken only where the terrain is there and not steep (at most 0.85 m up or down per metre, 3 m in
   all); without terrain data it does not walk. It stands 2 s, then digs in: Stand, `/sleep` (StandState 2, Emotes 32,
   whose way in from Default_Stand is Special_Burrow_Down, 6.7 s), then the pose again. A Whimthorn (`walk_m` [0, 0],
-  no way down) lies until disturbed. A fight brings it up (the combat stance is Stand); after a fight or a respawn it
+  no way down) lies until disturbed, and so do the Rockslide Boulderbacks and Frostburn Gronyx of the Nursery. A fight brings it up (the combat stance is Stand); after a fight or a respawn it
   stands `settle_ms` (2-3 s) and lies down where it is. Not a scripted unit without the `ambient_emotes` flag, a busy unit, one under incapacitating crowd
   control, a patrolling spawn, a world object or a quest scene's. Basis: retail recordings (the pose; that Shoveljaws
   walk a few metres now and then); the Emotes, ModelSequenceTransition and model tables (which pose and clips); the
@@ -11512,6 +11512,37 @@ Illium moved nobody, and nothing stood in the Enigma Chamber.
 - **Not modelled:** the laser gates, the sentry bots, the shield and its panels of the museums (no table and no capture
   places them), the glowing pattern itself (59856, 59871), and Avra Darkos (59986) and Axis Pheydra (59987), who wait by
   the teleporters. Status: not done.
+
+## The Nursery of Blighthaven (quest 9016)
+
+Sources: the client's tables, the sightings of the Jabbithole archive (Datacube), and a recording of the live game
+(youtube.com/watch?v=pELeR-F4CAE, 2019, 26:40 to 51:52) by a player who had done 9014 and 9016 and did not hold it any more.
+
+- **Who stands in the element chambers** (Braving the Elements 9016). The archive's users saw every kind the six steps count
+  in its chamber. How many stand where is read off the recording's minimap, which has a dot for each unit; the place is the
+  square metre with the most sightings in that spot, the height the client's floor. Paradox and Grove stand on points of
+  their own (WorldLocation2 46060 and 46059). The Essences of Primal Logic and Water do not move: one stands on each
+  square metre with a sighting. Checked on the captured units: the minimap's dots lie 1 to 3 m from them.
+  Where: `SIGHTED_ROOM_UNITS` and `OWN_POINTS` of `tools/designed_spawns/generate.py`. Status: reference (the two points:
+  derived).
+- **One With the Elements** (58628) is worn inside the Nursery (WorldZone 4310) by who has achieved or completed 9016, whenever
+  they did. Basis: the recording, the spell's own persistence (Prerequisite 30651) and Prerequisite 23844. Status: reference.
+- **One With Fire, Water, Earth, Air, Life and Logic** (72079 to 72084) come with the fiftieth essence of the element, while the
+  quest is under way. Basis: their description ("Q9016/Q9017 Elemental Buff"); no recording shows it. Status: derived.
+- **The Rockslide Boulderbacks and Frostburn Gronyx lie dug in** until somebody comes near (`creature_rest_cycles.json`): the
+  recording at 45:38 and 46:35, seen the same in the client. Status: reference.
+- **What a kill and an essence give.** A kill leaves the general draw (`Quest.KillDrops`: 1 to 5 of the 50, 3.25 on average), an Essence of Primal
+  Fire, Logic or Water gives 1. No recording and no page names the amounts. Status: guess.
+- **Life Drain** (57668) and **Dig** (57670) stand on an action bar (ActionBarShortcutSet 487 and 488, shown by 57667 and 57669) in
+  the Chamber of Primal Life and of Primal Earth while its step is open. Basis: the spells' tags and tooltips. Life Drain
+  gives the essences of one kill of its target. A dig brings up one Excavated Primal Geode (67434) 2 m away, which attacks
+  the digger, leaves essences as any kill does, and goes after a minute if nobody fights it: the archive has that
+  creature all over the chamber, where the others stand in groups. Status: the bars derived; what the two give is a guess.
+- **The lava burns.** The captured Fire Burn units (62372, 62374) cast their burn (72134) every 500 ms at the players within 8 or
+  15 m of them and 3 m of their height, as their auras (72103, 72113) say. Who has One With Fire or One With the Elements is
+  spared (Prerequisite 30688); where circles overlap one unit burns. It is meant to hurt: 5 times the unit's Assault Power,
+  about 4,400 before mitigation (the row of 72134; 3,970 for a level 50 character without gear). The same units lie in the lava of the Terrorformer of Depravity, and burn there too, among them where
+  some targets of Fragmentation (9914) stand. Status: derived.
 
 ## Drusera and the Genesis Key (quests 10498 and 10499)
 

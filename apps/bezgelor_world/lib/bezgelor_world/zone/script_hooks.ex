@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     * `zone_loaded/2` (after the static spawns), `reloaded/2`
     * `player_entered/4`, `player_logout/3`, `player_removed/3`,
-      `player_died/3`, `zone_entered/4`
+      `player_died/3`, `player_woke/3`, `zone_entered/4`
     * `creatures_ticked/4` (combat transitions, range checks, `update`)
     * `creature_damaged/6` (enter combat, `on_damaged`, health phases, death)
     * `quests_changed/5`, `spell_cast/5`
@@ -305,6 +305,14 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @doc "The match is over (`winner` 0, 1 or `:draw`): `on_pvp_match_finish/3` (NF `OnPvpMatchFinish`)."
   def pvp_finish(state, winner, reason, effect),
     do: fire_type(state, :map, :on_pvp_match_finish, [winner, reason], effect)
+
+  @doc "A dead player is alive again: the map scripts' on_wake."
+  def player_woke(state, guid, effect) do
+    case player_view(state, guid) do
+      nil -> state
+      player -> fire_type(state, :map, :on_wake, [player], effect)
+    end
+  end
 
   @doc "ClientZoneChange: map and player on_enter_zone (NF IWorldEntityScript.OnEnterZone)."
   def zone_entered(state, guid, world_zone_id, effect) do

@@ -55,6 +55,8 @@ where the quest says they are, from the client's own tables:
     worldLocation2Id00-03);
   * units of a quest where the archive saw them, when no capture has any (SIGHTED_QUEST_UNITS: the holes of Components
     for Life 8994 and Perfect Blemishes 9002, the wisps of 9009), provenance reference;
+  * the same inside buildings, with the height of the client's floor (SIGHTED_ROOM_UNITS: the elementals of 9016), and
+    units with a WorldLocation2 of their own that no objective names (OWN_POINTS);
   * path mission targets the capture has too few of, where the Jabbithole archive saw the others
     (SIGHTED_MISSION_UNITS: Lopp Burrows of 2303, the album of 1851, data panels of 3162), provenance reference;
   * a Soldier mission's or holdout's second beacon: such a mission of both factions has one beacon for the
@@ -910,6 +912,87 @@ SIGHTED_QUEST_UNITS = {
         (1801, -5334),
     ]),
 }
+# Units of a quest inside buildings, where the terrain is no floor: quest -> (world, [(creature, role, area id, how the archive is
+# cited, places)]), each with the height of the client's floor there (its collision geometry, tools/placement_check).
+SIGHTED_ROOM_UNITS = {
+    # Braving the Elements (9016): the six Primal Element Chambers of the Nursery (Blighthaven). The captures hold one to nine
+    # units of some kinds and none of the others; the archive's users saw all of them, a creature 82 to 174 times, walking
+    # and fighting, so the places are thinned out. How many stand where is read off a recording of the live game
+    # (youtube.com/watch?v=pELeR-F4CAE, 2019, 41:57 to 47:18), whose minimap shows a dot for each: the small elementals stand in
+    # threes, the beasts beside them or alone. Its dots lie within 1 to 3 m of the captured units, where there are any. Each
+    # place here is the square metre near such a group where the most sightings lie. The essences do not move: one place
+    # for each square metre with a sighting. Paradox and Grove stand on their own points (WorldLocation2 46060
+    # and 46059); the four captured elementals stand on theirs (46057, 46058, 46061, 46062).
+    # Not here: the Excavated Primal Geode (67434), which the "Dig" ability brings up (BezgelorWorld.Scripts.PrimalElements).
+    9016: (1061, [
+        (51967, 'kill', 2861, 'Datacube creatures 22147 and 27575', [  # Lavaflow Magma
+            (2197.5, -1259.41, -6979.5), (2246.5, -1259.49, -6969.5),
+        ]),
+        (51966, 'kill', 2862, 'Datacube creatures 22232 and 27384', [  # Galeforce Gribbon
+            (1905.5, -1259.15, -7308.5), (1913.5, -1259.36, -7323.5), (1926.5, -1259.17, -7322.5),
+            (1994.5, -1259.85, -7286.5), (2001.5, -1259.48, -7277.5), (1914.5, -1259.41, -7281.5),
+            (1932.5, -1260.76, -7264.5), (1913.5, -1255.81, -7253.5),
+        ]),
+        (51977, 'kill', 2862, 'Datacube creatures 22133 and 27200', [  # Primal Vortex
+            (1960.5, -1258.62, -7337.5), (1956.5, -1259.34, -7342.5), (1959.5, -1259.13, -7329.5),
+            (1996.5, -1258.97, -7309.5), (1996.5, -1259.09, -7316.5), (1991.5, -1258.99, -7311.5),
+            (1924.5, -1259.41, -7294.5), (1917.5, -1259.28, -7296.5), (1907.5, -1259.20, -7288.5),
+            (1968.5, -1259.50, -7250.5), (1974.5, -1259.62, -7250.5), (1970.5, -1259.49, -7256.5),
+        ]),
+        (51971, 'kill', 2863, 'Datacube creatures 22148 and 27223', [  # Recompiled Skeledroid
+            (2209.5, -1162.74, -7606.5), (2272.5, -1162.74, -7605.5), (2302.5, -1162.74, -7573.5),
+            (2215.5, -1162.74, -7540.5), (2267.5, -1162.49, -7536.5),
+        ]),
+        (51978, 'kill', 2863, 'Datacube creatures 22122 and 27221', [  # Primal Byte
+            (2212.5, -1162.49, -7598.5), (2210.5, -1162.74, -7603.5), (2270.5, -1162.74, -7599.5),
+            (2275.5, -1162.74, -7600.5), (2306.5, -1162.49, -7570.5), (2308.5, -1162.48, -7577.5),
+            (2215.5, -1162.74, -7538.5), (2220.5, -1162.74, -7542.5), (2263.5, -1162.74, -7534.5),
+            (2267.5, -1162.49, -7538.5), (2171.5, -1161.82, -7563.5), (2175.5, -1162.74, -7574.5),
+            (2174.5, -1161.82, -7568.5),
+        ]),
+        (53515, 'activate', 2863, 'Datacube creatures 22113 and 27211', [  # Essence of Primal Logic
+            (2171.5, -1161.82, -7589.5), (2197.5, -1162.74, -7550.5), (2198.5, -1162.74, -7578.5),
+            (2223.5, -1162.74, -7596.5), (2232.5, -1162.74, -7553.5), (2266.5, -1162.49, -7536.5),
+            (2273.5, -1162.74, -7590.5), (2288.5, -1162.74, -7567.5),
+        ]),
+        (51969, 'kill', 2864, 'Datacube creatures 22129 and 27206', [  # Spiritbound Rootbrute
+            (2799.5, -1256.96, -7584.5), (2740.5, -1257.24, -7559.5),
+        ]),
+        (51979, 'kill', 2864, 'Datacube creatures 22130 and 27215', [  # Primal Spirit
+            (2797.5, -1256.98, -7585.5), (2801.5, -1256.91, -7589.5), (2749.5, -1257.31, -7555.5),
+            (2755.5, -1257.38, -7558.5), (2753.5, -1257.19, -7602.5), (2757.5, -1257.37, -7611.5),
+            (2752.5, -1257.42, -7609.5), (2824.5, -1256.64, -7549.5), (2819.5, -1256.59, -7542.5),
+            (2819.5, -1257.76, -7552.5),
+        ]),
+        (51976, 'kill', 2865, 'Datacube creatures 22123 and 27629', [  # Primal Geode
+            (3018.5, -1259.41, -7340.5), (3013.5, -1259.31, -7333.5), (3016.5, -1259.44, -7321.5),
+            (3040.5, -1259.08, -7300.5), (3039.5, -1259.08, -7306.5), (3034.5, -1259.17, -7303.5),
+            (3079.5, -1259.12, -7310.5), (3073.5, -1259.00, -7306.5), (3067.5, -1258.97, -7308.5),
+        ]),
+        (51965, 'kill', 2865, 'Datacube creatures 22136 and 27207', [  # Rockslide Boulderback
+            (3006.5, -1259.26, -7342.5),
+        ]),
+        (51968, 'kill', 2866, 'Datacube creatures 22114 and 27209', [  # Frostburn Gronyx
+            (2785.5, -1258.64, -6958.5), (2768.5, -1258.45, -7005.5), (2711.5, -1258.87, -6995.5),
+            (2779.5, -1258.51, -7051.5), (2789.5, -1258.44, -7045.5),
+        ]),
+        (51975, 'kill', 2866, 'Datacube creatures 22119 and 27197', [  # Primal Torrent
+            (2786.5, -1258.55, -7057.5), (2787.5, -1256.60, -7065.5), (2780.5, -1258.55, -7050.5),
+            (2777.5, -1258.33, -7009.5), (2773.5, -1258.34, -7014.5), (2776.5, -1258.38, -7004.5),
+            (2728.5, -1258.73, -6994.5),
+        ]),
+        (53479, 'activate', 2866, 'Datacube creatures 22146 and 27576', [  # Essence of Primal Water
+            (2733.5, -1258.58, -7012.5), (2752.5, -1257.23, -7057.5), (2768.5, -1259.37, -6975.5),
+            (2782.5, -1258.53, -7032.5), (2785.5, -1256.60, -7065.5), (2804.5, -1255.81, -7045.5),
+            (2814.5, -1258.76, -6946.5),
+        ]),
+    ]),
+}
+# Quest units with a WorldLocation2 of their own that no objective names: (quest, creature, role, area id, WorldLocation2).
+OWN_POINTS = [
+    (9016, 51956, 'kill', 2863, 46060),   # Paradox, in the middle of the Chamber of Primal Logic
+    (9016, 51955, 'kill', 2864, 46059),   # Grove, Chamber of Primal Life
+]
 # Quest units the capture has none of, each a prop of the client's map where the Jabbithole archive saw the unit:
 # objective -> (quest, creature, area id, how the archive is cited, places). A place is (the prop's position, facing, prop
 # id (ActivePropId)). The objective's other target creatures get no places of their own.
@@ -2346,6 +2429,19 @@ def main():
                          "Jabbithole's database (%s): one of %d places where its users saw this unit; the height is the "
                          "terrain's" % (cited, len(spots)), RESPAWN_MS, repeat=True, provenance='reference'):
                 sys.exit('SIGHTED_QUEST_UNITS: creature %d at %s stands on another unit' % (cid, (x, z)))
+    for qid, (world, units) in sorted(SIGHTED_ROOM_UNITS.items()):
+        for cid, role, area, cited, spots in units:
+            for pos in spots:
+                label = ("Jabbithole's database (%s): where its users saw this unit; the height is the floor's of the "
+                         "client's map" % cited)
+                if not place(world, cid, pos, area, qid, role, label, RESPAWN_MS, repeat=True,
+                             provenance='reference'):
+                    sys.exit('SIGHTED_ROOM_UNITS: creature %d at %s stands on another unit' % (cid, (pos,)))
+    for qid, cid, role, area, mark in OWN_POINTS:
+        m = wl[mark]
+        if not place(m['worldId'], cid, (m['position0'], m['position1'], m['position2']), area, qid, role,
+                     'WorldLocation2 %d, a point of the client for this unit' % mark, RESPAWN_MS, repeat=True):
+            sys.exit('OWN_POINTS: creature %d at WorldLocation2 %d stands on another unit' % (cid, mark))
     # Before the rules, so that they find these units standing.
     for oid, (qid, cid, area, cited, spots) in sorted(SIGHTED_QUEST_PROPS.items()):
         world = wl[objectives[oid]['worldLocationsIdIndicator00']]['worldId']

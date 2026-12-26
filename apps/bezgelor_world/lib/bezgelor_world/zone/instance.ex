@@ -4502,6 +4502,9 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:live_event_auras, guid}, state),
     do: {:noreply, state |> live_event_auras(guid) |> zone_auras(guid)}
 
+  def handle_info({:player_woke, guid}, state),
+    do: {:noreply, ScriptHooks.player_woke(state, guid, &script_effect/2)}
+
   # The persistent buffs a player came with through a change of world, for the time each has left.
   def handle_info({:carried_buffs, guid, visit, carried}, state) do
     case state.player_info[guid] do
@@ -10224,8 +10227,9 @@ defmodule BezgelorWorld.Zone.Instance do
       # What the worn items give and a change while dead did not (an imbuement finished by the party's kill).
       state = BezgelorWorld.EquipmentRefresh.sync_set_spells(put_in(state.player_info[guid].ghost, nil), guid)
 
-      # The auras of the event and of the place: a dead player who changed zone could cast none.
+      # The auras of the event and of the place, and the scripts': a dead player who changed zone could cast none.
       send(self(), {:live_event_auras, guid})
+      send(self(), {:player_woke, guid})
 
       # Out of combat, the movement mode's sprint comes back (Zone.Mobility): a player who died in a fight lost it when
       # the fight began, and the fight's end, while dead, gave none (GitHub #2169).
