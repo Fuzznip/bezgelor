@@ -174,7 +174,8 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     guid =
       enter(zone, connection(),
         id: id,
-        position: clear_of(church),
+        # not the first place it walks to: a move that changes nothing arms no door
+        position: clear_of(church, 14.0),
         character: [level: 10, faction_id: @dominion],
         health: 10_000
       )
@@ -197,10 +198,10 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     end
   end
 
-  # 12 m from the door, past the marker on its side
-  defp clear_of({{dx, dy, dz}, {x, _, z}, _to}) do
+  # `far` metres from the door, past the marker on its side
+  defp clear_of({{dx, dy, dz}, {x, _, z}, _to}, far \\ 12.0) do
     d = :math.sqrt((x - dx) ** 2 + (z - dz) ** 2)
-    {dx + (x - dx) / d * 12.0, dy, dz + (z - dz) / d * 12.0}
+    {dx + (x - dx) / d * far, dy, dz + (z - dz) / d * far}
   end
 
   test "Rotter the Undying stands once in Drybore Hollow, away from where the ways in end" do
