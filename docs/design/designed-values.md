@@ -23804,14 +23804,15 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
 
 ### The match
 
-- **Preparation: nobody can hurt anybody (no gate; the players can walk where
-  they like). Its length, the match length and the respawn wave come from the
+- **Preparation: nobody can hurt anybody (the Halls have no gate and the players
+  can walk where they like; Walatiki's gates are shut, see "The team starts have
+  four door units"). Its length, the match length and the respawn wave come from the
   game type** (Walatiki 90 s, 30 min, 30 s; the Halls 60 s, 10 min, 20 s).
   Basis: derived (`MatchingGameType` `preparationTimeMS`, `matchTimeMS`,
   `matchingRulesData00` of rules WaveRespawn). Where: `Pvp.Rules.prep_ms/1`,
   `match_ms/1`, `wave_ms/1` (config `:pvp_prep_ms`, `:pvp_match_ms`,
   `:pvp_wave_ms` override), `Zone.PvpHooks.hit_allowed?/3`. Status: derived;
-  the missing gate is a guess.
+  the Halls' missing gate is a guess.
 - **The match waits 10 s for everyone to arrive before the preparation
   (earlier if all are in).** Basis: NF `PvpMatch.SetState`. Where:
   `Pvp.Rules.entry_wait_ms/0`. Status: NF-default.
@@ -23925,6 +23926,34 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   `priv/data/instances/walatiki-temple.json`. Status: guess (client test).
 - **Totems and masks are invulnerable, passive and stationary objects.** Basis:
   designed. Where: `Scripts.WalatikiTemple`. Status: designed.
+- **The team starts have four door units, one bound to each of the map's four
+  door props by the prop's id (`active_prop_id`), shut from the load until the
+  match is in progress and sent open from then on, to everyone who has the unit;
+  a new match's instance starts with them shut again.** Basis: derived (the
+  map's PROp records place the four PRP_Door_Moodie_000 props, and Creature2
+  66081 is a door that takes such a prop's model). The client has gate rows of
+  Walatiki's own: 34333 "PvP Overload - Fence Door - Quarry - Exile" (prerequisite
+  35969: faction 392 and event objective 1383 active) and 68122 "... - Dominion"
+  (35970: faction 391 and 1383 active), drawn open for their own team only, while
+  1383 "Participate in the Smash and Grab" is active. They back the time the gates
+  open; that ours open for both teams is our choice, and the client's own rows
+  have not been tried. The start each prop is nearest to is
+  derived; which start is whose is a guess (as the `entrances` say). That the gates open when the battle starts is a reference: a
+  pre-release account of Walatiki (Gareth Harmer, "PvP - Chaotic & Strategic",
+  MMORPG.com, 12 December 2013,
+  https://www.mmorpg.com/general-articles/pvp-chaotic-and-strategic-2000095151)
+  describes a player waiting at Walatiki's gated spawn in the Winter test until
+  the gates opened with the battle horn; the public record in
+  `docs/research/2026-10-12-battlegrounds.md` also has a mask appear "when the
+  gates open". Opening them at the match's `:in_progress` is our implementation,
+  as is Creature2 66081 as the substitute unit; no retail timing is asserted. A
+  match that ends before the battle opens them too (designed). Where: `priv/data/instances/walatiki-temple.json`,
+  `Scripts.WalatikiTemple.on_load/1`, `on_pvp_match_state/2`. Status: derived
+  (the bindings), reference (that they open as the battle starts), designed
+  (the creature that stands in, the state they open in, and that they open for
+  both teams). The test reads the units' creation and StandState
+  packets (`DoorWire`), not what a client draws; Walatiki only, no other map's
+  props were read for this, and collision is not tested.
 - **Stats: Masks Placed (custom stat 0) and Masks Stolen (custom stat 1) for
   the scoreboard; the kill streak stat is the best streak of the match.** Basis:
   derived (`PublicEventCustomStat` texts); the streak rule is a guess. Where:
