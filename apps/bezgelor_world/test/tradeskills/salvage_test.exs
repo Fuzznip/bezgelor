@@ -236,20 +236,6 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       end
     end
 
-    test "a Crafting Material Bag gives three to five materials and is used up", %{c: c, cid: cid} do
-      for roll <- [0.0, 0.99] do
-        give(cid, 83_634)
-        assert {:ok, _packets, yield} = Salvage.salvage(c, guid(cid, 83_634), rand: fn -> roll end)
-        assert count(cid, 83_634) == 0
-        assert yield |> Enum.map(&elem(&1, 1)) |> Enum.sum() == if(roll == 0.0, do: 3, else: 5)
-
-        for {id, _} <- yield do
-          assert id in 81_821..81_865, "#{id} is a crafting material"
-          assert total(cid, id) > 0
-        end
-      end
-    end
-
     # Every runecrafting bag of the client opens into rune materials: a bag named for a tier (Lesser to Divine,
     # and the Gladiator's Superb) into that tier's fragments, the Runecrafting Starter Bag of the first
     # runecrafting system into the Lesser ones, and the two assortments by the opener's level (designed guesses,
@@ -920,6 +906,20 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert [{:error, :no_item}, {:ok, _packets, yield}] = Enum.sort_by(results, &elem(&1, 0))
       assert count(cid, 83_634) == 0
       assert Enum.sum(for {id, _} <- Enum.uniq_by(yield, &elem(&1, 0)), do: total(cid, id)) == 3
+    end
+
+    test "a Crafting Material Bag gives three to five materials and is used up", %{c: c, cid: cid} do
+      for roll <- [0.0, 0.99] do
+        give(cid, 83_634)
+        assert {:ok, _packets, yield} = Salvage.salvage(c, guid(cid, 83_634), rand: fn -> roll end)
+        assert count(cid, 83_634) == 0
+        assert yield |> Enum.map(&elem(&1, 1)) |> Enum.sum() == if(roll == 0.0, do: 3, else: 5)
+
+        for {id, _} <- yield do
+          assert id in 81_821..81_865, "#{id} is a crafting material"
+          assert total(cid, id) > 0
+        end
+      end
     end
 
     test "a stack of Crafting Material Bags loses one, and full bags and a full satchel keep it", %{c: c, cid: cid} do
