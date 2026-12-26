@@ -733,6 +733,17 @@ Within each area the most gameplay-relevant entries come first.
   2026-12-24): Collider's Residual Energy (79729, cap 2) builds its Actuator with the second stack (37343: type 60, at
   least 2; text 575288, "Build 1 Actuator at 2 stacks"), not with a third hit. A deprecated Quantum Cascade counter
   (60094) is the only other such row. Status: designed, not checked in a client.
+- **A Proxy that asks for its own spell's buff counts the one its own cast puts on** (2026-12-25, GitHub #2911: Atomic
+  Spear's fourth tier gained nothing from the first Glance, so five stacks took six). Each Glance casts "Atomic Spear -
+  Fluff" (50150): a 5 s Fluff on the Warrior, and Proxy row 228532, which casts the counter 58556 (cap 5) while its caster
+  prerequisite 37033 holds: Atomic Spear on the bar at that tier, and the Warrior under 50150 (its second slot names 42908
+  with type 0, which asks nothing). Ours: the check counts the 50150 this cast puts on (`Spell.Caster`, `with_own_aura/3`). Basis: text 517878, "Each Glance increases
+  damage dealt by the next Atomic Spear. Stacks 5 times"; the spell's own rows, the Fluff (119199, orderIndex 0) before
+  the Proxy (orderIndex 2); and Discharge's counter (59980), whose Proxy comes before its
+  Fluff (orderIndex 0 and 1) and asks for exactly 3 stacks, so its bonus for "all ticks" needs the same reading. It is the
+  only Proxy row whose caster prerequisite asks for its own spell by id (type 15). Rows that ask not to be under their own
+  spell do so in prerequisiteIdCasterApply or prerequisiteIdTargetApply, whose reading is unchanged. No capture or client
+  function shows the order. Status: derived, not checked in a client.
 - **Each tick of Tier 8 Fissure adds a stack, though the ticks are one cast** (2026-12-24, GitHub #2588: no extra hit).
   Its proxy (60111) runs three phases 250 ms apart. Each puts a 500 ms Fluff on the foe (row 148311, stack group 1363,
   cap 3), and the third deals the extra hit (row 145014) to a foe with at least 2 stacks of 60111 from the Medic

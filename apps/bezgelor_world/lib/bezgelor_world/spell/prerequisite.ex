@@ -784,6 +784,37 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp handled?(_id, _depth), do: false
 
+  @doc """
+  Does prerequisite `id` ask that its unit is under Spell4 `spell4_id` (type 15, Equal), itself or through the
+  entries an OtherPrerequisite (11, Equal) condition names?
+  """
+  @spec asks_under_spell?(non_neg_integer() | nil, pos_integer()) :: boolean()
+  def asks_under_spell?(id, spell4_id), do: asks_under_spell?(id, spell4_id, 0)
+
+  defp asks_under_spell?(id, spell4_id, depth) when is_integer(id) and id > 0 and depth < 8 do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        Enum.any?(0..2, fn i ->
+          case {Map.get(entry, :"prerequisiteTypeId#{i}", 0),
+                Map.get(entry, :"prerequisiteComparisonId#{i}", 0)} do
+            {@type_under_spell, @equal} ->
+              Map.get(entry, :"value#{i}", 0) == spell4_id
+
+            {@type_other_prerequisite, @equal} ->
+              asks_under_spell?(Map.get(entry, :"objectId#{i}", 0), spell4_id, depth + 1)
+
+            _ ->
+              false
+          end
+        end)
+
+      _ ->
+        false
+    end
+  end
+
+  defp asks_under_spell?(_id, _spell4_id, _depth), do: false
+
   defp evaluate(id, unit) do
     case Store.get_prerequisite(id) do
       {:ok, entry} ->
