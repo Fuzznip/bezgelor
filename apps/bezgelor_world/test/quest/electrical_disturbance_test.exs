@@ -48,11 +48,11 @@ defmodule BezgelorWorld.Quest.ElectricalDisturbanceTest do
     {:ok, id: id, zone: zone}
   end
 
-  defp on_quest(id, objectives),
+  defp on_quest(id, objectives, state \\ 1),
     do:
       MemoryStore.save_quest(id, %{
         id: @quest,
-        state: 1,
+        state: state,
         flags: 2,
         objectives: objectives,
         checklist: %{},
@@ -155,7 +155,94 @@ defmodule BezgelorWorld.Quest.ElectricalDisturbanceTest do
     before = pid(zone)
     Instance.leave(zone, guid)
     assert eventually(fn -> beacons(zone, places[0]) == [] end, 5_000)
+
+    enter_at(zone, id, places[0])
+    assert eventually(fn -> beacons(zone, places[0]) != [] end, 5_000)
+    assert [again] = beacons(zone, places[0])
+    refute again.spawn_def[:birth]
     assert pid(zone) == before
+  end
+
+  test "the beacons go with the hand-in", %{id: id, zone: zone} do
+    places = SurgeBeacons.places()
+    on_quest(id, [1, 1, 1, 1], 2)
+    guid = enter_at(zone, id, places[0])
+    standing = fn -> for at <- Map.values(places), do: length(beacons(zone, at)) end
+    assert eventually(fn -> standing.() == [1, 1] end, 5_000)
+    Instance.quest_complete(zone, guid, @quest, 0, true)
+    assert eventually(fn -> standing.() == [0, 0] end, 5_000)
+  end
+
+  test "a quest finished by the command leaves no beacon", %{id: id, zone: zone} do
+    places = SurgeBeacons.places()
+    on_quest(id, [0, 0, 0, 0])
+    guid = enter_at(zone, id, places[0])
+    assert {:ok, _} = Instance.quest_command(zone, guid, {:finish, @quest})
+    collect_packets(1_000)
+    for at <- Map.values(places), do: assert(beacons(zone, at) == [])
+  end
+
+  test "two players have a beacon each, and one's goes without the other's", %{id: id, zone: zone} do
+    at = SurgeBeacons.places()[0]
+    other = id + 1
+    on_exit(fn -> MemoryStore.reset(other) end)
+    guids = for who <- [id, other], do: on_quest(who, [1, 0, 0, 0]) && enter_at(zone, who, at)
+    owners = fn -> zone |> beacons(at) |> Enum.map(& &1.spawn_def.only_for) |> Enum.sort() end
+    assert eventually(fn -> owners.() == Enum.sort(guids) end, 5_000)
+    [one, two] = guids
+    Instance.quest_abandon(zone, one, @quest)
+    assert eventually(fn -> owners.() == [two] end, 5_000)
+  end
+
+  for {what, gone} <- [{"drops the quest", :drops}, {"is dead", :dies}] do
+    test "who used the panel #{what} before it begins: the next player's place starts it", %{
+      id: id,
+      zone: zone
+    } do
+      other = id + 1
+      on_exit(fn -> MemoryStore.reset(other) end)
+      at = {-22_801.0, -935.2, -28_491.0}
+
+      [one, two] =
+        for who <- [id, other] do
+          on_quest(who, [1, 1, 0, 0])
+          enter_at(zone, who, at)
+        end
+
+      # (no clock decides: the script's timers are fired by hand)
+      hold_timers(zone, script(zone, "QuestHoldouts").id, 0)
+      waiting = fn -> script_state(zone, "QuestHoldouts").waiting end
+      runs = fn -> Enum.filter(script_list(zone), &(&1.name == "PathHoldout")) end
+      check = fn -> trigger(zone, "QuestHoldouts", :on_timer, [:check, nil]) end
+
+      use_unit(zone, one, @panel, @panel_at)
+      assert eventually(fn -> objectives(id) == [1, 1, 1, 0] end, 5_000)
+      assert @defence in waiting.()
+      use_unit(zone, two, @panel, @panel_at)
+      assert eventually(fn -> objectives(other) == [1, 1, 1, 0] end, 5_000)
+
+      # (the second use does not put the first one's start off)
+      begun =
+        for %{action: {:timer, {:begin, @defence}, 2_750, who}} <- Instance.scripts(zone, :log),
+            do: who
+
+      assert begun == [one]
+      check.()
+      assert runs.() == []
+
+      if unquote(gone) == :drops do
+        Instance.quest_abandon(zone, one, @quest)
+      else
+        :ok = BezgelorWorld.GodMode.set(one, false)
+        assert {:ok, :killed} = Instance.death_admin(zone, one, :kill)
+      end
+
+      trigger(zone, "QuestHoldouts", :on_timer, [{:begin, @defence}, one])
+      assert runs.() == []
+      assert MapSet.size(waiting.()) == 0
+      check.()
+      assert [_] = runs.()
+    end
   end
 
   test "the defence's times and waves are those of the recording and the client" do
@@ -195,16 +282,15 @@ defmodule BezgelorWorld.Quest.ElectricalDisturbanceTest do
     used = System.monotonic_time(:millisecond)
     use_unit(zone, guid, @panel, @panel_at)
     assert eventually(fn -> objectives(id) == [1, 1, 1, 0] end, 5_000)
-    # (a second use while it is about to begin changes nothing)
-    use_unit(zone, guid, @panel, @panel_at)
 
     assert eventually(fn -> kinds(zone) == [@scalper, @butcher] end, 15_000), inspect(kinds(zone))
-    # 2.75 s to the start and the event's 3 s to the wave
-    assert System.monotonic_time(:millisecond) - used >= 5_700
+    # 2 s of the use, 2.75 s to the start and the event's 3 s to the wave
+    assert System.monotonic_time(:millisecond) - used >= 7_700
 
     for next <- [[@tick, @scalper, @tank], [@butcher, @deadshot], [@exorcist, @butcher], :won] do
-      for c <- attackers(zone), do: damage(zone, c.entity.guid, guid, 10_000_000)
+      # (read before the kills: the time measured can only be longer than the pause)
       dead = System.monotonic_time(:millisecond)
+      for c <- attackers(zone), do: damage(zone, c.entity.guid, guid, 10_000_000)
 
       if next == :won do
         assert eventually(fn -> objectives(id) == [1, 1, 1, 1] end, 5_000)

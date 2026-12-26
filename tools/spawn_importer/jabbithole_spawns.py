@@ -99,7 +99,7 @@ units per captured spawn there):
        * Exit Tunnel (39529): its second sighting may be the tunnel of another mission (43995).
 
   7. Of several rows with one name step 3 takes the lowest id when nothing else tells them apart, and that is wrong
-     for some names. `WRONG_ROWS` has seven of them with the evidence; `right_rows` gives their spawns the right row,
+     for some names. `WRONG_ROWS` has them with the evidence; `right_rows` gives their spawns the right row,
      puts the right units on the places the archive saw them at, or leaves them out. It runs before step 6.
 
   8. The archive has a creature where players saw it, also where they had led it. `EMPTY_PLACES` names the places where
@@ -765,7 +765,7 @@ EMPTY_PLACES = [
     (1658, -28123.3, -29281.5, 17.0, {34062}, "the ring of the wave defence of 7068 and 7069: three recordings (see "
      "designed_quest_holdouts.json) show the ground round the signal flare empty before it is used"),
     (2997, -22782.0, -28485.0, 17.0, {31934}, "the stairs before the World Destroyer Control Panel and the ground below them, "
-     "where the wave defence of 7488 comes in: a recording (see designed_quest_holdouts.json) shows nobody there before the "
+     "where the wave defence of 7488 comes in: a recording (see docs/design/designed-values.md) shows nobody there before the "
      "panel is used"),
 ]
 

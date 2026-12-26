@@ -3385,7 +3385,7 @@
     "clear_pause_ms": "reference",
     "vigor": "reference"
    },
-   "provenance": "reference",
+   "provenance": "guess",
    "basis": "A recording of the live game, read at 2 to 10 frames a second: Kaos Sverige, https://www.youtube.com/watch?v=vJ6zW65HGVA&t=276 (2015-01-21, an Exile; 4:36 to 5:46). Using the World Destroyer Control Panel (36382) does its own step; \"Holdout starting!\" stands in the window 2.75 s later, and the first wave comes 2.8 s after that (the event's 3 s). By their name plates: a Scalper (36146) and a Butcher (36147); a Scalper, a Tank (36222) and a Tick (36142); a Deadshot (36148) and a Butcher; an Exorcist (36143) and a Butcher. They are the station's own Scarhide, with the mark of \"Scarhide Extermination\" (7484), for which each counts. The next wave comes 9.95 s, 10.0 s and 10.1 s after the last kill, the victory with the last kill. The player's buffs show the holdout's Vigor (Spell4 33794) from \"Holdout starting!\" to the victory. No ring shows on the ground, so the record has none; a second recording (illpoet13, https://www.youtube.com/watch?v=XrEiFKCtpe0&t=425, 2014-12-02) shows none either. They come in within 10 m of a player at the foot of the stairs. The points are the eight WorldLocation2 rows there that no table names (28615 to 28622); the Jabbithole archive saw an Exorcist at 28615, a Deadshot at 28618 and a Tank at 28619. Who comes from which is not read from the recording: each comes from any of them."
   }
  ]

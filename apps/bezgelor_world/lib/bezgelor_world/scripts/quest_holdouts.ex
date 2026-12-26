@@ -13,7 +13,9 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   "In Too Deep" when the Locked Cryo Pod is unlocked, "Blademother's Refuge" when the Torine Trialstone is used,
   "Come Out and Play" when the Luring Flare aboard the crashed ship is ignited, "Welcoming Committee" when the
   Platform Control Panel is activated, which also sends the constructs out of the pod (`deliveries`),
-  "Frozen Dinners" when the Signal Flare is used,
+  "Frozen Dinners" when the Signal Flare is used, "Electrical Disturbance" after the World Destroyer Control Panel is
+  used, not at once (its record's `after_ms`, 2.75 s; until that is over neither another use nor a player at its place
+  starts it),
   "Darkspur Karaoke" when the step before it is done (the song: `BezgelorWorld.Scripts.DarkspurKaraoke`). The run is `BezgelorWorld.Scripts.PathHoldout`, one for a step at a time,
   loaded under `{:quest_holdout, objective_id}`: it takes in the players on the step who are near, and does the step for
   them when the last wave has come and every attacker is beaten (dead, or gone after it gave up) or the last wave's `boss` is dead, or, for a timed one ("Striking Morale", "Terminated!"),
@@ -34,7 +36,7 @@ defmodule BezgelorWorld.Scripts.QuestHoldouts do
   Departed", "Striking Morale", "Treacherous Territory", "Trial of Strength", "Yatish's Ultimatum", the two datachrons,
   "Sanctuary Enshrined", "Blademother's Refuge", "Frozen Dinners"), using it again starts one.
 
-  It is bound to worlds 22, 51, 1061 and 1658; in a world with no record it does nothing.
+  It is bound to worlds 22, 51, 1061, 1658 and 2997; in a world with no record it does nothing.
 
   A unit used out of its turn (the second console before the first one's attackers are dead) starts nothing.
 

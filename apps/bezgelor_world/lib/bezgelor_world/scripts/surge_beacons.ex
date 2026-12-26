@@ -32,10 +32,14 @@ defmodule BezgelorWorld.Scripts.SurgeBeacons do
   @doc "Where the beacon of each step comes down, by the step's index."
   def places, do: @places
 
+  # (`/c quest finish` does the steps and the hand-in at once: no beacon for a quest that is over)
   @impl true
   def on_objective_update(%{guid: guid}, @quest, index, progress, ctx)
-      when is_map_key(@places, index) and progress > 0,
-      do: beacon(ctx, guid, index, true)
+      when is_map_key(@places, index) and progress > 0 do
+    if Context.quest_state(ctx, guid, @quest) in @held,
+      do: beacon(ctx, guid, index, true),
+      else: []
+  end
 
   def on_objective_update(_player, _quest_id, _index, _progress, _ctx), do: :ok
 

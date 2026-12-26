@@ -7900,11 +7900,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
     player on the step: designed.
 - **The Surge Beacons of Electrical Disturbance (2026-12-26, #3592).** On each overlook stands a mound of earth, the unit
   that is used (36371, 36373), at the step's marker. The beacon (36379) comes down as it is used, with its impact and
-  the effects of its Creature2ActionSet 3428: the same recording, 3:01 and 3:29 (reference). Designed: a beacon is seen by its player
+  the effects of its Creature2ActionSet 3428: the same recording, 3:02 and 3:30 (reference). Designed: a beacon is seen by its player
   alone; it stands until the quest is handed in or dropped, and stands there again, without its impact, for a player who
   comes back to the zone. Where: `Scripts.SurgeBeacons`. The control panel (36382) sits on its stand (36580) at WorldLocation2
   28612, turned as that row says (derived); the archive has the panel's height and not the stand.
-  The way up to both overlooks is the rock itself: two recordings show players ride up it, and the client has no lift there.
+  The way up to both overlooks is the rock itself: two recordings show players ride up it, and the client has no lift among
+  the quest's units and no spline that climbs to either overlook.
 - **Quest holdout "Frozen Dinners" (2026-12-25, #3334):** "Use the Signal Flare" of 7068 (Dominion, step 12996) and of
   its Exile twin 7069 (step 12998), both event 339, runs as the quest holdouts above. Standing at the flare did the step
   until then.
@@ -9971,7 +9972,8 @@ Scroungers (33997). Within 17 m of its flare nobody else stands (`EMPTY_PLACES`)
 empty, and the archive's eleven spawns there are of creatures players had led to it and of what they had set up
 (derived; the radius is the ring's, by eye).
 In Megatech Station (2997) the same goes for the stairs before the World Destroyer Control Panel and the ground below
-them, 17 m round -22782 -28485: a recording shows it empty before the panel of "Electrical Disturbance" (7488) is used,
+them, 17 m round -22782 -28485: a recording ([Kaos Sverige, 2015](https://www.youtube.com/watch?v=vJ6zW65HGVA&t=251),
+4:11, 4:20 and 4:29 to 4:41) shows it empty before the panel of "Electrical Disturbance" (7488) is used,
 and the archive's eleven spawns there are the attackers of its wave defence and what players had set up; the electrified
 puddle stays (derived; the radius is by eye). The Surge Beacons (36379) stand nowhere until they are placed (#3592).
 The objects a challenge counts (its reward pane's units: an activation spell, no combat difficulty) that
