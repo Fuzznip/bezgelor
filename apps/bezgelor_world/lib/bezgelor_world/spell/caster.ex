@@ -446,6 +446,7 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:single_press) => boolean(),
           optional(:ground_position) => {number(), number(), number()},
           optional(:place_field_unit) => boolean(),
+          optional(:point_ahead) => {float(), float(), float()},
           optional(:origin_unit) => %{
             guid: non_neg_integer(),
             position: {number(), number(), number()}
@@ -535,6 +536,7 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:units_near_where) => (tuple(), float(), (map() -> boolean()) -> [map()]),
           optional(:nearest_where) => (tuple(), float(), (map() -> boolean()) -> map() | nil),
           optional(:unit) => (non_neg_integer() -> map() | nil),
+          optional(:footing) => (non_neg_integer() -> :ground | :air | :carried | :swimming),
           optional(:random) => (integer(), integer() -> integer()),
           optional(:effect_id) => (-> non_neg_integer())
         }
@@ -632,7 +634,9 @@ defmodule BezgelorWorld.Spell.Caster do
          :ok <- triggered_target_limit(caster, spell4, cast_request, unit, world),
          :ok <- check_cast(caster, spell4, cast_request, unit, now, world) do
       cast_request =
-        Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
+        cast_request
+        |> Map.put(:confirm_cast, confirm_cast?(cast_request, pressed, spell4))
+        |> with_point_ahead(spell4, unit, world)
 
       {caster, cancel_actions} =
         if not user_initiated?(cast_request) and is_integer(Map.get(cast_request, :activate_unit)),
@@ -4868,8 +4872,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # The point a cast is aimed at on the ground: a user-initiated cast's client-given point when its
   # spell is ground-targeted (pulled back within reach), the point a ground cast passed to the
-  # casts it proxies at its caster, and the caster's own position for a field laid there
+  # casts it proxies at its caster, the point ahead of the caster that a trap's spell names
+  # (`with_point_ahead/4`), and the caster's own position for a field laid there
   # (`@fields_at_caster`). nil for every other cast (the caster's position stands).
+  defp ground_position(_spell4, %{point_ahead: {_, _, _} = point}, _unit), do: point
+
   defp ground_position(spell4, %{ground_position: {_, _, _} = point} = request, unit) do
     cond do
       not user_initiated?(request) -> point
@@ -4891,6 +4898,23 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp ground_position(spell4, request, unit),
     do: if(laid_field?(spell4, request, unit), do: unit.position, else: nil)
+
+  # A player's press of a spell that places its trap ahead of the caster (Rejuvenator, `Traps.point_ahead/4`): the
+  # client sends no point for it, so the server takes the one the spell's rows give.
+  defp with_point_ahead(request, spell4, %{type: :player} = unit, world) do
+    world = world || %{}
+    footing = Map.get(world, :footing, fn _guid -> :ground end)
+
+    with true <- user_initiated?(request),
+         true <- Traps.placed_ahead?(spell4),
+         {_, _, _} = point <- Traps.point_ahead(spell4, unit, Map.get(world, :world_id), footing.(unit.guid)) do
+      Map.put(request, :point_ahead, point)
+    else
+      _ -> request
+    end
+  end
+
+  defp with_point_ahead(request, _spell4, _unit, _world), do: request
 
   # The field a player's ability proxies and leaves behind where the player stands at that moment: "Medic -
   # Restrictor - Field" (Spell4Base 22866, positional unit 16623, its telegraph 1659 at the field's position), which
@@ -9593,7 +9617,10 @@ defmodule BezgelorWorld.Spell.Caster do
     # The caster's own hit radius comes off a cone's start and goes onto its radius
     # (NexusForever Telegraph.casterHitRadius): a unit against the caster's body is in the cone.
     opts = [caster_hit_radius: Map.get(unit, :hit_radius) || 0.0]
-    at_point? = target_position != nil and Store.spell4_target_type(spell4) == @target_type_ground_spell
+    # (and the field row of a trap placed ahead of its caster: `Traps.placed_ahead?/1`)
+    at_point? =
+      target_position != nil and
+        (Store.spell4_target_type(spell4) == @target_type_ground_spell or Traps.placed_ahead?(spell4))
 
     spell4.id
     |> Store.get_spell4_telegraphs()
