@@ -14,7 +14,7 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorWorld.{Faction, ObjectiveTeleports}
+  alias BezgelorWorld.{Faction, Instances, ObjectiveTeleports}
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.{Instance, PortalPads}
 
@@ -185,17 +185,34 @@ defmodule BezgelorWorld.Zone.UndergroundDoorsTest do
     for {door, _here, there} = way <- [church, cellar] do
       Instance.player_moved(zone, guid, clear_of(way), nil)
       _ = Instance.info(zone)
-      refute_received {:teleport_to, _}
+      refute_received {:connection_message, {:use_portal, _}}
 
       Instance.player_moved(zone, guid, door, nil)
-      assert_receive {:teleport_to, location}, 3_000
+      assert_receive {:connection_message, {:use_portal, unit}}, 3_000
+      location = through(zone, unit, door)
       assert distance(location.position, there) < 0.5
 
       # the arrival itself takes nobody back
       Instance.player_relocated(zone, guid, location.position, nil)
       _ = Instance.info(zone)
-      refute_receive {:teleport_to, _}, 500
+      refute_receive {:connection_message, {:use_portal, _}}, 500
     end
+  end
+
+  # What the player's connection does with `{:use_portal, unit}`: where it takes them.
+  defp through({world, instance}, unit, position) do
+    session = %{
+      character_name: "Walker",
+      character: %{level: 10, faction_id: @dominion},
+      entity: %{position: position},
+      world_id: world,
+      zone_id: world,
+      instance_id: instance
+    }
+
+    assert {[], _} = Instances.portal_interact(%{session_data: session}, unit)
+    assert_receive {:teleport_to, %{world_id: 22} = location}, 1_000
+    location
   end
 
   # `far` metres from the door, past the marker on its side
