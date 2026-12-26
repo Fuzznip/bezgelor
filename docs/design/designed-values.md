@@ -736,8 +736,8 @@ Within each area the most gameplay-relevant entries come first.
 - **A Proxy that asks for its own spell's buff counts the one its own cast puts on** (2026-12-25, GitHub #2911: Atomic
   Spear's fourth tier gained nothing from the first Glance, so five stacks took six). Each Glance casts "Atomic Spear -
   Fluff" (50150): a 5 s Fluff on the Warrior, and Proxy row 228532, which casts the counter 58556 (cap 5) while its caster
-  prerequisite 37033 holds: Atomic Spear on the bar at that tier, and the Warrior under 50150 or 42908. Ours: the
-  check counts the 50150 this cast puts on (`Spell.Caster`, `with_own_aura/3`). Basis: text 517878, "Each Glance increases
+  prerequisite 37033 holds: Atomic Spear on the bar at that tier, and the Warrior under 50150 (its second slot names 42908
+  with type 0, which asks nothing). Ours: the check counts the 50150 this cast puts on (`Spell.Caster`, `with_own_aura/3`). Basis: text 517878, "Each Glance increases
   damage dealt by the next Atomic Spear. Stacks 5 times"; the spell's own rows, the Fluff (119199, orderIndex 0) before
   the Proxy (orderIndex 2); and Discharge's counter (59980), whose Proxy comes before its
   Fluff (orderIndex 0 and 1) and asks for exactly 3 stacks, so its bonus for "all ticks" needs the same reading. It is the
