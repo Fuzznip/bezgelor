@@ -6949,12 +6949,16 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   three Primal Manifestations 73500 of the New Player Experience), the zone numbers them 0, 1, 2, ... in spawn id
   order (255, "none", past 32; a unit that only Scientist scan checklists count shares a bit instead, "Scan markers
   and bits"). Where some carry a captured index, a spawn without one (a designed spawn: the designed file gives none)
-  takes the lowest bit no other unit of any of its objectives holds (the two designed Potential Recruits 18876 of 4944
-  get 3 and 4 beside the captured 0, 1 and 2); captured units that share an index keep it. Which unit had which bit in
+  takes the lowest bit no other unit of any of its objectives holds; captured units that share an index keep it. Which unit had which bit in
   retail is unknown; any distinct numbering behaves the same. Since 2026-12-08 the soldier-activate checklists (types
   27 and 28) are numbered too, by their TargetGroup: of those, only the four designed Cage Panels 35249 of Caged
   Science (5261, report 1791) change. Where: `quest/checklist_index.ex`, `zone/creatures.ex` `world_spawn_defs/1`;
   checked for levels 1-15 by `test/quest/checklist_indices_data_test.exs`. Status: derived.
+- **No copies for a hidden step another step counts** (report 3965): Unlikely Heroes (4944) counts three different
+  recruits (7149, all captured). Its step 6989, hidden and optional (flags 0x08 and 0x20), counts one of them, Kit Brinny
+  (18876), three times, and the top-up to count stood two copies beside her. A hidden, optional step whose unit another
+  step of the quest counts among others gets no top-up. Where: `tools/designed_spawns/generate.py` `place_top_ups`.
+  Status: derived.
 - **Defense Breach (4753), the Groundswell Drills in Tempest Refuge.** Creature2 20414 names the
   quest and town. Its animation prerequisite 26533 reads the bit of the Chua Tunnel Entrance
   (17549, objective 6596). Both use visibility prerequisite 26535, which reads the same bit of
@@ -9641,7 +9645,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (<https://www.youtube.com/watch?v=5OqyEEUaorU>, July 2014) both pets die at 0:30 and the quest stays open; it completes
   at 1:29 with Renkel's death. The pets were dead by then, so the recording does not show whether Renkel's death is
   enough while they live. Our reading is that it is: the count is 1, and the quest's text and completed summary name only
-  him. Where: `quest/objective_rules.ex` (`@sole_kill_units`). Status: the quest staying open after
+  him. The pets stay units the player fights (`Faction.kill_target?/1`). Where: `quest/objective_rules.ex`
+  (`@sole_kill_units`, `fought_without_credit?/3`), `faction.ex`. Status: the quest staying open after
   the pets' deaths is reference; Renkel alone being enough is a guess.
 - **Hunter and Gatherer (5067): a successful Frozen Plant pull counts as one Tundra Tuber.** Objective 7250
   asks for tubers from Frozen Plants, but its TargetGroup 7549 holds only Tundra Tuber 20192. Frozen Plant
@@ -14378,7 +14383,9 @@ stated.
   (`Faction.units_hostile?/2`, tested in both directions), so a player cannot hurt it; respawn 0 means a killed unit is not put back, and none of
   these is a kill target (`Faction.kill_target?/1`). Where: `designed_live_event_spawns.json`, `events.winterfest.spawns`,
   24 rows, so the set comes and goes with the event. Basis: our own placement; retail decorated the capitals, positions unknown (the Illium rows add the far side and
-  the 1.5 m walk-line clearance). Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
+  the 1.5 m walk-line clearance). On 2026-12-25 one of the Illium Tour Holoprojectors (57065, quest 9368) went to its sourced place, 58 m behind
+  Papa Phineas, and two trees and a present stood within 1.5 m of the line to it. They moved to the nearest free places by the same rules: 1.0 m and 14.4 m
+  (trees), 10.7 m (present). The row of Illium's plug 2293 (`designed_live_event_plugs.json`) names units by their places, so it has the new ones too. A unit that a quest step has a player use counts as a unit for these lines, not as a quest giver. Provenance guess. Risks, not tested: the Creature2 rows of 68477, 68538, 68623 and 68643 are described "[DEPRECATE]" in the
   client; the four presents (72725 to 72728) are "Store Bundle Image" rows with model info 0; 16544 is named "Test". The server
   reads no activationFlags bit of these units (0x80 on 68477, 68538, 68623 and 68643 is read by no service or chair check in
   `bezgelor_world`). Status: guess, trial; the owner judges it in the next vm1 look; drop the commit if not wanted.
@@ -23914,6 +23921,19 @@ public record, a 2014 guide) or **guess**. NF means NexusForever.
   (the place is kept).** Basis: guess (nothing on record for WildStar; WoW's
   Deserter debuff is the usual shape). Where: `Pvp.Rules.deserter_ms/0`
   (`:pvp_deserter_ms`), `Matching.Pvp.left/5`. Status: to tune.
+- **An open arena (match type 6) has no deserters: who leaves a match under way
+  can queue again at once.** The side left empty still forfeits. Basis: designed
+  (open arenas are practice; nothing on record for WildStar). Where:
+  `Pvp.Rules.deserter_penalty?/1`. Status: designed.
+- **An open arena (match type 6) that ends by forfeit before the fight or in
+  its first 3 minutes gives no reward, to either side: no Prestige, experience,
+  credits or decor. From 3 minutes of fight on a forfeit pays as any end does,
+  and a match fought to its end pays however short it was. A match that pays
+  nobody is no completed public event either.** The preparation does not count;
+  the time runs to the forfeit, so the grace of an empty side counts. Basis: designed (nothing on record for WildStar; the 3 minutes
+  are our choice). Where: `Pvp.Rules.pays?/3`, `forfeit_pays_after_ms/0`
+  (`:pvp_forfeit_pays_after_ms`), `Matching.Pvp.finish/5`,
+  `Scripts.TheSlaughterdome.on_pvp_match_finish/3`. Status: designed.
 - **No vote to kick, replacements or surrender in a battleground.** Basis: the
   client's scoreboard Lua shows a Surrender button only for warplots; kicks and
   backfill would unbalance a faction match. Where: `Matching.Match`. Status:
@@ -24572,11 +24592,17 @@ the battleground machinery above. Sources are labelled **derived**,
   Basis: guess; MatchingRandomReward has all-zero rows for the arena match types.
   Where: `Pvp.Rules.arena_rewards/1`. Status: to tune.
 - **The forcefield doors close in front of the team starts and open when the fight
-  begins; door 35296 is team 0's and 35295 team 1's.** Basis: the doors and their
-  places are reference (NF's retail capture); which belongs to which team and
+  begins; both are Creature2 35296.** Basis: the doors' places are reference (NF's
+  retail capture, which has 35296 at team 0's and 35295 at team 1's). 35295 has an
+  animation prerequisite that never holds (4106, level below 1), and the client
+  keeps such a door drawn shut whatever the server sends (#965), so 35296, with the
+  same model and none, stands in for it: our choice. Which belongs to which team and
   that they open with the fight are guesses (NF's script opens them in its Fight
-  phase). Where: `Scripts.TheSlaughterdome`, the instance data `doors`. Status:
-  guess (confirm in the client).
+  phase). Each is bound to the forcefield prop of the client's map it stands on
+  (`active_prop_id` 2848153 and 2848156, as in the capture): the client keeps that
+  prop shut until the unit says open, so unbound units let nobody out. Where:
+  `Scripts.TheSlaughterdome`, the instance data `doors`. Status: guess (confirm in
+  the client).
 - **The starts face the middle (yaw 0 and 180).** Basis: guess; the table rows
   (WorldLocation2 23498 and 23499) face away from the arena. Where: the instance
   data `entrances`. Status: guess.
@@ -25601,6 +25627,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   10 minutes (`open_ms/0`), renewed by every use, then shuts, and opens again the same way. Status: designed; that the
   door's own activation opens it is read from its Creature2 row, and that State1 lets the client through is derived
   from NexusForever's door entity, not tried in a client.
+- **Garden Gate** (2026-12-25, player report 3967: it should let players through). The gate of Thayd's Arborian Gardens
+  (Creature2 47494, CreationTypeEnum 4 Door, activate spell 4534 "Generic Spell - Opening Door - Activate", a 2 s cast
+  within 10 m with one Activate effect) is in the captured data as a door on the map prop 2966615, and the zone left it
+  unspawned, so the client kept the shut prop. `Zone.Creatures` now spawns it shut (`@scripted_doors`) and
+  `Scripts.GardenGate` opens it when its own activation succeeds (StandState State1). Our choice: it stays open
+  10 minutes (`open_ms/0`), renewed by every use, then shuts, as the Grimveil cage doors. The report asks that it opens
+  for whoever comes near; the gate's own spell says that a player uses it. Status: designed; that its activation opens
+  it is read from its Creature2 row, and that State1 lets a player through is not tried in a client.
 - **Kel Ulgar Osun Door** (2026-12-13, player report: the door does not open). Creature2 59905 "Raid Key - Osun
   Door - MBC" in Wilderrun's Kel Ulgar, on the way to Guardian Pyralos (raid attunement quest 9478), is a Simple unit
   (entity type 10) on map prop 5668806 with the generic Activate spell 1817 ("Unlocking", 1 s, 1 m) and nothing else:
@@ -25907,6 +25941,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   does, so that a player who took the uniform off or left the zone (which ends it) can put it on again at once. Basis:
   the quest's step "Outfit yourself" (18733, 18730) for a uniform that came off. Where: `zone/player_quests.ex`
   `ride_kept?/4`. Status: designed.
+  **The player is told what to do** (2026-12-25, GitHub #3393, #2937). Putting the uniform on while the deliveries are
+  still to be made says "Target a package recipient, then press the gift that suits their race on your bar.", once
+  each time it is put on and only to the player who is delivering; a player who comes back into the city (WorldZone
+  122 or 2191 with every zone inside it) with the uniform's step done, the deliveries open and no uniform on is told
+  "Put the Delivery Worker's Uniform on again in Shindig Hollow to go on delivering." in Thayd, or "... in the Parade
+  Grounds ..." in Illium, once each time they come in, and only while Winterfest is on. Both lines, and when they are
+  said, are our choice, since no client row carries either: the uniform's spell says nothing and the quest's texts say
+  only "Just toss a generic package type to each recipient - you should be able to figure it out by race". Where:
+  `Scripts.DiceyDeliveries`, `Scripts.DiceyDeliveriesArrival`. Status: designed (the wording and the trigger); client
+  check pending. A gift that finds no taker with no recipient selected says the first line again (designed): a gift
+  pressed with nobody selected hits what its 4 m splash reaches beside the player, and counts when the first unit it
+  hits is its recipient, as before. A gift aimed at a recipient who was served within the last 30 s says and counts
+  nothing. A gift aimed at one of the city's other recipients says "That's not the right recipient!", the failure text
+  of the prerequisite on the gift's own SetBusy row (texts 744657 and 744659 to 744665), so the text is the client's,
+  and that a gift shows it is derived from that row's `localizedTextIdFailure`. Where: `Scripts.DiceyDeliveries`.
+  Status: derived (the text and its source), designed (that the gift says it).
 - **Snowblower Stoppage's Snowblowers hang over the street, and one stands on the ground at each marker** (2026-12-22,
   GitHub #3171). The second step of 10034 and 10035 asks for six jumpstarts of the Winterfest Snowblower 70903. The 25
   captured places of PR #408 (Quantica; 15 in Illium, 10 in Thayd) are in the file with their height kept
