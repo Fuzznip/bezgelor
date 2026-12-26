@@ -2053,7 +2053,8 @@ Within each area the most gameplay-relevant entries come first.
 - **A SummonTrap whose spell is for allies waits for an ally**: whom a trap waits for is its
   spell's Spell4TargetMechanics flags (0x8 without 0x10: allies). Mirage, Rejuvenator, the
   Rupture orb and the Medic's Health Probe go off on the nearest unit their owner may heal, the
-  owner included and traps left out, that meets dataBits05, and are spent as a mine is. The Health
+  owner included and traps left out, that meets dataBits05, and are spent as a mine is. While its owner is
+  dead such a trap waits, since a dead player casts nothing, and goes off or runs out later (designed). The Health
   Probe asks only for Health below 100% (13867), so an injured ally outside the party can use it
   up. A critical hit taken puts the probe where the Medic stands: Proxy row 147738 casts it at the
   Medic, and its SummonTrap row names no other place (`spell/caster.ex` `@self_proxy_rows`). A Medic
@@ -2067,8 +2068,8 @@ Within each area the most gameplay-relevant entries come first.
   `zone/instance.ex` `trap_ally/5`, `spell/prerequisite.ex`. Status: designed.
 - **Rejuvenator's activator lies on the ground 15 m ahead of the Medic** (2026-12-25, #2280, #2911). The 15 m are the
   client's: TelegraphDamage 2825 lies on the caster with `zPositionOffset` 15, 2826 for 60 s at the cast's field position,
-  and Spell4Base 24867's `parameterAEDistance` is 15 (the 2.5 m of the rows is the activator's radius). The tooltip says
-  "$(spell=40653.lasData04rawInt)m in front of the caster"; that token's column is not extracted. The spell is of target
+  and Spell4Base 24867's `parameterAEDistance` is 15 (the 2.5 m of the rows is the activator's radius). The tooltip (text
+  348687) takes its number of metres from a column that is not extracted. The spell is of target
   type 7, for which the client sends no point, so the server works it out from where the Medic stands and faces at the
   press. Ours is the height, from the highest surface under the Medic (terrain up to 0.75 m over the feet, a building's
   floor up to 0.6 m), so that a press in a jump does not leave it in the air. From there the height follows the terrain and
@@ -2478,7 +2479,8 @@ Within each area the most gameplay-relevant entries come first.
   look (every 0.5 m); a foe is hit once a cast; the 6 units of
   Spell4AoeTargetConstraints 771 are for the whole cast; the drill follows the
   terrain when the Engineer stands within 2 m of it, else it keeps their
-  height; walls and ridges do not stop it. Its damage is another matter: 87979
+  height; walls and ridges do not stop it. From the end of a bridge it follows the
+  ground under the bridge, and misses the foes on it (not solved yet; the ability is not granted). Its damage is another matter: 87979
   (range 999 m) is cast by the Engineer at each foe reached, so it is a targeted
   hit under the line of sight rule ("A creature fights only a player whose
   client is shown it, and it can see"), measured from where the Engineer stands

@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Spell.RejuvenatorActivatorTest do
   @moduledoc """
-  Where the Medic's Rejuvenator puts its activator (GitHub #2280, #2911). The tooltip: "Deploy an activator, lasting
-  60s, ...m in front of the caster. The first party member that walks into the activator triggers a field".
+  Where the Medic's Rejuvenator puts its activator (GitHub #2280, #2911): some way in front of the caster, for 60 s,
+  until the first party member walks into it (the tooltip, text 348687).
 
   The client's rows give the place: the spell's caster row (TelegraphDamage 2825) lies 15 m ahead of the caster, its
   60 s circle (2826) at the cast's field position, and its base's distance and the first rank's range are 15 m. The
@@ -155,6 +155,22 @@ defmodule BezgelorWorld.Spell.RejuvenatorActivatorTest do
       "the member who walked in was not healed"
     )
 
+    refute waiting?(zone)
+  end
+
+  test "while the Medic is dead it waits: a member who walks in uses it up only once the Medic lives again", %{zone: zone} do
+    medic = enter(zone, 4601, 4, @medic_at)
+    member = enter(zone, 4602, 1, @aside)
+    party([4601, 4602])
+
+    press(zone, medic)
+    set_player_health(zone, medic, 0)
+    move(zone, member, @ahead)
+    Process.sleep(1_000)
+    assert waiting?(zone), "it was used up by a cast its dead owner cannot make"
+
+    set_player_health(zone, medic, 1_000)
+    eventually(fn -> healed_by_field?(zone, member) end, 2_000, "the member was not healed")
     refute waiting?(zone)
   end
 

@@ -6945,11 +6945,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The nearest unit within `radius` of a trap at `position` that its owner may heal, the owner included,
   # and that meets the trap's prerequisite with the owner as the other unit (Zone.Traps). Never a trap: it is
-  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off.
+  # a unit of its owner's faction, so one without a prerequisite (42837, 37079) would set itself off. A dead owner
+  # casts nothing, so the trap waits for its owner to live again (or to run out).
   defp trap_ally(state, owner, position, radius, prerequisite) do
     traps = Traps.traps(state)
 
-    with %{} = info <- Map.get(state.player_info, owner),
+    with true <- living_player?(state, owner),
+         %{} = info <- Map.get(state.player_info, owner),
          %Entity{} = entity <- Map.get(state.entities, owner),
          [_ | _] = reached <-
            spell_world(state).units_near_where.(position, radius + 2.0, fn u ->
