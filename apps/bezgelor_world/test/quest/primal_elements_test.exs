@@ -30,6 +30,10 @@ defmodule BezgelorWorld.Quest.PrimalElementsTest do
   # In the lava of the Chamber of Primal Fire (62374, 15 m) and in its entrance.
   @lava {2214.2, -1259.7, -6976.0}
   @entrance {2189.3, -1257.7, -6862.7}
+  # The map's zone over the chamber's north, 430 m higher: no part of the Nursery.
+  @map_above 4_152
+  # In a burning circle of the Terrorformer of Depravity (62374).
+  @terrorformer {4932.3, -877.1, -5414.3}
   @above_stairs {2406.0, -998.5, -6334.0}
   # In two circles of the lava at once (62372, 8 m).
   @two_circles {2238.7, -1259.5, -6981.8}
@@ -264,6 +268,41 @@ defmodule BezgelorWorld.Quest.PrimalElementsTest do
       Instance.player_moved(ctx.zone, guid, @lava, nil)
       Process.sleep(1_500)
       refute Enum.any?(actions(ctx.zone), &match?({_, {:apply_aura, ^guid, @burn, :self}}, &1))
+    end
+
+    test "spares who has earned the protection where the server has another zone over the chamber", ctx do
+      burnt? = fn guid ->
+        Enum.any?(actions(ctx.zone), &match?({_, {:apply_aura, ^guid, @burn, :self}}, &1))
+      end
+
+      for {state, buff, n} <- [{3, @all_elements, 1}, {1, @fire, 2}] do
+        own = %{ctx | id: ctx.id + n * 1_000_000}
+        MemoryStore.reset(own.id)
+        on_exit(fn -> MemoryStore.reset(own.id) end)
+        hold(own.id, state, [50, 0, 0, 0, 0, 0])
+        guid = come(own, @entrance, @fire_chamber, health: 10_000_000)
+        assert has(ctx, guid, buff)
+        go(ctx, guid, @map_above)
+        assert loses(ctx, guid, buff)
+        Instance.player_moved(ctx.zone, guid, @lava, nil)
+        Process.sleep(1_500)
+        refute aura?(ctx, guid, buff)
+        refute burnt?.(guid), "state #{state}"
+      end
+
+      hold(ctx.id, 1, [49, 50, 50, 50, 50, 50])
+      guid = come(ctx, @entrance, @fire_chamber, health: 10_000_000)
+      go(ctx, guid, @map_above)
+      Instance.player_moved(ctx.zone, guid, @lava, nil)
+      assert eventually(fn -> burnt?.(guid) end, 3_000)
+    end
+
+    test "burns everybody at the Terrorformer of Depravity, where nothing protects", ctx do
+      hold(ctx.id, 3, [50, 50, 50, 50, 50, 50])
+      {x, y, z} = @terrorformer
+      guid = come(ctx, {x, y, z + 30.0}, @map_above, health: 10_000_000)
+      Instance.player_moved(ctx.zone, guid, @terrorformer, nil)
+      assert has(ctx, guid, @burn)
     end
 
     test "burns once where two circles meet", ctx do

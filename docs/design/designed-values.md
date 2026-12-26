@@ -11668,13 +11668,11 @@ Sources: the client's tables, the sightings of the Jabbithole archive (Datacube)
   hazards. Status: derived.
 - **A protection is looked at again 1.5 s after it was given**, so that a change of zone meanwhile does not leave it on. Our
   choice.
-- **The zone inside a chamber.** The Chamber of Primal Fire lies under the edge of a map zone that is no parent of it. As far as
-  we know the client names its zone once, on the way in. This rule holds for every interior the map cannot show, in every
-  world: the server takes the client's report inside the radius of one of the zone's markers (WorldLocation2: 88 m for each
-  chamber) and about level with it (15 m), and keeps it up to 40 m outside that radius, until the client names another zone. A
-  report that does not fit where it is made is looked at again as the player walks on. Where:
-  `BezgelorProtocol.WorldZone.marked_area?/4` and `again/3`. Status: the radius reference; the 40 m, the 15 m and the second
-  look designed.
+- **The protection in the Chamber of Primal Fire goes by the quest as well as by the buff.** The terrain map has a zone outside
+  the Nursery (4152) over the chamber's north, 430 m higher, and the server may put the player there while they are in the chamber: the
+  buffs then go off until the zone is the chamber's again. The lava of this chamber (the units within 88 m of its middle,
+  the radius of WorldLocation2 41257) therefore spares who has done 9016 or holds the fifty essences of fire, with the buff or
+  without. Where: `PrimalElements.fireproof?/2`. Status: derived.
 - **The holographic recordings** (From Genesis to Revelations 9014). Each panel shows one of the client's texts (LocalizedText
   499801, 499818, 499819, 499836, 499837). Four play a scene as the recording has it: the first line 5 s after the use, the
   next ones 6 s apart, the figures gone 10 s after the last, all to half a second. Meanwhile the panel is in use for the

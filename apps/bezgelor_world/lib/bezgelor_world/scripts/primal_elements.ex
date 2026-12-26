@@ -83,6 +83,19 @@ defmodule BezgelorWorld.Scripts.PrimalElements do
       Enum.at(Context.quest_objectives(ctx, guid, @quest) || [], index, @count) < @count
   end
 
+  @doc """
+  Has the player earned the protection from fire: 9016 done, or the fifty essences of fire in hand? The buffs say the
+  same, but only while the server has the player inside the Nursery (`FireBurn`).
+  """
+  @spec fireproof?(Context.t(), non_neg_integer()) :: boolean()
+  def fireproof?(ctx, guid) do
+    case Context.quest_state(ctx, guid, @quest) do
+      state when state in @done -> true
+      @accepted -> List.first(Context.quest_objectives(ctx, guid, @quest) || [], 0) >= @count
+      _ -> false
+    end
+  end
+
   # Bound to a world that runs already, by a reload: its players are inside.
   @impl true
   def on_load(ctx), do: Enum.flat_map(players(ctx), &sync(&1.guid, ctx))
@@ -215,6 +228,10 @@ defmodule BezgelorWorld.Scripts.PrimalElements.FireBurn do
   and one who burns already is not lit again within its 400 ms (30699), so two circles hurt no more than one: of the
   units whose circles hold a player, the one with the lowest unit id burns them. This script is that aura: its tick runs
   only while a player is in reach.
+
+  In the Chamber of Primal Fire it also asks what the player has earned (`PrimalElements.fireproof?/2`): the terrain map
+  has a zone outside the Nursery over the chamber's north, 430 m higher, and there the server may take the two buffs off
+  while the player stands in the chamber.
   """
 
   @burn 72_134
@@ -223,8 +240,12 @@ defmodule BezgelorWorld.Scripts.PrimalElements.FireBurn do
   @radius %{62_372 => 8.0, 62_374 => 15.0}
   # The lava lies flat: a player on the rocks or the walkways above it does not burn (the aura's telegraphs are 3 m high).
   @height 3.0
+  # The Chamber of Primal Fire (WorldZone 2861): the marker in its middle and that marker's radius (WorldLocation2).
+  @chamber {2243.6, -1259.3, -7006.7}
+  @chamber_radius 88.0
 
   alias BezgelorWorld.Script.Context
+  alias BezgelorWorld.Scripts.PrimalElements
 
   # State: nil (nobody near), :burning, or :empty after one tick with nobody inside. A player who steps out and back in
   # between two looks of the engine is not announced again: only the second empty tick in a row ends the ticks.
@@ -249,12 +270,15 @@ defmodule BezgelorWorld.Scripts.PrimalElements.FireBurn do
   defp inside(%{creature_id: id, position: at}, ctx),
     do: Context.players_in_range(ctx, at, @radius[id])
 
-  defp burns(players, %{guid: own, position: {_, y, _}}, ctx) do
+  defp burns(players, %{guid: own, position: {_, y, _} = there}, ctx) do
+    chamber? = Context.distance(there, @chamber) <= @chamber_radius
+
     for %{guid: guid, position: {_, py, _} = at} = player <- players,
         abs(py - y) <= @height,
         # (who is still on the loading screen does not burn yet, as with the other hazards)
         not player.arriving?,
         not Enum.any?(@spared, &Context.has_aura?(ctx, guid, &1)),
+        not (chamber? and PrimalElements.fireproof?(ctx, guid)),
         # (a burn that is over but not yet taken off does not count)
         Context.stacks(ctx, guid, @burn) == 0,
         own == burner(at, ctx),
