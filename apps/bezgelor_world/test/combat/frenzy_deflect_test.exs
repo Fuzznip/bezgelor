@@ -165,6 +165,25 @@ defmodule BezgelorWorld.Combat.FrenzyDeflectTest do
     refute is_map_key(stopped.pending, grant)
   end
 
+  # A hit's cast keeps its ServerSpellFinish for the grant it gave. The channel can end between the hit
+  # and the grant's own execution: the hit's cast must still finish, once.
+  describe "a hit whose grant is dropped still gets its ServerSpellFinish, the channel ended by" do
+    test "the player" do
+      {caster, id, hit} = hit_with_grant_waiting()
+      assert_hit_finishes(Caster.stop(caster, id, unit(), 700), id, hit)
+    end
+
+    test "the caster's own counter" do
+      {caster, id, hit} = hit_with_grant_waiting()
+      assert_hit_finishes(Caster.counter_own(caster, 0x101, unit(), 700), id, hit)
+    end
+
+    test "its last pulse" do
+      {caster, id, hit} = hit_with_grant_waiting()
+      assert_hit_finishes(run_out(caster, id, 1_000, []), id, hit)
+    end
+  end
+
   test "the link: the Tier 8 damage spell alone, held by the Tier 8 channel alone" do
     for tier <- 1..9 do
       {:ok, channel} = Store.get_spell4_for_tier(@frenzy, tier)
@@ -172,8 +191,8 @@ defmodule BezgelorWorld.Combat.FrenzyDeflectTest do
       expected = if tier == 9, do: [@defense], else: []
       assert DesignedLinks.on_hit(damage) == expected, "tier index #{tier}"
       assert DesignedLinks.on_hit(channel) == []
-      assert List.wrap(DesignedLinks.hit_channel_buff(channel)) == expected, "tier index #{tier}"
-      assert DesignedLinks.hit_channel_buff(damage) == nil
+      assert DesignedLinks.while_channeling(channel) == expected, "tier index #{tier}"
+      assert DesignedLinks.while_channeling(damage) == []
     end
   end
 
@@ -253,6 +272,63 @@ defmodule BezgelorWorld.Combat.FrenzyDeflectTest do
     refute removal() in actions
     assert is_map_key(caster.pending, id)
     {caster, id}
+  end
+
+  # A running channel and a damage cast of it (`hit`) that has landed and is due to finish, but for the
+  # Defense it gave, which waits for its own execution.
+  defp hit_with_grant_waiting do
+    {caster, id} = running()
+    hit = 900_001
+
+    request = %{
+      spell4_id: @defense,
+      user_initiated: false,
+      activate_root: id,
+      parent_cast_id: hit
+    }
+
+    entry = %{
+      due: false,
+      held: false,
+      children: 0,
+      parent: nil,
+      aura_targets: [],
+      impact_results: 0,
+      on_hit: [request]
+    }
+
+    caster = put_in(caster.finishing[hit], entry)
+    {caster, _} = Caster.cast_on_hit(caster, hit, unit(), 650)
+    assert [_grant] = pending(caster, @defense)
+    {caster, actions} = Caster.finish_due(caster, hit, fn _ -> :none end, 660)
+    assert finishes(actions, hit) == 0, "the hit finished before the Defense it gave"
+    {caster, id, hit}
+  end
+
+  defp assert_hit_finishes({caster, actions}, id, hit) do
+    refute is_map_key(caster.pending, id)
+    assert pending(caster, @defense) == []
+    assert removal() in actions
+    assert finishes(actions, hit) == 1, "the hit's cast got no ServerSpellFinish"
+    refute is_map_key(Caster.finishing(caster), hit)
+  end
+
+  defp finishes(actions, cast_id) do
+    finished =
+      for {:to_all, :server_spell_finish, <<id::little-32, _::binary>>} <- actions, do: id
+
+    Enum.count(finished, &(&1 == cast_id))
+  end
+
+  # The channel's pulses until its last.
+  defp run_out(caster, id, now, actions) do
+    if is_map_key(caster.pending, id) do
+      assert now < 10_000, "the channel did not end"
+      {caster, more} = Caster.execute(caster, id, unit(), now, world())
+      run_out(caster, id, now + 500, actions ++ more)
+    else
+      {caster, actions}
+    end
   end
 
   defp world do
